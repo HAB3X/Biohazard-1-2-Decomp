@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah.c
@@ -16,8 +17,9 @@
  * Encrypt/DecryptUpdate, Encrypt/DecryptFinal. */
 extern BsafeAlgMethods ah_ahFeedbackCipherMethods;
 
-/* Sets up a feedback cipher at this_, or in new memory when this_ is 0, with the types and infos of its block
- * cipher and feedback mode. Returns it, or 0 when memory runs out.
+/* Makes a chained scrambler (a block scrambler joined to a chaining rule, which mixes each block with the one before
+   so equal blocks do not come out equal), in the memory given or in fresh memory, from the kind of block scrambler,
+   the chaining rule, and how the last block is filled. Out: the record, or 0 when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, void *encryptionAIT, void *encryptionInfo,
@@ -39,7 +41,7 @@ void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, voi
     return t;
 }
 
-/* Destroys the chosen feedback mode and block cipher, then clears and frees the buffer.
+/* Frees a chained scrambler: its chaining rule, its block scrambler, and its holding memory, which is wiped first.
    Games: File 2 only.
    Versions: Japanese. */
 void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
@@ -52,7 +54,7 @@ void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
     }
 }
 
-/* Returns the block length that Init found.
+/* Gives a chained scrambler's block size, as found when it was started. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
@@ -61,8 +63,8 @@ int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
     return 0;
 }
 
-/* Starts the block cipher and the feedback mode to encrypt; both must have the same block length. Allocates a
- * buffer of two blocks.
+/* Starts a chained scrambler for scrambling, with a key: starts the block scrambler and the chaining rule, checks
+   they use the same block size, and takes holding memory of two blocks. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
@@ -97,8 +99,8 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
     return newBuf != 0 ? 0 : BE_ALLOC;
 }
 
-/* As EncryptInit, to decrypt. The feedback types 4 to 7 (OFB and CFB) run the block cipher in its encrypting
- * direction.
+/* Starts a chained scrambler for unscrambling, with a key. (Some chaining rules run the block scrambler forwards
+   even when unscrambling.) Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
@@ -136,10 +138,9 @@ int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *choose
     return newBuf != 0 ? 0 : BE_ALLOC;
 }
 
-/* Buffers to whole blocks: `bufferedLen` counts the bytes buffered. With padding type 2 (stream) the data
- * goes straight to the feedback mode. Otherwise a short input is only buffered; a longer one first
- * completes the buffered block, then processes the whole blocks and buffers the rest. The feedback
- * mode gets the methods and state of the block cipher.
+/* Scrambles more data. Data is collected into whole blocks: a short piece is only held; a longer one first completes
+   the held block, then whole blocks go through, and the rest is held. Stream-style scramblers pass data straight
+   through. Out: 0, or an error when the output room is too small.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -213,8 +214,8 @@ int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
     }
 }
 
-/* Final dispatches on the padding type (0 none, 1 pad, 2 stream) and hands the methods and state of
- * the block cipher to AHChooseFeedbackUpdate/Final.
+/* Finishes scrambling, by the filling rule: none (the held data must be exactly empty), standard filling (the last
+   block is filled with bytes that each say how many were added), or stream (nothing to do). Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -257,8 +258,8 @@ int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned
                                  this_->blockCryptor.choice.context.dataPtr);
 }
 
-/* The mirror of EncryptUpdate, except that it keeps the last block of ciphertext buffered for
- * Final, which removes the padding.
+/* Unscrambles more data, block by block. The last block is always held back for the finishing step, which has to
+   take the filling off it. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -335,8 +336,8 @@ int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
     return 0;
 }
 
-/* The mirror of EncryptFinal: with padding type 1 it decrypts the last block and removes the
- * padding, checking that the last N bytes all hold N.
+/* Finishes unscrambling: with standard filling, unscrambles the held last block, checks that its last bytes all name
+   the same count, and removes them. Wrong filling is an error (usually a wrong key). Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -386,7 +387,8 @@ int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned
                                  this_->blockCryptor.choice.context.dataPtr);
 }
 
-/* Copies a new IV of the same length over the stored one and tells the feedback mode to load it at its next Final.
+/* Gives a chained scrambler a new starting value of the same length, to be loaded at its next finish. Out: 0, or an
+   error when the length differs.
    Games: File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherReInitIV(AHFeedbackCipher *this_, ITEM *curInfo, ITEM *newInfo)

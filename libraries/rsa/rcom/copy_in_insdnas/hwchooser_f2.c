@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > hwchooser_f2.c */
 /* insdnas: the hardware chooser's helper that counts the entries of the method list a chooser object adds.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define CountAmList func_006C3280
@@ -11,9 +12,7 @@
 #include "rcom/hwchooser.h"
 
 // src: OPENBN ref/rcom-1.1.0 CountAmList
-/* The number of slots the new array needs: the entries of templateList up to the AM_FAUX_AIT one, one more for each
- * that belongs to obj, plus two (0 when none does). *pCount gets the length of softwareList (0 is returned when its
- * last entry is already an AM_FAUX_AIT one).
+/* Counts how many places a hardware list needs; 0 when the device has nothing to add.
    Games: File 2 only.
    Versions: Japanese. */
 int CountAmList(HwAlgorithmMethod **templateList, HwAlgorithmMethod **softwareList, HwChooserObj *obj, int *pCount)

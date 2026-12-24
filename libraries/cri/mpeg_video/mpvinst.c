@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvinst.c */
 /* Sofdec's video decoder hooks: the player reaches the MPEG-2 decoder only through these pointers. Source
    order follows the Digimon World 4 decomp's mpvinst.c; Outbreak's build has no IsDecodable hook.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 extern void (*mpvhook_fn_GetVersionStr)(void);

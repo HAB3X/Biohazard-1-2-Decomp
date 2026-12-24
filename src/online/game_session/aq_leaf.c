@@ -854,7 +854,7 @@ void MatchPlayer_SetFlag(s32 id) {
     }
 }
 
-/* Stores v in D_008B910C (game_start.c sets it to 1 and the results code to 3; what it means is not proven).
+/* Stores v in D_008B910C (game_start.c sets it to 1 and the results code to 3; what it stands for is not proven).
    File 1 JP/US + File 2 only. */
 void func_008244F0(s32 v) {
     D_008B910C[0] = v;

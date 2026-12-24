@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_00161448_f2.c */
 /* CRI Sofdec effects: the scale of the Z values it writes.
-   From a matched decomp.me scratch (decomp.me/scratch/WNSmi). */
+   From a matched decomp.me scratch (decomp.me/scratch/WNSmi).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define mwPlyFxGetOutZscale func_00161448
 
 typedef int Sint32;
@@ -16,7 +18,7 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 Sint32 SFX_GetOutZscale(SFX sfx);
 
-/* The scale of a movie's output Z values. 0, after an error report, when the player handle is not valid.
+/* Gives the scale applied to a depth movie's depth values. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset

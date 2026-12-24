@@ -38,8 +38,10 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
 
    In: o, the enemy. Out: nothing.
 
+   How the games differ: File 1's copy is in player_bearings.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in player_bearings.c. */
+   Versions: Japanese. */
 void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

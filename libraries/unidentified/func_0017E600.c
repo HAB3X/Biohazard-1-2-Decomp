@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_0017EE70 release_cached_models
 #define func_0017FD90 release_global_character_additional_and_scene_motion_stores_candidate

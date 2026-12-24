@@ -106,7 +106,7 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
     CrowdPlace *place;
 
     gEnemySets[t->set].dead &= 0xF7;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0:
         t->act[2] = 5;
@@ -150,7 +150,7 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
    is free, it refills its health, shows itself and goes back to walking (action 1, step 0x18).
    File 1 only. */
 void Zombie_Reappear(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
@@ -190,7 +190,7 @@ void Zombie_FadeOutBody(Thing *t) {
     u8 c;
 
     t->moveFlags = 4;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 8;
     gEnemySets[t->set].dead &= 0xF7;
@@ -242,7 +242,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
@@ -279,7 +279,7 @@ void Zombie_WaitForRelease(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
@@ -351,7 +351,7 @@ void Zombie_HoldUntilReleased(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
@@ -393,7 +393,7 @@ void Zombie_WaitThenFallIn(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
@@ -510,7 +510,7 @@ void Zombie_AppearAfterDelay(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
@@ -553,7 +553,7 @@ void Zombie_HideThenWalkIn(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
@@ -594,7 +594,7 @@ void Zombie_HideThenShowAndChoose(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
@@ -623,7 +623,7 @@ void Zombie_HideThenGetUp(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
@@ -668,7 +668,7 @@ void Zombie_RunMotionChain(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
@@ -741,7 +741,7 @@ void Zombie_HideThenWalkForAWhile(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
@@ -788,7 +788,7 @@ void Zombie_WalkToRoutePoint(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
@@ -830,7 +830,7 @@ void Zombie_DropOnFlag(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
@@ -898,7 +898,7 @@ void Zombie_DropToFloor(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:

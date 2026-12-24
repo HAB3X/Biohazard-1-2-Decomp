@@ -5,7 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_003B31FC ginit
 #define func_002DA938 sceNetcnfifFreeWorkarea
 #define func_002DA9C0 sceNetcnfifTerm
@@ -19,8 +20,8 @@ void func_002DB0B8(s32);
 
 /* Ends the network settings library: frees the driver's work memory, closes the link and marks the library as closed.
    Out: the result of freeing the memory.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DA9C0.c func_002DA9C0
 s32 func_002DA9C0(void) {
     s32 r = func_002DA938();

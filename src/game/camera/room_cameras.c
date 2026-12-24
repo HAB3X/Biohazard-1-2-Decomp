@@ -105,8 +105,10 @@ void RoomCam_SetPath(RoomCam *c);
    When the game runs it: when a room is loaded.
    In: f, the camera file. Out: nothing; gRoomCameras holds every camera, none of them switched on yet.
 
+   How the games differ: File 2 also starts with "no camera chosen" (cur 0xFF).
+
    Games: Both games.
-   Versions: Japanese. File 2 also starts with "no camera chosen" (cur 0xFF). */
+   Versions: Japanese. */
 void RoomCam_Load(RoomCamFile *f) {
     u16 n;
     u16 i;

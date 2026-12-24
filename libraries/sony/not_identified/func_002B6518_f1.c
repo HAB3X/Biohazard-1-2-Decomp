@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 int Libc_Strncmp__as_strncmp(char *a, char *b, int n) __asm__("strncmp");
 extern int find_char_offset_or_minus_one(char *s, char c);
 extern int strcmp(const char *a, const char *b);

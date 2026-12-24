@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define D_004F85C8 cd_base
@@ -209,7 +210,7 @@ const char D_00223600[] = "sceDbcInitSocket: rpc error\n";
 
 /* Asks the controller driver to set a connection up from scratch. In: `a`, the connection. Out: the driver's answer,
    or 0 on failure.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
 int sceDbcInitSocket(int a)  {
@@ -225,7 +226,7 @@ const char D_00223620[] = "sceDbcResetSocket: rpc error\n";
 
 /* Asks the controller driver to reset a connection, as after a controller is pulled out and put back. In: `a`, the
    connection. Out: the driver's answer, or 0 on failure.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
 int sceDbcResetSocket(int a)  {
@@ -242,7 +243,7 @@ const char D_00223640[] = "sceDbcGetDeviceStatus: rpc error\n";
 
 /* Asks the controller driver for the state of the device on a connection. In: `a`, the connection. Out: the state, or
    0 on failure.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
 int sceDbcGetDeviceStatus(int a)  {

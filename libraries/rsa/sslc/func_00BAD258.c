@@ -4,7 +4,8 @@
    crypto_sslc_digest_update: feeds data into the digest, through HMAC_Update for an HMAC context (type 3) and
    EVP_DigestUpdate otherwise.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAD258.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/rcom_digest.h"
 

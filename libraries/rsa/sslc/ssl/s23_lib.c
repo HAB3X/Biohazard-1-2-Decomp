@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s23_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_lib.c).
    The two small functions of the version-negotiating method: nothing pending, and a 300 second session timeout.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s23_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -80,8 +80,8 @@ int ssl_return_zero();
 #undef ERR_file_name
 
 /* SSL-C: the SSLv23 pending is always 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_lib.c ssl23_pending
 int ssl_return_zero() {
     return (0);

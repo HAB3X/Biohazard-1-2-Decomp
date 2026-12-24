@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc.c */
 /* CRI Sofdec player: playing a list of files without a gap (seamless playing).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
@@ -11,7 +12,8 @@ extern char D_00221D88[];
 extern char D_00221DB8[];
 extern char D_00221DE8[];
 
-/* Puts a file at the end of the player's list; on an error the player goes to its error state.
+/* Adds a movie file to the end of a player's queue, for playing files end to end. An invalid player or a missing
+   name is reported; if the queue refuses, the player is marked failed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryFname
@@ -34,7 +36,8 @@ void mwPlyEntryFname(MwsfdPly *ply, const char *fname) {
 
 extern char D_00221E18[];
 
-/* Starts playing the list: linked streams on, reading from the player's own input buffer.
+/* Starts playing the files in a player's queue one after another with no gap. An invalid player is reported as an
+   error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyStartSeamless
@@ -59,7 +62,8 @@ void mwPlyStartSeamless(MwsfdPly *ply) {
 extern char D_00221F48[];
 extern char D_00221F78[];
 
-/* Puts file number fid of an AFS archive at the end of the player's list.
+/* Adds one file of an AFS archive to the end of a player's queue. In: the player; the archive; the file's number. An
+   invalid player or a failed look-up is reported.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryAfs

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > ps2rna.c */
 /* CRI ADX renderer (PS2RNA): the voices and their paths to the IOP.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/ps2rna.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXMSG_PrintErr scePrintf
 #define ps2rna_nvoice ps2rna_max_voice

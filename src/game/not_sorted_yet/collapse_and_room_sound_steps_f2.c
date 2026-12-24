@@ -33,8 +33,8 @@ void Actor_QueueReaction(Thing *t, s32 code);
    plays its death sound for the machine that runs it. Identical to Char_StartCollapseB.
    File 2 only. */
 void Char_StartCollapseA(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -69,8 +69,8 @@ void Char_StartCollapseA(DrawObjFull *o) {
    plays its death sound for the machine that runs it. Identical to Char_StartCollapseA.
    File 2 only. */
 void Char_StartCollapseB(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */

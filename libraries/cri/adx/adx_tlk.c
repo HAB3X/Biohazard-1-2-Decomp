@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -121,7 +122,7 @@ extern char D_0021CB78[];
 
 /* Starts a player on sound data that arrives through a pipe the caller supplies. Movies use this for their sound
    track. A missing player or pipe is reported as an error.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxt_3_f2.c.
    Versions: Japanese. */
 void ADXT_StartSj(ADXT adxt, SJ sj) {
     if (adxt == NULL || sj == NULL) {

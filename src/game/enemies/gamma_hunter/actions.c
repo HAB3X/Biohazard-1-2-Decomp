@@ -185,7 +185,7 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -240,7 +240,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
@@ -305,7 +305,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:

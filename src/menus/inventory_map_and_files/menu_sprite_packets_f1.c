@@ -429,7 +429,7 @@ void setup_item_preview_model(ModelSlotActor *o, ItemRef *item, s8 mode) {
     flmatRotXZY33((f32 *)&o->base, (D_00239D30 * (f32)(s32)(u16)rx) / 65536.0f, 0.0f,
                   (D_00239D30 * (f32)(s32)(u16)rz) / 65536.0f);
     flmatInit((f32 *)&m);
-    flmatRotY33(&m, (D_00239D30 * (f32)(s32)gUiScreen->unk6) / 65536.0f);
+    flmatRotY33(&m, (D_00239D30 * (f32)(s32)gUiScreen->itemSpin) / 65536.0f);
     flmatMul33_2((f32 *)&o->base, (f32 *)&m);
     o->unk200 = D_00239D3C;
     o->unk204 = -27.0f + yoff;

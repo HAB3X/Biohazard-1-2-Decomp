@@ -87,8 +87,10 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
    In: cur, the angle now; target, the angle wanted; step, the most to turn in one frame. Out: step (with the right
    sign) while more than that is left; 1 or -1 once less is left; 0 when the angles are equal.
 
+   How the games differ: File 1's is Angle_TurnStepToward.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's is Angle_TurnStepToward. */
+   Versions: Japanese. */
 s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
     u16 d = target - cur;
 

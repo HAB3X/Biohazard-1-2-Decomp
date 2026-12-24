@@ -20,8 +20,10 @@
         any other posture: action 1, step 4
    "Reach" is 180 units past bone 25 of its skeleton.
 
+   How the games differ: File 1 tests another flag (0x02000000) and lunges only within 11 degrees of straight ahead.
+
    Games: File 2 only.
-   Versions: Japanese. File 1 tests another flag (0x02000000) and lunges only within 11 degrees of straight ahead. */
+   Versions: Japanese. */
 // src: BEHAVIOUR (target distance and bearing choice)
 void Scissortail_ChooseTargetActionF2(ActorD *actor) {
     Thing *t = (Thing *)actor;

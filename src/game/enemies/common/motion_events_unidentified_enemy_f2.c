@@ -25,7 +25,7 @@ void Actor_TriggerOnMotionFrame(s32 frame, void *t, s32 bit, f32 speed);
             Sounds 0 and 1 go with every step it takes; 0x35 to 0x37 are its voice.
         Actor_TriggerOnMotionFrame(frame, t, bit, speed)       sets one of its trigger bits (0 to 3); the same
             frames as the step sounds, so most likely the camera shake of a footstep (a guess)
-        set_flag_or_sound_on_frame_crossing(frame, t, 0, n, speed)   its attack starts to hurt, with hit record n
+        set_flag_or_sound_on_frame_crossing(frame, t, 0, n, speed)   its attack starts to hurt, and sound n plays
    The variant with unk4 equal to 1 leaves out the voice in animation 0x64 and uses trigger bit 3 in animation 0xCE.
 
    Games: File 2 only.

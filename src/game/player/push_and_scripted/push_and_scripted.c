@@ -279,7 +279,7 @@ s32 step_held_release_to_five_or_action_2f(DrawObjFull *o) {
         f = o->ctrl.cur;
         if (!(f & CTRL_RUN) || !(f & CTRL_AIM_ANY)) {
             o->act[2] = 5;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 3:
@@ -354,8 +354,8 @@ s32 check_player_zones_and_idle_005F82E0(DrawObjFull *o) {
 /* match: the two blend values come from a two-label switch (the original tests 0x201C, then 0x201B, and shares the
    -10.0 call). */
 void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -395,7 +395,7 @@ void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->motion) {
         case 0x201B:
@@ -430,8 +430,8 @@ void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
    turns half round and goes on to step 0x6D. Our player logs event 0x10.
    File 1 only. */
 void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->status |= 0x20000000;
@@ -464,7 +464,7 @@ void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
         }
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC118);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -478,12 +478,12 @@ void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
             o->act[3] = 0;
             Char_SaveStart(o); /* remember where it stands as this begins */
             o->rot[1] += -0x8000;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             /* The animation must not move it this frame. */
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;
             o->rootMove[2] = 0;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC138);
         }
@@ -496,8 +496,8 @@ void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
    Both games. File 2 uses other status bits and also clears our player's stick angle at the end.
    Both games. */
 void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -520,7 +520,7 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
         set_resource_instance_high_flag(o->handItem, 1);
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC120);
         Player_StartYawModelTask(o, o->doorModel, 5);
@@ -532,7 +532,7 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC140);
         o->rot[1] += -0x8000;
@@ -568,8 +568,8 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
    Both games. File 2 also sends the actor's state when a motion change cuts it short.
    Both games. */
 void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -603,7 +603,7 @@ void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
         o->rot[1] = o->standHeading;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC130);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -619,8 +619,8 @@ void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
    Both games. File 2 uses other status bits and also clears our player's stick angle at the end.
    Both games. */
 void delay_resource_release(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -651,7 +651,7 @@ void delay_resource_release(DrawObjFull *o) {
             Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         } else {
             o->act[2]++; /* on to the next piece */
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC148);
             request_class0_actor_sound(o, 1);
@@ -697,8 +697,8 @@ void delay_resource_release(DrawObjFull *o) {
 void align_states71_72(DrawObjFull *o) {
     u16 k;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -736,7 +736,7 @@ void align_states71_72(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x71:
@@ -866,8 +866,8 @@ void steer_states7a_7b_7c(DrawObjFull *o) {
 /* Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81.
    File 1 only. */
 void align_then_play_descriptor399(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= 0x800000;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -899,7 +899,7 @@ void align_then_play_descriptor399(DrawObjFull *o) {
     case 1:
         o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -10.0f, D_006DC1D0);
         break;
@@ -921,8 +921,8 @@ void align_then_play_descriptor399(DrawObjFull *o) {
 /* Plays motions D_006DC1F0 and D_006DC200 without a shadow, then stands.
    Both games. */
 void play_descriptors39c_39e_clear_mask2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->noHitTimer = 0xFF;
@@ -943,7 +943,7 @@ void play_descriptors39c_39e_clear_mask2(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC1F0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -956,7 +956,7 @@ void play_descriptors39c_39e_clear_mask2(DrawObjFull *o) {
     case 5:
         o->moveFlags &= ~2;
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC200);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1008,7 +1008,7 @@ void play_side_motion_and_classify_collision(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC1D0 + (o->act[1] == 0x82 ? 2 : 3) * 8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1038,7 +1038,7 @@ void play_side_motion_and_classify_collision(DrawObjFull *o) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             }
             break;
         }
@@ -1052,8 +1052,8 @@ void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
     u8 base;
 
     base = o->doorAction == 0x18 ? 0 : 5;
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -1081,7 +1081,7 @@ void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC220 + (base + 1) * 8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1099,8 +1099,8 @@ void clear_interaction_flags_play_ab9_pair(DrawObjFull *o) {
     u8 base;
 
     base = o->doorAction == 0x18 ? 0 : 5;
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -1119,7 +1119,7 @@ void clear_interaction_flags_play_ab9_pair(DrawObjFull *o) {
         Door_ReleaseForPlayer(o);
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC220 + (base + 2) * 8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1150,8 +1150,8 @@ void loop_ab9_pair_descriptor_plus_three(DrawObjFull *o) {
     u8 base;
 
     base = o->doorAction == 0x18 ? 0 : 5;
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -1178,7 +1178,7 @@ void loop_ab9_pair_descriptor_plus_three(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC220 + (base + 3) * 8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1195,7 +1195,7 @@ void play_ab9_pair_descriptor_plus_four(DrawObjFull *o) {
     u8 base;
 
     base = o->doorAction == 0x18 ? 0 : 5;
-    /* for this frame: nothing can hit it, its animation moves it unscaled, flag 0x10 (not known yet) */
+    /* for this frame: nothing can hit it, it moves as far as its animation does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1C;
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -1213,7 +1213,7 @@ void play_ab9_pair_descriptor_plus_four(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC220 + (base + 4) * 8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1257,7 +1257,7 @@ void func_005FABC0(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, &D_0023AC48);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1287,8 +1287,8 @@ void func_005FABC0(DrawObjFull *o) {
 /* match: Char_StartMotionRef is declared with the motion last, so the float arguments are evaluated before the table
    index. */
 void complete_interaction_and_wait_timed(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -1317,7 +1317,7 @@ void complete_interaction_and_wait_timed(DrawObjFull *o) {
         o->timer0 = gOptions.halfRate ? 0x708U : 0xE10U;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC270 + (u16)(o->act[1] == 0x90 ? 1 : 6) * 8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1345,7 +1345,7 @@ void Char_StepReleasePair(DrawObjFull *o) {
     DrawObjFull *link;
 
     link = Char_GetLinked(o);
-    /* for this frame: nothing can hit it, its animation moves it unscaled, flag 0x10 (not known yet) */
+    /* for this frame: nothing can hit it, it moves as far as its animation does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1C;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -1441,7 +1441,7 @@ void Char_StepReleasePair(DrawObjFull *o) {
 void Char_HoldAtGrid(DrawObjFull *o) {
     u8 slot;
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -1483,7 +1483,7 @@ void Char_HoldAtGrid(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->rot[1] = (o->rot[1] + 0x2000) & 0xC000;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC360);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1499,7 +1499,7 @@ void Char_HoldAtGrid(DrawObjFull *o) {
 void Char_PlayMotionAtGrid(DrawObjFull *o) {
     u8 slot;
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->status &= ~0x4000000;
@@ -1542,7 +1542,7 @@ void Char_PlayMotionAtGrid(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC368);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1564,7 +1564,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
     u8 slot;
     s32 param;
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->status &= ~0x4000000;
@@ -1610,7 +1610,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         clear_answer_and_send_item_message(o, 4, o->unkCB0);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC370);
         break;
@@ -1638,7 +1638,8 @@ void Char_PushGridWithSound(DrawObjFull *o) {
 /* Sends request 4 about the room grid object o uses, plays motion D_006DC378, then stands.
    File 1 only. */
 void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->status &= ~0x4000000;
@@ -1667,7 +1668,7 @@ void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         clear_answer_and_send_item_message(o, 4, o->unkCB0);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC378);
         break;
@@ -1698,7 +1699,8 @@ void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
 void Char_EndGridPush(DrawObjFull *o) {
     u8 slot;
 
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->status &= ~0x4000000;
@@ -1747,7 +1749,7 @@ void Char_EndGridPush(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->rot[1] = (o->rot[1] + 0x2000) & 0xC000;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC388);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -1766,7 +1768,8 @@ void Char_EndGridPush(DrawObjFull *o) {
    Both games. */
 /* match: the turn of half a circle is `+= -0x8000` (the plain `-= 0x8000` splits into two adds). */
 void Char_GoToDoorAndTurnAround(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     o->moveFlags |= 0xF;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -1791,7 +1794,7 @@ void Char_GoToDoorAndTurnAround(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC390);
         break;
@@ -1809,7 +1812,7 @@ void Char_GoToDoorAndTurnAround(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC3A0);
         break;
@@ -1861,7 +1864,7 @@ void play_visual36_descriptors125_126(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC3B0);
         break;
@@ -1992,7 +1995,7 @@ void Char_PlayBlowAndFollowUp(DrawObjFull *o) {
         }
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC428);
         break;
@@ -2017,14 +2020,14 @@ void Char_PlayBlowAndFollowUp(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC430);
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
 #ifdef VERSION_F2
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
 #endif
             o->motionKind = 0; /* what others see it doing: nothing special */
@@ -2062,7 +2065,7 @@ void Char_PlayMotionAndHoldGunLevel(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC440);
         break;
@@ -2081,7 +2084,7 @@ void Char_PlayMotionAndHoldGunLevel(DrawObjFull *o) {
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         o->aimPitch = 0;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC448);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -2091,7 +2094,7 @@ void Char_PlayMotionAndHoldGunLevel(DrawObjFull *o) {
         break;
     case 0xFF:
         o->act[2] = 5;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC450);
         break;
@@ -2144,7 +2147,7 @@ void Char_PlayMotionAndUseUpItem(DrawObjFull *o) {
         o->aimPitch = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4B0);
         break;
@@ -2204,7 +2207,7 @@ void Char_LevelGunAndPlayShort(DrawObjFull *o) {
         o->noHitTimer = gOptions.halfRate ? VER(5U, 12U) : VER(0xAU, 24U);
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4D0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -2260,7 +2263,7 @@ void Char_LevelGunAndPlay(DrawObjFull *o) {
         o->noHitTimer = gOptions.halfRate ? 30U : 60U;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_0023AC50);
         break;
@@ -2356,8 +2359,8 @@ u8 count_other_actors_in_motion_8(DrawObjFull *o) {
 void play_visual33_exit_descriptors(DrawObjFull *o) {
     u16 v;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */

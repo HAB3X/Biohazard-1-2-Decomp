@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_00160660_f2.c */
 /* CRI Sofdec player: the playback speed.
-   From a matched decomp.me scratch (decomp.me/scratch/8x5mt). */
+   From a matched decomp.me scratch (decomp.me/scratch/8x5mt).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define mwPlySetSpeed func_00160660
 
 typedef int Sint32;
@@ -15,7 +17,7 @@ void MWSFSVM_Error(const char *msg);
 void *mwPlyGetSfdHn(MWPLY mwply);
 void SFD_SetSpeed(void *sfd, Sint32 speed);
 
-/* Sets how fast the movie plays. Reports an error when the player handle is not valid.
+/* Sets how fast a movie plays. An invalid player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset

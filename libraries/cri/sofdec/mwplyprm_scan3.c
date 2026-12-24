@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_scan3.c */
 /* CRI Sofdec player: its effects handle, and choosing what the picture is timed by.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -11,7 +12,7 @@
 #define MWSFD_SYNC_VSYNC 1
 #define MWSFD_SYNC_AUDIO 2
 
-/* The effects (SFX) handle that converts the player's frames.
+/* Gives the picture converter that turns a movie player's decoded pictures into screen colours.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetSfxHn
@@ -21,8 +22,8 @@ void *MWSFD_GetSfxHn(MwsfdPly *ply) {
 
 extern char D_002211C0[];
 
-/* Sets what the picture is timed by (MWSFD_SYNC_*). A movie without sound takes the vertical sync in place of the
-   sound.
+/* Sets what a movie's pictures keep time with: nothing, the screen refresh, or the sound. A movie without sound
+   takes the screen refresh in place of the sound. An invalid player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetSyncMode

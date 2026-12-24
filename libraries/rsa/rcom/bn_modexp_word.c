@@ -5,7 +5,8 @@
    whose byte 3 is the size of the window table, then (idx, nsq) byte pairs: nsq squarings, then a multiplication by
    val[idx >> 1]; (0, 0) ends it and (1, 0) multiplies by the base into the result. BN_CTX.surrender, when set, is
    polled with code 0xFF and a counter after each multiplication, and with -1 at the end.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -22,10 +23,12 @@ typedef struct bn_op_st {
     int (*poll)();
 } BN_OP;
 
-/* @bug: when the final poll returns non-zero the code jumps back to the poll, looping while the callback keeps
+/* The built-in method's power sum: follows the stored square-and-multiply program, with the Montgomery speed-up, and
+   checks now and then whether the caller wants to stop. Out: 1, or 0 on failure.
+   @bug: when the final poll returns non-zero the code jumps back to the poll, looping while the callback keeps
    refusing; and the return for a missing exponent program leaves ctx->tos advanced.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_modexp_word.c bn_mod_exp_word
 int bn_mod_exp_word(mectx, r, a, p, ctx)
 BN_ME_WORD *mectx;

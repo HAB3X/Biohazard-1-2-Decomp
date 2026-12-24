@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA's SSL-C, the layer that runs the RCOM crypto component's digests, ciphers and public keys behind
    one context type. Names from the game's symbol lists. Structs and members are named by what the code does with
    them; no header of this layer exists in any source this decomp may use.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #define ERR_FAILED 0x2711
@@ -192,8 +193,9 @@ int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigne
     return ret;
 }
 
-/* match: the four initialisers leave through one `end` label while the success path returns directly; without that
-   the compiler merges the two exits and the code is two instructions shorter. */
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the four initialisers leave through one `end` label while the success path returns directly;
+   without that the compiler merges the two exits and the code is two instructions shorter. */
 int crypto_sslc_rsa_public_encrypt_init(CryptoCtx *ctx, void *params) {
     void *found = 0;
     ParamValue *value;

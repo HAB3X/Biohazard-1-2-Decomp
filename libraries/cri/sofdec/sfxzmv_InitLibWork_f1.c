@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > sfxzmv_InitLibWork_f1.c */
 /* CRI Sofdec effects: the work of the Z movie part.
-   From a matched decomp.me scratch (decomp.me/scratch/t9gxb). */
+   From a matched decomp.me scratch (decomp.me/scratch/t9gxb).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define MAX_SFXZ_HANDLES 0x8
 
 typedef signed char Sint8;
@@ -31,7 +33,7 @@ typedef struct {
 
 extern SFXZ_LIBWORK sfxz_work;
 
-/* Clears the Z movie work, gives it its eight handles and sets Z buffer type 0.
+/* Clears the depth part's shared record, with room for 8 depth records, and chooses depth memory kind 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME t9gxb.c sfxzmv_InitLibWork

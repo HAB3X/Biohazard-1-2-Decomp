@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_lib.c).
    Key accessors that are macros in SSLeay: adding a reference, the key's base type, the size of its first RSA value
    and its saved type.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/evp/p_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -38,8 +38,8 @@ extern char D_0071D260[];
 #define __FILE__ D_0071D260
 /* EVPerr(EVP_F_D2I_PKEY,EVP_R_UNSUPPORTED_CIPHER); */
 /* EVPerr(EVP_F_D2I_PKEY,EVP_R_IV_TOO_LARGE);
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_reference_inc
 void EVP_PKEY_reference_inc(pkey) EVP_PKEY *pkey;
 {

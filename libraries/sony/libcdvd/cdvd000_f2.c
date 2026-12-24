@@ -3,6 +3,7 @@
 /* Sony's CD and DVD library (libcdvd): finding a file on the disc and asking whether the drive is ready.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/sony/libcdvd/cdvd000.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define init_thid my_thid
 #define init_thparam my_th_info

@@ -1,17 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rsa_pk1_type2.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1_type2.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_rand.h"
 
-/*
- * rsa_padding_add_pkcs1_type_2 and rsa_padding_check_pkcs1_type_2.
- */
-/* PKCS #1 block type 2 (00 02, nonzero random bytes, 00, message), for encryption. A random byte
- * that comes out 0 is drawn again.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Fills data out to a full RSA block the way scrambling does: 00 02, then random bytes that are never zero, then 00,
+   then the data. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_type2.c rsa_padding_add_pkcs1_type_2
 int rsa_padding_add_pkcs1_type_2(void *rng, unsigned char *to, int tlen, unsigned char *from, int flen, int flags) {
     unsigned char *p;
@@ -46,10 +44,10 @@ int rsa_padding_add_pkcs1_type_2(void *rng, unsigned char *to, int tlen, unsigne
     return 0;
 }
 
-/* Checks a block of type 2: the separator 0 must come after at least 8 padding bytes and before
- * the end.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Checks and removes scrambling-style filling from an RSA block; there must be at least 8 filling bytes before the
+   00 that ends them. Out: 0, or 2 when the filling is wrong.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_type2.c rsa_padding_check_pkcs1_type_2
 int rsa_padding_check_pkcs1_type_2(unsigned char *to, int *outlen, unsigned char *from, int flen, int num, int flags) {
     unsigned char *p;

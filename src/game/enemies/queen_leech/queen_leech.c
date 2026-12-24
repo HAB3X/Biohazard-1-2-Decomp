@@ -16,8 +16,10 @@
    (starting and holding); 0x70 is "ready to strike". An animation's "mark" is a frame the animation's maker flagged
    (bit 0x40 of the layer's event byte).
 
+   How the games differ: File 2 differs where a function's opening says so ("How the games differ").
+
    Games: Both games.
-   Versions: Japanese. File 2 differs where a function's "Versions" line says so. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -77,8 +79,10 @@ u8 QueenLeech_PickAttackByDistance(Thing *t, f32 dist);
    When the game runs it: once a frame while the Queen Leech is in the room.
    In: t, the Queen Leech. Out: nothing.
 
+   How the games differ: File 2 also copies the message for the other players into params[8].
+
    Games: Both games.
-   Versions: Japanese. File 2 also copies the message for the other players into params[8]. */
+   Versions: Japanese. */
 void QueenLeech_Update(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     JointSwing *joint;
@@ -160,8 +164,10 @@ void QueenLeech_Update(Thing *t) {
    In: t, the Queen Leech. Out: nothing; it is 20 units above the floor, aimed at the first player in play, with its
    next step chosen. With no health left it is not drawn and counts as dead.
 
+   How the games differ: File 2 also clears the two waits between attacks.
+
    Games: Both games.
-   Versions: Japanese. File 2 also clears the two waits between attacks. */
+   Versions: Japanese. */
 void QueenLeech_Init(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     u8 kind;
@@ -188,13 +194,14 @@ void QueenLeech_Init(Thing *t) {
     QueenLeech_ChooseStep(t); /* choose its first step */
     t->visible = 1; /* drawn */
     t->castsShadow = 0;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* aim skips it, partners too; undone below */
     QueenLeech_StartMotion(t, 0, 0, 0, 0.0f);
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->skipRootMotion = 0;
     v->unkCF5 = 0;
     t->knockDown = 0;
+    /* All enemy flags off: this undoes the 0x201 set above (the original does both). */
     t->enemyFlags = 0;
 #ifdef VERSION_F2
     v->step0Timer = 0;
@@ -348,7 +355,8 @@ void QueenLeech_WatchTargetStep(Thing *t) {
     }
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x40; /* (online) message 0x40; no "break", so piece 0 follows */
+        /* (online) message 0x40 (its place, heading, health and step); no "break", so piece 0 follows. */
+        t->tellOthers = 0x40;
     case 0:
         t->act[2] = 1;
         v->soundId = 3;
@@ -395,7 +403,8 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
     default:
         return;
     case 0xFF:
-        t->tellOthers = 0x40; /* (online) message 0x40; no "break", so piece 0 follows */
+        /* (online) message 0x40 (its place, heading, health and step); no "break", so piece 0 follows. */
+        t->tellOthers = 0x40;
     case 0:
         if (t->act[1] == 6) {
             t->knockDown = 0;
@@ -472,7 +481,8 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
 void QueenLeech_EnterAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x40; /* (online) message 0x40; no "break", so piece 0 follows */
+        /* (online) message 0x40 (its place, heading, health and step); no "break", so piece 0 follows. */
+        t->tellOthers = 0x40;
     case 0:
         /* Piece 0: by the animation it is in: finish rearing up first (piece 1), or start "ready to strike" (piece 2).
            */
@@ -553,7 +563,7 @@ void QueenLeech_AttackWithWindupStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 0;
-        t->tellOthers = 0x4A; /* (online) message 0x4A; no "break", so piece 0 follows */
+        t->tellOthers = 0x4A; /* (online) message 0x4A (its place and heading); no "break", so piece 0 follows */
     case 0:
         t->act[2]++; /* on to the next piece */
         QueenLeech_StartMotion(t, 12, 10, 0, 0.0f);
@@ -604,7 +614,7 @@ void QueenLeech_AttackStep(Thing *t) {
         return;
     case 0xFF:
         t->act[2] = 0;
-        t->tellOthers = 0x4A; /* (online) message 0x4A; no "break", so piece 0 follows */
+        t->tellOthers = 0x4A; /* (online) message 0x4A (its place and heading); no "break", so piece 0 follows */
     case 0:
         t->act[2]++; /* on to the next piece */
         if (t->act[1] == 3) {
@@ -640,8 +650,10 @@ void QueenLeech_AttackStep(Thing *t) {
    When the game runs it: once a frame in action 2, step 2.
    In: t, the Queen Leech. Out: nothing; it may not spit again for 3 seconds, and goes back to waiting.
 
+   How the games differ: the shots are of kind 11 in File 1 and kind 6 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The shots are of kind 11 in File 1 and kind 6 in File 2. */
+   Versions: Japanese. */
 void QueenLeech_SpitStep(Thing *t) {
     LeechTail *v = (LeechTail *)t;
     s32 i;
@@ -652,7 +664,7 @@ void QueenLeech_SpitStep(Thing *t) {
         return;
     case 0xFF:
         t->act[2] = 0;
-        t->tellOthers = 0x4A; /* (online) message 0x4A; no "break", so piece 0 follows */
+        t->tellOthers = 0x4A; /* (online) message 0x4A (its place and heading); no "break", so piece 0 follows */
     case 0:
         t->act[2]++; /* on to the next piece */
         QueenLeech_StartMotion(t, D_0023AFE8[t->act[1]], 10, 0, 0.0f);
@@ -715,9 +727,11 @@ void QueenLeech_RunHurtAction(Thing *t) {
         3        to the animation's end; then it is not drawn
    Beside them, act[3] moves the body to a fixed place one frame after the collapse starts.
 
+   How the games differ: File 1 also sets the room's flag 0x13 (to 0 when the collapse starts, to 1 at the end). File 2
+   turns the body to face half a turn round at the start.
+
    Games: Both games.
-   Versions: Japanese. File 1 also sets the room's flag 0x13 (to 0 when the collapse starts, to 1 at the end). File 2
-   turns the body to face half a turn round at the start. */
+   Versions: Japanese. */
 void QueenLeech_PlayDeath(Thing *t) {
     f32 pos[3];
     f32 scale[3];
@@ -726,7 +740,7 @@ void QueenLeech_PlayDeath(Thing *t) {
     s32 effect;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     gQueenLeechAttacker = (Character *)t->partner;
     switch (t->act[2]) {
     case 0:
@@ -908,8 +922,10 @@ void QueenLeech_ChooseStep(Thing *t) {
    In: t, the Queen Leech. Out: 1 when an attack was started (that player is now the target); 0 when not. Only the
    machine that runs the Queen Leech decides; on the other machines the answer is always 0.
 
+   How the games differ: the status value for "cannot be attacked" is 0x178 in File 1 and 0x1C8 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The status value for "cannot be attacked" is 0x178 in File 1 and 0x1C8 in File 2. */
+   Versions: Japanese. */
 s32 QueenLeech_TryAttack(Thing *t) {
     s16 i;
     DrawObjFull *p;
@@ -1122,8 +1138,10 @@ void QueenLeech_ClearHitKind(Thing *t) {
 
 /* Returns 1 when the Queen Leech has a saved place to glide back to, 0 when not.
 
+   How the games differ: the byte is at 0xCC2 in File 1 and 0xCDA in File 2.
+
    Games: Both games.
-   Versions: Japanese. The byte is at 0xCC2 in File 1 and 0xCDA in File 2. */
+   Versions: Japanese. */
 s32 QueenLeech_HasSavedPlace(u8 *o) {
     return FIELD(o, u8, VER(0xCC2, 0xCDA)) == 1;
 }

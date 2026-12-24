@@ -102,7 +102,7 @@ void Thanatos_WanderStep(Thing *t) {
                 if (speed) {
                     t->act[1] = 1;
                     t->parts[33] = 0;
-                    /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                    /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                     or_primary_motion_track_flags_82(t);
                     Thanatos_SetMotion(t, 4, 0, speed, 10.0f);
                     return;
@@ -245,7 +245,7 @@ void Thanatos_GoToNextRoom(Thing *t) {
 void Thanatos_ComeIntoRoom(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_00707B38[t->act[1]](t);
 }
 

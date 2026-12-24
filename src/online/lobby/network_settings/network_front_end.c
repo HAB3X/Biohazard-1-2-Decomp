@@ -368,7 +368,7 @@ s32 connect_to_network(void) {
     return result;
 }
 
-/* Sets the network screens' start-up flags from the saved network byte, and returns it. 1 there means the network
+/* Sets the network screens' start-up flags from the saved network byte, and returns it. 1 there: the network
    has been brought up (network_screens.c); 2 is a second state, not yet known, that clears two of the flags and sets
    a third. The settings screens then start in mode 1. File 2 has its own copy in cnf_work_f2.c,
    on its byte.

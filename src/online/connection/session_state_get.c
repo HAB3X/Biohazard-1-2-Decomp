@@ -8,8 +8,8 @@
 #include "cngnet.h"
 
 /* CngSessionStatGet: asks how the online game session is doing. A session is one online game: the link between
-   the consoles playing together. `p` is the session's record. What comes out is its state: 0 idle (no game), rising
-   to 3 while the game is running, and 5 when something has gone wrong. What 1, 2 and 4 stand for is not worked out.
+   the consoles playing together. In: p, the session's record. Out: its state, as CngNetMcsP2PPoll sets it: 0 idle
+   (no game), 1 waiting for the network, 2 joining, 3 the game is running, 4 finished, 5 something has gone wrong.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003362E0

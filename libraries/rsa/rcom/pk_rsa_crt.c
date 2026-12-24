@@ -2,17 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_crt.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_crt.c).
    pk_rsa_crt_sslc: the RSA private operation by the Chinese remainder theorem over the key's factors.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
 
-/* The RSA private key operation by CRT (Garner) over the factors in rsa->primes: the first factor
- * gives result directly; for each next one the product of the previous moduli (bnAcc), m_i =
- * base^d_i mod p_i, the Garner correction with the CRT coefficient, accumulated into result. */
-/* @bug: when BN_CTX_new fails, the cleanup wipes three numbers that were never initialised.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Does the RSA private-key sum the fast way, with the secret primes: a smaller power sum for each prime, joined step
+   by step into the full answer. Out: 1, or 0 on failure.
+   @bug: when BN_CTX_new fails, the cleanup wipes three numbers that were never initialised.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_crt.c pk_rsa_crt_sslc
 int pk_rsa_crt_sslc(BIGNUM *result, BIGNUM *base, RsaImpl *rsa) {
     int i;

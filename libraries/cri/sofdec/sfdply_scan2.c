@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_scan2.c */
 /* CRI Sofdec handles: creating, running, stopping and resetting one.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: SFTIM_InitHn (high; DW4's code) */
 #define SFTIM_InitHn Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate
@@ -26,7 +27,7 @@ void SFLIB_LockCs(int *cs);
 void SFLIB_UnlockCs(int *cs);
 int sfply_TrDestroy(SfdPly *h);
 
-/* One server step of a handle. An invalid handle is an error.
+/* Does one round of work for one decoder. Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_ExecOne
@@ -40,7 +41,8 @@ int SFD_ExecOne(void *sfd) {
     return 0;
 }
 
-/* Creates a handle with these parameters; 0 when they are wrong, after an error report, or when no handle is free.
+/* Makes a movie decoder with the settings given. Out: the decoder; 0 when the settings are wrong (reported) or all 8
+   places are taken.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_Create
@@ -61,8 +63,9 @@ void *SFD_Create(SfdCrePrm *prm, int arg) {
     return h;
 }
 
-/* Sets up a handle in the caller's work area (aligned to 32 bytes) with the creation parameters; 0 when the buffers or
-   the stream modules cannot be made.
+/* Builds a decoder in the working memory given: clears it, keeps the settings, clears the records, copies the
+   library's starting settings, and sets up the clock, the data areas and the stages. Out: the decoder, stopped; 0
+   when the areas or the stages cannot be made.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_InitHn
@@ -98,7 +101,8 @@ SfdPly *sfply_InitHn(SfdCrePrm *prm, int arg) {
     return h;
 }
 
-/* Stops a movie and builds its handle up again for the next.
+/* Stops a movie and rebuilds its decoder from scratch for the next one. A decoder that is already stopped is left
+   alone. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_Stop
@@ -121,7 +125,8 @@ int SFPLY_Stop(void *sfd) {
     return result;
 }
 
-/* Says that no more data comes. An invalid handle is an error.
+/* Tells a decoder that no more movie data is coming, so it can play out what it has and end. Out: 0. An invalid
+   decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_TermSupply
@@ -137,8 +142,9 @@ int SFD_TermSupply(void *sfd) {
     return 0;
 }
 
-/* Rebuilds a handle in place with its creation parameters and current conditions, keeping the supplied data's write
-   position when condition 8 asks for it.
+/* Rebuilds a decoder in place: frees its header, pipes and stages, then builds it again with the settings it was
+   made with and the settings the game has changed since. With the "keep the supplied data" setting on, the data
+   already written to its input is kept and marked as complete. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 int sfply_ResetHn(SfdPly *h) {

@@ -3,7 +3,8 @@
 /* netdnas: decodes a DER X.509 name (a SEQUENCE of SETs of name entries), numbering each entry with the SET it came
    from, and keeps a copy of the encoded bytes. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9FC88.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -37,8 +38,8 @@ extern void *memcpy(void *to, const void *from, size_t length);
 
 /* The error report is ASN.1 library 0xD, function 0xA7; c.line records the failing step, as SSLeay's macros do. */
 /* likely: d2i_X509_NAME (high; SSLeay's x_name.c function: same ASN.1 steps, SET numbering and line numbers)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FC88.c func_00B9FC88
 X509_NAME *func_006D0620(X509_NAME **a, unsigned char **pp, long length) {
     int set = 0;

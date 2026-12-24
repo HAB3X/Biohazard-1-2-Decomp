@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5600.c */
 /* netdnas: allocates a Montgomery context, flagged as one to free. Adapted from SSLeay 0.9.1b, crypto/bn/bn_mont.c
    (BN_MONT_CTX_new). licence: ssleay (see THIRD_PARTY.md)
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -69,8 +70,8 @@ extern void *func_006F09F0(size_t size); /* R_malloc */
 
 /* likely: BN_MONT_CTX_new (high; same instructions as nethttp's BN_MONT_CTX_new; name held: already a symbol of the
    game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5600.c func_00BA5600
 BN_MONT_CTX *func_006D5F98(void) {
     BN_MONT_CTX *ret;

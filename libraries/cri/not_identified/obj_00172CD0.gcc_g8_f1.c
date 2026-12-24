@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G8
 /* FILE 1 ONLY | libraries > cri > not identified > obj_00172CD0.gcc_g8_f1.c */
 /* CRI Sofdec player: how it keeps its frames in step.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/sofdec/obj_00172CD0.gcc_g8.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/sofdec/obj_00172CD0.gcc_g8.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define func_00172D50 mwPlyGetFrmSync
 #define func_00172DA0 MWSFD_GetFrmSync
 #define func_00175E88 MWSFD_IsEnableHndl

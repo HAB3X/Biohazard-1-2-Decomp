@@ -4,7 +4,8 @@
    Gregorian date, with BIGNUM arithmetic for the 64-bit seconds: kind 1 UTCTime "YYMMDDhhmmssZ" (14 bytes with the
    NUL), 2 GeneralizedTime "YYYYMMDDhhmmss.dZ" (17), 6 "YYYY:MM:DD:hh:mm:ss" (20), 3 the raw big-endian seconds with
    sign padding; other kinds: R_ERROR_BAD_FORMAT.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
@@ -17,9 +18,12 @@ extern char D_0071F890[];
 
 extern char D_0071F8B8[];
 
-/* @bug: the error returns after the first BN_new leave the scratch numbers allocated.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Writes a time record out in one of several formats: the short and long date texts used in certificates, a
+   colon-separated text, or raw seconds. The date is worked out from the seconds with big-number sums. Out: 0, or an
+   error for a bad value, format or room.
+   @bug: the error returns after the first BN_new leave the scratch numbers allocated.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_export.c time_mi_export
 int time_mi_export(scratch, kind, out, outLen, bufLen) void *scratch;
 int kind;

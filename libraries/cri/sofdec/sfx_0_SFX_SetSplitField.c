@@ -2,11 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfx_0_SFX_SetSplitField.c */
 /* CRI SFX: the output mode, interlaced or progressive.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Sets whether the handle's output is progressive. The member has the name of DW4's, whose SFX_SetSplitField sets the
-   same place.
+/* Sets whether a converter writes pictures out as whole images. It writes the same stored value as
+   SFX_SetSplitField.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetSplitField

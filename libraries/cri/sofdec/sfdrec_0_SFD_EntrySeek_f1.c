@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sfd_ob.h" /* Outbreak's layout */
@@ -12,7 +13,8 @@
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Gives the handle the record its seeks use; an invalid handle is an error.
+/* Gives a decoder the jump record (the notes a game supplies so that a movie can be started from any time, not only
+   its beginning). Out: 0. An invalid decoder record is an error.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_EntrySeek

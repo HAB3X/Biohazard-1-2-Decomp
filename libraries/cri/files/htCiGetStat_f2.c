@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > htCiGetStat_f2.c */
 /* CRI HTCI host files: a file's state.
    From a matched decomp.me scratch (decomp.me/scratch/4AwyM).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 

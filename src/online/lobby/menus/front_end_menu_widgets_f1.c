@@ -13,8 +13,9 @@
 
 void Screen_MakeKindWidgets(s32, s32);
 
-/* FrontMenu_NextState: moves the lobby's main menu on to its next state and builds the on-screen pieces of the
-   screen that comes next. In: a0, passed on; o, the menu's notes. Out: always 1.
+/* FrontMenu_NextState: moves the lobby's main menu (front end screen 10) on to its next step and builds the
+   on-screen pieces of the page that comes next (kind o[4] + 1). In: a0, handed on unused; o, the menu's notes: o[0]
+   its step, o[1] the step's sub-step, o[4] the page now shown, o[6] a counter cleared here. Out: always 1.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 s32 FrontMenu_NextState(s32 a0, u8 *o) {
@@ -27,8 +28,9 @@ s32 FrontMenu_NextState(s32 a0, u8 *o) {
 
 typedef struct { u8 unk0[0x26]; s16 unk26; s16 unk28; } ObWidgetPos;
 
-/* func_005C0490: writes a caption (the text D_005FAB20) in 24-dot letters just above an on-screen piece. In: a, not
-   used; p, the piece (its place is read from it). The name is its address.
+/* func_005C0490: writes "NO RECORD" (D_005FAB20) in 24-dot letters just above an on-screen piece, for an empty row
+   of a ranking. In: a, not used; p, the piece (unk26 and unk28 are its place across and down). The name is its
+   address.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 void func_005C0490(void *a, ObWidgetPos *p) {
@@ -37,7 +39,8 @@ void func_005C0490(void *a, ObWidgetPos *p) {
     draw_lobby_text(p->unk26, (s16)(p->unk28 - 0x18), 0, D_005FAB20);
 }
 
-/* func_005C0E70: writes the same caption above a piece of the full ranking list, for a row with no record. In: row,
+/* func_005C0E70: writes "NO RECORD" (D_005FAB20) above a piece of the full ranking list, for a row with no record.
+   In: row,
    slot and view, not used; w, the piece.
    Games: File 1 JP/US only.
    Versions: Japanese. */
@@ -47,8 +50,8 @@ void func_005C0E70(void *row, NetWidget *w, s32 slot, s8 view) {
     draw_lobby_text(w->x, (s16)(w->y - 0x18), 0, D_005FAB20);
 }
 
-/* func_005C1060: hides an on-screen piece and writes two fixed captions (D_005FAB50 and D_005FAB60) at set places on
-   the screen. In: w, the piece.
+/* func_005C1060: hides an on-screen piece and writes the two headings "SCENARIO MODE" (D_005FAB50) and "FREE MODE"
+   (D_005FAB60) at set places on the screen. In: w, the piece.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 void func_005C1060(u8 *w) {
@@ -61,8 +64,9 @@ void func_005C1060(u8 *w) {
     draw_lobby_text(0x10E, 0xF4, 0, D_005FAB60);
 }
 
-/* FrontEnd_GoToScreen10: sends the lobby to its screen 10, starting from that screen's first step. In: o, the lobby
-   screens' notes.
+/* FrontEnd_GoToScreen10: sends the lobby to its main menu (front end screen 10, run by FrontMenu_Run), starting from
+   its first step. In: o, the lobby screens' notes: o[0] the screen, o[1] its step, o[0xE] to o[0x11] the deeper
+   step counters, all cleared.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 void FrontEnd_GoToScreen10(u8 *o) {
@@ -76,10 +80,11 @@ void FrontEnd_GoToScreen10(u8 *o) {
 
 /* Screen_MakeKindWidgets: builds the on-screen pieces of one kind of lobby screen.
 
-   In: an unused value; kind, which screen. It removes the old pieces, then goes down that screen's list (it ends
-   with a negative number) and makes a piece for each entry, placed either from the table of places or by a position
-   number. Then it adds the screen's heading (number 0x16 plus the kind) and switches on the dark layer behind the
-   pieces.
+   In: an unused value; kind, which page of the main menu. It removes the old pieces, then goes down that page's list
+   (D_005E9F60, 12 bytes an entry, ending with a negative number) and makes a piece for each entry. An entry's place
+   number picks its spot from the table D_005E9F78; with the mark worth 0x80 (128) added, the rest of the number is
+   kept in the piece instead, for the piece to place itself. Then it adds the page's heading (heading 22 plus the
+   kind) and switches on the dark layer behind the pieces.
 
    Games: File 1 JP/US only.
    Versions: Japanese. */

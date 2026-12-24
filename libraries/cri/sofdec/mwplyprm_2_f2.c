@@ -2,13 +2,14 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwplyprm_2_f2.c */
 /* CRI Sofdec player: the sound volume.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define mwSfdGetOutVol func_001601B8
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char D_00227F68[];
 
-/* The volume of the movie's sound. 0, after an error report, when the player handle is not valid.
+/* Gives the volume of a movie's sound. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetOutVol

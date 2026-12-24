@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define Libc_Free free
 #define Libc_Memalign memalign
 typedef struct { int result; char pad[0x30C]; } McRes;
@@ -29,13 +31,13 @@ extern int strcmp(const char *, const char *);
    connection uses it.
    Step map: (1) check the kind; (2) get the list of that kind and find the name; (3) get the list of connections; (4)
    load each and see whether it uses the name; (5) load the one match.
-   Loads the network setting named `name` from path: finds it in the list of the given kind (mode 1 or 2), then loads
-   every entry of the kind-0 list and keeps the one whose name matches it; -12 when two match, -8 when none does.
-   match: the name test is an if/else on the mode with the match bookkeeping in each arm (as Syphon Filter's PAL build
-   of the same library has it), and `cnt` is the size each list is allocated and fetched with; with the mode test
-   folded into one strcmp, or with n1 and n2 passed straight, `found` and `match` take each other's places.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the name test is an if/else on the mode with the match bookkeeping in each arm (as Syphon Filter's
+   PAL build of the same library has it), and `cnt` is the size each list is allocated and fetched with; with the
+   mode test folded into one strcmp, or with n1 and n2 passed straight, `found` and `match` take each other's
+   places.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C7B8.c sceNetcnfifLoadEntryAuto
 int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *name, const char *dst) {
     McRes res;

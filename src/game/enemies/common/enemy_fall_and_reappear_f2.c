@@ -94,8 +94,9 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
 
    The pieces, by the number in act[2]:
         0, 1  play animation 2 to its end
-        2     fade out, 8 steps of 255 a frame; then not drawn
-        3     back: drawn, at the place D_0074E9C8, with full health; the room's record no longer says dead; its
+        2     fade out: its colour level (unkCE4, 255 is full) drops by 8 a frame, about 32 frames; then not drawn, and
+        the level is set back to full for next time 3     back: drawn, at the place D_0074E9C8, with full health; the
+        room's record no longer says dead; its
               next step is chosen
         5     hidden at once, then piece 3
 
@@ -119,6 +120,8 @@ void Enemy_ReappearAction(ActorF2 *a) {
     case 2:
         if (a->unkCE4 < 8) {
             a->act[2]++; /* on to the next piece */
+            /* Faded out: hide it, and put its colour level back to full for when it comes back. The original writes 0
+               first, then 0xFF. */
             a->unkCE4 = 0;
             a->visible = 0; /* not drawn */
             a->unkCE4 = 0xFF;

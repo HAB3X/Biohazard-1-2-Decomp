@@ -25,7 +25,7 @@ static inline void StartAction(DrawObjFull *o, s8 sub) {
     o->act[2] = 0;
     o->act[3] = 0;
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Draws *item (or keeps it, if already in hand) and waits for that animation. Returns 1 when the sequence is over:
@@ -52,7 +52,7 @@ s32 Char_DrawItemForUse(DrawObjFull *o, u8 *item) {
             o->act[3] = 0;
             Char_SaveStart(o); /* remember where it stands as this begins */
             o->act[3] = 0x3E;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 #else
             StartAction(o, 0x2F);
 #endif

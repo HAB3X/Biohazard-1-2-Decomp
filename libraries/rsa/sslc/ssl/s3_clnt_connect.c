@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
    The SSL 3 and TLS client handshake: ssl3_connect's state machine, CLIENT-HELLO, SERVER-HELLO and
    CERTIFICATE-VERIFY.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -116,8 +116,8 @@ int ssl3_check_cert_and_algorithm();
 #endif
 
 /* SSL-C: no time()/RAND_seed: the entropy goes to R_rand_add_entropy.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_connect
 #line 131
 
@@ -733,8 +733,8 @@ int ssl3_get_server_done();
 int ssl3_send_client_key_exchange();
 
 /* SSL-C: the return value of cert_verify_mac is checked.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_send_client_verify
 #line 1552
 

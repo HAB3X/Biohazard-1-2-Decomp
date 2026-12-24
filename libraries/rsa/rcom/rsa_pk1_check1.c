@@ -1,11 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rsa_pk1_check1.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1_check1.c). */
+/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1_check1.c).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* Checks a block of type 1 (00 01 FF..FF 00 message); the length of the message goes to *outlen.
- * Returns 0, or 2 when the padding is not valid.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Checks and removes signature-style filling from an RSA block, giving the data and its length. Out: 0, or 2 when
+   the filling is wrong.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_check1.c rsa_padding_check_pkcs1_type_1
 int rsa_padding_check_pkcs1_type_1(unsigned char *to, int *outlen, unsigned char *from, int flen, int num) {
     unsigned char *p;

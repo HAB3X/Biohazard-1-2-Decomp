@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_gettime.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the current time, from the disc drive's clock. The clock is read
-   again only once an alarm has marked the last reading as old. */
+   again only once an alarm has marked the last reading as old.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef union {
     unsigned char b[8]; /* BCD: seconds 1, minutes 2, hours 3, day 5, month 6, year 7 */
@@ -36,8 +38,8 @@ long maketime(int year, int month, int day, int hour, int min, int sec);
 /* Gives the current date and time in seconds, for the dates in web headers and cookies. Reading the console's clock is
    slow, so the last reading is kept and the clock is read again at most every half second. Out: the time, or -1 when
    the clock could not be read.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long sceHTTPLibGetTime(void) {
     CdClock now;
     int intr, id;

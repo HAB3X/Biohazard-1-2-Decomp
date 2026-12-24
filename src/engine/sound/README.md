@@ -62,7 +62,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `clear_sound_bank_queue` | Clears the sound bank load queue and points its buffer into the load area |
 | `query_sound_bank_request_state` | Bank i's load state: 0 when no load was ever queued for it (its sounds play at once), 1 when its load has finished (slotState 2), else -1 (still loading) |
 | `close_sound_bank_loader` | Closes the sound bank file that is being read (the queue's adxf) and clears the queue |
-| `SdrSeReq` | Queues a request to play sound key (bank &lt;&lt; 16 \| sound &lt;&lt; 8 \| ...); a negative volume, pan or pitch means the bank's own |
+| `SdrSeReq` | Queues a request to play sound key (bank &lt;&lt; 16 \| sound &lt;&lt; 8 \| ...); a negative volume, pan or pitch: the bank's own |
 | `SdrSeCancel` | Drop queued requests for the sound and queue a stop (opcode 8), once |
 | `SdrSeChg` | Queues a change of a playing sound's volume, pan or pitch (negative: leave it); returns 1 when none is given |
 | `SdrSeMasterVol` | Queues a change of the sound effects' master volume |
@@ -94,12 +94,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `lookup_sound_archive_name` | Returns the index of a sound archive member in the game's name table, or a negative number when it is not listed |
 | `find_sound_archive_member` | Looks a sound archive member name up in partition 3's table of 420 names |
 | `enqueue_sound_bank_load` | Queues loading sound bank name into slot (-1 if it can't now) |
-| `pop_sound_bank_queue_slot` | Take the next request |
+| `pop_sound_bank_queue_slot` | Takes the next request off the bank queue (eight places, used round and round) |
 | `queue_sound_bank_transfers` | Send a loaded .snd file to the driver as bank `slot`; keeps its sound table for the game |
-| `SoundBank_ServiceQueue` | Once a frame: work on the bank queue |
+| `SoundBank_ServiceQueue` | Once a frame, works on the bank queue: reads the next queued bank's file and sends it to the sound driver, a step at a time, so loading a bank never stops the ... |
 | `adxm_lock_counted` | Takes the ADXM lock on the first call and counts each nested call |
 | `adxm_unlock_counted` | Counts one nested lock down and releases the ADXM lock on the last one |
-| `install_sound_bank_and_wait` | Send a bank and wait until the driver has it |
+| `install_sound_bank_and_wait` | Sends a loaded bank to the sound driver as slot `slot` and waits until the driver has it |
 | `read_snd_file_and_install_bank` | Reads a bank's .snd file into the load buffer and installs it in the given sound slot |
 | `load_common_sound_bank` | Installs the common sound bank, in slot 0 |
 | `flSndSetRev` | Sets the reverb mode, depth, delay and feedback of one sound core |
@@ -107,8 +107,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `load_start_sound_bank` | Loads front-end sound bank 0 |
 | `play_bank_sound` | Plays sound `id` of sound effect bank `bank`, then the sounds chained after it |
 | `change_bank_sound` | Changes sound `id` of bank `bank` (and those chained after it) as it plays: volume (scaled from the table's) and pan (-1: the table's), with the table's random ... |
-| `request_sound_default_params` | Play a sound effect (the table's volume and pan) |
-| `attenuate_spatial_sound_and_request` | Play a sound effect at pos (volume and pan from the listener, table k), once or (once 0) with flag |
+| `request_sound_default_params` | Plays a sound effect with the volume and pan (left-right place) its table gives |
+| `attenuate_spatial_sound_and_request` | Plays a sound effect at place pos: as loud and as far left or right as the listener hears it from there (falloff table k), once, or (once 0) with flag |
 | `request_bank12_actor_sound` | Plays a sound from bank 12 at an actor's position |
 | `request_bank12_random_actor_sound` | Plays at o one of two sounds of bank 12, picked at random from the pair of o's character |
 | `play_other_room_character_sound` | Plays a nearby player's sound se (0: the one their held item asks for) when it isn't ours and is within 2000 of us |
@@ -116,7 +116,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `service_room_sound_following_actor` | A slot's bank 2 sound: starts it at the position copy_sound_source_position gives for unk24, then keeps its volume and pan up to date every fifth frame |
 | `request_bank8_sound_at_pos` | Plays a sound from bank 8 plus the given bank number at a position |
 | `request_class1_actor_sound` | Plays a bank 13 sound at a type-1 actor's position; other actors make no sound |
-| `request_bank2_sound_unremapped` | Sound id of bank 2, at pos when there is one |
+| `request_bank2_sound_unremapped` | Plays sound id of bank 2, at pos when there is one |
 | `request_bank1_sound_at_pos` | Plays a bank 1 sound at a position, or at default settings when no position is given |
 | `test_actor_sound_selector_not_one` | Tells whether the floor sound under the actor (the low byte of func_5445D0's answer) is anything but 1 |
 | `request_spatial_actor_sound_bank12` | Sound se of bank 12 at o's position, when o has a voice (unk554) or a flag (unk31[2], byte 0x33) |
@@ -136,14 +136,14 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `play_footstep_sound` | A character's footstep (kind 0/1 left and right foot, 2, 3, 4): bank 3's sound for it (players add their floor's, get_footstep_sound_offset) at its feet, plus ... |
 | `install_merged_sound_bank_and_wait` | Merges the pieces into work and sends them as bank slot (waiting until the driver has it) |
 | `combine_sound_payloads` | Builds a bank's sound info table from two payloads and prepares the combined bank for the sound driver; returns -1 for a slot above 15 |
-| `stage_enemy_sound_bank_data` | The bank's table and its first piece's waves: {.., 0x18 table offset, 0x1C size, 0x20 info offset, 0x24 info size} with the table and the waves after a ... |
+| `stage_enemy_sound_bank_data` | Gets the enemy sound bank ready to send: the bank's table and its first piece's waves, at the places its header gives (the table at 0x18, its size at 0x1C, the ... |
 | `flSndJointInit` | Starts a merged sound bank by recording where the sequence and wave data go and clearing the counts |
-| `load_s01_npc00_sound_bank_slot13` | The NPC voice bank |
+| `load_s01_npc00_sound_bank_slot13` | Loads the sound bank s01_npc00 (from its name, the voices of the people who are not players) into slot 13 |
 | `flSndAllStop` | Stops every sound on the sound driver |
 | `merge_sound_bank_metadata` | Combines the headers of several sound banks into the single header of the merged bank: the waves, samples, sample sets and programs of each bank after the ones ... |
 | `install_room_sound_bank_3` | Sends a bank into slot 3 (the room's) |
 | `install_room_sound_bank_2` | Sends a bank into slot 2 |
-| `request_bank1_sound_no_owner` | Sound id of bank 1: at pos when given, else plain |
+| `request_bank1_sound_no_owner` | Plays sound id of bank 1: at pos when one is given, else with default settings |
 | `request_class1_actor_sound_bank13` | Plays a bank 13 sound at a type-1 actor's position |
 | `request_actor_sound_or_class1_remap` | A hit's sound se: an enemy's own (se 0, 6, 0x19: its sounds 6, 8, 9), or for a player the item in hand's (bank 8 + kind) when func_00584790 knows the item |
 | `request_actor_sound_by_type` | A character's sound se at its position: a player's from its bank (8 + player; with rnd 1, se or the one after it at random), an NPC's or enemy's (types 2 and ... |

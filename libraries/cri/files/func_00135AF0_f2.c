@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00135AF0_f2.c */
 /* CRI CVFS files: starting a write.
    From a matched decomp.me scratch (decomp.me/scratch/iaKiB).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 

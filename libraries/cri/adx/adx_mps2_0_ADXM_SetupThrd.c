@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define adxm_waiting_main_th_flag adxm_vsync_waiting

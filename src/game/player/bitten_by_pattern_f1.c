@@ -19,7 +19,7 @@ void Char_BittenByPattern(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
@@ -49,7 +49,7 @@ void Char_BittenByPattern(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
     case 0:
@@ -83,7 +83,7 @@ void Char_BittenByPattern(DrawObjFull *o) {
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -153,10 +153,10 @@ void Char_BittenByPattern(DrawObjFull *o) {
             case 10:
                 if (o->type == ACTOR_TYPE_NPC) {
                     o->status |= 0x10000000;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     o->status &= ~0x10000000;
                 } else {
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
                 break;
             }

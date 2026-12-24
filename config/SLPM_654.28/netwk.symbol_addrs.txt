@@ -4982,7 +4982,7 @@ OverlayDialog_Countdown = 0x00542540; // type:func
 // src: BEHAVIOUR draws a caption beside the buttons of the connection ended screens
 ConnEnded_DrawCaption = 0x005A9570; // type:func
 // src: BEHAVIOUR lobby callback: someone else left the room
-Room_OtherLeftCallback = 0x0054E8E0; // type:func
+Annex_AddArrivingMember = 0x0054E8E0; // type:func
 // src: BEHAVIOUR pictures 0x17 and 0x18 glow in a sine
 TitlePictures_Glow = 0x005D3E30; // type:func
 // src: BEHAVIOUR the plaza list's task: asks for the list, then enters the plaza

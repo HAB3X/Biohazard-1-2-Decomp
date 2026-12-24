@@ -17,7 +17,7 @@ void GammaHunter_ChooseAction(Thing *t);
    sub-step 5 starts the motion again.
    File 2 only. */
 void func_005817F0(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -106,7 +106,7 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
    then gets up through action 4, step 7; sub-step 5 starts the motion again.
    File 2 only. */
 void func_00581BA0(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:

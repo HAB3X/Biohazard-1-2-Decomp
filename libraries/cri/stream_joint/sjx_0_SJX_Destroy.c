@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjx_0_SJX_Destroy.c */
 /* CRI joint exchange between the EE and the IOP (SJX): ending a link.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sj.h"
 #include "cri/dtx.h"

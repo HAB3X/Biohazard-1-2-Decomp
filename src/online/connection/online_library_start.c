@@ -12,9 +12,9 @@
 
 
 /* CnInetNetworkInitialize_online: in-game network, network initialize online.
-   Switches the game's online library on, as play goes online. It sets the library's
-   "on" marks, puts its state at 2, clears a slot number to -1 (none), and tells the network program which of its
-   set-ups to use (number 2). What the members x02 and x08 are is not known.
+   Switches the game's online library on, as play goes online. In the library's notes (cng_net_lib_w) it sets the
+   "on" mark and x02 to 1, puts its state at 2 and x08 at -1, and tells the network program which of its set-ups to
+   use (number 2). What x02, x08, state 2 and set-up 2 stand for is not known yet; -1 is often "none" in this code.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C670

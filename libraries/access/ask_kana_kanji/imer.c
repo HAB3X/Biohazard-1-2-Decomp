@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define henkan_mode D_0023C160
@@ -98,8 +99,8 @@ int ignore_syn();
 int setu_point();
 
 /* Takes a block from the engine's memory for a clause. Out: the block, or 0 when none is free.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247B10
 BS *alloc_bsmem(void) {
     void *r;
@@ -112,8 +113,8 @@ BS *alloc_bsmem(void) {
 }
 
 /* Takes a block from the engine's memory for a candidate. Out: the block, or 0 when none is free.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247B70
 KH *alloc_khmem(void) {
     void *r;
@@ -126,8 +127,8 @@ KH *alloc_khmem(void) {
 }
 
 /* Frees a list of ending chains (see pword_list).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247BD0
 void free_pwmemlist(PWM *p) {
     PWM *n;
@@ -141,8 +142,8 @@ void free_pwmemlist(PWM *p) {
 
 /* Frees a list of words found for a typed character place, and tells the dictionary their entries are no longer
    needed. Neighbouring words that share one entry release it once.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247C10
 void free_chmemlist(CH *c) {
     CH *n;
@@ -163,8 +164,8 @@ void free_chmemlist(CH *c) {
 }
 
 /* Frees a list of clauses.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247CB0
 void free_bsmemlist(BS *b) {
     BS *n;
@@ -177,8 +178,8 @@ void free_bsmemlist(BS *b) {
 }
 
 /* Frees a list of candidate records.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247CF0
 void free_khmemlist(KH *k) {
     KH *n;
@@ -191,10 +192,11 @@ void free_khmemlist(KH *k) {
 }
 
 /* Chooses the best clause to start at a typed character place, by scoring each one. In: `pos`, the place; `end`, where
-   the text ends; `len`, a length the clause must have, or negative for any. Out: the chosen clause's length; -1 when
-   there is no clause or more typing is needed to decide.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   the text ends; `len`, when not negative, only clauses of this length are scored afresh (the choice in step 2 is
+   still made among all the clauses there, by score). Out: the chosen clause's length; -1 when there is no clause or
+   more typing is needed to decide.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247D70
 int bs_prefer(int pos, int end, int len) {
     BS *b;
@@ -230,8 +232,8 @@ int bs_prefer(int pos, int end, int len) {
    characters and 17 for each of the follower's; a clause with nothing after it gets 17 for each character and 50 more.
    Added to that are the clause's carried-over score and the grammar score of the pair. In: `pos`; `b`, the clause;
    `next`, the follower or 0. Out: the score.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247EA0
 int calc_point(int pos, BS *b, BS *next) {
     int a;
@@ -255,8 +257,8 @@ int calc_point(int pos, BS *b, BS *next) {
 /* Gives a clause its score: the best it reaches with any of the clauses that can follow it. In: `b`, the clause;
    `pos`, where it starts; `end`, where the text ends. Out: 0; -1 when the followers are not known yet and more typing
    is needed.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int bs_point(BS *b, int pos, int end) {
     BS *n;
     u16 best;

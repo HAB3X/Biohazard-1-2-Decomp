@@ -3,18 +3,16 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
    op_call: the coder opcode that calls the installed callback with three operands, in mode 1 past the current item's
    first value byte.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
-/*
- * Calls the installed handler with the registers and three operands. In
- * mode 1 the current item is advanced by one value byte (len--,
- * data++) for the duration of the call.
- */
-/* @bug: in mode 1 with no current item the null item is dereferenced.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* The script step "call the caller's function": hands the present item and three values to the function installed in
+   the runner. Out: its answer; 2 when there is no item or function.
+   @bug: in mode 1 with no current item the null item is dereferenced.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op.c op_call
 int op_call(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int status;

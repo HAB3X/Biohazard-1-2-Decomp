@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB1F50.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_DigestUpdate: feeds bytes into the context's digest.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/rcom_digest.h"
 

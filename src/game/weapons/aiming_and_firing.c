@@ -250,7 +250,7 @@ void Char_StepAim(DrawObjFull *o) {
         o->aimWait = gOptionsHalfRate[0] ? 5 : 10;
 #endif
     case AIM_STEP(0xA):
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         if (flags) {
             select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 0);
@@ -272,7 +272,7 @@ void Char_StepAim(DrawObjFull *o) {
     case AIM_STEP(0xC):
         o->act[2]++; /* on to the next piece */
         o->aimPitch = 0;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->character) {
         case CHARACTER_KEVIN:
@@ -307,7 +307,7 @@ void Char_StepAim(DrawObjFull *o) {
     case AIM_STEP(0xF):
         o->act[2] = AIM_STEP(0x10);
         o->flags |= 0x800;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->character) {
         case CHARACTER_MARK:
@@ -422,7 +422,7 @@ void Char_StepFire(DrawObjFull *o) {
     case 0x16:
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, VER(0x307E, 0x3070), 0.0f, 10.0f);
         Char_StartMotion(o, 0x206C, 0.0f, 10.0f);
@@ -673,7 +673,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
                 if (o->character == CHARACTER_KEVIN && o->motionTracks[0].frame < 32.0f) {
                     request_class0_actor_sound(o, (random_number(1) & 1) + 3);
                 }
-                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(o);
                 Char_StartMotion(o, 0x307B, 0.0f, o->character == CHARACTER_KEVIN ? 20.0f : 10.0f);
                 o->act[2] = 0x19;
@@ -744,7 +744,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
                     }
                 }
                 lower_weapon(o, MOTION_IDLE_AFTER_SHOT, 10.0f);
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 break;
             case 4:
             case 5:
@@ -789,7 +789,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
                 start_step(o, 2, 1);
             }
             lower_weapon(o, MOTION_IDLE_AFTER_SHOT, 10.0f);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     }
@@ -1241,7 +1241,7 @@ void Char_StepAimBlend(DrawObjFull *o) {
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, D_006F17B2[(u16)style][o->unkBCA[3]], 0.0f, 14.0f);
         break;
@@ -1458,7 +1458,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         if (o->unk1E4 >= 26.0f) {
             o->act[2] = 4;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 4:
@@ -1480,7 +1480,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         if (o->unk1E4 >= 24.0f) {
             o->act[2] = 7;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 7:

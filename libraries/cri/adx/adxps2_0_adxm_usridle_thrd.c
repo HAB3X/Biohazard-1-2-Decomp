@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_usridle_thrd.c */
 /* CRI ADX on the PS2: the two idle threads' functions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxm_border_request adxm_goto_border_flag
 #define adxm_usridle_exit_request adxm_usridle_loop

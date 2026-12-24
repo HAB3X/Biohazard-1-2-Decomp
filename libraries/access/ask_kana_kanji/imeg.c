@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -19,8 +20,8 @@ void flush_pages();
 
 /* Writes the changed parts of the dictionary back and closes it. Out: 3 when done, -3 when none is open, -2 when the
    file would not close.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240380
 int dic_close(void) {
     if (dic_fd == -1) {

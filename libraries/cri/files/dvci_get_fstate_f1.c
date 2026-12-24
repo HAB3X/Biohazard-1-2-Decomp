@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > files > dvci_get_fstate_f1.c */
 /* CRI DVCI disc files: a file's position from the cache.
-   From a matched decomp.me scratch (decomp.me/scratch/Z4ZvM). */
+   From a matched decomp.me scratch (decomp.me/scratch/Z4ZvM).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef unsigned char u_char;
 typedef unsigned int u_int;

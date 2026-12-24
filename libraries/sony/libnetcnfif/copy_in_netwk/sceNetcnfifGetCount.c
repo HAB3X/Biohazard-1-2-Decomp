@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
@@ -19,8 +21,8 @@ extern void Libc_Strcpy__as_strcpy(char *, const char *);
 /* Asks how many saved connection settings of one kind there are. The settings screens use it to size their list. In:
    `name`, the settings file; `x`, the kind. Out: the request's result; the count is collected with
    sceNetcnfifGetResult.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C628.c sceNetcnfifGetCount
 int sceNetcnfifGetCount(const char *name, int x) {
     McArg *p;

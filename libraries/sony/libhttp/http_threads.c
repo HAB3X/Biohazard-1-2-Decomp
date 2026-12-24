@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_threads.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), its I/O threads on the PS2: one receives and one sends while the
    caller waits on a semaphore, with a kernel alarm for the timeout. Written from the original code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/scehttp_2.h"
 #include "nethttp/libhttp_kernel.h"
 
@@ -37,8 +38,8 @@ void run_http_send_worker(struct sceHTTPClient *conn);
 /* Receives bytes on a web connection, through the secure layer when the connection has one. In: `conn`; `buf`, `len`,
    where to put them and how many; `once`, set to make a single receive and return whatever came. Out: the bytes
    received; a negative number on failure (the connection's error numbers are then set).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
     int left = len;
     int n;
@@ -75,8 +76,8 @@ int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
 /* Sends bytes on a web connection, through the secure layer when the connection has one. In: `conn`; `buf`, `len`, the
    bytes; `once`, set to make a single send and return however many went. Out: the bytes sent; 0 or a negative number
    on failure.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) {
     int left = len;
     int n;
@@ -109,8 +110,8 @@ int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) 
 /* The whole life of a web connection's "receive" helper job. Each time it is woken it receives the data asked for,
    stores the result, and wakes the asker. Running the receive here lets the asking job give up when a time limit
    passes. It never returns. In: `conn`, the connection.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void run_http_receive_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
@@ -141,8 +142,8 @@ void run_http_receive_worker(struct sceHTTPClient *conn) {
 
 /* The whole life of a web connection's "send" helper job. Each time it is woken it sends the data asked for, stores
    the result, and wakes the asker. It never returns. In: `conn`, the connection.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void run_http_send_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
@@ -171,12 +172,11 @@ void run_http_send_worker(struct sceHTTPClient *conn) {
     }
 }
 
-/* The alarm that ends a receive that takes too long. */
 /* Runs when the time limit on a receive passes. Adds the time waited to the connection's timer, marks the receive as
    timed out, and wakes the asker. Out: 0, so the alarm does not ring again.
    likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
     unsigned int sec;
@@ -195,8 +195,8 @@ int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned
 
 /* Runs when the time limit on a send passes. Adds the time waited to the connection's timer, marks the send as timed
    out, and wakes the asker. Out: 0, so the alarm does not ring again.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int salarm_handler(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
     unsigned int sec;
@@ -216,8 +216,8 @@ int salarm_handler(int id, unsigned long long scheduled, unsigned long long actu
 /* Makes a web connection's two helper jobs (one that receives, one that sends) and the four locks they work with. In:
    `conn`; `size`, the memory for each job; `priority`. Out: 0, or -1 when anything could not be made (what was made is
    removed again).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) {
     struct SemaParam sema;
     struct ThreadParam thread;
@@ -281,12 +281,13 @@ fail:
 /* Opens a web connection to the server in the connection's address. The lobby's web pages call it before each request.
    It either waits until the connection is open, or does the opening on a job of its own and returns at once.
    In: `conn`. Out: 0 when open (or started), -1 on failure.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPOpen(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
-    /* match: holds the -1 the thread ids are compared with and reset to; written as literals, the compiler takes
-       StartThread's result for it after the failure test and keeps one register more */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. holds the -1 the thread ids are compared with and reset to; written as literals, the
+       compiler takes StartThread's result for it after the failure test and keeps one register more */
     int none;
 
     /* Step 1. Refuse while a request is running. */
@@ -306,8 +307,9 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
         xfree(conn->open_stack);
         conn->open_thread = none;
     }
-    /* match: here and below the error is stored without HTTP_SET_ERROR, whose loop note keeps the store out of the
-       following delay slot */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. here and below the error is stored without HTTP_SET_ERROR, whose loop note keeps the
+       store out of the following delay slot */
     conn->open_stack = xmalloc(conn->open_stack_size);
     if (conn->open_stack == 0) {
         conn->client_error = -1002;

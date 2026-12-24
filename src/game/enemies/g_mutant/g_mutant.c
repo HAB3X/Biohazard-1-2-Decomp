@@ -290,7 +290,7 @@ void GMutant_PlayMotion6Step(Thing *t) {
 void GMutant_Dead(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->parts[33] |= 1;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     gGMutantAttacker = FIELD(t, s32, 0x11C);
     D_006E0550[t->act[1]](t);
     if (Enemy_TickEverySecond(t) != 0) {

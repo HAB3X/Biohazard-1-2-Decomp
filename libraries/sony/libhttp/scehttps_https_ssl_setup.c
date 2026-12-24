@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    HTTPS set-up and diagnostics: installing the allocator hooks and client method, converting certificate times and
    printing a certificate and its names.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_acc1_len Read_dump_buf_len
@@ -49,8 +49,8 @@ extern char D_0071A9C8[];
 /* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages, and
    picks the protocol version. In: `mode`, 0 for "any version the server accepts", 1 for SSL 2, 2 for SSL 3, 3 for TLS
    1. Out: 0, or a negative number on failure or an unknown mode.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_ssl_setup
 #line 68
 
@@ -106,8 +106,8 @@ extern char D_0071B028[];
    store dates with a two-digit year or with four. A two-digit year of 50 or more is read as 19xx, and under 50 as
    20xx. In: `out`, where to write; `type`, 23 for the two-digit form; `data`, `len`, the stored date. Out: 0, or -1
    when the stored date has the wrong length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_asn1_time_to_str
 int create_cert_time(char *out, int type, const char *data, long len) {
     if (type == 23) {
@@ -154,8 +154,8 @@ extern char D_0071B088[];
    0x08: not after its end date; bit 0x20: use the library's own copy of a certificate when it holds one of the same
    name); `err`, where to put the error number. Out: 0 when all are in date; 10 when one is not (`err` -2005 for not
    yet valid, -2004 for expired); -1 when the clock or a date could not be read (`err` -2003).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_check_expiration, with the PS2 clock in place of time()
 int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     sceCdCLOCK clock;
@@ -288,8 +288,8 @@ out:
 }
 
 /* Does nothing useful: two empty loops left where developers' output was taken out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_busy_wait
 void signal_output(void) {
     int i;
@@ -330,8 +330,8 @@ extern char D_0071B290[];
 
 /* Prints a certificate's details for developers: version, the dates it is valid between, key size, serial number, who
    issued it and to whom. A player never sees it. In: `x`, the certificate.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_dump_cert
 void print_cert_info(X509 *x) {
     char buf[64];
@@ -369,8 +369,8 @@ extern char D_0071B2D0[];
 
 /* Prints the name in a certificate (its owner's or its issuer's) for developers: first on one line, then part by part
    (country, organisation and so on). In: `name`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_dump_name
 void print_name_info(X509_NAME *name) {
     char buf[512];

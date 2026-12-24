@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > obj_00190910.gcc.c */
 /* CRI Sofdec user output (SFUO): getting a place to write.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00190910.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00190910.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define func_00180180 SFLIB_SetErr
 #define func_00190950 SFUO_GetWrite
 

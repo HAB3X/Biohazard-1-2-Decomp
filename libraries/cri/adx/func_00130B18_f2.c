@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_00130B18_f2.c */
 /* CRI ADXSTM streams: the state of a stream's file.
    From a matched decomp.me scratch (decomp.me/scratch/1JC65).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef signed char Sint8;

@@ -1,7 +1,10 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9EC90.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_UTCTIME_check.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9EC90.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
+      src/overlays/https/func_00B9EC90.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct asn1_string_st {
     int length;
@@ -11,8 +14,8 @@ typedef struct asn1_string_st {
 
 /* @bug: the tests after each step use > where >= is needed, so a string that ends early is read one byte past its
    end (as SSLeay 0.9.1b does).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90
 int ASN1_UTCTIME_check(ASN1_STRING *d) {
     /* min is initialized to {0, 1, 1, 0, 0, 0, 0, 0}. */

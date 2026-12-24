@@ -2,7 +2,8 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the dictionary's synonym references.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
 typedef struct SYN {
@@ -19,12 +20,11 @@ u8 *next_wd(u8 *p, u8 *end);
 /* Lists the grammar classes of the words in a dictionary entry, without repeats and at most 32, noting the highest
    "recently used" value. In: `p`, the entry; `list`, the list; `count`, how many it holds already; `longest`, the
    highest value so far, updated. Out: the new count.
-   Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the
-   longest reading length in *longest. Returns the new count.
-   match: the parameter is the pointer that walks the entries, and the record's start is kept in a local of its own
-   for the header reads; with one variable for both, the header bytes are read into other registers.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the parameter is the pointer that walks the entries, and the record's start is kept in a local of
+   its own for the header reads; with one variable for both, the header bytes are read into other registers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
     SYN *base;
     u8 *end;

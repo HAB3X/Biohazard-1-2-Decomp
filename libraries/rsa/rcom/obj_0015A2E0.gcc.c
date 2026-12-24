@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > obj_0015A2E0.gcc.c */
 /* NETHTTP.BIN: SSL-C: the RSA private-key decoding table, and the callback RSA verifies with.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_0015A2E0.gcc.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 unsigned char D_00718730[504] = {
     0x80, 0x82, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x60, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -40,11 +41,17 @@ unsigned char D_00718730[504] = {
 };
 extern int (*D_00718728)();
 
+/* Gives the script that reads an RSA private key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A348
 void *OP_rsa_pkcs1_private_key_decode(void) {
     return D_00718730;
 }
 
+/* Registers the function used to check an RSA signature.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A368
 void RSA_set_verify_cb(int (*cb)()) {
     D_00718728 = cb;

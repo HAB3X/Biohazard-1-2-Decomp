@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfx_0_SFX_Init.c */
 /* CRI SFX: setting up the library.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
@@ -12,7 +13,8 @@ char *sfx_GetVersionStr(void);
 void sfx_InitLibWork(void);
 void SFXSUD_Init(void);
 
-/* Sets up the library once; later calls do nothing.
+/* Starts the picture converter library once: its shared record and its extra-data, depth and see-through parts.
+   Later calls do nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_Init

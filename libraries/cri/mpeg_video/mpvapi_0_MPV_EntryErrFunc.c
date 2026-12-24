@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvapi_0_MPV_EntryErrFunc.c */
 /* CRI MPV movie decoder: a handle's error function and error record.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
@@ -23,7 +24,6 @@ void MPV_SetErrFunc(MpvHn *mpv, int (*fn)(void *arg), void *arg) {
     err->arg = arg;
 }
 
-/* Copies a handle's error record. */
 /* Copies out a picture decoder's error record. Out: 0, or error 0xFF030204.
    likely: MPV_GetErrInf (high; m2v_GetErrInf's code on the MPV handle)
    Games: Both games.

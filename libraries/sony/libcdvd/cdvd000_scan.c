@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define init_thid my_thid
@@ -105,7 +106,7 @@ extern char D_00219180[];
 /* Looks up a file on the disc by name, on a chosen layer of a two-layer DVD, and reports where it is and how big.
    In: `fp`, where to put the answer; `name`, the file's path; `layer`, 0 or 1. Out: 1 when found, 0 when not found or
    the drive was busy.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in cdvd000_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdLayerSearchFile
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
@@ -240,7 +241,7 @@ extern char D_00219220[];
 /* The check every short command (clock, tray, error number) makes before it is sent to the drive. In: `cmd`, the
    command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when the drive
    is busy.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libcdvd_1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_scmd_prechk
 int _sceCd_scmd_prechk(int cmd)  {
@@ -361,7 +362,7 @@ extern char D_002192B8[];
    been opened and shut.
    In: `mode`, 0 to wait for the answer, 1 to return at once (8 is the library's own no-wait form). Out: 2 when the
    disc is ready, 6 when it is not (-1 in mode 8 when the drive is busy).
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in cdvd000_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady
 int sceCdDiskReady(int mode)  {

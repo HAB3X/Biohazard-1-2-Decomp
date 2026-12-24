@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_lockid_new: returns the identifier of an application lock of this name, creating it after the 27 built-in ones;
    0 on failure. Derived from SSLeay / OpenSSL (notice below).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/cryptlib.c (CRYPTO_get_new_lockid).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -79,6 +80,9 @@ extern int strcmp(const char *left, const char *right);
 
 extern char *BUF_strdup(const char *name);
 
+/* Gives a new lock number for a named purpose, adding the name to the list of extra locks. Out: the number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC0418.c func_00BC0418
 int R_lockid_new(char *name) {
     int count = R_lock_num();

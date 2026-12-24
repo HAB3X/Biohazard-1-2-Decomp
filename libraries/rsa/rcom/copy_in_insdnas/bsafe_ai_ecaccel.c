@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_ecaccel.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_ecaccel.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_ecaccel.c
@@ -16,7 +17,8 @@
 
 extern unsigned char AIT_ECAcceleratorTablePointer[12];
 
-/* Returns the algorithm info type ECAcceleratorTable.
+/* Hands back the descriptor for "a speed-up table for elliptic-curve sums". (An algorithm is chosen in this library
+   by passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_ECAcceleratorTable(void **info)
@@ -25,9 +27,8 @@ int AI_ECAcceleratorTable(void **info)
     return 0;
 }
 
-/* Returns 0 at once if the table is already registered under its own tag; otherwise needs an entry
- * under AIT_ECAcceleratorTablePointer, fills it with a copy of header and clears flag 4 of the
- * algorithm object.
+/* Stores a speed-up table for elliptic-curve sums in an algorithm record, unless one is already there. Out: 0, or an
+   error when the record is not ready for it.
    Games: File 2 only.
    Versions: Japanese. */
 int AIT_ECAcceleratorTableAddInfo(void *key, BsafeAlgorithmObj *obj, void **header)

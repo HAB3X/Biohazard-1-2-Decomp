@@ -36,7 +36,7 @@ void func_0060D7E0(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E010);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -99,7 +99,7 @@ void func_0060E340(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0071E088);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

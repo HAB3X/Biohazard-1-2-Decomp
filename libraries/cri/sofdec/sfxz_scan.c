@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxz_scan.c */
 /* CRI SFX, depth part (SFXZ): its work, and converting a frame's depth picture to a Z buffer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
@@ -24,8 +25,8 @@ extern char D_00222AB0[];
 extern char D_00222CD8[];
 extern char D_00222D08[];
 
-/* Clears the depth part's work, with room for 8 handles.
-   Games: Both games.
+/* Clears the depth part's shared record, with room for 8 depth records, and chooses depth memory kind 0.
+   Games: Both games; File 1 also has its own copy in sfxzmv_InitLibWork_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_InitLibWork
 void sfxzmv_InitLibWork(void) {
@@ -34,11 +35,12 @@ void sfxzmv_InitLibWork(void) {
     SFXZ_SetZbufType(0);
 }
 
-/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
-   declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
-   it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
-/* The first free depth handle, or 0.
-   Games: Both games.
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library declares the
+   identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads it. God
+   Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
+/* Finds a free depth record. Out: the record, or 0.
+   Games: Both games; File 2 also has its own copy in sfxz_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_SearchFreeHn
 SfxZHn *sfxzmv_SearchFreeHn(void) {
@@ -56,8 +58,8 @@ SfxZHn *sfxzmv_SearchFreeHn(void) {
     return 0;
 }
 
-/* Converts a frame's depth picture to Z values of zbit bits at arg; an error when no depth range is set or the frame
-   format has no conversion.
+/* Converts a depth-movie picture into depth values of the wanted size, by the layout the picture was decoded in. The
+   depth range must have been set first. A missing range or a layout with no conversion is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmZcmn
@@ -83,7 +85,9 @@ void sfxcnv_CnvFrmZcmn(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
     }
 }
 
-/* Converts planar YCC: the depth picture is the lower half of the frame.
+/* Converts the depth half of a picture in separate parts into 16-bit or 32-bit depth values: the depth is carried as
+   brightness in the lower half of the picture. The table for this picture is built first. In this build the
+   conversions it calls are empty.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmYcc420plnToZ
@@ -133,7 +137,8 @@ void sfxcnv_CnvFrmYcc420plnToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
     }
 }
 
-/* Converts ARGB8888 macroblocks: only 32-bit Z has a conversion.
+/* Converts the depth half of a picture in 32-bit colour blocks into 32-bit depth values, building this picture's
+   table first. There is no 16-bit conversion for this layout.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmArgb8888mbToZ

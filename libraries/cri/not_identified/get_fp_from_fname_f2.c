@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > not identified > get_fp_from_fname_f2.c */
 /* CRI DVCI disc files: finding a file in a directory's list.
-   From a matched decomp.me scratch (decomp.me/scratch/zq8nD). */
+   From a matched decomp.me scratch (decomp.me/scratch/zq8nD).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define dvci_stricmp compare_equal_length_filenames_with_ASCII_case_and_slash_equivalence_candidate
 
 typedef unsigned char u_char;

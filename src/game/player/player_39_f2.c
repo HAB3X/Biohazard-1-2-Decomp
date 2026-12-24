@@ -155,7 +155,7 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
         a->goalYaw = a->savedYaw;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_006D5970);
         *(Vec3Copy *)a->start = *(Vec3Copy *)a->pos;

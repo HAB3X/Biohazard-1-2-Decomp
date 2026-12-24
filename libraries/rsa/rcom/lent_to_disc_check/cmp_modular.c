@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_modular.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_modular.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_modular.c
 /*
@@ -11,10 +12,10 @@
 #include "rcom/cmp.h"
 
 
-/* dst = (a + b) mod m for reduced a and b: one conditional subtraction, CMP_ModularReduce only as
- * the fallback.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Adds two big numbers and takes the remainder by the modulus; for inputs already below the modulus one subtraction
+   is enough. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModAdd(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt t;
@@ -38,10 +39,9 @@ int CMP_ModAdd(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
     return rc;
 }
 
-/* dst = (a - b) mod m: with a >= b the difference is reduced; otherwise m - (b - a), reducing b - a
- * first when it exceeds m (a zero remainder gives 0, not m).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Subtracts one big number from another and brings the answer into the range 0 to the modulus. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModSubtract(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt t;
@@ -80,9 +80,9 @@ int CMP_ModSubtract(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
     return rc;
 }
 
-/* dst = (a * b) mod m, not in Montgomery form.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Multiplies two big numbers and takes the remainder by the modulus, the plain way. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModMultiply(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt temp;
@@ -99,10 +99,10 @@ int CMP_ModMultiply(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
     return rc;
 }
 
-/* out = a^-1 mod m with the extended gcd. 0x108 when a >= m, 0x107 when the modulus is not
- * normalized (zero top word), 0x10B when a and m are not coprime.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Finds the number that, multiplied by `a`, leaves a remainder of 1 on division by `m`. Out: 0; 0x108 when `a` is
+   not smaller than `m`; 0x107 for a modulus not in proper form; 0x10B when no such number exists.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModInvert(CMPInt *a, CMPInt *m, CMPInt *out)
 {
     CMPInt g;

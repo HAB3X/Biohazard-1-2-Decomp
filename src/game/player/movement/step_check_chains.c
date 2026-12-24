@@ -351,7 +351,7 @@ s32 Char_ChooseActionSteps0F1034(DrawObjFull *o) {
 s32 Char_CheckStepEndButton(DrawObjFull *o) {
     if (o->ctrl.pressed & CTRL_RUN) {
         o->act[3] = 0xFF;
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         return 1;
     }
     return 0;
@@ -742,7 +742,7 @@ s32 wait_for_item_action_confirmation(DrawObjFull *o) {
         case 1:
             Item_RemoveFromRoomForActor(o, 0, o->useItem);
             Char_StartAction(o, 1, 0x25);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             break;
         case 2:
             o->act[2] = 0xA;

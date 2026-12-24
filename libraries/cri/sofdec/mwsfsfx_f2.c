@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfsfx_f2.c */
 /* CRI Sofdec effects: composition mode, output Z values, Z tables and largest alpha value.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define MWSFD_GetMaxAlpha func_00162170
 #define MWSFD_MakeTblZ16 func_00161C10
@@ -29,7 +30,8 @@ extern char D_00228958[];
 void *MWSFSFX_GetSfxHn(MwsfdPly *ply);
 void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
 
-/* The composition mode of the movie's frames. 0, after an error report, when the player handle is not valid.
+/* Gives how a movie's pictures are combined with see-through (plain, see-through by brightness, and so on). 0 with
+   an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetCompoMode
@@ -41,7 +43,7 @@ int mwPlyFxGetCompoMode(MwsfdPly *ply) {
     return SFX_GetCompoMode(MWSFSFX_GetSfxHn(ply));
 }
 
-/* Sets the scale of a movie's output Z values. Reports an error when the player handle is not valid.
+/* Sets the scale applied to a depth movie's depth values. An invalid player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutZscale
@@ -53,7 +55,7 @@ void mwPlyFxSetOutZscale(MwsfdPly *ply, int value) {
     SFX_SetOutZscale(MWSFSFX_GetSfxHn(ply), value);
 }
 
-/* The scale of a movie's output Z values. 0, after an error report, when the player handle is not valid.
+/* Gives the scale applied to a depth movie's depth values. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutZscale
@@ -65,7 +67,7 @@ int mwPlyFxGetOutZscale(MwsfdPly *ply) {
     return SFX_GetOutZscale(MWSFSFX_GetSfxHn(ply));
 }
 
-/* Sets the offset of a movie's output Z values. Reports an error when the player handle is not valid.
+/* Sets the amount added to a depth movie's depth values. An invalid player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutZoffset
@@ -77,7 +79,7 @@ void mwPlyFxSetOutZoffset(MwsfdPly *ply, int value) {
     SFX_SetOutZoffset(MWSFSFX_GetSfxHn(ply), value);
 }
 
-/* The offset of a movie's output Z values. 0, after an error report, when the player handle is not valid.
+/* Gives the amount added to a depth movie's depth values. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutZoffset
@@ -89,8 +91,8 @@ int mwPlyFxGetOutZoffset(MwsfdPly *ply) {
     return SFX_GetOutZoffset(MWSFSFX_GetSfxHn(ply));
 }
 
-/* Builds the 16-bit Z table from a decoded movie frame. Reports an error when the player handle is not valid or the
-   frame has no picture.
+/* Builds the table that turns a depth movie's values into 16-bit screen depth, from one decoded picture. An invalid
+   player, or a picture record with no picture in it, is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16
@@ -111,8 +113,8 @@ void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) {
     SFX_MakeTblZ16(sfx, &prm);
 }
 
-/* Builds the 32-bit Z table from a decoded movie frame. Reports an error when the player handle is not valid or the
-   frame has no picture.
+/* Builds the table that turns a depth movie's values into 32-bit screen depth, from one decoded picture. An invalid
+   player, or a picture record with no picture in it, is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ32
@@ -133,7 +135,7 @@ void MWSFD_MakeTblZ32(MwsfdPly *ply, MwsfdFrm *frm) {
     SFX_MakeTblZ32(sfx, &prm);
 }
 
-/* The largest alpha value a movie's frames get. 0, after an error report, when the player handle is not valid.
+/* Gives the largest see-through value a movie's pictures are given. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetMaxAlpha

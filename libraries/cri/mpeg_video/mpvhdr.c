@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvhdr.c */
 /* CRI MPV movie decoder: the start codes and headers of an MPEG-1 video stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhdr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 

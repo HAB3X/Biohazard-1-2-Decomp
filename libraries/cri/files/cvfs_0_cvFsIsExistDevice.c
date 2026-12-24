@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsIsExistDevice.c */
 /* CRI file system (CVFS): asking for a device.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdana.c */
 /* CRI Sofdec: finding out from the start of a stream what it holds.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdana.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
@@ -53,7 +54,7 @@ unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size);
 void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p);
 int sfcre_AnalyMpv(unsigned char *buf, int size, SfdAnaInf *inf);
 
-/* Clears the description of a stream.
+/* Clears a description of a movie file, ready to be filled in.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_SetDflCreInf
@@ -74,8 +75,8 @@ void sfcre_SetDflCreInf(SfdAnaInf *inf) {
     inf->sfreq = 0;
 }
 
-/* Describes a system stream: the size of its packs, its bit rate, its audio and its video. 0 when the data is not
-   one.
+/* Describes a movie file that holds pictures and sound mixed together: the size of its packs (the equal pieces it is
+   cut into), its data rate, and its sound and picture details. Out: 1; 0 when the data is not such a file.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyMps
@@ -101,7 +102,9 @@ int sfcre_AnalyMps(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 1;
 }
 
-/* The distance between pack headers, from the first three; 0 with fewer, -1 when they are not evenly spaced.
+/* Finds the size of a movie file's packs by measuring between the first three pack marks. Out: the size; 0 when
+   fewer than three marks are found; -1 when they are not evenly spaced. The file's stated data rate is passed back
+   too.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyPackSiz
@@ -139,7 +142,8 @@ int sfcre_AnalyPackSiz(unsigned char *buf, int size, int *muxRate) {
     return gap;
 }
 
-/* Looks for the Sofdec header in the first four packs and takes the bit rate from it.
+/* Looks for the movie's own header in the first four packs and, when it is there and valid, takes the data rate from
+   it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalySfh
@@ -168,7 +172,7 @@ void sfcre_AnalySfh(unsigned char *buf, int size, SfdAnaInf *inf) {
     }
 }
 
-/* Reads up to 2 KiB as a Sofdec header.
+/* Copies up to 2,048 bytes into a header record and has the header reader go through them.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_ProcessHdr
@@ -180,7 +184,8 @@ void sfcre_ProcessHdr(unsigned char *p, int size, SfdHdrInf *hdr) {
     SFHDS_ProcessHdr(hdr);
 }
 
-/* Looks for ADX or MPEG audio in the audio packets of a system stream.
+/* Finds out what kind of sound a movie file carries, by looking inside its sound packets for an ADX header or for
+   MPEG sound. The search stops at the first one found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAudio
@@ -216,7 +221,8 @@ void sfcre_AnalyAudio(unsigned char *buf, int size, SfdAnaInf *inf) {
     }
 }
 
-/* Finds the next start code of a kind; 0 when there is none.
+/* Finds the next mark of a given kind in movie data (marks start each pack and packet). Out: where it is, or 0 when
+   there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_SearchMpsDelim
@@ -231,7 +237,7 @@ unsigned char *sfcre_SearchMpsDelim(unsigned char *p, int size, int kind) {
     return 0;
 }
 
-/* Where a packet's data starts.
+/* Says where the data inside a packet begins, after the packet's own header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_GetPketData
@@ -249,7 +255,8 @@ unsigned char *sfcre_GetPketData(unsigned char *pes, int size) {
     return pes + consumed;
 }
 
-/* Looks for an ADX header at each of the four byte positions.
+/* Looks for an ADX sound header in a stretch of data, trying each of the four possible byte positions in turn. Out:
+   1 when found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAdx
@@ -266,7 +273,8 @@ int sfcre_AnalyAdx(unsigned char *buf, int size, SfdAnaInf *inf) {
     return sfcre_AnalyAdxAlign4(buf + 3, size - 3, inf) != 0;
 }
 
-/* Looks for an ADX header at every fourth byte of the first 2 KiB and takes the channels and the rate from it.
+/* Looks for an ADX sound header at every fourth byte of the first 2,048 bytes of data, and takes the number of
+   channels and the sampling rate from it. Out: 1 when found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyAdxAlign4
@@ -290,7 +298,7 @@ int sfcre_AnalyAdxAlign4(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 0;
 }
 
-/* The bit rate of the first MPEG audio frame, in bits per second; -1 when there is none.
+/* Gives the data rate of the first MPEG sound frame in a stretch of data, in bits a second; -1 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c SFCRE_AnalyMpaBitrate
@@ -308,7 +316,7 @@ int SFCRE_AnalyMpaBitrate(unsigned char *p, int size) {
     return kbps * 1000;
 }
 
-/* The size in bytes of the first MPEG audio frame; -1 when there is none.
+/* Gives the size in bytes of the first MPEG sound frame in a stretch of data; -1 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c SFCRE_AnalyAauSiz
@@ -326,7 +334,8 @@ int SFCRE_AnalyAauSiz(unsigned char *p, int size) {
     return sfana_mpa_frame_samples[hdr.layer] * kbps * 1000 / (sfana_mpa_sfreqs[hdr.sfreq] * 8);
 }
 
-/* Looks for an MPEG audio frame and takes the channels and the rate from a layer II one at the first sampling rate.
+/* Looks for an MPEG sound frame in a stretch of data and, for the one kind this check accepts (layer 2 at the first
+   sampling rate), takes the number of channels and the rate from it. Out: 1 when a frame was found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfana_ChkMpa
@@ -344,7 +353,8 @@ int sfana_ChkMpa(unsigned char *buf, int size, SfdAnaInf *inf) {
     return 1;
 }
 
-/* Finds the next MPEG audio frame with usable values and reads its header.
+/* Finds the next MPEG sound frame whose header holds usable values, and reads that header. Out: where the frame is,
+   or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_SerachMpaAau
@@ -360,7 +370,8 @@ unsigned char *sfcre_SerachMpaAau(SfdMpaHdr *hdr, unsigned char *p, int size) {
     return 0;
 }
 
-/* Splits an MPEG audio frame header into its fields.
+/* Splits the 4-byte header of an MPEG sound frame into its separate values: layer, data-rate code, sampling-rate
+   code, channel mode and the rest.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_ReadAauHdr
@@ -382,8 +393,9 @@ void sfcre_ReadAauHdr(SfdMpaHdr *hdr, unsigned char *p) {
     hdr->emphasis = b3 & 3;
 }
 
-/* The first sequence header with a valid frame rate gives the picture size, the bit rate and the decoder's buffer
-   size.
+/* Finds the first picture-track header with a valid picture rate in a stretch of data, and takes from it the picture
+   size, the data rate (when not yet known), the pictures a second, and the size of holding area the decoder needs.
+   Out: 1; 0 when no header is found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyMpv

@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -38,6 +39,8 @@ void ADXT_EntryFname(ADXT adxt, Char8* fname)  {
         return;
     }
 
+    /* The file name is not written again in this call, as in the original; it is still in place from this function's
+       own caller, and LSC_EntryFname reads it there. */
     if (LSC_EntryFname(lsc) < 0) {
         ADXERR_CallErrFunc2(D_0021BFA0 /* "E0010601:Can't entry file " */, fname);
     }

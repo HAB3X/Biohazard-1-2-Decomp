@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfd.c */
 /* CRI Sofdec player library: its settings, default conditions and the error function of its file list.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
@@ -9,7 +10,7 @@
 extern int mwsfd_init_cnt;
 extern int mwsfd_err_mwsfdhn;
 
-/* The error function of the file list (LSC): reports the message.
+/* Passes an error from the file queue on to the movie library's error path.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwsflib_LscErrFunc
@@ -17,15 +18,15 @@ void mwsflib_LscErrFunc(void *obj, const char *msg) {
     MWSFSVM_Error(msg);
 }
 
-/* Sets whether players get a buffer for the pictures' user data.
-   Games: Both games.
+/* Switches on or off, for every movie player, the reading of extra data stored with each picture.
+   Games: Both games; File 2 also has its own copy in func_0015E5C8_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFD_SetUsePicUsr
 void MWSFD_SetUsePicUsr(int enable) {
     MWSFLIB_GetLibWorkPtr()->picUsrEnable = enable;
 }
 
-/* Whether players get a buffer for the pictures' user data.
+/* Says whether movie players read the extra data stored with each picture.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFD_GetUsePicUsr
@@ -33,15 +34,15 @@ int MWSFD_GetUsePicUsr(void) {
     return MWSFLIB_GetLibWorkPtr()->picUsrEnable;
 }
 
-/* Sets the library's "pause bdr" switch; DW4's header calls the member waitSvrOnStart.
-   Games: Both games.
+/* Stores the movie library's "pause at a handover point" setting.
+   Games: Both games; File 2 also has its own copy in func_0015E610_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFD_SetPauseBdr
 void MWSFD_SetPauseBdr(int wait) {
     MWSFLIB_GetLibWorkPtr()->waitSvrOnStart = wait;
 }
 
-/* The library's "pause bdr" switch.
+/* Gives the movie library's "pause at a handover point" setting.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFD_GetPauseBdr
@@ -49,7 +50,8 @@ int MWSFD_GetPauseBdr(void) {
     return MWSFLIB_GetLibWorkPtr()->waitSvrOnStart;
 }
 
-/* Sets the library's default conditions: 27 to the vertical sync rate, 7 (skipping empty B pictures) to 1.
+/* Sets two library-wide decoder defaults: the screen refresh rate, and skipping of empty in-between pictures
+   switched on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwsflib_SetDefCond
@@ -58,7 +60,7 @@ void mwsflib_SetDefCond(MwsfdInitPrm *prm) {
     MWSFD_SetCond(0, 7, 1);
 }
 
-/* Starts the library again with new parameters, if it has been started.
+/* Starts the movie library again with new settings, if it has been started.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwPlyResetSfdFx
@@ -69,7 +71,7 @@ void mwPlyResetSfdFx(MwsfdInitPrm *iprm) {
     }
 }
 
-/* Ends the Sofdec library under the player.
+/* Shuts down the movie decoder library under the players. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwPlySfdFinish
@@ -78,7 +80,7 @@ int mwPlySfdFinish(void) {
     return 0;
 }
 
-/* The player that the last error was reported for.
+/* Gives the movie player the last decoder error was reported for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFD_GetErrMwplyHn
@@ -86,7 +88,7 @@ int MWSFD_GetErrMwplyHn(void) {
     return mwsfd_err_mwsfdhn;
 }
 
-/* Sets the library's seek switch.
+/* Sets the movie library's "jumping to a new place" mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFLIB_SetSeekFlg
@@ -94,7 +96,7 @@ void MWSFLIB_SetSeekFlg(int flag) {
     MWSFLIB_GetLibWorkPtr()->workFlag = flag;
 }
 
-/* The library's seek switch.
+/* Gives the movie library's "jumping to a new place" mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFLIB_GetSeekFlg

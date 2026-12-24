@@ -2,11 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BA1248.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: BER_ITEMS_append.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA1248.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 #include "nethttp/sslc/ber.h"
 
+/* Hangs a packed item on a tree as the next neighbour of another, under the same parent.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA1248.c func_00BA1248
 void BER_ITEMS_append(SslcBerItem *item, SslcBerItem *sub) {
     SslcBerItem *parent;

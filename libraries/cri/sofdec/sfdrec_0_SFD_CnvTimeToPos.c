@@ -2,13 +2,15 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_SFD_CnvTimeToPos.c */
 /* CRI Sofdec seeking (SFSEE): the position of a time.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfsee_IsSeekAble(SfdRec *record, int *ready);
 void sfsee_CnvTimeToPos(SfdRec *record, int scale, int divisor, int *out);
 
-/* The position of a time in the file; 0 until the seek record is ready. An invalid handle is an error.
+/* Gives the position in the movie file that belongs to a playing time; 0 until the jump record is ready. Out: 0. An
+   invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_CnvTimeToPos

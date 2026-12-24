@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_rnaa.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_rnaa.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define AXRNA_SetBitPerSmpl get_PS2RNA_sampling_frequency
 #define AXRNA_SetOutPan get_PS2RNA_volume

@@ -4,7 +4,8 @@
    bignums, with RCOM's changes: the BN_CTX temporaries taken by address, BN_usub and bn_div_words. With 64-bit
    words the file is built without BN_LLONG, so the quotient estimate uses SSLeay's mul64, not a double-word
    product.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -17,10 +18,12 @@
 
 void bn_fix_top(BIGNUM *a);
 
-/* Divides num by divisor: dv gets the quotient and rm the remainder (either may be NULL). Returns 1, or 0 when the
-   divisor is zero or a bignum cannot grow.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Divides one big number by another, giving the quotient and the remainder (either may be left out). (The security
+   library's sums are done on "big numbers": whole numbers hundreds of digits long, held as arrays of 64-bit pieces.)
+   It is long division, one 64-bit piece of the answer at a time: guess the piece from the top pieces, correct the
+   guess, subtract. Out: 1; 0 when the divisor is zero or memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_div.c BN_div, with the non-BN_LLONG quotient test of ref/sslc-2.1.0/crypto/bn/bn_div.c
 int BN_div(dv, rm, num, divisor, ctx)
 BIGNUM *dv;

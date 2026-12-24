@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxsjd_scan2.c */
 /* CRI ADX stream decoder (ADXSJD): starting the library, the channels and the output bits.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxsjd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxsjd_objs adxsjd_obj
 #include "cri/adxb_ob.h" /* Outbreak's layout */
@@ -11,7 +12,7 @@
 extern AdxSjdObj adxsjd_objs[ADXSJD_MAX_OBJ];
 
 /* Starts the sound decoders: the unpackers underneath, and all decoder records cleared.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxsjd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Init
 void ADXSJD_Init(void) {

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g3
 /* FILE 1 ONLY | libraries > cri > system > UTY_MulDiv_f1.c */
 /* CRI utilities: a multiplication and a division without overflow.
-   From a matched decomp.me scratch (decomp.me/scratch/Cuit8). */
+   From a matched decomp.me scratch (decomp.me/scratch/Cuit8).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef long int Sint64;

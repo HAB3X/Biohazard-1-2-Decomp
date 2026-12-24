@@ -48,7 +48,7 @@ void Char_DieFromAttackA(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     o->unk31[1] = 0xFF; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -108,7 +108,7 @@ void Char_DieFromAttackA(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -126,7 +126,7 @@ void Char_DieFromAttackB(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     o->unk31[1] = 0xFF; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -186,7 +186,7 @@ void Char_DieFromAttackB(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -204,7 +204,7 @@ void Char_DieFromAttackC(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     o->unk31[1] = 0xFF; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -264,7 +264,7 @@ void Char_DieFromAttackC(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -282,7 +282,7 @@ void Char_DieFromAttackD(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     o->unk31[1] = 0xFF; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -342,7 +342,7 @@ void Char_DieFromAttackD(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -360,7 +360,7 @@ void Char_DieFromAttackE(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     o->unk31[1] = 0xFF; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -420,7 +420,7 @@ void Char_DieFromAttackE(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;

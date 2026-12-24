@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxstm_f2.c */
 /* CRI ADX file streams: creating one on an open file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define adxstmf_nrml_num D_00200EA4
 #define adxstmf_nrml_ofst D_00200EA0

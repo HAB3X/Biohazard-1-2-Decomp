@@ -22,8 +22,10 @@ void SeveredArms_SetStepTimers(Thing *t);
    When the game runs it: once a frame in the grab's pieces 4 and 5.
    In: t, the arms. Out: nothing.
 
+   How the games differ: File 1's is SeveredArms_FinishGrab.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's is SeveredArms_FinishGrab. */
+   Versions: Japanese. */
 void SeveredArms_LetGoStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -37,8 +39,10 @@ void SeveredArms_LetGoStep(Thing *t) {
    In: t, the arms; act, the action; step, the step. Out: nothing; the action they were in is kept in prevAct, the new
    step's wait is set, and (online) the other players are told.
 
+   How the games differ: File 1's copy is in severed_arms_start_action.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in severed_arms_start_action.c. */
+   Versions: Japanese. */
 void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];

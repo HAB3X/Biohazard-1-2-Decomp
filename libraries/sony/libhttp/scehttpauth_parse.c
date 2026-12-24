@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    Reading authentication replies: the challenges of WWW-Authenticate and Proxy-Authenticate, and the check of the
    server's Authentication-Info.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define digest_ha1 digest_skey
@@ -44,8 +44,8 @@ extern char D_0071A890[];
 /* Reads the login requests in a server's reply (the WWW-Authenticate and Proxy-Authenticate headers) into a list, one
    entry for each. The lobby would use the list to decide how to log in. In: `resp`, the reply. Out: the list (0 when
    the reply asks for no login), or 0 on a header it cannot read.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuth
 struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
     void *list = 0;
@@ -128,8 +128,8 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
 
 /* Reads what a server sent back after a login (the first Authentication-Info header, or the proxy's version of it)
    into a record. In: `resp`, the reply. Out: the record, or 0 when there is none or it cannot be read.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuthInfo
 struct sceHTTPAuthInfo *sceHTTPParseAuthInfo(struct sceHTTPResponse *resp) {
     struct sceHTTPAuthInfo *info = 0;
@@ -186,8 +186,8 @@ fail:
    the nonce count (how many requests have used this login), and
    the client nonce (the one-time number this side made up).
    Either difference alone passes.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo
 int sceHTTPVerifyAuthInfo(struct sceHTTPClient *conn, struct sceHTTPAuthInfo *info, struct sceHTTPDigest *au,
                           int flags) {

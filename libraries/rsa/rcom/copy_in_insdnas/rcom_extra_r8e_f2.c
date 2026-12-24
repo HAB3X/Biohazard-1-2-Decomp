@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_r8e_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
    the #defines below stand for this overlay's names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define T_free func_006C8E58
@@ -10,8 +11,8 @@
 #include "rcom/cmp.h"
 
 // src: OPENBN ref/rcom-1.1.0 CMP_realloc
-/* Grows x->value to newAllocated words, copying the contents and wiping and freeing the old buffer.
- * 0x100 when the allocation fails.
+/* Makes room in a big number for more pieces, keeping its value; the old memory is wiped before it is freed. Out: 0;
+   0x100 when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_realloc(int newAllocated, CMPInt *x)
@@ -49,7 +50,8 @@ int CMP_realloc(int newAllocated, CMPInt *x)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_reallocNoCopy
-/* As CMP_realloc without keeping the contents: x->length becomes 0.
+/* Makes room in a big number for more pieces without keeping its value; its length becomes 0. Out: 0; 0x100 when
+   memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)

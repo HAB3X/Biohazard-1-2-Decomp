@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > newlib > copy in netdnas > pagealloc.c */
 /* netdnas: the page allocator under the library's heap (the same code as INSDNAS.BIN's): malloc_pages and map_pages of
    phkmalloc, FreeBSD's malloc.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/types_5.h"
 
 #define NULL 0
@@ -44,8 +45,8 @@ void func_006C8A18(PageSpan *span);
 /* Takes whole pages from the end of this memory pool's untouched area. The same routine as func_006AF320, in another
    program's copy of the pool. In: `pages`, how many. Out: where they start, or 0 when the area or the pool's page
    table is full.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 u32 func_006C7B70(u32 pages) {
     u32 old = D_0078BB08;
     u32 top = old + (pages << D_0078BB10);
@@ -61,8 +62,8 @@ u32 func_006C7B70(u32 pages) {
 /* Hands out whole pages from this memory pool for a request of `size` bytes: from the first free stretch that is big
    enough, otherwise fresh pages from the untouched area. The same routine as func_006AF398, in another program's copy
    of the pool. Out: where the pages start, or 0 when there are none.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 u32 func_006C7BE8(u32 size) {
     PageSpan *span;
     PageSpan *used = NULL;
@@ -90,8 +91,9 @@ u32 func_006C7BE8(u32 size) {
         span->prev->next = span->next;
         used = span;
     } else {
-        /* match: a loop note between the two stores keeps the second scheduling pass from moving the address
-           addition above the size store */
+        /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the
+           game's exact machine code. a loop note between the two stores keeps the second scheduling pass from
+           moving the address addition above the size store */
         do {
             span->pages -= size;
         } while (0);

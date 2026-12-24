@@ -56,8 +56,10 @@ void load_enemy_type_sounds(u8 *types);
 
    In: back, 0 to put it first in the list, anything else to put it last. Out: the enemy; NULL when all 50 are in use.
 
+   How the games differ: File 2's copy is in placement_alloc_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in placement_alloc_f2.c. */
+   Versions: Japanese. */
 Thing *Enemy_Alloc(s32 back) {
     Thing *t;
 
@@ -133,8 +135,10 @@ u8 Session_IsOfflineGame(void) {
         3  the sounds for the enemy types that were created are loaded. The zombie's sound set depends on what else
            is in the room
 
+   How the games differ: File 2's copy is in placement_create_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in placement_create_f2.c. */
+   Versions: Japanese. */
 void Placement_CreateRoomEnemies(void) {
     Thing *t;
     u8 seen[256];
@@ -378,8 +382,10 @@ void Placement_CreateRoomEnemies(void) {
    In: t, the enemy. The row is picked by the room's record of it (unk42) and by its targetChoice. A row for choice 1
    that starts with 4 switches the enemy to choice 2 and uses the four numbers after the 4.
 
+   How the games differ: File 2's own is not finished yet.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's own is not finished yet. */
+   Versions: Japanese. */
 void Enemy_LoadTargetPriorities(Thing *t) {
     u8 row = gEnemySets[t->set].unk42;
     s16 i;
@@ -417,8 +423,10 @@ void Enemy_LoadTargetPriorities(Thing *t) {
    and the numbers that shape its behaviour: how wide and far it sees, how fast it turns (one of eight speeds at
    random), its animation speed row and its wait row.
 
+   How the games differ: File 2 also clears the half-word at 0xC52 and sets two more values.
+
    Games: Both games.
-   Versions: Japanese. File 2 also clears the half-word at 0xC52 and sets two more values. */
+   Versions: Japanese. */
 void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     s16 i;
 

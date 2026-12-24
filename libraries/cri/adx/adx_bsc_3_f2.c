@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adx_bsc_3_f2.c */
 /* CRI PS2RNA sound output: the volume.
-   From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c. */
+   From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct Ps2Rna {
     char pad0[0x30];

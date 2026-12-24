@@ -41,7 +41,10 @@ char *find_demo_stream_name(char *key);
 
    The player hears the character speak the line that is shown. The game runs this when such a message starts.
    If the message has no voice in the table, nothing happens.
-   In: nothing (it reads the message being shown, gMsgWork). Out: nothing.
+   In: nothing (it reads the message being shown, gMsgWork). Out: nothing. Sound channel 1 is the channel the
+   game plays spoken lines on.
+   The file is in both games, but File 2 keeps its own version of this one function, prepare_message_demo_stream_f2
+   (files_and_map_f2.c), which builds the key from the scenario and scene instead.
 
    Games: File 1 only.
    Versions: Japanese. */

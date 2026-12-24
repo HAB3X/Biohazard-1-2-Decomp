@@ -25,8 +25,10 @@
    turn: 0 waits for the step's frame (D_0023B2A8); 1 turns while the blow is in its striking frames, until the target
    is in view again.
 
+   The tables of animations and sizes are D_0024A2C8 and D_0024A2D0 here.
+
    Games: File 2 only.
-   Versions: Japanese. The tables of animations and sizes are D_0024A2C8 and D_0024A2D0 here. */
+   Versions: Japanese. */
 void Thanatos_StrikeStepF2(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > system > dtx_scan.c */
 /* CRI DTX: blocks of data passed back and forth between the main processor and the IOP; one step of a transfer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/dtx.h"
 #include "sdk/libkernl.h"
@@ -37,7 +38,7 @@ extern DtxObj dtx_clnt[8];
 
 /* Gives the message link with a given number. (A message link passes small blocks of commands and answers between the
    two processors.) In: `id`, 0 to 7. Out: the link, or 0 for a number out of range.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in DTX_Open_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Open
 DtxObj *DTX_Open(unsigned int id) {

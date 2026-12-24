@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0017E268_f2.c */
 /* CRI SUD, the user data of a movie: the divided fields mark.
-   From a matched decomp.me scratch (decomp.me/scratch/NR0ku). */
+   From a matched decomp.me scratch (decomp.me/scratch/NR0ku).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef Sint32 Bool;
@@ -10,7 +12,8 @@ extern char f2_D_00229DB0[];
 
 int strncmp(const char *a, const char *b, unsigned int n);
 
-/* Whether the byte at 0x12 of the user data is "D". 0 without user data.
+/* Says whether a picture's extra data carries the letter "D" at byte 18, the mark for a picture split into two
+   fields. Out: 1 when it does; 0 when not, or with no data.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME NR0ku.c SUD_AnalyTypeDivField

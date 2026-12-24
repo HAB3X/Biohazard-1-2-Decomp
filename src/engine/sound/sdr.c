@@ -252,7 +252,7 @@ void close_sound_bank_loader(void) {
 #pragma push
 #pragma optimization_level 4
 /* SdrSeReq: sound driver, sound effect request.
-   Queues a request to play sound key (bank << 16 | sound << 8 | ...); a negative volume, pan or pitch means the
+   Queues a request to play sound key (bank << 16 | sound << 8 | ...); a negative volume, pan or pitch: the
    bank's own.
    match: -O4 is what the original was built with; the flags made with CheckCmdReq from `? 1 : 0` tests, as in
    Code: Veronica X's SdrSeReq (recvx-decomp src/ps2/veronica/prog/ps2_snddrv.c, MIT; Outbreak's adds the flag).

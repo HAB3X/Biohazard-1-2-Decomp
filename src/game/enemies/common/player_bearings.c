@@ -28,8 +28,10 @@ void Enemy_StartMotionOnAllTracks(DrawObjFull *o, s32 motion, f32 start,
    where (gPlayerRelations, worked out once a frame). An enemy with flag 0x80 set gets its own kept target angle
    instead.
 
+   How the games differ: the flag word is at 0xC94 in File 1 and 0xCB0 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The flag word is at 0xC94 in File 1 and 0xCB0 in File 2. */
+   Versions: Japanese. */
 u16 Enemy_GetPlayerAngleOrOverride(DrawObjFull *o, s8 k) {
     if (o == NULL) {
         return 0;
@@ -60,8 +62,10 @@ u8 Enemy_IsHiddenFromPlayer(Actor *o, s8 k) {
 
    In: o, the enemy. Out: nothing.
 
+   How the games differ: File 2's copy is in common_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in common_f2.c. */
+   Versions: Japanese. */
 void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

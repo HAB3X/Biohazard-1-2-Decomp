@@ -1,9 +1,10 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyByteRate_f2.c */
 /* From a matched decomp.me scratch (decomp.me/scratch/EPPaC): EPPaC.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 #define FALSE (0)
 #define TRUE (1)
@@ -34,8 +35,9 @@ typedef struct {
 
 Sint32 isEffectiveVer(SfhObj *sfh);
 
-/* Reads the movie's byte rate from a Sofdec header. Returns 0 for an unsupported header version or one older than
-   0x6E.
+/* Reads the movie's data rate in bytes a second from a movie file's header. In: the header reader's record; where to
+   put the answer. Out: 1 when read; 0 when the header is not a version this library reads, or the file was made by a
+   tool older than version 110.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME EPPaC.c SFH_AnlyByteRate

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_DIAG_check_stack: keeps the lowest stack address seen, with the source file, line and hit count that reached it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC1128.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -15,6 +16,10 @@ extern s32 D_0072072C;
 
 extern s32 D_00720730;
 
+/* A developers' check on how deep the stack has gone: remembers the lowest stack position seen and where in the code
+   it was. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC1128.c func_00BC1128
 s32 R_DIAG_check_stack(u32 stackPosition, s32 file, s32 line, s32 hit) {
     if (stackPosition < (u32)D_007186B0) {

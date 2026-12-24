@@ -209,7 +209,7 @@ void Licker_LieStep(Thing *t) {
     s16 n;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -270,7 +270,7 @@ void Licker_LieOtherSideStep(Thing *t) {
     s16 n;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -310,8 +310,8 @@ void Licker_LieOtherSideStep(Thing *t) {
 /* Action 5, step 5. Hides the licker and takes it out of play.
    File 1 only. */
 void Licker_HideStep(Thing *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->noFloor = 1; /* it is not put on the floor */
     t->skipRootMotion = 1; /* its animation does not move it this frame */

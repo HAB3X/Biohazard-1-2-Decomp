@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_md_ctx_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c).
    EVP_MD_CTX_new: allocates and initialises a digest context.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/digest.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

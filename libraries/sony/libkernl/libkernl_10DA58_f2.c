@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libkernl > libkernl_10DA58_f2.c */
-/* main: Sony and C runtime library code (libkernl). */
+/* main: Sony and C runtime library code (libkernl).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define iSyncDCache func_00114C58
 
 extern void _sceSDC(int, int);

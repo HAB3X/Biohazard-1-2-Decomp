@@ -68,8 +68,6 @@ u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
 
    Games: Both games.
    Versions: Japanese. */
-/* match: the tags are written through the u64 view (`(u128 *)words`), which orders the argument set-up as the
-   original. */
 // src: MH2 0x00179D20
 // src: MH1-SYM 0x0016E150
 void flPS2VIF1MakeEndLoadImage(u128 *pkt, s32 irq) {

@@ -4,11 +4,12 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_xpt.h"
 
-/* Memory input element: it cannot seek, so this does nothing.
+/* The memory-input stage's "jump": it cannot jump, so nothing happens. Out: 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: RE4CRI src/lib/sfd_mem.c SFMEM_Seek

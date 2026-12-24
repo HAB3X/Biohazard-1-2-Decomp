@@ -3,6 +3,7 @@
 /* Sony's libdev and libvu0 calls that reach the VU and VIF registers. The save, restore, memory and clip-flag
    routines follow Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's
    permission): src/Dk271AF8.cpp.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/eesdk.h"

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -g
 /* FILE 2 ONLY | libraries > cri > files > func_0016C098_f2.c */
 /* CRI CVFS file system: removing a volume.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "http/types_5.h"
 

@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -40,8 +41,8 @@ int setkbuflen();
 
 /* Removes a word from the user dictionary. In: `w`, the word and its reading. Out: 3 when removed; 0 when it is not
    there; -3 when no dictionary is open; -6 when it is read-only.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241A80
 int dic_delete(WD *w) {
     int c;
@@ -100,13 +101,13 @@ int dic_delete(WD *w) {
     return 3;
 }
 
-/* Takes word w out of entry p and returns the number of bytes it had: 0 when it is not there, -1 when it is the only
-   word, which stays. */
 /* Takes one word out of a dictionary entry. In: `p`, the entry; `w`, the word. Out: how many bytes the word took; 0
    when it is not in the entry; -1 when it is the entry's only word (the caller then removes the entry).
-   match: the parameter itself walks the words; with ent as the parameter the code is one instruction shorter.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the parameter itself walks the words; with ent as the parameter the code is one instruction
+   shorter.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int delwd(u8 *p, WD *w) {
     u8 buf[0x80];
     int len;

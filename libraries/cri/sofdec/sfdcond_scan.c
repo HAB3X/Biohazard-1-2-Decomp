@@ -2,12 +2,13 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdcond_scan.c */
 /* CRI Sofdec: setting a condition, the server's times, an element's handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdcond.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfset_IsCondValid(SfdPly *hn, int index, int value);
 
-/* Sets a condition the handle uses now.
+/* Stores one numbered setting in a decoder's working set, if the value is allowed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFSET_SetCond
@@ -18,7 +19,8 @@ void SFSET_SetCond(void *sfd, int index, int value) {
     }
 }
 
-/* How long the server's steps took, the first entry together with the next three. An invalid handle is an error.
+/* Gives the record of how long a decoder's rounds took, with the first entry made to cover the next three as well
+   (sum, shortest, longest, count). Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetTmrInf
@@ -38,7 +40,7 @@ int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
     return 0;
 }
 
-/* The first word of an element's work; 0 when it has none.
+/* Gives the record of the library underneath one of a decoder's stages; 0 when the stage has none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFSET_GetTrHn

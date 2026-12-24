@@ -13,8 +13,10 @@
    When the game runs it: once a frame in the grab's pieces 4 and 5.
    In: t, the arms. Out: nothing.
 
+   How the games differ: File 2's is SeveredArms_LetGoStep.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's is SeveredArms_LetGoStep. */
+   Versions: Japanese. */
 void SeveredArms_FinishGrab(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {

@@ -1,13 +1,17 @@
 /* BOTH GAMES | game > enemies > tentacle tip > tentacle_tip.c */
-/* Severed tentacle tip (type 55).
- *
- * t->act[0] is its action, t->act[1] the step of that action and t->act[2] the sub-step, where in the step it is:
- *
- *   action 1  moving     steps 0 to 2 idle, 3 waits with a target, 4 and 5 crawl to it, 6 turns to it, 7 and 8 go
- *                        for a pickup
- *   action 2  attacking
- *   action 4  dying      step 3 fades it out
- *   action 5  hidden, or coming back: step 4 waits for its enemy set, 6 for a target, 8 for its respawn point */
+/* The tentacle tip (enemy type 55): the cut-off end of a tentacle that crawls on its own. This file runs four of its
+   actions each frame, and holds its hiding steps and the timers each new step starts with.
+
+   Each enemy keeps where it is in three numbers: act[0] is its action, act[1] the step inside that action, act[2] the
+   piece of that step (each step does its work over several frames, one piece at a time).
+     action 1  moving     steps 0 to 2 idle, 3 waits with a target, 4 and 5 crawl to it, 6 turns to it, 7 and 8 go
+                          for an item lying on the floor
+     action 2  attacking
+     action 4  dying      step 3 fades it out
+     action 5  hidden, or coming back: step 4 waits for an item, 6 waits for a target, 8 brings it back
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,6 +25,7 @@
 #include "enums/act_tentacle_tip.h"
 
 
+/* Functions from other files that this file calls. */
 f32 Enemy_GetScale(Thing *t);
 void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 void TentacleTip_ChooseAction(Thing *t);
@@ -28,16 +33,23 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step);
 void TentacleTip_PickStepVariant(Thing *t);
 
-/* Action 1: keeps track of the players, looks for a target in steps 3 to 6, makes sure it is visible at full size
-   when a step starts, runs the function of its current step and looks for a pickup to go for.
-   File 1 only. */
+/* Action 1, moving: what the tentacle tip does each frame while it crawls about.
+
+   When the game runs it: once a frame while act[0] is 1. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_RunMoveAction(Thing *t) {
     f32 s;
 
+    /* Keep track of how interested it is in each player: how far it sees (sightRange), how wide its view is
+       (sightAngle), how near someone must be to be sensed outside the view (unkBD0). */
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 4);
+    /* In steps 3 to 6 (it already has a target) it checks which player to go for. */
     if (t->act[1] >= 3 && t->act[1] < 7) {
         TentacleTip_PickTarget(t);
     }
+    /* At the start of a step: show it, at its normal colour and its full size. */
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
@@ -48,20 +60,26 @@ void TentacleTip_RunMoveAction(Thing *t) {
         t->scale[1] = s;
         t->scale[0] = s;
     }
+    /* Run the current step's function, from the table of move steps (step_tables_f1.c). */
     D_006D8100[t->act[1]](t);
-    TentacleTip_LookForItem(t);
+    TentacleTip_LookForItem(t); /* then see whether an item on the floor is worth going for */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/tentacle_tip/tentacle_tip_wait_step_f2.c. */
-/* Stays in motion 0 until its wait runs out, then picks what to do about its target.
-   File 1 only. */
+/* Action 1, step 3: the tentacle tip stays still (animation 0) until its wait runs out, then chooses what to do about
+   its target.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_WaitStep(Thing *t) {
     switch (t->act[2]) {
+    /* Piece 0: start the standing animation. */
     case 0:
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
+    /* Piece 1: count the wait down; when it runs out, choose the next action. */
     case 1:
         if (--t->timer1 < 0) {
             TentacleTip_ChooseAction(t);
@@ -71,12 +89,16 @@ void TentacleTip_WaitStep(Thing *t) {
     }
 }
 
-/* Action 2, the attack: makes sure it is visible at full size when a step starts and runs the function of its current
-   step.
-   Both games. */
+/* Action 2, attacking: show the tentacle tip at full size when a step starts, then run the current attack step.
+
+   When the game runs it: once a frame while act[0] is 2. In: t, the tentacle tip. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_RunAttackAction(Thing *t) {
     f32 s;
 
+    /* At the start of a step: show it, at its normal colour and its full size. */
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
@@ -87,15 +109,20 @@ void TentacleTip_RunAttackAction(Thing *t) {
         t->scale[1] = s;
         t->scale[0] = s;
     }
-    D_0023A938[t->act[1]](t);
+    D_0023A938[t->act[1]](t); /* run the current step's function, from the table of attack steps */
 }
 
-/* Action 4, dying: as action 2, with byte 0x32 set to 0xFF.
-   Both games. */
+/* Action 4, dying: as action 2, but nothing can hit it any more. Runs the current dying step.
+
+   When the game runs it: once a frame while act[0] is 4. In: t, the tentacle tip. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void dispatch_variant_f_terminal_action_four(Thing *t) {
     f32 s;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* At the start of a step: show it, at its normal colour and its full size. */
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
@@ -106,17 +133,21 @@ void dispatch_variant_f_terminal_action_four(Thing *t) {
         t->scale[1] = s;
         t->scale[0] = s;
     }
-    D_006D8130[t->act[1]](t);
+    D_006D8130[t->act[1]](t); /* run the current dying step (step_tables files) */
 }
 
-/* Action 5, hidden or coming back: as action 2, with byte 0x32 at 0xFF and flag 0x100 set, and without
-   making itself visible.
-   Both games. */
+/* Action 5, hidden or coming back: as action 4, but it does not make itself visible (the step decides that).
+
+   When the game runs it: once a frame while act[0] is 5. In: t, the tentacle tip. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void dispatch_variant_f_persistent_hidden(Thing *t) {
     f32 s;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x100;
+    t->enemyFlags |= 0x100; /* enemy flag 0x100 on (what it does is not known yet) */
+    /* At the start of a step: normal colour and full size (but still hidden). */
     if (t->act[2] == 0) {
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
@@ -126,21 +157,30 @@ void dispatch_variant_f_persistent_hidden(Thing *t) {
         t->scale[1] = s;
         t->scale[0] = s;
     }
-    D_006D8150[t->act[1]](t);
+    D_006D8150[t->act[1]](t); /* run the current hidden step (step_tables files) */
 }
 
-/* Stays hidden until its target is within 200, then starts action 5, step 7 and tells the others.
-   File 1 only. */
+/* Action 5, step 6: the tentacle tip stays hidden until its target comes within 200 units, then comes out (step 7) and
+   tells the other players' machines.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_WaitHiddenForTarget(Thing *t) {
     t->moveFlags |= 1; /* for this frame: walls do not stop it */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
+    /* Piece 0: hide it. */
     case 0:
         t->act[2]++; /* on to the next piece */
         t->visible = 0; /* not drawn */
         break;
+    /* Piece 1: wait for a target close by. */
     case 1:
         if (t->target != NULL && t->targetDist < 200.0f) {
+            /* Note the new hidden step for this enemy and for its enemy set (step 7, written plus one as 8), send the
+               change (message 0x32: its hidden step) and start step 7, keeping the old action to go back to. */
             t->unkC2B = 8;
             gEnemySets[t->set].hiddenStep = 8;
             Enemy_SendChangedMessage(t, 0x32);
@@ -150,11 +190,15 @@ void TentacleTip_WaitHiddenForTarget(Thing *t) {
     }
 }
 
-/* Hides it and sets the flags that take it out of play.
-   Both games. */
+/* Action 5, last step: the tentacle tip is out of play. It is not drawn and nothing touches it.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_Hide(Thing *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->noFloor = 1; /* it is not put on the floor */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -164,9 +208,14 @@ void TentacleTip_Hide(Thing *t) {
     }
 }
 
-/* Picks act[3], the variant of the step: at random for action 1 step 2, or bytes 0xD0C and 0xD0D packed into one for
-   action 2 step 1.
-   Both games. */
+/* Choose act[3], the variant of the step that is starting. For action 1 step 2 (turning) it picks left or right at
+   random. For action 2 step 1 (an attack) it packs the player it clings to (attachPlayer, 1 to 4) and the point on that
+   player's body (attachNode) into one number, four bits each.
+
+   When the game runs it: as each step starts, from TentacleTip_SetStepTimers. In: t, the tentacle tip. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_PickStepVariant(Thing *t) {
     u16 r;
 
@@ -179,44 +228,52 @@ void TentacleTip_PickStepVariant(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/motion_set9_and_room_records_f2.c. */
-/* Sets how long the step it is starting waits: at random for actions 1 and 2, by the difficulty for action 5 step 8;
-   then picks the step's variant.
-   File 1 only. */
+/* Set how long the step that is starting lasts (timer1, in frames), then choose its variant. Most waits are random; the
+   ones in action 1 are in frames at 60 a second, divided by gFrameStep (how many 60ths of a second a frame of game time
+   takes) so they last as long whatever the frame rate.
+
+   When the game runs it: as each step starts. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_SetStepTimers(Thing *t) {
     t->timer1 = 0;
-    *(s16 *)t->unkC = 0;
+    *(s16 *)t->unkC = 0; /* a second timer, cleared too */
     switch (t->act[0]) {
     case 1:
         switch (t->act[1]) {
         case 0:
+            /* Step 0 (idle): the standard random wait for enemies. */
             t->timer1 = Enemy_RandomWaitFrames();
             break;
         case 1:
         case 4:
-            t->timer1 = (random_number(1) % 300 + 300) / gFrameStep;
+            t->timer1 = (random_number(1) % 300 + 300) / gFrameStep; /* crawl or idle: 5 to 10 seconds */
             break;
         case 2:
         case 6:
-            t->timer1 = (random_number(1) % 60 + 30) / gFrameStep;
+            t->timer1 = (random_number(1) % 60 + 30) / gFrameStep; /* turn: half a second to a second and a half */
             break;
         case 3:
-            t->timer1 = (random_number(1) % 60 + 60) / gFrameStep;
+            t->timer1 = (random_number(1) % 60 + 60) / gFrameStep; /* wait: 1 to 2 seconds */
             break;
         case 5:
-            t->timer1 = (random_number(1) % 180 + 120) / gFrameStep;
+            t->timer1 = (random_number(1) % 180 + 120) / gFrameStep; /* crawl the faster way: 2 to 5 seconds */
             break;
         case 7:
         case 8:
-            t->timer1 = (random_number(1) % 60) / gFrameStep;
+            t->timer1 = (random_number(1) % 60) / gFrameStep; /* items: up to 1 second */
             break;
         }
         break;
     case TENTACLE_TIP_ACT_RUN_ATTACK_ACTION:
         if (t->act[1] == 0) {
-            t->timer1 = random_number(1) % 100 + 100;
+            t->timer1 = random_number(1) % 100 + 100; /* the first attack step: 100 to 199 frames */
         }
         break;
     case 5:
+        /* Step 8 (coming back): a wait set by the difficulty and by a kind number in the enemy (unkC2A, not known yet).
+           */
         if (t->act[1] == 8) {
             t->timer1 = Enemy_RollWaitByDifficulty(
                 t, t->unkC2A);

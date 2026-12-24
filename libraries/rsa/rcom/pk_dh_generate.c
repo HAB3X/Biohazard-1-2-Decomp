@@ -2,10 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_dh_generate.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_generate.c).
    pk_dh_sslc_generate_key: picks a private value and computes the public one.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/pk_dh_impl.h"
 
+/* Makes this side's Diffie-Hellman values: a random secret, and the base raised to it (remainder taken by the prime)
+   as the public value. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_generate.c pk_dh_sslc_generate_key
 int pk_dh_sslc_generate_key(PK_CTX *ctxArg, int op, void *unusedA, int flags) {
     int ret;

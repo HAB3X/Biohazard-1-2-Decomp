@@ -3,6 +3,7 @@
 /* Sony's kernel library (libkernl): waiting for the vertical blank, printing a float, and debug exception handlers.
    From Digital Devil Saga's decomp (Megami-Decomps/dds-decomp, used with the owner's permission):
    src/dds1/sdk/libkernl.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define _kDebugException D_0011D280

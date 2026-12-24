@@ -38,8 +38,10 @@ void QueenLeech_ChooseStep(Thing *t);
    In: t, the Queen Leech; motion, the animation's row in its table; blend, over how many frames to blend into it;
    start, the frame to start at. Out: nothing. The loop at the top is the original's and does nothing.
 
+   How the games differ: File 2's copy (queen_leech_helpers_f2.c) plays the animation on if it is the one playing.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy (queen_leech_helpers_f2.c) plays the animation on if it is the one playing. */
+   Versions: Japanese. */
 void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, f32 start) {
     for (gQueenLeechLoop = 0; gQueenLeechLoop < t->anims->per; gQueenLeechLoop++) {
     }

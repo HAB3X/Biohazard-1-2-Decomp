@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_div.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_div.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_div.c
 /*
@@ -12,9 +13,10 @@
 #include "rcom/bsafe.h"
 
 
-/* dst = a * b, one CMP_VectorMultiply pass per word of a, then the zero top words are trimmed.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Multiplies two big numbers the schoolbook way: one pass over the second number for each piece of the first, then
+   leading zero pieces are trimmed. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int blen = b->length;
@@ -44,11 +46,10 @@ int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
     return 0;
 }
 
-/* *rem = x mod modulus and *quot = x / modulus: the loop of CMP_ModularReduce, building the quotient
- * one word at a time (shift by one word, add the estimated digit, decrement it each time the trial
- * product had to be corrected).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Divides one big number by another by long division, giving both the quotient and the remainder. Out: 0, or an
+   error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
 {
     CMPInt A;
@@ -151,10 +152,10 @@ int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
     return rc;
 }
 
-/* out = x mod modulus by schoolbook long division, the quotient thrown away. Both operands are
- * normalized in place (the top bit of the modulus at bit 31) and shifted back at the end.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Works out the remainder of one big number divided by another, by long division with the quotient thrown away. The
+   power sum does this constantly. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
 {
     CMPInt q;
@@ -238,10 +239,10 @@ int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
     return rc;
 }
 
-/* Prepends a new least significant word: shifts the array up by one word and writes `word` at index
- * 0, growing as needed; when the top word is 0 (a new CMPInt) index 0 is just overwritten.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Puts a new lowest piece under a big number, moving the others up one place (multiplying it by 2 to the 64 and
+   adding the piece). Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_AppendWord(unsigned long word, CMPInt *x)
 {
     int len = x->length;
@@ -270,6 +271,10 @@ int CMP_AppendWord(unsigned long word, CMPInt *x)
  * prod = q * modulus; both are 0 when the remainder is not longer than the modulus. The returns of
  * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked. */
 
+/* Makes one guess at the next piece of a long division's quotient, from the top pieces of the remainder and the
+   divisor, and gives the guess times the divisor for the caller to check and subtract. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
     CMPInt topRem;
@@ -333,10 +338,10 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
     return rc;
 }
 
-/* (hi:lo) / divisor in two half-word steps through CMP_DivOneAndHalfWordsByWord; 0xFFFFFFFF when
- * the quotient does not fit in one word.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Divides a two-piece number by one piece, in two half-piece steps, giving quotient and remainder; the quotient is
+   all ones when it would not fit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
                               unsigned long lo, unsigned long *quot,
                               unsigned long *rem)
@@ -355,10 +360,10 @@ void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
     }
 }
 
-/* Divides the 48-bit value (hi:lo) >> 16 by divisor: the trial quotient hi / (divisor >> 16) is
- * corrected downwards, comparing q * divisor (built from 16 x 16 products) with the dividend.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One half-piece step of the two-piece division: guesses the quotient from the top halves, then corrects the guess
+   downwards.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
                                   unsigned long lo, unsigned long *quot,
                                   unsigned long *rem)
@@ -403,10 +408,10 @@ void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
     *quot = q;
 }
 
-/* *out = x mod word for a modulus of 16 bits: Horner over the 16-bit halves of x from the top, with
- * R = 2^16 mod word. Larger moduli go to CMP_FullCMPWordModReduce.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Works out the remainder of a big number divided by one small number (16 bits or less), working down from the top
+   piece. Larger divisors go to the fuller routine. Out: 0; 0x107 for a divisor of 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     unsigned long R;
@@ -442,11 +447,10 @@ int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
     return 0;
 }
 
-/* *out = x mod word for a modulus wider than 16 bits: the same Horner scan over the words of x, on
- * CMPInts so that the products do not overflow. A holds the modulus, B 2^32 mod word, C the
- * remainder and D the product.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Works out the remainder of a big number divided by one 64-bit number, using big-number sums so nothing overflows.
+   Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     CMPInt A;
@@ -500,11 +504,10 @@ int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
     return rc;
 }
 
-/* gcd(a, b) into *out by Euclid, rotating A, out and B through the arguments of
- * CMP_ModularReduce. `state` tells which of the three holds the gcd when the loop stops; 3 is
- * that it never ran (an operand was zero): error 0x10A.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Finds the largest number that divides two big numbers exactly, by Euclid's method: keep replacing the larger by
+   its remainder on division by the smaller. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 {
     CMPInt A;
@@ -566,12 +569,10 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
     return rc;
 }
 
-/* The extended Euclid: gcd(a, b) into *gcd and the Bezout coefficients into *u and *v. The
- * remainders rotate through A, B and *gcd; CMP_UpdateCoefficients carries the coefficients with
- * their signs, since CMPInts are magnitudes. A and B start as the larger and the smaller operand;
- * when that swapped them the two coefficients are exchanged at the end.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Euclid's method with the two extra numbers that say how to build the common divisor from the inputs. Finding an
+   inverse needs them. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
                            CMPInt *gcd)
 {
@@ -717,11 +718,10 @@ int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
     return rc;
 }
 
-/* One step of the coefficient recurrence: (A, B) <- (B, A - q * B) on the signed pairs (A, signA)
- * and (B, signB), T and C as scratch: an add when the signs differ, an absolute difference when they
- * agree. The return of CMP_AbsDifference is not checked.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One step of keeping the two extra numbers up to date in the extended Euclid method. Big numbers here have no sign,
+   so the signs are carried alongside. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
                            int *signB, CMPInt *C, CMPInt *T)
 {
@@ -751,9 +751,10 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
     return rc;
 }
 
-/* dst = |a - b|; *sign = CMP_Compare(a, b), -1 when a < b.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Subtracts the smaller of two big numbers from the larger; `sign` says which was larger (-1 when the first was
+   smaller). Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_AbsDifference(CMPInt *a, CMPInt *b, int *sign, CMPInt *dst)
 {
     int cmp = CMP_Compare(a, b);

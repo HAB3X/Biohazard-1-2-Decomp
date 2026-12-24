@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef struct { volatile int chcr; int p0[3]; volatile unsigned int madr; int p1[3]; volatile unsigned int qwc; int p2[3]; volatile unsigned int tadr; } DmaChan;
 
@@ -52,7 +54,7 @@ void sceDmaSendN(DmaChan *d, void *addr, int qwc)  {
 
 /* Starts a fast memory copy to a chip in "interleave" form, where the data is sent in stripes with gaps between. In:
    `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libdma_104070_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendI
 void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {

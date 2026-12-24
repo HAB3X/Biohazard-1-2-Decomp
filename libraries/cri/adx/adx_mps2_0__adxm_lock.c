@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -46,7 +47,8 @@ extern Sint32 adxm_cur_tid;
 Sint32 adxm_ResumeThread(Sint32 tid);
 
 /* Takes the sound library's lock. It works by priority: the caller is raised to the lock's priority, above the
-   library's background jobs, so none of them can run until it lets go. Nested calls are counted.
+   library's background jobs, so none of them can run until it lets go. The guard job is woken too. A caller that
+   already holds the lock may take it again; the takes are counted.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_lock
@@ -57,7 +59,7 @@ void adxm_lock()  {
         adxm_cur_tid = tid;
         adxm_ResumeThread(adxm_id_safe);
 
-        // Dead code for matching
+        // The three lines below do nothing; they are kept because the original's machine code has them.
         adxm_id_safe;
         adxm_lock_level += 1;
         adxm_lock_level -= 1;

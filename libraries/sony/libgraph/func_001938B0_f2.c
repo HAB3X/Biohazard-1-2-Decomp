@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > libgraph > func_001938B0_f2.c */
 /* Sony's graphics library (libgraph): sending a picture to video memory.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/overlays/ntgui2eu/sdk/libdma/func_001938B0.c. */
+   src/overlays/ntgui2eu/sdk/libdma/func_001938B0.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define D2_CHCR (*(volatile int *)0x1000A000)
 #define D2_MADR (*(volatile int *)0x1000A010)
 #define D2_QWC (*(volatile int *)0x1000A020)

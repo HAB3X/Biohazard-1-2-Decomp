@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxspsd_scan.c */
 /* CRI ADX decoder: SPSD files, taking over their header.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxspsd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
@@ -22,7 +23,7 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
 
 /* Reads the header of a sound in the SPSD format (an older console's) and sets the unpacker up for it, with no loop.
    In: `adxb`, the unpacker; `ibuf`, `ibuflen`, the data. Out: the header's length, or 0 when it cannot be read.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in ADXB_DecodeHeaderSpsd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd
 int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {

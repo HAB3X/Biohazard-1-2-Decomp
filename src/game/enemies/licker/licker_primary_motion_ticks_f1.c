@@ -72,7 +72,7 @@ void Licker_ReviveB(Thing *o) {
    File 1 only. */
 void Licker_CollapseA(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    o->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
     case 0:
@@ -95,7 +95,7 @@ void Licker_CollapseA(Thing *o) {
    File 1 only. */
 void Licker_CollapseB(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    o->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
     case 0:

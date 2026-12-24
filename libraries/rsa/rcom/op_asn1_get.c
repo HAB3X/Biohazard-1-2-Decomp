@@ -2,21 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_asn1_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_asn1_get.c). op_asn1_get: reads fields of the current BER item into the registers of
    the RCOM interpreter.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
-/*
- * Mode 0: class and constructed bit, length and tag into the registers named
- * by op1, op2, op3. Mode 1: the integer value of the item into register `op1`, read
- * from a 16-byte copy when `op2` is non-zero (the item is then marked as long
- * form, tag = 2).
- */
-/* @bug: when asked to read through a copy, it sets tag 2 on the original item instead of the copy, so the copy keeps
+/* The script step "read from the present item": puts its class, length and kind number, or its value as a whole
+   number, into registers. Out: 0, or an error.
+   @bug: when asked to read through a copy, it sets tag 2 on the original item instead of the copy, so the copy keeps
    its own tag.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op_asn1_get.c op_asn1_get
 int op_asn1_get(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     BER_ITEM *rec;

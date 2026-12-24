@@ -1,12 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > func_00BB5A30_f2.c */
 /* CRI ADX stream decoder: the length of a block.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
 int ADXB_GetBlkLen(AdxbObj *adxb);
 
-/* The length of one block of one channel, in bytes. */
 /* Gives the size of one block of one channel in bytes.
    likely: ADXSJD_GetBlkLen (high; passes on to ADXB_GetBlkLen, as its neighbours do)
    Games: File 2 only.

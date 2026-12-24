@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 u8 tab_2to3[30] = {
@@ -19,8 +20,8 @@ int strcpy();
 
 /* Turns a part of speech as the game numbers it (1 to 30) into the engine's own grammar class, from a table. Out: the
    class, or -1 for a number out of range.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249D20
 int syn_2to3(int n) {
     n--;
@@ -31,8 +32,8 @@ int syn_2to3(int n) {
 }
 
 /* Request: set the file name of the dictionary to open. In: `a`: a[0] the name. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249D60
 int apis_dicname(int *a) {
     strcpy(dic_name, a[0]);

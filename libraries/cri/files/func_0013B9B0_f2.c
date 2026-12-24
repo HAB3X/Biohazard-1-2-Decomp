@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > func_0013B9B0_f2.c */
 /* CRI HTCI host files: the extra requests.
-   From a matched decomp.me scratch (decomp.me/scratch/W1ey5). */
+   From a matched decomp.me scratch (decomp.me/scratch/W1ey5).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef signed int Sint32;
 typedef struct HTS_CI_OBJ *HTS_CI;

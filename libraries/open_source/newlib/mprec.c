@@ -6,6 +6,7 @@
    Everything else of the file is a
    declaration here. The file's other functions are built from newlib's own source,
    lib/newlib/libc/stdlib/mprec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_mprec.h"

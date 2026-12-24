@@ -2,20 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_sk_grow.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_sk_grow.c). BER_ITEMS_SK_grow: grows a vector of
    BER items.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 #include "rcom/r_com.h"
 
-/* Grows the vector to newCap items (BER_ITEM each): R_malloc when it has none, otherwise R_realloc
- * and zeroing of the new tail. If the block moved, the links of the items (parent, next, child, which
- * point into the vector) are rebased. 6: the vector does not own its array; 5: the allocation
- * failed. */
-/* @bug: the new array is cleared before it is tested, so a failed allocation is written through.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Makes a list of packed items bigger. The items point at each other (parent, next, child), so when the block of
+   memory moves, every such pointer is moved with it. Out: 0; 5 when memory runs out; 6 when the list does not own
+   its memory and so cannot grow.
+   @bug: the new array is cleared before it is tested, so a failed allocation is written through.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_sk_grow.c BER_ITEMS_SK_grow
 #line 18
 

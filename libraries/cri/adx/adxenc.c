@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc.c */
 /* CRI ADX encoder (ADXSJE): ending the library, taking an encoder and the server.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 #include "cri/adxenc.h"
@@ -71,7 +72,7 @@ PredictFilt *pflt_create(int nsmpl);
 
 /* Shuts the sound packers down: the key part, and all 8 packer records. (A packer turns plain sound into ADX; the
    game itself has no use for it.)
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxenc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
 void ADXSJE_Finish(void) {
@@ -141,7 +142,7 @@ AdxEnc *ADXSJE_Create(int nch, SfdSj **in, SfdSj *out) {
 }
 
 /* Does one round of work for every sound packer in use.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxenc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer
 void ADXSJE_ExecServer(void) {

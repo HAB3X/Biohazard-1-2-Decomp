@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai.c
 /*
@@ -61,12 +62,21 @@ static int AIFeedbackCipherNewHandler();
 extern B_AlgorithmInfoTypeVTable bsafe_ai_V_TABLE;
 extern B_AlgorithmInfoType AIT_FeedbackCipher;
 
+/* Hands back the descriptor for "a block scrambler with a chaining rule". (An algorithm is chosen in this library by
+   passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AI_FeedbackCipher(void **info)
 {
     *info = &AIT_FeedbackCipher;
     return 0;
 }
 
+/* Takes the settings for a block scrambler with a chaining rule: the scrambler's name, the chaining rule's name and
+   the filling rule's name, each with its own settings. The names are looked up in tables and the settings stored in
+   the algorithm record. Out: 0, or an error for an unknown name or bad settings.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
                                     B_BLK_CIPHER_W_FEEDBACK_PARAMS *params)
 {
@@ -126,9 +136,9 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
     return B_InfoCacheAddInfo(&algorithm->cache, key, info);
 }
 
-/* Builds the AHFeedbackCipher from the entry the AddInfo above stored under key.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Builds the chained scrambler from the settings stored by AITFeedbackCipherAddInfo.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int AIFeedbackCipherNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     FeedbackCipherInfo *info;

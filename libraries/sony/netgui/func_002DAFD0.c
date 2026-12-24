@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_003B3200 g_sema_callrpc
 #define func_00105370 DeleteSema
 #define func_002DAFD0 sce_delete_sema
@@ -15,8 +17,8 @@ void func_00105370(int);
 
 
 /* Deletes the lock that keeps requests to the network settings driver one at a time. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DAFD0.c func_002DAFD0
 int func_002DAFD0(void) {
     /* With interruptions off, take the lock's number and mark it gone; then delete it. */

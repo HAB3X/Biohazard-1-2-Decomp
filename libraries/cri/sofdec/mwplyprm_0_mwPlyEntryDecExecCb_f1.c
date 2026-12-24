@@ -5,14 +5,16 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Sets Sofdec condition 36 of the movie player. */
-/* match: retail reads ply->sfd before the NULL test (load in the branch
- * delay slot); testing first and loading inside the branch does not match.
+/* Registers a function the decoder calls as it decodes each picture (decoder setting 36).
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. retail reads ply->sfd before the NULL test (load in the branch delay slot); testing first and
+   loading inside the branch does not match.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyEntryDecExecCb

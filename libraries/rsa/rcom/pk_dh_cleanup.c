@@ -2,10 +2,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_dh_cleanup.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_cleanup.c).
    pk_dh_sslc_cleanup: frees the Diffie-Hellman implementation record.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_dh_impl_2.h"
 
+/* Frees a Diffie-Hellman record: its numbers and working memory. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_cleanup.c pk_dh_sslc_cleanup
 #line 7
 

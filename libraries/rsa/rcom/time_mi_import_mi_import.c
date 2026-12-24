@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > time_mi_import_mi_import.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c).
    time_mi_import: reads UTCTime, GeneralizedTime, a colon-separated date or raw big-endian seconds into a time.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define time_mi_scan str_to_ints
@@ -26,9 +27,12 @@ typedef struct {
 
 int time_mi_scan();
 
-/* @bug: the error returns after BN_new leave the scratch numbers allocated.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads a time in one of several formats (the date texts used in certificates, or raw seconds) into a time record,
+   turning year, month, day, hour, minute and second into seconds with big-number sums. Out: 0, or an error for bad
+   data or format.
+   @bug: the error returns after BN_new leave the scratch numbers allocated.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_import.c time_mi_import
 int time_mi_import(scratch, kind, in, inLen) void *scratch;
 int kind;

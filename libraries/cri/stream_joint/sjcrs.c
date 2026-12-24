@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjcrs.c */
 /* CRI stream joints (SJ): the lock around them.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjcrs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define sjcrs_svr_cnt rna_crs_lvl

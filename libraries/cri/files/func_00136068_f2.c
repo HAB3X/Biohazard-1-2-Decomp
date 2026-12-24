@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00136068_f2.c */
 /* CRI CVFS files: how much was transferred.
    From a matched decomp.me scratch (decomp.me/scratch/CNbD4).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 

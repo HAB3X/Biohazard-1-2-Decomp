@@ -3,6 +3,7 @@
 /* The memory stream joint's identifier, buffer and size.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/sj_mem.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/sj_3.h"

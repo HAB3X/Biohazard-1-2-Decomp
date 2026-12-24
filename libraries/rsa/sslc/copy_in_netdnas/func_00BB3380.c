@@ -3,7 +3,8 @@
 /* netdnas: records an error in the thread's ring of errors: the packed library, function and reason codes, the file
    name without its folders, and the line. Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error). licence:
    ssleay (see THIRD_PARTY.md)
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

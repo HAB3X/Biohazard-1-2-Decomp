@@ -2,14 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C0A570.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPLibAbortIO aborts the connection's socket.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0A570.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/scehttp_2.h"
 
 int sceNetGlueAbort(int sock);
 
 /* Breaks off whatever a web connection is sending or receiving right now. In: `conn`, the connection. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0A570.c func_00C0A570
 int sceHTTPLibAbortIO(struct sceHTTPClient *conn) {
     if (conn->sock != -1) {

@@ -28,9 +28,11 @@ s16 Enemy_RandomWaitFrames();
    When the game runs it: once a frame in action 2, step 1.
    In: a, the arms. Out: nothing.
 
+   How the games differ: File 1's is SeveredArms_GrabStep; File 2 also keeps enemy flag 0x2000 set for as long as the
+   grab lasts.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's is SeveredArms_GrabStep; File 2 also keeps enemy flag 0x2000 set for as long as the grab
-   lasts. */
+   Versions: Japanese. */
 void SeveredArms_HoldStep(ActorF2 *a) {
     ActorF2 *target = a->target;
 
@@ -49,8 +51,10 @@ void SeveredArms_HoldStep(ActorF2 *a) {
 
    In: a, the arms. Out: nothing.
 
+   How the games differ: File 1's is SeveredArms_WaitForHold.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's is SeveredArms_WaitForHold. */
+   Versions: Japanese. */
 void SeveredArms_WaitForHoldStep(ActorF2 *a) {
     ActorF2 *target = a->target;
 
@@ -124,8 +128,10 @@ void SeveredArms_SetStepTimers(Thing *t) {
 
 /* After a hit: puts the arms in action 3 (hurt), step 0. Returns 1 always.
 
+   How the games differ: File 1's (severed_arms_start_action.c) looks at how strong the hit was.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's (severed_arms_start_action.c) looks at how strong the hit was. */
+   Versions: Japanese. */
 s32 enter_action_3_and_test_part(Thing *t) {
     t->act[0] = SEVERED_ARMS_ACT_HURT;
     t->act[1] = 0;

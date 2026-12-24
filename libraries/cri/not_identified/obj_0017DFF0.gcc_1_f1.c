@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > not identified > obj_0017DFF0.gcc_1_f1.c */
 /* CRI Sofdec buffers (SFBUF): the free space of a ring.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0017DFF0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0017DFF0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define SFX_GetMaxAlpha SFBUF_RingGetWrite
 #define func_0017E070 SFBUF_RingGetFreeSiz
 

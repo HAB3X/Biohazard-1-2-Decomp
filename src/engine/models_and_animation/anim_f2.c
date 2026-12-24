@@ -28,12 +28,14 @@ s32 save_motion_layer_pose(FlBone *root, u16 id) {
     return 1;
 }
 
-/* save_layer_pose: remembers the pose of bone n, and of every bone after and under it, where the bone is in layer id.
+/* save_layer_pose: remembers the pose of the bones of layer id (a layer: a group of bones one animation moves).
 
    A bone's pose is its size, where it sits, and which way it is turned. The turn is kept as two of the bone's three
    direction arrows (its "X axis" and "Y axis"); the third can be worked out from those two.
-   The function calls itself for the bone's first child and for its next sibling, so it visits the whole tree of
-   bones from n on.
+   The bones hang from each other like a family tree: each bone has its first "child" (the first bone hanging from
+   it) and its next "sibling" (the next bone hanging from the same parent). From bone n, the function visits the
+   bones beside n and goes down into the bones hanging from each bone of layer id; the bones under a bone of
+   another layer are skipped.
    In: n, the bone to start at; id, the layer's number. Out: always 1.
 
    Games: File 2 only.

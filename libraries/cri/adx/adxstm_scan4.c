@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan4.c */
 /* CRI ADX file streams (ADXSTM): the position and the end.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 

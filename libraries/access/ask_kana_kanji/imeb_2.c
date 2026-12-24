@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define cur_pos D_0023C124
 #define cur_len D_0023C120
 #define func_mode D_0023C1B0
@@ -82,8 +83,8 @@ KH *take_kouho();
 /* Builds the display codes for the whole conversion, clause by clause. The clause the player is working on is drawn in
    the "selected" style (7) with its current candidate; the others in the "converted" style (6) with their first
    candidate. Out: how many codes were written.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023E630
 int disp_select(void) {
     u16 *p;
@@ -113,8 +114,8 @@ int disp_select(void) {
 
 /* Builds the display codes for a clause shown as the candidate now chosen: the one picked from the list when the list
    is open, otherwise the first. In: `pos`, `len`, the clause; `buf`, where to write. Out: how many codes were written.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023E720
 int current_makedisp(pos, len, buf)
 int pos;
@@ -134,8 +135,8 @@ int first_makedisp();
 
 /* Gives part of the conversion as ordinary text (Shift-JIS). In: `arg0`, `n`, the stretch of typed characters. Out:
    the text, in the engine's output area.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023E920
 u8 *select_subtostr(int arg0, int n) {
     int k;

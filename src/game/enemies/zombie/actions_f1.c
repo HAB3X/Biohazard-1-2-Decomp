@@ -72,7 +72,7 @@ void Zombie_HoldSetOffset(Thing *t) {
    step of action 4 by health and enemy-set status.
    File 1 only. */
 void Zombie_StandUp(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     gEnemySets[t->set].unk45 &= 0xF7;
     switch (t->act[2]) {
     case 0:
@@ -290,7 +290,7 @@ void Zombie_WaitSlopeAndCrossDoor(Thing *t) {
 
     t->moveFlags = 0xF;
     t->noHitTimer = 0xFF; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         if (read_zone_link_endpoint(v->link + 16, &active, &bank, &id) == 0) {
@@ -590,7 +590,7 @@ void Zombie_WaitInitialIncline(Thing *t) {
 
     t->moveFlags = 0xD;
     t->noHitTimer = 0xFF; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:

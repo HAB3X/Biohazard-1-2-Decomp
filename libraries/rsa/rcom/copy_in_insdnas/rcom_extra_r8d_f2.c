@@ -1,17 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_r8d_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/bsafe.h"
 #include "rcom/cmp.h"
 
 // src: OPENBN ref/rcom-1.1.0 CMP_Add
-/* dst = a + b: adds the longer operand and the shorter one word by word with the carry; a final
- * carry becomes a new word 1. The first reallocation does not keep the contents, the second one
- * (for the carry word) does.
+/* Adds two big numbers piece by piece, carrying as it goes; a carry out of the top makes the answer one piece
+   longer. Out: 0, or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_Add
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int bigLen;

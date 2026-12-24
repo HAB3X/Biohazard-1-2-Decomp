@@ -143,8 +143,8 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwplyprm_0_MWSFD_SetFlowLimit.c](mwplyprm_0_MWSFD_SetFlowLimit.c) | Both games | `MWSFD_SetFlowLimit` |
 | [mwplyprm_0_MWSFD_SetRdSct.c](mwplyprm_0_MWSFD_SetRdSct.c) | Both games | `MWSFD_SetRdSct` |
 | [mwplyprm_0_MWSFD_SetTrSct.c](mwplyprm_0_MWSFD_SetTrSct.c) | Both games | `MWSFD_SetTrSct` |
-| [mwplyprm_0_mwPlyEntryDecExecCb_f1.c](mwplyprm_0_mwPlyEntryDecExecCb_f1.c) | File 1 only |  |
-| [mwplyprm_0_mwPlyEntryDecSkipCb_f1.c](mwplyprm_0_mwPlyEntryDecSkipCb_f1.c) | File 1 only |  |
+| [mwplyprm_0_mwPlyEntryDecExecCb_f1.c](mwplyprm_0_mwPlyEntryDecExecCb_f1.c) | File 1 only | `mwPlyEntryDecExecCb` |
+| [mwplyprm_0_mwPlyEntryDecSkipCb_f1.c](mwplyprm_0_mwPlyEntryDecSkipCb_f1.c) | File 1 only | `mwPlyEntryDecSkipCb` |
 | [mwplyprm_0_mwPlyGetAdxtHn_f1.c](mwplyprm_0_mwPlyGetAdxtHn_f1.c) | File 1 only | `mwPlyGetAdxtHn` |
 | [mwplyprm_0_mwPlyGetFsizeByte.c](mwplyprm_0_mwPlyGetFsizeByte.c) | Both games | `mwPlyGetFsizeByte` |
 | [mwplyprm_0_mwPlyGetNumAudioCh_f1.c](mwplyprm_0_mwPlyGetNumAudioCh_f1.c) | File 1 only | `mwPlyGetNumAudioCh` |
@@ -173,7 +173,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwplyprm_0_mwply_GetStmStatRead.c](mwplyprm_0_mwply_GetStmStatRead.c) | Both games | `mwPlyGetStatRead` |
 | [mwplyprm_1_f1.c](mwplyprm_1_f1.c) | File 1 only | `mwPlyGetAdxtHn`, `mwPlySetAudioCh` |
 | [mwplyprm_2_f2.c](mwplyprm_2_f2.c) | File 2 only | `mwSfdGetOutVol` |
-| [mwplyprm_3_f2.c](mwplyprm_3_f2.c) | File 2 only | `MWSFD_AdjustGetFrmTiming`, `mwPlySetNeverSkip` |
+| [mwplyprm_3_f2.c](mwplyprm_3_f2.c) | File 2 only | `MWSFD_AdjustGetFrmTiming`, `mwPlySetNeverSkip`, `mwPlyEntryDecExecCb`, `mwPlyEntryDecSkipCb` |
 | [mwplyprm_scan.c](mwplyprm_scan.c) | Both games | `mwPlySetFastHalfpel`, `mwSfdSetOutVol`, `mwPlySetIpicOnly` |
 | [mwplyprm_scan2.c](mwplyprm_scan2.c) | Both games | `mwPlySetBpicSkip` |
 | [mwplyprm_scan3.c](mwplyprm_scan3.c) | Both games | `MWSFD_GetSfxHn`, `mwPlySetSyncMode` |
@@ -247,8 +247,8 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwsfsfx_scan.c](mwsfsfx_scan.c) | Both games | `MWSFTAG_CreateAinfSj`, `MWSFTAG_DestroyAinfSj`, `MWSFTAG_SetAinfSj`, `MWSFTAG_ResetAinfSj`, `MWSFTAG_SetTagInf` and 7 more |
 | [mwsfsfx_scan2.c](mwsfsfx_scan2.c) | Both games | `MWSFSFX_GetSfxHn`, `MWSFSFX_SetSfxHn`, `MWSFD_SetSfxCnvTbl`, `MWSFD_GetSfxCnvTbl`, `mwPlyFxCnvFrmZ16` and 22 more |
 | [mwsfsfx_scan3.c](mwsfsfx_scan3.c) | Both games | `mwPlyFxSetCompoMode` |
-| [mwsfsst.c](mwsfsst.c) | Both games | `MWSST_CalcWorkAlt`, `MWSST_CalcWorkLarge`, `MWSST_CalcAixWorkSize`, `MWSST_SetStmNo`, `MWSST_Init` and 15 more |
-| [mwsfsst_f2.c](mwsfsst_f2.c) | File 2 only | `MWSST_Init`, `MWSST_Finish`, `MWSST_CalcWorkSize`, `MWSST_CreateCoreHn`, `MWSST_DestroyCoreHn` and 8 more |
+| [mwsfsst.c](mwsfsst.c) | Both games | `MWSST_CalcWorkAlt`, `MWSST_CalcWorkLarge`, `MWSST_CalcAixWorkSize`, `MWSST_SetStmNo`, `MWSST_Init` and 16 more |
+| [mwsfsst_f2.c](mwsfsst_f2.c) | File 2 only | `MWSST_Init`, `MWSST_Finish`, `MWSST_CalcWorkSize`, `MWSST_CreateCoreHn`, `MWSST_DestroyCoreHn` and 9 more |
 | [mwsfsst_2_f2.c](mwsfsst_2_f2.c) | File 2 only | `MWSST_GetOutVol` |
 | [mwsfsst_scan.c](mwsfsst_scan.c) | Both games | `MWSFD_SetSstCh`, `MWSST_Create`, `MWSST_Reset`, `mwPlyGetSstInputSj`, `mwPlyGetSstCoreHn` |
 | [mwsfsst_scan2.c](mwsfsst_scan2.c) | Both games | `MWSST_CalcAdxWorkSize` |
@@ -321,8 +321,8 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [obj_00145A80.gcc_10.c](obj_00145A80.gcc_10.c) | Both games | `func_00145E38`, `MWSFD_CnvFrmUpHalfARGB8888`, `MWSFD_CnvFrmLowHalfARGB8888`, `MWSFD_CnvFrmUpHalfYUV422`, `MWSFD_CnvFrmLowHalfYUV422` |
 | [obj_00177750.gcc_g8_f1.c](obj_00177750.gcc_g8_f1.c) | File 1 only | `func_00177750`, `func_001777B8` |
 | [sceInsockSetErrnoMode_f2.c](sceInsockSetErrnoMode_f2.c) | File 2 only | `sceInsockSetErrnoMode` |
-| [sfadx.c](sfadx.c) | Both games | `SFADXT_IsHeader`, `SFADXT_IsEndcode`, `SFD_SetAdxtPara`, `SFADXT_Init`, `SFADXT_Finish` and 25 more |
-| [sfadx_scan.c](sfadx_scan.c) | Both games | `SFADXT_SetSpeed`, `sfadxt_CopyData`, `sfadxt_AdjustSync`, `sfadxt_ExcludeHdr`, `sfadxt_ExcludeSilence` and 10 more |
+| [sfadx.c](sfadx.c) | Both games | `SFADXT_IsHeader`, `SFADXT_IsEndcode`, `SFD_SetAdxtPara`, `SFADXT_Init`, `SFADXT_Finish` and 26 more |
+| [sfadx_scan.c](sfadx_scan.c) | Both games | `SFADXT_SetSpeed`, `sfadxt_CopyData`, `sfadxt_AdjustSync`, `sfadxt_ExcludeHdr`, `sfadxt_ExcludeSilence` and 11 more |
 | [sfbuf_RingGetSub.c](sfbuf_RingGetSub.c) | Both games | `sfbuf_RingGetSub` |
 | [sfd_con.c](sfd_con.c) | Both games | `fn_12_22FBC` |
 | [sfd_hds_f2.c](sfd_hds_f2.c) | File 2 only | `SFHDS_Finish` |
@@ -367,7 +367,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfdhdr_f2.c](sfdhdr_f2.c) | File 2 only | `sfhds_GetHd` |
 | [sfdhdr_scan.c](sfdhdr_scan.c) | Both games | `sfhds_GetHd` |
 | [sfdhdr_scan2.c](sfdhdr_scan2.c) | Both games | `sfhdr_SetHdr` |
-| [sfdlib.c](sfdlib.c) | Both games | `SFD_GetVersionStr`, `sflib_InitResetPara`, `SFD_Finish`, `sfd_InitErr`, `sfd_ClearErr` and 7 more |
+| [sfdlib.c](sfdlib.c) | Both games | `SFD_GetVersionStr`, `sflib_InitLibWork`, `sflib_InitResetPara`, `SFD_Finish`, `sfd_InitErr` and 8 more |
 | [sfdlib_f2.c](sfdlib_f2.c) | File 2 only | `SFD_IsHnSize`, `SFD_Finish` |
 | [sfdlib_0_SFD_GetErrInf.c](sfdlib_0_SFD_GetErrInf.c) | Both games | `SFD_GetErrInf` |
 | [sfdlib_0_SFD_SetErrFn.c](sfdlib_0_SFD_SetErrFn.c) | Both games | `SFD_SetErrFn` |
@@ -455,7 +455,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfdrec_0_sfsee_InitHeadInf.c](sfdrec_0_sfsee_InitHeadInf.c) | Both games | `sfsee_InitHeadInf` |
 | [sfdrec_0_sfsee_InitSeekInf.c](sfdrec_0_sfsee_InitSeekInf.c) | Both games | `sfsee_InitSeekInf` |
 | [sfdrec_0_sfsee_IsSeekAble.c](sfdrec_0_sfsee_IsSeekAble.c) | Both games | `sfsee_IsSeekAble` |
-| [sfdrec_0_sfsee_UpdateEByteRate.c](sfdrec_0_sfsee_UpdateEByteRate.c) | Both games |  |
+| [sfdrec_0_sfsee_UpdateEByteRate.c](sfdrec_0_sfsee_UpdateEByteRate.c) | Both games | `sfsee_UpdateEByteRate` |
 | [sfdrec_scan.c](sfdrec_scan.c) | Both games | `sfsee_ExecFinAnaly` |
 | [sfdrec_scan2.c](sfdrec_scan2.c) | Both games | `sfsee_GetInSjReadTot` |
 | [sfdring.c](sfdring.c) | Both games | `SFD_SetVideoPts` |
@@ -560,7 +560,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfxcnv_convert.c](sfxcnv_convert.c) | Both games | `SFX_CnvFrmYUV420FromDivField` |
 | [sfxcnv_scan.c](sfxcnv_scan.c) | Both games | `sfxcnv_MakeAlpLumiTbl`, `sfxcnv_MakeAlp3Tbl` |
 | [sfxcnv_scan2.c](sfxcnv_scan2.c) | Both games | `sfxcnv_MakeTable`, `sfxcnv_IsNeedUpdateTbl`, `sfxcnv_MakeZ16Tbl`, `sfxcnv_MakeZ32Tbl`, `sfxcnv_IsCnvUpHalf` |
-| [sfxcnv_scan3.c](sfxcnv_scan3.c) | Both games | `sfxcnv_CnvFrmArgb8888mbToArgb8888`, `sfxcnv_CnvFrmArgb8888mbToArgb8888mb`, `sfxcnv_CnvFrmARGB8888`, `sfxcnv_CnvFrmYUV422`, `sfxcnv_CnvFrmRGB888` and 15 more |
+| [sfxcnv_scan3.c](sfxcnv_scan3.c) | Both games | `sfxcnv_CnvFrmArgb8888mbToArgb8888`, `sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb`, `sfxcnv_CnvFrmArgb8888mbToArgb8888mb`, `sfxcnv_CnvFrmARGB8888`, `sfxcnv_CnvFrmYUV422` and 21 more |
 | [sfxz.c](sfxz.c) | Both games | `SFXZ_Create`, `SFXZ_Destroy`, `SFXZ_SetTagInf`, `sfxzmv_SetTagGrp`, `SFXZ_GetTagInf` and 16 more |
 | [sfxz_f2.c](sfxz_f2.c) | File 2 only | `sfxzmv_SearchFreeHn` |
 | [sfxz_scan.c](sfxz_scan.c) | Both games | `sfxzmv_InitLibWork`, `sfxzmv_SearchFreeHn`, `sfxcnv_CnvFrmZcmn`, `sfxcnv_CnvFrmYcc420plnToZ`, `sfxcnv_CnvFrmArgb8888mbToZ` |
@@ -571,7 +571,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfxzmv_InitLibWork_f2.c](sfxzmv_InitLibWork_f2.c) | File 2 only | `sfxzmv_InitLibWork` |
 | [sud.c](sud.c) | Both games | `SUD_Init`, `sud_GetVersionStr`, `SUD_Finish`, `SUD_AnalyTypeDivField`, `SUD_AnalyTypeCcs` and 7 more |
 | [sud_f2.c](sud_f2.c) | File 2 only | `SUD_Init` |
-| [sud_scan.c](sud_scan.c) | Both games | `SUD_MakePicUsrDat` |
+| [sud_scan.c](sud_scan.c) | Both games | `SUD_MakePicUsrDat`, `UTY_InitTmr` |
 | [vuGetDMAUseState_f2.c](vuGetDMAUseState_f2.c) | File 2 only | `vuGetDMAUseState` |
 
 Made by `tools/signs.py`.

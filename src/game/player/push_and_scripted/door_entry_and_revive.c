@@ -2,8 +2,10 @@
 /* Character steps at doors and at things in the room that can be pushed: getting into place, the moves themselves, and
    ending them.
 
+   How the games differ: All but one of the steps here are File 2's.
+
    Games: Both games.
-   Versions: Japanese. All but one of the steps here are File 2's. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -46,8 +48,8 @@
 void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
     u16 k;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -84,7 +86,7 @@ void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x71:
@@ -134,11 +136,13 @@ void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
    When the game runs it: once a frame while the character is in this step.
    In: o, the character. Out: nothing.
 
+   Status flag 0x2000 is set meanwhile; the animation blends in by character type.
+
    Games: File 2 only.
-   Versions: Japanese. Status flag 0x2000 is set meanwhile; the animation blends in by character type. */
+   Versions: Japanese. */
 void Char_GoToSpotThenPlayMotionF2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);
     o->unk31[1] = 0xFF;
@@ -169,7 +173,7 @@ void Char_GoToSpotThenPlayMotionF2(DrawObjFull *o) {
     case 1:
         o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         /* File 2 blends in from 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
         Char_StartMotionRef(o, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f, (MotRef *)D_0071DD10);
@@ -221,7 +225,7 @@ void func_00607140(DrawObjFull *o) {
         o->unk4E4[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)(D_0071DD10 + (o->act[1] == 0x82 ? 2 : 3) * 8));
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -253,7 +257,7 @@ void func_00607140(DrawObjFull *o) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             }
             break;
         }
@@ -271,16 +275,18 @@ void func_00607140(DrawObjFull *o) {
    The pieces: walk to the spot (skipped within 40 units); play the animation (one for door type 0x18, one for the
    others) while it is eased back onto the spot over 20 frames; go on.
 
+   How the games differ: File 2 starts the walk again when an animation change is ordered from outside, blends by
+   character type, and tells the other players when it goes on.
+
    Games: Both games.
-   Versions: Japanese. File 2 starts the walk again when an animation change is ordered from outside, blends by
-   character type, and tells the other players when it goes on. */
+   Versions: Japanese. */
 void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
     u8 base;
     f32 nf;
 
     base = o->doorAction == 0x18 ? 0 : 5;
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
 #ifdef VERSION_F2
@@ -324,7 +330,7 @@ void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, VER(20.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f), (MotRef *)(D_006DC220
             + base * 8));
@@ -357,7 +363,7 @@ void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
 #ifdef VERSION_F2
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 #endif
         break;
     case 4:
@@ -387,8 +393,8 @@ void Char_EndInteractionAndWaitF2(DrawObjFull *o) {
     u8 base;
 
     base = o->doorAction == 0x18 ? 0 : 5;
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* File 2: 1 restarts the step, 2 gives up on it as File 1 does. */
     switch ((u8)Char_TakeMotionChange(o)) {
@@ -420,7 +426,7 @@ void Char_EndInteractionAndWaitF2(DrawObjFull *o) {
         o->unk4E4[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, (MotRef *)(D_006DC220 + (base + 1) * 8));
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -441,8 +447,8 @@ void Char_EndInteractionAndWaitF2(DrawObjFull *o) {
 /* match: Char_StartMotionRef is declared with the motion last, so the float arguments are evaluated before the table
    index. */
 void Char_EndInteractionAndHoldF2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x100;
     /* File 2: 1 restarts the step, 2 gives up on it as File 1 does. */
@@ -476,7 +482,7 @@ void Char_EndInteractionAndHoldF2(DrawObjFull *o) {
         o->timer0 = gOptions.halfRate ? 0x708U : 0xE10U;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, (MotRef *)(D_006DC270 + (u16)(o->act[1] == 0x90 ? 1 : 6) * 8));
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -508,7 +514,7 @@ void Char_EndInteractionAndHoldF2(DrawObjFull *o) {
 void func_0060A420(DrawObjFull *o) {
     u8 slot;
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->status &= ~VER(0x4000000, 0x20000000);
@@ -550,7 +556,7 @@ void func_0060A420(DrawObjFull *o) {
         o->unk4E4[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, (MotRef *)D_0071DE98);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -576,7 +582,7 @@ void func_0060A650(DrawObjFull *o) {
     u8 slot;
     s32 param;
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->status &= ~VER(0x4000000, 0x20000000);
@@ -623,7 +629,7 @@ void func_0060A650(DrawObjFull *o) {
         /* File 2 logs the step, naming the box's master. */
         printf(D_00752E00, gGamePlayFrames[0], o->kind, o->status & 0x20000000 ? D_00752B48 : D_00752B58);
         clear_answer_and_send_item_message(o, 4, o->unkCB0);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_0071DEA0);
         break;
@@ -652,10 +658,13 @@ void func_0060A650(DrawObjFull *o) {
 #ifdef VERSION_F2
 /* The character sends "request 4" about the pushable thing it is using, plays the animation D_0071DEA8, then stands.
 
+   The message is sent on the first frame, and the thing's "pusher" place is given back first.
+
    Games: File 2 only.
-   Versions: Japanese. The message is sent on the first frame, and the thing's "pusher" place is given back first. */
+   Versions: Japanese. */
 void func_0060A960(DrawObjFull *o) {
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->status &= ~VER(0x4000000, 0x20000000);
@@ -688,7 +697,7 @@ void func_0060A960(DrawObjFull *o) {
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_0071DEA8);
         break;
@@ -723,7 +732,8 @@ void func_0060A960(DrawObjFull *o) {
 void func_0060B070(DrawObjFull *o) {
     u8 slot;
 
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->status &= ~VER(0x4000000, 0x20000000);
@@ -769,7 +779,7 @@ void func_0060B070(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->unk92 = (o->unk92 + 0x2000) & 0xC000;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, (MotRef *)D_0071DEB0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

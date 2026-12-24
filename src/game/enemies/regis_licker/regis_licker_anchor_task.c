@@ -50,8 +50,10 @@ static inline u32 IdU32(u32 v) { return v; }
    turned the way the victim faces. The task ends when the licker leaves those animations, at the edge frames, or when
    the licker's "let go" byte is set. On ending it sets that byte and hides the tongue part.
 
+   How the games differ: the "let go" byte is at 0xD32 in File 1 and 0xD4A in File 2.
+
    Games: Both games.
-   Versions: Japanese. The "let go" byte is at 0xD32 in File 1 and 0xD4A in File 2. */
+   Versions: Japanese. */
 void Task_CopyTargetAnchor(DrawObjFull *o) {
     f32 scale = 1.0f;
     Vec3 v = D_006D54A0;

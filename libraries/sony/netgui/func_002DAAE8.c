@@ -5,7 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define dic_name D_006BA840
 #define D_005E7F50 gsd
 #define D_005E7F98 gqd
@@ -28,8 +29,8 @@ extern char func_002DAA00[];
 
 /* The whole life of the settings library's helper job: offers the service the driver calls for memory card files, then
    serves its requests for ever.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DAAE8.c func_002DAAE8
 void func_002DAAE8(void) {
     sceSifInitRpc(0);

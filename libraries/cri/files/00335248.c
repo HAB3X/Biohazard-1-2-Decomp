@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > 00335248.c */
 /* CRI file system device names.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define D_003DA4A0 htci_prefix
 #define D_00454BB0 D_0021EF80

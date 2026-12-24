@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdlib.c */
 /* CRI Sofdec library: its data, ending it and the error records.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfbuf_Init SFBUF_Init
 #define sfd_FinishOther sflib_FinishCs
@@ -21,7 +22,7 @@ void sfd_FinishSj(void);
 void sfd_FinishModules(void);
 void sfd_FinishOther(void);
 
-/* The library's version text.
+/* Gives the movie decoder library's version text.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_GetVersionStr
@@ -29,9 +30,11 @@ char *SFD_GetVersionStr(void) {
     return cri_sfd_version;
 }
 
-/* Sets up the library's data: the default conditions, no handles, the clock, the buffers and the elements. */
-/* match: long, as the header has SFD_Init, which passes it on; returning SFTRN_Init's int as int makes the last call a
-   jump.
+/* Sets up the movie decoder library's shared record: the starting settings, the caller's start-up values, no error,
+   the clock, the data areas, no decoders, and the stages. Out: 0, or the stages' error.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. long, as the header has SFD_Init, which passes it on; returning SFTRN_Init's int as int makes the
+   last call a jump.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_InitLibWork
@@ -53,7 +56,7 @@ long sflib_InitLibWork(SfdInitPrm *prm) {
     return SFTRN_Init(&sfd_lib.trn, prm->modules);
 }
 
-/* Clears the server counts.
+/* Clears the library's round counts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_InitResetPara
@@ -64,9 +67,9 @@ void sflib_InitResetPara(SfdLibInf *lib) {
     svr->busy = 0;
 }
 
-/* Destroys the handles still open and shuts the library down; returns the transfer part's error, else the last
-   destroy's result.
-   Games: Both games.
+/* Shuts the movie decoder library down: frees every decoder still in use, then the clock, the data areas, the stages
+   and the rest. Out: 0, or an error from the stages or from the last decoder freed.
+   Games: Both games; File 2 also has its own copy in sfdlib_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_Finish
 int SFD_Finish(void) {
@@ -93,7 +96,7 @@ int SFD_Finish(void) {
     return ret;
 }
 
-/* A new error record is a clear one.
+/* Sets up an error record with nothing in it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitErr
@@ -101,7 +104,7 @@ void sfd_InitErr(SfdErrInf *err) {
     sfd_ClearErr(err);
 }
 
-/* Clears an error record.
+/* Clears an error record: no function, no code, counts at 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_ClearErr
@@ -113,7 +116,8 @@ void sfd_ClearErr(SfdErrInf *err) {
     err->rcvcnt = 0;
 }
 
-/* Keeps the first error of a record and calls its function for each.
+/* Notes an error in an error record. Only the first code is kept, but the record's registered function is called for
+   every error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_SetErrSub
@@ -126,7 +130,7 @@ void sflib_SetErrSub(SfdErrInf *err, int code) {
     }
 }
 
-/* Sets an error record's function.
+/* Stores the function an error record reports to, and a value handed to it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_SetErrFn
@@ -135,7 +139,8 @@ void sfd_SetErrFn(SfdErrInf *err, SfdErrFn func, void *obj) {
     err->obj = obj;
 }
 
-/* 0 for a handle in use, else -1; the handle is kept as the last one checked.
+/* Checks that a decoder record is real and in use. Out: 0 when it is, -1 when not. The record is remembered as the
+   last one checked.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFLIB_CheckHn
@@ -148,7 +153,7 @@ int SFLIB_CheckHn(void *sfd) {
     return hn->stat != 0 ? 0 : -1;
 }
 
-/* Starts the ring buffer stream joints.
+/* Starts the ring pipes the decoder uses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitSj
@@ -156,7 +161,7 @@ void sfd_InitSj(void) {
     SJRBF_Init();
 }
 
-/* Ends the ring buffer stream joints.
+/* Shuts the ring pipes down.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_FinishSj
@@ -164,8 +169,7 @@ void sfd_FinishSj(void) {
     SJRBF_Finish();
 }
 
-/* Waits for the next vertical sync and lets the idle thread run meanwhile; the same code as sfd_InitModules, the name
-   in DW4's file.
+/* Waits for the next screen refresh, letting the idle job (which does the decoding) run meanwhile.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitModules
@@ -174,8 +178,8 @@ void ADXM_WaitVsync(void) {
     ADXPS2_SleepMainThrd();
 }
 
-/* Ends the header part.
-   Games: Both games.
+/* Shuts the decoder's header part down.
+   Games: Both games; File 2 also has its own copy in sfdlib_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_FinishModules
 void sfd_FinishModules(void) {

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > sdk_runtime_tables_f2.c */
 /* Sony PS2 SDK, newlib, and CRI ADX/Sofdec runtime globals and tables.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 // src: BEHAVIOUR Sony PS2 SDK, newlib, and CRI runtime globals
 

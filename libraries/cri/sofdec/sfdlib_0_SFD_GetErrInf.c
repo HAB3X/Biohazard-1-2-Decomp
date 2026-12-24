@@ -2,10 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdlib_0_SFD_GetErrInf.c */
 /* CRI Sofdec library: reading an error record.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* The error record of a handle, or of the library. An invalid handle is an error.
+/* Gives a decoder's error record, or the library's own when no decoder is given. Out: 0. An invalid decoder record
+   is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_GetErrInf

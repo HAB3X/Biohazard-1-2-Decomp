@@ -1,11 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfdlib_f2.c */
 /* CRI HTCI host files: the root folder.
-   From fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdlib.c. */
+   From fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdlib.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 extern char htci_root_dir[];
 
-/* The root folder that htCiSetRootDir sets.
+/* Gives the starting folder for files on the developer's computer.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdlib.c fn_12_38DBC

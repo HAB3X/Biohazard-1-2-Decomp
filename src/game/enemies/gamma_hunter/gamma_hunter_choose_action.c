@@ -168,17 +168,17 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
                 blend = -4.0f;
             } else if (motion == 0x11) {
                 blend = -14.0f;
-                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(t);
             } else if (motion == 0x12) {
                 blend = -16.0f;
-                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(t);
             }
         } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT && t->act[1] == 3) {
             if (motion == 0x2B) {
                 blend = -16.0f;
-                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(t);
             } else if (cur == 0x29 && motion == 0x33) {
                 blend = 10.0f;

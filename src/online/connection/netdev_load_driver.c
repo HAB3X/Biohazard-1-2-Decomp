@@ -25,6 +25,7 @@
 int DeviceLoadDriver2(void) {
     int r;
 
+    /* lit_317_0036CDD0 is "Capcom_USB_Device_Searcher": take the device searcher out of memory if it is there. */
     r = sceSifSearchModuleByName(lit_317_0036CDD0);
     if (0 <= r) {
         module_unload_00232D00(r);
@@ -33,6 +34,9 @@ int DeviceLoadDriver2(void) {
     case NET_DEV_MODEM:
         break;
     case NET_DEV_ETHERNET:
+        /* The adaptor's driver. Its argument says how urgent its work is to the second processor: "thpri=9"
+           (lit_318_0036CDF0, eight bytes with the end mark) for the USB adaptors, "thpri=10" (lit_319_0036CDF8,
+           nine bytes) for Sony's. */
         switch (CurDevice->driver) {
         case NET_DRV_AN986:
             module_loadhigh(INET_AN986_LOCATION, 8, lit_318_0036CDF0, 0, 0);

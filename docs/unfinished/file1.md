@@ -12,8 +12,8 @@ The camera: the room's fixed cameras, rails and paths, which one is in use, and 
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `RoomCam_ChooseAndUpdate` | `game` 0058E7B0 | 228 | [draft](../../src/game/camera/room_cameras.c#L644) | Chooses the room camera for this frame and points the game's camera with it |
-| `RoomCam_IsPlayerInside` | `game` 0058F720 | 418 | [draft](../../src/game/camera/room_cameras.c#L324) | Tells whether our player's character stands inside a camera's zone |
+| `RoomCam_ChooseAndUpdate` | `game` 0058E7B0 | 228 | [draft](../../src/game/camera/room_cameras.c#L646) | Chooses the room camera for this frame and points the game's camera with it |
+| `RoomCam_IsPlayerInside` | `game` 0058F720 | 418 | [draft](../../src/game/camera/room_cameras.c#L326) | Tells whether our player's character stands inside a camera's zone |
 
 ## Game: combat
 
@@ -46,12 +46,12 @@ One folder or file per enemy, and what they share.
 |---|---|---|---|---|
 | `Enemy_DecayInterest` | `game` 006054B0 | 34 | [draft](../../src/game/enemies/targeting/targeting_f1.c#L121) | Lets an enemy's interest in one player or partner fade |
 | `Angle_TurnStepToward` | `game` 00603530 | 36 | [draft](../../src/game/enemies/targeting/targeting_angles.c#L63) | Works out one frame's turn from one angle toward another |
-| `Neptune_PickStartPosition` | `game` 0069A6E0 | 52 | [draft](../../src/game/enemies/neptune_shark/neptune_shark_hit_f1.c#L43) | Puts the hidden shark where its leap starts |
+| `Neptune_PickStartPosition` | `game` 0069A6E0 | 52 | [draft](../../src/game/enemies/neptune_shark/neptune_shark_hit_f1.c#L42) | Puts the hidden shark where its leap starts |
 | `Zombie_ChooseStepByHomeDistance` | `game` 00676E30 | 53 | [draft](../../src/game/enemies/zombie/zombie_choose_by_home_f1.c#L32) | Picks its next step by how far it is from home: idling when it is within its circle, going back home when it is outside it |
 | `Enemy_RollWaitByDifficulty` | `game` 00603260 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L70) | Returns a random wait after a hit, in frames of game time (at least 1) |
 | `Thanatos_CompareFloorWithDoor` | `game` 006C0BE0 | 89 | [draft](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c#L143) | Compares where it stands with the door it is heading for, by Thanatos\_GetRoomFloorBand's number for a place in the room |
-| `Crowd_Update` | `game` 00662EB0 | 105 | [draft](../../src/game/enemies/crowd/crowd_update_f1.c#L32) | Runs one crowd for one frame |
-| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L525) | Runs every enemy in the room for one frame |
+| `Crowd_Update` | `game` 00662EB0 | 105 | [draft](../../src/game/enemies/crowd/crowd_update_f1.c#L36) | Runs one crowd for one frame |
+| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L533) | Runs every enemy in the room for one frame |
 | `func_00663560` | `game` 00663560 | 125 | [low_detail_zombie.c](../../src/game/enemies/low_detail_zombie.c) | Called by Room\_UpdateDoorsAndSwitches |
 | `find_nearest_route_point_index_for_neighbor_filters_candidate` | `game` 005CD380 | 128 | [zombie.c](../../src/game/enemies/zombie/zombie.c) | Its name says: find nearest route point index for neighbor filters |
 | `Zombie_WalkRouteToNextDoor` | `game` 0066A080 | 173 | [zombie_hidden_waits_f1.c](../../src/game/enemies/zombie/zombie_hidden_waits_f1.c) | Its name says: Zombie WalkRouteToNextDoor |
@@ -62,7 +62,7 @@ One folder or file per enemy, and what they share.
 | `Char_FindAimTarget` | `game` 0062D3B0 | 188 | [draft](../../src/game/enemies/scissortail/aim_target_f1.c#L19) | Aims at the nearest enemy o can see within range, ahead of it and at about its height, and returns it (0: none) |
 | `Licker_KnockedOffSurfaceStep` | `game` 005EE5B0 | 191 | [draft](../../src/game/enemies/licker/licker_steps_f1.c#L387) | Action 3, step 3 |
 | `func_0062A8A0` | `game` 0062A8A0 | 192 | [scissortail_follow_surface.c](../../src/game/enemies/scissortail/scissortail_follow_surface.c) | Called by Scissortail\_WalkRoute, chase\_target\_using\_motion8\_route\_goal, chase\_target\_using\_motion9\_route\_goal. Calls Grid\_ShortenSegment, heading\_to\_target\_aligned, S16\_ClampAbs |
-| `Moth_StayOutsideWalls` | `game` 005CCA50 | 195 | [draft](../../src/game/enemies/giant_moth/moth_f1.c#L1924) | Keeps the moth inside the pit room's three extra walls |
+| `Moth_StayOutsideWalls` | `game` 005CCA50 | 195 | [draft](../../src/game/enemies/giant_moth/moth_f1.c#L1926) | Keeps the moth inside the pit room's three extra walls |
 | `Enemy_PackInterestRows` | `game` 0060EB40 | 196 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: Enemy PackInterestRows |
 | `Motion_StartWithLayout` | `game` 005A17B0 | 200 | [motion_change.c](../../src/game/enemies/common/motion_change.c) | Its name says: Motion StartWithLayout |
 | `func_00629C30` | `game` 00629C30 | 208 | [scissortail_set_action.c](../../src/game/enemies/scissortail/scissortail_set_action.c) | Called by Scissortail\_Update. Calls Grid\_ShortenSegment, Scissortail\_CheckSideWall, Scissortail\_BuildMatrixAndMove |
@@ -242,7 +242,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate` | `game` 005EAF10 | 252 | [player_3.c](../../src/game/player/player_3.c) | Its name says: dispatch actor 61c3e0 root with surface modes and collision admission |
 | `actor_action_one_states43_66_offset_motion2021_recovery_candidate` | `game` 006407B0 | 253 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | Its name says: actor action one states43 66 offset motion2021 recovery |
 | `create_traced_surface_mark_with_forward_and_downward_fallback_candidate` | `game` 005419D0 | 255 | [player_15.c](../../src/game/player/player_15.c) | Its name says: create traced surface mark with forward and downward fallback |
-| `Net_RecvFlagMsg` | `game` 0064C130 | 258 | [draft](../../src/game/player/player_action_one_steps.c#L1454) | A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark taken or given back (the server's word on it when we're it, is\_session\_up), 4 several flag words' values, 5 ... |
+| `Net_RecvFlagMsg` | `game` 0064C130 | 258 | [draft](../../src/game/player/player_action_one_steps.c#L1466) | A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark taken or given back (the server's word on it when we're it, is\_session\_up), 4 several flag words' values, 5 ... |
 | `actor_action_one_state3a_contact_bounded_root_compensation_candidate` | `game` 00646150 | 261 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | Its name says: actor action one state3a contact bounded root compensation |
 | `Char_UpdateHangingBones` | `game` 005EA470 | 269 | [draft](../../src/game/player/player.c#L1164) | Cindy's hanging bones (kind 7 in her first costume): two pairs, each hung from two points on bones 0 and 2 toward the matching points on the other one, and kept out of the capsules between bones 0-1 ... |
 | `func_00601530` | `game` 00601530 | 275 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Called by Player\_StepPairedAction. Calls Char\_GetLinked |
@@ -252,7 +252,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `align_action30_offset_goal_wait_with_timeout_then_play_two_stage_exit_motion` | `game` 0055A440 | 307 | [player_action_30_descriptors.c](../../src/game/player/player_action_30_descriptors.c) | Its name says: align action30 offset goal wait with timeout then play two stage exit motion |
 | `Char_TiltToGround` | `game` 00633D80 | 309 | [draft](../../src/game/player/player.c#L2157) | Tilts o to the ground under it (when 0x548 bit 0 is on; players and NPCs start it when 0xBA0 bit 3 is set): three floor heights around it give the slope, and the matrix is blended toward it by unkB90 ... |
 | `evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles` | `game` 005412D0 | 316 | [player_15.c](../../src/game/player/player_15.c) | Its name says: evaluate timeline pose as single key or quadratic position and degree angles |
-| `Char_SlideToDoorSpot` | `game` 0063BCB0 | 319 | [draft](../../src/game/player/player.c#L4916) | (Char\_StepToDoorSpot's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's frames ... |
+| `Char_SlideToDoorSpot` | `game` 0063BCB0 | 319 | [draft](../../src/game/player/player.c#L4917) | (Char\_StepToDoorSpot's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's frames ... |
 | `func_0069C4C0` | `game` 0069C4C0 | 319 | [player_3.c](../../src/game/player/player_3.c) | Called by dispatch\_relocation\_query. Calls Room\_RemoveFirstResource3200, Leechman\_IsRoomClosed, ItemSlot\_FindUnownedFlagged |
 | `Char_StepNetPush` | `game` 00632DC0 | 321 | [draft](../../src/game/player/player.c#L2717) | (Online) another player's push (0xD80 a frame for 0xD90 frames, ending at 0xD74 facing 0xD8C), while standing or walking: 2 while it lasts, 1 on its last frame, 0 when there's none (out of those ... |
 | `Char_GetTurnSpeed` | `game` 0062DBC0 | 330 | [draft](../../src/game/player/player.c#L3729) | How fast the character turns this frame (0x10000 a turn): by its action, condition and weapon, doubled at 30 fps; while aiming (0xBA0 & 0x2000) scaled by how far it has to turn |
@@ -360,10 +360,10 @@ Telling the other players of an online game what happens here, and acting on wha
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `mwPlyFxGetLumiPrm` | `main` 00161C20 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L65) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
+| `mwPlyFxGetLumiPrm` | `main` 00161C20 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L68) | Gives how a movie is made see-through by brightness: the two brightness limits, and whether it is the "dark is solid" way (1) or not (0) |
 | `memcpy` | `main` 00107B50 | 44 | [libc_125660.c](../../libraries/open_source/newlib/libc_125660.c) | Its name says: memcpy |
-| `memmove` | `main` 00107C00 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L34) | Copies bytes from one place to another, safely even when the two areas overlap (the C library's memmove) |
-| `Sofdec_latch_first_picture_offset` | `main` 0016EF70 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L320) | Records the start offset of the video: the time code of the current picture less the stream's start time |
+| `memmove` | `main` 00107C00 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L35) | Copies bytes from one place to another, safely even when the two areas overlap (the C library's memmove) |
+| `Sofdec_latch_first_picture_offset` | `main` 0016EF70 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L339) | Records, once, how far the first picture to be shown lies from the track's start |
 | `_SearchEntry` | `main` 00183E20 | 160 | [draft](../../libraries/sony/not_identified/func_002B8260_f1.c#L40) | Looks for a name in one folder of a memory card, reading the folder a block at a time |
 
 Made by `tools/todo.py`.

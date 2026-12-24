@@ -5,8 +5,10 @@
    A crowd is made of two kinds of cheap stand-in. "Figures" are flat pictures of zombies (enemy type 17). "Low-detail
    zombies" are simple models that walk about (see low_detail_zombie.c). Each kind has a table of 32.
 
+   The two games' code is the same.
+
    Games: Both games.
-   Versions: Japanese. The two games' code is the same. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "collection_f2.h"

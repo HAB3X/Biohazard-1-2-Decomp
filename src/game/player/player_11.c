@@ -238,7 +238,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->motion) {
         case 0x2004:
@@ -308,7 +308,8 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     f32 n;
     s32 frames;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     o->moveFlags |= 0xF;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -341,7 +342,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x33:
@@ -432,7 +433,7 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
         o->aimPitch = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4A8);
         break;
@@ -457,7 +458,7 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x3089, 0.0f, 10.0f);
         break;

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCD178.c */
 /* netdnas: initialises the SSL library: its features, algorithms, certificate setup, big numbers and default random
    generator.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -16,8 +17,8 @@ extern s32 func_0070B020(void);               /* SSL_enable_time */
 
 /* likely: SSL_library_init (high; same instructions as nethttp's SSL_library_init; name held: already a symbol of
    the game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD178.c func_00BCD178
 s32 func_006FD130(void) {
     func_006FF258();

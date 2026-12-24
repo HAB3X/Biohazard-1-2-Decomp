@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US ONLY | libraries > sony > dnas > dnas_extra_tables_f1.c */
 /* NETDNAS.BIN: remaining non-obfuscated RSA SSL-C, RCOM, Medius, and DNAS vtables and constants.
-   Games: File 1 JP/US only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese; the USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0 and ref/rcom-1.1.0 method tables and constants
 
 extern unsigned char AHChooseEncryptDecryptUpdate[];

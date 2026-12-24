@@ -21,6 +21,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `flPS2DmaAddRefTag` | flPS2DmaAddRefTag: writes a heading that says "send this many 16-byte units from that address, then carry on with what comes after this heading". In: tag, ... |
 | `flPS2DmaAddRefeTag` | flPS2DmaAddRefeTag: the same as flPS2DmaAddRefTag, but the chain ends after this piece |
+| `flPS2VIF1MakeEndLoadImage` | Writes the piece that ends a chain which has just loaded pictures into video memory |
 
 ### [dmaq.c](dmaq.c)
 

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_plain_r8b_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
    the #defines below stand for this overlay's names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define AHFeedbackCipherEncryptInit func_006B2CF8
@@ -17,6 +18,10 @@
 
 int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt);
 
+/* Starts a chained scrambler for scrambling, with a key: starts the block scrambler and the chaining rule, checks
+   they use the same block size, and takes holding memory of two blocks. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AHFeedbackCipherEncryptInit
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
@@ -51,8 +56,8 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 }
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFree (the same code, but this copy returns a status)
-/* Zeroes and frees the block *pData of the pool, or calls its destructor, and clears *pData; 600 when the pool does
- * not hold it.
+/* Frees one block of a pool, wiped first or through its clean-up function, and sets the caller's pointer to nothing.
+   Out: 0; 600 when the pool does not hold it.
    Games: File 2 only.
    Versions: Japanese. */
 int func_006C4C10(BsafeMemoryPool *pool, void **pData)
@@ -72,8 +77,8 @@ int func_006C4C10(BsafeMemoryPool *pool, void **pData)
 }
 
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionInitCommon
-/* Sizes the input buffer for the block length of the chosen algorithm: to encrypt, the block
- * minus the 11 bytes of PKCS #1 padding.
+/* Sizes an RSA scrambler's collecting memory to the key's block size; for scrambling, 11 bytes less, the room the
+   standard filling needs. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
@@ -100,6 +105,9 @@ int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
     return 0;
 }
 
+/* Finds a pool's entry for a block. Out: the entry, or 0 when the pool does not own it.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFindAllocedObject
 BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataPtr)
 {
@@ -118,6 +126,9 @@ BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataP
     return 0;
 }
 
+/* Takes memory for the scrambler library, from the game's ordinary memory; a request for 0 bytes is treated as 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 T_malloc
 void *T_malloc(unsigned int size)
 {
@@ -126,6 +137,9 @@ void *T_malloc(unsigned int size)
     return malloc(size);
 }
 
+/* Changes the size of a block of the scrambler library's memory; with no block given, takes a new one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 T_realloc
 void *T_realloc(void *ptr, unsigned int size)
 {

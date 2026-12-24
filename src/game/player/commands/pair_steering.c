@@ -9,8 +9,10 @@
    act[2] how far through the step it is. Walking as a pair has its own steps of action 1; their numbers have names just
    below.
 
+   How the games differ: File 2 checks more before going on, and lets Cindy start her own action with the aim button.
+
    Games: Both games.
-   Versions: Japanese. File 2 checks more before going on, and lets Cindy start her own action with the aim button. */
+   Versions: Japanese. */
 
 #include "grabbed.h"
 #include "shoulder_partner.h"
@@ -96,8 +98,10 @@
    @bug (in the original game): in the steps that go on without a carried one (PAIR_USE, PAIR_DOOR), the carried one's
    action is read all the same, from a "nowhere" pointer, so it reads memory address 8. On the PS2 that does no harm.
 
+   How the games differ: where the games differ is marked below.
+
    Games: Both games.
-   Versions: Japanese. Where the games differ is marked below. */
+   Versions: Japanese. */
 /* match: the "switch" blocks with one case stand for plain "if" tests. Written as ifs the compiler does not build the
    original code; the first of them also changes how the compiler lays out what follows. */
 s32 Char_SteerPair(DrawObjFull *o) {

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > sfd_pl2_f2.c */
 /* CRI Sofdec library: the audio and video channel to play.
-   From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_pl2.c. */
+   From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_pl2.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct SfdHandle SfdHandle;
 
@@ -9,7 +11,7 @@ int SFLIB_CheckHn(SfdHandle *handle);
 int SFLIB_SetErr(SfdHandle *handle, int code);
 void SFSET_SetCond(SfdHandle *handle, int condition, int value);
 
-/* Picks the audio channel of the movie (condition 0x1E). An invalid handle is an error.
+/* Chooses which of a movie's sound tracks plays. Out: 0, or an error for an invalid decoder record.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2AD10
@@ -21,7 +23,7 @@ int SFD_SetAudioCh(SfdHandle *handle, int channel) {
     return 0;
 }
 
-/* Picks the video channel of the movie (condition 0x1D). An invalid handle is an error.
+/* Chooses which of a movie's picture tracks plays. Out: 0, or an error for an invalid decoder record.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2ACA8

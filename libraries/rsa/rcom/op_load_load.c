@@ -2,12 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_load_load.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
    The coder's register load and its push and pop on the operand stack.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 #include "rcom/r_com.h"
 
+/* The script step "load": puts a value into a register, as its low half, its high half, or whole from the next
+   script word. Out: 0, or 2 for a bad step.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_load
 int op_load(OpCtx *ctx, int mode, unsigned int reg, unsigned int lowByte, unsigned int highByte) {
     long *slot;
@@ -39,10 +43,13 @@ int op_load(OpCtx *ctx, int mode, unsigned int reg, unsigned int lowByte, unsign
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_push_args
 #line 39
 
-/* @bug: the stack's capacity grows by 6 words but R_realloc is given only 6 more bytes, so later pushes write past
+/* Saves the named registers on the script's stack, making the stack bigger when it is full. Out: 0, or 3 when memory
+   runs out.
+   @bug: the stack's capacity grows by 6 words but R_realloc is given only 6 more bytes, so later pushes write past
    the block.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/rcom-1.1.0/op_load.c op_push_args
 int op_push(OpCtx *ctx, unsigned int *operands, int n) {
     unsigned long *buf;
     int i;
@@ -65,10 +72,9 @@ int op_push(OpCtx *ctx, unsigned int *operands, int n) {
     return 0;
 }
 
-/* Pops into register (operands[i] & 0xF) each operand with bit 0x80, forwards. 4 when the stack is empty
- * (checked once).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Takes values back off the script's stack into the named registers. Out: 0, or 4 when the stack is empty.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_pop_args
 int op_pop(OpCtx *ctx, unsigned int *operands, int n) {
     int i;

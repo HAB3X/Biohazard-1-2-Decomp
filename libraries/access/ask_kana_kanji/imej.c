@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -61,8 +62,8 @@ int setkbuflen();
 NODE *alloc_node();
 
 /* Says an entry number from dic_getsyn is no longer needed. Out: 3.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241FE0
 int dic_freeentid(int id) {
     free_entid_tab(id);
@@ -71,8 +72,8 @@ int dic_freeentid(int id) {
 
 /* Compares two readings, up to `n` bytes or the end of the first. Out: 0 when the same; otherwise the difference
    between the first two bytes that differ, which gives their sorting order.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002423A0
 int ask_strncmp(u8 *a, u8 *b, int n) {
     int d;
@@ -95,17 +96,17 @@ int ask_strncmp(u8 *a, u8 *b, int n) {
 
 /* Says whether the typed kana are enough to be sure which dictionary page they belong to: they must go on past the
    part they share with the first reading of the next page. In: `page`; `key`, the kana. Out: non-zero when sure.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242A80
 int page_fix(int page, u8 *key) {
     return key[prefix(mainindex + (page + 1) * 4, key, 4)] != 0;
 }
 
 /* Says how many characters of the typed kana are needed to tell them from the first reading of a dictionary page: the
-   shared part plus one, 4 at most. In: `page`; `key`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   number they share, plus one more when the kana go on past that point; never more than 4. In: `page`; `key`.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242AD0
 int calc_pulen(int page, u8 *key) {
     int n;
@@ -121,8 +122,8 @@ int calc_pulen(int page, u8 *key) {
 }
 
 /* Counts how many of the first `n` bytes two readings share. In: `a`, `b`, `n`. Out: the count.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242B40
 int prefix(u8 *a, u8 *b, int n) {
     int i;
@@ -142,8 +143,8 @@ int prefix(u8 *a, u8 *b, int n) {
 /* Looks up where an entry found earlier is kept. In: `id`, its number (0 to 127); `b`, `c`, `rt`, where to put its
    place in the main dictionary's page, its place in the short-term list and its "recently used" value. Out: the page
    number, or -1 when the number is not in use.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242FA0
 int get_entid_tab(u64 id, int *b, int *c, int *rt) {
     ENTID *e;
@@ -162,8 +163,8 @@ int get_entid_tab(u64 id, int *b, int *c, int *rt) {
 }
 
 /* Gives the highest "recently used" value among a list of entries found earlier. In: `ids`, `n`, their numbers.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243010
 int get_maxtime(u64 *ids, int n) {
     int i;
@@ -186,8 +187,8 @@ int get_maxtime(u64 *ids, int n) {
 
 /* Sets the remembered "recently used" value of each entry in a list. In: `ids`, `n`, their numbers; `rt`, the value.
    Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243080
 int update_entid_rtime(u64 *ids, int n, int rt) {
     int i;
@@ -206,8 +207,8 @@ int update_entid_rtime(u64 *ids, int n, int rt) {
 
 /* Drops one use of an entry number; the number is free again when its last use is dropped. Out: 0, or -1 when the
    number is not in use.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002430E0
 int free_entid_tab(u32 id) {
     ENTID *e;
@@ -225,8 +226,8 @@ int free_entid_tab(u32 id) {
 
 /* Makes every remembered entry forget its place in one page of the short-term list, because that page is about to be
    reused. In: `pg`, the page.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243140
 void clear_entid_tmpall(int pg) {
     int i;
@@ -240,8 +241,8 @@ void clear_entid_tmpall(int pg) {
 
 /* Makes every remembered entry forget one place in the short-term list, because the entry there has moved. In: `v`,
    the place.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243190
 void clear_entid_tmp(int v) {
     int i;
@@ -255,8 +256,8 @@ void clear_entid_tmp(int v) {
 
 /* Picks the slot of the short-term list's hash table for a reading: one slot for each first kana (codes 0xA0 to 0xEF),
    slot 0 for anything else. In: `key`, the reading.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243400
 int hashfunc(u8 *key) {
     if (key[0] >= 0xA0 && key[0] < 0xF0) {
@@ -267,8 +268,8 @@ int hashfunc(u8 *key) {
 
 /* Looks for a reading in the short-term word list. In: `key`, `len`, the reading; `found`, where to put its list node,
    or the node it would go in front of (0 at the end). Out: the link to change in order to insert a node at that place.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002434F0
 NODE **srch_node(u8 *key, int len, NODE **found) {
     NODE *n;
@@ -304,8 +305,8 @@ NODE **srch_node(u8 *key, int len, NODE **found) {
 
 /* Turns the address of an entry in the short-term list into a compact place number: the page (of 1,024 bytes) in the
    high bits, the position within it in the low 12. In: `p`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243740
 int tmpoffset(u8 *p) {
     int d;
@@ -315,8 +316,8 @@ int tmpoffset(u8 *p) {
 }
 
 /* Turns a place number made by tmpoffset back into the entry's address.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243780
 u8 *load_temp(int off) {
     return temp_pages[(s16)(off >> 12)] + (s16)(off & 0xFFF);
@@ -324,8 +325,8 @@ u8 *load_temp(int off) {
 
 /* Loads the short-term word list from the dictionary file (eight pages of 1,024 bytes at position 0x1400) and puts
    every entry into the hash table. Out: 0, or -1 when the file cannot be read.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002437B0
 int read_temp(void) {
     NODE *nd;
@@ -373,8 +374,8 @@ int read_temp(void) {
 
 /* Works out how many bytes a new dictionary entry for a word needs: a 3-byte header, the reading, the word's class and
    "recently used" value (with a form byte for some classes) and the word's text. In: `w`, the word.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243980
 int newwdlen(WD *w) {
     int extra;
@@ -389,8 +390,8 @@ int newwdlen(WD *w) {
 
 /* Works out how many bytes a word adds to a dictionary entry that already exists: as newwdlen, without the header and
    the reading. In: `w`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002439F0
 int updwdlen(WD *w) {
     int extra;
@@ -405,8 +406,8 @@ int updwdlen(WD *w) {
 
 /* Writes a new dictionary entry holding one word. In: `r`, where to write; `len`, the entry's size; `w`, the word;
    `rt`, its "recently used" value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 void set_record(u8 *r, int len, WD *w, int rt) {
     /* The header: the entry's size in two bytes, then the reading's length. */
@@ -430,8 +431,8 @@ void set_record(u8 *r, int len, WD *w, int rt) {
 
 /* Adds a word to the end of a dictionary entry that already exists and writes the entry's new size. In: `r`, the
    entry; `add`, the bytes the word needs; `w`, the word; `rt`, its "recently used" value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243B20
 void upd_record(u8 *r, int add, WD *w, int rt) {
     int old;

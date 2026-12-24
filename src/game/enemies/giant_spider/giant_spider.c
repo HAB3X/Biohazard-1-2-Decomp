@@ -175,7 +175,8 @@ void GiantSpider_TurnOntoSurface(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
 
     t->noFloor = 1; /* it is not put on the floor */
-    t->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    t->moveFlags |= 0xD;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -316,7 +317,7 @@ void GiantSpider_LeapAtTargetStep(Thing *t) {
     if (!t->target) {
         return;
     }
-    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:

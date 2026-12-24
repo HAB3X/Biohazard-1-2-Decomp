@@ -3,6 +3,7 @@
 /* From Shadow the Hedgehog's GameCube decomp (dev-camo/shadow-decomp, used with the owner's permission, PERMISSIONS.md round 3): its CRI C, recompiled for the PS2: src/CRI/adx_bahx.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "cri/adx_b.h"

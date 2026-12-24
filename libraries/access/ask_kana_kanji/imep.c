@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 typedef struct KH KH;
@@ -29,8 +30,8 @@ int roman_makedisp();
 
 /* Writes a number as three characters with spaces in place of leading zeros: the count of candidates still to come. A
    negative number shows as 0. In: `n`; `out`, where to write.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246DA0
 void kouho_set_num(int n, u8 *out) {
     int h;
@@ -59,8 +60,8 @@ void kouho_set_num(int n, u8 *out) {
 /* Builds the display codes for a clause shown with one candidate: the candidate's word, then the typed kana the word
    does not cover (the endings). A clause with no word is shown as typed. In: `pos`, `len`, the clause; `k`, the
    candidate; `buf`, where to write. Out: how many codes.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246E90
 int kouho_makedisp(int pos, int len, KH *k, u16 *buf) {
     int n;
@@ -77,8 +78,8 @@ int kouho_makedisp(int pos, int len, KH *k, u16 *buf) {
 
 /* Builds the display codes for a candidate's word, gathering its text from the run-on records. In: `k`, the candidate;
    `buf`, where to write. Out: how many codes.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246F50
 int jiritu_makedisp(KH *k, u16 *buf) {
     int n;
@@ -96,8 +97,8 @@ int jiritu_makedisp(KH *k, u16 *buf) {
 
 /* Says whether a 16-bit number is a character of the Japanese standard table (JIS): both bytes from 0x21 to 0x7E. Out:
    1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247200
 int is_jis(u16 c) {
     int hi;
@@ -126,8 +127,8 @@ int is_jis(u16 c) {
 }
 
 /* Says whether a byte is the first byte of a two-byte Shift-JIS character. Out: 1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247270
 int is_kanji(int c) {
     c = c & 0xFF;
@@ -139,8 +140,8 @@ int is_kanji(int c) {
 
 /* Says whether a 16-bit number is a two-byte Shift-JIS character: a proper first byte and a proper second byte. Out: 1
    when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002472B0
 int is_shift(int c) {
     u8 lo;

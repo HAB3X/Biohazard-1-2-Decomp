@@ -108,7 +108,7 @@ void Npc_StartAction1Step0AndTell(DrawObjFull *o) {
     o->unkBD0 = 1;
     ENTER_ACTION_ONE(o, 0);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Starts action 1, step 0x2E, sub-step 0, and marks the character (0xBD0).
@@ -194,7 +194,7 @@ void Npc_StartAction1Step7FAndTell(DrawObjFull *o) {
 void Npc_StartAction1StepB6AndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xB6);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Starts action 1, step 0xB8 and tells the others (message 1).
@@ -202,7 +202,7 @@ void Npc_StartAction1StepB6AndTell(DrawObjFull *o) {
 void Npc_StartAction1StepB8AndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xB8);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Letting go of left starts action 1, step 0x81; returns 1 when it did.

@@ -2,16 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_mtime_set.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_mtime_set.c).
    R_mtime_set: installs R_mtime as the time source.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_com.h"
 #include <string.h>
 #include "rcom/time_mi_2.h"
 
-/*
- * R_mtime and R_mtime_set.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Installs the library's own function for "what time is it". Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_mtime_set.c R_mtime_set
 int R_mtime_set(void) {
     R_time_set_func(R_mtime);

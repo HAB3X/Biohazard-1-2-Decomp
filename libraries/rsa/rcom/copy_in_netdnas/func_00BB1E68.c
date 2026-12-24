@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB1E68.c */
 /* netdnas: starts a digest: takes the method (or keeps the last), gives it a state block of its size and runs its
    optional preparation and its init.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -77,6 +78,10 @@ typedef struct {
 
 /* likely: EVP_DigestInit (high; same instructions as nethttp's EVP_DigestInit; name held: already a symbol of the
    game) */
+/* Starts a fingerprint sum (a "digest") in a working record, with the method given or the one the record already
+   has. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1E68.c func_00BB1E68
 s32 func_006E2330(RcomEvpDigest *ctx, const EVP_MD *method) {
     const RcomDigestMethod *extended;

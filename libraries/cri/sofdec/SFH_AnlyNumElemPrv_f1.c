@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyNumElemPrv_f1.c */
 /* CRI Sofdec movies: the private stream count in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/TUmVg). */
+   From a matched decomp.me scratch (decomp.me/scratch/TUmVg).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -15,7 +17,8 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads how many private streams the movie has. 0 when the header is not one this version reads.
+/* Reads how many tracks of other data the movie has from a movie file's header. In: the header reader's record;
+   where to put the answer. Out: 1 when read; 0 when the header is not a version this library reads.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME TUmVg.c SFH_AnlyNumElemPrv

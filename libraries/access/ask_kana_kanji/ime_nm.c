@@ -7,7 +7,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define alloc_pwmem alloc_temp_suffix_path
 #define ask_jis2sjis row_cell_to_two_byte_code
@@ -589,11 +590,12 @@ void upd_record(u8 *r, int add, WD *w, int rt);
 
 int tmp_snssyn();
 
-/* Looks a reading up in the typing engine's short-term word list: the words learned while typing in this session. The
+/* Looks a reading up in the typing engine's short-term word list: the words learned while typing (the list is also
+   kept in the dictionary between sessions). The
    list is reached through a hash table, with the entries of each slot kept in order. In: `key`, `len`, the reading
    typed; `r`, where to put what was found. Out: 1 when found, 0 when not.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243E80
 int tmp_getsyn(u8 *key, int len, SRCH *r) {
     NODE *n;
@@ -777,8 +779,8 @@ void *srch_pword(u8 *key, int n, int *hit);
    is grouped by first kana; each group is searched from its last entry to its first. In: `key`, `n`, the typed kana
    and how many; `hit`, where to put how many kana were compared at most. Out: the entry; 0 when none fits; -1 when the
    kana ran out part-way and the conversion mode is 3 or more.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *srch_pword(u8 *key, int n, int *hit) {
     int best = 1;
     u8 *p;
@@ -801,7 +803,8 @@ void *srch_pword(u8 *key, int n, int *hit) {
     p = D_005E7B70 + D_005E8172[idx] * 4 - 4;
     lo = D_005E7B70 + D_005E8170[idx] * 4;
     /* Step 3. For each entry, compare its remaining letters with the typed ones. All its letters matched: found. A
-       letter differs: next entry. The typed kana ran out first: stop. */
+       letter differs: next entry. The typed kana ran out first: in conversion modes 3 and up give up with -1; in the
+       lower modes go on to the next entry. */
     for (; p >= lo; p -= 4) {
         s = key + 1;
         left = n - 1;
@@ -984,8 +987,8 @@ int syn_2to3(int n);
 /* Puts a clause into a list that is kept in order of length, longest first. (A clause is one chunk of a sentence that
    is converted as a unit: a word with its endings.) In: `list`, the list; `n`, the clause. Out: the list's first
    entry.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static BS *insert_extended_by_length(BS *list, BS *n)
 {
     BS *cur;
@@ -1014,8 +1017,8 @@ static BS *insert_extended_by_length(BS *list, BS *n)
 /* Counts how many typed characters from `pos` towards `end` have no proper clause yet (none, or only a clause of kind
    0x28). Out: the count, with the length of the character that stopped the count added when it stopped before `end`;
    -1 when a character with no length is met.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int func_0059FBE0(int pos, int end)
 {
     int n;
@@ -1046,8 +1049,8 @@ int func_0059FBE0(int pos, int end)
 /* Goes through the typed characters from `pos` to `end` and, for each one not yet looked up, searches the table of
    word beginnings and stores the result with the character. It stops early when the search says the kana ran out
    part-way.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_0059FD00(int pos, int end)
 {
     void *found;
@@ -1082,17 +1085,14 @@ void func_0059FD00(int pos, int end)
    it); -1 when the dictionary has nothing.
    Step map: 1 what kind of character starts here; 2 ready-made words; 3 the first dictionary look-up; 4 look-ups at
    every shorter length.
-   Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket
-   or a half-width character is a word of its own class; plain kana or katakana runs, kanji and symbols are words
-   not in the dictionary; else the dictionary gives every word from the longest reading down. 1 when words were
-   added, 0 when nothing was (or the run reaches end in the third mode).
-   match: the first byte is kept in a plain `char` (c) and read once more as unsigned for the 0xA0 test; kind and the
-   class handed to add_dummy_chmem are bytes, as that function takes one; the dictionary answers 0 to -3 are named
-   beside default (the original's switch has a table from -3 to 2); the kanji run's last character is read as
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the first byte is kept in a plain `char` (c) and read once more as unsigned for the 0xA0 test; kind
+   and the class handed to add_dummy_chmem are bytes, as that function takes one; the dictionary answers 0 to -3 are
+   named beside default (the original's switch has a table from -3 to 2); the kanji run's last character is read as
    kana_buf[i - 1].ch at both tests; the counts are n (unsigned, the digit and letter runs), i (the kana runs) and e
    (the reading's length, then the loop down).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c ch_check
 int ch_check(int pos, int end) {
     HCHAR *h;
@@ -1161,7 +1161,9 @@ int ch_check(int pos, int end) {
         goto loop;
     }
     /* Step 2. Text that is not kana (a zero in the kana list): a run of plain characters, of katakana, or of
-       already-converted characters is filed as one ready-made word, with a kind taken from its last character. */
+       already-converted characters is filed as one ready-made word. Plain and katakana runs get the general kind
+       (0x19). An already-converted run takes its kind from its last character: 0x28 for a kanji, 0x29 for a symbol,
+       0x19 for anything else. */
     if (c == 0 && (kana_buf[pos].ch & 0xFF00) == 0) {
         for (i = pos + 1; i < end; i++) {
             if (kana_buf[i].ch & 0xFF00) {
@@ -1219,7 +1221,8 @@ dic:
             goto loop;
         }
         return 0;
-    /* A word was found: file it, and note the longest length worth trying. */
+    /* A word was found. If a run of digits or letters found earlier is at least as long, drop the word and keep the
+       run. Otherwise file the word, and note the longest length worth trying. */
     case 1:
         if (kind && entbuf.x00 <= (s32)n) {
             dic_freeentid(entbuf.id);
@@ -1268,8 +1271,8 @@ extern BSBUCKET D_00694668[];
 
 /* Files every clause of a list with one place in the typed text, keeping that place's list in order of length, longest
    first. In: `i`, the place; `n`, the clauses.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void merge_extended_chain(s32 i, BS *n) {
     BS *head = D_00694668[i].head;
 
@@ -1287,8 +1290,8 @@ int func_0059FC90(int pos, int end);
 /* Builds the list of clauses that could start at one place in the typed text: one set from each word found there, and
    one from the text left as it is. In: `pos`, the place; `end`, where the text ends. Out: 1 when the list is built; 0
    when it had to be thrown away; -1 when memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c bs_check
 int bs_check(int pos, int end)
 {
@@ -1353,8 +1356,8 @@ int bs_check(int pos, int end)
    bonus of 15 or 20 is given when the second piece's grammar class suits the first piece's kind. In: `a`, the first
    piece's kind (0 to 8); `b`, `c`, the second piece's grammar class and sub-class; `base`, the score so far; `extra`,
    an amount added only with a bonus. Out: `base` with no bonus, otherwise base + bonus + extra.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c setu_match
 int setu_match(a, b, c, base, extra)
 int a;
@@ -1431,8 +1434,8 @@ int extra;
 /* Adds a word to the typing engine's user dictionary, or updates the entry when its reading is already there. In: `w`,
    the word and its reading. Out: 3 when stored; -3 when no dictionary is open; -6 when it is read-only; -5 when the
    dictionary page is full.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c dic_touroku
 int dic_touroku(WD *w)
 {
@@ -1503,13 +1506,14 @@ int dic_touroku(WD *w)
 /* Packs one display character and its kind into one or two 16-bit display codes, for the text shown while typing. The
    kind goes in the top four bits (it says how the character is drawn, such as plain or highlighted). In: `out`, where
    to write; `c`, the character; `kind`. Out: how many codes were written.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int setmean(u16 *out, u16 c, int kind) {
     u16 k;
 
     k = (kind & 0xFFFF) << 12;
-    /* A character in the two-byte Shift-JIS code: two codes, or marked as a single one. */
+    /* A character in the two-byte Shift-JIS code: always two codes; the mark on them says whether it shows at single
+       or double width. */
     if (is_shift(c) != 0) {
         if (shiftlen(c) == 1) {
             k |= 0x300;
@@ -1539,15 +1543,15 @@ int setmean(u16 *out, u16 c, int kind) {
     return 2;
 }
 
-/* match: the page number is set inside the first test (`temp_page != (pg = ...)`), so temp_page is read before
-   the shift, as the original (v1 / a1); as two statements 4 words differ. pg is an int with the 16-bit narrowing
-   written at both assignments, src comes from load_temp with old as its copy, and the locals are in the order pg,
-   len, src, dst, old, nd. */
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the page number is set inside the first test (`temp_page != (pg = ...)`), so temp_page is read
+   before the shift, as the original (v1 / a1); as two statements 4 words differ. pg is an int with the 16-bit
+   narrowing written at both assignments, src comes from load_temp with old as its copy, and the locals are in the
+   order pg, len, src, dst, old, nd. */
 /* Moves an entry of the short-term word list out of a page that is about to be reused, into free space in the current
    page, and repoints the list at the new copy. In: `off`, the entry's place.
-   Moves a record out of the temporary page that is being replaced into the new page's free space.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c shift_temp
 void shift_temp(s32 off)
 {
@@ -1589,8 +1593,8 @@ int row_cell_to_two_byte_code(u16 c);
 
 /* Turns a character's row-and-cell number in the Japanese standard table (JIS) into the two-byte code used in the
    game's text (Shift-JIS). In: `c`, the JIS number. Out: the Shift-JIS code, or 0 when `c` is outside the table.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int row_cell_to_two_byte_code(u16 c)
 {
     int w;
@@ -1637,8 +1641,8 @@ int row_cell_to_two_byte_code(u16 c)
 /* Teaches the dictionary from a clause the player has just confirmed, so that the same choice comes first next time.
    In: `pos`, `len`, where the clause is in the typed text; `kh`, the choice made; `list`, the other clauses that were
    on offer.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c kh_learn
 void kh_learn(int pos, int len, KH *kh, BS *list)
 {
@@ -1687,15 +1691,14 @@ void kh_learn(int pos, int len, KH *kh, BS *list)
     dic_learn(pw->id, kh->x0C, wdsbuf, out - wdsbuf);
 }
 
-/* Looks a reading up in the words learned this session. */
-// src: MH1 main/ime/ime_nm.c tmp_snssyn
 /* Asks the short-term word list whether any learned word starts with the typed kana. In: `key`, `len`, the kana; `r`,
    where to put the longest word found. Out: 1 when a word was found (its length and the longest partial match go in
-   `r`); 2 when the typed kana are themselves only the start of a longer word, so more typing is needed; 0 when nothing
-   fits.
-   match: len is an s16 parameter of a K&R definition, so the original does not sign-extend it at entry.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   `r`); 2 when a learned word is exactly the typed kana, or the typed kana are only the start of a longer one, so the
+   caller should wait for more typing; 0 when nothing fits.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. len is an s16 parameter of a K&R definition, so the original does not sign-extend it at entry.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c tmp_snssyn
 int tmp_snssyn(key, len, r)
 u8 *key;
@@ -1758,8 +1761,8 @@ SRCH *r;
    half-width (3), full-width (4), the keys as typed in full-width letters (5) or as plain letters (6). The typing
    screen uses it for the "show it another way" keys. In: `out`, where to write (Shift-JIS, ended with 0); `start`,
    `cnt`, which kana; `mode`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c trans_roman
 void trans_roman(u8 *out, int start, int cnt, int mode) {
     KANA *kana;
@@ -1878,8 +1881,8 @@ void trans_roman(u8 *out, int start, int cnt, int mode) {
    from the kana list; the letters still being typed (not yet a whole kana) are slotted in at the place where typing is
    going on. In: `pos`, `n`, the stretch; `buf`, where to write; `flag`, non-zero to mark the character under the
    cursor. Out: how many codes were written.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c roman_makedisp
 int roman_makedisp(int pos, int n, u16 *buf, int flag)
 {
@@ -1948,8 +1951,8 @@ u8 *func_005A3EC0(u16 *a, u16 *b);      /* getrda1 */
    is typed on a Western keyboard this way. In: `src`, `n`, the letters typed and how many; `out`, where to put the
    kana; `cnt`, where to put how many kana (1 or 2). Out: how many letters were used up; 0 when more letters are
    needed; a negative number when the letters cannot form a kana.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c to_roman
 int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
 {
@@ -1994,7 +1997,8 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
             }
         }
     }
-    /* Only one letter typed so far: wait for more. */
+    /* Only one letter typed so far. A plain consonant answers 0: wait for more. A consonant of the stand-alone kinds
+       answers -1 here; the caller then deals with it by itself. */
     if (n == 1) {
         return -(v != 0);
     }
@@ -2066,14 +2070,14 @@ got:
     }
 }
 
-/* Finds the longest stored reading that starts the key, retrying with shorter keys; 1 = found (hit in r), 0 =
-   none, 2 = stop (page unusable or the whole key matched). */
 /* Asks the main dictionary whether any word starts with the typed kana. In: `key`, `len`, the kana (they may be
-   shortened here); `r`, where to put the longest word found. Out: 1 when a word was found; 2 when the kana are
-   themselves only the start of a longer word, so more typing is needed; 0 when nothing fits.
-   match: K&R definition with an s16 len (not extended at entry); the found block follows the retry block.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   shortened here); `r`, where to put the longest word found. Out: 1 when a word was found; 2 when the caller should
+   wait for more typing (the dictionary page for the kana cannot be settled yet, a word is exactly the typed kana, or
+   the kana are only the start of a longer word); 0 when nothing fits.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. K&R definition with an s16 len (not extended at entry); the found block follows the retry block.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c main_snssyn
 int main_snssyn(key, len, r)
 u8 *key;
@@ -2157,8 +2161,8 @@ SRCH *r;
    place; `end`, where the text ends; `cls`, `form`, the grammar class and form of what comes before (0 for nothing).
    Out: a list of chains, each with its total length and grammar class; 0 for none; -1 when more typing is needed to
    decide.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c pword_list
 PWM *pword_list(int pos, int end, int cls, int form) {
     PWM *n;
@@ -2262,8 +2266,8 @@ PWM *pword_list(int pos, int end, int cls, int form) {
    In: `start`, `end`, the stretch of typed text; `mode`, how to convert (1 and 2: the first clause's length is given;
    3 and up: converting as the player types, where the end of the text is not yet final); `pref`, the given length of
    the first clause.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c henkan
 void henkan(int start, int end, int mode, int pref) {
     int pos;
@@ -2280,6 +2284,7 @@ void henkan(int start, int end, int mode, int pref) {
     henkan_mode = mode;
     /* Step 1. Throw away earlier results for this stretch that no longer hold. */
     fl_check(start, end);
+    /* In mode 3 with the "all at once" switch on, the clause-by-clause work below is skipped altogether. */
     if (henkan_mode != 3 || ikkatsu_mode == 0) {
         mark = &hchar[start].x14;
         pos = start;
@@ -2339,7 +2344,8 @@ prefer:
                     break;
                 }
             }
-            /* Settle it: tidy its candidates, pick the first candidate, note its length, and move past it. */
+            /* Settle it: keep only the clause choices of this length, pick the first candidate, note the length, and
+               move past it. */
             unify_bsmem(pos, len);
             first_kouho(pos, len);
             h->x15 = len;

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > m2vlib_scan.c */
 /* CRI M2V movie decoder: its table of handles.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 
@@ -23,7 +24,7 @@ void m2vlib_InitObjTbl(void) {
 }
 
 /* Finds a movie header reader that is not in use. Out: the reader, or 0.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in m2vlib_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SearchFreeHn
 M2vObj *m2vlib_SearchFreeHn(void) {

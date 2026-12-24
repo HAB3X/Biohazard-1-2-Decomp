@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 extern int _sceMcFatGetNextClust(int ctx, int id, int* status);
 
 /* Counts how many blocks a file's chain has. In: `ctx`, the card; `id`, the chain's first block. Out: the count (0 for

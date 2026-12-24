@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > ax_rna_f2.c */
 /* CRI DVCI disc files: the size of a file.
-   From fzero-gx-decomp (CC0): src/dol/adx/ax_rna.c. */
+   From fzero-gx-decomp (CC0): src/dol/adx/ax_rna.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 int dvci_getfilesize32(const char *fname);
 

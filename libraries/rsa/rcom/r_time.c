@@ -4,7 +4,8 @@
    opaque bytes whose functions an application installs (R_time_set_*_func). Each entry point calls the installed
    function, or returns 0 when there is none. R_time_from_int and R_time_to_int convert an int through a 4-byte
    big-endian buffer and format 3.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_cmpFunc D_007186BC
@@ -21,11 +22,17 @@ extern R_TimeImportFunc g_importFunc;
 
 extern R_TimeExportFunc g_exportFunc;
 
+/* Gives the registered "move a time" function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_offset_func
 R_TimeOffsetFunc R_time_get_offset_func(void) {
     return g_offsetFunc;
 }
 
+/* Turns a time record into a count of seconds since 1970.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_to_int
 int R_time_to_int(void *timeObj) {
     unsigned long buf;
@@ -44,16 +51,25 @@ int R_time_to_int(void *timeObj) {
     return result;
 }
 
+/* Gives the registered "compare two times" function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_cmp_func
 R_TimeCmpFunc R_time_get_cmp_func(void) {
     return g_cmpFunc;
 }
 
+/* Gives the registered "read a time" function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_import_func
 R_TimeImportFunc R_time_get_import_func(void) {
     return g_importFunc;
 }
 
+/* Gives the registered "write a time" function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_export_func
 R_TimeExportFunc R_time_get_export_func(void) {
     return g_exportFunc;

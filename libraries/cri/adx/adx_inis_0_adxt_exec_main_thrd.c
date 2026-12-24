@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -25,7 +26,7 @@
 #include "cri/string_5.h"
 
 /* The main round in the form the round list wants: does one round for the file-queue readers. Out: 0.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_inis_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_thrd
 Sint32 adxt_exec_main_thrd(void* object)  {

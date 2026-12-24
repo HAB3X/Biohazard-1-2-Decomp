@@ -19,8 +19,10 @@
    When the game runs it: once a frame in action 2, step 1.
    In: t, the arms. Out: nothing.
 
+   How the games differ: File 2's is SeveredArms_HoldStep.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's is SeveredArms_HoldStep. */
+   Versions: Japanese. */
 void SeveredArms_GrabStep(Thing *t) {
     DrawObjFull *target = t->target;
 
@@ -37,8 +39,10 @@ void SeveredArms_GrabStep(Thing *t) {
 
    In: t, the arms. Out: nothing.
 
+   How the games differ: File 2's is SeveredArms_WaitForHoldStep.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's is SeveredArms_WaitForHoldStep. */
+   Versions: Japanese. */
 void SeveredArms_WaitForHold(Thing *t) {
     DrawObjFull *target = t->target;
 

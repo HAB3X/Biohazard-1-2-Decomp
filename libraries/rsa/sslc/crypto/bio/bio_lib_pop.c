@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bio_lib_pop.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_pop.c).
    BIO_get_retry_reason: why a BIO asked for a retry.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bio_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,8 +70,8 @@
 #include "ssl/crypto/stack/stack_2.h"
 
 /* Remove the first and return the rest
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_pop.c BIO_get_retry_reason
 int BIO_get_retry_reason(bio)
 BIO *bio;

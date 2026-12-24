@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 #define D_004F5818 D_00322818
 #define D_004F58C0 RDATA
@@ -49,7 +51,7 @@ extern char D_003228C1[];
 
 /* Checks the driver's answer to a "set the lights" request. Out: 0 when the driver echoed the request back unchanged,
    -1 when not.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in usbkb_9_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_SetLEDStatus
 int SetResult_SetLEDStatus(void)  {
@@ -68,7 +70,7 @@ ret:
 
 /* Checks the driver's answer to a "who works the lights" request. Out: 0 when the driver echoed the request back
    unchanged, -1 when not.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in usbkb_9_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_SetLEDMode
 int SetResult_SetLEDMode(void)  {

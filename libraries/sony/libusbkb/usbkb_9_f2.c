@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libusbkb > usbkb_9_f2.c */
-/* main: Sony and C runtime library code (usbkb). */
+/* main: Sony and C runtime library code (usbkb).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define SetResult_SetLEDMode func_001DD170
 #define SetResult_SetLEDStatus func_001DD150
 

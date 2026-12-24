@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > files > dvCiExecHndl_f1.c */
 /* CRI DVCI disc files: the step of an open file.
-   From a matched decomp.me scratch (decomp.me/scratch/w9xhE). */
+   From a matched decomp.me scratch (decomp.me/scratch/w9xhE).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define NULL 0
 
 typedef char s8;

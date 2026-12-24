@@ -378,7 +378,7 @@ void Crow_WaitReleaseTakeOff(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = 0xFF; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:

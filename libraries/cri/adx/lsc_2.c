@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -60,7 +61,7 @@ void LSC_Pause(LSC lsc, Sint32 sw)  {
 }
 
 /* Does one round of work for every file queue in use.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_0013CD00_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_ExecServer
 void LSC_ExecServer()  {
@@ -139,7 +140,7 @@ extern char D_0021F058[];
 
 /* Gives the file name of the entry with a given number in a file queue. Out: the name; 0 with an error report when
    the queue is missing or has no such entry.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_0013CE50_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_GetStmFname
 const Char8* LSC_GetStmFname(LSC lsc, Sint32 stm_id)  {

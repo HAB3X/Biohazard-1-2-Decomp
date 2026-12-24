@@ -156,7 +156,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
             t->act[2] = 0;
             t->rot[1] ^= -0x8000;
             show_itself(t);
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 16.0f, 0.0f);
         }
@@ -174,7 +174,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
             t->timer0 = 60 / gFrameStep;
             t->rot[1] ^= -0x8000;
             show_itself(t);
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 16.0f, 0.0f);
         }

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyPketSizLen_f2.c */
 /* CRI Sofdec movies: the packet size length in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/1dODG).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define TRUE	(1)
 
@@ -59,7 +60,8 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the length of the movie's packet size field. 0 when the header is not one this version reads.
+/* Reads the size of the length field in each packet from a movie file's header. In: the header reader's record;
+   where to put the answer. Out: 1 when read; 0 when the header is not a version this library reads.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 1dODG.c SFH_AnlyPketSizLen

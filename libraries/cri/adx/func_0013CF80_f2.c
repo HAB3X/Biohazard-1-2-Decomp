@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013CF80_f2.c */
 /* CRI LSC stream lists: how much of a stream was read.
    From a matched decomp.me scratch (decomp.me/scratch/DUqSq).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 

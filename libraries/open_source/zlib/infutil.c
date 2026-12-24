@@ -4,7 +4,8 @@
  * zlib 1.1.4, infutil.c and adler32.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see
  * the zlib licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter lists and the types of
  * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infutil.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
@@ -13,8 +14,8 @@
    start.
    In: `s`, the block reader; `z`, the stream; `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0
    when something was moved.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x00757010
 int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     uInt n;
@@ -104,8 +105,8 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
    unpacker compares it with the one stored in the stream to be sure the data came out right.
    In: `adler`, the checksum so far (1 to start); `buf`, `len`, the data. Out: the new checksum; 1 when no data is
    given.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x007539B0 (the code of adler32)
 uLong adler32(uLong adler, const Bytef *buf, uInt len) {
     MWCC_ULONG s1 = adler & 0xffff;

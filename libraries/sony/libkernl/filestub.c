@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define __ps2_klibinfo__ D_001EC2A0
@@ -320,7 +321,7 @@ extern char *_fswildcard;
 
 /* Checks that the file service on the second processor is the version this library was built for. Out: 0 when they
    match or either side accepts any version; non-zero when they differ.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
 int _fs_version(void)  {
@@ -348,7 +349,7 @@ int sceFsReset(void)  {
    ("host0:...").
    In: `name`; `flag`, how to open it (read, write, create, no-wait); after it, an optional mode for a new file.
    Out: a file number from 0 to 31 for the other file functions, or a negative error number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
 int sceOpen(const char *name, int flag, ...)  {
@@ -740,7 +741,7 @@ int sceMkdir(const char *name, int mode)  {
 }
 
 /* Removes an empty folder. In: `name`. Out: 0, or a negative error number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
 int sceRmdir(const char *name)  {
@@ -870,7 +871,7 @@ int sceAddDrv(void *device)  {
 }
 
 /* Removes a device driver from the file system. In: `name`. Out: 0, or a negative error number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
 int sceDelDrv(const char *name)  {
@@ -1195,7 +1196,7 @@ int sceRename(const char *from, const char *to)  {
 }
 
 /* Changes the folder that names without a full path are looked up in. In: `name`. Out: 0, or a negative error number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
 int sceChdir(const char *name)  {
@@ -1331,7 +1332,7 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
 }
 
 /* Detaches a storage device attached with sceMount. In: `device`, its name. Out: 0, or a negative error number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount
 int sceUmount(const char *device)  {

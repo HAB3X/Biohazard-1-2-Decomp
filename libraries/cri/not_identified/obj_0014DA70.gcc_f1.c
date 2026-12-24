@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > not identified > obj_0014DA70.gcc_f1.c */
 /* CRI ADX streams: registering an error function.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014DA70.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014DA70.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define func_0014E168 ADXSTM_EntryErrFunc
 
 /* Does nothing.

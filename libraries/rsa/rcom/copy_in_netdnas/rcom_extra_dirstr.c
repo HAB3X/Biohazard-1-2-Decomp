@@ -3,7 +3,8 @@
 /* netdnas: the BER and DER handlers of the ASN.1 DirectoryString choice, from the RSA RCOM library (the bodies are the
    library's own). The four type names the handlers copy into the error field are the strings of the overlay's data, so
    they are named by address here rather than written as literals.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define BERDecodeDirectoryString func_007181B8
 #define DEREncodeDirectoryString func_007182D0
@@ -31,11 +32,11 @@ typedef struct DerStringIn {
     void *data;
 } DerStringIn;
 
-/* The decoding half: from the tag, contents and byte length of the element to {tag, count, data}. 2184 for a tag that
-   is not allowed or a length that is not a multiple of the unit; the second also sends the type's name to
-   decodeFieldName.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads a packed name text. Names in certificates can be stored in several text kinds (plain, printable, 2-byte or
+   4-byte characters); this gives the kind, the number of characters and the bytes. Out: 0; 2184 for a kind that is
+   not allowed or a length that does not fit the character size.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeDirectoryString
 int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 {
@@ -91,11 +92,10 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
     return status;
 }
 
-/* The encoding half: nothing is emitted when `in` is 0, its tag differs or its data is 0. The length is count * 4 for
-   UniversalString (28), count * 2 for BMPString (30), count for the others. When ASN_AddElement fails, the name of the
-   type goes to encodeFieldName; the status is ASN_AddElement's.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Packs a name text of one of the allowed kinds; the length in bytes is the character count times 1, 2 or 4. Nothing
+   is written when no text is given. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeDirectoryString
 int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerStringIn *in)
 {

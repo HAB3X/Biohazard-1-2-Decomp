@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_lib_cipher.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib.c).
    ssl2_get_cipher_by_char: finds an SSL 2 cipher by its three wire bytes, sorting the table on first use.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s2_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -81,8 +82,8 @@ extern SSL_CIPHER *D_00720800[];
 
 /* This function needs to check if the ciphers required are actually
  * available
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_get_cipher_by_char
 SSL_CIPHER *ssl2_get_cipher_by_char(p)
 unsigned char *p;

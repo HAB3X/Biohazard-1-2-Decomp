@@ -3,6 +3,7 @@
 /* Sony's device library (libdev): halting VIF0.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
    src/game/libdev/sceDevVif0Pause.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define sceDevVif0GetStat classify_VIF0_status
 #include "sdk/libdev/libdev_internal.h"

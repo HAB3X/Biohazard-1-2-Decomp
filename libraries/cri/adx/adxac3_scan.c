@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxac3_scan.c */
 /* CRI ADX decoder: telling an AC-3 stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 

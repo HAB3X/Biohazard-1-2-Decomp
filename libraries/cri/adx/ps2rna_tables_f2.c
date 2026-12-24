@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > adx > ps2rna_tables_f2.c */
 /* CRI PS2RNA centibel-to-linear volume lookup table (1000 entries).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 // src: BEHAVIOUR integer attenuation curve read from retail main ELF
 

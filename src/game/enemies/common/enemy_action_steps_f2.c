@@ -117,7 +117,8 @@ void Enemy_PickActionByTarget(ActorF2 *a, void *p) {
    What the player sees: an enemy that was lying hidden comes to life.
    In: a, the enemy doing the waking; only variant 2 does anything. Out: nothing. It takes the first enemy of type 0x12
    in use whose unkBD2 is 1, that waits hidden (hidden step 4) and whose room timer is off. That enemy's hidden step
-   becomes 5 in the room's record, the other players are told (message 0x32), and it goes to action 5, step 4.
+   becomes 5 in the room's record, the other players are told (message 0x32: its hidden step), and it goes to action 5,
+   step 4.
 
    Games: File 2 only.
    Versions: Japanese. */

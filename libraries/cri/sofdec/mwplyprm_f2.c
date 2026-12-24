@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwplyprm_f2.c */
 /* CRI Sofdec player: channels, counts and speed.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define MWSFD_GetMvInf query_movie_decoder_stream_info_unchecked_adapter
 #define MWSFD_GetPlyInf query_movie_decoder_stats_unchecked_adapter
@@ -27,7 +28,7 @@ void *MWSFD_GetAdxtHn(MwsfdPly *ply);
 void MWSFD_GetPlyInf(MwsfdPly *ply, SfdPlyInf *inf);
 void MWSFD_GetMvInf(MwsfdPly *ply, SfdMvInf *inf);
 
-/* The ADX player that plays the movie's sound. 0, after an error report, when the player handle is not valid.
+/* Gives the sound player that plays a movie's sound track. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetAdxtHn
@@ -39,7 +40,8 @@ void *mwPlyGetAdxtHn(MwsfdPly *ply) {
     return MWSFD_GetAdxtHn(ply);
 }
 
-/* Picks which audio channel of the movie plays. Reports an error when the player handle or the channel is not valid.
+/* Chooses which of a movie's sound tracks plays (a movie can carry several, such as languages). An invalid player is
+   reported as an error, as is a track number the movie does not have.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetAudioCh
@@ -54,7 +56,7 @@ void mwPlySetAudioCh(MwsfdPly *ply, int ch) {
     }
 }
 
-/* How many audio channels the movie has. -1, after an error report, when the player handle is not valid.
+/* Gives how many sound tracks a movie has. -1 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumAudioCh
@@ -69,7 +71,8 @@ int mwPlyGetNumAudioCh(MwsfdPly *ply) {
     return inf.audioBound;
 }
 
-/* Picks which video channel of the movie plays. Reports an error when the player handle or the channel is not valid.
+/* Chooses which of a movie's picture tracks plays. An invalid player is reported as an error, as is a track number
+   the movie does not have.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetVideoCh
@@ -84,7 +87,7 @@ void mwPlySetVideoCh(MwsfdPly *ply, int ch) {
     }
 }
 
-/* How many video channels the movie has. -1, after an error report, when the player handle is not valid.
+/* Gives how many picture tracks a movie has. -1 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumVideoCh
@@ -99,7 +102,7 @@ int mwPlyGetNumVideoCh(MwsfdPly *ply) {
     return inf.videoBound;
 }
 
-/* How many pictures have been decoded. 0, after an error report, when the player handle is not valid.
+/* Gives how many pictures a movie player has decoded. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumTotalDec
@@ -114,7 +117,7 @@ int mwPlyGetNumTotalDec(MwsfdPly *ply) {
     return inf.numTotalDec;
 }
 
-/* How many empty B pictures have been skipped. 0, after an error report, when the player handle is not valid.
+/* Gives how many empty in-between pictures were skipped. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumSkipEmptyB
@@ -129,7 +132,7 @@ int mwPlyGetNumSkipEmptyB(MwsfdPly *ply) {
     return inf.numSkipEmptyB;
 }
 
-/* Sets how fast the movie plays. Reports an error when the player handle is not valid.
+/* Sets how fast a movie plays. An invalid player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetSpeed

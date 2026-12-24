@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > tentacle tip > tentacle_tip_glide_and_die_f2.c */
-/* File 2's tentacle tip: its glide to the pose another player sent, and its two deaths (motion 0xA or 0xB). File 1's
-   copies are in tentacle_tip_hide_and_glide_f1.c and tentacle_tip_motions.c. */
+/* The tentacle tip (enemy type 55), File 2: its glide to the place another player's machine sent, and its two deaths.
+   File 1's copies are in tentacle_tip_hide_and_glide_f1.c and tentacle_tip_motions.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "room_model_keys.h"
@@ -26,29 +29,36 @@
 #include "tentacle_tip.h"
 
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+/* The part of the enemy that holds a glide: where to end up, how far to go, and the step to go back to after it.
+   Online, another machine's update fills it in. */
 typedef struct {
     u8 pad0[0xCBC];
     f32 savedPos[3];    /* 0xCBC */
-    f32 delta[3];       /* 0xCC8 */
-    s16 count;          /* 0xCD4 */
+    f32 delta[3];       /* 0xCC8 */ /* how far to move in all, then each frame */
+    s16 count;          /* 0xCD4 */ /* frames left */
     s16 savedYaw;       /* 0xCD6 */
-    s16 turn;           /* 0xCD8 */
-    u8 saved[4];        /* 0xCDA */
-    s16 savedC;         /* 0xCDE */
-    s16 savedE;         /* 0xCE0 */
-    u8 flag;            /* 0xCE2 */
+    s16 turn;           /* 0xCD8 */ /* how far to turn in all, then each frame */
+    u8 saved[4];        /* 0xCDA */ /* the action, step, piece and variant to go back to */
+    s16 savedC;         /* 0xCDE */ /* a second timer to put back */
+    s16 savedE;         /* 0xCE0 */ /* timer1 to put back */
+    u8 flag;            /* 0xCE2 */ /* not 0: crawl while gliding; 0: idle */
 } ActorLerp;
 
-/* Glides the tentacle tip over 20 frames to the place and heading another player sent, then puts it back in the
-   action it had saved.
-   File 2 only. */
+/* Action 1, step 7 (File 2): the tentacle tip glides for 20 frames to the place and heading another player's machine
+   sent, so it does not jump there. Then it goes back to the step it was in.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void TentacleTip_GlideToSentPose(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: split the move and the turn into 20 equal parts, and start crawling or idling. */
         t->act[2]++; /* on to the next piece */
         l->count = 0x14;
         l->delta[0] /= l->count;
@@ -64,6 +74,8 @@ void TentacleTip_GlideToSentPose(Thing *t) {
         }
         break;
     case 1:
+        /* Piece 1: one part of the move and the turn each frame. On the last frame, stand exactly on the sent place and
+           go back to the saved step and timers. */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;
@@ -81,9 +93,13 @@ void TentacleTip_GlideToSentPose(Thing *t) {
     }
 }
 
-/* The tentacle tip's death: plays motion 0xA with its linked effects and a sound, drops its target and health, and
-   goes to action 4, step 3 when the motion ends.
-   File 2 only. */
+/* Action 4, step 0 (File 2): the tentacle tip dies from a strong hit. It plays animation 0xA with its death effects and
+   sound 0xC, then fades out (step 3).
+
+   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void TentacleTip_DieMotionA(Thing *o) {
     switch (o->act[2]) {
     case 0:
@@ -102,9 +118,12 @@ void TentacleTip_DieMotionA(Thing *o) {
     }
 }
 
-/* The tentacle tip's death: plays motion 0xB with its linked effects and a sound, drops its target and health, and
-   goes to action 4, step 3 when the motion ends.
-   File 2 only. */
+/* Action 4, step 1 (File 2): the tentacle tip dies from a weaker hit. As TentacleTip_DieMotionA, with animation 0xB.
+
+   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void TentacleTip_DieMotionB(Thing *o) {
     switch (o->act[2]) {
     case 0:

@@ -3,7 +3,8 @@
 /* netdnas: DER-encodes the to-be-signed part of an X.509 certificate; with pp null only the length is computed. SSL-C
    2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE02C8.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006CFCE0 func_006BF418
@@ -38,8 +39,8 @@ extern int func_00711010(X509_PUBKEY *a, unsigned char **pp);  /* likely i2d_X50
 extern int func_00711A28(X509_VAL *a, unsigned char **pp);     /* likely i2d_X509_VAL */
 
 /* likely: i2d_X509_CINF (high; SSLeay's x_cinf.c function: same member order and implicit and explicit tags)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE02C8.c func_00BE02C8
 int func_0070F180(X509_CINF *a, unsigned char **pp) {
     int v1 = 0;

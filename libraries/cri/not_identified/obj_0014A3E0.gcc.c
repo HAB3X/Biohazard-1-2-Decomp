@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_0014A3E0.gcc.c */
 /* CRI SFX: the colour adjustment.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014A3E0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_0014A850 SFX_SetColAdj
 #define func_0014A858 SFX_GetColAdj

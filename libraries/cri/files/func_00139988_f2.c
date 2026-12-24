@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00139988_f2.c */
 /* CRI DVCI disc files: the read position.
    From a matched decomp.me scratch (decomp.me/scratch/5BGpS).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 

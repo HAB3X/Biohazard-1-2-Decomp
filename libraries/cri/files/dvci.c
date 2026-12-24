@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > files > dvci.c */
 /* CRI disc file system (DVCI): the device "files on the CD or DVD": its file table, settings and state calls.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dvci.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define dvci_dir_table dvg_flist_tbl
 #define dvci_files dvg_ci_obj
@@ -74,7 +75,7 @@ CvFsVtbl *dvCiGetInterface(void) {
 }
 
 /* Hands an error message from the game disc device to the registered error function, if there is one.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in dvci_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_call_errfn
 void dvci_call_errfn(void *detail, const char *message) {
@@ -115,7 +116,7 @@ void dvCiExecHndl(DvCiFile *h);
 
 /* Does one round of work for every open file on the game disc. If it is called again while a round is running, the
    second call does nothing.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in dvci_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiExecServer
 void dvCiExecServer(void) {
@@ -161,7 +162,7 @@ extern char D_0021E868[];
 
 /* Gives the state of an open file on the game disc: 0 idle, 1 read finished, 2 reading, 3 failed. A missing record is
    reported as an error and gives 0.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in dvci_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetStat
 int dvCiGetStat(DvCiFile *h) {
@@ -181,7 +182,7 @@ int dvCiGetSctLen(void) {
 }
 
 /* Says how many bytes the last read on a disc file brought, once it has finished; 0 in any other state.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00139CA8_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetNumTr
 int dvCiGetNumTr(DvCiFile *h) {
@@ -267,12 +268,13 @@ int dvci_filesize_lower(fname)
 /* The game disc device's "anything else" function. In: `obj`, the file or path; `code`, which request: the halves of
    the 64-bit byte count, the halves of a 64-bit file size, or "do you handle 64-bit sizes" (answer 1). Out: the
    answer, 0 for an unknown request or no `obj`.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00139E40_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiOptFn1
 int dvCiOptFn1(void *obj, int code) {
-    /* match: the four calls pass nothing (obj is still in the argument register); with obj written out it is first
-       copied to another register. That needs the old-style definitions above. */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. the four calls pass nothing (obj is still in the argument register); with obj written out
+       it is first copied to another register. That needs the old-style definitions above. */
     int result;
     result = 0;
     if (obj == 0) {
@@ -337,7 +339,7 @@ char dvci_conv_cmp(char c) {
 
 /* Says whether two characters of a file name count as the same (capitals and slash direction aside). Out: 0 when the
    same, -1 when not.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00139FE8_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_charicmp
 int dvci_charicmp(char a, char b) {
@@ -348,7 +350,7 @@ int dvci_charicmp(char a, char b) {
 
 /* Says whether two file names count as the same (capitals and slash direction aside). Out: 0 when the same, -1 when
    not.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_0013A040_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_stricmp
 int dvci_stricmp(const char *a, const char *b) {

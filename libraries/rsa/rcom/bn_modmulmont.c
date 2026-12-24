@@ -4,7 +4,8 @@
    the word kernels directly (bn_sqr_comba8 or bn_sqr_normal to square, bn_mul_comba8 or bn_mul_normal to multiply,
    comba when the operands have 8 words), zeroes the product up to 2 * nl words and reduces it with
    bn_from_montgomery_words.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -14,6 +15,9 @@
 
 void bn_fix_top(BIGNUM *a);
 
+/* Multiplies two big numbers held in Montgomery form and reduces the result, in one go. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_modmulmont.c BN_mod_mul_montgomery
 int BN_mod_mul_montgomery(r, a, b, mont, ctx)
 BIGNUM *r, *a, *b;

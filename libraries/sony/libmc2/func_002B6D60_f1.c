@@ -3,7 +3,9 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_002B6D60.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 #define D_00512C88 D_00268048
 #define func_002B6A00 lookup_libmc2_allocation_word
@@ -15,8 +17,9 @@ extern MC2Cache D_00512C88[];
 
 extern int func_002B6A00(int, int, int *);
 
-/* match: the compiler must see a body for this function to give the game's code; a plain prototype does not. The
-   section is discarded at link, and the game's own _sceMcFatFlushFatCache is the one called. */
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the compiler must see a body for this function to give the game's code; a plain prototype does not.
+   The section is discarded at link, and the game's own _sceMcFatFlushFatCache is the one called. */
 int __attribute__((weak, section(".discard.stub"))) _sceMcFatFlushFatCache(int idx)  { return 0; }
 
 extern int func_002BACB8(int, void *, int, int);

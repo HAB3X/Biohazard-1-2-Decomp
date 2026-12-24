@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdainf_scan.c */
 /* CRI Sofdec user output element: where its outputs go.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdainf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -9,8 +10,8 @@
 
 void sfuo_SetUoch(SfainfOut *out, int kind, void *sj, void *buf, int size);
 
-/* Sends a user output of the movie to a stream joint (kind), with a function (buf) called after each put with the
-   caller's value (size). An invalid handle, or a movie without user data, is an error.
+/* Sends one of a movie's extra outputs to a memory area the library supplies. In: the decoder; which output; its
+   kind; the area and its size. Out: 0, or an error for an invalid decoder record or when the stage has no input.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFD_SetSystemUsrSj
@@ -35,8 +36,9 @@ int SFD_SetSystemUsrSj(SfdPly *hn, int index, int kind, void *buf, int size) {
     return 0;
 }
 
-/* Sends a user output of the movie to a stream joint (kind), with a function (sj) called after each put with the
-   handle. An invalid handle, or a movie without user data, is an error.
+/* Sends one of a movie's extra outputs to a pipe. The movie player uses it to collect a movie's tagged information.
+   In: the decoder; which output; its kind; the pipe. Out: 0, or an error for an invalid decoder record or when the
+   stage has no input.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFD_SetUsrSj

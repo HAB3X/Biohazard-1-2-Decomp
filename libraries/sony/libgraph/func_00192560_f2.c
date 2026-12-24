@@ -3,6 +3,7 @@
 /* Sony's graphics library (libgraph): where and how large the picture is on the screen.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
    src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef signed short s16;

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > sony > libcdvd > sceCdStandby.c */
 /* Sony's libcdvd: sceCdStandby. Written after sceCdSeek.c beside it (from Digimon World 4's decomp), which is the
    same command with a sector number to send; this one sends nothing.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > m2vhdec_scan.c */
 /* CRI M2V movie decoder: reading the headers of an MPEG-2 video stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vhdec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
@@ -521,8 +522,9 @@ char *parseEsc(M2vObj *ctx, char *buf) {
     READ_WORD(nxt);
     GET_BITS(h->extension_id, 4);
 
-    /* match: the retail code keeps these tests with their error counts removed; the empty branches still compile to
-       the same compares. */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. the retail code keeps these tests with their error counts removed; the empty branches
+       still compile to the same compares. */
     if (h->header_level != 1 && (h->extension_id == 1 || h->extension_id == 2 || h->extension_id == 5)) {
         ;
     } else if (h->header_level != 3 && (h->extension_id == 3 || h->extension_id == 4 || h->extension_id == 7 ||

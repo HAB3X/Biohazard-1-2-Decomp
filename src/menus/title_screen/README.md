@@ -141,16 +141,17 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Collection_BuffersReadyHook` | Collection_BuffersReadyHook: does nothing |
-| `CollectionScreen4_Leave` | CollectionScreen4_Leave: does nothing |
-| `CollectionScreen4_Run` | CollectionScreen4_Run: runs the Collection's screen 4 for a frame; it only hands over to the function that switches between the Collection's screens |
-| `CollectionScreen5_Leave` | CollectionScreen5_Leave: does nothing |
-| `CollectionScreen5_Run` | CollectionScreen5_Run: the same as CollectionScreen4_Run, for screen 5 |
-| `CollectionScreen6_Leave` | CollectionScreen6_Leave: does nothing |
-| `CollectionScreen6_Run` | CollectionScreen6_Run: the same as CollectionScreen4_Run, for screen 6 |
+| `CollectionScreen4_Leave` | Does nothing: leaving the Collection's page 4 needs no work |
+| `CollectionScreen4_Run` | Runs the Collection's page 4 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1 move to another page ... |
+| `CollectionScreen5_Leave` | Does nothing: leaving the Collection's page 5, one of the three empty pages, needs no work |
+| `CollectionScreen5_Run` | Runs the Collection's page 5 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1 move to another page |
+| `CollectionScreen6_Leave` | Does nothing: leaving the Collection's page 6, one of the three empty pages, needs no work |
+| `CollectionScreen6_Run` | Runs the Collection's page 6 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1 move to another page |
 | `Render_EmptyCallbackF2` | Render_EmptyCallbackF2: does nothing |
-| `ModeList_Leave` | ModeList_Leave: closes the title screen's list of game modes: stops drawing it, lets three frames pass, resets the fades, leaves the select screen and marks ... |
-| `Unlocks_TestBit3` | Unlocks_TestBit3: says whether one particular extra is unlocked (bit 3 of the first byte of unlock marks; which extra it is has not been worked out) |
-| `Choice_ShowElem84` | Choice_ShowElem84: makes one piece of the choice screen visible (piece 84 of its second group) |
+| `ModeList_Leave` | Closes the select screen's last list and starts the game: stops drawing the select screen's steps (func_00554870), lets three frames pass, puts the screen ... |
+| `Unlocks_TestBit3` | Says whether one of the extras the save can unlock is unlocked: the mark worth 8 in the unlock byte D_00311D53 (which extra it is is not known yet; the select ... |
+| `Choice_ShowElem84` | Shows piece 212 of the select screen again (128 + 84: the screen's second group of pictures starts at 128) when the player goes from the messages list back to ... |
+| `is_hdd_option_disabled` | Says whether the hard disk option is switched off by developer switch 0x52 (switch number 82) |
 
 ### [title.c](title.c)
 

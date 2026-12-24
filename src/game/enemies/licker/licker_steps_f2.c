@@ -413,8 +413,8 @@ void Licker_HiddenStepEmptyThree(void) {
 /* Action 5, step 5. Hides the licker and takes it out of play.
    File 2 only. */
 void Licker_HideStep(ActorD *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.byte[1] = 1;
     a->unkC9E = 1;

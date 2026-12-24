@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 int Libc_Strncmp__as_strncmp(const char *, const char *, int) __asm__("strncmp");
 typedef struct { int state; int x4; int x8; int pad[5]; int x20; int x24; } CtxC960;
 extern CtxC960 D_006B9640;
@@ -20,8 +22,8 @@ extern char D_005FE160[];
    on the second processor and has to ask the main processor to do it.
    In: `name`, the device ("mc0" or "mc1"); `a1`, the file; `out`, where to report the file's size. Out: above 0 when
    the card could be reached, -1 on failure.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC960.c my_open
 int my_open(const char *name, int a1, int a2, int a3, int *out) {
     int buf[16];

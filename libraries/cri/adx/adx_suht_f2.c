@@ -3,6 +3,7 @@
 /* CRI ADX on the PS2: setting up files on the host PC.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/adx_suht.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/cri_cvfs_2.h"
 #include "cri/htci_2.h"

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > f_int.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (f_int.c).
    a2i_ASN1_INTEGER: reads an integer written as hex lines, continued with a trailing backslash.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/asn1/f_int.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

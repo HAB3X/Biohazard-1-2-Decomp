@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define D_004FBB88 pad2_info
 
@@ -37,7 +38,6 @@ Item* scePad2GetSide(int idx) {
 /* merge_units: begin func_0026B8F8 */
 /* Picks the newer of a connection's two stored readings, as scePad2GetSide does. In: `idx`, the connection. Out: the
    newer reading.
-   Processes the slot's item block and returns whichever of its first two items has higher priority.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide2

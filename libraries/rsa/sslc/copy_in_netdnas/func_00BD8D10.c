@@ -4,7 +4,8 @@
    instead. When the cache is over its limit, the oldest sessions are removed. Returns 1 when the session is new. The
    source path is ./ssl/ssl_sess.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8D10.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0730 func_006DFE68
@@ -58,8 +59,8 @@ extern char D_007793C8[];                                                    /* 
 /* @bug: if the cache were over its limit with no oldest session, nothing would change and the loop would not end. */
 /* likely: SSL_CTX_add_session (high; ssl_sess.c lines 0x119 and 0x11B as in ref/sslc-2.1.0: reference, insert, evict
    while over the limit)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8D10.c func_00BD8D10
 int func_00708928(SSL_CTX *ctx, SSL_SESSION *c) {
     int ret = 0;

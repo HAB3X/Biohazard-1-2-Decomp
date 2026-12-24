@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_transfer.c */
 /* Source: decompiled for this project from the game's code, on open-bn's sceHTTPClient layout; no donor code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): one transfer on the connection's I/O thread. The caller hands the buffer
    over, wakes the thread and waits for it, with a kernel alarm for the timeout. Both return the thread's result, or -1
    with the client's error set. */
@@ -21,8 +22,8 @@ int salarm_handler();
    wakes the helper, sets an alarm, and sleeps until the data is in or the alarm rings.
    In: `conn`; `buf`, `len`, where to put the data and how much at most; `timeout`, the limit in seconds (-1 for none);
    `flags`, options. Out: how many bytes came, or -1 on error, time-out or cancel.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int timeout, int flags) {
     int tid;
     int prio;
@@ -81,8 +82,8 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
 /* Sends data on a web connection with a time limit, in the same way sceHTTPLibRecv receives. In: `conn`; `buf`, `len`,
    the data; `timeout`, the limit in seconds (-1 for none); `flags`, options. Out: how many bytes went, or -1 on error,
    time-out or cancel.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len, int timeout, int flags) {
     int tid;
     int prio;

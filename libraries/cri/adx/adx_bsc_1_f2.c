@@ -1,14 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adx_bsc_1_f2.c */
 /* CRI: the encoding position of the ADX encoder.
-   From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c. */
+   From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct AdxEnc {
     char pad0[0x30];
     int encpos;     /* 0x30 */
 } AdxEnc;
 
-/* The encoder's position, which ADXSJE_SetEncPos sets. */
 /* Gives a sound packer's position, as set earlier.
    likely: ADXSJE_GetEncPos (medium; reads what ADXSJE_SetEncPos, the next function, writes)
    Games: File 2 only.

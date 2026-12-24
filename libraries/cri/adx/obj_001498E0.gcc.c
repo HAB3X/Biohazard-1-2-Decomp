@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > obj_001498E0.gcc.c */
 /* CRI ADX stream decoder (ADXSJD): its state, its stream joints and its sample limit.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001498E0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_0013F870 ADXB_SetAc3InSj
 #define func_0013F8A0 ADXB_SetAc3DecSmpl

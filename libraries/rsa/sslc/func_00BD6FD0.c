@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD6FD0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    rsa_verify_cb: SSLeay's RSA_verify: decrypts the signature and compares its algorithm and digest.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.1c, crypto/rsa/rsa_sign.c (RSA_verify). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -92,8 +93,8 @@ extern enum {
 };
 
 /* @bug: when the allocation fails the cleanup path wipes the null buffer. SSLeay does the same.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD6FD0.c func_00BD6FD0
 int rsa_verify_cb(int type, unsigned char *digest, unsigned int length, unsigned char *encoded,
                   unsigned int encodedLength, RSA *rsa) {

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxsjd.c */
 /* CRI ADX stream decoder (ADXSJD): decoding from one stream joint into others, and what the handle knows.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxsjd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
@@ -212,7 +213,7 @@ void adxsjd_decexec_extra(AdxSjdObj *sjd) {
 }
 
 /* Gives how many bytes of packed data a sound decoder has unpacked so far.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecDtLen
 int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
@@ -236,7 +237,7 @@ void ADXSJD_SetDecPos(AdxSjdObj *sjd, int value) {
 }
 
 /* Gives the decoding position set earlier on a sound decoder.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecPos
 int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
@@ -422,7 +423,7 @@ int ADXSJD_GetHdrLen(AdxSjdObj *sjd) {
 }
 
 /* Gives how many bits each sound value has in the packed data a decoder reads.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_sjd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetFmtBps
 int ADXSJD_GetFmtBps(AdxSjdObj *sjd) {

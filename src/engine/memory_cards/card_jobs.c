@@ -473,7 +473,7 @@ void McActStopSet(s32 result) {
 void mc_act_stop(McJob *mc) {
 }
 
-/* Ends the memory card job once its result is set (a result of -1 means still running).
+/* Ends the memory card job once its result is set (a result of -1: still running).
    Both games. */
 // src: MH1 0x0027FED0
 void mc_act_return(McJob *mc) {

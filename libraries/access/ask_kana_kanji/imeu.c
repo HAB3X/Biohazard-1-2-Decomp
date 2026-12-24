@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
@@ -52,8 +53,8 @@ u8 rmtype[256] = {
 
 /* Gives a candidate's ranking: 1,000 plus its "recently used" value when it has one, so learned words come first;
    otherwise its clause's score. In: `b`, the clause; `v`, the "recently used" value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248A80
 u16 kh_priority(BS *b, int v) {
     v = v & 0xFFFF;
@@ -64,32 +65,32 @@ u16 kh_priority(BS *b, int v) {
 }
 
 /* Says whether a character is a digit or a letter, from the table of character kinds.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AB0
 int is_alphanum(int c) {
     return rmtype[c & 0xFF] & 0xC0;
 }
 
 /* Says whether a character is a digit.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AD0
 int is_num(int c) {
     return rmtype[c & 0xFF] & 0x80;
 }
 
 /* Says whether a character is a letter.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AF0
 int is_alpha(int c) {
     return rmtype[c & 0xFF] & 0x40;
 }
 
 /* Says whether a character is a bracket.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248B10
 int is_paren(int c) {
     return rmtype[c & 0xFF] & 0x20;

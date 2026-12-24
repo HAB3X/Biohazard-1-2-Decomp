@@ -35,8 +35,10 @@
    Beside them, act[3] counts: 6 frames after the leap starts it sets event flag 0x42, and 30 frames later player flag
    0x50.
 
+   How the games differ: File 2 leaves player flag 0x50 alone in the three "showdown" scenarios.
+
    Games: Both games.
-   Versions: Japanese. File 2 leaves player flag 0x50 alone in the three "showdown" scenarios. */
+   Versions: Japanese. */
 void Thanatos_LeapIntoRoom(Thing *t) {
     ThanatosLeapView *v = (ThanatosLeapView *)t;
     Mat44 m;
@@ -44,7 +46,8 @@ void Thanatos_LeapIntoRoom(Thing *t) {
     Vec3 dir;
 
     Enemy_SendScenarioMessageOnce(t, 0); /* (online) send the scenario's message for this, once */
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {

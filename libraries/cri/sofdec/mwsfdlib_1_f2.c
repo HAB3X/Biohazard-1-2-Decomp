@@ -1,11 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfdlib_1_f2.c */
 /* CRI HTCI host files: the device name.
-   From fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdlib.c. */
+   From fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdlib.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 extern char htci_prefix[];
 
-/* The device name that htCiSetAccessName sets.
+/* Gives the device name used in front of file names on the developer's computer.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdlib.c fn_12_38DBC

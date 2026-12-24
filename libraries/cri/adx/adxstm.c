@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm.c */
 /* CRI ADX file streams (ADXSTM): taking a stream, its position, size and settings.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define adxstmf_nosj_cnt adxstm_sj_internal_error_cnt
@@ -65,7 +66,7 @@ AdxStmObj *ADXSTM_Create(SfdSj *sj, int maxsct) {
 }
 
 /* Counts an error in a file reader's pipe. A developers' counter.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_stmc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstm_sj_internal_error
 void adxstm_sj_internal_error(void) {
@@ -73,7 +74,7 @@ void adxstm_sj_internal_error(void) {
 }
 
 /* Gives a file reader's position in blocks. Out: 1.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00130A88_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetCurSct
 int ADXSTM_GetCurSct(AdxStmObj *stm, int *nsct) {
@@ -82,7 +83,7 @@ int ADXSTM_GetCurSct(AdxStmObj *stm, int *nsct) {
 }
 
 /* Gives the pipe a file reader puts its data into.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetSj
 SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
@@ -98,7 +99,7 @@ int ADXSTM_GetFileLen(AdxStmObj *stm) {
 }
 
 /* Gives the state of a reader's open file, as the file layer reports it.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00130B18_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetCvdfsStat
 void ADXSTM_GetCvdfsStat(AdxStmObj *stm, int *stat) {
@@ -130,7 +131,7 @@ int ADXSTM_GetFsizeSct(const char *fname, int *nsct) {
 }
 
 /* Gives a file's size in bytes, asked by name. Out: 1.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00130BB0_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetFsizeByte
 int ADXSTM_GetFsizeByte(const char *fname, int *nbyte) {

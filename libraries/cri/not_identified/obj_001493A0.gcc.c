@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > obj_001493A0.gcc.c */
 /* CRI ADXRNA (the ADX renderer): the output balance and volume.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001493A0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001493A0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define func_001493A0 ADXRNA_SetOutBalance
 #define func_001493A8 ADXRNA_SetOutVol
 #define func_0015D820 set_PS2RNA_volume_clamped

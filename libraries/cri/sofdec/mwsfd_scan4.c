@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfd_scan4.c */
 /* CRI Sofdec player library: its server functions, ending it, and the last error.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxt.h"
@@ -13,7 +14,8 @@ void MWSFSVM_EntryIdVfunc(int id, SvmSvrFunc fn, void *obj);
 void MWSFSVM_EntryMainFunc(SvmSvrFunc fn, void *obj);
 void MWSFSVM_EntryIdleFunc(SvmSvrFunc fn, void *obj);
 
-/* Registers the library's vertical sync, main and idle functions with the Sofdec server.
+/* Registers the movie library's three rounds with the job system: one for each screen refresh, one for the main
+   loop, and one for idle time (where the decoding is done).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwsflib_SetSvrFunc
@@ -23,7 +25,8 @@ void mwsflib_SetSvrFunc(MwsfdInitPrm *iprm) {
     MWSFSVM_EntryIdleFunc(MWSFSVR_IdleThrdProc, 0);
 }
 
-/* Counts a user out; with the last one, ends every player in use and the libraries under it.
+/* Counts one user of the movie library out. The last one frees every player still in use, removes the library's
+   rounds, and shuts down everything underneath.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwPlyFinishSfdFx
@@ -56,7 +59,7 @@ void mwPlyFinishSfdFx(void) {
     MWSFSVM_Finish();
 }
 
-/* Keeps the code of the last error and returns it.
+/* Keeps the code of the movie library's last error. Out: the same code.
    Games: Both games.
    Versions: Japanese. */
 int MWSFLIB_SetErrCode(int code) {

@@ -3,7 +3,8 @@
 /* RSA's SSL-C as linked into NETHTTP.BIN: small helpers (method calls, null-checked getters, reference counts,
    feature flags). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these
    functions read.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 void R_locked_add(int *p, int amount, int type, const char *file, int line);
 void ssl23_data_init(void);

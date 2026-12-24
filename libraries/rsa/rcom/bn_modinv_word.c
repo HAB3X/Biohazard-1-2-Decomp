@@ -4,12 +4,17 @@
    the word base 2^32 modulo n (the n0 of Montgomery) with the extended Euclidean algorithm on registers, starting from
    q = floor(2^32 / n) and r = 2^32 mod n computed from -n. The sign is tracked apart. Returns 0 when n is not
    invertible.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/bn/bn_lcl_2.h"
 
+/* Finds the 64-bit number that, multiplied by `n`, leaves a remainder of 1 when divided by 2 to the power 64. The
+   Montgomery speed-up needs it once for each modulus.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_modinv_word.c BN_mod_inverse_word
 BN_ULONG BN_mod_inverse_word(n)
 BN_ULONG n;

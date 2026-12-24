@@ -3,6 +3,7 @@
 /* Sony's device library (libdev): writing to VIF1's FIFO.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
    src/game/libdev/sceDevVif1PutFifo.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"

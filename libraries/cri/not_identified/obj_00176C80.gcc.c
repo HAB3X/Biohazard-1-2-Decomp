@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00176C80.gcc.c */
 /* CRI Sofdec player (MWSFD): an output stream for one element, and starting and ending SFX.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00176C80.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_00176D48 MWSFSFX_Init
 #define func_00176D70 mwsfsfx_SfxErrCbFn

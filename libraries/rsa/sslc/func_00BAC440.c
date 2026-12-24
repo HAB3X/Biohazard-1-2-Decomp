@@ -4,7 +4,8 @@
    SSLCERT_NAME_hash: calls the certificate provider's function in slot 19 (SSL-C installs X509_NAME_hash there, in
    SSLCERT_normal_setup); without one it reports a missing callback and returns 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAC440.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error

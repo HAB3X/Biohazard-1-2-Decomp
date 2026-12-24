@@ -40,7 +40,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `save_motion_layer_pose` | save_motion_layer_pose: remembers the pose of one layer of a skeleton |
-| `save_layer_pose` | save_layer_pose: remembers the pose of bone n, and of every bone after and under it, where the bone is in layer id |
+| `save_layer_pose` | save_layer_pose: remembers the pose of the bones of layer id (a layer: a group of bones one animation moves) |
 
 ### [anim_curve.c](anim_curve.c)
 

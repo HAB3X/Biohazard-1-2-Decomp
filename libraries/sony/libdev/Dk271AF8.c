@@ -4,6 +4,7 @@
    feeding the VIFs.
    From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission):
    src/Dk271AF8.cpp.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/common_2.h"
@@ -132,7 +133,7 @@ int sceDevVu1Sync(void) {
 
 /* Halts VIF0, the unit that unpacks data for the first vector unit. A debugging aid. In: `mode`, 0 to halt at once, 1
    to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in sceDevVif0Pause_f2.c.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
 int sceDevVif0Pause(int mode) {
@@ -146,7 +147,7 @@ int sceDevVif0Pause(int mode) {
 
 /* Lets VIF0 (the unit that unpacks data for the first vector unit) carry on after it was halted. Out: 1 when it was
    halted and now carries on, 0 otherwise.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in sceDevVif0Continue_f1.c.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
 int sceDevVif0Continue(void) {
@@ -201,7 +202,7 @@ int snapshot_VIF0_registers(Vif0Regs *regs) {
 
 /* Pushes data into VIF0's small waiting line, 16 bytes at a time. In: the data, and how many 16-byte units. Out: how
    many were pushed.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in sceDevVif0PutFifo_f1.c.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272928
 int sceDevVif0PutFifo(u128 *p, int n) {
@@ -217,7 +218,7 @@ int sceDevVif0PutFifo(u128 *p, int n) {
 
 /* Halts VIF1, the unit that unpacks drawing data on its way to the graphics chip. A debugging aid. In: `mode`, 0 to
    halt at once, 1 to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in sceDevVif1Pause_f1.c.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
 int sceDevVif1Pause(int mode) {
@@ -231,7 +232,7 @@ int sceDevVif1Pause(int mode) {
 
 /* Lets VIF1 (the unit that unpacks drawing data) carry on after it was halted. Out: 1 when it was halted and now
    carries on, 0 otherwise.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in sceDevVif1Continue_f1.c.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
 int sceDevVif1Continue(void) {
@@ -290,7 +291,7 @@ int sceDevVif1GetCnd(Vif1Regs *regs) {
 
 /* Pushes data into VIF1's small waiting line, 16 bytes at a time, until it is full. In: the data, and how many 16-byte
    units. Out: how many were pushed.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in sceDevVif1PutFifo_f1.c.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0
 int sceDevVif1PutFifo(u128 *p, int n) {

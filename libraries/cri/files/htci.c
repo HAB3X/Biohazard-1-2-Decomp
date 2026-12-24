@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -154,7 +155,7 @@ void htci_wait(void)  {
 }
 
 /* Hands an error message from the developer's-computer file device to the registered error function, if there is one.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in htci_call_errfn_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_call_errfn
 void htci_call_errfn(void *detail, const char *message)  {
@@ -164,7 +165,7 @@ void htci_call_errfn(void *detail, const char *message)  {
 }
 
 /* Says whether any open file on the developer's computer is being read right now. Out: 1 when one is.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in 00334038_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_is_exec_hn
 int htci_is_exec_hn(void)  {
@@ -256,7 +257,7 @@ void htCiExecHndl(HtCiFile *h)  {
 
 /* Does one round of work for every open file on the developer's computer (the "host" device, used in development in
    place of the disc). If it is called again while a round is running, the second call does nothing.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in 00323a00_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiExecServer
 void htCiExecServer(void)  {
@@ -340,7 +341,7 @@ long htci_get_fsize_opened(int fd)  {
 }
 
 /* Finds a free record for an open file on the developer's computer. Out: the record, or 0 when all 13 are in use.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in htci_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_alloc
 HtCiFile *htci_alloc(void)  {
@@ -515,7 +516,7 @@ extern char D_0021ED30[];
 
 /* Gives the state of a read on a file on the developer's computer. A missing file record is reported as an error and
    counts as idle.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in dvCiGetStat_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetStat
 int htCiGetStat(HtCiFile *h)  {
@@ -602,7 +603,7 @@ int htci_filesize_lower(fname)
 /* The "anything else" function of the developer's-computer file device. In: `handl`, the file or path; `arg1`, which
    request: 0xC8 and 0xC9 the halves of the 64-bit byte count, 0xCA to 0xCD the halves of a 64-bit file size, 0x12B "do
    you handle 64-bit sizes" (answer 1). Out: the answer, 0 for an unknown request.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_0013B9B0_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiOptFn1
 int htCiOptFn1(void *obj, int code)  {
@@ -871,9 +872,9 @@ int open_file_all(char *buf, int n) {
 
 extern char D_0021EE68[], D_0021EE90[], D_0021EEB0[];
 
-/* Closes the cached files and empties the list; 0 when there is no list. */
 /* Closes every file kept open by the table of known files, and forgets the table. Out: 1, or 0 when there is no table.
-   match: defined above htci_init_flist, as in the game: the compiler treats a call to a function it has
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. defined above htci_init_flist, as in the game: the compiler treats a call to a function it has
    already compiled differently, and the last print's delay slot shows it.
    Games: Both games.
    Versions: Japanese. */

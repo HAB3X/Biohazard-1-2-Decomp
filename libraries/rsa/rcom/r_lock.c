@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_lock.c). The locks and thread ids of RCOM (R_lock_*,
    R_thread_*, R_locked_add, R_lockid_new, R_lockids_free): the names of the 27 static locks and of the ones the
    application adds, and the callbacks an application installs.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_lock_cb D_00718600
@@ -29,6 +30,10 @@ extern STACK *app_locks;
 /* The two error cases return the empty string. */
 extern char D_0071D590[];
 
+/* Gives the name of a lock by its number, without taking the library's own lock; an empty text for a number out of
+   range.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c lock_name_raw
 char *r_lock_get_name_unsafe(int type) {
     char *ret;
@@ -48,6 +53,9 @@ char *r_lock_get_name_unsafe(int type) {
 
 extern char D_0071D5C0[];
 
+/* Gives the name of a lock by its number; "ERROR" for a number out of range.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lock_get_name
 char *R_lock_get_name(int type) {
     char *ret = 0;
@@ -82,6 +90,10 @@ end:
     return ret;
 }
 
+/* Takes or gives back one of the library's locks, through the game's registered function. Out: its answer, or 1 when
+   none is registered.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lock_ctrl
 int R_lock_ctrl(int mode, int type, char *file, int line) {
     int ret = 1;
@@ -92,6 +104,9 @@ int R_lock_ctrl(int mode, int type, char *file, int line) {
     return ret;
 }
 
+/* Gives the registered "which job is running" function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_thread_get_id_cb
 R_ThreadIdCb R_thread_get_id_cb(void) {
     return g_thread_id_cb;

@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define func_001A7420 sceNetcnfifConvAuthname
 #define func_001AFFDC strchr
 int func_001B0730__as_strncmp(const char *, const char *, unsigned) __asm__("strncmp");
@@ -18,8 +20,8 @@ extern char D_005FE168[];
    it is cut down to the part between its second and third dots; any other name is copied whole.
    In: `src`, the name; `dst`, `size`, where to put it and how much room there is. Out: 0, or -101 when either is
    missing.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A7420.c func_001A7420
 int func_001A7420(const char *src, char *dst, int size) {
     int special = 0;

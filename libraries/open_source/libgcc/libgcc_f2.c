@@ -3,6 +3,7 @@
 /* From Shin Megami Tensei III's decomp (Megami-Decomps/smt3-decomp, used with the owner's permission): src/smt3/sdk/libgcc.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
    declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/common_12.h"

@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define syn_match adjust_rank_midrange_class_pairs
@@ -62,8 +63,8 @@ int josi_match();
 
 /* Sets the starting scores of the clauses at a typed character place: 10 for a prefix (a word of class 0x19 with no
    length of its own), 0 for the rest. In: `pos`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248050
 void bs_prefix(int pos) {
     BS *b;
@@ -82,8 +83,8 @@ void bs_prefix(int pos) {
 
 /* After a clause is chosen, gives each clause that can follow it a carried-over score for how well it follows
    grammatically. In: `b`, the chosen clause; `pos`, where it starts; `end`, where the text ends.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002480C0
 void bs_ctd(BS *b, int pos, int end) {
     BS *n;
@@ -113,8 +114,8 @@ void bs_ctd(BS *b, int pos, int end) {
 
 /* Says whether a clause is a plain one whose word has class 0x28 or 0x29 (kanji and symbols already in the text),
    which the scoring leaves out. Out: 1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248180
 int ignore_syn(BS *b) {
     PW *pw;
@@ -127,10 +128,11 @@ int ignore_syn(BS *b) {
 }
 
 /* Works out the grammar score of a clause and the clause that follows it, from the classes of their words and endings.
-   It hands the pair to one of four scoring tables, chosen by what the first clause ends in. In: `b`, the clause; `n`,
+   It hands the pair to one of four scoring functions, chosen by what the first clause ends in (one of them serves two
+   of the cases). In: `b`, the clause; `n`,
    the follower, or 0. Out: the score. The class numbers come from the dictionary and are not explained here.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c setu_point
 int setu_point(BS *b, BS *n) {
     int pt;
@@ -150,8 +152,9 @@ int setu_point(BS *b, BS *n) {
     } else {
         c = b->x03;
     }
-    /* Step 2. Take the follower's word class. A plain kanji follower scores nothing; a symbol, a prefix or a number
-       adds 20. */
+    /* Step 2. Take the follower's word class. A plain kanji follower (class 0x28) scores nothing. Three kinds of
+       follower add 20: a symbol (0x29), a ready-made run of class 0x19 that has a length, and a number (0x1F) that is
+       not from the dictionary. */
     if (n == 0) {
         t = 0;
     } else if ((p = n->pw) == 0) {
@@ -200,17 +203,19 @@ int setu_point(BS *b, BS *n) {
         return syn_match(a, t, pt, pt);
     }
     if ((u8)a >= 0xC0) {
+        /* Only two of josi_match's four values are named here, as in the original; see josi_match. */
         return josi_match(b, a);
     }
     return pt;
 }
 
 /* Scores a clause that ends in a particle (grammar classes 0xC1 to 0xFF) against the clause that follows. In: `b`, the
-   clause; `c`, the particle's class; `d`, the follower's class; `base`, the score so far. Out: the score, raised by
+   clause; `c`, the particle's class; `d`, the follower's class; `base`, the score so far (its one caller, setu_point,
+   names only `b` and `c`; the other two are whatever setu_point still holds in those places). Out: the score, raised by
    between 3 and 30 for pairs that go well together. The class numbers come from the dictionary and are not explained
    here.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c josi_match
 int josi_match(BS *b, int c, int d, int base) {
     PW *p;

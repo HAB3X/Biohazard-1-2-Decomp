@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > libvu0 > sceDevVu1PutDBit_2_f2.c */
 /* Sony's device library (libdev): whether VU1 stops on the D bit.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/sdk/libvu0/sceDevVu1PutDBit.c. */
+   src/sdk/libvu0/sceDevVu1PutDBit.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define sceDevVu1PutDBit func_00102438
 #define CFC2(value, reg) __asm__ volatile ("cfc2 %0, " reg : "=r" (value))
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))

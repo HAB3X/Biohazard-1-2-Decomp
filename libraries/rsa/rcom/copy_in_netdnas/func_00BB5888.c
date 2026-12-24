@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB5888.c */
 /* netdnas: sets an HMAC's method and key (a long key is hashed first) and starts the inner and outer digests with
    the padded key.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -71,6 +72,10 @@
 #include "http/hmac_state.h"
 
 /* likely: HMAC_Init (high; same instructions as nethttp's HMAC_Init; name held: already a symbol of the game) */
+/* Starts a keyed fingerprint with a key and a fingerprint method: the key is padded to 64 bytes and mixed with two
+   fixed patterns to start the inner and outer sums. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5888.c func_00BB5888
 s32 func_006E5878(HmacContext *ctx, const u8 *key, s32 keyLength, const EVP_MD *method) {
     s32 changed = 0;

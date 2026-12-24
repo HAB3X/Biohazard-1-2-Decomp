@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan3.c */
 /* CRI Sofdec player: the part of starting that all sources share.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define MWSST_Restart MWSST_Reset
 #define mwsfsfx_ResetAddInf MWSFTAG_InitTagInf
@@ -13,8 +14,9 @@ void MWSFFRM_ClearColAdj(MwsfdPly *ply);
 extern char D_00220CE0[];
 extern char D_00220D10[];
 
-/* Resets the Sofdec handle, the colour adjustment and the additional information, then makes the player ready to
-   play.
+/* Makes a player ready for a new movie: puts the decoder, the sound feed, the colour correction and the tagged
+   information back to their starting state, clears the counts, puts the decoder on standby, applies the player's
+   pause setting, and marks the player as "getting ready".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mw_sfd_start_ex

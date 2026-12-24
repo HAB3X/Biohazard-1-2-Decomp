@@ -34,7 +34,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
     Enemy *who;
     u8 step = o->act[2];
 
-    /* for this frame: walls do not stop it, it keeps its floor, its animation moves it unscaled, flag 0x10 (not
+    /* for this frame: walls do not stop it, it keeps its floor, it moves as far as its animation does, flag 0x10 (not
        known yet) */
     o->moveFlags |= 0x1B;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -70,7 +70,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
     case 0:
@@ -99,7 +99,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldAndTakenMotions[(u8)o->motionGroup * 4]);
         from.x = ((Vec3 *)o->pos)->x - ((Vec3 *)who->pos)->x;
@@ -125,7 +125,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         if (o->grabSignal == GRAB_READY) {
             o->act[2] = 3;
             o->grabSignal = 0;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndTakenMotions[EITHER_HURT_MOTION(o)]);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -140,7 +140,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         break;
     case 2:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndTakenMotions[EITHER_HURT_MOTION(o)]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -154,7 +154,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
             o->grabSignal = 0;
             if (o->kind == gGame.playerNo) {
                 o->act[2] = 20;
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             }
         }
         return;
@@ -170,7 +170,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         break;
     case 12:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndTakenMotions[(u8)o->motionGroup * 4 + 3]);
         return;
@@ -221,7 +221,7 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
     case 30:
         o->visible = 0; /* not drawn */
         start_step(o, 1, 186);
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_0_SFBUF_InitHn.c */
 /* CRI Sofdec buffers (SFBUF): setting up a handle's eight buffers.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -11,8 +12,9 @@ void sfbuf_InitVfrmBuf(SfdPly *h, SfdBufEnt *ents, char **areas, int *sizes, int
 void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
 void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
 
-/* Sets up the eight buffers: three ring buffers with stream joints, two frame buffers, two audio rings and the user
-   outputs.
+/* Sets up a new decoder's eight data areas: three ring areas with pipes (the file as read, the picture track, the
+   sound track), two picture areas, two sound areas, and the extra outputs. Out: 0, or an error when a pipe cannot be
+   made.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_InitHn

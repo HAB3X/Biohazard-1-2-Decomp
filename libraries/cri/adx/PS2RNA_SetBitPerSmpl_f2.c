@@ -1,9 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > adx > PS2RNA_SetBitPerSmpl_f2.c */
 /* From a matched decomp.me scratch (decomp.me/scratch/sK107): sK107.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 

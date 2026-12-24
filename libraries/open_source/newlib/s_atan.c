@@ -10,6 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "libc/math_2.h"

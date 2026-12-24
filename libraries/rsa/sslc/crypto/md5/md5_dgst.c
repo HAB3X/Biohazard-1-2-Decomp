@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (md5_dgst.c): MD5 init, update, the small table driven
    block function, final and transform, in the game's order. MD5_Init and MD5_Transform follow the reference
    source; the others are written from the game's code. All are compiled with a 64-bit long.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/md5/md5_dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -79,8 +80,8 @@ extern int D_0071C3A8[];            /* 1: its first byte tells the byte order */
 void md5_block_small(Md5Ctx *c, unsigned int *block);
 
 /* Starts an MD5 context: the four starting words, no length, no held bytes.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Init
 void MD5_Init(Md5Ctx *c) {
     c->state[0] = 0x67452301;
@@ -94,8 +95,8 @@ void MD5_Init(Md5Ctx *c) {
 }
 
 /* Hashes `len` more bytes: fills and hashes the held block first, then whole blocks, and keeps the rest.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
     unsigned long bits;
     unsigned char *held;
@@ -140,8 +141,8 @@ void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
 
 /* The 64 steps of MD5 over one block, with the constants and message order from tables. The four values turn
    through a 64-bit temporary (SSLeay's ULONG), which is why each step ends by cutting the new b back to 32 bits.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: BEHAVIOUR body: SSL-C's small MD5 block function is not in the reference sources; written from the game's code
 void md5_block_small(Md5Ctx *ctx, unsigned int *block) {
     unsigned int a;
@@ -257,8 +258,8 @@ void md5_block_small(Md5Ctx *ctx, unsigned int *block) {
      *((out)++) = (unsigned char)(((word) >> 24) & 0xff))
 
 /* Pads the message, appends its length in bits, writes the 16 byte digest to md and empties the buffer.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void MD5_Final(unsigned char *md, Md5Ctx *c) {
     unsigned char *p;
     unsigned int word;
@@ -306,17 +307,19 @@ void MD5_Final(unsigned char *md, Md5Ctx *c) {
      l |= (((unsigned int)(*((c)++))) << 24))
 
 /* Hashes one 64 byte block given as bytes.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Transform
 void MD5_Transform(Md5Ctx *c, const unsigned char *b) {
     unsigned int p[16];
     unsigned int *q;
     int i;
-    /* match: two locals that nothing uses (lead ruling 2026-12-23, proven padding temporaries). The compiler's
-       loop-pass dump (-dL) shows why: which byte is read through the old pointer depends on how many temporaries
-       the function has made before that pass. The reference text makes 118 and reads byte 15 that way (10 words
-       differ); the game's code, which reads byte 13, needs 120. What the original's two were is not known. */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. two locals that nothing uses (lead ruling 2026-12-23, proven padding temporaries). The
+       compiler's loop-pass dump (-dL) shows why: which byte is read through the old pointer depends on how many
+       temporaries the function has made before that pass. The reference text makes 118 and reads byte 15 that way
+       (10 words differ); the game's code, which reads byte 13, needs 120. What the original's two were is not
+       known. */
     int unused0;
     int unused1;
 

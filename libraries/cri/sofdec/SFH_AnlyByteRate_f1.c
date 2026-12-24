@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyByteRate_f1.c */
 /* CRI Sofdec movies: the byte rate in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/EPPaC). */
+   From a matched decomp.me scratch (decomp.me/scratch/EPPaC).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -15,7 +17,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the movie's byte rate. 0 when the header is not one this version reads, or is older than version 0x6E.
+/* Reads the movie's data rate in bytes a second from a movie file's header. In: the header reader's record; where to
+   put the answer. Out: 1 when read; 0 when the header is not a version this library reads, or the file was made by a
+   tool older than version 110.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME EPPaC.c SFH_AnlyByteRate

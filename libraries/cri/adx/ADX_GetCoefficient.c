@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* BOTH GAMES | libraries > cri > adx > ADX_GetCoefficient.c */
 /* CRI ADX: the prediction coefficients of the decoder.
-   From a matched decomp.me scratch (decomp.me/scratch/80FgB). */
+   From a matched decomp.me scratch (decomp.me/scratch/80FgB).
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 /* sqrtf stays gcc's built-in here: sqrt.s, then a call of the library's sqrtf when that gives a NaN. */
 float sqrtf(float arg);

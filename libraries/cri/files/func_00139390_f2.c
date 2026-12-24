@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > func_00139390_f2.c */
 /* CRI DVCI disc files: the step of an open file.
-   From a matched decomp.me scratch (decomp.me/scratch/w9xhE). */
+   From a matched decomp.me scratch (decomp.me/scratch/w9xhE).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define SRD_GetStat srd_get_request_state_signed_byte
 #define dvCiExecHndl dvci_update_handle_from_request_state
 #define NULL 0

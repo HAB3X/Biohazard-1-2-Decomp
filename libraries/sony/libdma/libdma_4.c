@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > sony > libdma > libdma_4.c */
 /* main: Sony and C runtime library code (libgraph).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "libgcc/types_7.h"

@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > system > DTR_Create_f1.c */
 /* CRI DTR: data transfers between two stream joints (SJ).
    From a matched decomp.me scratch (decomp.me/scratch/Vw9SM).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define NULL 0
 #define DTR_MAX_OBJ 32

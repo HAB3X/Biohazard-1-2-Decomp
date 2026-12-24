@@ -5,12 +5,13 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
-/* Reads the limit below which the player's file loader reads on.
+/* Gives how low the queue's stock of data may fall before reading carries on.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c MWSFLSC_GetFlowLimit

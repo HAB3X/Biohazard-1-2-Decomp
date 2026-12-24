@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan9.c */
 /* CRI Sofdec video: decoding a picture header, a picture or whatever comes next in the input.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define MPV_GetPicInf MPV_copy_pic_attributes
 #define sfmpv_SetFrmPicUsr Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate
@@ -48,9 +49,8 @@ void SFLIB_LockCs(void *guard);
 void SFLIB_UnlockCs(void *guard);
 int sfmpvf_IsChkFirst(SfdSlot *a, SfdSlot *b);
 
-/* Takes the next unit of the video input by the start code it begins with: an end code (ends the video or joins the
-   next stream), a sequence, GOP or picture header, or the slices of a picture. *done is 1 when the next unit can be
-   looked at at once. DW4's also takes a flag for the end of the supply.
+/* Deals with the next piece of the picture input, by the mark it begins with. In: the decoder; `size`, `code`, from
+   sfmpv_GetActiveSize; `done`, set to 1 when the piece was dealt with and another can follow. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeOneUnit
@@ -68,6 +68,7 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
     bufin = streams->bufIn;
     mpv = streams->hn.mpv;
     decode->vidShort = 0;
+    /* Step 1. The pre-reader must have enough in hand; if the input has ended, decoding is finished. */
     if (SFMPVP_IsPscEnough(player) == 0) {
         if (sfmpv_GetTermSrc(player) == 1) {
             SFMPVF_TermDec(player);
@@ -86,6 +87,8 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
     if (code & (SFD_DLM_END | SFD_DLM_SEQ | SFD_DLM_GOP)) {
         SFMPVF_SetGopStat(player, 1);
     }
+    /* An end mark: note the totals for the jump record; in end-to-end play join the next file on; otherwise decoding
+       is finished. */
     if (code == SFD_DLM_END) {
         sfmpv_FixedForSeek(player);
     }
@@ -98,8 +101,10 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
         *done = 1;
     } else if (sfmpv_IsTerm(player, size, code)) {
         SFMPVF_TermDec(player);
+    /* Too little data: wait. */
     } else if (size < 5) {
         decode->vidShort = 1;
+    /* A sequence, group or picture header: read the picture's details. */
     } else if (code & (SFD_DLM_SEQ | SFD_DLM_GOP | SFD_DLM_PIC)) {
         sfmpv_PeekChnk(player, &chunk);
         ret = sfmpv_DecodePicAtr(player, &chunk, sj, (code & mpv->dlmmask) != 0);
@@ -110,6 +115,7 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
             mpv->dlmmask = SFD_DLM_END | SFD_DLM_SEQ | SFD_DLM_GOP | SFD_DLM_PIC;
         }
         *done = 1;
+    /* Picture data: skip the picture or decode it. */
     } else if (code & SFD_DLM_SLICE) {
         if (sfmpv_IsConcatTimeFix(player) == 0) {
             return 0;
@@ -122,6 +128,7 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
         } else {
             ret = sfmpv_DecodeFrm(player, sj);
         }
+    /* Anything else: step forward to the next mark. */
     } else if (code != SFD_DLM_END) {
         sfmpv_GoDdelim(player, sj, SFD_DLM_END | SFD_DLM_SEQ | SFD_DLM_GOP | SFD_DLM_PIC);
         *done = 1;
@@ -129,9 +136,7 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *done) {
     return ret;
 }
 
-/* Decodes one picture into a free frame, keeps its time and error counts, and marks the frame as waiting to be shown;
-   a first field is held back in pendfrm until its second arrives. DW4's also adds the errors of the reference
-   frames.
+/* Decodes one picture. In: the decoder; the input pipe. Out: 0 (also when no memory is free yet), or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeFrm
@@ -149,11 +154,13 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     int used;
     int ret;
 
+    /* Step 1. Take a free picture memory and fill in what the picture decoder needs. */
     if (sfmpv_SetFrmPara(player, pic, &para, &frm) != 0) {
         return 0;
     }
     sfmpv_CopyPicUsrInf(frm->blob, &mpv->pool.slot[0]);
     Sofdec_latch_first_picture_offset(player);
+    /* Step 2. Decode, timing it and counting the bytes used and any errors mended. */
     start = UTY_GetTmr();
     before = SJRBF_GetFlowCnt(sj, 0, 1);
     status = SFMPVP_DecodeFrmSj(handle, sj, &para, player);
@@ -161,12 +168,15 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     SFTMR_AddTsum(&player->tmr.tsum[pic->picture_coding_type], UTY_GetTmr() - start);
     err->errcnt += para.errcnt;
     err->rcvcnt += para.rcvcnt;
+    /* Step 3. On an error, give the memory back. */
     ret = sfmpv_ChkMpvErr(player, status, used, 0xFF000F06);
     sfmpv_AddRtotSj(player, used);
     if (ret != 0) {
         SFMPVF_FreeFrm(frm);
         return ret;
     }
+    /* Step 4. On success: stamp the time, sort out the extra data, and, unless this was only the first half-image of
+       two, mark the picture as waiting to be shown and count it. */
     if (used > 0) {
         SFMPVF_SetGopStat(player, 0);
         sfmpv_SetFrmTime(player, frm);
@@ -195,10 +205,10 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     return 0;
 }
 
-/* Takes the frame the picture is decoded into (the held second-field frame, or a free one) and the reference planes
-   it predicts from: in the frame-buffer mode (bufFmt 3) worked out from the two reference frames, which an I or P
-   picture moves on by one; otherwise one of two fixed plane sets each. -1 when there is no free frame. DW4's also
-   copies the PTS and keeps an I or P frame as the second reference in the plane mode.
+/* Gets everything ready for decoding one picture: the memory to decode into (the one waiting for its second
+   half-image, or a free one) and the two earlier pictures it is guessed from. A new stand-alone or forward-guessed
+   picture becomes the newer of those two and the oldest is let go. Out: 0; -1 when no picture memory is free yet
+   (noted, so the round tries again).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetFrmPara (God Hand's src/cod/00353928.c has the same body and name)
@@ -262,9 +272,10 @@ int sfmpv_SetFrmPara(SfdPly *player, M2vPicAtr *pic, SfdFrmPara *para, SfdSlot *
     return 0;
 }
 
-/* Reads one picture header and its user data from the input. When decoding may start at its start code (match), it
-   also sets up the time codes and, at the first picture, the movie's information. DW4's also checks the sequence size
-   and passes the sequence header on.
+/* Reads one picture's header, and the extra data stored with it, from the input. In: the decoder; the data in hand;
+   the input pipe; `match`, whether decoding may begin at this header. When it may: the picture's time code is
+   checked and rebuilt if needed, the track's start is recorded, and the first-picture work is done. Out: 0, or an
+   error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodePicAtr
@@ -308,8 +319,8 @@ int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) 
     return sfmpv_FirstPicAtr(player, handle, pic, chunk);
 }
 
-/* Whether a second decoded frame waits to be shown while the movie plays and, unless condition 15 is 0, its time has
-   come. DW4 has this as sfmpvf_SearchStbyFrm and sfmpvf_GetNumReadyFrm.
+/* Says whether a second decoded picture is waiting behind the next one while the movie plays, and (unless a setting
+   says not to check) whether that second picture's time has come too. The player uses it to drop a late picture.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpvf_GetNumReadyFrm

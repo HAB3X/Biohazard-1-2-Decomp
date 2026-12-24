@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > lsc.c */
 /* CRI LSC: a list of up to 16 files that are streamed one after another without a gap.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/lsc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
@@ -231,7 +232,7 @@ int LSC_GetStmStat(LscObj *lsc, int id) {
 
 /* Gives how many blocks have been read of the entry with a given number in a file queue. Out: the count; 0 with an
    error report when the queue is missing or has no such entry.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_0013CF80_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_GetStmRdSct
 int LSC_GetStmRdSct(LscObj *lsc, int id) {
@@ -274,7 +275,7 @@ void LSC_SetFlowLimit(LscObj *lsc, int min) {
 
 /* Gives how little data may be left in a queue's pipe before reading carries on. -1 with an error report when the
    queue is missing.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_0013D080_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_GetFlowLimit
 int LSC_GetFlowLimit(LscObj *lsc) {

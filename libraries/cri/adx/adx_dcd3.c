@@ -3,6 +3,7 @@
 /* From Resident Evil Code: Veronica X's decomp (recvx-decomp, MIT licence: see LICENSE): src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code. Everything else
    of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 typedef signed char Sint8;
@@ -14,7 +15,8 @@ typedef unsigned int Uint32;
 typedef float Float32;
 
 /* The block header's big-endian halfword at p.
-   match: the second byte or'd to the first shifted left, which compiles to the original's byte load */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the second byte or'd to the first shifted left, which compiles to the original's byte load */
 #define LOAD_BE16(p) ((Uint16)(((Uint8 *)(p))[1] | ((*(Uint16 *)(p) << 8) & 0xFF00)))
 
 const Float32 AdxQtblFloat0[256] = {

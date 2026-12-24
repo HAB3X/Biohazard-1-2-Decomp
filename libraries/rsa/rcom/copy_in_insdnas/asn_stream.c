@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > asn_stream.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_stream.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_stream.c
@@ -18,7 +19,7 @@
 /* The method table of the flush stream. */
 extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
 
-/* Sets up an input stream that reads from source.
+/* Sets up an input that reads from a given source, with no memory taken yet.
    Games: File 2 only.
    Versions: Japanese. */
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
@@ -28,7 +29,7 @@ void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
     ctx->vtbl = &asn_stream_asn_flush_stream_vtable;
 }
 
-/* Clears and frees the stream's buffer.
+/* Wipes and frees an input's memory.
    Games: File 2 only.
    Versions: Japanese. */
 void ASN_FlushStreamDestructor(AsnStream *ctx)
@@ -39,7 +40,7 @@ void ASN_FlushStreamDestructor(AsnStream *ctx)
     }
 }
 
-/* Encodes values with template e into a stream. flags is not used.
+/* Packs values by a template and writes them to an output. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream)
@@ -60,7 +61,7 @@ int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, As
     return status;
 }
 
-/* As ASN_EncodeToStream, but the name of the field that failed is returned in *extraOut.
+/* Packs values by a template to an output, and on failure also gives the name of the item that failed.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream, char **extraOut)
@@ -77,7 +78,7 @@ int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, A
     return status;
 }
 
-/* As ASN_Decode, but the input comes from a source through a flush stream.
+/* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
@@ -96,7 +97,7 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
     return status;
 }
 
-/* As ASN_DecodeFromStream, but the name of the field that failed is returned in *name.
+/* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values, char **name)
@@ -111,10 +112,8 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
     return status;
 }
 
-/* Refills the stream: the first call allocates the 32000-byte buffer (BER_ERR_ALLOC on failure). Moves the
- * unread bytes to the start of the buffer and, unless the source is exhausted (full), asks it for
- * more, returning its error as is and setting full when it gave less than asked. Then *pcur is the
- * start of the buffer and *pcount the bytes in it.
+/* Refills an input: takes its 32,000-byte memory on first use, moves the unread bytes to the front, and asks the
+   source for more unless it has run dry. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_FlushStreamFlush(ctx, pcur, pcount)

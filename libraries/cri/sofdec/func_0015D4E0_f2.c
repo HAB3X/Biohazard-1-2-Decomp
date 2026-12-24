@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g3
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015D4E0_f2.c */
 /* CRI Sofdec player: its frame sync setting.
-   From a matched decomp.me scratch (decomp.me/scratch/QxXsS). */
+   From a matched decomp.me scratch (decomp.me/scratch/QxXsS).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define mwPlyGetFrmSync func_0015D4E0
 
 typedef int Sint32;
@@ -14,7 +16,7 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 MWSFD_GetFrmSync(MWPLY mwply);
 
-/* The frame sync setting of a player. 0, after an error report, when the handle is not valid.
+/* Gives a movie player's setting for what its pictures keep time with. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME QxXsS.c mwPlyGetAdxtHn

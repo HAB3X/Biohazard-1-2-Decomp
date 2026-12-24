@@ -18,7 +18,7 @@
    - the messages: dispatch_single_gameplay_message and dispatch_single_control_channel act on what arrives;
      func_00821D60 answers item requests; func_00821B10 and func_00821950 handle a player leaving or entering
      a room (the one message, type 4: sub 0 enters, 1 leaves).
-   "Peer" in the names means another player of the session (one of 8 slots). The glossary's "partner" is a
+   "Peer" in the names is another player of the session (one of 8 slots). The glossary's "partner" is a
    computer-run character: a different thing, so gPartnerWork (Capcom's name for this work) is not renamed. */
 
 #include "sgl.h"
@@ -36,7 +36,7 @@ void clear_single_room_navigation_banks(void) {
 typedef struct {
     u8 state;           /* 0x00 */
     u8 unk1[2];
-    s8 unk3;            /* 0x03: free send buffers (5 at the start; read as < 2 means none; not proven) */
+    s8 unk3;            /* 0x03: free send buffers (5 at the start; under 2 is read as none; not proven) */
     s8 unk4;            /* 0x04: running */
     s8 unk5;            /* 0x05: whether room changes are exchanged this session (set when it starts) */
     u8 unk6;
@@ -998,9 +998,10 @@ char gSingleSendDataFullFmt[] = "!!Send data full (%d)!!";
 char gSinglePlayerDataFullFmt[] = "!!PL DATA full (%d)!!";
 void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind);
 
-/* Sends message m to 'to' (1-9; 10 means 8): to players 1-4 (kind 0) it is queued, else it is sent now when there is
-   room. Nothing is sent while the session is not running.
-   Both games. */
+/* Sends message m to 'to' (1-9; 10 stands for 8): to players 1-4 (kind 0) it is queued, else it is sent now when there
+   is room. Nothing is sent while the session is not running. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
     SingleWork *w = &gPartnerWork;
     s32 n;

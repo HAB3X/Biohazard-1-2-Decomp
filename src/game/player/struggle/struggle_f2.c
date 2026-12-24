@@ -61,7 +61,7 @@ s32 func_00568080(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -109,7 +109,7 @@ s32 func_00568830(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -157,7 +157,7 @@ s32 func_005689B0(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -202,7 +202,7 @@ s32 func_00568B30(DrawObjFull *t) {
             if (Player_ReduceMashCount(t) <= 0) {
                 if (t->hp > 1) {
                     t->act[2] = 5;
-                    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(t, 1); /* (online) send its new step to the other players' machines */
                 }
             }
         }
@@ -234,7 +234,7 @@ s32 func_00568C40(DrawObjFull *t) {
             if (Player_ReduceMashCount(t) <= 0) {
                 if (t->hp > 1) {
                     t->act[2] = 5;
-                    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(t, 1); /* (online) send its new step to the other players' machines */
                 }
             }
         }
@@ -266,7 +266,7 @@ s32 func_00568D50(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -317,7 +317,7 @@ s32 func_00568EF0(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -350,7 +350,7 @@ s32 func_00569010(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -386,7 +386,7 @@ s32 func_00569130(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -425,7 +425,7 @@ s32 func_00569450(DrawObjFull *t) {
             case 3:
                 if (t->hp > 1) {
                     t->act[2] = 0xA;
-                    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(t, 1); /* (online) send its new step to the other players' machines */
                 }
                 break;
             }
@@ -458,7 +458,7 @@ s32 func_00569530(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }

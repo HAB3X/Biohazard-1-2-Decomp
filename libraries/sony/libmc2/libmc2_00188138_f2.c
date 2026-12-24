@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libmc2 > libmc2_00188138_f2.c */
 /* Sony's memory card library (libmc2): writing pages to a card. Source: decompiled for this project from the game's
    code; no donor. It has its own file because the build keeps one function's read-only data per file.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"

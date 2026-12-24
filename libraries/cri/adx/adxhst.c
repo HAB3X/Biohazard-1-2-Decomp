@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxhst.c */
 /* CRI ADX on the PS2: calls passed on to the host PC file system.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxhst.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXPS2_LoadFcacheHost ADXPS2_LoadFileListHst
 #include "cri/adx_ps2.h"
@@ -17,7 +18,7 @@ void adxps2_err_host(void *obj, const char *msg, int code) {
 }
 
 /* Loads a list of files on the developer's computer ahead of time, so they open at once. In: `prm`, the list file's
-   name and memory for the table; nothing drops the table. Out: the bytes of the table used.
+   name and memory for the table; giving no settings drops the table. Out: the bytes of the table used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_LoadFcacheHost
@@ -33,7 +34,7 @@ int ADXPS2_LoadFcacheHost(AdxFcachePrm *prm) {
 }
 
 /* Says whether the table of known files on the developer's computer has a file.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxhst_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_IsExistFcacheHost
 int ADXPS2_IsExistFcacheHost(const char *fname) {

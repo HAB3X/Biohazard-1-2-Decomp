@@ -3,8 +3,10 @@
    long animation, climbs, falls). Most of them settle the character exactly onto the place the animation needs over 20
    frames of game time.
 
+   How the games differ: Four of the five steps here are File 1's.
+
    Games: Both games.
-   Versions: Japanese. Four of the five steps here are File 1's. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -72,7 +74,8 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     o->moveFlags |= 0xF;
     o->status |= 0x800000;
     if (o->act[1] != 0x47) {
@@ -94,7 +97,7 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             if (o->flags & 2) {
                 switch (o->act[1]) {
@@ -119,7 +122,7 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x13:
@@ -166,7 +169,7 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
         }
         break;
     case 0xFF:
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -198,7 +201,8 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     o->moveFlags |= 0xF;
     o->status |= 0x800000;
     o->unk31[1] = 0xFF;
@@ -219,7 +223,7 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             if (o->flags & 2) {
                 switch (o->act[1]) {
@@ -244,7 +248,7 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x14:
@@ -282,7 +286,7 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
         }
         break;
     case 0xFF:
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -319,7 +323,7 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
 void Char_FallDownLieAndGetUp(DrawObjFull *o) {
     Thing *e;
 
-    o->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
+    o->moveFlags |= 0x18; /* for this frame: it moves as far as its animation does, flag 0x10 (not known yet) */
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 10;
@@ -367,7 +371,7 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 10;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -399,7 +403,7 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
             Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         default:
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             if ((u16)((s16)Geom_HeadingTo(o->pos, ((FlBone **)((Slot1468 *)o->model)->blockTable)[21]->world[3]) -
                       o->rot[1] + 0x4000) < 0x8000) {
@@ -426,7 +430,7 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
         break;
     case 13:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         if ((u16)((s16)Geom_HeadingTo(o->pos, ((FlBone **)((Slot1468 *)o->model)->blockTable)[21]->world[3]) -
                   o->rot[1] + 0x4000) < 0x8000) {
@@ -472,7 +476,8 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
 void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
     f32 dy;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     o->moveFlags |= 0xF;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -504,14 +509,14 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
             o->act[2] = 1;
             if (dy < 0.0f) {
                 if (o->motion != 0x205E) {
-                    /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                    /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                     or_primary_motion_track_flags_82(o);
                     Char_StartMotion(o, 0x205E, 0.0f, 6.0f);
                 }
                 Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             } else {
                 if (o->motion != 0x205D) {
-                    /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                    /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                     or_primary_motion_track_flags_82(o);
                     Char_StartMotion(o, 0x205D, 0.0f, 6.0f);
                 }
@@ -532,7 +537,7 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
             o->pos[1] = o->moveStart[1] + 50.0f;
         }
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x35:
@@ -553,7 +558,7 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
         break;
     case 0xFF:
         o->unk31[1] = gOptions.halfRate ? 30 : 60;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
@@ -604,14 +609,16 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
    In: o, the character. Out: nothing; at the end it stands. A change of animation ordered from outside makes it stand
    at once.
 
+   How the games differ: File 2 also sets flag 0x10000, blends the first animation by character type, has its own copy
+   of two pi, and at the end runs Scenario_RunSpecialStep where File 1 finishes a job with an object.
+
    Games: Both games.
-   Versions: Japanese. File 2 also sets flag 0x10000, blends the first animation by character type, has its own copy of
-   two pi, and at the end runs Scenario_RunSpecialStep where File 1 finishes a job with an object. */
+   Versions: Japanese. */
 void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled, flag 0x10 (not
+    /* for this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, flag 0x10 (not
        known yet) */
     o->moveFlags |= 0x1D;
     o->unk31[1] = 0xFF;
@@ -657,7 +664,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionKind = 7;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, VER(10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f), (MotRef *)D_006FBAD0);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
@@ -689,7 +696,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_006FBAD8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -709,7 +716,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         break;
     case 6:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_006FBAE0);
         break;

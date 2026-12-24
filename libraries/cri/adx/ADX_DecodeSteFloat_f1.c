@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > adx > ADX_DecodeSteFloat_f1.c */
 /* CRI ADX decoder: stereo data.
-   From a matched decomp.me scratch (decomp.me/scratch/F2byP). */
+   From a matched decomp.me scratch (decomp.me/scratch/F2byP).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef signed char Sint8;
 typedef signed short Sint16;

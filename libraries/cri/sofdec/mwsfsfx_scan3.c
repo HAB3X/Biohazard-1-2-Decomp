@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsfx_scan3.c */
 /* CRI Sofdec effects: setting the composition mode, reading the luminance key.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -12,8 +13,9 @@ const char D_00221920[] = "E204012: mwPlyFxSetCompoMode: COMPO_AUTO needs settin
 
 void *MWSFSFX_GetSfxHn(MwsfdPly *ply);
 
-/* Sets the composition mode of the movie's frames. Reports an error when the player handle is not valid, or when the
-   mode needs the movie's additional information and the player was made without it.
+/* Sets how a movie's pictures are combined with see-through. The depth mode and the automatic mode need the
+   tagged-information pipe, which exists only if the player was made for them; asking for them otherwise is reported.
+   An invalid player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetCompoMode
@@ -58,7 +60,8 @@ void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode) {
    the compiler has not reused memory by then). Lead ruling 2026-12-24: proven known gap.
    gap-check (2026-12-24): measured again, 68 of 300 copies exact in both games; 19 flag sets (debug formats,
    warnings, profiling) change nothing. docs/KNOWN_GAPS.md. */
-/* The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1.
+/* Gives how a movie is made see-through by brightness: the two brightness limits, and whether it is the "dark is
+   solid" way (1) or not (0).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetLumiPrm

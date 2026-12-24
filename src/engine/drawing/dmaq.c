@@ -347,7 +347,7 @@ s32 flPS2DmaWait(void) {
 // src: MH1 0x0016F050
 /* flPS2DmaTerminate: Capcom's PS2 hardware code, DMA copy terminate.
    Finishes everything queued: waits for the frame being drawn, then sends and waits for the one being built. Returns 0
-   when nothing was queued, else 1. File 2 also sets D_0024AC1C to 2 (what that means is not known).
+   when nothing was queued, else 1. File 2 also sets D_0024AC1C to 2 (what that is for is not known yet).
    Both games. */
 s32 flPS2DmaTerminate(void) {
     if (flPs2VIF1Control.count[0] == 0 && flPs2VIF1Control.count[1] == 0) {

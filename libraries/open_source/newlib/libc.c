@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc.c */
 /* main: Sony and C runtime library code (libc).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define D_00489738 _impure_ptr
 

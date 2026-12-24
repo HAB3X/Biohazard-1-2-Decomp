@@ -3,6 +3,7 @@
 /* CRI Sofdec video: decoder conditions, the ready and ended flags, joining streams, which pictures to skip, and
    handing frames out.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
@@ -22,8 +23,9 @@ int SFMPVF_GetNumFrm(SfdPly *player);
 void SFMPVF_EndDrawFrm(SfdSlot *slot);
 SfdSlot *SFMPVF_HoldFrm(SfdPly *player, int *out);
 
-/* Sets a condition of the handle's video decoder, or of all new decoders when there is no handle. Condition 5 is
-   always set to 0.
+/* Sets one numbered setting of a decoder's picture decoder; with no decoder given, of all picture decoders made
+   later. Setting 5 (brightness adjustment) is always forced off here. An invalid decoder record is reported as an
+   error, as is a setting the picture decoder refuses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_SetMpvCond
@@ -45,7 +47,8 @@ void SFD_SetMpvCond(void *sfd, int mode, int value) {
     }
 }
 
-/* Sends the video's user data of one kind (index) to a stream joint, and calls fn when some went in.
+/* Sends one kind of the extra data stored in the picture track to a pipe, and has a function called when some has
+   gone in. Out: 0, or an error for an invalid decoder record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_SetVideoUsrSj
@@ -59,7 +62,8 @@ int SFD_SetVideoUsrSj(SfdPly *player, int index, SfdSj *sj, M2vUsrDatFn fn, void
     return 0;
 }
 
-/* Marks the video's output as ready once its input is and enough has been decoded.
+/* Marks the picture stage's output as ready once its input is ready and enough has been decoded, and fixes the movie
+   clock's starting point then.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkPrepFlg
@@ -74,8 +78,8 @@ void sfmpv_ChkPrepFlg(SfdPly *player) {
     }
 }
 
-/* Whether enough frames are decoded to start: the number in condition 23, or all the handle's frames if that is -1 or
-   larger.
+/* Says whether enough pictures are decoded for the movie to start: the number one of the settings asks for, or all
+   the picture memories if that is fewer.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsPrepFrmEnough
@@ -95,8 +99,8 @@ int sfmpv_IsPrepFrmEnough(SfdPly *player) {
     return 1;
 }
 
-/* Marks the video's output as ended once the last frame has been handed out. A movie without one decoded picture also
-   loses its video condition.
+/* Marks the picture stage's output as finished once the last picture has been handed out. A movie in which not one
+   picture was decoded is also set to have no pictures.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkTermFlg
@@ -111,7 +115,8 @@ void sfmpv_ChkTermFlg(SfdPly *player) {
     }
 }
 
-/* Reports an error when the video input is so full that not even one sector fits any more.
+/* Reports an error when the picture input is so full that not even one more pack fits, which would leave the decoder
+   stuck.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CheckViBufSiz
@@ -124,7 +129,7 @@ int sfmpv_CheckViBufSiz(SfdPly *player) {
     return 0;
 }
 
-/* The first piece of the video input, without taking it.
+/* Gives the first piece of the picture input's waiting data, without taking it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_PeekChnk
@@ -139,8 +144,9 @@ void sfmpv_PeekChnk(SfdPly *player, SfdSjChunk *out) {
     }
 }
 
-/* Adds the length of the stream that ended, by its audio or else by its video, to the time of the streams joined so
-   far, and starts the times anew; -1 while the audio length is not known yet.
+/* Adds the length of the file that has just ended to the running time of end-to-end play. The length comes from the
+   file's sound if the movie has sound, otherwise from its pictures. The picture clock's starting marks are then
+   cleared for the next file. Out: 0, or -1 when the sound's length is not known yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ConcatSub
@@ -169,8 +175,8 @@ int sfmpv_ConcatSub(SfdPly *player) {
     return 0;
 }
 
-/* Whether a picture of this type (1 I, 2 P, 3 B) depends on a picture that was skipped or lost: P and B in state 2, B
-   in state 3.
+/* Says whether a picture of the given type (1 stand-alone, 2 forward-guessed, 3 in-between) would be built on a
+   picture that was skipped or lost, and so cannot be decoded properly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsDefect
@@ -193,7 +199,7 @@ int sfmpv_IsDefect(SfdPly *player, int kind) {
     return result;
 }
 
-/* Whether pictures of this type are not to be decoded: conditions 2, 3 and 4 allow I, P and B pictures.
+/* Says whether pictures of the given type are not to be decoded at all, by three settings that allow each type.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsPtypeSkip
@@ -217,8 +223,8 @@ int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind) {
     return value == 0;
 }
 
-/* Whether the picture would be shown late: the timer's skip hook decides when one is set, otherwise
- * its display time against the current time, within the allowed number of skips.
+/* Decides whether a picture would reach the screen too late and should be skipped to catch up. In: the decoder; the
+   picture's type. Out: 1 to skip it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsLate
@@ -234,24 +240,31 @@ int sfmpv_IsLate(SfdPly *player, unsigned int type) {
     int dnum;
     int dden;
 
+    /* Step 1. Work out the picture's showing time. */
     if (ofs->valid == 0) {
         time = 0;
     } else {
         time = cur->time - ofs->time + timer->tally.total;
     }
     unit = cur->unit;
+    /* Step 2. A game-supplied function, if set, decides. */
     if (timer->isSkipFn != 0) {
         return timer->isSkipFn(player, type, time, unit);
     }
+    /* Step 3. Stand-alone and forward-guessed pictures are judged by the time of the next stand-alone picture, since
+       later pictures depend on them. */
     if (type == 1) {
         SFTIM_UpdateItime(timer, time);
     }
     if (type == 1 || type == 2) {
         time = SFTIM_GetNextItime(timer, time);
     }
+    /* Step 4. At normal speed, never skip more than the set number in a row. */
     if (SFTIM_GetSpeed(player) <= 1000 && mpv->nskip >= player->cond[38]) {
         return 0;
     }
+    /* Step 5. Compare the clock with the showing time less the time decoding takes; if the clock is already past it,
+       count a skip and answer 1. */
     SFTIM_GetTime(player, &now, &nowUnit);
     if (now < 0) {
         return 0;
@@ -265,7 +278,7 @@ int sfmpv_IsLate(SfdPly *player, unsigned int type) {
     return 1;
 }
 
-/* Hands out the next frame to show, or none, and makes its time the current one.
+/* Hands out the next picture to show, or none, and makes that picture's time the clock's present reference. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_GetRead
@@ -288,7 +301,8 @@ int SFMPV_GetRead(SfdPly *player, SfdFrameInfo **out) {
     return 0;
 }
 
-/* Takes back the frame that was handed out; anything but the current frame is an error.
+/* Takes back the picture that was handed out. Giving back any picture but that one is an error. Out: 0, or the
+   error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_AddReadSub
@@ -310,7 +324,9 @@ int sfmpv_AddReadSub(SfdPly *player, char *body) {
     return 0;
 }
 
-/* Holds a frame so that the decoder does not use its buffer again.
+/* Holds a decoded picture so the decoder does not use its memory again, for a game that wants to keep showing it.
+   Holds are counted. An invalid decoder record is reported as an error, as is a picture that is not one of the
+   decoder's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_LockFrm
@@ -329,7 +345,8 @@ void SFD_LockFrm(SfdPly *player, char *body) {
     player->plyInf.lockCnt++;
 }
 
-/* Lets go of a frame held by SFD_LockFrm.
+/* Lets go of a picture held by SFD_LockFrm. An invalid decoder record is reported as an error, as is a picture that
+   is not one of the decoder's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_UnlockFrm
@@ -350,15 +367,15 @@ void SFD_UnlockFrm(SfdPly *player, char *body) {
     }
 }
 
-/* The frame record that holds this frame information.
+/* Gives the picture record that a picture's details block sits inside (the block starts 4 bytes into the record).
    Games: Both games.
    Versions: Japanese. */
 SfdVfrm *sfmpv_GetVfrmDataFromFrmInf(SfdPly *player, char *body) {
     return (SfdVfrm *)(body - 4);
 }
 
-/* Whether a B picture changes nothing and can be skipped, unless condition 7 forbids it. Such pictures are
-   counted.
+/* Says whether an in-between picture changes nothing on screen and can be skipped, unless a setting forbids skipping
+   these. Each one found is counted.
    Games: Both games.
    Versions: Japanese. */
 int sfmpv_IsEmptyBpic(SfdPly *player, int type, SfdSjChunk *chunk) {
@@ -381,7 +398,8 @@ int sfmpv_IsEmptyBpic(SfdPly *player, int type, SfdSjChunk *chunk) {
     return empty;
 }
 
-/* Fills the frame information handed to the application from the decoded frame and marks it as handed out.
+/* Fills in the details block handed to the game for a decoded picture (size, type, time, memory, error counts, extra
+   data, layout) and marks the picture as handed out.
    Games: Both games.
    Versions: Japanese. */
 void sfmpv_SetFrmInf(SfdPly *player, SfdSlot *slot, SfdFrameInfo **out) {

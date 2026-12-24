@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define D_0045A050 D_002230B8
 #define D_0045A058 D_002230C0
@@ -20,6 +21,10 @@ extern Sint8 D_0045A050[];
 extern Sint8 D_0045A058[];
 
 
+/* Gives the picture converter a picture's extra tagged information. It looks inside for the depth-movie tag and
+   hands that part (or nothing) to the depth helper.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/0035fc88.c SFX_SetTagInf
 void SFX_SetTagInf(TagHn *hn, Sint8 *data, Sint32 len) {
     SjTagRec *rec = &hn->rec;

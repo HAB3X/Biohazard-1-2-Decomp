@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv.c */
 /* CRI Sofdec video (SFMPV): the library's parameters, the start code search and the small parts of the module.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
@@ -28,8 +29,8 @@ int sfmpv_AddReadSub(SfdPly *player, char *body);
 int SFMPVF_IsTermDec(SfdPly *player);
 int SFMPVF_GetNumFrm(SfdPly *player);
 
-/* Sets the parameters of video decoders made from now on, with one block of memory for the reference frames and one
-   for the output frames, both rounded up to 64 bytes.
+/* Sets the sizes and memory for picture decoders made from now on, with one block of memory for the reference
+   pictures and one for the waiting pictures, each moved up to a 64-byte boundary.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_SetMpvPara
@@ -41,7 +42,8 @@ void SFD_SetMpvPara(SfdMpvCond *cond) {
     memset(&sfmpv_ta_adr_tbl, 0, 0x40);
 }
 
-/* As SFD_SetMpvPara, with the address of every reference frame (two) and output frame (up to 16) given.
+/* Sets the sizes and memory for picture decoders made from now on, with a separate address for each of the two
+   reference pictures and each waiting picture (up to 16), each moved up to a 64-byte boundary.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_SetMpvParaTbl
@@ -64,7 +66,8 @@ void SFD_SetMpvParaTbl(SfdMpvCond *cond, int *work, int *bufs) {
     }
 }
 
-/* Lays the luma and chroma planes of a reference frame out from its size in whole macroblocks, starting at ta_adr.
+/* Works out where the brightness part and the colour part of a reference picture lie in its memory, from the
+   picture's size in whole 16-by-16 blocks; line lengths are rounded up to 64 bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_MakeRfbInfo
@@ -84,7 +87,8 @@ void SFD_MakeRfbInfo(SfdMpvCond *cond, SfdPlanes *planes) {
     planes->chroma = planes->luma + ((chromaBlocks * rows) << 9);
 }
 
-/* Lays the luma and chroma planes of a frame of this size out at base.
+/* Works out where the brightness part and the colour part of a picture of the given size lie in memory starting at
+   `base`; line lengths are rounded up to 64 bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_CalcYccPlane
@@ -102,7 +106,8 @@ void SFD_CalcYccPlane(char *base, int width, int height, SfdPlanes *planes) {
     planes->chroma = planes->luma + ((chromaBlocks * rows) << 9);
 }
 
-/* Gives how many decoded frames are waiting to be shown (-1 once all have been).
+/* Gives how many decoded pictures are waiting to be shown (-1 once all have been). Out: 0, or an error for an
+   invalid decoder record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_GetNumFrm
@@ -116,7 +121,8 @@ int SFD_GetNumFrm(void *sfd, int *out) {
     return 0;
 }
 
-/* Sets up the video part of the library and clears its parameters.
+/* Starts the picture-decoding stage: its pre-reader, the picture decoder library with room for 8 decoders, and
+   cleared settings. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Init
@@ -139,7 +145,7 @@ int SFMPV_Init(void) {
     return 0;
 }
 
-/* Would report a fatal fault that stops SFMPV_Init: never, in this version.
+/* Would report a fault that stops the picture stage from starting; in this version it never does. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkFatal
@@ -147,8 +153,8 @@ int sfmpv_ChkFatal(void) {
     return 0;
 }
 
-/* Closes the video part of the library.
-   Games: Both games.
+/* Shuts the picture decoder library down. Out: 0.
+   Games: Both games; File 2 also has its own copy in sfd_mps_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Finish
 int SFMPV_Finish(void) {
@@ -156,16 +162,16 @@ int SFMPV_Finish(void) {
     return 0;
 }
 
-/* The video part's share of one server call.
-   Games: Both games.
+/* Does one round of work for the picture-decoding stage.
+   Games: Both games; File 2 also has its own copy in sfd_mps_1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_ExecServer
 void SFMPV_ExecServer(SfdPly *player) {
     sfmpv_ExecServerSub(player);
 }
 
-/* Sets decoder condition 5 from the movie's colour type, when condition 28 asks for it: 1 for type 0, else 0. Nothing
-   is set while the type is not known (-1).
+/* Sets the picture decoder's brightness adjustment from the movie's colour type, when a setting asks for that: on
+   for type 0, off for other types, and left alone when the type is not known.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetCondY16
@@ -188,7 +194,8 @@ void sfmpv_SetCondY16(SfdPly *player) {
     SFD_SetMpvCond(player, 5, mode);
 }
 
-/* Whether the video is ready to play: decoding has ended, or enough frames and enough input are there.
+/* Says whether the pictures are ready for the movie to start: decoding has reached the end already, or enough
+   pictures are decoded and enough data is waiting.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsPrepEnd
@@ -199,7 +206,8 @@ int sfmpv_IsPrepEnd(SfdPly *player) {
     return 0;
 }
 
-/* How far addr is from the read position of the ring; 0 when it is not in the readable data.
+/* Says how far a place lies from the reading point of a ring area's waiting data (which may be in two pieces); 0
+   when the place is not in that data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcDistance
@@ -215,8 +223,10 @@ int sfmpv_CalcDistance(SfdBufStat *ring, char *addr) {
     return offset;
 }
 
-/* Searches the readable data of the ring (two chunks) for a start code in mask, including one that crosses the wrap;
-   gives its address, and its kind in *code, or 0.
+/* Searches a ring area's waiting data forwards for the next mark of the wanted kinds (marks start each picture,
+   group and sequence). The data may be in two pieces, and a mark may lie across the join; that case is checked with
+   a small copy of the bytes on each side. In: `ring`, the data; `mask`, the kinds wanted; `code`, set to the kind
+   found. Out: where it is, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SearchDelim
@@ -256,7 +266,8 @@ char *sfmpv_SearchDelim(SfdBufStat *ring, int mask, SfdDelim *code) {
     return 0;
 }
 
-/* The same search backwards from the end of the readable data.
+/* Searches a ring area's waiting data backwards from its end for the last mark of the wanted kinds, including one
+   that lies across the join of its two pieces. Out: where it is, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_BsearchDelim
@@ -295,7 +306,8 @@ char *sfmpv_BsearchDelim(SfdBufStat *ring, int mask, SfdDelim *code) {
     return 0;
 }
 
-/* Joins the next stream on: updates the times, then drops the end codes in front of it.
+/* Joins the next file's pictures on in end-to-end play: adds the finished file's length to the clock, then throws
+   away the end marks in front of the new data. Out: 0, or -1 when the finished file's length is not known yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_Concat
@@ -307,7 +319,7 @@ int sfmpv_Concat(SfdPly *player, SfdSj *stream) {
     return 0;
 }
 
-/* Drops the sequence end codes at the front of the video input.
+/* Throws away any "end of sequence" marks at the front of the picture data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DiscardSec
@@ -324,8 +336,8 @@ void sfmpv_DiscardSec(SfdPly *player, SfdSj *stream) {
     stream->vtbl->ungetChunk(stream, 1, &ck);
 }
 
-/* Whether the video has ended here: at a sequence end code, or when the input has ended and less than 5 bytes are
-   left.
+/* Says whether the pictures end here: at an "end of sequence" mark, or when the input has had its last data and
+   fewer than 5 bytes are left.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsTerm
@@ -339,7 +351,8 @@ int sfmpv_IsTerm(SfdPly *player, int level, int kind) {
     return 0;
 }
 
-/* Takes the picture size, frame rate, bit rate and VBV size over into the movie's information.
+/* Copies a movie's picture size, pictures-a-second code, data rate and holding-area size into what the decoder
+   reports about the movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetMvInf
@@ -353,8 +366,8 @@ void sfmpv_SetMvInf(SfdMvInf *geom, int bitRate, M2vPicAtr *pic, int vbvSize) {
     geom->vbvSize = vbvSize;
 }
 
-/* Looks at the next picture in the input without taking it: its type and, for type 3, the user data between its
-   header and the first slice. Anything broken is only counted.
+/* Looks at the next picture waiting in the input, without taking it: gives its type and, for an in-between picture,
+   where the extra data stored with it lies and how long it is. Data too short to tell is counted as a miss.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_PeekPicUsr
@@ -397,7 +410,7 @@ void sfmpv_PeekPicUsr(SfdSj *source, int *kind, char **data, int *size) {
     source->vtbl->ungetChunk(source, 1, &chunk);
 }
 
-/* Copies a picture's user data and its length.
+/* Copies a picture's extra data and its length.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CopyPicUsrInf
@@ -406,7 +419,8 @@ void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src) {
     dst->len = src->len;
 }
 
-/* Whether the parameters can be used: 1 to 16 output frames, each with an address. 0 if so, else -1.
+/* Checks the picture decoder's settings: between 1 and 16 waiting pictures, and memory given for the reference
+   pictures and for each waiting picture. Out: 0 when usable, -1 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CheckMpvPara
@@ -430,7 +444,7 @@ int sfmpv_CheckMpvPara(void) {
     return 0;
 }
 
-/* Clears the buffers for the pictures' user data.
+/* Clears the records of where pictures' extra data is kept.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_InitPicUsr
@@ -449,7 +463,7 @@ void sfmpv_InitPicUsr(SfdBufPool *pool) {
     }
 }
 
-/* Frees a video decoder.
+/* Frees a picture decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DestroySub
@@ -457,7 +471,7 @@ int sfmpv_DestroySub(void *handle) {
     return MPV_Destroy(handle);
 }
 
-/* Standby needs nothing of the video part.
+/* The picture stage's "standby": nothing to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Standby
@@ -465,7 +479,7 @@ int SFMPV_Standby(void) {
     return 0;
 }
 
-/* Reports an error: nothing writes to the video part through the module table.
+/* The picture stage cannot be written to through this call; it reports an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_GetWrite
@@ -473,7 +487,7 @@ void SFMPV_GetWrite(SfdPly *player) {
     SFLIB_SetErr(player, 0xFF000F0D);
 }
 
-/* Reports the same error.
+/* The picture stage cannot be written to through this call; it reports an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_AddWrite
@@ -481,7 +495,7 @@ void SFMPV_AddWrite(SfdPly *player) {
     SFLIB_SetErr(player, 0xFF000F0D);
 }
 
-/* Takes back a frame that has been shown, with the library locked.
+/* Takes back a picture the game has finished showing, with the library's lock held.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_AddRead
@@ -494,7 +508,7 @@ int SFMPV_AddRead(SfdPly *player, char *body) {
     return result;
 }
 
-/* Marks a frame as free.
+/* Marks a picture memory as free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_FreeFrm
@@ -504,7 +518,7 @@ void SFMPVF_FreeFrm(SfdSlot *slot) {
     }
 }
 
-/* Marks a frame as waiting to be shown.
+/* Marks a picture as waiting to be shown.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_StbyFrm
@@ -514,7 +528,7 @@ void SFMPVF_StbyFrm(SfdSlot *slot) {
     }
 }
 
-/* Marks a frame as waiting to be shown and still needed as a reference.
+/* Marks a picture as waiting to be shown and also still needed for guessing later pictures.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_RefStbyFrm
@@ -524,7 +538,8 @@ void SFMPVF_RefStbyFrm(SfdSlot *slot) {
     }
 }
 
-/* A frame has been shown: it stays as a reference if it is one, else it is free.
+/* Notes that a picture has been shown: it is kept if later pictures still need it for guessing, otherwise its memory
+   is free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_EndDrawFrm
@@ -538,7 +553,8 @@ void SFMPVF_EndDrawFrm(SfdSlot *slot) {
     }
 }
 
-/* A frame is no longer a reference: it stays if it still waits to be shown, else it is free.
+/* Notes that a picture is no longer needed for guessing: it is kept if it still waits to be shown, otherwise its
+   memory is free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_EndRefFrm
@@ -552,14 +568,15 @@ void SFMPVF_EndRefFrm(SfdSlot *slot) {
     }
 }
 
-/* Adds to the count of bytes read from the video input.
+/* Adds to the count of bytes read from the picture input.
    Games: Both games.
    Versions: Japanese. */
 void sfmpv_AddRtotSj(SfdPly *player, int amount) {
     SFBUF_AddRtotSj(player, player->trn[2].bufIn, amount);
 }
 
-/* Reports a decoder error, except 0, -2 and -3.
+/* Receives the picture decoder's errors and reports them on the movie decoder, except three codes that are not real
+   faults (0, -2 and -3).
    Games: Both games.
    Versions: Japanese. */
 void sfmpv_ErrFn(void *hn, unsigned int code) {

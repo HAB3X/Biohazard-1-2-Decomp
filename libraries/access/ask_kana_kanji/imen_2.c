@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define im_state D_0023C0F0
@@ -37,8 +38,8 @@ extern int kana_len;
 
 /* Gives the length of the clause that starts at a typed character place. Out: the length; 0 past the end of the typed
    text, and 0 while typing (input state 2) for a clause not yet final.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245650
 int bunsetu_len(int pos) {
     HCHAR *h;

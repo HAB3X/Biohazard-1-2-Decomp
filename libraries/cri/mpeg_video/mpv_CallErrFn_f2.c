@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > mpeg video > mpv_CallErrFn_f2.c */
 /* CRI MPV: reporting a decoding error.
-   From a matched decomp.me scratch (decomp.me/scratch/uwijn). */
+   From a matched decomp.me scratch (decomp.me/scratch/uwijn).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef unsigned int Uint32;
 typedef int Sint32;

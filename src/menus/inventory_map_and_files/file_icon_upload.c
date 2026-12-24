@@ -24,8 +24,8 @@ static u8 *get_file_icon_row(MapState *w, s32 y) {
 }
 
 /* append_file_icon_sprite: adds the drawing commands for one of the files page's pictures to this frame's list, and
-   marks that there is something to send. In: y, which picture. Nothing is added when the pictures are not loaded or
-   video memory is not laid out for the menu (kind 1).
+   marks that there is something to send. In: y, which picture. It adds them only when the pictures are loaded and
+   video memory is laid out for the menu (gOptionsVramKind 1); otherwise nothing is added.
    Games: Both games.
    Versions: Japanese. */
 void append_file_icon_sprite(s32 y) {

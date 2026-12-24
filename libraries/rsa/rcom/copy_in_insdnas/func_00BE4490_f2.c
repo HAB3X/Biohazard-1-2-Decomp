@@ -2,13 +2,16 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BE4490_f2.c */
 /* insdnas: feeds data to the feedback mode chosen at Init, which drives the block cipher it is given. File 2's
    insdnas copy of netdnas's code.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
 extern s32 func_006B5A50(s32 status); /* ConvertAlgaeError, held by netdnas's copy */
 
-/* likely: AHChooseFeedbackUpdate (high; the same C as netdnas's AHChooseFeedbackUpdate builds these bytes; that
+/* Runs data through the chosen chaining rule, turning its error code into the library's numbering. This is the copy
+   inside the game's DNAS program (the disc and network check), which carries its own copy of the library.
+   likely: AHChooseFeedbackUpdate (high; the same C as netdnas's AHChooseFeedbackUpdate builds these bytes; that
    copy has the name)
    Games: File 2 only.
    Versions: Japanese. */

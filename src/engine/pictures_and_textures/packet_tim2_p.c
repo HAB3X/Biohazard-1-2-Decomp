@@ -28,8 +28,9 @@ extern u8 *gPacketCur;
 
    The memory is used from its start onwards and never given back piece by piece; when it runs out, the function
    waits for the graphics hardware to finish with the commands already there and starts again from the beginning. In:
-   size, how many bytes; align, a power of two (16, 64...) the piece's address must divide by. Out: the piece. The
-   address is rounded up by adding align - 1 and clearing the low bits.
+   size, how many bytes; align, 16, 64 or another power of two: the place the piece starts at must be a whole number
+   of aligns from the start of memory, as the graphics hardware needs. Out: the piece. The place is moved up to the
+   next such number.
 
    Games: Both games.
    Versions: Japanese. */
@@ -39,7 +40,9 @@ void *Packet_Alloc(u32 size, s32 align) {
     u8 *block;
     u8 *end;
 
-    /* match: what is left of an assert that align is a power of two (its message compiled out of the release
+    /* An empty check: in the developers' version it complained when align was not a power of two; the shipped
+       game keeps only the test.
+       match: what is left of an assert that align is a power of two (its message compiled out of the release
        build); without the test the compiler gives the values other registers */
     if (align == 0 || (align & (align - 1)) != 0) {
     }

@@ -78,8 +78,8 @@ void Enemy_RunFallAction(ActorF2 *a) {
    What the player sees: over one second the enemy becomes see-through and is gone.
    When the game runs it: once a frame while the enemy is in this action.
    In: a, the enemy. Out: nothing; at the end the room's record of this enemy gets a new "hidden step", the other
-   players are told (message 0x32), and the enemy goes to action 5: step 3 with hidden step 4 for variant 1 with unkC55
-   set; step 0 with hidden step 1 for the rest.
+   players are told (message 0x32: its hidden step), and the enemy goes to action 5: step 3 with hidden step 4 for
+   variant 1 with unkC55 set; step 0 with hidden step 1 for the rest.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -139,8 +139,10 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
            When a target is found, wait a short random time (piece 2)
         2  after the wait: go after the target if there still is one; else back to piece 1
 
+   The same pieces as Crow_IdleLookout (player_9_f2.c).
+
    Games: File 2 only.
-   Versions: Japanese. The same pieces as Crow_IdleLookout (player_9_f2.c). */
+   Versions: Japanese. */
 void Enemy_IdleRandomMotion(ActorF2 *a) {
     s16 left;
 

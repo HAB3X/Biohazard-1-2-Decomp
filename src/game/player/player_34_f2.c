@@ -160,7 +160,8 @@ void Char_ResetForRoomChange(ActorF2 *a) {
    Zone_CheckLiftFloor with 0: on 1 it plays on from step 2, otherwise it goes to action 1 step 0x34.
    File 2 only. */
 void Player_LiftEnterUp(ActorF2 *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     a->moveFlags |= 0xF;
     a->castsShadow = 0;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -176,7 +177,7 @@ void Player_LiftEnterUp(ActorF2 *a) {
         a->unkBC0 = 1.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x205D, 0.0f, a->motion == 0x205C ? 0.0f : 6.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -214,7 +215,8 @@ void Player_LiftEnterUp(ActorF2 *a) {
 /* The same steps as Player_LiftEnterUp with motion 0x205E, asking Zone_CheckLiftFloor with 1.
    File 2 only. */
 void Player_LiftEnterDown(ActorF2 *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     a->moveFlags |= 0xF;
     a->castsShadow = 0;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -230,7 +232,7 @@ void Player_LiftEnterDown(ActorF2 *a) {
         a->unkBC0 = 1.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x205E, 0.0f, a->motion == 0x205C ? 0.0f : 6.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -271,7 +273,8 @@ void Player_LiftEnterDown(ActorF2 *a) {
    drops the stick direction kept over a camera cut).
    File 2 only. */
 void Player_DoorSlideOut(ActorF2 *a) {
-    a->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    a->moveFlags |= 0xD;
     ((ActorFlagsF2 *)a)->unkBBC |= 0x40;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkBB8 |= 0x800;
@@ -290,7 +293,7 @@ void Player_DoorSlideOut(ActorF2 *a) {
     case 1:
         a->act[2]++; /* on to the next piece */
         a->unkBC0 = 1.0f;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x204B, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -301,7 +304,7 @@ void Player_DoorSlideOut(ActorF2 *a) {
         ((DrawObjFull *)a)->moveSum[0] += a->rootMove[0];
         if (!(flAbs(((DrawObjFull *)a)->moveSum[0]) < 120.0f)) {
             a->act[2]++; /* on to the next piece */
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(a);
             Char_StartMotion(a, 0x2024, 0.0f, 10.0f);
         }
@@ -337,8 +340,8 @@ void Player_DoorSlideOut(ActorF2 *a) {
    restarts the action (type 1) or runs the admitted cross-room action.
    File 2 only. */
 void Player_DoorExit(ActorF2 *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     ((ActorFlagsF2 *)a)->unkBBC |= 0x10000;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -409,8 +412,8 @@ void Player_LiftArrive(ActorF2 *a) {
     s32 motion;
     f32 left;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     ((ActorFlagsF2 *)a)->unkBBC |= 0x10000;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -431,7 +434,7 @@ void Player_LiftArrive(ActorF2 *a) {
         a->act[2]++; /* on to the next piece */
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         if (a->act[1] == 0x45) {
             motion = 0x205D;
@@ -453,7 +456,7 @@ void Player_LiftArrive(ActorF2 *a) {
             a->act[2] = 0;
             a->act[3] = 0;
             Char_SaveStart(a); /* remember where it stands as this begins */
-            Char_SendUpdate(a, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(a, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     }
@@ -463,7 +466,8 @@ void Player_LiftArrive(ActorF2 *a) {
    plays it at the speed at 0xBC0.
    File 2 only. */
 void Player_LiftWait(ActorF2 *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     a->moveFlags |= 0xF;
     a->castsShadow = 0;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -479,7 +483,7 @@ void Player_LiftWait(ActorF2 *a) {
     case 1:
         a->act[2]++; /* on to the next piece */
         a->unkBC0 = 1.0f;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x205F, 0.0f, a->motion == 0x205C ? 0.0f : 6.0f);
         break;
@@ -514,7 +518,7 @@ void Char_PlayScriptedMotion(ActorF2 *a) {
         case 0x48:
             a->unkCE8 = 0;
             a->unkCE9 = a->unkBB1 != 0;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(a);
             Actor_StartMotionOnAllTracks(a, a->unk518, motion, 0.0f, 0.0f);
             break;
@@ -525,7 +529,7 @@ void Char_PlayScriptedMotion(ActorF2 *a) {
             }
             a->unkCE8 = 0;
             a->unkCE9 = 0xA;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(a);
             Actor_StartMotionOnAllTracks(a, (s32)a->anims, motion, 0.0f, 0.0f);
             break;
@@ -582,7 +586,7 @@ void Player_DoorEnter(ActorF2 *a) {
         break;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1016, 0.0f, a->unkBB2 == 2 ? -16.0f : -8.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -641,7 +645,7 @@ void Player_DoorEnterQuick(ActorF2 *a) {
         break;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1017, 0.0f, 20.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -702,7 +706,7 @@ void Player_DropIntoWater(ActorF2 *a) {
     case 1:
         a->act[2]++; /* on to the next piece */
         Effect_RecordHeight(&a->actor);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1018, 0.0f, a->unkBB2 == 2 ? -16.0f : -8.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -725,7 +729,7 @@ void Player_DropIntoWater(ActorF2 *a) {
         break;
     case 4:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1019, 0.0f, 20.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -758,7 +762,7 @@ void Char_PlayConditionMotion(ActorF2 *a) {
     if (a->unkBB8 & 8) {
         row = 3;
     }
-    a->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
+    a->moveFlags |= 0x18; /* for this frame: it moves as far as its animation does, flag 0x10 (not known yet) */
     a->unkBB8 |= 0x8000;
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
@@ -776,7 +780,7 @@ void Char_PlayConditionMotion(ActorF2 *a) {
         a->rootMove[2] = 0.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         motion = D_00728F40[a->unkBB3][row];
         if (motion == 0x2050) {
@@ -848,7 +852,7 @@ void Player_DuckOrCrouchReact(ActorF2 *a) {
         a->unkBE0 = 0;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_0071E018);
         break;
@@ -873,7 +877,7 @@ void Player_DuckOrCrouchReact(ActorF2 *a) {
         break;
     case 3:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x307B, 0.0f, 10.0f);
         break;
@@ -1356,11 +1360,11 @@ void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start) {
         } else if (current == 0x18 || current == 0xA || current == 0xB) {
             blend = 0.0f;
         } else if (motion >= 6 && motion < 0xA) {
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(a);
             blend = 10.0f;
         } else if (motion == 0x1C) {
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(a);
             blend = 10.0f;
         } else if (a->act[0] == 1) {

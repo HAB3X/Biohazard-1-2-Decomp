@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > obj_0018D9D0.gcc.c */
 /* CRI Sofdec timing (SFTIM): the step of one handle at the vertical blank.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0018D9D0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0018D9D0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define func_0018D208 SFSET_GetCond
 #define func_0018D9D0 sftim_HnVbIn
 #define func_0018DA20 sftim_CntupHnVbIn

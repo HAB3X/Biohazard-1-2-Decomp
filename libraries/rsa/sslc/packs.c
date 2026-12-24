@@ -2,7 +2,8 @@
 /* NETHTTP.BIN: SSL-C's EVP_CIPHER_nid, built byte for byte like Monster Hunter 2's Pack_Count (the first word of what
    it is given).
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/packs.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* a cipher method, as far as this reaches it */
 typedef struct {

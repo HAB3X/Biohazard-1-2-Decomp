@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_00122B00_f2.c */
 /* CRI ADX decoder: the input of AC-3 data.
    From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_SetAc3InSj func_00122B00
 #define ac3setsjifunc D_001F1D18

@@ -8,8 +8,9 @@
 #include "cng01_decls.h"
 
 /* request_modal_close_by_id_or_all_marker: asks for a message box to be closed. The online lobby shows its messages
-   and questions in boxes, each known by a number; the box code closes the named one on its next frame. In: id, the
-   box's number, or -1 for none.
+   and questions in boxes (modal boxes: the player must answer or close them before going on), each known by a
+   number; the box code closes the named one on its next frame (Widget_ChannelMatches). In: id, the box's number, or
+   0x4C to close every box. -1, which the code that opens a box writes here, is no request.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0022E010

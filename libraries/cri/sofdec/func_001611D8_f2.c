@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_001611D8_f2.c */
 /* CRI Sofdec effects: the composition mode.
-   From a matched decomp.me scratch (decomp.me/scratch/WNSmi). */
+   From a matched decomp.me scratch (decomp.me/scratch/WNSmi).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define mwPlyFxGetCompoMode func_001611D8
 
 typedef int Sint32;
@@ -16,7 +18,8 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 Sint32 SFX_GetCompoMode(SFX sfx);
 
-/* The composition mode of the movie's frames. 0, after an error report, when the player handle is not valid.
+/* Gives how a movie's pictures are combined with see-through (plain, see-through by brightness, and so on). 0 with
+   an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset

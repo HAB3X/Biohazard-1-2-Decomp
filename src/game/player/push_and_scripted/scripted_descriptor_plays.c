@@ -38,7 +38,7 @@ void play_descriptor_2dd_then_step_74(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC198);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -77,7 +77,7 @@ void play_descriptor_2e1_then_return(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC1A0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -125,7 +125,7 @@ void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC1C8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -176,7 +176,7 @@ void play_visual37_descriptorf6(DrawObjFull *o) {
             o->rootMove[2] = 0;
         case 1:
             o->act[2]++; /* on to the next piece */
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC3C0);
             break;
@@ -207,8 +207,8 @@ void play_visual37_descriptorf6(DrawObjFull *o) {
    in action 1, standing (motion 0x2050).
    File 1 only. */
 void play_descriptor_2d6_with_task(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -228,7 +228,7 @@ void play_descriptor_2d6_with_task(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC128);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -257,8 +257,8 @@ void play_descriptor_2d6_with_task(DrawObjFull *o) {
 /* Clears the top flag of the object in hand, then plays the motion D_006DC138 of action 0x2B and stays in it.
    File 1 only. */
 void initialize_resource_flag(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -281,7 +281,7 @@ void initialize_resource_flag(DrawObjFull *o) {
         set_resource_instance_high_flag(o->handItem, 0);
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC138);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

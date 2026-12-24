@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasmsg_parse.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: three routines of the DNAS library's messages. The first two read messages, the third builds a message part.
    -0x6A is the library's "bad message" result. */
 
@@ -42,8 +43,8 @@ extern s32 func_0072B0C0(void);
 /* Checks the 40-byte header of a message from the disc check server. In: `kind`, which message is expected; `b`, a
    value for the check; `outLen`, where to put the length of the body that follows; `msg`, the header; `flag`, set to 1
    for one special answer. Out: 40 when the header is good, -0x6A when it is not.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C6D80(s32 kind, s32 b, u32 *outLen, u8 *msg, s32 *flag) {
     s32 r;
 
@@ -73,8 +74,8 @@ s32 func_006C6D80(s32 kind, s32 b, u32 *outLen, u8 *msg, s32 *flag) {
 /* Measures the parts of a disc check message and checks they add up to the length the header gave. In: `buf`, the
    message body; `len`, the expected length. Out: the length when it agrees, -0x6A when not, or an error from the
    library's sealed routine.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C6E50(u8 *buf, s32 len) {
     s32 r;
     u8 *p;
@@ -98,8 +99,8 @@ s32 func_006C6E50(u8 *buf, s32 len) {
 /* Builds the body of the disc check's first message to Sony's server: two small parts, a 256-byte block that a sealed
    routine makes from the library's working data, and for some checks two further parts. In: `buf`, where to build it.
    Out: the bytes used, or a negative error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C53E8(u8 *buf) {
     u8 *p;
     s32 n;

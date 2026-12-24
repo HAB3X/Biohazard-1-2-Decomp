@@ -58,9 +58,11 @@ static inline s32 has_bit(u16 w, s32 bit) {
    A partner (NPC): "locked" or "open" only. An enemy: by whether the door is open and locked, with its own places to
    stand for a few enemy types (zombie and others).
 
+   How the games differ: File 2 also notes which door part was touched (doorSide) in several places, and has one more
+   enemy type in the list.
+
    Games: Both games.
-   Versions: Japanese. File 2 also notes which door part was touched (doorSide) in several places, and has one more
-   enemy type in the list. */
+   Versions: Japanese. */
 void Zone_OnDoorTouched(DoorPanel *p) {
     f32 pos[3];
     f32 dir[3];
@@ -375,9 +377,11 @@ void Zone_OnDoorTouched(DoorPanel *p) {
    room); our own player who opens it has the next room and its door noted for the room change (atDoor 1); a partner who
    opens it gets the next room and door as well.
 
+   How the games differ: File 2 has no doors of state 2 here, and a door that has been broken down gets an action of its
+   own (0x33).
+
    Games: Both games.
-   Versions: Japanese. File 2 has no doors of state 2 here, and a door that has been broken down gets an action of its
-   own (0x33). */
+   Versions: Japanese. */
 void Zone_StepDoor(DoorZone *z) {
     DrawObjFull *o = z->who;
     f32 v[4];

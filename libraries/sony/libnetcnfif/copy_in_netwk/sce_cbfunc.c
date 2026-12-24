@@ -2,12 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sce_cbfunc.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027D2D0.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code. Everything else of
-   the file is a declaration here. */
+   the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 extern void iSignalSema(void);
 
 /* Runs when the network settings driver has answered a request. Frees the lock the asker is waiting on.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D2D0.c sce_cbfunc
 void sce_cbfunc(void) {
     iSignalSema();

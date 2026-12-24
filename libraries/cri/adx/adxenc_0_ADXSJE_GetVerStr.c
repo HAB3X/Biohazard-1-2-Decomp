@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_GetVerStr.c */
 /* CRI ADX encoder (ADXSJE): its version text.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* "ADXENC.DLL Ver.1.08 Jul 28 2003" in Outbreak; the symbol is named after DW4's text. */
 extern const char text_ADXENC_DLL_Ver_1_09_Oct_6_2004[];
 

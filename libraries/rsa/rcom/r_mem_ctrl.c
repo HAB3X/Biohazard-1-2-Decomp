@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_mem_ctrl.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_mem.c).
    R_mem_ctrl: reads and changes the memory debugging mode bits.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define mh_mode D_00718680
@@ -11,10 +12,9 @@
 
 extern int mh_mode;
 
-/* Case 0 clears bit 0, 1 sets it, 2 sets bit 1 when bit 0 is set, 3 clears bit 1, 8 rereads the
- * mode; the others change nothing. Returns the mode read at the start.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Changes or reads the developers' memory-check setting. Out: the setting as it was.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_mem.c R_mem_ctrl
 int R_mem_ctrl(int mode) {
     int ret;

@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > tlbfunc_8.c */
 /* From Guilty Gear X's decomp (devin-thomas/guilty-gear-x, CC0): libs/sony-sdk/src/libkernl/tlbfunc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel_2.h"
@@ -45,8 +45,6 @@ extern char D_0021A888[];
 /* Writes the processor's whole memory map for an ordinary console with 32 MB of memory. The map has 48 entries and
    says which addresses lead to real memory. Runs at start-up and again before the game hands over to another program.
    Out: how many entries are in use.
-   Writes the processor's whole memory map for a normal console with 32 MB of memory: the kernel's entries first,
-   then the program's, then clears the rest. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB

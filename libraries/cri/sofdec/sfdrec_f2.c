@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > sfdrec_f2.c */
 /* CRI Sofdec seeking: the record a seek uses.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define SFD_EntrySeek func_00174368
 #define SFD_IsHeadAnalyEnd func_00174480
@@ -14,7 +15,8 @@ void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running);
 void sfsee_IsSeekAble(SfdRec *record, int *ready);
 int sfsee_UpdateEByteRate(SfdPly *hn);
 
-/* Gives the handle the record its seeks use. An invalid handle is an error.
+/* Gives a decoder the jump record (the notes a game supplies so that a movie can be started from any time, not only
+   its beginning). Out: 0. An invalid decoder record is an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_EntrySeek
@@ -27,7 +29,8 @@ int SFD_EntrySeek(void *sfd, SfdRec *rec) {
     return 0;
 }
 
-/* Asks the seek record about the reading of the movie header. An invalid handle is an error.
+/* Says, through `running`, whether the reading of the movie's header and rates has finished. Out: 0. An invalid
+   decoder record is an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_IsHeadAnalyEnd
@@ -40,7 +43,8 @@ int SFD_IsHeadAnalyEnd(SfdPly *hn, int *running) {
     return 0;
 }
 
-/* Asks the seek record whether a seek is possible. An invalid handle is an error.
+/* Says, through `ready`, whether the movie can be started from any time yet. Out: 0. An invalid decoder record is an
+   error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_IsSeekAble
@@ -53,8 +57,8 @@ int SFD_IsSeekAble(SfdPly *hn, int *ready) {
     return 0;
 }
 
-/* Puts the size of the movie file into the seek record, if there is one, and works out its byte rate again. An
-   invalid handle is an error.
+/* Stores the movie's file size in the jump record, and works out again the rate used for jumping. Out: 0. An invalid
+   decoder record is an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_SetFileSize
@@ -73,8 +77,8 @@ int SFD_SetFileSize(void *sfd, int value) {
     return 0;
 }
 
-/* Puts the byte rate of the movie into the seek record, if there is one, and works out the rate it uses again. An
-   invalid handle is an error.
+/* Stores the movie's data rate, as the game knows it, in the jump record, and works out again the rate used for
+   jumping. Out: 0. An invalid decoder record is an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_SetByteRate

@@ -2,10 +2,11 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdsup.c */
 /* CRI Sofdec supply element: the movie's input.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdsup.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Supply element: its buffer is always prepared.
+/* The input stage's round: its output area is always counted as ready. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsup.c sfsup_ExecServer
@@ -14,7 +15,7 @@ int sfsup_ExecServer(SfdPly *hn) {
     return 0;
 }
 
-/* Supply element: moves the write position of the movie's input on.
+/* The input stage's "this much was written": passes it to the movie's input area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsup.c sfsup_AddWrite

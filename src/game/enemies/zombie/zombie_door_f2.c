@@ -41,7 +41,7 @@ extern IdList3 D_249DF0;
 void Enemy45_OpenDoorStart(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
     t->timer1 = 0x5A;
     func_005E94F0(t, 1, 0);
@@ -60,7 +60,7 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
 
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     n = t->timer1 - 1;
     t->timer1 = n;
@@ -82,7 +82,7 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
 void Zombie_StartDoorScript(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
     t->timer1 = 0x1E;
     Actor_StartDoorModelProgram(t, (u8)t->doorModel);
@@ -96,7 +96,7 @@ void Zombie_StartDoorScript(Thing *t) {
 void Enemy45_WalkToDoorStart(Thing *t) {
     t->moveFlags = 5;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
     t->parts[33] &= 0xFE;
     func_005E94F0(t, 5, 0);
@@ -127,7 +127,7 @@ void Zombie_LeaveByDoor(ActorF2 *t) {
 
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     n = t->timer1 - 1;
     t->timer1 = n;

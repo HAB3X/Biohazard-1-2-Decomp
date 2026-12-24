@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_006E4B40.c */
 /* netdnas: SSL-C's accessor for a cipher context's cipher. Syphon Filter's decomp matched the same bytes under a
    name from its own library; that name does not fit this code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "ssl/netdnas_sslc.h"
 

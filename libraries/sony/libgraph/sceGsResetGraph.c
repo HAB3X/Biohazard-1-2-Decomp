@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libgraph_2.h"
@@ -25,7 +26,7 @@ extern GsGParam gp;
    mode.
    In: `mode`, 0 for a full reset, 1 to throw away drawing in progress, 5 to set the TV mode without a reset; `inter`,
    interlaced or not; `omode`, NTSC or PAL; `ffmode`, field or frame mode.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in sceGsResetGraph_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsResetGraph
 void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
@@ -68,7 +69,7 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
 
 /* Gives the library's record of the current screen mode: interlaced or not, NTSC or PAL, field or frame mode, and the
    chip's version.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in sceGsResetGraph_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsGetGParam
 GsGParam *sceGsGetGParam(void)  {

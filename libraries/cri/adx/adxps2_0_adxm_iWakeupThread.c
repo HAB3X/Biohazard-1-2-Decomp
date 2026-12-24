@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_iWakeupThread.c */
 /* CRI ADX on the PS2: waking a thread from an interrupt.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define iWakeupThread interrupt_wakeup_thread_or_defer_current_thread_candidate
 #include "sdk/libkernl/eekernel.h"

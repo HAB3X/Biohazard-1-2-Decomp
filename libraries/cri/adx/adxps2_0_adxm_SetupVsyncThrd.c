@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_SetupVsyncThrd.c */
 /* CRI ADX on the PS2: the thread that runs at each vertical sync.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define _StartThread StartThread
 #define adxm_main_init_prio adxm_main_prio_def
@@ -21,7 +22,7 @@ void adxm_vsync_proc(void *arg);
 
 /* Makes and starts the library's screen-refresh job, with 4,096 bytes of memory of its own, and gives it its
    priority.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxps2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupVsyncThrd
 void adxm_SetupVsyncThrd(void) {

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_modexp.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_modexp.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_modexp.c
@@ -14,9 +15,10 @@
 
 #include "rcom/checksurrender.h"
 
-/* The windowed modular exponentiation: checks base < mod, shortcuts the small exponents, computes
- * the Montgomery coefficient and the window table, then CMP_ModExpPrecomp1; the table is wiped and
- * freed.
+/* The power sum RSA is built on: `out` becomes `base` to the power `e`, remainder taken by `mod`. Small powers take
+   a shortcut; otherwise the Montgomery speed-up is prepared, the power is cut into groups of bits (windows), and the
+   work is handed on. The table of groups is wiped and freed. Out: 0, or an error (also when the base is not smaller
+   than the modulus).
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
@@ -59,8 +61,8 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
     return rc;
 }
 
-/* Builds the table of the odd powers of the base in Montgomery form (b, b^3, b^5, ...) up to
- * maxWindow, then hands the walk of the exponent to CMP_ModExpPrecomp2.
+/* First half of the power sum: builds the table of odd powers of the base (base, base cubed, base to the fifth, and
+   so on) that the windows will multiply by. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen,
@@ -117,9 +119,8 @@ int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen,
     return rc;
 }
 
-/* Walks the (bits used, window value) pairs of CMP_ComputeWindowTable: squares once per bit and
- * multiplies by tbl[(value - 1) / 2] at each window. The accumulator alternates between *t and *out
- * (cur says which), and the final conversion from Montgomery form follows it. count is not used.
+/* Second half of the power sum: walks the windows of the power from the top, squaring once for each bit and
+   multiplying by a table entry at each window, then takes the result out of Montgomery form. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned long *table,
@@ -198,7 +199,8 @@ int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned long *table,
     return rc;
 }
 
-/* Two-prime RSA CRT exponentiation, through the multi-prime routine with two-element arrays.
+/* The fast power sum for a private key with its two secret primes: does the sum for each prime and joins the
+   answers, about four times quicker than the plain way. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModExpCRT(CMPInt *base, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
@@ -214,10 +216,8 @@ int CMP_ModExpCRT(CMPInt *base, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
     return CMP_ModExpMultiPrimeCRT(base, 2, primes, exps, coeff, out, ctx);
 }
 
-/* Multi-prime RSA CRT exponentiation, recombined with Garner's algorithm. The two leading primes and
- * exponents are swapped on entry and back on exit. r[] holds the residues, r[0] being *out. The
- * results of the multiply and add into r[0] are tested but not kept in rc: an error there returns
- * 0.
+/* The fast power sum for a private key with two or more secret primes: one smaller power sum for each prime, then
+   the answers are joined step by step. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
@@ -317,7 +317,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
     return rc;
 }
 
-/* The exponents 0, 1, 2 and 3, by bit length and low word.
+/* The shortcut for the smallest powers: 0 gives 1, 1 gives the base, 2 a square, 3 a cube.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModExpSpecialExponent(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out,
@@ -333,7 +333,8 @@ int CMP_ModExpSpecialExponent(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out,
     return CMP_ModMultiply(base, base, mod, out);
 }
 
-/* out = base^3 mod mod: two multiply-and-reduce steps with a CheckSurrender between them.
+/* Works out a big number cubed, remainder taken by the modulus, with a "may I carry on" check between the two
+   multiplications. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModCube(CMPInt *base, CMPInt *mod, CMPInt *out, void *ctx)
@@ -360,9 +361,8 @@ int CMP_ModCube(CMPInt *base, CMPInt *mod, CMPInt *out, void *ctx)
     return rc;
 }
 
-/* Scans the exponent from the top with CMP_GetBitsAtIndex and stores (bits used, window value) for
- * each window in a new array; *maxWindow gets the largest window value. 0x104 when *table is not 0,
- * 0x100 when the allocation fails.
+/* Cuts a power into windows from the top: for each, how many bits it used and its value. Out: 0 with a freshly taken
+   table; 0x104 when a table was already given; 0x100 when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
@@ -415,7 +415,7 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
     return rc;
 }
 
-/* The window size for an exponent of the given bit length.
+/* Chooses the window size (2 to 6 bits) for a power of a given length; longer powers take wider windows.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_GetWindowSize(int bits)
@@ -431,9 +431,8 @@ int CMP_GetWindowSize(int bits)
     return 2;
 }
 
-/* One window of the exponent from bit bitIndex down: skips the zero bits (counted in *outUsed),
- * takes up to maxBits bits from the first 1 and makes the window odd by dropping its trailing
- * zeros.
+/* Takes one window from a power: skips zero bits, takes up to the window size from the first set bit, and drops
+   trailing zeros so the window's value is odd. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_GetBitsAtIndex(CMPInt *x, int bitIndex, int maxBits, int *outUsed,

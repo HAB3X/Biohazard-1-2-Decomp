@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > cri > not identified > rofs_state_8a80_f2.c */
 /* CRI ADX decoder: calling a function that can be set from outside.
    From Persona 4's decompilation (Raikaru/Persona4-Decompilation, used with the owner's permission):
-   src/sce/rofs_state_8a80.c. */
+   src/sce/rofs_state_8a80.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 extern unsigned int D_001F1F40[];
 extern unsigned int D_001F1F44[];

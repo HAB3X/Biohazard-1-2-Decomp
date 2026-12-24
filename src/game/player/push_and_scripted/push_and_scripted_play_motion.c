@@ -54,7 +54,7 @@ void Char_PlayMotionThenStep10(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4A0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -97,7 +97,8 @@ void Char_PlayMotionThenStep10(DrawObjFull *o) {
 /* Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands.
    File 1 only. */
 void align_scripted_target_wait_then_move(DrawObjFull *o) {
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->act[3] = 0;
@@ -126,7 +127,7 @@ void align_scripted_target_wait_then_move(DrawObjFull *o) {
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
         o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2] = 0;
         o->moveSum[2] = o->walkOn;
@@ -172,8 +173,8 @@ void align_scripted_target_wait_then_move(DrawObjFull *o) {
    File 2 picks the sound by the held motion (unkCAE).
    Both games. */
 void play_visual3f_motion2034_and_emit_sound(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -191,7 +192,7 @@ void play_visual3f_motion2034_and_emit_sound(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, D_006E77E0[0], 0.0f, 10.0f);
         break;

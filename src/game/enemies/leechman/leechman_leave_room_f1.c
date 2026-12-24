@@ -109,7 +109,7 @@ void Leechman_LeaveRoomStep(DrawObjFull *o) {
     o->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     o->unk31[1] = 0xFF; /* nothing can hit it (0xFF never counts down) */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->unkC37 = 0; /* the byte of notes about the attack is cleared */
     switch (o->act[2]) {
     case 0:

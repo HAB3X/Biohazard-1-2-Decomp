@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define D_003EE338 sfx_libwork
@@ -17,6 +18,10 @@ extern void sfxalp_ReleaseHn(int a0);
 
 extern int D_003EE338;
 
+/* Frees a picture converter (the part that turns decoded movie pictures into the colours the screen wants), with its
+   two helper records, and counts one converter fewer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFX_Destroy
 void SFX_Destroy(int a0)  {
     int s0;

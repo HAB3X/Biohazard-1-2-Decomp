@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > system > svm_2_SVM_ItoA.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/svm.c.
    The function below compiles to the same bytes as Outbreak's.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define svm_itoa_work D_00246D00
@@ -15,8 +16,6 @@ extern char svm_itoa_work[SVM_ITOA_DIGITS];
 
 // src: DW4 src/cri/svm.c SVM_ItoA
 /* Writes a number as decimal text. In: `value`; `buf`, `size`, where to write and the room there.
-   Writes value in decimal, at most size - 1 characters. The digit loop stores the digit values into buf
- * itself, and the text copied out reversed is whatever svm_itoa_work holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ItoA

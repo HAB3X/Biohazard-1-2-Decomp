@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    Request preparation: adds the standard headers a request lacks (recording which in a mask), drops a stale
    Keep-Alive header, and reads the response's Content-Length.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define http_find_header search
@@ -65,8 +65,8 @@ extern char D_0071A180[];
 /* Adds the headers every request needs when the game has not set them itself. Each header added is noted in `mask`, so
    it can be taken out again after the request (see delete_auto_headers).
    In: `conn`; `mask`, where to note what was added. Out: 0, or -1 when memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_save_std_headers
 #line 252
 
@@ -249,8 +249,8 @@ extern char D_0071A158[];
 
 /* Finds the "Content-Length" header in the server's reply and reads the number in it: the size of the body that
    follows. In: `conn`. Out: the size, or -1 when there is no such header or it is not a plain number.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_find_content_length
 long long get_content_length(struct sceHTTPClient *conn) {
     struct sceHTTPHeaderList *node;

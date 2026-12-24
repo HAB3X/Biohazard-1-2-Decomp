@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_SetCmdHstry.c */
 /* CRI ADXF: the record of the last calls.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define adxf_log adxf_cmd_hstry
 #define adxf_log_cnt adxf_cmd_ncall
 #define adxf_log_pos adxf_hstry_no

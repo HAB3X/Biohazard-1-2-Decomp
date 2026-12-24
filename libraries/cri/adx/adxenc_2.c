@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_2.c */
 /* CRI ADX encoder (ADXSJE): encoding blocks, the header and the server step.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
@@ -187,7 +188,8 @@ int adxsje_get_pcm_data(AdxEnc *x, int pos, int n, short **bufs) {
     return cnt;
 }
 
-/* Packs one block of one channel. In: `e`, the packer; `ch`, the channel. Out: 0.
+/* Works out the 4-bit values for one block of one channel; adxsje_set_rsig then lays them out as bytes. In: `e`, the
+   packer; `ch`, the channel. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_calc_rsig
@@ -412,12 +414,11 @@ void ADXSJE_ExecHndl(AdxEnc *e) {
     }
 }
 
-/* Writes n items of size 1, 2 or 4 bytes to the output stream, the 2- and 4-byte ones byte-swapped (big-endian ADX
-   files). Returns n, or 0 when the stream has no room. */
 /* Writes numbers to the packer's output pipe in the byte order ADX files use (highest byte first). In: `src`, the
    numbers; `size`, 1, 2 or 4 bytes each; `n`, how many; `sj`, the pipe. Out: `n`, or 0 when the pipe has no room.
-   Any other size halts.
-   match: stands before adxsje_output_header, whose branches get other delay slots when it comes later.
+   Any other size stops the program for ever.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. stands before adxsje_output_header, whose branches get other delay slots when it comes later.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_write68
@@ -498,7 +499,8 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
     }
     len = 0;
     /* Step 3. The fixed part: kind of packing, block size, bits, channels, sampling rate, length, frequency setting,
-       version 4, whether a key is used, and each channel's two starting values. */
+       version 4, whether a key is
+           used, four zero bytes, and each channel's two starting values. */
     i1 = e->code;
     ADXSJE_PUT(&i1, 1, 1);
     i1 = e->blklen;

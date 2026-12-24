@@ -7,8 +7,10 @@
    taking an item into the partner's pockets, making room first if it must. File 1's twin of Partner_TakeItem is in
    picking_up_items.c.
 
+   This file is part of SINGLE.BIN, the offline-play program.
+
    Games: File 2 only.
-   Versions: Japanese. This file is part of SINGLE.BIN, the offline-play program. */
+   Versions: Japanese. */
 #include "partner_ai_file2.h"
 #include "partner_ai_talking.h"
 

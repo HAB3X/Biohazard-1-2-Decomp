@@ -3,7 +3,9 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_0027CE58.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese; the USA release also has it. */
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
@@ -21,8 +23,8 @@ int sceNetcnfifCheckAdditionalAT(const char *name) __asm__("sceNetcnfifCheckCapa
 /* Sends the network settings driver a request that carries one name. Several small senders share this name; the number
    at the end of each copy's last line is the request it sends (7 deletes all saved settings, 8 and 9 check a modem's
    extra dialling commands). In: `name`. Out: the request's result.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; the USA release also has it. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT (with another RPC number)
 int sceNetcnfifCheckAdditionalAT(const char *name) {
     McArg *p;

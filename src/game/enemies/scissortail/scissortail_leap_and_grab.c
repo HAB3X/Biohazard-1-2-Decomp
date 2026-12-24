@@ -39,8 +39,10 @@
         3  land at the floor height noted before the leap (animation 0x15)
         4  when the landing ends, pick its response to the target
 
+   How the games differ: File 1 does nothing without a target. File 2 sets enemy flag 0x2000 on a grab.
+
    Games: Both games.
-   Versions: Japanese. File 1 does nothing without a target. File 2 sets enemy flag 0x2000 on a grab. */
+   Versions: Japanese. */
 void Scissortail_LeapDownAttack(Thing *t) {
     ScissortailLeapView *v = (ScissortailLeapView *)t;
     WallLeapView *w = (WallLeapView *)t;
@@ -147,8 +149,10 @@ void Scissortail_LeapDownAttack(Thing *t) {
         5   play that animation to its end
         10, 11  land (animation 0x15); then pick its response, or die (action 4) with no health
 
+   How the games differ: File 2 keeps enemy flag 0x2000 set until piece 10.
+
    Games: Both games.
-   Versions: Japanese. File 2 keeps enemy flag 0x2000 set until piece 10. */
+   Versions: Japanese. */
 void Scissortail_GrabTarget(Thing *t) {
     ScissortailLeapView *v = (ScissortailLeapView *)t;
     Thing *target = t->target;
@@ -156,7 +160,7 @@ void Scissortail_GrabTarget(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, and its animation moves it unscaled */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, and it moves as far as its animation does */
 #ifdef VERSION_F2
     if (t->act[2] < 10) { /* File 2 marks the grab until step 10 */
         t->enemyFlags |= 0x2000;

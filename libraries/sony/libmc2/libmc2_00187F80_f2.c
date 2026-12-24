@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libmc2 > libmc2_00187F80_f2.c */
 /* The read request of kind 1 (its own file: func_00188118 calls it as a void function, which a definition in the
    same file would contradict).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"

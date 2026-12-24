@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan4.c */
 /* CRI Sofdec player, creation: taking the frame buffers, and reading a movie's header.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -19,7 +20,8 @@ void *MWSFD_Malloc(MwsfdPly *ply, int size);
 int mwsfcre_DecideFtypeByHdrInf(SfdAnaInf *inf);
 int mwsfdcre_IsPlayableByHdrInf(MwsfdHdrInf *hdr);
 
-/* Takes the decoder's reference frames and its fixed work; -1 when there is no memory.
+/* Takes the memory for the picture decoder's reference pictures and its fixed working room. Out: 0, or -1 when
+   memory runs out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocRfb
@@ -39,7 +41,7 @@ int mwsfcre_MallocRfb(MwsfdPly *ply, MwsfdCreInf *cprm, MwsfdFrmBufs *bufs) {
     return ret;
 }
 
-/* Takes the buffers of the frames waiting to be shown, nfrmPoolWk of them; -1 when there is no memory.
+/* Takes the memory for each of the pictures that can wait to be shown. Out: 0, or -1 when memory runs out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocTab
@@ -70,8 +72,10 @@ int mwsfcre_MallocTab(MwsfdPly *ply, MwsfdCreInf *cprm, void **frm) {
 
 void MWSFFRM_AnalyTotalFrmNum(char *buf, int size, MwsfdHdrInf *hdr);
 
-/* Reads type, picture size, frame rate, sound and number of frames from the start of a movie; valid is 0 when the
-   player cannot play it.
+/* Looks at the start of a movie file and reports what it is: kind, picture size, pictures a second, sound rate and
+   channels, and number of pictures. The game can call it before playing to check a file. In: `buf`, `size`, the
+   file's first bytes; `out`, where to put the details. The "valid" mark is 0 when no movie is found or this player
+   cannot play it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyGetHdrInf
@@ -105,8 +109,9 @@ void mwPlyGetHdrInf(char *buf, int size, MwsfdHdrInf *out) {
     *out = hdr;
 }
 
-/* Whether the player can play a stream with this header: a known type, a picture no larger than 720x576 and,
-   for type 1, an audio rate it supports.
+/* Says whether this player can play a movie with the given details: a known kind, not a bare picture stream, a
+   picture no larger than 720 by 576, and, with sound, a sampling rate the sound output accepts (48,000, 24,000,
+   12,000 or 6,000). Out: 1 when it can.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfdcre_IsPlayableByHdrInf

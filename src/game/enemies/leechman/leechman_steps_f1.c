@@ -611,7 +611,7 @@ void Leechman_Down(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_LieDownStep(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -663,7 +663,7 @@ void Leechman_LieDownStep(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_LieStillStep(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -726,8 +726,8 @@ void Leechman_Hidden(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_StayHidden(Thing *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->visible = 0; /* not drawn */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -760,7 +760,7 @@ void Leechman_EnterAtPlace(Thing *t) {
     LeechmanGrab *l = (LeechmanGrab *)t; /* the same Leech Man, seen as its own part of the record */
     ReenterDelays delays; /* a small table of waiting times */
 
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -808,7 +808,7 @@ void Leechman_EnterAtPlace(Thing *t) {
         break;
     case 3:
         /* Piece 3: when the motion ends, clear the "hidden step" note in the Leech Man and in its record, tell the
-           others (message 0x32), and pick an idle step. */
+           others (message 0x32: its hidden step), and pick an idle step. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;

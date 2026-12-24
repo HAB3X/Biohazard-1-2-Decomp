@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxrna.c */
 /* CRI ADX sound output: calls passed on to the PS2 output library PS2RNA.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxrna.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXMSG_PrintErr scePrintf
 #include "cri/adxrna.h"
@@ -55,7 +56,7 @@ unsigned int ADXPS2_GetNumRoomSjiop(AdxtObj *adxt, int ch) {
 }
 
 /* Sends the output mode (mono, stereo and so on) to the second processor.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SendOutMode
 void ADXPS2_SendOutMode(int outmode) {
@@ -63,7 +64,7 @@ void ADXPS2_SendOutMode(int outmode) {
 }
 
 /* Switches the extra (Dolby) sound output on.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StartAux
 void ADXPS2_StartAux(void) {
@@ -71,7 +72,7 @@ void ADXPS2_StartAux(void) {
 }
 
 /* Switches the extra (Dolby) sound output off.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StopAux
 void ADXPS2_StopAux(void) {
@@ -79,7 +80,7 @@ void ADXPS2_StopAux(void) {
 }
 
 /* Sets whether a player's sound goes to the extra (Dolby) output.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SetStmType
 void ADXPS2_SetStmType(AdxtObj *adxt, int sw) {
@@ -129,7 +130,7 @@ void ADXRNA_Destroy(Ps2Rna *rna) {
 }
 
 /* Starts a sound output.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Start
 void ADXRNA_Start(void) {
@@ -137,7 +138,7 @@ void ADXRNA_Start(void) {
 }
 
 /* Stops a sound output.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Stop
 void ADXRNA_Stop(Ps2Rna *rna) {
@@ -195,7 +196,7 @@ void ADXRNA_ExecServer(void) {
 }
 
 /* Passes a starting position on to this console's sound output, which has no such setting and only prints that.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetStartSmpl
 void ADXRNA_SetStartSmpl(void) {
@@ -203,7 +204,7 @@ void ADXRNA_SetStartSmpl(void) {
 }
 
 /* Sets how many channels a sound output plays.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetNumChan
 void ADXRNA_SetNumChan(Ps2Rna *rna, int nch) {

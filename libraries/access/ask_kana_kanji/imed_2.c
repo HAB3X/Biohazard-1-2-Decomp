@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define cinpc_buf D_0023C1A4
@@ -33,16 +34,16 @@ extern u8 *e_ustr, *p_ustr;
 extern int kana_len;
 
 /* Gives the width of the typing line: 72 (0x48) half-width characters.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F1B0
 int nwin_length() {
     return 0x48;
 }
 
 /* Empties the typing areas: every marker into the letters typed and the kana formed goes back to the start.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F1C0
 void init_roman(void) {
     kana_len = 0;

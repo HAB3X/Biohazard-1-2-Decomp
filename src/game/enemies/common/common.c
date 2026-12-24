@@ -270,8 +270,10 @@ s32 Enemy_TakeCandidateTarget(Thing *t) {
 
    In: t, the enemy. Out: 1 when both do; 0 when not, or when there is no enemy or no target.
 
+   How the games differ: File 2 also wants the target's status flag 0x2000 clear.
+
    Games: Both games.
-   Versions: Japanese. File 2 also wants the target's status flag 0x2000 clear. */
+   Versions: Japanese. */
 s8 test_actor_target_floor_bit_clear(Thing *t) {
     DrawObjFull *target = t->target; /* @bug: reads t->target before t is checked for NULL (never NULL in practice) */
 
@@ -354,7 +356,7 @@ void GammaHunter_Update(Thing *t) {
     }
     /* A dead hunter: partners ignore it. */
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -399,7 +401,7 @@ void GammaHunter_Init(Thing *t) {
     *(Vec4f *)t->sphere = t->postureQuat;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->enemyFlags |= 0x40; /* flag 0x40: distances to it are measured afresh when it is not at the other's height */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 5;

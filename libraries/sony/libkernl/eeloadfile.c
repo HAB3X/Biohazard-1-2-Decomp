@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define __ps2_klibinfo__ D_001EC2A0
@@ -70,7 +71,7 @@ int _lf_bind(void);
 
 /* Checks that the driver loader on the second processor is the version this library was built for. Out: 0 when they
    match or either side accepts any version; non-zero when they differ.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_version
 int _lf_version(void)  {
@@ -100,7 +101,7 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modre
 
 /* Removes a driver from the second processor. In: `modid`, the driver's number. Out: the driver loader's answer, or an
    LF_ERR_ number when the loader could not be reached.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifUnloadModule
 int sceSifUnloadModule(int modid)  {
@@ -122,7 +123,7 @@ int sceSifUnloadModule(int modid)  {
 /* Asks whether a driver with a given name is loaded on the second processor. The game uses it to avoid loading a
    driver twice. In: `name`. Out: the driver's number, or a negative number when it is not loaded or the loader could
    not be reached.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByName
 int sceSifSearchModuleByName(const char *name)  {
@@ -145,7 +146,7 @@ int sceSifSearchModuleByName(const char *name)  {
 
 /* Asks which driver on the second processor owns a memory address. In: `addr`. Out: the driver's number, or a negative
    number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByAddress
 int sceSifSearchModuleByAddress(const void *addr)  {
@@ -214,7 +215,7 @@ typedef struct {
    In: `path`, the file; `section`, which part ("all" for everything); `data`, where to report the program's start
    address and data base register; `cmd`, which loader request to use.
    Out: 0 when loaded, or an LF_ERR_ number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadElfPart
 int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, int cmd)  {
@@ -245,7 +246,7 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
 
 /* Loads one named part of a program file into main memory. In: `path`, the file; `section`, the part; `data`, where to
    report its start address. Out: 0, or an LF_ERR_ number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElfPart
 int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data)  {
@@ -256,7 +257,7 @@ extern char D_0021A818[];
 
 /* Loads a whole program file into main memory. In: `path`, the file; `data`, where to report its start address. Out:
    0, or an LF_ERR_ number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElf
 int sceSifLoadElf(const char *path, LfElfData *data)  {

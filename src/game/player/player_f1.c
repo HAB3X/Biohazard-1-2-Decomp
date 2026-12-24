@@ -628,8 +628,8 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    action 1). A motion change from outside also sends it back to standing.
    File 1 only. */
 void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -668,7 +668,7 @@ void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x43; /* what others see it doing: number 0x43 (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_0023B3E8);
         set_resource_instance_high_flag(o->handItem, 0);

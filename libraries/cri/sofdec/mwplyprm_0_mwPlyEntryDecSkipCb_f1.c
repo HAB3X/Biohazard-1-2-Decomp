@@ -5,13 +5,15 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Sets Sofdec condition 37 of the movie player. */
-/* match: as mwPlyEntryDecExecCb.
+/* Registers a function the decoder calls when it skips a picture (decoder setting 37).
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. as mwPlyEntryDecExecCb.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyEntryDecSkipCb

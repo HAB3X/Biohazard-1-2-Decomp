@@ -29,8 +29,10 @@ extern FramePoolEntry gEnemyPool[50];
 
 /* Empties the enemy pool: clears all 50 enemies, lists them all as free, and leaves none in use.
 
+   How the games differ: File 1's copy is in placement_pool.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in placement_pool.c. */
+   Versions: Japanese. */
 void Enemy_EmptyPool(void) {
     u8 i;
 
@@ -47,8 +49,10 @@ void Enemy_EmptyPool(void) {
 /* Sets up the room's enemies once the room has loaded: creates them from the room's record, then makes the list of
    those in use.
 
+   How the games differ: File 1 calls Placement_CreateRoomEnemies directly.
+
    Games: File 2 only.
-   Versions: Japanese. File 1 calls Placement_CreateRoomEnemies directly. */
+   Versions: Japanese. */
 void Placement_SetUpRoomEnemies(void) {
     Placement_CreateRoomEnemies();
     Enemy_ListActive();

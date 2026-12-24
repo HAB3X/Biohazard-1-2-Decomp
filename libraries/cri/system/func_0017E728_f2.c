@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > system > func_0017E728_f2.c */
 /* CRI Sofdec timer: a running total.
-   From a matched decomp.me scratch (decomp.me/scratch/aSe2o). */
+   From a matched decomp.me scratch (decomp.me/scratch/aSe2o).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define UTY_AddTsum func_0017E728
 
 typedef int Sint32;

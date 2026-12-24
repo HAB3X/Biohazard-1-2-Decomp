@@ -6,7 +6,8 @@
    The rest stop the library's callback thread and wait for its requests to the IOP.
    Comes from Sony's PlayStation 2 SDK (libnetcnfif and its sample callbacks); written here from the game's code, not
    copied from Sony's source.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
 int delete_mc2_socket(void);
@@ -15,16 +16,16 @@ int sce_sync(int mode);
 
 /* The "close a file" step the network settings driver uses for memory cards: drops the library's use of the card
    connection. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 my_close(void) {
     delete_mc2_socket();
     return 0;
 }
 
 /* Stops the job that serves the network settings driver's memory card requests. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 delete_netcnf_cb_worker(void) {
     sceNetcnfifDeleteCallbackThread();
     return 0;
@@ -32,16 +33,16 @@ s32 delete_netcnf_cb_worker(void) {
 
 /* Collects the network settings driver's answer to the last request. In: `mode`, 0 to wait for it, 1 to check. Out: 0
    when the answer is in, 1 when not yet.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceNetcnfifSync(int mode) {
     return sce_sync(mode);
 }
 
 /* Says whether the network settings driver is still working on the last request. Out: 1 while it is, 0 when the answer
    is in.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceNetcnfifCheck(void) {
     return sce_sync(1);
 }

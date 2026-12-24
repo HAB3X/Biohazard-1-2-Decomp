@@ -55,7 +55,7 @@ void RustedRods_Update(Thing *t) {
             t->moveFlags = 0x17;
             t->noFloor = 1; /* it is not put on the floor */
             t->tellOthers = 0;
-            t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+            t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
             D_006D5B70[t->act[0]](t); /* run the current action */
             RustedRods_SendActionOnline(t); /* (online) tell the other players' machines */
         }
@@ -105,8 +105,10 @@ void RustedRods_SetUpFromParent(DrawObjFull *o) {
    When the game runs it: once a frame while the rods are in action 1.
    In: o, the rods. Out: nothing.
 
+   How the games differ: File 2 has its own copy in rusted_rods_f2.c, with its own table.
+
    Games: File 1 only.
-   Versions: Japanese. File 2 has its own copy in rusted_rods_f2.c, with its own table. */
+   Versions: Japanese. */
 void RustedRods_RunFirstStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
@@ -181,8 +183,10 @@ void RustedRods_SyncMotion(DrawObjFull *o) {
 /* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
 /* Action 5: the rods are not drawn.
 
+   How the games differ: File 2 has its own copy in rusted_rods_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2 has its own copy in rusted_rods_f2.c. */
+   Versions: Japanese. */
 void RustedRods_Hide(DrawObjFull *o) {
     o->visible = 0; /* not drawn */
 }
@@ -195,8 +199,10 @@ void RustedRods_Hide(DrawObjFull *o) {
    When the game runs it: once a frame while the rods are in action 2.
    In: o, the rods. Out: nothing.
 
+   How the games differ: File 2 has its own copy in rusted_rods_f2.c, with its own table.
+
    Games: File 1 only.
-   Versions: Japanese. File 2 has its own copy in rusted_rods_f2.c, with its own table. */
+   Versions: Japanese. */
 void RustedRods_RunSecondStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */

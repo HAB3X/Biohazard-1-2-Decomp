@@ -3,6 +3,7 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/cri_srd.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "cri/common_11.h"

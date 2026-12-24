@@ -58,7 +58,7 @@ void AlphaHunter_InitF2(Thing *t) {
     t->knockDown = 0;
     t->noFloor = 1; /* it is not put on the floor */
     t->toldOthers = 0;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->node = 0xFF;
     t->nextNode = 0xFF;
     t->shadowDef = D_0023AB1C[0];

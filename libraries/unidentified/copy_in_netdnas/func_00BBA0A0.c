@@ -4,7 +4,8 @@
    stack, applies the options, feeds it the buffer (func_006E91E8) and then runs the operation (func_006E9F40). The
    first failing step's result is returned. Part of the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA0A0.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E91E8 func_006D8920
@@ -30,8 +31,8 @@ extern s32 func_006E9F40(void *context, void *operation);
 /* Runs one whole encryption-library operation in a single call. In: `supplied`, a working record to use (0 to use a
    temporary one); `options`, settings to apply (0 for none); `operation`, the operation; `buffer`, `length`, the data;
    `mode`. Out: 0, or the first step's error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA0A0.c func_00BBA0A0
 s32 func_006EA090(u8 *supplied, void *options, void *operation, void *buffer, s32 length, s32 mode) {
     s32 result;

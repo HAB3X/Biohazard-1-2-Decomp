@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015F998_f2.c */
 /* CRI Sofdec player: the sound channel.
-   From a matched decomp.me scratch (decomp.me/scratch/84ZQM). */
+   From a matched decomp.me scratch (decomp.me/scratch/84ZQM).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define mwPlySetAudioCh func_0015F998
 #define OK		(0)
 
@@ -23,7 +25,8 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 SFD_SetAudioCh(void* sfply, Sint32 channel);
 
-/* Picks which sound channel of the movie plays. Reports an error when the player handle or the channel is not valid.
+/* Chooses which of a movie's sound tracks plays (a movie can carry several, such as languages). An invalid player is
+   reported as an error, as is a track number the movie does not have.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 84ZQM.c mwPlySetVideoCh

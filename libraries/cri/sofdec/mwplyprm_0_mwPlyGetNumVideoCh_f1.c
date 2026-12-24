@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
@@ -14,7 +15,7 @@ void MWSFD_GetMvInf(MwsfdPly *ply, SfdMvInf *inf);
 
 extern char D_00221138[];
 
-/* Returns the movie's number of video channels, or -1 for an invalid player.
+/* Gives how many picture tracks a movie has. -1 with an error report for an invalid player.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumVideoCh

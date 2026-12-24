@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > sony > not identified > obj_0012A0F0.gcc.c */
 /* C library (newlib): flushing line-buffered files, the reentrant sbrk, and fopen.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0012A0F0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0012A0F0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define D_0026DDC4 _impure_ptr
 #define D_01DFC7EC errno
 #define func_0010E3E0 sbrk

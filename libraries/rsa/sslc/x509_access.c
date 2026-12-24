@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > x509_access.c */
 /* RSA's SSL-C as linked into NETHTTP.BIN: X509 accessors and lookup methods. Names from the game's symbol lists
-   (MH1's symbols); the layouts below are only what these functions read. */
+   (MH1's symbols); the layouts below are only what these functions read.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct {
     void *notBefore;            /* 0x0 */
@@ -37,8 +39,8 @@ typedef struct {
 extern char D_00719AE0[];
 
 /* X509's ASN.1 methods
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_issuer_name(X509 *x) {
     return x->cert_info->issuer;
 }

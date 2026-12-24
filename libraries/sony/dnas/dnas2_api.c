@@ -3,7 +3,8 @@
 /* netdnas: the DNAS library's public calls: the requests, shut down, abort, status and proxy (File 2: netdnas too).
    The original compiled them apart from dnas2.c: with the state getters defined in the same file the branches after
    their calls come out differently.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "dnas2.h"
 
@@ -33,9 +34,11 @@ void func_006C9CE8(s32 arg0);
 u16 func_006C7B48(s32 arg0);
 
 /* The checks every request starts with and the way it picks the connection mode. Both return from the caller.
-   match: macros; as static inline functions the code differs.
-   match: the requests write the context through `work` and read unk106B8 and unk106C8 from the context itself, which
-   keeps its address in two registers as the original does. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. macros; as static inline functions the code differs.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the requests write the context through `work` and read unk106B8 and unk106C8 from the context
+   itself, which keeps its address in two registers as the original does. */
 #define DNAS_CHECK_NET()                \
     ret = func_0072B0C0();              \
     if (ret > 0) {                      \
@@ -67,8 +70,8 @@ u16 func_006C7B48(s32 arg0);
 /* Asks the disc check's worker to start an "install" check and returns at once. sceDNAS2GetStatus reports how it goes.
    Out: 0 when the request was taken. -8 when the library is not started. -3 when the worker is busy. A network check
    may refuse it with another negative number.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthInstall(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -99,8 +102,8 @@ s32 sceDNAS2AuthInstall(void) {
 /* Asks the disc check's worker to start a check that also downloads a small piece of data from Sony's server, and
    returns at once. In: `arg0`, a record whose first number is the data's size, at most 65,535. Out: 0 when taken. -8
    library not started. -3 worker busy. -4 size too big.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -136,8 +139,8 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
 /* As sceDNAS2AuthDataDownload, but it can also be called while the worker is paused in the middle of a check, to hand
    it the next piece. In: `arg0`, the data record; `arg1`, whether this is the last piece. Out: 0 when taken. -8
    library not started. -3 worker neither idle nor paused. -4 size too big.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -184,8 +187,8 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
 
 /* Asks the disc check's worker to start its request of kind 9 with one value, and returns at once. What kind 9 checks
    is not shown here. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3 worker busy.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C1F38(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -220,8 +223,8 @@ s32 func_006C1F38(s32 arg0) {
    behind.
    Out: 0 when shut down (or not started). -3 when the worker is in the middle of something. Another number when a lock
    would not delete.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2Shutdown(void) {
     u8 *p;
     u32 i;
@@ -303,8 +306,8 @@ s32 sceDNAS2Shutdown(void) {
 
 /* Cancels the disc check in progress. The game calls it when the player backs out of the "checking" screen. Out: 0
    when the cancel was noted. -8 library not started. -6 when the worker could not be reached.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2Abort(void) {
     DnasThreadParam info;
     s32 ret;
@@ -342,8 +345,8 @@ s32 sceDNAS2Abort(void) {
 /* Gives the game the disc check's status: what it is doing, how far it has got, and any error. The game reads it every
    frame while the "checking" screen shows. In: `status`, where to put it. Out: 0, or -8 when the library is not
    started.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2GetStatus(DnasStatus *status) {
     /* match: read in the declaration, and the source through a pointer set after the test */
     s32 unkC = status->unkC;
@@ -365,8 +368,8 @@ s32 sceDNAS2GetStatus(DnasStatus *status) {
 /* Sets the proxy the disc check should go through to reach Sony's server, or clears it. (A proxy is a go-between
    computer some networks require.) In: `mode`, 1 to set, anything else to clear; `host`, its name; `port`. Out: 0. -8
    library not started. -5 name too long.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
     if (D_0074412C == 0) {
         return -8;
@@ -386,8 +389,8 @@ s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
 
 /* Reports the proxy the disc check is set to use. In: where to put the on/off mode, the name (up to `size` characters)
    and the port. Out: 0, or -8 when the library is not started.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
     if (D_0074412C == 0) {
         return -8;
@@ -404,8 +407,8 @@ s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
 
 /* Asks the disc check's worker to start a check of recorded data, and returns at once. In: `arg0`, the data. Out: 0
    when taken. -8 library not started. -3 worker busy.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthRecordData(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -437,8 +440,8 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
 
 /* Asks the disc check's worker to start the check made before going online, and returns at once. This is the one the
    player waits on before the online lobby opens. Out: 0 when taken. -8 library not started. -3 worker busy.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthNetStart(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -468,8 +471,8 @@ s32 sceDNAS2AuthNetStart(void) {
 
 /* Writes two 16-bit numbers that func_006C7B48 gives for the values 2 and 5 into a message. In: `out`, where to write.
    Out: 4, the bytes written.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C29C8(u16 *out) {
     out[0] = func_006C7B48(2);
     out[1] = func_006C7B48(5);

@@ -55,7 +55,8 @@ u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
    Versions: Japanese. */
 // src: MH1 0x0016AC90
 s32 fmsGetFrame(LinearHeap *heap, s32 slot, u32 *mark) {
-    /* match: lo and hi lie side by side and slot indexes them as an array, as in the original; choosing between
+    /* Note the end in use (the bottom one for slot 0, the top for 1) and which end it is.
+       match: lo and hi lie side by side and slot indexes them as an array, as in the original; choosing between
        the two members takes two instructions more (tried) */
     mark[0] = (&heap->lo)[slot];
     mark[1] = slot;

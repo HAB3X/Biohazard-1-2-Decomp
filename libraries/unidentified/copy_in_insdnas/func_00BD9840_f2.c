@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > unidentified > copy in insdnas > func_00BD9840_f2.c */
 /* insdnas: passes a public or private key object on to func_006D1928.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"

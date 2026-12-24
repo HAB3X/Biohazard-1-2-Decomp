@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > type 30 > enemy30_chase_and_roam.c */
-/* GAME.BIN: action states of several enemy kinds, a motion layer's step and a fading effect. */
+/* Enemy type 30 (not known yet which enemy it is): roaming, chasing its target in swinging turns, and standing still.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,19 +16,27 @@
 #include "regis_licker.h"
 #include "game_enemies_type_30_decls.h"
 
+/* Functions from other files. */
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void pick_random_step(Thing *t);
 void switch_motion_with_action_blend(Thing *t, s32 motion);
 void update_swinging_turn(Thing *t, s16 yaw, s32 limit);
 
-/* Runs at its target in swinging turns; picks the next state when the timer ends or the target is within 150.
-   Both games. */
+/* Action 1, step 6: the enemy runs at its target (animation 4), weaving from side to side as it goes, until its wait
+   runs out or it is within 150 units. Then it chooses again.
+
+   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void tick_chase_turn(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 4);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
+        /* Unless it was already chasing: start the weave afresh (it changes side every second) on the side in act[3].
+           */
         if (t->prevAct[1] != 6) {
             t->turnStep = 0;
             t->timer2 = 60 / gFrameStep;
@@ -39,17 +50,23 @@ void tick_chase_turn(Thing *t) {
             if (t->targetDist < 150.0f) {
                 choose_approach_or_contact_step(t);
             } else {
+                /* weave towards the target; 0x638E is the most it may turn */
                 update_swinging_turn(t, t->targetAngle, 0x638E);
             }
         }
+        /* at 1.2 times normal speed */
         Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Stands with motion 0 until the timer ends; coming from action 4 step 1 it is first moved by a fixed offset turned
-   to its heading.
-   Both games. */
+/* Action 1, step 4: the enemy stands (animation 0) until its wait runs out, then chooses again. Coming from getting up
+   (action 4, step 1), it is first moved 17 units to its side so it stands where the getting-up animation left it.
+
+   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy30_StandAndWait(Thing *t) {
     Vec3 offset;
 
@@ -59,6 +76,8 @@ void Enemy30_StandAndWait(Thing *t) {
         switch_motion_with_action_blend(t, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] == 4 && t->prevAct[1] == 1) {
+            /* The offset (D_006DAD60) turned to its heading; angles run 0 to 65535 for a full turn and kTwoPi turns
+               that into radians. Last frame's position moves too, so it does not look like a step. */
             offset = D_006DAD60;
             flvecRotY((f32 *)&offset, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
             Vec3_Add(t->pos, t->pos, (f32 *)&offset);
@@ -74,30 +93,37 @@ void Enemy30_StandAndWait(Thing *t) {
     }
 }
 
-/* Roams in swinging turns around a random bias until the timer ends, unless a target comes within 250.
-   Both games. */
+/* Action 1, step 3: the enemy roams (animation 3), weaving round a random direction, until its wait runs out; then it
+   does something else at random. If it finds a target first, it chooses what to do about it.
+
+   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void tick_roam(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 3);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
+        /* Unless it was already roaming: start the weave afresh on a random side. */
         if (t->prevAct[1] != 3) {
             t->turnStep = 0;
             t->timer2 = 60 / gFrameStep;
             t->unkC37 = random_number(1) & 1;
         }
-        t->act[3] = (random_number(1) & 0x1F) - 0xF;
+        t->act[3] = (random_number(1) & 0x1F) - 0xF; /* the direction it roams: a random -15 to 16, off its heading */
         break;
     case 1:
         if (--t->timer1 < 0) {
             pick_random_step(t);
         } else {
-            update_swinging_turn(t, t->act[3], 0x2AAB);
+            update_swinging_turn(t, t->act[3], 0x2AAB); /* weave; 0x2AAB is the most it may turn */
             if (Enemy_PickTarget(t, 0xFA)) {
                 choose_approach_or_contact_step(t);
             }
         }
+        /* at 1.2 times normal speed */
         Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }

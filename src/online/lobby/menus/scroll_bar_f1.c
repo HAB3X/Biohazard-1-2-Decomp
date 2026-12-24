@@ -41,7 +41,7 @@ void Lobby_RunScrollBar(NetWidget *w) {
         w->step++;
         w->x = SCROLL_BAR_X;
         w->y = SCROLL_BAR_START_Y;
-        w->flags |= 0x200;           /* what flag 0x200 means is not known; both lobby widgets here set it first */
+        w->flags |= 0x200;           /* what flag 0x200 does is not known yet; both lobby widgets here set it first */
         w->unk3C = SCROLL_BAR_WIDTH;
         w->unk3E = SCROLL_BAR_START_HEIGHT;
     case 1:

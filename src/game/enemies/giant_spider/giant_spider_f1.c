@@ -131,7 +131,7 @@ void GiantSpider_Down(Thing *t) {
 /* Action 4, step 0: goes down with motion 0xF, then lies there (step 1) or is dead (step 2).
    File 1 only. */
 void GiantSpider_FallDownStep(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -180,7 +180,7 @@ void GiantSpider_GetUpStep(Thing *t) {
    File 1 only. */
 void GiantSpider_DieStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -239,7 +239,7 @@ void GiantSpider_GetUpOtherSideStep(Thing *t) {
    File 1 only. */
 void GiantSpider_DieOtherSideStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:

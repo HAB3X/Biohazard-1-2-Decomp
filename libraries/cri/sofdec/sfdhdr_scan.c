@@ -2,11 +2,13 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdhdr_scan.c */
 /* CRI Sofdec headers (SFHDS): the copy in the seek record.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdhdr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* The header copy in the seek record; 0 without a record, or once the stream has gone on to a joined movie.
-   Games: Both games.
+/* Gives the copy of the movie's header kept for jumping about in the movie; 0 when there is no such record, or once
+   play has moved on to a file joined on after the first.
+   Games: Both games; File 2 also has its own copy in sfdhdr_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_GetHd
 SfdHdrInf *sfhds_GetHd(SfdPly *hn) {

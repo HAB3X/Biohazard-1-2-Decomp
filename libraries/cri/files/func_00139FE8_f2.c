@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > func_00139FE8_f2.c */
 /* CRI DVCI disc files: comparing two characters of a file name.
-   From a matched decomp.me scratch (decomp.me/scratch/jAmuj). */
+   From a matched decomp.me scratch (decomp.me/scratch/jAmuj).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define conv_cmp_003DC578 dvci_conv_cmp
 
 typedef char s8;

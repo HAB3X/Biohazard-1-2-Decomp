@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > convjobs.c */
 /* CRI ADXPD: the jobs that decode blocks of ADX samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/convjobs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxpd.h"
 #include "cri/string_2.h"
@@ -11,7 +12,7 @@ extern int adxpd_odd_block_error;
 AdxPdObj adxpd_obj[ADXPD_MAX_OBJ] = {0};
 
 /* Starts the workers that expand packed ADX data: clears all 16 records.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_xpnd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/convjobs.c ADXPD_Init
 void ADXPD_Init(void) {
@@ -19,7 +20,7 @@ void ADXPD_Init(void) {
 }
 
 /* Shuts down the workers that expand packed ADX data: clears all 16 records.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_xpnd_1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/convjobs.c ADXPD_Finish
 void ADXPD_Finish(void) {

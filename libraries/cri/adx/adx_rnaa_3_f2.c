@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adx_rnaa_3_f2.c */
 /* CRI ADX sound output: the bits per sample, and a call with nothing behind it on the PS2.
-   From fzero-gx-decomp (CC0): src/dol/adx/adx_rnaa.c. */
+   From fzero-gx-decomp (CC0): src/dol/adx/adx_rnaa.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct Ps2Rna Ps2Rna;
 
@@ -16,7 +18,7 @@ void func_00132C70(void) {
     func_0012C5A8();
 }
 
-/* Passes the bits for each sound value on to this console's sound output, which takes only 16.
+/* Passes the bits for each sound value on to this console's sound output.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED84

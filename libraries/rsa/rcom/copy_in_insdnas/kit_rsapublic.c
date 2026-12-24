@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_rsapublic.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_rsapublic.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_rsapublic.c
@@ -19,7 +20,8 @@
 
 extern B_KeyInfoType KIT_RSAPublic;
 
-/* Hands out the key info type.
+/* Hands back the descriptor for a key given as an RSA public key (modulus and public exponent). (A key is put into a
+   key record, or read back from it, by naming one of these forms.) Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 int KI_RSAPublic(void **info)
@@ -28,7 +30,7 @@ int KI_RSAPublic(void **info)
     return 1;
 }
 
-/* Copies the modulus and the public exponent into the key object.
+/* Stores an RSA public key, its modulus and public exponent, in a key record. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_RSAPublicAddInfo(void *ctx, void *header)
@@ -51,7 +53,7 @@ int KIT_RSAPublicAddInfo(void *ctx, void *header)
     return B_InfoCacheAddInfo(ctx, &KIT_RSAPublic, buf);
 }
 
-/* Makes the public key from the modulus and the public exponent of a multi-prime private key.
+/* Gives the public half of a key record's RSA private key: its modulus and public exponent. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_RSAPublicMakeInfo(void **out, void *key)

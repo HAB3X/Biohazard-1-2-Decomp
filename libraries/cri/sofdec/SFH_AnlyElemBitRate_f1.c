@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemBitRate_f1.c */
 /* CRI Sofdec movies: the bit rate of one stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/sGXlo).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -65,8 +66,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the bit rate of a video stream (0 when the header holds 0xFFFF). 0 when the header has no such stream or it
-   is not video.
+/* Reads the data rate (0 when the header leaves it open, shown there as 0xFFFF) of one picture track from a movie
+   file's header. In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
+   when the header has no such track or it is not a picture track.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME sGXlo.c SFH_AnlyElemBitRate

@@ -7,8 +7,10 @@
    piece inside a step. "grabAnswer" is the one byte the arms and their victim use to tell each other how the grab is
    going.
 
+   How the games differ: File 2 differs where a function's opening says so ("How the games differ").
+
    Games: Both games.
-   Versions: Japanese. File 2 differs where a function's "Versions" line says so. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "severed_arms.h"
@@ -56,8 +58,10 @@ void SeveredArms_StartIdlePhase(Thing *t) {
    What the player sees: nothing yet; the player hears the arms.
    In: t, the arms. Out: nothing; may start action 2 (attack).
 
+   How the games differ: the sound comes every 30 frames in File 1 and every 150 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The sound comes every 30 frames in File 1 and every 150 in File 2. */
+   Versions: Japanese. */
 void SeveredArms_IdleUntilNear(Thing *t) {
     SeveredTimerView *v = (SeveredTimerView *)t;
 
@@ -326,8 +330,10 @@ void SeveredArms_ResetStep(Thing *t) {
 
 /* Action 1: wait. Keeps track of the players, then runs the current step (0 first wait, 1 wait after an attack).
 
+   How the games differ: File 1 also picks a target here; File 2 leaves that to the steps.
+
    Games: Both games.
-   Versions: Japanese. File 1 also picks a target here; File 2 leaves that to the steps. */
+   Versions: Japanese. */
 void SeveredArms_RunWaitAction(Thing *t) {
     if (t->scripted != 1) { /* unless the room's script is in charge of the arms */
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, t->unkD55);
@@ -351,9 +357,11 @@ s32 Enemy_TakeCachedTarget(Thing *t);
    When the game runs it: once a frame in action 2, step 0, piece 2.
    In: t, the arms. Out: nothing.
 
+   How the games differ: File 2 also sets enemy flag 0x2000 when the arms grab, and takes the touched player with its
+   own function.
+
    Games: Both games.
-   Versions: Japanese. File 2 also sets enemy flag 0x2000 when the arms grab, and takes the touched player with its own
-   function. */
+   Versions: Japanese. */
 void SeveredArms_ReachUntilTouch(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     /* The arms touched someone (answer 1) and can take them as their target: note which side they are on (0 or 1) and

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah_rsapub.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsapub.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsapub.c
 /*
@@ -18,6 +19,10 @@ static int AHRsaPkcsUnpad();
 extern AHRsaMethods ah_rsapub_ahRsaPublicMethods;
 
 
+/* Makes the RSA scrambler that works with a public key, in the memory given or in fresh memory. Out: the record, or
+   0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
 {
     AH_RSAEncryption *t = this_;
@@ -31,11 +36,10 @@ void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
     return t;
 }
 
-/* Applies PKCS #1 type 2 padding to the input buffer: moves the input to the end, writes 00 02,
- * fills the rest with nonzero random bytes and the 00 separator. BE_INPUT_LEN when there is no room for the
- * header.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Fills data out to a full RSA block in the standard way for scrambling: the bytes 00 02, then random bytes that are
+   never zero, then a 00, then the data. Out: 0, or an error when the data leaves no room.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrender)
 {
     unsigned char b;
@@ -66,10 +70,10 @@ static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrende
     return 0;
 }
 
-/* The inverse for a type 1 block (signature): checks 00 01, skips the 0xFF bytes, requires the 00
- * separator and returns the rest of the block in out. BE_INPUT_DATA when the padding is broken.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Takes the standard filling off an RSA block used for a signature: it must begin 00 01, continue with 0xFF bytes,
+   and reach a 00; what follows is the signed value. Out: 0, or an error for wrong filling.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int AHRsaPkcsUnpad(AH_RSAEncryption *this_, ITEM *out, unsigned int len)
 {
     unsigned int i;

@@ -2,13 +2,14 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan7.c */
 /* CRI Sofdec video: the length of a stream that has ended.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SFCON_ReadTotSmplQue Sofdec_try_dequeue_value_and_latest_shared_rate_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
-/* The stream's length by its pictures: from its start time to one frame after the last picture's time code; 0 without
-   a picture.
+/* Works out a file's length from its pictures: from the track's start to one picture after the last picture's time
+   code; 0 when no picture has been seen.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcVideoTotTime
@@ -26,8 +27,8 @@ int sfmpv_CalcVideoTotTime(SfdPly *player) {
     return position - state->time;
 }
 
-/* The stream's length by its sound: the time of all samples so far, less the time already counted for the streams
-   joined before, and 0 at the least; -1 when the number of samples is not known yet.
+/* Works out a file's length from its sound: the time all the sound values so far take, less what was already counted
+   for earlier files. Out: the length; -1 when the sound's count is not in yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcAudioTotTime

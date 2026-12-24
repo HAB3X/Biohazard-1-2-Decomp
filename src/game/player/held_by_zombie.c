@@ -73,7 +73,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             case 34:
                 if (o->grabSignal != GRAB_DEAD) {
                     start_step(o, 3, 0x10);
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return;
                 }
                 break;
@@ -84,7 +84,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
     case 0:
@@ -118,7 +118,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -193,10 +193,10 @@ void Char_HeldByZombie(DrawObjFull *o) {
             case 30:
                 if (o->type == ACTOR_TYPE_NPC) {
                     o->status |= VER(0x10000000, 0x80000);
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     o->status &= VER(~0x10000000, ~0x80000);
                 } else {
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
                 break;
             }
@@ -325,7 +325,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->act[2] = 10;
             o->act[3] = 0;
             Char_SaveStart(o); /* remember where it stands as this begins */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         } else {
             Char_PickEndAction(o, 10);
         }

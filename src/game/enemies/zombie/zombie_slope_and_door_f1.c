@@ -167,7 +167,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
    allows it) and, at step 3, refills its health and goes back to its saved state.
    File 1 only. */
 void Zombie_LieDowned(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags = 4;
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */

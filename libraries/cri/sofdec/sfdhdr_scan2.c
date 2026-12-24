@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdhdr_scan2.c */
 /* CRI Sofdec headers (SFHDS): reading the movie's header.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdhdr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mcp.h"
@@ -9,7 +10,8 @@
 void sfhds_SetHdrSeek(SfdPly *hn);
 void sfhds_SetMvInf(SfdPly *hn);
 
-/* Reads the movie's Sofdec header, the first one only, and hands its values on. Returns whether it was read.
+/* Stores a movie's header in the decoder the first time one is seen: copies up to 2,048 bytes, reads the values out,
+   and passes them on. Out: 1 when stored, 0 when the decoder already had one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhdr_SetHdr

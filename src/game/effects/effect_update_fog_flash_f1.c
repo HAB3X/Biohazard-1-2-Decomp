@@ -21,8 +21,9 @@
 
 /* Runs the room flash for one frame.
 
-   What the player sees: the room brightens with a yellowish light and the fog falls away for a third of a second; over
-   the next second and a half the light and the fog ease back to how the room was.
+   What the player sees: the room brightens with a yellowish light and the fog falls away for 10 frames (a sixth of a
+   second at 60 frames a second); over the next 90 frames (a second and a half) the light and the fog ease back to how
+   the room was.
    When the game runs it: once a frame while the flash effect exists.
    In: e, the effect. Out: nothing; it changes the room's light settings (gSceneLights), and frees itself at the end.
 

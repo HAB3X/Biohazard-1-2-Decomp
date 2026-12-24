@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BECFC8_f2.c */
 /* insdnas: returns a key's info of a type, making it and caching it when it is not there yet. File 2's insdnas copy
    of netdnas's code.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
@@ -9,7 +10,10 @@
 extern s32 func_006BC940(BsafeInfoCache *cache, const void *key,
                          void *value); /* B_InfoCacheAddInfo, held by netdnas's copy */
 
-/* likely: B_KeyGetInfo (high; the same C as netdnas's B_KeyGetInfo builds these bytes; that copy has the name)
+/* Gives a key record's key in one form: from what is stored, or converted on request and then kept. Out: 0, or an
+   error. This is the copy inside the game's DNAS program (the disc and network check), which carries its own copy of
+   the library.
+   likely: B_KeyGetInfo (high; the same C as netdnas's B_KeyGetInfo builds these bytes; that copy has the name)
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BECFC8.c func_00BECFC8

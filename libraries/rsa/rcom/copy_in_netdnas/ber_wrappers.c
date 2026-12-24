@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > ber_wrappers.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: the old BER interface of the RSA RCOM library (its OldBER routines): each calls the routine of the new one
    and translates its status with func_00717328. Then a few small BER and DER converters. */
 
@@ -43,153 +44,169 @@ extern s32 func_00718078(void *ctx, u32 tag, u8 *tagBytes, void *in);
 s32 func_00717810(void *item, void *out);
 s32 func_00717C48(void *ctx, u32 tag, u8 *tagBytes, u16 *in);
 
-/* Reads a 16-bit value that limits another one.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads a 16-bit number that must equal an expected
+   value and turns the reader's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_007173D0(void *item, void *out) {
     return func_00717328(BERConstraintUint2(item, out));
 }
 
-/* Reads a bit string.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads a string of bits and turns the reader's error
+   code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_007173F0(void *item, void *out) {
     return func_00717328(BERDecodeBitString(item, out));
 }
 
-/* Reads an element's contents: their address and length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads an item's contents (their address and length)
+   and turns the reader's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717410(void *item, void *out) {
     return func_00717328(func_00717810(item, out));
 }
 
-/* Reads an unsigned integer into a buffer.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads a positive whole number into memory and turns
+   the reader's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717430(void *item, void *out) {
     return func_00717328(BERDecodeUnsignedInt(item, out));
 }
 
-/* Reads an unsigned integer's address and length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads a positive whole number's address and length
+   and turns the reader's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717450(void *item, void *out) {
     return func_00717328(BERDecodeUnsignedIntPointer(item, out));
 }
 
-/* Reads a 16-bit value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads a 16-bit number and turns the reader's error
+   code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717470(void *item, void *out) {
     return func_00717328(BERDecodeUint2(item, out));
 }
 
-/* Reads a 32-bit value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads a 32-bit number and turns the reader's error
+   code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717490(void *item, void *out) {
     return func_00717328(BERDecodeUint4(item, out));
 }
 
-/* Reads a UTC time.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: reads a short-form date and time and turns the
+   reader's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_007174B0(void *item, void *out) {
     return func_00717328(func_00718050(item, out));
 }
 
-/* Writes a bit string.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes a string of bits and turns the writer's error
+   code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_007174D0(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00717AB0(ctx, tag, tagBytes, in));
 }
 
-/* Writes a named bit string (without the zero bits at its end).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes a string of named flags, without the zero bits
+   at its end and turns the writer's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_007174F0(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_007178E0(ctx, tag, tagBytes, in));
 }
 
-/* Writes an element with the given contents.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes an item with the given contents and turns the
+   writer's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717510(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00717828(ctx, tag, tagBytes, in));
 }
 
-/* Writes an element that is already encoded.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes an item that is already packed and turns the
+   writer's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717530(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00718198(ctx, tag, tagBytes, in));
 }
 
-/* Writes an unsigned integer.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes a positive whole number and turns the writer's
+   error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717550(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(DEREncodeUnsignedInt(ctx, tag, tagBytes, in));
 }
 
-/* Writes a 16-bit value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes a 16-bit number and turns the writer's error
+   code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717570(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00717C48(ctx, tag, tagBytes, in));
 }
 
-/* Writes a 32-bit value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes a 32-bit number and turns the writer's error
+   code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717590(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(DEREncodeUint4(ctx, tag, tagBytes, in));
 }
 
-/* Writes a UTC time.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* One of a family of small adapters used in packing templates: writes a short-form date and time and turns the
+   writer's error code into the scrambler library's numbering.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_007175B0(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00718078(ctx, tag, tagBytes, in));
 }
 
-/* Copies the address and length of an element's contents (8 bytes at 0xC, as one value).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Copies the address and length of a packed item's contents. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717810(void *item, void *out) {
     *(Pk8 *)out = *(Pk8 *)((u8 *)item + 0xC);
     return 0;
 }
 
-/* Reads an optional value: sets its first word, the flag that says it is there, and has func_007184C0 read the rest.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads an optional packed value: marks it as present (stores 1 in front of it) and reads the rest.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00718838(void *item, s32 *out) {
     *out = 1;
     return func_007184C0(item, out + 1);
 }
 
-/* The same for a 16-bit value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads an optional packed 16-bit number: marks it as present and reads it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00718858(void *item, s32 *out) {
     *out = 1;
     return BERDecodeUint2(item, out + 1);
 }
 
-/* The same for a 32-bit value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads an optional packed 32-bit number: marks it as present and reads it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00718878(void *item, s32 *out) {
     *out = 1;
     return BERDecodeUint4(item, out + 1);
 }
 
-/* Encodes a 16-bit value as two big-endian bytes; nothing when there is none.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Packs a 16-bit number as a two-byte whole number, highest byte first. Nothing is written when no value is given.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00717C48(void *ctx, u32 tag, u8 *tagBytes, u16 *in) {
     BerItem item;
     u8 buf[2];

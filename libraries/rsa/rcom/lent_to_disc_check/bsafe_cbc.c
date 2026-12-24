@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_cbc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_cbc.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_cbc.c
 /*
@@ -21,12 +22,19 @@ typedef struct CbcContext {
     unsigned int len;
 } CbcContext;
 
+/* Part of the function table of the usual chaining rule: says how much working memory it needs (16 bytes). Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCQuery(unsigned int *contextLen)
 {
     *contextLen = 16;
     return 0;
 }
 
+/* Part of the function table of the usual chaining rule: takes its three blocks of memory and copies the starting
+   value into two of them. Out: 0, or 16 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
 {
     unsigned int len = info->len;
@@ -45,6 +53,10 @@ int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
     return 0;
 }
 
+/* Part of the function table of the usual chaining rule: scrambles every whole block of the data, first mixing each
+   with the scrambled block before it (the starting value for the first). Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -81,6 +93,10 @@ static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
+/* Part of the function table of the usual chaining rule: unscrambles every whole block of the data, then takes out
+   the mix with the scrambled block before it. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -117,12 +133,19 @@ static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
+/* Part of the function table of the usual chaining rule: ends a message by going back to the starting value. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCFinal(CbcContext *ctx)
 {
     T_memcpy(ctx->ivWork, ctx->iv, ctx->len);
     return 0;
 }
 
+/* Part of the function table of the usual chaining rule: gives the block size. Out: 0, or 11 when it has not been
+   set.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCGetBlockLen(CbcContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -132,12 +155,19 @@ int CBCGetBlockLen(CbcContext *ctx, unsigned int *blockLen)
 
 static int CBCContextDestructor(CbcContext *ctx);
 
+/* Part of the function table of the usual chaining rule: arranges for its memory to be freed with its working
+   record. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)CBCContextDestructor;
     return 0;
 }
 
+/* Wipes and frees the usual chaining rule's three blocks of memory. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int CBCContextDestructor(CbcContext *ctx)
 {
     if (ctx == 0)
@@ -157,6 +187,10 @@ static int CBCContextDestructor(CbcContext *ctx)
     return 0;
 }
 
+/* Part of the function table of the usual chaining rule: sets a new starting value of the same length, used from the
+   next message on. Out: 0, or 6 for another length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CBCResetIV(CbcContext *ctx, ITEM *info)
 {
     if (ctx->len != info->len)

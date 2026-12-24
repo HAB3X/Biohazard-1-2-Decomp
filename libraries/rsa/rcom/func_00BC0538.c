@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0538.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C: R_lockids_free.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define D_00C3F1BC app_locks
@@ -15,6 +16,9 @@ extern void sk_free(STACK *stack);
 
 extern char D_0071D598[];
 
+/* Frees the list of extra lock names, with the library's own lock held.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC0538.c func_00BC0538
 void R_lockids_free(void) {
     func_00BC0748(CRYPTO_LOCK | CRYPTO_WRITE, PAL_APP_LOCK, D_0071D598 /* "./os/lock/../../os/lock/r_lock.c" */, 174);

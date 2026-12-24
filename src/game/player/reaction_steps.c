@@ -161,7 +161,7 @@ void Reaction2A_EnterStep41(DrawObjFull *o) {
 void Actor_EnterStepB6(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xB6);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 #endif

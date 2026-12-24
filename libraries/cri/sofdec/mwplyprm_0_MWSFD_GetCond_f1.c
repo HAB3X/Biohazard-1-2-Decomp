@@ -5,12 +5,13 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Reads a Sofdec condition of the movie player, or of no handle when ply is null.
+/* Reads one numbered setting of a movie player's decoder; with no player, the library-wide default.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetCond

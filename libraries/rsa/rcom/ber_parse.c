@@ -2,20 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_parse.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_parse.c). BER_parse: builds the BER item tree of
    an encoding.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
-/* Builds the BER_ITEM tree in the vector sk from data (dataLen bytes); *outConsumed gets the bytes
- * used. Two states in one loop: 1 reads the next item (a new slot from BER_ITEMS_SK_get, then
- * BER_read_item) and links it as first child or as next sibling; 2 goes up one level. The parent is
- * kept both as a pointer and as an index, because BER_ITEMS_SK_get may move the vector. Errors: 2 out
- * of the buffer, 11 an end of contents outside an indefinite-length item, 12 the end of contents in
- * an item that is not constructed.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads packed bytes into a tree of items. In: `sk`, the list the items are made in; `data`, `dataLen`, the bytes;
+   `outConsumed`, set to the bytes used. Out: 0; 2 when the data ends too soon; 3 for a length that cannot be right;
+   11 or 12 for an end marker or an open-ended length where none is allowed. It works as two alternating steps: step
+   1 reads one item's header and hangs it under its parent or beside its neighbour, going down into containers; step
+   2 climbs back up when a container's contents are used up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_parse.c BER_parse
 int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
     int parentIdx;

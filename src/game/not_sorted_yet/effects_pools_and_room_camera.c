@@ -242,8 +242,8 @@ void Char_StartStepDFSynced(DrawObjFull *o) {
 /* Plays a short motion from a table without a blend, waits for it to end, then makes the character stand.
    File 1 only. */
 void Char_PlayShortMotionThenStand(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -261,7 +261,7 @@ void Char_PlayShortMotionThenStand(DrawObjFull *o) {
         o->unk4E4[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -289,8 +289,8 @@ void Char_PlayShortMotionThenStand(DrawObjFull *o) {
 /* Walks a character to the spot in front of a door, plays a short motion there and then makes it stand.
    File 1 only. */
 void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -317,7 +317,7 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -351,7 +351,7 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled, flag 0x10 (not
+    /* for this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, flag 0x10 (not
        known yet) */
     o->moveFlags |= 0x1D;
     o->unk31[1] = 0xFF;
@@ -395,7 +395,7 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x10; /* what others see it doing: number 0x10 (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54D0);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
@@ -427,7 +427,7 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
         break;
     case 4:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54E0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -449,7 +449,7 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
         break;
     case 7:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54F0);
         break;

@@ -183,7 +183,7 @@ u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end) {
     return p;
 }
 
-/* Tells whether flag 8 of the enemy's flags is clear; what the flag means is not known.
+/* Tells whether flag 8 of the enemy's flags is clear; what the flag is for is not known yet.
    Both games. */
 s8 test_actor_c94_bit8_clear(Thing *t) {
     return !((t->enemyFlags & 8) != 0);

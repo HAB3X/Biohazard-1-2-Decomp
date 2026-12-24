@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define func_002B50E0 sceMc2FormatAsync
 #define func_002BC7E8 signal_shared_libmc2_work_dispatch_semaphore_candidate
 typedef struct { int a; int op; int x8; int xC; } R2B50E0;

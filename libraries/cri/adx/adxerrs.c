@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxerrs.c */
 /* CRI ADXERR: the error reports of the ADX libraries.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxerrs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/svm.h"

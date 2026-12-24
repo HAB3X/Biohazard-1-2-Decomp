@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfx.c */
 /* CRI SFX (conversion of decoded frames for display): the library's work, a handle's start values and its tag block.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
@@ -25,7 +26,7 @@ typedef struct SfxLib {
 extern SfxLib sfx_libwork;
 void SFXSET_SetTblPtn(SfxHn *hn, int value);
 
-/* Clears the library's work, with room for 8 handles, and sets up the colour conversion.
+/* Clears the picture converter's shared record, with room for 8 converters, and sets up the colour conversion.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c sfx_InitLibWork
@@ -37,10 +38,11 @@ void sfx_InitLibWork(void) {
     CFT_Ycc420rgbToArgb8888();
 }
 
-/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
-   declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
-   it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
-/* The first free handle, or 0.
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library declares the
+   identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads it. God
+   Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
+/* Finds a free picture converter record. Out: the record, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c sfx_SearchFreeHn
@@ -59,7 +61,7 @@ SfxHn *sfx_SearchFreeHn(void) {
     return 0;
 }
 
-/* Clears a handle and takes its four conversion tables, 1 KB each, from its work memory.
+/* Clears a picture converter record and gives it its four conversion tables, 1,024 bytes each, from its work memory.
    Games: Both games.
    Versions: Japanese. */
 void sfx_InitHn(SfxHn *hn, int work, int wksize) {
@@ -83,7 +85,7 @@ void sfx_InitHn(SfxHn *hn, int work, int wksize) {
     hn->compo = 0;
 }
 
-/* Gives a handle a conversion table of the caller's; kind 100 says so.
+/* Gives a converter one conversion table supplied by the game, and notes that its tables are the game's own.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetCnvTable
@@ -95,7 +97,7 @@ void SFX_SetCnvTable(SfxHn *hn, int index, int value) {
 // src: DW4 src/cri/sfx.c SFX_SetTagInf
 /* SFX_SetTagInf stands in godhand/cod/0035fc88.c. */
 
-/* The tag block set by SFX_SetTagInf; none and size 0 if there is no valid one.
+/* Gives the tagged information set with SFX_SetTagInf: where it is and how long; nothing and 0 when none is valid.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetTagInf
@@ -111,8 +113,8 @@ void SFX_GetTagInf(SfxHn *hn, char **data, int *size) {
     *size = zinf->size;
 }
 
-/* Whether the picture's user data says that its fields are stored apart.
-   Games: Both games.
+/* Says whether the present picture's extra data marks it as stored in two separate half-images.
+   Games: Both games; File 2 also has its own copy in sfx_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetExtFlag
 int SFX_GetTypeDivField(SfxHn *hn) {

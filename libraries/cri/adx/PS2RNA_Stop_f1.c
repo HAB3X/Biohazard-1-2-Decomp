@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > adx > PS2RNA_Stop_f1.c */
 /* CRI PS2RNA sound output: stopping.
-   From a matched decomp.me scratch (decomp.me/scratch/9gKuN). */
+   From a matched decomp.me scratch (decomp.me/scratch/9gKuN).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef signed int Sint32;
 typedef struct ps2rna_obj *PS2RNA;

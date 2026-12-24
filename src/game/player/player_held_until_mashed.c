@@ -145,7 +145,7 @@ s32 Player_WaitForHelpers(DrawObjFull *o) {
             switch (p->act[1]) {
             case 0xC4:
                 o->act[2]++; /* on to the next piece */
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 return 1;
             case 0xC5:
             case 0xC8:

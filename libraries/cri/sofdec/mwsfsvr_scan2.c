@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_scan2.c */
 /* CRI Sofdec server: the step of a playing player, and the vertical sync step.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -13,8 +14,8 @@ void mwsfsvr_VsyncEnd(void *obj);
 void mwSfdVsync(void);
 int MWSFSVM_LockSync(void);
 
-/* The server's step for a playing player: after the link switch went off, ends the supply once the file list is empty,
-   and marks the player as ended when Sofdec is.
+/* A playing movie player's part of the round. After end-to-end joining was switched off, it tells the decoder no
+   more data is coming once the file queue is empty. When the decoder reports the end, the player is marked "ended".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwlSfdExecDecSvrPlaying
@@ -34,7 +35,7 @@ void mwlSfdExecDecSvrPlaying(MwsfdPly *ply) {
     }
 }
 
-/* The vertical sync step, under the sync lock.
+/* Runs the screen-refresh tick with the time-keeping lock held. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_TimeServer

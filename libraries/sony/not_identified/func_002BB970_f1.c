@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 typedef struct { unsigned char b[16]; } K2BB970;
 typedef struct { K2BB970 k; unsigned char pad[12]; } E2BB970;
 extern E2BB970 D_0026DDD0[];

@@ -2,20 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_ctx_code.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c).
    OP_CTX_free: frees a coder context's items, tables and stack, and the context if it was allocated.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 #include "rcom/r_com.h"
 
-/* Frees the item vector, the three buffers and, if flags has 1, the context itself. */
-/* A pass over the code words that OP_CTX_run will execute: builds the label table (opcode 0x20,
- * label N in the high 16 bits: labels[N] = the index of the word; the table grows with R_realloc and
- * the gaps hold 0xFFFF) and counts the registers used (opcodes 0x10-0x13), allocating ctx->marks
- * with one zeroed word per register. Opcode 0x92 has one more argument word. ctx->codeLen gets the
- * number of words scanned.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Frees a script-runner record: its items, its three working lists and, when it was made with fresh memory, the
+   record itself.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_code.c OP_CTX_free
 #line 115
 

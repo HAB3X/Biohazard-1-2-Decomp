@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpvps2_scan.c */
 /* CRI Sofdec video on the PlayStation 2 (SFMPVP): decoding pictures with Sony's MPEG library, if that is switched on.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
@@ -26,7 +27,7 @@ void sfmpvp_RestoreMpvp(SfdPly *player);
 extern char D_00222598[];
 void viBufFlush(SfdIpuStream *stream);
 
-/* Whether the handle decodes with Sony's MPEG library.
+/* Says whether a decoder uses Sony's movie library and the movie chip.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsSceMpegUsed
@@ -36,7 +37,8 @@ int SFMPVP_IsSceMpegUsed(void *sfd) {
     return mpv->ipu.enabled != 0;
 }
 
-/* The state of the input ring in bytes: its size, the write position, the read position and how much it holds.
+/* Gives the state of the movie chip's input ring in bytes: its size, where writing is, where reading is, and how
+   much it holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetViBufInf
@@ -49,8 +51,9 @@ void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *start, i
     *end = (stream->queuedSct << 11) + stream->restBytes;
 }
 
-/* Sets up Sony's decoder and its input ring in the memory for reference frames; a handle that is only being reset
-   takes the kept decoder state back.
+/* Sets up Sony's movie decoder and the movie chip's input ring for a decoder, in the memory that CRI's decoder would
+   use for reference pictures. A decoder that is only being rebuilt takes its saved Sony decoder state back. Does
+   nothing when Sony's library is not in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Create
@@ -72,6 +75,8 @@ void SFMPVP_Create(void *sfd) {
         ctl->enabled = 0;
         return;
     }
+    /* Step 1. Lay out the memory: Sony's working room, then the ring (524,288 bytes), its copy orders and its
+       time-stamp list, each on a 64-byte boundary. */
     size = cond->max_width * cond->max_height * 9 / 2 + 10240;
     if (mpv->work.w[0] == 0) {
         mpv->work.w[0] = ((int)cond->rfb_adr + 63) & ~63;
@@ -86,6 +91,8 @@ void SFMPVP_Create(void *sfd) {
     work = mpv->work.w[0];
     ring = (vibuf + 0x80000 + 63) & ~63;
     tags = (ring + 0x1010 + 63) & ~63;
+    /* Step 2. Make Sony's decoder and register four functions with it: errors, out of data, stop feeding, carry on
+       feeding. */
     if (SFPLY_GetResetFlg() != 1) {
         sceMpegCreate(mpeg, (unsigned char *)work, size);
         sceMpegAddCallback(mpeg, sceMpegCbError, (sceMpegCallback)mpegError, player);
@@ -95,6 +102,7 @@ void SFMPVP_Create(void *sfd) {
     } else {
         sfmpvp_RestoreMpvp(player);
     }
+    /* Step 3. Make the ring, stopped, and clear the stage's counts. */
     viBufCreate(&ctl->stream, (void *)vibuf, (void *)ring, 256, (SfdIpuEntry *)tags, 512);
     viBufAddDMA(&ctl->stream);
     viBufStopDMA(&ctl->stream);
@@ -113,7 +121,7 @@ void SFMPVP_Create(void *sfd) {
     ctl->value = 0;
 }
 
-/* The text of the last error Sony's decoder reported.
+/* Gives the text of the last error Sony's movie decoder reported.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFD_GetSceErrMessage
@@ -123,7 +131,8 @@ char *SFD_GetSceErrMessage(void *sfd) {
     return mpv->ipu.error.errMessage;
 }
 
-/* Frees the ring and Sony's decoder; a handle that is only being reset keeps the decoder state.
+/* Frees the movie chip's input ring and Sony's decoder. A decoder that is only being rebuilt keeps Sony's decoder:
+   it is reset and its state saved.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Destroy
@@ -142,8 +151,8 @@ void SFMPVP_Destroy(void *sfd) {
     }
 }
 
-/* Writes len bytes of video data into the ring and gives back how many to count as taken. Without Sony's decoder it
-   does nothing.
+/* Writes picture data into the movie chip's input ring. Out: the bytes taken. Without Sony's decoder nothing is
+   written and the whole length is answered.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Put
@@ -157,7 +166,7 @@ int SFMPVP_Put(void *sfd, char *src, int len) {
     return sfmpvp_PutVibuf(&mpv->ipu.stream, src, len);
 }
 
-/* Takes count bytes back off the ring.
+/* Takes `count` bytes back off the movie chip's input ring.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Unput
@@ -171,7 +180,10 @@ int SFMPVP_Unput(void *sfd, int count) {
     return viBufUnput(&mpv->ipu.stream, count);
 }
 
-/* Decodes one picture, with CRI's decoder or Sony's; -3 when Sony's had to be given an end code.
+/* Decodes one picture. With CRI's decoder it does so directly. With Sony's: the picture's data is stepped over in
+   the pipe (the movie chip gets its own copy through the ring), feeding is restarted, Sony's decoder is asked for
+   one picture in the wanted layout, and feeding is stopped again. Out: the decoder's answer; -3 when the chip had to
+   be given a closing mark because the data ran out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_DecodeFrmSj
@@ -208,7 +220,7 @@ int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player) {
     return ipu->endSent ? -3 : result;
 }
 
-/* How many frames Sony's decoder has decoded.
+/* Gives how many pictures Sony's decoder has decoded.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetFrameCount
@@ -218,8 +230,8 @@ int SFMPVP_GetFrameCount(void *sfd) {
     return mpv->ipu.mpeg.frameCount;
 }
 
-/* Whether the ring holds enough pictures to decode one: three, or any number once the stream's end code has come.
-   Always for CRI's decoder.
+/* Says whether the movie chip's ring holds enough to decode a picture safely: three pictures' starts, or any amount
+   once the track's end has arrived. Always yes without Sony's decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsPscEnough
@@ -241,7 +253,7 @@ int SFMPVP_IsPscEnough(void *sfd) {
     return 1;
 }
 
-/* Counts one picture start code less in the ring.
+/* Counts one picture fewer in the movie chip's ring.
    Games: Both games.
    Versions: Japanese. */
 void sfmpvp_ConsumePsc(SfdPly *player) {
@@ -251,7 +263,8 @@ void sfmpvp_ConsumePsc(SfdPly *player) {
     ipu->pscCount--;
 }
 
-/* At the end of the input: lets the rest of the ring go out, and keeps whether an end code ended it.
+/* At the end of the input: lets the rest of the movie chip's ring go out, and notes whether an end mark closed the
+   data.
    Games: Both games.
    Versions: Japanese. */
 void SFMPVP_Flush(SfdPly *player, int endcode) {
@@ -263,8 +276,8 @@ void SFMPVP_Flush(SfdPly *player, int endcode) {
     ipu->value = endcode;
 }
 
-/* The decoder ran out of input: feeds the DMA queue, and once the end was requested and the queue is empty
-   sends the sequence end code, once.
+/* Runs when Sony's decoder has run out of data. It queues whatever more has been written. If the end was asked for
+   and nothing is left, it writes a closing mark into the ring so the chip can finish the picture. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c sfmpvps2_ExecIpu

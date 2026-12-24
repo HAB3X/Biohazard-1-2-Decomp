@@ -2,10 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rsa_pk1.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1.c). rsa_padding_add_pkcs1_type_1: PKCS #1
    block type 1 (00 01 FF..FF 00 message), for signatures. The first argument is not used.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 
+/* Fills data out to a full RSA block the way signatures do: 00 01, then 0xFF bytes, then 00, then the data. Out: 0,
+   or 1 when the data is too long.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1.c rsa_padding_add_pkcs1_type_1
 int rsa_padding_add_pkcs1_type_1(void *rsa, unsigned char *to, int tlen, unsigned char *from, int flen) {
     unsigned char *p;

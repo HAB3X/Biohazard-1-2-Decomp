@@ -5,8 +5,10 @@
    A slot's "program" is a short list of numbers that says which animation the door plays and which model part it uses,
    step by step.
 
+   The two games' code is the same.
+
    Games: Both games.
-   Versions: Japanese. The two games' code is the same. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"

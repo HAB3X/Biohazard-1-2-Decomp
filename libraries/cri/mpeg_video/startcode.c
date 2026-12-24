@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > startcode.c */
 /* CRI MPEG video decoder (MPV): searching for start codes, and B pictures that change nothing.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/startcode.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 #include "cri/mpvbits.h"

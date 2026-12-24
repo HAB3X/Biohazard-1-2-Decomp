@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > system > UTY_TmrToMsec_f2.c */
 /* CRI utilities: timer ticks in milliseconds.
-   From a matched decomp.me scratch (decomp.me/scratch/Ijdtu). */
+   From a matched decomp.me scratch (decomp.me/scratch/Ijdtu).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef long int Sint64;
 

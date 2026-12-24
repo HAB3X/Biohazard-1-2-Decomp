@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > ex_data.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c).
    CRYPTO_EX_DATA_FUNCS_free: frees one registered set of extra-data functions.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/ex_data.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,8 +69,8 @@
 #include "ssl/crypto/cryptlib.h"
 
 /* SSL-C: frees a CRYPTO_EX_DATA_FUNCS.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_EX_DATA_FUNCS_free
 void CRYPTO_EX_DATA_FUNCS_free(a) char *a;
 {

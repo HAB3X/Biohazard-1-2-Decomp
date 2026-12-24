@@ -24,6 +24,14 @@
 #include "results_f2_decls.h"
 #include "enums/scenario.h"
 
+/* The stats page's text colours (0xAARRGGBB): gResultsColours[0] white for the values, and the three words after it,
+   each with a name of its own: pale orange for the headings, green for a row that is marked, dark grey for a heading
+   that is switched on. */
+/* GAME.BIN's Score_GetEventsFoundPercent and Players_CountInPlay (guessed names), which SINGLE.BIN's link knows only
+   by address. */
+#define Score_GetEventsFoundPercent func_00350C40
+#define Players_CountInPlay func_003505D0
+
 SglSprite D_007EEC10[44] = {
     { 23, 0, 0, 392, 64, 16, 32 },
     { 24, 0, 0, 560, 64, 16, 32 },
@@ -104,7 +112,7 @@ void draw_single_item_list_page_f2(void) {
     draw_menu_backdrop_and_border();
     flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
-    draw_single_sprites(D_007EE830, 0x16, 0xFFFFFFFF, 0);
+    draw_single_sprites(gStatsFrameSprites, 0x16, 0xFFFFFFFF, 0);
     draw_single_sprites(D_007EEBB0, 2, D_0024AB30, 0);
     draw_single_sprites(D_007EEBC8, 6, D_0024AB34, 0);
     draw_single_sprites(D_007EEC10, 0x2C, 0xFFFFFFFF, 0);
@@ -116,9 +124,9 @@ void draw_single_item_list_page_f2(void) {
     info = get_results_heading_group(0);
     text = buf;   /* match: the pointer is its own variable, as the matching code has it; not retried plain */
     if (D_003137DD[0] == 0) {
-        sprintf(text, gResultsNamePercentFullWidthFmt, info->unk30, func_00350C40());
+        sprintf(text, gResultsNamePercentFullWidthFmt, info->unk30, Score_GetEventsFoundPercent());
     } else {
-        sprintf(text, gResultsNamePercentFmt, info->unk30, func_00350C40());
+        sprintf(text, gResultsNamePercentFmt, info->unk30, Score_GetEventsFoundPercent());
     }
     set_active_font_cursor_xy(D_007EEE40[0].x, D_007EEE40[0].y);
     draw_text_at_cursor(text);
@@ -168,10 +176,10 @@ void draw_single_item_list_page_f2(void) {
             draw_text_at_cursor(get_message_table_entry_text(gWorldState.files[k]));
         }
     }
-    pos = &D_0024AB38;
+    pos = &gStatsTitlePlace;
     if (gSglText->chapter >= 0 && gSglText->chapter < 12) {
         set_font_square_size(0x20);
-        set_active_font_packed_rgba(D_0024AB3C);
+        set_active_font_packed_rgba(gStatsTitleColour);
         set_active_font_cursor_xy(pos->x, pos->y);
         draw_text_at_cursor(func_001C1EC0(gSglText->chapter));
         draw_text_at_cursor(gResultsSpaceStr);
@@ -360,7 +368,7 @@ s32 run_results_screen_f2(void) {
 }
 #pragma pop
 
-SglPos D_007EEB50[12] = {
+SglPos gStatsHeadingPlaces[12] = {
     { 80, 138 },
     { 80, 162 },
     { 80, 186 },
@@ -374,7 +382,7 @@ SglPos D_007EEB50[12] = {
     { 0, 0 },
     { 0, 0 },
 };
-SglPos D_007EEB80[12] = {
+SglPos gStatsValuePlaces[12] = {
     { 464, 138 },
     { 464, 162 },
     { 464, 186 },
@@ -423,8 +431,8 @@ void draw_single_stats_page_f2(void) {
     char buf[64];
     u16 id;
 
-    /* Take a copy of the rank letters (D_0024AB40), used for the rank row below. */
-    copy = D_0024AB40;
+    /* Take a copy of the rank letters (gResultsRankLetters), used for the rank row below. */
+    copy = gResultsRankLetters;
     /* Part 1, the background. Depth writing off (RS_ZWRITE 0: flat pictures need no depth). Draw the background
        picture dimmed, the menu's backdrop and border over it, then the picture again with colour 0. */
     flSetRenderState(RS_ZWRITE, 0);
@@ -434,47 +442,48 @@ void draw_single_stats_page_f2(void) {
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
     /* Part 2, the boxes and small pictures. First the page's frame: 0x16 (22) pieces at full colour (0xFFFFFFFF
        draws a picture untinted). */
-    draw_single_sprites(D_007EE830, 0x16, 0xFFFFFFFF, 0);
-    /* Then the page's 32 pictures (D_007EE940), one at a time so that some can be left out. The first eight are
+    draw_single_sprites(gStatsFrameSprites, 0x16, 0xFFFFFFFF, 0);
+    /* Then the page's 32 pictures (gStatsPageSprites), one at a time so that some can be left out. The first eight are
        tinted 0xFF2006C0; scenarios 6 to 8 leave out number 5. */
     for (i = 0; i < 8; i++) {
         if (i == 5 && gSglText->chapter >= 6 && gSglText->chapter <= 8) {
             continue;
         }
-        draw_single_sprites(&D_007EE940[i], 1, 0xFF2006C0, 0);
+        draw_single_sprites(&gStatsPageSprites[i], 1, 0xFF2006C0, 0);
     }
     /* The other 24 are untinted; scenarios 6 to 8 leave out numbers 0x17 to 0x19 (23 to 25). */
     for (i = 8; i < 32; i++) {
         if (i >= 0x17 && i < 0x1A && gSglText->chapter >= 6 && gSglText->chapter <= 8) {
             continue;
         }
-        draw_single_sprites(&D_007EE940[i], 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(&gStatsPageSprites[i], 1, 0xFFFFFFFF, 0);
     }
-    /* The blinking cursor, then one of two pictures chosen by the byte D_00491347 (what it records is not known),
-       four more fixed pictures, and two marks that are drawn only when their switch is on: D_0038AE26 (the time
-       row's mark) and D_0038AE25 (the points row's mark). The same two switches colour those rows' values below. */
+    /* The blinking cursor, then one of two pictures chosen by the byte D_00491347 (what it records is not known), four
+       more fixed pictures, and two marks that are drawn only when their switch is on: gResultsTimeMarked (the time
+       row's mark) and gResultsPointsMarked (the points row's mark). The same two switches colour those rows' values
+       below. */
     draw_animated_cursor();
     if (D_00491347[0] != 0) {
         draw_single_sprites(D_007EEACC, 1, 0xFFFFFFFF, 0);
     } else {
         draw_single_sprites(D_007EEAC0, 1, 0xFFFFFFFF, 0);
     }
-    draw_single_sprites(D_007EEAD8, 4, 0xFFFFFFFF, 0);
-    if (D_0038AE26[0] != 0) {
-        draw_single_sprites(D_007EEB1C, 1, 0xFFFFFFFF, 0);
+    draw_single_sprites(gStatsFixedSprites, 4, 0xFFFFFFFF, 0);
+    if (gResultsTimeMarked[0] != 0) {
+        draw_single_sprites(gStatsTimeMarkSprite, 1, 0xFFFFFFFF, 0);
     }
-    if (D_0038AE25[0] != 0) {
-        draw_single_sprites(D_007EEB28, 1, 0xFFFFFFFF, 0);
+    if (gResultsPointsMarked[0] != 0) {
+        draw_single_sprites(gStatsPointsMarkSprite, 1, 0xFFFFFFFF, 0);
     }
     /* Part 3, the headings. Text goes in front of the pictures (draw order -2), in letters 0x14 (20) dots square, in
-       the heading colour (D_007EE7F4). head is the list of heading words in the player's language and D_007EEB50
+       the heading colour. head is the list of heading words in the player's language and gStatsHeadingPlaces
        the list of places on screen, one for each heading. */
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
-    set_active_font_packed_rgba(D_007EE7F4[0]);
+    set_active_font_packed_rgba(gResultsHeadingColour[0]);
     head = (char **)get_results_heading_group(0);
-    pos = D_007EEB50;
+    pos = gStatsHeadingPlaces;
     /* The first six headings. Scenarios 6 to 8 put heading 0xD (13) where heading 4 goes; scenarios 6 to 11 skip
        heading 5 (its place is passed over). */
     for (i = 0; i < 6; i++) {
@@ -493,37 +502,37 @@ void draw_single_stats_page_f2(void) {
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(head[k]);
     }
-    /* Headings 6 and 7 are each drawn in the heading colour, or in a second colour (D_007EE7FC) when their switch
+    /* Headings 6 and 7 are each drawn in the heading colour, or in dark grey when their switch
        is on (D_0038AE14 and D_0038AE15: bytes the game sets during play). */
     if (D_0038AE14[0] == 0) {
-        set_active_font_packed_rgba(D_007EE7F4[0]);
+        set_active_font_packed_rgba(gResultsHeadingColour[0]);
     } else {
-        set_active_font_packed_rgba(D_007EE7FC[0]);
+        set_active_font_packed_rgba(gResultsGreyColour[0]);
     }
     set_active_font_cursor_xy(pos[0].x, pos[0].y);
     draw_text_at_cursor(head[6]);
     if (D_0038AE15[0] == 0) {
-        set_active_font_packed_rgba(D_007EE7F4[0]);
+        set_active_font_packed_rgba(gResultsHeadingColour[0]);
     } else {
-        set_active_font_packed_rgba(D_007EE7FC[0]);
+        set_active_font_packed_rgba(gResultsGreyColour[0]);
     }
     set_active_font_cursor_xy(pos[1].x, pos[1].y);
     draw_text_at_cursor(head[7]);
-    /* Heading 9 in bigger letters (0x18, 24 dots) and the value colour (D_007EE7F0). p8 is where heading 8, the
+    /* Heading 9 in bigger letters (0x18, 24 dots) and the value colour (white). p8 is where heading 8, the
        word for the rank row, is kept: the rank row below uses it. */
     p8 = head + 8;
     set_font_square_size(0x18);
-    set_active_font_packed_rgba(D_007EE7F0[0]);
+    set_active_font_packed_rgba(gResultsColours[0]);
     set_active_font_cursor_xy(pos[2].x, pos[2].y);
     draw_text_at_cursor(head[9]);
-    /* Part 4, the nine values. D_007EEB80 lists where each goes. Each turn of the loop makes one value's text,
+    /* Part 4, the nine values. gStatsValuePlaces lists where each goes. Each turn of the loop makes one value's text,
        then draws it; the letter size and colour start the same for all and a value may change them. */
-    for (j = 0, at = D_007EEB80; j < 9; j++) {
+    for (j = 0, at = gStatsValuePlaces; j < 9; j++) {
         x = at->x;
         y = at->y;
         at++;
         set_font_square_size(0x14);
-        set_active_font_packed_rgba(D_007EE7F0[0]);
+        set_active_font_packed_rgba(gResultsColours[0]);
         switch (j) {
         case 0:
             /* Value 0, a name. When D_0047C8F8 holds a character number (it is kept one too high, so 0 can stand
@@ -545,34 +554,35 @@ void draw_single_stats_page_f2(void) {
             text = get_mode_and_difficulty_label(gGameDifficulty[0] + 0xA);
             break;
         case 2:
-            /* Value 2, a percentage (func_00350C40 works it out). D_003137DD picks the form of the text: 0 writes it
-               in the wide Japanese digits, anything else in narrow ones. */
+            /* Value 2, a percentage of the scenario's events found (Score_GetEventsFoundPercent). D_003137DD picks the
+               form of the text: 0 writes it in the wide Japanese digits, anything else in narrow ones. */
             text = buf;
             if (D_003137DD[0] == 0) {
-                sprintf(text, gResultsPercentFullWidthFmt, func_00350C40());
+                sprintf(text, gResultsPercentFullWidthFmt, Score_GetEventsFoundPercent());
             } else {
-                sprintf(text, gResultsPercentFmt, func_00350C40());
+                sprintf(text, gResultsPercentFmt, Score_GetEventsFoundPercent());
             }
             break;
         case 3:
-            /* Value 3, the rank and the time: the word for "rank", the rank's letter (D_0038AE27 picks it from the
-               copied letters), then hours, minutes and seconds. Drawn in the highlight colour (D_007EE7F8) when the
+            /* Value 3, the rank and the time: the word for "rank", the rank's letter (gResultsRankNo picks it from the
+               copied letters), then hours, minutes and seconds. Drawn in green when the
                time row's switch is on. */
             text = buf;
-            sprintf(text, gResultsTimeFmt, p8[0], copy.v[D_0038AE27[0]], gSglText->hours, gSglText->minutes,
+            sprintf(text, gResultsTimeFmt, p8[0], copy.v[gResultsRankNo[0]], gSglText->hours, gSglText->minutes,
                     gSglText->seconds);
-            if (D_0038AE26[0] != 0) {
-                set_active_font_packed_rgba(D_007EE7F8[0]);
+            if (gResultsTimeMarked[0] != 0) {
+                set_active_font_packed_rgba(gResultsMarkedColour[0]);
             }
             break;
         case 4:
-            /* Value 4. Scenarios 6 to 8: this player's points. The others: a count (func_003505D0 works it out). */
+            /* Value 4. Scenarios 6 to 8: this player's points. The others: how many players are still in the game
+               (Players_CountInPlay). */
             if (gSglText->chapter >= 6 && gSglText->chapter <= 8) {
                 text = buf;
                 sprintf(text, gResultsNumberSpaceFmt, gWorldState.points[gGamePlayerNo[0]]);
             } else {
                 text = buf;
-                sprintf(text, gResultsNumberPaddedFmt, func_003505D0());
+                sprintf(text, gResultsNumberPaddedFmt, Players_CountInPlay());
             }
             break;
         case 5:
@@ -608,13 +618,13 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 8:
-            /* Value 8, the points total (D_0038ADD4), in bigger letters. Drawn in the highlight colour when the
+            /* Value 8, the points total (gResultsPointsTotal), in bigger letters. Drawn in green when the
                points row's switch is on. */
             set_font_square_size(0x18);
             text = buf;
-            sprintf(text, gResultsPointsFmt, D_0038ADD4[0]);
-            if (D_0038AE25[0] != 0) {
-                set_active_font_packed_rgba(D_007EE7F8[0]);
+            sprintf(text, gResultsPointsFmt, gResultsPointsTotal[0]);
+            if (gResultsPointsMarked[0] != 0) {
+                set_active_font_packed_rgba(gResultsMarkedColour[0]);
             }
             break;
         }
@@ -625,15 +635,17 @@ void draw_single_stats_page_f2(void) {
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(text);
     }
-    /* Part 5, the scenario's name in large letters (0x20, 32 dots) at the place D_0024AB38 and in the colour
-       D_0024AB3C, a space, then its caption in smaller letters just after the name (the name's width is measured to
-       find where) and 8 dots lower. func_001C1EC0 gives the name and func_001C1EF0 the caption. */
-    pos = &D_0024AB38;
+    /* Part 5, the scenario's name in large letters (0x20, 32 dots) at the place gStatsTitlePlace and in the colour
+       gStatsTitleColour, a space, then its English name in smaller letters just after it (the name's width is measured
+       to find where) and 8 dots lower. func_001C1EC0 gives the name in the game's language and func_001C1EF0 the
+       English one: for example the Japanese words for "first steps" and "roar" beside "training ground" and "wild
+       things". */
+    pos = &gStatsTitlePlace;
     if (gSglText->chapter >= 0 && gSglText->chapter <= 11) {
         s32 w;
 
         set_font_square_size(0x20);
-        set_active_font_packed_rgba(D_0024AB3C);
+        set_active_font_packed_rgba(gStatsTitleColour);
         set_active_font_cursor_xy(pos->x, pos->y);
         draw_text_at_cursor(func_001C1EC0(gSglText->chapter));
         draw_text_at_cursor(gResultsSpaceStr);

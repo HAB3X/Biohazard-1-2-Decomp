@@ -264,9 +264,9 @@ void update_item_page(void) {
         case 1:
             break;
         }
-        /* Turn the angle that spins the item's 3D picture (unk6) a little: 0x100 a frame, where 0x10000 is a full
+        /* Turn the angle that spins the item's 3D picture (itemSpin) a little: 0x100 a frame, where 0x10000 is a full
            turn (draw code in menu_sprite_packets_f1.c turns the picture by it). */
-        gUiScreen->unk6 += 0x100;
+        gUiScreen->itemSpin += 0x100;
     }
 }
 

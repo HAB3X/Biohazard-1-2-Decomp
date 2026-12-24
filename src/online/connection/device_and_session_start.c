@@ -26,11 +26,15 @@ void module_load_00232F60();
    Versions: Japanese. */
 // src: MH1 0x00233A00
 int DeviceModuleInitialize_blocking(void) {
+    /* Clear the saved settings and the device choice. */
     InetSramInitialize();
     DeviceSelectInitialize();
     Device_driver_rollbacked = 0;
     Device_get_usb_id_r_no = 0;
+    /* Load the network program, with no arguments (lit_347_0036CE08 is an empty text). */
     module_load_00232F60(INET_AVETCP_LOCATION, 1, lit_347_0036CE08, 0, 0);
+    /* lit_456_0036CE10 is "dev9", the driver of the slot Sony's network adaptor sits in: when it is loaded, the
+       adaptor goes in the device table. */
     if (0 <= sceSifSearchModuleByName(lit_456_0036CE10)) {
         DeviceWork[NET_DEV_SCE_SLOT].type = Sce_device_list[0];
         DeviceWork[NET_DEV_SCE_SLOT].driver = Sce_device_list[1];
@@ -38,8 +42,10 @@ int DeviceModuleInitialize_blocking(void) {
         DeviceWork[NET_DEV_SCE_SLOT].productId = Sce_device_list[3];
         DeviceWork[NET_DEV_SCE_SLOT].vendor = (char *)Sce_device_list[5];
         DeviceWork[NET_DEV_SCE_SLOT].product = (char *)Sce_device_list[6];
-        DeviceWork[NET_DEV_SCE_SLOT].status = 0x21;   /* meaning unknown (unknowns.tsv) */
+        DeviceWork[NET_DEV_SCE_SLOT].status = 0x21;   /* what 0x21 says is not known yet (unknowns.tsv) */
     }
+    /* Load the USB device searcher and link to it: 0x01270010 is the number it answers calls on. Then read which
+       devices are plugged in. */
     module_loadhigh(INET_USBSRCH_LOCATION, 0, 0, 0, 0);
     bind_rpc_blocking(Search_sif, 0x01270010);
     DeviceUpdateStatus();

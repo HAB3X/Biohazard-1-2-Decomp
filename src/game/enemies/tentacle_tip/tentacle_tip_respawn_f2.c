@@ -22,11 +22,14 @@
 
    The pieces, by the number in act[2]:
         0     hide it, at full colour and its type's size; if the room's record says it stays dead (2), stop (0xFF)
-        1     wait (timer1); then move to the respawn point, tell the other players (message 0x32) and start
+        1     wait (timer1); then move to the respawn point, tell the other players (message 0x32: its hidden step) and
+        start
               action 5, step 1. With no respawn point in the room: stop (0xFF)
 
+   How the games differ: File 1's copy refills its health and starts step 9.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy refills its health and starts step 9. */
+   Versions: Japanese. */
 void TentacleTip_RespawnF2(Thing *t) {
     SpawnRecord *record;
     f32 f;

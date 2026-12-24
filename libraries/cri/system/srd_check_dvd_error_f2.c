@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > system > srd_check_dvd_error_f2.c */
 /* CRI SRD sector reads: the drive's error.
-   From a matched decomp.me scratch (decomp.me/scratch/y8to5). */
+   From a matched decomp.me scratch (decomp.me/scratch/y8to5).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int s32;
 typedef char Sint8;

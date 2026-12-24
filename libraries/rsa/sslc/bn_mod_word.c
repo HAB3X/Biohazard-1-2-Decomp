@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bn_mod_word.c */
 /* Source: decompiled for this project; the code follows SSLeay's crypto/bn/bn_word.c (see THIRD_PARTY.md).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* NETHTTP.BIN: RCOM's bignum library: the remainder of a bignum by a word, half a word at a time. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -2,12 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitems_free.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_free.c).
    R_EITEMS_free: frees a list, its items and its compacted block.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_com.h"
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
 
+/* Frees a list of named values and every value in it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitems_free.c R_EITEMS_free
 #line 10
 

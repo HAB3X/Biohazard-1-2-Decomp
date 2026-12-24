@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_scan2.c */
 /* CRI ADX player: the pan and the balance.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXRNA_GetOutBalance func_0012C5D0
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */

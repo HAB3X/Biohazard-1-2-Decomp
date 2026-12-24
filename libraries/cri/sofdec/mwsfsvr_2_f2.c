@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfsvr_2_f2.c */
 /* CRI Sofdec server: its vertical sync function.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/svm.h"
 
@@ -13,7 +14,7 @@ enum {
 
 extern int mwsfsvr_vsync_svr_id;
 
-/* Registers a function to run at each vertical sync and keeps its number.
+/* Registers a function to run on the screen-refresh round, and keeps the slot it was given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryVfunc

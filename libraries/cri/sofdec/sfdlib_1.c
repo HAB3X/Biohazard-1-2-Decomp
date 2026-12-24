@@ -2,13 +2,14 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdlib_1.c */
 /* CRI Sofdec library: starting the player and the header parts.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfd_InitModules sflib_InitSub
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
 void SFPLY_Init(void);
 
-/* Starts the player and the header parts.
+/* Starts the decoder's playing part and header part.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitModules

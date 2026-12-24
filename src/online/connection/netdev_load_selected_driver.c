@@ -20,7 +20,8 @@ void module_load_00232F60();
      a network adaptor     the glue module, then the parts that get an address from the network (DHCP) and that log
                            in over the cable (PPP)
      another dial-up device (ISDN adaptors and the like)  its own driver, then the same two parts as a modem
-   It notes which kind was loaded (LoadedDeviceType). It does nothing once the driver has been taken out again
+   It notes which kind was loaded (LoadedDeviceType): a modem for both the telephone modem and the other dial-up
+   devices, as they connect the same way. It does nothing once the driver has been taken out again
    (Device_driver_rollbacked). Out: always 1.
 
    Games: Both games.
@@ -32,12 +33,15 @@ int DeviceLoadDriver(void) {
     if (Device_driver_rollbacked != 0) {
         return 1;
     }
+    /* lit_317_0036CDD0 is "Capcom_USB_Device_Searcher": take the device searcher out of memory if it is there.
+       lit_347_0036CE08, passed below, is an empty text (no arguments). */
     r = sceSifSearchModuleByName(lit_317_0036CDD0);
     if (0 <= r) {
         module_unload_00232D00(r);
     }
     switch (CurDevice->type) {
     case NET_DEV_MODEM:
+        /* A telephone modem: its driver, the dial-up part, the modem helper, and the link. */
         switch (CurDevice->driver) {
         case NET_MODEM_CXTMDM:
             module_load_00232F60(INET_CXTMDM_LOCATION, 0, 0, 0, 0);
@@ -52,12 +56,14 @@ int DeviceLoadDriver(void) {
         LoadedDeviceType = NET_DEV_MODEM;
         break;
     case NET_DEV_ETHERNET:
+        /* A network adaptor: the glue module, then the address (DHCP) and log-in (PPP) parts. */
         module_load_00232F60(INET_DEVGLUE_LOCATION, 1, lit_347_0036CE08, 0, 0);
         module_load_00232F60(INET_AVEDHCP_LOCATION, 0, 0, 0, 0);
         module_load_00232F60(INET_AVEPPP_LOCATION, 1, lit_347_0036CE08, 0, 0);
         LoadedDeviceType = NET_DEV_ETHERNET;
         break;
     case NET_DEV_PPP_OTHER:
+        /* Another dial-up device: its own driver, then the same parts as a modem; it is noted as a modem. */
         switch (CurDevice->driver) {
         case NET_MODEM_OSTMDM:
             module_load_00232F60(INET_OSTMDM_A_LOCATION, 0, 0, 0, 0);

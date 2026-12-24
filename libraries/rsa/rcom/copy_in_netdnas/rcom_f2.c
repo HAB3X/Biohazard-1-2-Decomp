@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_f2.c */
 /* netdnas, File 2 only: functions of the RSA RCOM library that the library list does not link. The bodies are the library's
    own; the #defines below stand for this overlay's names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define ASN_DecodeAny f2_func_00709488
@@ -16,7 +17,7 @@
 #include "rcom/umempool.h"
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeAny
-/* Decodes one element and checks that its identifier is `type`; out gets the contents.
+/* Unpacks one item and checks it is of the expected kind. Out: 0 with its contents in `out`, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_DecodeAny(unsigned int type, unsigned char *data, unsigned int len, ITEM *out)
@@ -38,6 +39,9 @@ bad:
     return 0;
 }
 
+/* Takes a block the pool will own and copies data into it. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAllocAndCopy
 int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *src, unsigned int size)
 {
@@ -49,7 +53,8 @@ int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *s
 }
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAdoptData
-/* Adopts the block without a destructor; if the pool cannot grow, the block is cleared and freed here.
+/* Puts an existing block under a pool's care. If the pool's list cannot grow, the block is wiped and freed here.
+   Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size)

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_infocache.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_infocache.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
@@ -9,7 +10,7 @@
  */
 #include "rcom/bsafe.h"
 
-/* Sets up an empty info cache.
+/* Sets up an empty store of settings.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
@@ -19,7 +20,7 @@ void B_InfoCacheConstructor(BsafeInfoCache *cache)
     T_memset(&cache->itemCount, 0, 8);
 }
 
-/* Adds a {key, value} pair to the list, growing it by one; the keys are not checked for a double.
+/* Adds one setting to a store, under the descriptor it belongs to. Out: 0, or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
@@ -34,7 +35,7 @@ int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
     return 0;
 }
 
-/* Finds the first value stored under key; BE_NOT_SUPPORTED when there is none.
+/* Finds the setting kept under a descriptor. Out: 0, or "not supported" when there is none.
    Games: File 2 only.
    Versions: Japanese. */
 int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
@@ -50,7 +51,7 @@ int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
     return BE_NOT_SUPPORTED;
 }
 
-/* Empties the cache and frees what its pool owns.
+/* Empties a store of settings and frees its memory.
    Games: File 2 only.
    Versions: Japanese. */
 void B_InfoCacheReset(BsafeInfoCache *cache)

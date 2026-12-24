@@ -3,6 +3,7 @@
 /* CRI sector reader (SRD): the one read request at a time, from the disc or from the host PC, and the checks around
    Sony's file calls.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/srd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SVM_LockDev SVM_LockRsc
 #define SVM_UnlockDev SVM_UnlockRsc
@@ -213,7 +214,7 @@ void srd_wait_dvd(SrdObj *srd) {
 /* Waits until a read from a file on the developer's computer has ended. (Development consoles could read files from a
    connected computer in place of the disc.) In: `srd`, the reader. It asks the file system again and again; an error
    is stored in the reader, and after 36,864 rounds it gives up with a message.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in cri_srd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait_hst
 void srd_wait_hst(SrdObj *f) {

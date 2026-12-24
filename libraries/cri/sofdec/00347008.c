@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define D_004588D8 D_00221550
 #define D_00458900 D_00221578
@@ -17,6 +18,10 @@ int mwsfsfx_CnvSfxChromaFormat(MwsfdHn *hn);
 int func_00347160(unsigned int flag);
 
 
+/* Fills in the picture converter's details for one movie picture from what the decoder reported: frame or field
+   layout, colour layout, three size values, and two marks.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00347008.c mwsfsfx_SetFrmDetail
 void mwsfsfx_SetFrmDetail(MwsfdHn *hn, MwsfsfxFrm *sfx) {
     MwsfsfxFrmInf *out = &sfx->frm;
@@ -33,6 +38,10 @@ void mwsfsfx_SetFrmDetail(MwsfdHn *hn, MwsfsfxFrm *sfx) {
 }
 
 
+/* Turns the decoder's picture layout number (1 top field, 2 bottom field, 3 whole frame) into the converter's. An
+   unknown number is reported as an error and treated as a whole frame.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00347008.c func_00347080
 int mwsfsfx_CnvPictureStructure(MwsfdHn *hn) {
     int ret = 3;
@@ -55,6 +64,10 @@ int mwsfsfx_CnvPictureStructure(MwsfdHn *hn) {
 }
 
 
+/* Turns the decoder's colour layout number (1, 2 or 3: how finely colour is stored next to brightness) into the
+   converter's. An unknown number is reported as an error and treated as 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00347008.c func_003470F0
 int mwsfsfx_CnvSfxChromaFormat(MwsfdHn *hn) {
     int ret = 1;

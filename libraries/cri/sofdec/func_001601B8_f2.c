@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g3
 /* FILE 2 ONLY | libraries > cri > sofdec > func_001601B8_f2.c */
 /* CRI Sofdec player: the sound volume.
-   From a matched decomp.me scratch (decomp.me/scratch/QxXsS). */
+   From a matched decomp.me scratch (decomp.me/scratch/QxXsS).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define MWSFRNA_GetOutVol func_0015F468
 #define mwSfdGetOutVol func_001601B8
 
@@ -15,7 +17,7 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 MWSFRNA_GetOutVol(MWPLY mwply);
 
-/* The volume of the movie's sound. 0, after an error report, when the player handle is not valid.
+/* Gives the volume of a movie's sound. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME QxXsS.c mwPlyGetAdxtHn

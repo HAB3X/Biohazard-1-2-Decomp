@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/asn.c
 /*
@@ -33,10 +34,10 @@ extern char _A_BeginConstructed;
 extern char _A_EndConstructedSet;
 
 
-/* Copies the contents into the pool of ctx when size is not 0, otherwise keeps the pointer.
- * BER_ERR_ALLOC when the allocation fails.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Adds one item to a packing job, copying its contents into the job's own memory (or just keeping the address when
+   no size is given). Out: 0, or an error when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
     void *buf;
@@ -53,10 +54,10 @@ int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *da
 }
 
 
-/* Appends {data, size, tag, tagBytes} to the elements of ctx; a tag 31 needs its tag number octets
- * (BER_ERR_DATA). The array grows by 10 elements, all allocated.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Adds one item to a packing job's list without copying its contents. The list grows 10 places at a time. Out: 0; an
+   error when a large kind number comes without its extra bytes, or memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
     unsigned int newCap;
@@ -100,9 +101,9 @@ int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, v
     return 0;
 }
 
-/* Finds the first top-level entry of the template whose tag is `tag`; *out gets the entry or 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Finds the first top-level entry of a template with a given kind number; gives the entry, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
 {
     int count;
@@ -123,9 +124,10 @@ notfound:
     *out = 0;
 }
 
-/* The PrintableString characters: A-Z a-z 0-9 space ' ( ) + , - . / : = ?
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Says whether text uses only the characters the "printable string" kind allows: letters, digits, space and a few
+   punctuation marks. Out: 1 when it does.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_IsPrintableString(char *data, unsigned int len)
 {
     unsigned int i;
@@ -166,10 +168,9 @@ valid:
     return 1;
 }
 
-/* Counts the entries of the template that make up one top-level element, following the nesting of
- * the constructed entries (0x20, 0x1400) and their 0x103 ends. *outCount is updated at every step.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Counts how many template entries make up one top-level item, following containers down to their ends.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
 {
     unsigned int flags;
@@ -198,11 +199,10 @@ void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
     }
 }
 
-/* The encoded length of one top-level element from elems[0]: recursive on constructed values,
- * iterative on 0x800 segments, plus the header from _A_EncodeType. *idxOut gets the number of
- * elements used. 0x802 when the sum overflows.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Works out the packed length of one top-level item in a packing job, with everything inside it and its header. Out:
+   0, or an error when the sum is too large.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
                      AsnElement **elems)
 {
@@ -248,11 +248,11 @@ int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
     return 0;
 }
 
-/* Serializes one element and its children backwards from the end of the buffer, so that each
- * header, known only after its contents, lands in front of them. In a SET the new element is moved
- * to its DER position (_A_FindPositionInSet).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Writes one item and everything inside it into memory backwards, from the end, so that each header, whose length is
+   only known after its contents, lands in front of them. Inside a "set", each new member is moved to its sorted
+   place, as the strict packing rules require.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void _A_ConstructElement(char *base, unsigned int *lenOut, unsigned int size,
                          unsigned int *idxOut, AsnElement **elems, unsigned int i)
 {
@@ -305,10 +305,10 @@ encode:
     }
 }
 
-/* Finds the offset from data at which target/targetLen goes in a SET sorted on the encodings;
- * totalLen when it goes last. Returns the error of _A_DecodeType, if any.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Finds where a new member belongs in a "set" whose members are kept sorted by their packed bytes. Out: 0 with the
+   place, or an error from reading a member.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int targetLen,
                           unsigned char *data, unsigned int totalLen)
 {
@@ -343,10 +343,10 @@ int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int target
 }
 
 
-/* The total length (header, contents and end of contents) of an indefinite-length element: decodes
- * its header, then walks the contents recursively up to the 00 00 octets.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Works out the whole length of an open-ended item (header, contents and end marker) by reading through its contents
+   to the two zero bytes that end it. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_GetIndefiniteElementLen(unsigned int *outLen, unsigned char *data, unsigned int maxlen)
 {
     unsigned int tag;
@@ -377,6 +377,9 @@ int _A_GetIndefiniteElementLen(unsigned int *outLen, unsigned char *data, unsign
     return 0;
 }
 
+/* Keeps the name of the item whose packing failed, freeing any earlier one; the job now owns the text.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ASN_SetEncodeFieldName(AsnEncodeCtx *ctx, char *name)
 {
     if (ctx->encodeFieldName != 0)
@@ -384,6 +387,9 @@ void ASN_SetEncodeFieldName(AsnEncodeCtx *ctx, char *name)
     ctx->encodeFieldName = name;
 }
 
+/* Keeps the name of the item whose unpacking failed, freeing any earlier one.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ASN_SetDecodeFieldName(BER_ELEMENT *item, char *name)
 {
     if (item->decodeFieldName != 0)
@@ -391,11 +397,11 @@ void ASN_SetDecodeFieldName(BER_ELEMENT *item, char *name)
     item->decodeFieldName = name;
 }
 
-/* Builds the hierarchical field name "<ctx->name>[<index>].<name>" in the buffer of `name`, growing
- * it in place; index (unsigned)-1 is no index. Returns its first argument, a status passed
- * through.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Builds the full name of a failing item for an error report, such as "certificate[2].serial", by putting the
+   present level's name (and place number, if any) in front of what the levels below gave. Out: the status it was
+   given, passed through.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
                           unsigned int index, char **out)
 {
@@ -452,10 +458,9 @@ int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
     return status;
 }
 
-/* Removes the first field of a hierarchical name, "a.b.c" -> "b.c", in place; with no '.' the
- * buffer is freed and *p set to 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Removes the first part of a dotted name in place ("a.b.c" becomes "b.c"); a name with no dot is freed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void _A_StripFirstField(char **p)
 {
     unsigned int i;

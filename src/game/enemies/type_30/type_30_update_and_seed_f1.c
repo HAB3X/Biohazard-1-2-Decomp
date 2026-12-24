@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > type 30 > type_30_update_and_seed_f1.c */
-/* Enemy type 30, not identified. */
+/* Enemy type 30, File 1: its frame update, and choosing the variant of a new step.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -14,25 +17,34 @@
 
 
 
+/* Functions from other files. */
 void Char_RotatedDisplacement(Thing *t);
 void Enemy30_SetStepTimers(Thing *t);
 
-/* The enemy's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its
-   current action, moves it and tells the others what it did.
-   File 1 only. */
+/* Enemy type 30's whole frame. It runs once a frame for each such enemy in the room.
+
+   In order: remember where it was, reset this frame's flags, look at its target, let a knock-down wear off, take any
+   hit, run its current action, let the animation move it, run any knock-backs, and tell the other players' machines
+   what changed. In: t, the enemy. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy30_Update(Thing *t) {
     s32 result;
 
+    /* Remember last frame's position and angles. */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
+    /* This frame's flags start afresh: 0x14 is "nothing can hit it" (4) and flag 0x10 (not known yet). */
     t->moveFlags = 0x14;
     t->noFloor = 0;
     t->skipRootMotion = 0;
     t->noHitTimer = 0;
-    t->tellOthers = 0;
-    t->enemyFlags &= ~0x100;
-    Enemy_UpdateTargetRelation(t, t->target);
-    Enemy_DecayKnockDown(t);
+    t->tellOthers = 0; /* nothing to tell the others yet */
+    t->enemyFlags &= ~0x100; /* enemy flag 0x100 off (not known yet) */
+    Enemy_UpdateTargetRelation(t, t->target); /* the distance and angle to its target */
+    Enemy_DecayKnockDown(t); /* being worn down wears off over time */
+    /* A hit landed: take it. The answer is 1 when its timers must be set again, 2 or more for other changes. */
     if (t->hitPending != 0) {
         result = Enemy30_OnHit(t) & 0xFF;
         if (result != 0) {
@@ -42,23 +54,31 @@ void Enemy30_Update(Thing *t) {
             Enemy_SendChangedMessage(t, 2);
         }
     }
+    /* When it has no health left, partners ignore it. */
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
-    t->unkC29 = t->posture;
-    D_006DACB0[t->act[0]](t);
+    t->unkC29 = t->posture; /* remember its posture (not known yet what for) */
+    D_006DACB0[t->act[0]](t); /* run its current action (the table is in step_tables_f1.c) */
     if (t->skipRootMotion == 0) {
-        Char_RotatedDisplacement(t);
+        Char_RotatedDisplacement(t); /* let the animation move it */
     }
-    Enemy_RunKnockbacks(t, D_006DAD40, t->unkCD8);
-    Enemy_SendChangedMessage(t, t->tellOthers);
+    Enemy_RunKnockbacks(t, D_006DAD40, t->unkCD8); /* pushes from hits and from others */
+    Enemy_SendChangedMessage(t, t->tellOthers); /* tell the other players' machines what changed (0 sends nothing) */
 }
 
-/* Picks act[3], the variant of the current action and step: at random for action 1 step 6 and action 4 steps 3 and 7,
-   by the distance to its target for action 2 step 0, or bytes 0xD0C and 0xD0D packed into one for action 2 step 1.
-   File 1 only. */
+/* Choose act[3], the variant of the step that is starting:
+    action 1, step 6 (the chase): which side it weaves to first, at random;
+    action 2, step 0 (the leap): how far the target is: 0 under 100 units, 1 under 200, 2 farther;
+    action 2, step 1 (the hold): the player it holds and the point on that player, four bits each;
+    action 4, steps 3 and 7 (dead): one of eight at random.
+
+   When the game runs it: as each step starts, from Enemy30_SetStepTimers. In: t, the enemy. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void seed_actor_variant(Thing *t) {
     if (t->act[0] == 1) {
         switch (t->act[1]) {

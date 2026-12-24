@@ -300,7 +300,7 @@ void func_005D6320(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Actor_ChangeMotionSlow(a, 0xC, 0.0f);
         break;
@@ -647,7 +647,7 @@ s32 Char_WakeOnButton(ActorD *a) {
             Char_SaveStart(a); /* remember where it stands as this begins */
             Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
             Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
-            Char_SendUpdate(a, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(a, 1); /* (online) send its new step to the other players' machines */
             Char_RunAction(a);
             return 1;
         }

@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0 -DSKIP_ASM
 /* BOTH GAMES | libraries > sony > libkernl > libkernl_1.c */
 /* From Shin Megami Tensei III's decomp (Megami-Decomps/smt3-decomp, used with the owner's permission): src/smt3/sdk/libkernl.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/common_12.h"

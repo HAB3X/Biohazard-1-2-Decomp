@@ -3,7 +3,9 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's
    permission): src/lib/func_002B6258.c, its sceMc2Chmod, once for each of libmc2's other synchronous calls: each
    starts its ...Async call and waits for it. Outbreak's ...Async calls take a plain int third argument (the
-   donor's takes an unsigned short, which would add a 16-bit mask); everything else is the donor's. */
+   donor's takes an unsigned short, which would add a 16-bit mask); everything else is the donor's.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 #define sceMc2Sync2 func_00181D30
 

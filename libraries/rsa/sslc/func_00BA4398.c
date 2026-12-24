@@ -3,15 +3,16 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_zexpand: raises the number's word array to at least words entries, zeroing the new ones, without changing its
    length.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
 /* @bug: bn_expand2's failure is not checked, so after a failed allocation the zeros are written past the old words.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4398.c func_00BA4398
 void bn_zexpand(BIGNUM *number, int words) {
     int i;

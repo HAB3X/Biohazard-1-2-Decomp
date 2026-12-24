@@ -34,8 +34,10 @@ s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, u32 mask, s32 a, u8 *out);
         any other player: when not hidden from the enemy
         a partner or enemy: when no wall stands between the two
 
+   How the games differ: File 1's copy is in targeting.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in targeting.c. */
+   Versions: Japanese. */
 s8 Enemy_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
     f32 dist;
     s32 blocked;

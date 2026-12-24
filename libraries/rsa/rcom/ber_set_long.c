@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_set_long.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_set_long.c). BER_ITEM_set_long: encodes a long as
    the contents of a BER INTEGER item.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -12,10 +13,12 @@
 /* a static of BER_ITEM_set_long in the donor; it stays in the game's data */
 extern const unsigned char D_0071B3C0[1];
 
-/* @bug: a negative value is written as its magnitude with the top bit set, not in two's complement as
+/* Makes a packed item hold a whole number, in as few bytes as it needs. Memory for the bytes is taken if the caller
+   gives none. Out: 0, or 2 when memory runs out.
+   @bug: a negative value is written as its magnitude with the top bit set, not in two's complement as
    BER_ITEM_get_long reads it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_set_long.c BER_ITEM_set_long
 int BER_ITEM_set_long(BER_ITEM *item, long value, void *outBufArg) {
     int isNeg;

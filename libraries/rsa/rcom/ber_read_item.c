@@ -2,18 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_read_item.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
    BER_read_item: decodes one item's tag and length from a buffer.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
-/* Decodes the BER header (identifier and length) in buf into the fields of the item and returns 0.
- * 2: the buffer is too short; 1: a tag of more than 32 bits; 3: a long-form length of more than 4
- * bytes. A multi-byte tag goes on while bit 0x80 is clear, the opposite of BER. */
-/* @bug: a multi-byte tag ends at the first byte with bit 0x80 set, the opposite of BER's continuation bit.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads one packed item's header from bytes: its class and kind number, then its length, and notes where its
+   contents begin. Out: 0; 1 for a kind number too large; 2 when the data ends too soon; 3 for a length of more than
+   8 bytes. A length byte of 0x80 marks an open-ended item, closed later by an end marker.
+   @bug: a multi-byte tag ends at the first byte with bit 0x80 set, the opposite of BER's continuation bit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_read_item
 int BER_read_item(BER_ITEM *item, unsigned char *buf, unsigned long len) {
     unsigned int pos;

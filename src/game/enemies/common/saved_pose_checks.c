@@ -12,8 +12,10 @@
 
    Only the types with a function here are listed; each comment gives the type's place in the table.
 
+   How the games differ: Which types are here differs between the games.
+
    Games: Both games.
-   Versions: Japanese. Which types are here differs between the games. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -66,8 +68,10 @@ s32 Crow_CheckSavedPose(DrawObjFull *o) {
    In: t, the hunter. Out: 1 when it has a saved pose in action 1, steps 0 to 6, between 10 and 500 units away; 0 when
    not. The line to the place, the turn needed, and whether the place is over 200 away are kept.
 
+   How the games differ: File 1's copy is further down: steps 0 to 7, and no lower limit of 10.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is further down: steps 0 to 7, and no lower limit of 10. */
+   Versions: Japanese. */
 s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
@@ -255,8 +259,10 @@ s32 Enemy30_CheckSavedPose(SavedTargetThing *t) {
    In: t, the hunter. Out: 1 when it has a saved pose in action 1, steps 0 to 7, less than 500 units away; 0 when not.
    The line to the place, the turn needed, and whether the place is over 200 away are kept.
 
+   How the games differ: File 2's copy is further up.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is further up. */
+   Versions: Japanese. */
 s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;

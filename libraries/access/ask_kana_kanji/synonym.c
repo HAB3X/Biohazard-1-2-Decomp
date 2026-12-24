@@ -2,7 +2,8 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): looking a reading up in both synonym dictionaries.
    Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
 /* A synonym reference of the result. */
@@ -46,8 +47,8 @@ s32 set_synref(u8 *record, SYN *list, s32 count, s32 *longest);
 int set_entid_tab(int page, int main_off, int tmp_off, int longest);
 
 /* Gives the larger of two numbers.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static inline int larger(int a, int b) {
     return b < a ? a : b;
 }
@@ -57,12 +58,11 @@ static inline int larger(int a, int b) {
 /* Asks the main dictionary and the short-term word list together whether any word starts with the typed kana, and
    reports the longest. In: `key`, `len`, the kana; `result`, where to put what was found. Out: 1 when a word was
    found; 0 when none; 2 when more typing is needed to decide; -3 when no dictionary is open.
-   Fills result with the synonyms of the first len bytes of key: 1 when there are some, 0 when there are none, 2 on a
-   read error and -3 with no dictionary.
-   match: built at optimization level 4 (the 16-bit length is worked out once and shared); the id is compared as an
-   unsigned 64-bit value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. built at optimization level 4 (the 16-bit length is worked out once and shared); the id is compared
+   as an unsigned 64-bit value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int func_0059BD30(u8 *key, int len, SYNR *result) {
     char buf[0x50];
     SRCH found;

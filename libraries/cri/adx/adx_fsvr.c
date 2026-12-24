@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -17,8 +18,9 @@
 
 extern Sint32 adxt_fssvr_enter_cnt;
 
-/* Does one round of the sound library's file work: the file readers, the file layer's devices, the disc reader, and
-   the open files. If a round is already running, it does nothing. A counter notes how far the round has got, for
+/* Does one round of the sound library's file work, in this order: the file readers, the file layer, the disc reader,
+   the file layer again, the file readers again, and the open files. If a round is already running, it does nothing.
+      A counter notes how far the round has got, for
    finding hangs.
    Games: Both games.
    Versions: Japanese. */

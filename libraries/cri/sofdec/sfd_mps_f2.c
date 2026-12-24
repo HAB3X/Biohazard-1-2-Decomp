@@ -3,6 +3,7 @@
 /* CRI Sofdec stream splitter: running it and its calls that are errors; with them one call of the movie streams and one
    of the video output.
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mps.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define SFMPS_ExecServer func_00169DF8
 #define SFMPS_GetConcatCnt Sofdec_get_program_context_counter14_candidate
@@ -26,7 +27,7 @@ int ADXSTM_Start(void *stm);
 int sfmps_ExecServerSub(SfdHandle *handle);
 int SFLIB_SetErr(SfdHandle *handle, int code);
 
-/* Starts the file stream of a movie stream.
+/* Starts a movie's file reader. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684
@@ -35,7 +36,7 @@ int func_001641B0(void *stm) {
     return 0;
 }
 
-/* Runs one step of the splitter.
+/* Does one round of work for the splitter stage.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26664
@@ -43,7 +44,7 @@ int SFMPS_ExecServer(SfdHandle *handle) {
     return sfmps_ExecServerSub(handle);
 }
 
-/* The video output has nothing to wait for before it is prepared: always 1.
+/* The picture-output stage has nothing to wait for before it is ready: always 1.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25740
@@ -51,7 +52,7 @@ int sfvom_IsPrepEnd(SfdHandle *handle) {
     return 1;
 }
 
-/* The splitter has no output of its own to read: an error.
+/* The splitter has no output of its own to read from; it reports an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25034
@@ -59,7 +60,7 @@ int SFMPS_GetRead(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
-/* The splitter's input cannot be written through it: an error.
+/* The splitter's input cannot be written through it; it reports an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_2500C
@@ -67,7 +68,7 @@ int SFMPS_GetWrite(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
-/* How many joined movies the stream has gone through.
+/* Gives how many files joined end to end the splitter has gone through so far.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_24E94

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_misc.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_misc.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_misc.c
@@ -13,7 +14,7 @@
 /* The 16 weak and semi-weak DES keys of the standard, 8 bytes each. */
 extern unsigned char kit_misc_DES_WEAK_KEYS[16][8];
 
-/* BE_KEY_WEAK when the key is one of the 16 weak keys, else 0.
+/* Says whether a DES key is one of the 16 known weak keys, which scramble badly. Out: 0, or the "weak key" error.
    Games: File 2 only.
    Versions: Japanese. */
 int DESIsWeakKey(void *key)
@@ -29,8 +30,8 @@ int DESIsWeakKey(void *key)
     return 0;
 }
 
-/* Odd parity on the 7 high bits of each byte of the key: counts the 1 bits of the mask 128..2 and
- * sets bit 0 to make the count odd.
+/* Sets the check bit of each byte of a DES key: the lowest bit is set so that every byte has an odd number of set
+   bits.
    Games: File 2 only.
    Versions: Japanese. */
 void SetDESParity(void *key)
@@ -53,7 +54,7 @@ void SetDESParity(void *key)
     }
 }
 
-/* Checks the parity on a copy (BE_WRONG_KEY_INFO: wrong parity).
+/* Checks that every byte of a DES key has its check bit right. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CheckDESParity(void *key)

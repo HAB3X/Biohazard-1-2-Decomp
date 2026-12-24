@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > files > dvCiLoadFcache_f1.c */
 /* CRI DVCI disc files: the cache of file positions.
-   From a matched decomp.me scratch (decomp.me/scratch/OapUZ). */
+   From a matched decomp.me scratch (decomp.me/scratch/OapUZ).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define D_006BE100 dvg_rbuf
 #define analysis_flist_003DC6A0 dvci_analysis_flist
 #define NULL 0

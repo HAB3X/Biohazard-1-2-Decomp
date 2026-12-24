@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define kCopy copy_whole_words_for_kernel_syscall_table_discovery
@@ -13,7 +14,7 @@
 
 /* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
    ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libkernl_8_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy
 int kCopy(int *dst, int *src, unsigned int size)  {

@@ -27,16 +27,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `load_netbio_partitions` | Loads the file partitions 10, 13 and 14 (File 2: 10 and 13) through the audio library, waiting for each, then sets up the two partition records (ids 11 and 12) |
-| `find_data_archive_member` | Index of an archive in one of the name tables ("R001.AFS" -> "R001_AFS"), -1 if not there |
-| `load_nested_archive_partition` | Make partition `ptid` out of the archive `name` inside NETBIO0x.DAT (`afs` 0, 1 or 2) and wait for it |
-| `find_audio_archive_member` | Returns the index of the audio archive member that a path names (its file name in upper case, the dot turned into an underscore); -1 when it is not in the table |
-| `find_movie_archive_member` | File 2 has no movie archive: always -1 |
-| `load_room_part_partition` | Loads the nested archive partition that holds a room part's data |
-| `start_default_room_archive` | Starts the default room's archive (its partition info, room 0 and its file count; hangs when the tables are missing), then loads the sound archives |
-| `initialize_adxsnd_archive_descriptor` | Loads the sound effect archive, ADXSND.AFS, as partition 3 |
-| `init_bgm_and_voice_archives` | Loads the background music and voice archives, BGM.AFS and PL00_VO.AFS, as partitions 0 and 1 |
-| `empty_adjacent_archive_startup_hook` | Does nothing in the release |
+| `load_netbio_partitions` | Opens the three NETBIO files when the game starts: NETBIO00.DAT (the game's data, partition 10), NETBIO01.DAT (the sound, 13) and, in File 1, NETBIO02.DAT (the ... |
+| `find_data_archive_member` | Finds an archive inside NETBIO00.DAT by its file name: the path's last part in capitals with the dot made an underscore ("r001.afs" is looked up as "R001_AFS") |
+| `load_nested_archive_partition` | Opens archive `name` from inside NETBIO00, 01 or 02 (afs 0, 1 or 2) as partition ptid, with ptinfo for the library's notes, and waits until it is open |
+| `find_audio_archive_member` | As find_data_archive_member, for the sound archives inside NETBIO01.DAT (gNetbio01Names) |
+| `find_movie_archive_member` | As find_data_archive_member, for the movie archives inside NETBIO02.DAT (gNetbio02Names) |
+| `load_room_part_partition` | Opens the archive holding a room part's files (name, from inside NETBIO00.DAT) as that part's partition |
+| `start_default_room_archive` | Opens ROMDATA.AFS as the room partition, with the list of the file names inside it (gRoomPartNames, 1344 names in File 1, 1397 in File 2), then the sound ... |
+| `initialize_adxsnd_archive_descriptor` | Opens the sound effects archive, ADXSND.AFS, as partition 3 |
+| `init_bgm_and_voice_archives` | Opens the music archive BGM.AFS (96 files) and the voice archive PL00_VO.AFS (1024 files) as partitions 0 and 1 |
+| `empty_adjacent_archive_startup_hook` | Does nothing in the shipped game |
 
 ### [debug_file_write.c](debug_file_write.c)
 

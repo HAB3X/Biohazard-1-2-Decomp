@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #ifdef VERSION_F2   /* File 2's name for this one */
@@ -126,7 +127,7 @@ M2vObj *m2vlib_InitHn(M2vObj *hn)  {
 }
 
 /* Gives a movie header reader back. A record that is not a valid reader is an error (0xFF030201).
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in m2vlib_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Destroy
 void m2v_Destroy(M2vObj *hn)  {
@@ -147,7 +148,7 @@ void M2V_MbCbFn(void)  {
 /* Sets one of a movie header reader's numbered settings, each of which is a function. With no reader given, the
    setting is changed for the library and every reader in use. In: `hn`, the reader or 0; `no`, which setting; `fn`.
    Setting 8 with no function gets the stand-in. A record that is not a valid reader is an error (0xFF030202).
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in m2vlib_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond
 void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn)  {

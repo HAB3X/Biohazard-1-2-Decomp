@@ -1,12 +1,14 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bn_num_bits_word.c */
-/* NETHTTP.BIN: RCOM's bignum library: the number of bits of a word, from a table of the bits of a nibble. */
+/* NETHTTP.BIN: RCOM's bignum library: the number of bits of a word, from a table of the bits of a nibble.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern const char D_0071B438[];
 
 /* bits of 0..15
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int BN_num_bits_word(unsigned long l) {
     int shift;
 

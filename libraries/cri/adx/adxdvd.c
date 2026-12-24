@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxdvd.c */
 /* CRI ADX on the PS2: setting up the DVD file system.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdvd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXPS2_IsExistFileDvd ADXPS2_IsExistFcacheDvd
 #define ADXPS2_LoadFcacheDvd ADXPS2_LoadFileListDvd
@@ -56,7 +57,7 @@ void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm) {
 }
 
 /* Loads the list of disc files ahead of time, so sounds open without a search of the disc. In: `prm`, the list
-   file's name and the memory for the table; nothing drops the table. Out: the bytes of the table used.
+   file's name and the memory for the table; giving no settings drops the table. Out: the bytes of the table used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvd
@@ -102,7 +103,7 @@ void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
 }
 
 /* Says whether a file is in the loaded table of disc files.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxdvd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_IsExistFileDvd
 int ADXPS2_IsExistFileDvd(const char *fname) {
@@ -110,7 +111,7 @@ int ADXPS2_IsExistFileDvd(const char *fname) {
 }
 
 /* Chooses the layer of a two-layer disc that files are looked up on.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxdvd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
 void ADXPS2_SetDvdLayer(unsigned int layer) {
@@ -118,7 +119,7 @@ void ADXPS2_SetDvdLayer(unsigned int layer) {
 }
 
 /* Gives the layer of a two-layer disc that files are looked up on.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxdvd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_GetDvdLayer
 int ADXPS2_GetDvdLayer(void) {
@@ -126,7 +127,7 @@ int ADXPS2_GetDvdLayer(void) {
 }
 
 /* Moves the disc drive's head to a block ahead of time.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxdvd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SeekDvd
 int ADXPS2_SeekDvd(int lsn) {
@@ -134,6 +135,7 @@ int ADXPS2_SeekDvd(int lsn) {
 }
 
 /* Sets the switch for whether the sound library registers its rounds as three separate ones (see ADXT_Init).
+   The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw

@@ -108,8 +108,10 @@ u8 RegisLicker_TakeHit(Thing *t) {
    shallow angle, 4 for a steep one, and for an angle in between a mix of animation 4 and animation 250, in proportion
    (the step then goes to piece 2, which plays the mix).
 
+   How the games differ: each game has its own function for starting an animation.
+
    Games: Both games.
-   Versions: Japanese. Each game has its own function for starting an animation. */
+   Versions: Japanese. */
 void RegisLicker_AimTongueSlash(Thing *t) {
     s16 ang[4];
     RegisVec3 from;

@@ -2,11 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfx_0_SFX_SetMaxRowToYccPln.c */
 /* CRI SFX: the height of a frame's planes.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Sets the rows of the three planes for a picture of this height, rounded down to an even number; the colour planes
-   have half.
+/* Sets how many lines a picture's three parts have, for a given height rounded down to an even number; the two
+   colour parts have half as many lines as the brightness part.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetMaxRowToYccPln

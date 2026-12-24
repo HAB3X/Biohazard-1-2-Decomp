@@ -55,7 +55,7 @@ void Scissortail_GoToProbePoint(Thing *t) {
 
     if (t->act[1] == 0x12) {
         t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
         t->noHitTimer = 0xFF; /* nothing can hit it */
     }
     switch (t->act[2]) {
@@ -88,7 +88,7 @@ void Scissortail_DropInOnTarget(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
     t->noFloor = 1; /* it is not put on the floor */
-    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     switch (t->act[2]) {
     case 0:
         t->visible = 0; /* not drawn */

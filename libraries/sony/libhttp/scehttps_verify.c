@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_verify.c */
 /* Source: decompiled for this project from the game's code, on open-bn's SSL-C headers; no donor code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c): SSL-C's certificate verification callback. Only this
    function needs -fno-strength-reduce: the original indexes certs[i] in its loop that prints the certificates. */
 
@@ -49,8 +50,8 @@ const char D_0071B198[] = "X509 verification failed.\n";
    In: `certs`, `ncert`, the server's certificates; `conn`, the connection; `out`, where to put a reason number. Out: 1
    to trust, 0 to refuse; on refusal the connection's SSL error says why (-2006 no trusted authority signed it, -2007
    the name is not the server's, -2001 the signature is wrong, or a date error).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *conn, long *out) {
     int err = 0;
     int i;

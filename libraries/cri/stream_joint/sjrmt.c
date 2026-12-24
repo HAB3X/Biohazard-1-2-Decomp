@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjrmt.c */
 /* CRI remote joints (SJRMT): stream joints that live on the IOP, used from the EE by remote calls.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjrmt.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sj.h"
 #include "cri/dtx.h"
@@ -30,7 +31,7 @@ extern int sjrmt_init_cnt;
    called a pipe, is how CRI's library hands sound and movie data from one part to the next: one part puts data in,
    another takes it out.) In: `buf`, `bsize`, `xsize`, the pipe's memory there, its size and the size of its spare
    tail.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_001407B0_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRBF_CreateRmt
 void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
@@ -43,7 +44,7 @@ void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
 
 /* Asks the second processor to make a fixed-memory pipe over a block of data in its own memory, and gives its name for
    it. In: `data`, `dtsize`, the block.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00140808_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJMEM_CreateRmt
 void *SJMEM_CreateRmt(int buf, int bsize) {

@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -25,7 +26,7 @@ void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh) __asm__("ADXPS2_SetupHstFs");
 
 /* Sets the sound library up to read files from the developer's computer: adds that device to the file layer, makes it
    the usual device, and applies the caller's settings (or the defaults). In: `sprmh`, the settings, or nothing.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_suht_f2.c.
    Versions: Japanese. */
 void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh)  {
     cvFsEntryErrFunc(adxps2_err_host, 0);

@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c).
    bn_mont_ctx_set_word: the word method's set function: sets the Montgomery context for a modulus, or stores an
    exponent's program.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
@@ -14,12 +14,11 @@ void bn_zexpand(BIGNUM *a, int words);
 #include "rcom/r_com.h"
 #include <string.h>
 
-/* The setFn of the word method. Mode 1 sets the Montgomery context from mod (BN_MONT_CTX_set_word)
- * and pads RR and N with zero words up to the nwords of the method; mode 3 stores the exponent
- * program of mod (BN_gen_exp_bits) in prog. Other modes return 1. In mode 3 the program pointer comes
- * back through nwords.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* The built-in method's "set a value" function. One mode sets the modulus (the number the remainder is taken by) and
+   prepares the Montgomery speed-up for it; another stores the power as a square-and-multiply program. Out: 1, or 0
+   on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_word.c bn_mont_ctx_set_word
 #line 65
 

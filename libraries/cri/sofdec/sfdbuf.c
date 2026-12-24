@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf.c */
 /* CRI Sofdec buffers (SFBUF): setting the buffers up, ring buffer positions and stream joints.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
@@ -17,7 +18,7 @@ void sfbuf_InitConti(SfdBufDlm *cur);
 int sfbuf_RingAddSub(SfdPly *h, int index, int len, int id);
 int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second);
 
-/* Cuts the buffer memory into the eight buffers by their sizes.
+/* Cuts the decoder's data memory into its eight areas, one after another, by their sizes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_MakeBufPtr
@@ -29,7 +30,7 @@ void sfbuf_MakeBufPtr(char **areas, int *sizes, char *base) {
     }
 }
 
-/* Frees the stream joints of the three input buffers.
+/* Frees the pipes of the decoder's three input areas.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_DestroySj
@@ -40,7 +41,8 @@ void SFBUF_DestroySj(void *sfd) {
     sfbuf_DestroySjSub(h, 2);
 }
 
-/* Clears an audio ring; its area is there, its sample format comes later (SFBUF_FixAringBuf).
+/* Clears one of the decoder's sound areas. Its memory is noted now; its layout (bits and channels) is filled in
+   later, when the sound's details are known.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitAringBuf
@@ -64,7 +66,7 @@ void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index) {
     body->rtot = 0;
 }
 
-/* Clears the buffer entry of the user outputs.
+/* Clears the area record of the extra outputs.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitUoSjBuf
@@ -76,7 +78,7 @@ void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index) {
     sfbuf_InitUoSj(uoch);
 }
 
-/* Sets a buffer's kind and whether it is in use, with no element connected to it.
+/* Sets an area's kind and whether it is in use, with no stage connected to either end and nothing ready.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitBufData
@@ -89,7 +91,7 @@ void sfbuf_InitBufData(SfdBufEnt *ent, int state, int flag) {
     ent->outTr = 9;
 }
 
-/* Clears the three user outputs.
+/* Clears the three extra outputs.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitUoSj
@@ -104,8 +106,8 @@ void sfbuf_InitUoSj(SfdUoch *uoch) {
     }
 }
 
-/* Connects the caller's stream joint as the movie's input: to the system, the video or the audio part, whichever the
-   movie has first.
+/* Connects the pipe the game or player supplies as the movie's input. It goes to whichever stage comes first in this
+   decoder: the splitter, the picture decoder, or the sound. Out: 0, or an error for a supply that is not complete.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_SetSupplySj
@@ -127,7 +129,8 @@ int SFBUF_SetSupplySj(void *sfd, SfdBufInf *inf) {
     return sfbuf_SetSupplySjSub(h, inf, index);
 }
 
-/* -1 when a supply has no stream joint, or neither an area nor a ring buffer with a size.
+/* Checks a supplied input: it must have a pipe, and either a plain memory area or a ring with a size. Out: 0 when
+   fine, -1 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_ChkSupSj
@@ -149,7 +152,8 @@ int sfbuf_ChkSupSj(SfdBufInf *inf) {
     return 0;
 }
 
-/* Puts a supply into a ring buffer and clears its counts, its delimiter and its queue of time stamps.
+/* Puts a supplied input into a ring area's record and clears the area's counts, its remembered mark and its list of
+   time stamps.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_SetSupSj
@@ -165,7 +169,7 @@ void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag) {
     sfd_Unlock(&lock);
 }
 
-/* Forgets the delimiter found.
+/* Forgets the mark found in an area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitConti
@@ -174,7 +178,7 @@ void sfbuf_InitConti(SfdBufDlm *cur) {
     cur->end = 0;
 }
 
-/* Moves the write position of a ring buffer len bytes on.
+/* Tells a ring area that `len` bytes were written into it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingAddWrite
@@ -183,7 +187,7 @@ int SFBUF_RingAddWrite(void *sfd, int index, int len, int tail) {
     return sfbuf_RingAddSub(h, index, len, 0);
 }
 
-/* Moves the read position of a ring buffer len bytes on.
+/* Tells a ring area that `len` bytes were read out of it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingAddRead
@@ -192,7 +196,7 @@ int SFBUF_RingAddRead(void *sfd, int index, int len) {
     return sfbuf_RingAddSub(h, index, len, 1);
 }
 
-/* Forgets the delimiter found when the reader has passed it.
+/* Forgets the mark found in a ring area once the reading has moved past it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_ResetConti
@@ -211,7 +215,8 @@ void sfbuf_ResetConti(SfdBufRing *body) {
     }
 }
 
-/* The one or two pieces of a stream joint's line, which stay in it; returns how many bytes the line holds.
+/* Looks at the one or two pieces that make up one line of a pipe, leaving them where they are. Out: how many bytes
+   the line holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_PeekChunk
@@ -229,7 +234,8 @@ int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second) {
     return available;
 }
 
-/* Moves up to len bytes from one line of a stream joint to the other; returns how many, as they come in one piece.
+/* Moves up to `len` bytes from one line of a pipe to the other (data to free room, or the reverse). Out: how many
+   were moved; only one piece is moved at a time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_MoveChunk
@@ -241,7 +247,7 @@ int sfbuf_MoveChunk(SfdSj *sj, int id, int len) {
     return ck.len;
 }
 
-/* Nothing to write to in a frame buffer; returns 0.
+/* A picture area has nothing to write into through this call. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmGetWrite
@@ -249,7 +255,7 @@ int SFBUF_VfrmGetWrite(void) {
     return 0;
 }
 
-/* Tells the server that a frame was written.
+/* Notes that a picture was written, so the decoder's round knows there is work to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmAddWrite

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_0_mwsfcre_AllFree.c */
 /* CRI Sofdec player, creation: giving all memory back.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
 
@@ -9,7 +10,7 @@
 
 void MWSFD_Free(MwsfdPly *ply, void *ptr);
 
-/* Gives back every block the player has taken, the last one first.
+/* Gives back every block of memory a movie player has taken, the last one first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_AllFree

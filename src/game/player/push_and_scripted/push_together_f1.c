@@ -72,7 +72,8 @@ void Char_PushTogether(DrawObjFull *o) {
     u8 helpers;
     DrawObjFull *p;
 
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->status &= ~PUSH_LEADER;
@@ -99,7 +100,7 @@ void Char_PushTogether(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         if (o->status & PUSH_LEADER) {
             Grid_CountPush(o->pushObject, o->rot[1]);
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_006DC380);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -112,7 +113,7 @@ void Char_PushTogether(DrawObjFull *o) {
                 p = &gPlayers[i];
                 if (p->status & PUSH_LEADER) {
                     if (o->pushObject == p->pushObject) {
-                        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                         or_primary_motion_track_flags_82(o);
                         Char_StartMotionRef(o, *(f32 *)p->motionTracks, 10.0f, (MotRef *)D_006DC380);
                         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

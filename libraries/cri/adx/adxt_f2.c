@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxt_f2.c */
 /* CRI ADX player: what it plays, its volume and its loops.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXSJD_GetFmtBps func_0012D6D8
 #define ADXT_GetFmtBps func_001322A8

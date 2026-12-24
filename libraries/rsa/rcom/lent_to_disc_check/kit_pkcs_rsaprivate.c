@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_pkcs_rsaprivate.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_pkcs_rsaprivate.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_pkcs_rsaprivate.c
 /*
@@ -19,18 +20,29 @@
 extern B_KeyInfoType KIT_PKCS_RSAPrivate;
 extern B_KeyInfoType KIT_PKCS_RSAMultiPrimePrivate;
 
+/* Hands back the descriptor for a key given as an RSA private key with two secret primes. (A key is put into a key
+   record, or read back from it, by naming one of these forms.) Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KI_PKCS_RSAPrivate(void **info)
 {
     *info = &KIT_PKCS_RSAPrivate;
     return 1;
 }
 
+/* Hands back the descriptor for a key given as an RSA private key with any number of secret primes. (A key is put
+   into a key record, or read back from it, by naming one of these forms.) Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KI_PKCS_RSAMultiPrimePrivate(void **info)
 {
     *info = &KIT_PKCS_RSAMultiPrimePrivate;
     return 1;
 }
 
+/* Stores a two-prime RSA private key, by handing it on as a many-prime key with two primes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
 {
     KitMpKey mp;
@@ -49,12 +61,10 @@ int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
     return KIT_PKCS_RSAMultiPrimeAddInfo(ctx, &mp);
 }
 
-/* Copies a multi-prime RSA key from the caller's header into a block of the pool of the key
- * object. Two parallel arrays of item pointers (source and destination), 3 * primeCount + 2 long
- * (n, e, d, the primes, their exponents and the primeCount - 1 CRT coefficients), go to
- * AllocAndCopyIntegerItems one item at a time; they are freed on every path.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Stores an RSA private key with several secret primes: copies the modulus, the two exponents, and for each prime
+   the prime itself, its exponent and its joining number, into the key record's own memory. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 {
     KitMpKey *info;
@@ -123,9 +133,10 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
     return B_InfoCacheAddInfo(ctx, &KIT_PKCS_RSAMultiPrimePrivate, info);
 }
 
-/* Copies a two-prime multi-prime key back into a KitRsaPrivateKey.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Gives a key record's RSA private key in the two-prime form; the key must have exactly two primes. Out: 0, or an
+   error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 {
     KitMpKey *data;
@@ -157,6 +168,9 @@ int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
     return 0;
 }
 
+/* A many-prime private key cannot be made from any other form: always answers the "wrong key" error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAMultiPrimeMakeInfo(void)
 {
     return BE_KEY_INFO;

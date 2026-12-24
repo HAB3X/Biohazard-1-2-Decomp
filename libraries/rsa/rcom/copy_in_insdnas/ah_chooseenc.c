@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_chooseenc.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_chooseenc.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_chooseenc.c
@@ -16,8 +17,8 @@ extern BsafeAlgMethods ah_chooseenc_ahChooseEncryptMethods;
 static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info, void *initArg, AlgaEntry *alg,
                                       void *extError, void *surrender);
 
-/* Sets up a cipher object that chooses its algorithm at Init, at this_ or in new memory when this_ is 0: tag is
- * the algorithm's type, params its info.
+/* Makes a scrambler record that picks its implementation when it is started, in the memory given or in fresh memory.
+   Out: the record, or 0 when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 void *AHChooseEncryptConstructor2(void *this_, BsafeExtendedError *extError, void *tag, void *params)
@@ -38,7 +39,7 @@ void *AHChooseEncryptConstructor2(void *this_, BsafeExtendedError *extError, voi
     return t;
 }
 
-/* Destroys the state of the chosen algorithm.
+/* Frees the working memory of the chosen implementation.
    Games: File 2 only.
    Versions: Japanese. */
 void AHChooseEncryptDestructor(AHChooseEncrypt *this_)
@@ -46,7 +47,7 @@ void AHChooseEncryptDestructor(AHChooseEncrypt *this_)
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen algorithm for its block length.
+/* Asks the chosen implementation for its block size. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseEncryptGetBlockLen(AHChooseEncrypt *this_, unsigned int *outLen)
@@ -60,7 +61,7 @@ int AHChooseEncryptGetBlockLen(AHChooseEncrypt *this_, unsigned int *outLen)
     return 0;
 }
 
-/* Chooses a method that encrypts, starts it with the key and records the choice.
+/* Picks an implementation that can scramble, starts it with the key, and notes the choice. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseEncryptEncryptInit(AHChooseEncrypt *this_, void *key, void *chooser, void *surrender)
@@ -73,7 +74,7 @@ int AHChooseEncryptEncryptInit(AHChooseEncrypt *this_, void *key, void *chooser,
     return 0;
 }
 
-/* Chooses a method that decrypts, starts it with the key and records the choice.
+/* Picks an implementation that can unscramble, starts it with the key, and notes the choice. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseEncryptDecryptInit(AHChooseEncrypt *this_, void *key, void *chooser, void *surrender)
@@ -86,7 +87,7 @@ int AHChooseEncryptDecryptInit(AHChooseEncrypt *this_, void *key, void *chooser,
     return 0;
 }
 
-/* Encrypts more input with the chosen method.
+/* Scrambles more data with the chosen implementation. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseEncryptEncryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
@@ -102,7 +103,7 @@ int AHChooseEncryptEncryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int
     return 0;
 }
 
-/* Decrypts more input with the chosen method.
+/* Unscrambles more data with the chosen implementation. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseEncryptDecryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
@@ -118,7 +119,7 @@ int AHChooseEncryptDecryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int
     return 0;
 }
 
-/* Ends an encryption with the chosen method.
+/* Finishes scrambling with the chosen implementation. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseEncryptEncryptFinal(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
@@ -134,7 +135,7 @@ int AHChooseEncryptEncryptFinal(AHChooseEncrypt *this_, void *out, unsigned int 
     return 0;
 }
 
-/* Ends a decryption with the chosen method.
+/* Finishes unscrambling with the chosen implementation. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int AHChooseEncryptDecryptFinal(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
@@ -150,7 +151,8 @@ int AHChooseEncryptDecryptFinal(AHChooseEncrypt *this_, void *out, unsigned int 
     return 0;
 }
 
-/* As AHChooseBlockCryptorInstantiate, for AHChooseEncrypt (its choice is at +16 instead of +12).
+/* Brings the chosen implementation to life: asks how much working memory it needs, takes it, runs its optional
+   preparation step and its start. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info,
@@ -183,7 +185,8 @@ static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info,
 /* The class tag of the random generator AH objects. */
 static void AHRandomDestroy(void *self);
 
-/* The base of the random generator AH objects, with their own class tag.
+/* Sets up the part every random-number record starts with: its "this is a random-number maker" mark and its error
+   record.
    Games: File 2 only.
    Versions: Japanese. */
 void AHRandomConstructor(void *this_, BsafeExtendedError *extError)
@@ -193,7 +196,7 @@ void AHRandomConstructor(void *this_, BsafeExtendedError *extError)
     obj->extError = extError;
 }
 
-/* Starts a random generator object.
+/* Starts a random-number maker. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmRandomInit(BsafeAlgorithmObj *obj, void *chooser, void *surrender)
@@ -208,7 +211,7 @@ int B_AlgorithmRandomInit(BsafeAlgorithmObj *obj, void *chooser, void *surrender
     return 0;
 }
 
-/* Mixes seed data into a random generator object.
+/* Stirs seed data (unpredictable bytes) into a random-number maker. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmRandomUpdate(BsafeAlgorithmObj *obj, void *data, unsigned int len, void *surrender)
@@ -219,7 +222,8 @@ int B_AlgorithmRandomUpdate(BsafeAlgorithmObj *obj, void *data, unsigned int len
     return ((BsafeRandomMethods *)obj->sub->methods)->randomUpdate(obj->sub, data, len, surrender);
 }
 
-/* Fills data with len random bytes.
+/* Fills memory with random bytes from a random-number maker. Keys and filling bytes come from here. Out: 0, or an
+   error (also when no maker is given or it was not started).
    Games: File 2 only.
    Versions: Japanese. */
 int B_AlgorithmGenerateRandomBytes(BsafeAlgorithmObj *obj, void *data, unsigned int len, void *surrender)
@@ -233,7 +237,8 @@ int B_AlgorithmGenerateRandomBytes(BsafeAlgorithmObj *obj, void *data, unsigned 
     return ((BsafeRandomMethods *)obj->sub->methods)->generateBytes(obj->sub, data, len, surrender);
 }
 
-/* Forwards to slot 0 of the methods of the random generator.
+/* Frees a random-number record through its own "free" function. Its address also serves as the mark that a record is
+   a random-number maker.
    Games: File 2 only.
    Versions: Japanese. */
 static void AHRandomDestroy(void *self)

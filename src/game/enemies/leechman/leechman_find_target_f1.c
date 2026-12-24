@@ -115,8 +115,8 @@ void Leechman_GlideStep(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_HideForAWhileStep(Thing *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->visible = 0; /* not drawn */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -134,7 +134,7 @@ void Leechman_HideForAWhileStep(Thing *t) {
         break;
     case 1:
         /* Piece 1: after the minute, note hidden step 2 (step 1 plus 1) in the Leech Man and in its record, (online)
-           tell the others (message 0x32), and go to step 1, coming in. */
+           tell the others (message 0x32: its hidden step), and go to step 1, coming in. */
         if (--t->timer1 < 0) {
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 2;
             gEnemySets[t->set].hiddenStep = 2;

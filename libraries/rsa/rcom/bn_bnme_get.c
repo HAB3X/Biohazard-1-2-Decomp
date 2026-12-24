@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_bnme_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_bnme.c).
    BN_bnme_get: the method for a modulus size, preferring an entry not marked as a fallback.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_bnme_array D_00720230
@@ -15,10 +16,10 @@ extern BNME_ENTRY g_bnme_array[BNME_MAX];
 
 extern int g_bnme_count;
 
-/* Returns the getter of the first entry whose range holds bits (words unless flags has 0x2); a
- * soft entry is remembered and the search goes on.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Finds the registered power-sum method for a number of a given size: the first firm one whose range holds the size,
+   or failing that the last soft one. Out: the method, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_get
 void *BN_bnme_get(int bits, int flags) {
     int i;

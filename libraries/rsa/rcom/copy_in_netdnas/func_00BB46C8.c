@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB46C8.c */
 /* netdnas: sets a digest context's method, resizing and clearing its state.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -69,6 +70,10 @@
 
 /* likely: EVP_MD_CTX_set_digest (high; same instructions as nethttp's EVP_MD_CTX_set_digest; name held: already a
    symbol of the game) */
+/* Gives a fingerprint working record its method: wipes the old state, takes memory of the size the new method needs,
+   and starts it. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB46C8.c func_00BB46C8
 s32 func_006E4B90(RcomEvpDigest *ctx, const EVP_MD *method) {
     if (ctx->method) {

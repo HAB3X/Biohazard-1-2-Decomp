@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > adx > adxenc_0_ADXKEY_CallErrFunc_f1.c */
 /* CRI ADX keys: calling the error function.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define ADXKEY_CallErrFunc invoke_registered_adxb_diagnostic_callback_with_cookie_and_input
 #define adxkey_err_func D_001EDEC0
 #define adxkey_err_obj D_001EDEC4

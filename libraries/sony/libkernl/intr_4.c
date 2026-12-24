@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define _iDisableDmac func_00114130
@@ -21,7 +22,7 @@
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
 /* Switches on one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in intr_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
 int iEnableIntc(int cause)  {
@@ -31,7 +32,7 @@ int iEnableIntc(int cause)  {
 }
 
 /* Switches off one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in intr_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc
 int iDisableIntc(int cause)  {
@@ -42,7 +43,7 @@ int iDisableIntc(int cause)  {
 
 /* Switches on the "copy finished" signal of one of the console's fast memory copiers (DMA channels). Form for signal
    handlers. In: `channel`. Out: the console's answer.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in intr_7_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableDmac
 int iEnableDmac(int channel)  {
@@ -53,7 +54,7 @@ int iEnableDmac(int channel)  {
 
 /* Switches off the "copy finished" signal of one of the console's fast memory copiers (DMA channels). Form for signal
    handlers. In: `channel`. Out: the console's answer.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in intr_6_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableDmac
 int iDisableDmac(int channel)  {

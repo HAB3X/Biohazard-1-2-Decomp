@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxb_scan.c */
 /* CRI ADX decoder (ADXB): starting the library, freeing a handle, reading an ADX header and the server.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SKG_Init increment_adxb_key_module_reference_word_without_setup
 #define adxb_ahx_setextfunc ahxsetextfunc
@@ -20,7 +21,8 @@ int adxb_get_key(AdxbObj *adx, unsigned char ver, unsigned char type, int nsmpl,
                  unsigned short *k1, unsigned short *k2);
 
 /* Starts the unpackers: the expanding workers, the key maker, and all 16 unpacker records cleared.
-   Games: Both games.
+   The source tag below names a different function: the donor's function whose code is the same as this one's.
+   Games: Both games; File 2 also has its own copy in adxb_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Finish
 void ADXB_Init(void) {
@@ -44,8 +46,8 @@ void ADXB_Destroy(AdxbObj *rec) {
 }
 
 /* Reads the header of an ADX sound (or AHX speech) and sets the unpacker up for it. In: `obj`, the unpacker; `hdr`,
-   `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound cannot be played by this
-   unpacker.
+   `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound cannot be played by
+      this unpacker or no key for it can be found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_DecodeHeaderAdx

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxt_3_f2.c */
 /* CRI ADX player: playing from memory or a stream joint, and silence.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #define E02080812_ADXT_StartSj_parameter_error D_0021CB78

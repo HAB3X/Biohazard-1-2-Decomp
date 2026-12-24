@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdana_scan3.c */
 /* CRI Sofdec stream analysis: the call for a caller's data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdana.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
@@ -11,8 +12,9 @@ void sfcre_AnalyCreInf(unsigned char *buf, int size, SfdAnaInf *inf);
 void SFLIB_LockCs(int *cs);
 void SFLIB_UnlockCs(int *cs);
 
-/* Describes a stream from its start: what it holds and whether it can be played. A video of 1621 macroblocks or more
-   counts as none, as it is too large for the decoder.
+/* Looks at the start of a file and describes it: what it holds and whether it can be played. The movie player calls
+   it before making a decoder. A picture of 1,621 blocks (16 by 16 points each) or more is too large and is treated
+   as having no pictures. In: `buf`, `size`, the file's first bytes; `inf`, the description to fill.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c SFD_AnalyCreInf

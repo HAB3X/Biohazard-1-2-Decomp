@@ -59,8 +59,9 @@ int n;
 /* mmbbc_encode: writes the 10-character front part of a block of lobby messages.
 
    The front part is two numbers of 5 digits each, written as text. Each is a 4-digit number read from the input,
-   plus a fixed amount. In: out, where to write (10 characters and an end mark); in, the text holding the two 4-digit
-   numbers; add, the amount. Out: 0; -1 when either text is missing.
+   plus an amount the caller gives (add, the same for both). In: out, where to write (10 characters and an end mark);
+   in, the text holding the two 4-digit numbers; add, the amount. Out: 0; -1 when either text is missing. What the
+   two numbers stand for in the lobby's messages is not known yet ("mmbbc" is Capcom's name, not explained).
 
    Games: Both games.
    Versions: Japanese. */

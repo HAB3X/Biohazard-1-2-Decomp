@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_0048B378 g_sema_callrpc
 extern volatile int D_0048B378;
 extern int WaitSema(int);
@@ -14,8 +16,8 @@ extern int sce_delete_sema(void);
 
 /* Collects the network settings driver's answer. In: `mode`, 0 to wait for it, 1 to check without waiting. Out: 0 when
    the answer is in (the lock is then deleted), 1 when not yet, -1 when no request is out, -101 for a bad mode.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D438.c sce_sync
 int sce_sync(int mode) {
     int r = 1;

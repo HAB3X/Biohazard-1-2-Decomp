@@ -10,10 +10,12 @@
 /* measure_text_width: works out how wide a line of text will be on screen, so that menus can centre it or fit it
    in a box. The answer is in "cells": a cell is the width of one narrow letter, such as an English letter; a
    Japanese character is two cells wide.
-   `s` is the text. With the older text codes (one byte a narrow letter) the width is simply the number of bytes.
-   With UTF-8, the code that can hold any language's letters, the function reads the text a character at a time:
-   a code under 16 (a control code, not a letter) counts 2, an English letter or sign counts 1,
-   and any other character counts 1 when the font holds a narrow picture for it and 2 when it does not.
+   In: s, the text. With the older text codes (encoding not 2: one byte, a stored character, for each narrow letter)
+   the width is the number of bytes. With UTF-8 (encoding 2, the code that can hold any language's letters) the
+   function reads the text a character at a time. With a font that is not a full Unicode font (dl->unicode 0), a
+   code under 16 (a control code, not a letter) counts 2 and an English letter or sign counts 1; every other
+   character, and with a full Unicode font every character, counts 1 when the font holds a narrow picture for it
+   and 2 when it does not.
    What comes out: the width in cells.
    Games: File 2 only.
    Versions: Japanese. */

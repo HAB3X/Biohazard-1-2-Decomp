@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BED318_f2.c */
 /* insdnas: hands an allocated block to the pool; when that fails the block is cleared and freed. File 2's insdnas
    copy of netdnas's code.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
@@ -10,7 +11,10 @@ extern s32 func_006BCE40(BsafeMemoryPool *pool, void *data, u32 size,
                          void (*destructor)(void *)); /* B_MemoryPoolAdoptHelper, held by netdnas's copy */
 extern void func_006C8E58(void *p); /* T_free, held by netdnas's copy */
 
-/* likely: B_MemoryPoolAdoptData (high; the same C as netdnas's B_MemoryPoolAdoptData builds these bytes; that copy
+/* Puts an existing block under a pool's care; if the pool's list cannot grow, the block is wiped and freed. Out: 0,
+   or an error. This is the copy inside the game's DNAS program (the disc and network check), which carries its own
+   copy of the library.
+   likely: B_MemoryPoolAdoptData (high; the same C as netdnas's B_MemoryPoolAdoptData builds these bytes; that copy
    has the name)
    Games: File 2 only.
    Versions: Japanese. */

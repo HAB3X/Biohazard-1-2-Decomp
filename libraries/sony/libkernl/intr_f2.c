@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > intr_f2.c */
 /* Sony's kernel library (libkernl): switching an interrupt on or off from an interrupt handler.
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libkernl/intr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libkernl/eekernel_4.h"
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")

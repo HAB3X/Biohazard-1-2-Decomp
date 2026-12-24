@@ -150,7 +150,7 @@ void Leechman_GetUpAfterLieStillStep(Thing *o) {
 void Leechman_HoldTurnedStep(Thing *o) {
     s16 t; /* the wait, one less */
 
-    /* For this frame: flag 0x200, computer partners ignore it; flag 1 (not known yet); and it cannot be hit. */
+    /* For this frame: players' aim skips it (1), computer partners ignore it (0x200), and it cannot be hit. */
     o->enemyFlags |= 0x201;
     o->moveFlags |= 4;
     switch (o->act[2]) {
@@ -228,8 +228,8 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_WaitToEmergeStep(Thing *o) {
-    /* For this frame: walls do not stop it, it cannot be hit, and its animation moves it unscaled; and its animation
-       does not move it at all (skipRootMotion). */
+    /* For this frame: walls do not stop it, it cannot be hit, and it moves as far as its animation does; and its
+       animation does not move it at all (skipRootMotion). */
     o->moveFlags |= 0xD;
     o->skipRootMotion = 1;
     switch (o->act[2]) {
@@ -240,7 +240,8 @@ void Leechman_WaitToEmergeStep(Thing *o) {
     case 1:
         /* After that: only the machine of the first player in this room decides (online, one machine runs each room).
            When the Leech Man's group has been released, note the new hidden step (4 is step 3 plus 1) in the Leech Man
-           and in its group, tell the other players' machines (message 0x32), and go to step 3 to come out. */
+           and in its group, tell the other players' machines (message 0x32: its hidden step), and go to step 3 to
+           come out. */
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             if (gEnemySets[o->set].released != 0) {
                 o->unkC2B = 4;

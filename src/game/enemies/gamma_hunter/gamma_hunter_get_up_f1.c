@@ -54,7 +54,7 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
 /* Action 4, step 2: collapses with one motion, health set to 0, then goes to action 4, step 0 to lie there.
    File 1 only. */
 void GammaHunter_CollapseStep(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
@@ -81,7 +81,7 @@ void GammaHunter_CollapseStep(Thing *t) {
 void GammaHunter_LieDownAgainStep(Thing *t) {
     s16 n;
 
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -155,7 +155,7 @@ void GammaHunter_GetUpStep(Thing *t) {
 void GammaHunter_LieDownLastStep(Thing *t) {
     s16 n;
 
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     if (t->hp <= 0) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */

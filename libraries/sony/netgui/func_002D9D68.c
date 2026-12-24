@@ -5,7 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_005E5F40 buf
 #define func_001051F0 ChangeThreadPriority
 #define func_002D9D28 sceNetcnfifInit
@@ -27,8 +28,8 @@ extern char D_005E5F40[];
    second processor. The settings screens call it before loading or saving connection settings.
    In: `arg0`, the memory's size and place; `arg3`, a priority. Out: the helper job's number; -101 when no memory was
    given; another negative number on failure.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002D9D68.c func_002D9D68
 s32 func_002D9D68(s32 *arg0, M2C_UNK arg1, M2C_UNK arg2, s32 arg3) {
     s32 temp_v0;

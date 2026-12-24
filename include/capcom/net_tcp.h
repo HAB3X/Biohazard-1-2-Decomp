@@ -66,7 +66,7 @@ typedef struct NetTcpStatus {
 
 /*
  * NetTcpStatus.state: CpInetTcpGetStatus copies AVE's states 0-6 and 8-10, makes
- * AVE's -1 into 11 and anything else into 7. Only one value's meaning is
+ * AVE's -1 into 11 and anything else into 7. Only one value's use is
  * shown by a use: the lobby sends and reads only in state 4.
  */
 #define NET_TCP_STATE_CONNECTED 4

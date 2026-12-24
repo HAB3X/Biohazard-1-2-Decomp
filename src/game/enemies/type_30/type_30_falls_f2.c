@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > enemies > type 30 > type_30_falls_f2.c */
-/* GAME.BIN, File 2 only: functions that File 1 has once, and File 2 has again at other
-   addresses under its own names (same code, other data addresses and offsets). */
+/* Enemy type 30, File 2: two of its dying steps. File 1 has the same code in type_30_held_motions_f1.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -11,11 +13,16 @@ void switch_motion_with_action_blend(Thing *t, s32 motion);
 void spawn_linked_effects_72_73_74(void *o);
 void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
 
-/* Starts motion 0x10 with linked effects, then moves the actor to action 4, substate 3 when the animation ends.
-   File 2 only. */
+/* Action 4, step 2 (File 2): the dead enemy falls one way (animation 0x10) with its death effects, then lies dead (step
+   3). Nothing can hit it, and partners ignore it.
+
+   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy30_FallWithEffectsStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -30,11 +37,16 @@ void Enemy30_FallWithEffectsStep(Thing *t) {
     }
 }
 
-/* Starts motion 0x13 with linked effects, then moves the actor to action 4, substate 7 when the animation ends.
-   File 2 only. */
+/* Action 4, step 6 (File 2): as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then fades
+   (step 7).
+
+   When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy30_FallOtherWayStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */

@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > stubDecode_f2.c */
-/* main: Sony and C runtime library code (medius). */
+/* main: Sony and C runtime library code (medius).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define D_0048C49C D_001F1F40
 #define D_0048C4A0 D_001F1F44
 #define NetISetBufferSize func_00124188

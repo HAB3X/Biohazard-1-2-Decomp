@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > system > srd_exec_hst_f1.c */
 /* CRI SRD sector reads: the step of a read from the host PC.
    From a matched decomp.me scratch (decomp.me/scratch/gP4sD).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 typedef char s8;

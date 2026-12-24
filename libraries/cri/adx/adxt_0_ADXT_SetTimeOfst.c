@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_SetTimeOfst.c */
 /* CRI ADX player: the time offset and the seamless link switch.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: ADXT_SetLnkSw (high; DW4's handle member and the order of its functions) */
 #define ADXT_SetLnkSw set_ADXT_seamless_next_header_scan_flag

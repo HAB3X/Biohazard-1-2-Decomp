@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas2.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: the DNAS library's state machine, its threads and its first entry point (File 2: netdnas too). */
 
 #include "dnas2.h"
@@ -35,12 +36,12 @@ s32 func_006C0698(s32 arg0);
 s32 func_006C0788(void);
 s32 func_006C0798(void);
 
-/* The sub code of status 5 and 8: the failed step over three bytes of the context. */
 /* Builds the detail number of a disc check error: which step failed, joined with three bytes kept in the library's
    state. In: `step`, 1 to 4. Out: the detail number.
-   match: the three byte locals and the operand order give the original registers
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the three byte locals and the operand order give the original registers
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static inline u32 DnasErrSub(s32 step) {
     u8 a = _sce_dnas2_symbol110.unk10684;
     u8 b = _sce_dnas2_symbol110.unk10685;
@@ -51,8 +52,8 @@ static inline u32 DnasErrSub(s32 step) {
 
 /* Ends the disc check request in progress and puts the library back to "waiting for a request". In: `arg0`, the result
    to report; `arg1`, non-zero when the request was cancelled.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006C0080(s32 arg0, s32 arg1) {
     u8 *p;
     u32 i;
@@ -71,8 +72,8 @@ void func_006C0080(s32 arg0, s32 arg1) {
 }
 
 /* Ends a disc check request that the game cancelled: back to "waiting for a request", with the "cancel" mark cleared.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006C0130(void) {
     func_006C0080(0, 1);
     PollSema(_sce_dnas2_symbol110.unk106C4);
@@ -86,11 +87,13 @@ void func_006C0130(void) {
    real names; "_sce_dnas2_symbol15" is the label it carries.)
    In: `state`, the stage to move to; `error`, for a move back to stage 0, how the request ended; `data`, a detail for
    the status. Out: 0 when moved, -1 when the move is not allowed from the present stage.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
-    /* match: by the splitter's name for _sce_dnas2_symbol110.unk10700; build.py puts this function's jump table at the
-       lowest data address its asm takes that the C doesn't name, which through the context member is this record */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. by the splitter's name for _sce_dnas2_symbol110.unk10700; build.py puts this function's
+       jump table at the lowest data address its asm takes that the C doesn't name, which through the context member
+       is this record */
     DnasStatus *status = &D_00754830;
     s32 ret = 0;
     s32 step;
@@ -224,31 +227,31 @@ end:
 }
 
 /* Says whether the disc check's worker is idle, waiting for a request. Out: 1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol20(void) {
     return _sce_dnas2_symbol110.unk106E4 > 0;
 }
 
 /* Says whether the disc check's worker is paused in the middle of a request, waiting for the game to supply something.
    Out: 1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol19(void) {
     return _sce_dnas2_symbol110.unk106E8 > 0;
 }
 
 /* Wakes the disc check's worker to start a new request. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol22(void) {
     SignalSema(_sce_dnas2_symbol110.unk106C0);
     return 0;
 }
 
 /* Wakes the disc check's worker to carry on with a request it paused in. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol12(void) {
     SignalSema(_sce_dnas2_symbol110.unk106C4);
     return 0;
@@ -256,8 +259,8 @@ s32 _sce_dnas2_symbol12(void) {
 
 /* Tests one three-bit field of a small record the library fetches, and then overwrites the fetched bytes with random
    ones so they do not linger in memory. In: `arg0`, the value to test for. Out: 1 when the field equals it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C05A8(s32 arg0) {
     u8 buf[0x10];
     u8 *p;
@@ -276,8 +279,8 @@ s32 func_006C05A8(s32 arg0) {
 
 /* The same test as func_006C05A8, on the next three-bit field of the record. In: `arg0`, the value to test for. Out: 1
    when the field equals it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C0698(s32 arg0) {
     u8 buf[0x10];
     u8 *p;
@@ -295,15 +298,15 @@ s32 func_006C0698(s32 arg0) {
 }
 
 /* Says whether the disc check library has been asked to shut down. Out: 1 when it has.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C0788(void) {
     return _sce_dnas2_symbol110.unk106F0 > 0;
 }
 
 /* Says whether the game has asked to cancel the disc check in progress. Out: 1 when it has.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C0798(void) {
     return _sce_dnas2_symbol110.unk106F4 > 0;
 }
@@ -311,8 +314,8 @@ s32 func_006C0798(void) {
 /* The whole life of a small helper job in the disc check library: each time its lock is freed, it marks the request as
    "cancelled from outside" and cancels it. It never returns in normal use. Out: 0 when the network layer would not
    accept the job.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C07A8(void) {
     if (sceNetGlueThreadInit(GetThreadId()) < 0) {
         return 0;
@@ -332,8 +335,8 @@ s32 func_006C07A8(void) {
    Out: the result of shutting down, or a negative number when it could not start.
    Step map: (1) start the network pieces it needs; (2) loop on the current stage; (3) after each stage, note an
    outside cancel; (4) on any failure go back to stage 0 with the right error; (5) on shut-down, tidy up.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C0840(void) {
     s32 ret;
     s32 result = 0;
@@ -645,8 +648,8 @@ shutdown:
 /* Makes a job and starts it. The disc check library uses it for its worker. In: `entry`, the job's function; `stack`,
    `stackSize`, memory for it; `priority`; `arg`, a value handed to the function. Out: the job's number, or the error
    from making or starting it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *arg) {
     DnasThreadParam param;
     s32 id;
@@ -672,8 +675,8 @@ s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *a
 }
 
 /* Restarts the second processor from a given file of system programs, through func_00732FA8. In: `img`, the file.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006C10E8(const char *img) {
     func_00732FA8(img);
 }
@@ -681,8 +684,8 @@ void func_006C10E8(const char *img) {
 /* Starts the disc check library on a console without a hard disk. (The disc check, "DNAS", is Sony's test that the
    game disc is genuine; the game must pass it before the online lobby opens.) Out: 0 when started, or a negative error
    number.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2InitNoHDD(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     return func_006C1100(arg0, arg1, arg2, arg3, 1, 0, arg4);
 }

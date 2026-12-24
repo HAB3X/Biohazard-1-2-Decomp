@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_0014A8A0.gcc.c */
 /* CRI ADX stream decoder (ADXSJD): the trap length, the format and the sampling rate.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014A8A0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_00141980 ADXB_GetFormat
 #define func_001419B8 ADXB_GetSfreq

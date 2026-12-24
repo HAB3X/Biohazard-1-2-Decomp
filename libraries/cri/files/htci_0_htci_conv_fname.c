@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > files > htci_0_htci_conv_fname.c */
 /* CRI host file system (HTCI): turning a file name into the path to open.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/htci.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 

@@ -25,9 +25,12 @@ inline s32 IsLead0(s8 c);
 
    What the player sees: "name: text" appears at the bottom of the chat window; a long message runs on to a second
    line. In: from, the sender's id; name, the sender's name; text, what they said; a, b, c and d, four values kept
-   with the line (not worked out). A line holds 64 columns counting the name. If the message is longer, it is cut
-   where the room runs out, never in the middle of a two-byte Japanese letter, and the rest goes on a second line
-   with no name.
+   with the line (what they hold is not known yet). A line holds 64 columns: the name, the text, and the marks
+   around the name. A line from a player (one with a sender id) counts 7 columns more than the name and text, and
+   leaves 13 columns fewer for the text on its first line (the sender's id mark takes room the width test does not
+   count: the two numbers differ in the game itself); a line with no id counts and leaves 1. If the message is
+   longer, it is cut where the room runs out, never in the middle of a two-byte Japanese letter, and the rest goes
+   on a second line with no name.
 
    Games: File 1 JP/US only.
    Versions: Japanese. */
@@ -44,6 +47,7 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
     log->unkEB2[log->next] = b;
     log->unkEE4[log->next] = c;
     log->unkF16[log->next] = d;
+    /* How wide the whole line is, and how much room the text has on the first line. */
     if (*from != 0) {
         width = strlen(name) + 7 + strlen(text);
         room = 0x40 - (strlen(name) + 0xD);
@@ -51,6 +55,7 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
         width = strlen(name) + 1 + strlen(text);
         room = 0x40 - (strlen(name) + 1);
     }
+    /* Too long: cut the first line where the room runs out, keeping two-byte letters whole. */
     n = 0;
     if (width > 0x40) {
         do {

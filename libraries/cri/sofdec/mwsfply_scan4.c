@@ -2,13 +2,14 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan4.c */
 /* CRI Sofdec player: when reading goes on.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifndef VERSION_F2   /* File 1's name for it */
 #define MWSFD_SetFlowLimit func_0015FC58
 #endif
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Has reading go on when less than 80% of the input buffer is full.
+/* Sets a player to read more from the disc whenever its input area is less than 80% full.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c MWSFPLY_SetFlowLimit

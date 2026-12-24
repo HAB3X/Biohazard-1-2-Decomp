@@ -328,7 +328,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         Char_DropHeldItems(o, 0); /* drop what it holds */
     } else {
         o->hp = 0; /* no health left */
@@ -339,7 +339,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
 }
 

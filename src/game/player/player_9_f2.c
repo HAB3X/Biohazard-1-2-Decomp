@@ -797,7 +797,7 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
 
     a->moveFlags = 0xF;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (a->act[2]) {
     case 0xFF:
         a->unkC54 = 0x3C;

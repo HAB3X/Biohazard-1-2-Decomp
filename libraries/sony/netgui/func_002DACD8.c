@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define func_002DACD8 sceNetcnfifDataDump
 #define printf scePrintf
 
@@ -12,8 +14,8 @@ extern void printf(const char *, ...);
 
 /* Prints every field of a connection-settings record to the developer's debug screen: addresses, phone numbers, user
    name and the choices. A player never sees it. In: `p`, the record.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DACD8.c func_002DACD8
 void func_002DACD8(char *p) {
     printf("-----------------------\n");

@@ -356,8 +356,9 @@ typedef struct Enemy {
     u8 unkC8B;                       /* 0xC8B / 0xCA7 */
     s32 sightAngle;                  /* 0xC8C / 0xCA8: half the angle it sees (its set's unk4C, gEnemySightAngles) */
     s32 unkC90;                      /* 0xC90 / 0xCAC: a second angle (its set's unk4D) */
-    /* 0xC94 / 0xCB0: 0x800 it has a target, 0x400 it makes no sound, 0x200 partners ignore it, 0x40 measures
-       distance directly, 0x20 it has turned on someone who hit it (Enemy_SwitchTargetToAttacker) */
+    /* 0xC94 / 0xCB0: 1 players' aim skips it, 0x800 it has a target, 0x400 it makes no sound, 0x200 partners
+       ignore it, 0x40 measures distance directly, 0x20 it has turned on someone who hit it
+       (Enemy_SwitchTargetToAttacker) */
     s32 enemyFlags;
     s8 unkC98;                       /* 0xC98 / 0xCB4 */
     u8 unkC99;

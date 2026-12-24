@@ -6,8 +6,10 @@
    and fades when it cannot; the enemy goes for someone only while that number is high enough. A "view" is the slice of
    a full turn in front of the enemy; angles are 16-bit, so 0x10000 is a full turn and 0x4000 a quarter.
 
+   How the games differ: File 2 adds other enemies as possible targets.
+
    Games: Both games.
-   Versions: Japanese. File 2 adds other enemies as possible targets. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -80,8 +82,10 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
    with status flag 0x20000000 set, hidden or not. Never noticed: someone out of the game, with status flag 8, or in
    state 0x41.
 
+   How the games differ: File 2's copy is in targeting_notices_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in targeting_notices_f2.c. */
+   Versions: Japanese. */
 s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     DrawObjFull *o = p;
     f32 d;
@@ -148,9 +152,11 @@ s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
    Whom it tries, by the enemy's targetChoice: 0 players only; 1 players, then partners (NPCs); 2 partners, then
    players.
 
+   How the games differ: File 2 adds: 3 other enemies only; 4 players, then enemies, then partners; 5 enemies, then
+   partners.
+
    Games: Both games.
-   Versions: Japanese. File 2 adds: 3 other enemies only; 4 players, then enemies, then partners; 5 enemies, then
-   partners. */
+   Versions: Japanese. */
 s32 Enemy_PickTarget(Thing *t, s32 range) {
     if (t->scripted == 1) {
         return 0;
@@ -247,8 +253,10 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
         otherwise: interest fades
    For enemies that ask for it (unkC23), it also notes which target in view has the most and the least health.
 
+   How the games differ: the target's "cannot be noticed" flag is 0x20000000 in File 1 and 0x800 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The target's "cannot be noticed" flag is 0x20000000 in File 1 and 0x800 in File 2. */
+   Versions: Japanese. */
 void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 c, u32 a, f32 d, f32 *bonePos, u8 group, u8 slot) {
     f32 dist;
     s16 bonus;
@@ -295,8 +303,10 @@ void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 c, u32 a, f32 d, f32 *
 
 /* Makes an enemy forget everyone: every interest number goes to 0.
 
+   How the games differ: File 1 keeps 2 groups of 10 numbers, File 2 keeps 3.
+
    Games: Both games.
-   Versions: Japanese. File 1 keeps 2 groups of 10 numbers, File 2 keeps 3. */
+   Versions: Japanese. */
 void Enemy_ForgetTargets(Thing *t) {
     s16 i;
     s16 j;
@@ -314,9 +324,11 @@ void Enemy_ForgetTargets(Thing *t) {
    In: t, the actor; to, the point; range, how wide the view is (0x10000 is all round). Out: File 1: 1 inside, 0
    outside.
 
+   How the games differ: File 2 tells the two sides apart: 1 inside on one side of straight ahead, -1 inside on the
+   other, 0 outside.
+
    Games: Both games.
-   Versions: Japanese. File 2 tells the two sides apart: 1 inside on one side of straight ahead, -1 inside on the other,
-   0 outside. */
+   Versions: Japanese. */
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range) {
     s16 ang[4];
 #ifdef VERSION_F2
@@ -364,8 +376,10 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range) {
    between looks. Out: the turn for this frame; 0 on frames where it does not look. It looks at once when the place is
    outside the view (targetHidden notes that) or when the enemy is against a wall.
 
+   How the games differ: File 2's is step_actor_heading_to_point.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's is step_actor_heading_to_point. */
+   Versions: Japanese. */
 s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a,
                                                                                  u16 view, s8 frames) {
     SeePos p = *pos;
@@ -402,8 +416,10 @@ s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a,
 /* NOT USED BY FILE 2: its own is in game/enemies/targeting/targeting_f2.c. */
 /* The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does).
 
+   How the games differ: File 2's copy is in targeting_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in targeting_f2.c. */
+   Versions: Japanese. */
 s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
