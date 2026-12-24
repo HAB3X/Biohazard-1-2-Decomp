@@ -4,6 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define sceDevVif0GetStat classify_VIF0_status
@@ -18,6 +20,6 @@ int sceDevVif0Continue(void) {
     if (sceDevVif0GetStat() != 1) {
         return 0;
     }
-    LIBDEV_REG32(VIF0_FBRST) = 8;
+    LIBDEV_REG32(VIF0_FBRST) = VIF_FBRST_CARRY_ON;
     return 1;
 }

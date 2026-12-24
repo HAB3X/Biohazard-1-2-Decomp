@@ -3,7 +3,6 @@
 /* CRI Sofdec effects: the size of the output buffer, by pitch and height.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define mwPlyFxSetOutBufPitchHeight func_00161280
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int width, int height, int unit_width);

@@ -5,12 +5,6 @@
    server's Authentication-Info.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define digest_ha1 digest_skey
-#define http_append_auth addlist
-#define http_md5_hex digest_entity
-#define http_parse_digest_body parse
-#define http_parse_realm parseb
 #include <stdio.h>
 #include <string.h>
 #include "http/scehttp_2.h"
@@ -18,21 +12,19 @@
 #include "http/scebase64.h"
 #define HTTP_SET_ERR(c, e) do { (c)->client_error = (e); } while (0)
 
-int digest_ha1(struct sceHTTPDigest *au, char *out);
+int digest_skey(struct sceHTTPDigest *au, char *out);
 
-int http_md5_hex(const void *data, unsigned int len, char *out);
+int digest_entity(const void *data, unsigned int len, char *out);
 
 int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, int flags);
 
-struct sceHTTPAuthList *http_append_auth(struct sceHTTPAuthList *list, const struct sceHTTPAuth *data);
+struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHTTPAuth *data);
 
-int http_parse_realm(char *str, char **out);
+int parseb(char *str, char **out);
 
-int http_parse_digest_body(char *p, char **realm_out, char **nonce_out, char **opaque_out, void ***domain_out,
+int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void ***domain_out,
                            int *stale_out, int *algorithm_out, int *qop_out);
 
-/* Returns a list with the Basic and Digest challenges of the
-   WWW-Authenticate and Proxy-Authenticate headers of resp, or 0. */
 extern char D_0071A858[];
 
 extern char D_0071A870[];
@@ -79,17 +71,17 @@ struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
                 memset(&auth, 0, sizeof(auth));
                 auth.type = 0;
                 auth.proxy = proxy;
-                if (http_parse_realm(h->value + 5, &auth.realm) != 0) {
+                if (parseb(h->value + 5, &auth.realm) != 0) {
                     goto fail;
                 }
-                newlist = http_append_auth((struct sceHTTPAuthList *)list, &auth);
+                newlist = addlist((struct sceHTTPAuthList *)list, &auth);
                 if (newlist == 0) {
                     goto fail;
                 }
                 list = newlist;
             /* A "Digest" request carries the realm, the one-time value and the other details. */
             } else if (sceHTTPLibStrcasesub(h->value, D_0071A890 /* "Digest" */) == 0) {
-                if (http_parse_digest_body(h->value + 6, &realm, &nonce, &opaque, &domain, &stale, &algorithm, &qop) !=
+                if (parse(h->value + 6, &realm, &nonce, &opaque, &domain, &stale, &algorithm, &qop) !=
                     0) {
                     goto fail;
                 }
@@ -102,7 +94,7 @@ struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
                 auth.algorithm = algorithm;
                 auth.qop = qop;
                 auth.proxy = proxy;
-                newlist = http_append_auth((struct sceHTTPAuthList *)list, &auth);
+                newlist = addlist((struct sceHTTPAuthList *)list, &auth);
                 if (newlist == 0) {
                     goto fail;
                 }
@@ -212,9 +204,9 @@ int sceHTTPVerifyAuthInfo(struct sceHTTPClient *conn, struct sceHTTPAuthInfo *in
         return 1;
     }
     /* Work out what the proof should be, and compare. */
-    digest_ha1(au, ha1);
+    digest_skey(au, ha1);
     if (info->qop == 2) {
-        http_md5_hex(au->entity, au->entity_len, ha2);
+        digest_entity(au->entity, au->entity_len, ha2);
     }
     if (digest_response(au, ha1, ha2, resp, 1) != 0) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);

@@ -62,7 +62,7 @@ void func_001DAC70(void);
 void func_001DAC90(void);
 s32 func_0034E4B0(u16 stage);
 u8 func_00350CE0(u8 id);
-u32 *func_00546870(u32 *p, u32 color);
+u32 *CollectionPicture_AddDrawPacket(u32 *p, u32 color);
 s32 Viewer_SetUpCharacter(DrawObjFull *o);
 void Viewer_ResetCharacter(DrawObjFull *o);
 void Viewer_PoseSkeleton(DrawObjFull *o);

@@ -10,6 +10,6 @@ extern int dvci_layer;
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390 (the same bytes as this function, under the donor's name)
-int func_00139D38(void) {
+int dvCiGetDvdLayer(void) {
     return dvci_layer;
 }

@@ -13,50 +13,50 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `flPS2SinCosFast` | File 2's symbol list starts a second piece at L_poly; the routine runs on into it |
-| `flPS2SinCosFastTail` | The second half of flPS2SinCosFast in File 2 (the sine polynomial); not called on its own |
-| `flSinCos` | Gives the sine and cosine of an angle through the fast VU0 routine |
-| `flmatInit` | m = the identity matrix |
-| `flmatInit33` | The 3x3 part of m becomes the identity; the translation stays |
-| `flmatMakeScale` | m = a matrix that scales by x, y and z |
-| `flmatMakeScale33` | The 3x3 part of m becomes a scale by x, y and z; the translation stays |
-| `flmatMakeTrans` | m = a matrix that moves by x, y and z |
-| `RotateX` | The 3x3 part of m = m \* (rotation by angle about x); the rotation's rows are (1, 0, 0), (0, c, s), (0, -s, c) |
-| `RotateY` | The 3x3 part of m = m \* (rotation by angle about y); the rotation's rows are (c, 0, -s), (0, 1, 0), (s, 0, c) |
-| `RotateZ` | The 3x3 part of m = m \* (rotation by angle about z); the rotation's rows are (c, s, 0), (-s, c, 0), (0, 0, 1) |
-| `flmatRotX33` | The 3x3 part of m = m \* (rotation by angle about x) |
-| `flmatRotY33` | The 3x3 part of m = m \* (rotation by angle about y) |
-| `flmatRotZ33` | The 3x3 part of m = m \* (rotation by angle about z) |
-| `flmatSetXYZ33` | The rotation part of m becomes rotations about x, then y, then z |
-| `flmatSetXZY33` | The rotation part of m becomes rotations about x, then z, then y |
-| `flmatSetYXZ33` | The rotation part of m becomes rotations about y, then x, then z |
-| `flmatSetZYX33` | The rotation part of m becomes rotations about z, then y, then x |
-| `flmatRotXYZ33` | m rotated about x, then y, then z |
-| `flmatRotXZY33` | m rotated about x, then z, then y |
-| `flmatRotZYX33` | m rotated about z, then y, then x |
-| `flmatRotZXY33` | m rotated about z, then x, then y |
-| `flmatMakeLookAt` | m = the view matrix of a camera at eye looking at target, with up as the up direction |
-| `flmatTranspose33` | Transposes the 3x3 part of m |
-| `flmatMul` | dst = lhs \* rhs |
-| `flmatMul2` | m = m \* other |
-| `flmatMul33` | The 3x3 part of dst = lhs \* rhs (3x3); the rest of dst stays |
-| `flmatMul33_2` | The 3x3 part of m = m \* other (3x3) |
-| `flmatInvert` | dst = the inverse of src, a rotation with scale and translation: the 3x3 part transposed and divided by each row's squared length, the translation turned back ... |
-| `flmatCopy` | dst = src, a whole matrix in four 128-bit moves |
-| `flmatBlend` | dst = first \* weightFirst + second \* weightSecond, its rotation made orthonormal again (rows 0 and 1 normalised, row 2 and then row 1 rebuilt from cross ... |
-| `flvecApplyMat33` | out = vec \* (the 3x3 part of m): vec turned by m's rotation |
-| `flvecApplyMat33_2` | vec = vec \* (the 3x3 part of m) |
-| `flvecApplyMatTrans` | out (4 floats) = (vec, 1) \* m, with x, y and z divided by w and out[3] keeping w: a point through a projection |
-| `flvecRotX` | vec turned by angle about the x axis |
-| `flvecRotY` | vec turned by angle about the y axis |
-| `flvecRotZ` | vec turned by angle about the z axis |
-| `flvecCalcLength` | The length of vec |
-| `flvecCalcDistance` | The distance between from and to |
-| `flvecNormalize` | vec = vec / its length |
-| `flvecInnerProduct` | The dot product of lhs and rhs (three components) |
-| `flvecOuterProduct` | out = the cross product lhs x rhs |
-| `flSqrt` | The square root of x, on VU0 |
-| `flQuatCnv` | m = the rotation matrix of quaternion quat (x, y, z, w); quat need not be unit length (a zero quat gives the identity matrix) |
-| `flQuatMul` | out = a \* b, quaternions (x, y, z, w): the turn b followed by a |
+| `flPS2SinCosFastTail` | The second half of File 2's flPS2SinCosFast: the sum of powers and the sine |
+| `flSinCos` | Gives the sine (s) and cosine (c) of angle x, through the fast VU0 routine |
+| `flmatInit` | Sets matrix m to the identity: the matrix that changes nothing (no turn, size 1, no move) |
+| `flmatInit33` | Sets m's 3x3 part to the identity (no turn, size 1) and keeps its move |
+| `flmatMakeScale` | Sets m to a matrix that only sizes things: x, y and z times their scale, no turn, no move |
+| `flmatMakeScale33` | Sets m's 3x3 part to a sizing by x, y and z (no turn) and keeps its move |
+| `flmatMakeTrans` | Sets m to a matrix that only moves things, by x, y and z |
+| `RotateX` | Turns matrix m further by angle about the x axis (a nod up or down): m's 3x3 part becomes m times the turn |
+| `RotateY` | Turns matrix m further by angle about the y axis (a turn left or right): m's 3x3 part becomes m times the turn |
+| `RotateZ` | Turns matrix m further by angle about the z axis (a roll): m's 3x3 part becomes m times the turn |
+| `flmatRotX33` | Turns matrix m further by angle about the x axis (3x3 part only) |
+| `flmatRotY33` | Turns matrix m further by angle about the y axis (3x3 part only) |
+| `flmatRotZ33` | Turns matrix m further by angle about the z axis (3x3 part only) |
+| `flmatSetXYZ33` | Sets m's turn to angle x about the x axis, then y about y, then z about z, from no turn |
+| `flmatSetXZY33` | Sets m's turn to angle x about the x axis, then z about z, then y about y, from no turn |
+| `flmatSetYXZ33` | Sets m's turn to angle y about the y axis, then x about x, then z about z, from no turn |
+| `flmatSetZYX33` | Sets m's turn to angle z about the z axis, then y about y, then x about x, from no turn |
+| `flmatRotXYZ33` | Turns m further: angle x about the x axis, then y about y, then z about z |
+| `flmatRotXZY33` | Turns m further: angle x about the x axis, then z about z, then y about y |
+| `flmatRotZYX33` | Turns m further: angle z about the z axis, then y about y, then x about x |
+| `flmatRotZXY33` | Turns m further: angle z about the z axis, then x about x, then y about y |
+| `flmatMakeLookAt` | Makes the camera's view matrix: a camera at eye looking at target, with up as roughly "up". Drawing puts every point through it to see it from the camera |
+| `flmatTranspose33` | Swaps m's 3x3 part across its diagonal (row 1 becomes column 1 and so on) |
+| `flmatMul` | Multiplies two matrices: dst = lhs \* rhs (lhs's change first, then rhs's) |
+| `flmatMul2` | Multiplies m by other in place: m = m \* other |
+| `flmatMul33` | Multiplies the 3x3 parts only: dst's 3x3 part = lhs's times rhs's; the rest of dst stays |
+| `flmatMul33_2` | Multiplies the 3x3 parts in place: m's 3x3 part = m's times other's |
+| `flmatInvert` | Makes dst the inverse of src: the matrix that undoes it |
+| `flmatCopy` | Copies matrix src to dst, in four 16-byte moves |
+| `flmatBlend` | Mixes two matrices: dst = first \* weightFirst + second \* weightSecond, then makes its turn clean again (rows 0 and 1 made one unit long, row 2 and then row 1 ... |
+| `flvecApplyMat33` | Turns a point by a matrix: out = vec turned and sized by m's 3x3 part (no move) |
+| `flvecApplyMat33_2` | Turns vec in place by m's 3x3 part (no move) |
+| `flvecApplyMatTrans` | Puts a point through a whole matrix: out = vec turned and sized by m's 3x3 part, then moved by its row 3 |
+| `flvecRotX` | Turns vec by angle about the x axis |
+| `flvecRotY` | Turns vec by angle about the y axis |
+| `flvecRotZ` | Turns vec by angle about the z axis |
+| `flvecCalcLength` | Answers vec's length: the distance from 0 to the point |
+| `flvecCalcDistance` | Answers the distance between two points |
+| `flvecNormalize` | Makes vec one unit long, keeping its direction |
+| `flvecInnerProduct` | Answers the dot product of two vectors (x times x plus y times y plus z times z): for two one-unit directions it is the cosine of the angle between them (1 the ... |
+| `flvecOuterProduct` | Makes out the cross product of lhs and rhs: a direction at right angles to both |
+| `flSqrt` | Answers the square root of x, worked out on VU0 |
+| `flQuatCnv` | Turns a quaternion (four numbers x, y, z, w that hold a turn; animations use them) into a matrix with that turn and no move |
+| `flQuatMul` | Multiplies two quaternions: out = a \* b, the turn b followed by the turn a |
 
 ### [engine_util.c](engine_util.c)
 

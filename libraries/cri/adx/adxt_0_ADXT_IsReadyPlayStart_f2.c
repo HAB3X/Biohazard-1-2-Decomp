@@ -5,7 +5,6 @@
    Words used here: the sound player (ADXT) plays one sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define E02080831_ADXT_IsReadyPlayStart_parameter_error D_00223D08
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 

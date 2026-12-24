@@ -9,8 +9,6 @@
 /* the donor headers' and sources' names for these */
 #define MD5Init md5Init
 #define digestMethod D_00715178
-#define http_free_auth_data freevec
-#define http_parse_realm parseb
 #include <stdio.h>
 #include <string.h>
 #include "http/scehttp_2.h"
@@ -39,8 +37,6 @@ extern const char *digestMethod[8];
 
 /* clang-format on */
 
-/* Computes HA1 = MD5(username ":" realm ":" password) in hex; for MD5-sess
-   (algorithm 2) MD5(HA1 ":" nonce ":" cnonce), hashing the binary HA1. */
 extern char D_0071A730[];
 
 /* Works out the first half of a "digest" login answer: the MD5 fingerprint of the user name, the site's realm and the
@@ -121,9 +117,6 @@ int digest_entity(const void *data, unsigned int len, char *out) {
     return 0;
 }
 
-/* Computes the RFC 2617 response: HA2 = MD5(method ":" uri [":" ha2]),
-   without the method when flags is set and with ha2 only for auth-int, then
-   MD5(HA1 ":" nonce ":" [nc ":" cnonce ":" qop ":"] HA2) in hex. */
 extern char D_0071A730[];
 
 extern char D_0071A7A8[];
@@ -282,9 +275,8 @@ void **addvec(void **list, void *item) {
     return list;
 }
 
-void http_free_auth_data(void *data);
+void freevec(void *data);
 
-/* Parses realm="..." at str into a new string in *out. Returns 0, or -1. */
 extern char D_0071A7C8[];
 
 /* Picks the realm (the name of the protected area, shown in a login prompt) out of the server's request for a login.
@@ -292,8 +284,8 @@ extern char D_0071A7C8[];
    when the text does not have that form.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-// src: OPENBN src/http/scehttpauth.c http_parse_realm
-int http_parse_realm(char *str, char **out) {
+// src: OPENBN src/http/scehttpauth.c parseb
+int parseb(char *str, char **out) {
     char *end;
     char *tok;
     char *p;
@@ -646,7 +638,7 @@ fail:
         xfree(opaque);
     }
     if (domain != 0) {
-        http_free_auth_data(domain);
+        freevec(domain);
     }
     return -1;
 }
@@ -862,7 +854,7 @@ int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
             xfree(node->auth.opaque);
         }
         if (node->auth.domain) {
-            http_free_auth_data(node->auth.domain);
+            freevec(node->auth.domain);
         }
         xfree(node);
         node = next;

@@ -4,7 +4,6 @@
    From a matched decomp.me scratch (decomp.me/scratch/84ZQM).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define mwPlySetAudioCh func_0015F998
 #define OK		(0)
 
 typedef int Sint32;

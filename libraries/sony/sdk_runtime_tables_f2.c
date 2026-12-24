@@ -142,12 +142,12 @@ extern unsigned int D_001F01E0[];
 extern unsigned int D_001F01E8[];
 extern unsigned int D_001F01F0[];
 extern unsigned int D_001F01F8[];
-extern unsigned int D_001F03F0[];
+extern unsigned int _fswildcard[];
 extern unsigned int D_001F07C8[];
 extern unsigned int D_001F0898[];
 extern unsigned int D_001F09B8[];
-extern unsigned int D_001F1D18[];
-extern unsigned int D_001F1D28[];
+extern unsigned int ac3setsjifunc[];
+extern unsigned int ahxsetsjifunc[];
 extern unsigned int D_001F1F40[];
 extern unsigned int D_001F29F8[];
 extern unsigned int D_001F38D0[];
@@ -1075,7 +1075,7 @@ unsigned int _fs_iob_semid[2] = {
     0xFFFFFFFFU, 0xFFFFFFFFU,
 };
 
-unsigned int D_001F03F0[2] = {
+unsigned int _fswildcard[2] = {
     (unsigned int)D_00221408, 0x00000000U,
 };
 
@@ -1172,11 +1172,11 @@ unsigned int D_001ED980[2] = {
 
 unsigned int rebootNotifyTable[2] = { 0 };
 
-unsigned int D_001F1D18[2] = { 0 };
+unsigned int ac3setsjifunc[2] = { 0 };
 
 unsigned int ac3execfunc[2] = { 0 };
 
-unsigned int D_001F1D28[2] = { 0 };
+unsigned int ahxsetsjifunc[2] = { 0 };
 
 unsigned int ahxtermsupplyfunc[2] = { 0 };
 

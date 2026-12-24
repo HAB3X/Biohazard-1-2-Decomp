@@ -4,17 +4,14 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_urlCharClass enlen
-#define url_escaped_len_n url_encoded_lenN
 #include "nethttp/http/scehttp.h"
 #include "http/sceurl.h"
 
-int url_escaped_len_n(const unsigned char *s, int n);
+int url_encoded_lenN(const unsigned char *s, int n);
 
-extern char g_urlCharClass[256];
+extern char enlen[256];
 
-int url_escaped_len_n(const unsigned char *s, int n);
+int url_encoded_lenN(const unsigned char *s, int n);
 
 /* a static of sceURLLibEscapeN in the donor; it stays in the game's data */
 extern const char *D_00715104;
@@ -26,7 +23,7 @@ extern const char *D_00715104;
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/sceurl.c sceURLLibEscapeN
 char *sceURLLibEscapeN(const unsigned char *s, int n) {
-    char *buf = xmalloc(url_escaped_len_n(s, n) + 1);
+    char *buf = xmalloc(url_encoded_lenN(s, n) + 1);
     char *out;
 
     if (!buf) {
@@ -36,7 +33,7 @@ char *sceURLLibEscapeN(const unsigned char *s, int n) {
     out = buf;
     n--;
     while (n != 0xffffffffU) {
-        if (g_urlCharClass[*s] == 3) {
+        if (enlen[*s] == 3) {
             *out = '%';
             out[1] = D_00715104[*s >> 4];
             out[2] = D_00715104[*s & 0xF];

@@ -8,11 +8,6 @@
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXB_GetBlkSmpl func_00124BA8
-#define ADXB_GetSfreq func_00124B30
-#define ADXSJD_GetDecDtLen func_0012D398
-#define ADXSJD_GetDecPos func_0012D3B0
-#define ADXSTM_GetSj func_00130AD0
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */

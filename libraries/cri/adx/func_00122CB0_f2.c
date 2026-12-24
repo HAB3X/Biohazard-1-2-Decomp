@@ -8,7 +8,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
-#define ahxsetsjifunc D_001F1D28
 
 typedef int s32;
 typedef s32 ptrdiff_t;

@@ -4,7 +4,6 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mps.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFMPV_Finish func_0016BFD0
 
 void MPV_Finish(void);
 

@@ -4,12 +4,10 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_urlCharClass enlen
 #include "http/scehttp_2.h"
 #include "http/sceurl.h"
 
-extern char g_urlCharClass[256];
+extern char enlen[256];
 
 /* the donor's static `hex`, a pointer to "0123456789ABCDEF" that stays in the game's data */
 extern const char *D_00715100;
@@ -45,7 +43,7 @@ int url_decoded_len(const unsigned char *s) {
             len += 3;
         } else {
             len++;
-            if (*s != '+' && g_urlCharClass[*s] != 1) {
+            if (*s != '+' && enlen[*s] != 1) {
                 return -1;
             }
         }
@@ -133,7 +131,7 @@ char *sceURLEscape(const char *str) {
     /* Step 2. Copy, writing the characters that are not allowed as "%xx". */
     if (*s != 0) {
         do {
-            if (g_urlCharClass[*s] == 3) {
+            if (enlen[*s] == 3) {
                 *out = '%';
                 out[1] = D_00715100[*s >> 4];
                 out[2] = D_00715100[*s & 0xF];

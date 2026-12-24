@@ -447,6 +447,10 @@ typedef struct ssl_ctx_st
 #define SSL_want_write(s)   (SSL_want(s) == SSL_WRITING)
 #define SSL_want_x509_lookup(s) (SSL_want(s) == SSL_X509_LOOKUP)
 
+/* One connection. The layout is the game's: its getters (SSL_get_verify_mode 0xB4 ... SSL_get_app_data_cb 0xCC)
+ * and tls1_cert_verify_mac (md_ctx 0x128) read these places, and the nethttp copy of this header
+ * (include/nethttp/sslc-2.1.0/ssl/ssl.h) has the same layout. The offsets below are for files built without
+ * -mlong32, where a long takes 8 bytes. */
 typedef struct ssl_st
     {
     /* procol version
@@ -509,60 +513,59 @@ typedef struct ssl_st
     STACK /* SSL_CIPHER */ *cipher_list;    /* 96 */
     STACK /* SSL_CIPHER */ *cipher_list_by_id;/* 100 */
 
-    /* SSL-C: read_hash and write_hash come before enc_read_ctx and enc_write_ctx. */
+    /* SSL-C: read_hash and write_hash come before enc_read_ctx and enc_write_ctx, and there are no
+     * read_compression or write_compression members (SSLeay 0.9.0b has them). */
     int read_hash_size; /* 104 */
 
     EVP_MD *read_hash;          /* used for mac generation -- 108 */
     EVP_CIPHER_CTX *enc_read_ctx;       /* cryptographic state -- 112 */
-    SSL_COMPRESSION *read_compression;  /* 116 */
-    int write_hash_size;    /* 120 */
+    int write_hash_size;    /* 116 */
 
-    EVP_MD *write_hash;         /* used for mac generation -- 124 */
-    EVP_CIPHER_CTX *enc_write_ctx;      /* cryptographic state -- 128 */
-    SSL_COMPRESSION *write_compression; /* 132 */
-    void (*hash_free)();    /* 136 */
+    EVP_MD *write_hash;         /* used for mac generation -- 120 */
+    EVP_CIPHER_CTX *enc_write_ctx;      /* cryptographic state -- 124 */
+    void (*hash_free)();    /* 128 */
 
     /* session info */
 
     /* client cert? */
     /* This is used to hold the server certificate used. */
-    struct cert_st /* CERT */ *cert;    /* 140 */
+    struct cert_st /* CERT */ *cert;    /* 132 */
 
     /* SSL-C: a STACK of certificates, freed by SSL_free */
-    STACK *extra_certs; /* 144 */
+    STACK *extra_certs; /* 136 */
 
     /* SSL-C: sid_ctx_length and sid_ctx are not in SSLeay 0.9.0b */
-    unsigned int sid_ctx_length;    /* 148 */
-    unsigned char sid_ctx[32];  /* 152..183 */
+    unsigned int sid_ctx_length;    /* 140 */
+    unsigned char sid_ctx[32];  /* 144..175 */
 
     /* This can also be in the session once a session is established */
-    SSL_SESSION *session;
+    SSL_SESSION *session;   /* 176 */
 
     /* Used in SSL2 and SSL3 */
-    int verify_mode;    /* 188 */
+    int verify_mode;    /* 180 */
                 /* 0 don't care about verify failure.
                  * 1 fail if verify fails */
     /* SSL-C: a new field */
-    int verify_depth;
-    int (*verify_callback)(); /* fail if callback returns 0 */
-    void (*info_callback)(); /* optional informational callback */
+    int verify_depth;   /* 184 */
+    int (*verify_callback)(); /* 188: fail if callback returns 0 */
+    void (*info_callback)(); /* 192: optional informational callback */
     /* SSL-C: the alert and app data callbacks (SSL_get/set_alert_info_cb,
      * SSL_get/set_app_data_cb), not in SSLeay 0.9.0b. */
-    void (*alert_info_cb)();
-    void *alert_info_cb_arg;
-    void (*app_data_cb)();
-    void *app_data_cb_arg;
+    void (*alert_info_cb)();    /* 196 */
+    void *alert_info_cb_arg;    /* 200 */
+    void (*app_data_cb)();  /* 204 */
+    void *app_data_cb_arg;  /* 208 */
 
-    int error;      /* error bytes to be written -- 220 */
-    int error_code;     /* actual code -- 224 */
+    int error;      /* error bytes to be written -- 212 */
+    int error_code;     /* actual code -- 216 */
 
-    SSL_CTX *ctx;       /* 228 */
+    SSL_CTX *ctx;       /* 220 */
     /* set this flag to 1 and a sleep(1) is put into all SSL_read()
      * and SSL_write() calls, good for nbio debuging :-) */
     int debug;
 
     /* extra application data */
-    long verify_result; /* 236 */
+    long verify_result; /* 232 */
     CRYPTO_EX_DATA ex_data;
 
     /* for server side, keep the list of CA_dn we can use */
@@ -572,23 +575,22 @@ typedef struct ssl_st
     unsigned long options;
     int first_packet;
 
-    int client_version; /* 264 */
+    int client_version; /* 268 */
 
-    /* SSL-C: the SSL is 288 bytes. */
-    int wbuf_size;/* 268 */
-    int rbuf_size;/* 272 */
-    int rcom_limit; /* 276: as in SSL_CTX */
-    int max_cert_list;  /* 280 */
-    EVP_MD_CTX *md_ctx; /* 284 */
+    /* SSL-C: the SSL is 304 bytes (0x130). */
+    int wbuf_size;/* 272 */
+    int rbuf_size;/* 276 */
+    long rcom_limit;    /* 280: as in SSL_CTX */
+    long max_cert_list; /* 288 */
+    EVP_MD_CTX *md_ctx; /* 296 */
     } SSL;
 
-/* SSL-C: the two symmetric blocks of ssl_st at 104 (read) and 120 (write). */
+/* SSL-C: the two blocks of ssl_st that hold one direction's state: 104 (read) and 116 (write). */
 struct ssl_rw_st
     {
-    int mac_size;           /* +0  : s+104 / s+120 */
+    int mac_size;           /* +0  : s+104 / s+116 */
     EVP_MD *hash;           /* +4  : read_hash / write_hash */
     EVP_CIPHER_CTX *enc_ctx;    /* +8  : enc_read_ctx / enc_write_ctx */
-    SSL_COMPRESSION *comp;      /* +12 : read/write_compression */
     };
 
 #include "ssl/ssl/ssl2.h"

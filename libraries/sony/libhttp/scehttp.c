@@ -7,9 +7,6 @@
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
-#define g_http_char_class cattr
-#define http_send_progress hashed_send
-#define http_time_elapsed laptime
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -49,7 +46,7 @@ void sceHTTPLibReleaseDateTimer(void);
 
 int sceHTTPLibAbortIO(struct sceHTTPClient *conn);
 
-unsigned char g_http_char_class[256] = {
+unsigned char cattr[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x01, 0x02, 0x01, 0x02, 0x02, 0x02, 0x02, 0x02, 0x01, 0x01, 0x02, 0x02, 0x01, 0x02, 0x02, 0x01,
@@ -68,7 +65,7 @@ unsigned char g_http_char_class[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-long http_time_elapsed(struct sceHTTPClient *conn);
+long laptime(struct sceHTTPClient *conn);
 
 /* Says whether a text is a proper web header name: not empty, and made only of the characters allowed in one. Out: 1
    when it is.
@@ -86,7 +83,7 @@ int istoken(const char *p) {
         return 0;
     }
     while (c != 0) {
-        if (!(g_http_char_class[c] & 2)) {
+        if (!(cattr[c] & 2)) {
             return 0;
         }
         p++;
@@ -108,7 +105,7 @@ char *sceHTTPLibSkipToken(char *p) {
     }
     c = *p;
     while (c != 0) {
-        if (!(g_http_char_class[c] & 2)) {
+        if (!(cattr[c] & 2)) {
             return p;
         }
         p++;
@@ -140,8 +137,6 @@ char *sceHTTPLibSkipWS(char *p) {
     return q;
 }
 
-/* Removes the standard headers selected by mask (the bits of
-   http_save_std_headers). */
 extern char D_0071A060[];
 
 extern char D_0071A070[];
@@ -208,7 +203,7 @@ int send_request(struct sceHTTPClient *conn, const char *buf) {
 
     /* Step 1. Work out the time left. None: it is a time-out. */
     if (conn->timeout != -1) {
-        remaining = conn->timeout - http_time_elapsed(conn);
+        remaining = conn->timeout - laptime(conn);
         if (remaining <= 0) {
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_TIMEOUT);
             return -1;
@@ -228,7 +223,7 @@ int send_request(struct sceHTTPClient *conn, const char *buf) {
     return -1;
 }
 
-int http_send_progress(struct sceHTTPClient *conn, const void *buf, int len);
+int hashed_send(struct sceHTTPClient *conn, const void *buf, int len);
 
 /* Sends the body of a web request, such as a filled-in login form, to the server. In: `conn`; `buf`, `len`, the body.
    Out: 0 when all of it went, -1 on error or time-out.
@@ -244,10 +239,10 @@ int send_body(struct sceHTTPClient *conn, const void *buf, int len) {
     /* With a block size set, send block by block (with progress reports). Otherwise send in one go within the time
        left. */
     if (conn->block_size != -1) {
-        r = http_send_progress(conn, buf, len);
+        r = hashed_send(conn, buf, len);
     } else {
         if (conn->transfer_timeout != -1) {
-            remaining = conn->transfer_timeout - http_time_elapsed(conn);
+            remaining = conn->transfer_timeout - laptime(conn);
             if (remaining <= 0) {
                 HTTP_SET_ERROR(conn, SCE_HTTP_ERR_TIMEOUT);
                 return -1;
@@ -272,9 +267,6 @@ int send_body(struct sceHTTPClient *conn, const void *buf, int len) {
     return -1;
 }
 
-/* Parses one line of the response: the status line when status_line is
-   set ("HTTP/x.y code", or "HTTPS/..."), else a "Name: value" header that
-   is appended to the header list. */
 extern char D_0071A190[];
 
 extern char D_0071A1D0[];
@@ -329,8 +321,9 @@ int process_header(struct sceHTTPClient *conn, char *line, unsigned int len, int
         return 0;
     }
 
-    /* A header line: split it at the colon. The name must be a proper header name; spaces before the colon and after
-       it are dropped. */
+    /* A header line: split it at the colon. The name must be a proper header name; spaces after the colon are
+       skipped. @bug: the loop below is there to drop spaces before the colon, but it starts on the colon itself
+       (already 0) and stops at once, so a name followed by spaces fails the name check and the reply is refused. */
     p = strchr(line, ':');
     if (p == 0) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);
@@ -404,7 +397,7 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
         if (avail == 0) {
             data = buf;
             if (conn->timeout != -1) {
-                tmo = conn->timeout - http_time_elapsed(conn);
+                tmo = conn->timeout - laptime(conn);
                 if (tmo <= 0) {
                     HTTP_SET_ERROR(conn, SCE_HTTP_ERR_TIMEOUT);
                     goto free_line;
@@ -502,8 +495,6 @@ free_line:
     return -1;
 }
 
-/* Parses a Keep-Alive header value "timeout=<n>, max=<n>" into the two
-   out-parameters. Returns 0, or -1 if malformed. */
 extern char D_0071A260[];
 
 extern char D_0071A268[];
@@ -660,7 +651,7 @@ int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long 
         }
         /* Step 1. Work out the time left. None: mark the reply as timed out and stop. */
         if (conn->transfer_timeout != -1) {
-            timeout = conn->transfer_timeout - http_time_elapsed(conn);
+            timeout = conn->transfer_timeout - laptime(conn);
             if (timeout <= 0) {
                 x->timed_out = 1;
                 break;
@@ -890,7 +881,8 @@ te:
         chunked = 1;
         clen = 0;
     }
-    /* A stated length over the game's size limit is refused. */
+    /* When the body goes to a file, a stated length over the game's size limit is refused. (A body kept in memory
+       is not checked here.) */
     if (fd != -1 && clen > (unsigned int)conn->max_body) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
         goto fail;
@@ -981,7 +973,7 @@ next_chunk:
             }
             data = buf;
             if (conn->timeout != -1) {
-                tmo = conn->timeout - http_time_elapsed(conn);
+                tmo = conn->timeout - laptime(conn);
                 if (tmo <= 0) {
                     if (line != 0) {
                         xfree(line);
@@ -1281,7 +1273,7 @@ int sceHTTPInit(void) {
 }
 
 /* Shuts the whole web library down: cancels its clock alarm, deletes its lock, and closes its network and memory
-   layers. Out: 0, or -1 when any of these fails.
+   layers. Out: 0, or -1 when deleting the lock or closing a layer fails (the alarm's answer is not checked).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPTerminate(void) {

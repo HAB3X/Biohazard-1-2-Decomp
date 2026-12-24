@@ -24,7 +24,13 @@ How it decides, occurrence by occurrence (docs/CHECKS.md, "Renaming"):
   keeps its address name, and the row is refused. A header or doc line is renamed only when the name means one thing.
 - Never inside string or character literals, never in file names (tick_f2.c), never after "formerly".
 - Twins: old + "F2" / "_f2" are renamed to new + the same ending.
-- A new name already used is refused, unless it is an old name of the same file (A->B and B->A swap).
+- A new name already used is refused, unless it is an old name of the same file (A->B and B->A swap), or the row
+  gives one game's copy the name the other game's copy of the same function or data already has (a twin, below).
+- Twins (one name for one thing in both games, lead ruling 2026-12-25): a File 2 row may take a name that File 1's
+  own lists hold for the same program, when File 2's own lists do not have it and every place that already uses it is
+  File 1's or both games' (or is the `#define NEW OLD` line that maps it, which goes). When a file of both games
+  defines that function, File 2's skip list (config/<ELF>/<program>.shared_skip.txt) gets a line for it, so File 2
+  builds only its own copy. The same holds the other way round for a File 1 row.
 - Symbol lists: the src line replaces the `// src:` lines above every renamed entry (and drops `guess` unless the src
   word is COMMUNITY). A function's or data's address name with no entry gets `new = 0xADDR; // type:func` (data:
   `new = 0xADDR;`) in its own program's own list (never main's list for an overlay address, never a File 2 shared list).
@@ -50,6 +56,8 @@ GAME_OF_ELF = {e: g for g, e in ELF.items()}
 ADDRESS = re.compile(r"(func|D|jtbl)_([0-9A-F]{6,8})")
 WORD = re.compile(r"[A-Za-z_]\w*")
 # a comment, or a literal: a comment's apostrophes (D_0023BDE8's list) start no character literal
+OTHER = {"f1": "f2", "f2": "f1"}
+TWIN_SKIP = "link: File 2 builds its own copy (the same function, named as in File 1)"
 COMMENT_OR_LITERAL = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 FILE_NAME_AFTER = re.compile(r"\.(?:c|h|s|inc|md|txt|tsv|yaml|json|o)\b")
 CONDITIONAL = re.compile(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
@@ -419,9 +427,8 @@ def plan(tree, rows):
             refused[r] = f"{r.old} is not found"
         elif not WORD.fullmatch(r.new) or address_of(r.new) is not None:
             refused[r] = f"{r.new!r} is not a name"
-        elif r.new in uses and r.new not in olds:
-            first = uses[r.new][0][0]
-            refused[r] = f"{r.new} is already used ({first.path}:{first.line})"
+        elif r.new in uses and r.new not in olds and (why := twin_refusal(tree, r, uses)):
+            refused[r] = why
         else:
             try:
                 owned.append((r, owner_program(tree, r, uses) if address_of(r.old) is not None else r.program))
@@ -452,6 +459,72 @@ def plan(tree, rows):
             refused[r] = f"nothing of {r.game or 'either game'}{' ' + owner if owner else ''} uses {r.old}"
     kept = {p: [(s, e, r) for s, e, r in found if r not in refused] for p, found in edits.items()}
     return {p: v for p, v in kept.items() if v}, refused, notes, [(r, o) for r, o in owned if r not in refused]
+
+
+def twin_refusal(tree, row, uses):
+    """None when the row gives one game's copy the name the other game's copy already has (a twin), else why the row
+    is refused. A use of the new name is fine when it is the other game's or both games' (a file of both games, a
+    header), or sits in a file that maps the new name to the old one (`#define NEW OLD`: that line goes)."""
+    first = uses[row.new][0][0]
+    used = f"{row.new} is already used ({first.path}:{first.line})"
+    if not row.game or address_of(row.old) is None:
+        return used
+    try:
+        owner = owner_program(tree, row, uses)
+    except Refused as e:
+        return str(e)
+    other = OTHER[row.game]
+    if owner not in tree.listed[other, row.new]:
+        return used + f", and {other}'s {owner} lists do not have it"
+    if tree.listed[row.game, row.new]:
+        return used + f", and {row.game}'s own lists have it too"
+    mapping = re.compile(rf"(?m)^[ \t]*#[ \t]*define[ \t]+{re.escape(row.new)}[ \t]+{re.escape(row.old)}[ \t]*$")
+    for use, *_ in uses[row.new]:
+        if use.game != row.game or use.program not in (owner, ANY) or mapping.search(tree.texts[use.path]):
+            continue
+        code = COMMENT_OR_LITERAL.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), tree.texts[use.path]).split("\n")[use.line - 1]
+        if re.search(rf"\b{re.escape(row.new)}\b", code):            # a comment that names it is no use
+            return f"{use.path}:{use.line}: {row.game} already uses {row.new} here"
+    return None
+
+
+def twin_rows(tree, rows_owned):
+    """The (row, owner) pairs of twin rows: their new name is in the other game's lists."""
+    return [(r, o) for r, o in rows_owned if r.game and o and o in tree.listed[OTHER[r.game], r.new]]
+
+
+def defined_in_both_games_file(tree, name, program):
+    """Whether a C file of both games, built into `program`, defines function `name` (or defines it under another
+    name that a `#define OTHER name` line maps to it)."""
+    for rel, text in tree.texts.items():
+        if not rel.startswith(("src/", "libraries/")) or not rel.endswith(".c") or name not in text:
+            continue
+        try:
+            if folders.owner(rel) != folders.BOTH or folders.program_of(rel) != program:
+                continue
+        except SystemExit:
+            continue
+        masked = COMMENT_OR_LITERAL.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text)
+        spellings = [name] + re.findall(rf"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+{re.escape(name)}[ \t]*$", masked)
+        heads = "|".join(re.escape(x) for x in spellings)
+        if re.search(rf"(?m)^(?![ \t#/*])[^;\n]*\b(?:{heads})[ \t]*\([^;]*$", masked):
+            return True
+    return False
+
+
+def apply_twins(tree, out, rows_owned):
+    """For twin rows: drop the `#define NEW NEW` lines the rename left, and give the game's skip list a line for each
+    function a file of both games also defines."""
+    for r, owner in twin_rows(tree, rows_owned):
+        same = re.compile(rf"(?m)^[ \t]*#[ \t]*define[ \t]+{re.escape(r.new)}[ \t]+{re.escape(r.new)}[ \t]*\n")
+        for rel in list(out):
+            out[rel] = same.sub("", out[rel])
+        if not r.old.startswith("func_") or not defined_in_both_games_file(tree, r.new, owner):
+            continue
+        skip = f"config/{ELF[r.game]}/{owner}.shared_skip.txt"
+        text = out.get(skip, tree.texts.get(skip, ""))
+        if not re.search(rf"(?m)^{re.escape(r.new)}\b", text):
+            out[skip] = text + ("" if not text or text.endswith("\n") else "\n") + f"{r.new}  # {TWIN_SKIP}\n"
 
 
 def own_list(game, program):
@@ -493,6 +566,7 @@ def apply(tree, edits, rows_owned):
     for r, owner in rows_owned:                                  # another overlay's data, used by its name
         for program in sorted(tree.data_users.get(r, ())):
             add_entry(tree, out, r, program)
+    apply_twins(tree, out, rows_owned)
     return out
 
 

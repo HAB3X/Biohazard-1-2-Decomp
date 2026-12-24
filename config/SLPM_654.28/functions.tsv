@@ -4593,10 +4593,10 @@ main	00101CF0	52	sceCdMmode	C	100E88 116D10 117728 114380
 main	00101DC0	62	sceCdReadClock	C	100E88 116588 117728 114380
 main	00101EB8	5	test_VU0_status_nibble_is_one	C	
 main	00101ED0	5	sceDevVu0Reset	C	
-main	00101EE8	24	conditionally_set_VU0_control_request_from_priority_status_candidate	C	102018
+main	00101EE8	24	sceDevVu0Pause	C	102018
 main	00101F48	20	resume_VU0_on_status_1_to_3	C	102018 102068 102058
-main	00101F98	12	set_or_clear_vi28_bit2	C	
-main	00101FC8	12	set_or_clear_vi28_bit3	C	
+main	00101F98	12	sceDevVu0PutDBit	C	
+main	00101FC8	12	sceDevVu0PutTBit	C	
 main	00101FF8	4	read_VU_control_vi28_bit_two	C	
 main	00102008	4	read_VU_control_vi28_bit_three	C	
 main	00102018	16	classify_VU0_status	C	

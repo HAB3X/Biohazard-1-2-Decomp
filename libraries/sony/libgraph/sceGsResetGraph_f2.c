@@ -5,7 +5,6 @@
    src/sony/libgraph/sceGsResetGraph.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define gp D_001F0270
 #include "sdk/libgraph_2.h"
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"

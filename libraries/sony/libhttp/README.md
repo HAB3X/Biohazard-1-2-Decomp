@@ -50,7 +50,7 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 | [scehttp_http_line_accum.c](scehttp_http_line_accum.c) | Both games | `getline` |
 | [scehttp_http_status_has_no_body.c](scehttp_http_status_has_no_body.c) | Both games | `must_without_content` |
 | [scehttp_http_status_is_redirect.c](scehttp_http_status_is_redirect.c) | Both games | `check_state` |
-| [scehttp_mem.c](scehttp_mem.c) | Both games | `xcalloc`, `pool_init`, `sceHTTPInitMemory`, `pool_malloc`, `pool_realloc` and 8 more |
+| [scehttp_mem.c](scehttp_mem.c) | Both games | `xcalloc`, `lmalloc_init`, `sceHTTPInitMemory`, `lmalloc`, `lrealloc` and 8 more |
 | [scehttpauth.c](scehttpauth.c) | Both games | `cvthex`, `digest_skey`, `digest_entity`, `digest_response`, `addlist` and 8 more |
 | [scehttpauth_basic.c](scehttpauth_basic.c) | Both games | `sceHTTPSetBasicAuth` |
 | [scehttpauth_parse.c](scehttpauth_parse.c) | Both games | `sceHTTPParseAuth`, `sceHTTPParseAuthInfo`, `sceHTTPVerifyAuthInfo` |
@@ -65,7 +65,7 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 | [scehttpredirect.c](scehttpredirect.c) | Both games | `sceHTTPSetRedirection` |
 | [scehttpredirect_free.c](scehttpredirect_free.c) | Both games | `sceHTTPFreeLocations` |
 | [scehttpredirect_parse.c](scehttpredirect_parse.c) | Both games | `sceHTTPParseLocations` |
-| [scehttps.c](scehttps.c) | Both games | `ssl_info_cb`, `https_alert_cb`, `bio_dump_cb`, `sceHTTPSTerminate` |
+| [scehttps.c](scehttps.c) | Both games | `ssl_info_cb`, `ssl_alert_cb`, `bio_dump_cb`, `sceHTTPSTerminate` |
 | [scehttps_https_ssl_setup.c](scehttps_https_ssl_setup.c) | Both games | `https_init_common`, `create_cert_time`, `verify_cert_expiration`, `signal_output`, `print_cert_info` and 1 more |
 | [scehttps_open.c](scehttps_open.c) | Both games | `sceHTTPSOpen` |
 | [scehttps_scehttpsinit.c](scehttps_scehttpsinit.c) | Both games | `sceHTTPSInit`, `sceHTTPSInitCertFromMemory` |

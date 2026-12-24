@@ -231,9 +231,9 @@ typedef struct {
     u8 unk13C[0x188 - 0x13C];
 #ifdef VERSION_F2
     u8 f2_unk188[0x198 - 0x190];    /* File 2's offsets from here */
-    s32 hits0;                      /* 0x198: get_hits_per_100_shots(0), here func_350660 */
+    s32 hits0;                      /* 0x198: Records_GetClearRate(0), here func_350660 */
     s32 hits1;                      /* 0x19C: the same for 1 */
-    s32 perShot0;                   /* 0x1A0: get_count_per_shot(0), here func_350B80 */
+    s32 perShot0;                   /* 0x1A0: Records_GetAverageVirusPercent(0), here func_350B80 */
     s32 perShot1;                   /* 0x1A4: the same for 1 */
     u8 f2_unk1A8[0x624 - 0x1A8];
 #endif

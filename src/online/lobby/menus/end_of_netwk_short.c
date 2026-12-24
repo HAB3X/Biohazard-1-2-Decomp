@@ -1,5 +1,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > end_of_netwk_short.c */
-/* NETWK.BIN: short functions at the end of the overlay. */
+/* Short functions at the end of the online lobby program (NETWK.BIN): the quick entry (the lobby picks or makes a room
+   for you), the notice and match-start steps, the answers to many server requests (each named ..._OnResult or
+   ..._answer, run when the server replies), the character select screen's set-up, the opening pictures, the account and
+   friend list saves, and the lobby and plaza lists. Step functions run once a frame; the front end's work is
+   NetFrontWork (netwk_front.h).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "capcom/types_4.h"
@@ -46,6 +52,7 @@ void QuickEntry_Enter(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: send our short record (NetMiniData). */
         start_request_timeout();
         w->awaitedRequest = 0xC;
         d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
@@ -60,12 +67,14 @@ void QuickEntry_Enter(u8 *b) {
         w->unk456 = 0;
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
     case 6:
     case 8:
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: ask to enter the chosen room. */
         start_request_timeout();
         w->awaitedRequest = 0x10;
         w->unk979 = -1;
@@ -74,6 +83,7 @@ void QuickEntry_Enter(u8 *b) {
         w->unk974 = 0x708;
         break;
     case 4:
+        /* Step 4: in: ask for the room's lists. */
         w->unk974--;
         if (!w->unk979) {
             Room_RequestLists();
@@ -84,12 +94,14 @@ void QuickEntry_Enter(u8 *b) {
         }
         break;
     case 5:
+        /* Step 5: refused: ask to leave. */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x13;
         Room_RequestLeave(RoomLeave_OnResult);
         break;
     case 7:
+        /* Step 7: read the plaza list again. */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 8;
@@ -99,8 +111,8 @@ void QuickEntry_Enter(u8 *b) {
 }
 
 #ifdef VERSION_F2
-/* File 2 sends the attributes before it makes the room, and its short record names the picked entry. */
-/* The quick entry's own room, File 2's order: makes a room on the floor, reads the floor's room rules and copies them
+/* The quick entry's own room, File 2's order (the attributes go before the room is made, and the short record names
+   the picked entry): makes a room on the floor, reads the floor's room rules and copies them
    to the found rooms, sends our short record (with the picked entry's kind and level), sets the room's attributes
    (the disc and the mode), makes the room from the entry's name, password and picked values, and reads the room lists.
    Games: File 2 only.
@@ -122,6 +134,7 @@ void QuickEntry_MakeRoom(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: make a room on the floor. */
         w->unk456 = 0;
         w->step3++;
         start_request_timeout();
@@ -130,10 +143,12 @@ void QuickEntry_MakeRoom(u8 *b) {
         cnLBS_RoomCreate((u16)cnLbc_CheckInFloorOrder(2), func_005D3010);
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: read the floor's room rules. */
         floor = cnLbc_CheckInFloorOrder(2);
         start_request_timeout();
         w->awaitedRequest = 0xB;
@@ -141,6 +156,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 4:
+        /* Step 4: copy the rules to the rooms found. */
         snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
         memset(gNetAreaList, 0, 0x29555);
         *(u8 *)gNetAreaList = list.data[0];
@@ -181,6 +197,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 7:
+        /* Step 7: set the room's settings. */
         start_request_timeout();
         w->awaitedRequest = 0xE;
         attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
@@ -208,6 +225,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         wait_request_or_leave();
         break;
     case 11:
+        /* Step 11: ask for the room's lists. */
         Room_RequestLists();
         break;
     }
@@ -234,6 +252,7 @@ void QuickEntry_MakeRoom(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: make a room on the floor. */
         w->unk456 = 0;
         w->step3++;
         start_request_timeout();
@@ -242,10 +261,12 @@ void QuickEntry_MakeRoom(u8 *b) {
         cnLBS_RoomCreate((u16)cnLbc_CheckInFloorOrder(2), func_005D3010);
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: read the floor's room rules. */
         floor = cnLbc_CheckInFloorOrder(2);
         start_request_timeout();
         w->awaitedRequest = 0xA;
@@ -253,6 +274,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 4:
+        /* Step 4: copy the rules to the rooms found. */
         snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
         memset(gNetAreaList, 0, 0x29555);
         *(u8 *)gNetAreaList = list.data[0];
@@ -280,6 +302,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 5:
+        /* Step 5: send our short record. */
         start_request_timeout();
         w->awaitedRequest = 0xC;
         d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
@@ -304,6 +327,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->step3++;
         break;
     case 9:
+        /* Step 9: set the room's settings. */
         start_request_timeout();
         w->awaitedRequest = 0xD;
         attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
@@ -320,6 +344,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         wait_request_or_leave();
         break;
     case 11:
+        /* Step 11: ask for the room's lists. */
         Room_RequestLists();
         break;
     }
@@ -328,12 +353,10 @@ void QuickEntry_MakeRoom(u8 *b) {
 
 void request_modal_close_by_id_or_all_marker(s32);
 
-/* Waits for the message's sound, then up to 0x708 frames or a button, and returns to screen 11.
-   File 1 only. */
 #ifdef VERSION_F2
-/* File 2 does not wait for the message sounds. */
 /* Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708
-   frames or a button press, then closes it and returns the front end to mode 11.
+   frames or a button press, then closes it and returns the front end to mode 11. Unlike File 1 it does not wait for
+   the message's sound.
    Games: File 2 only.
    Versions: Japanese. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
@@ -365,8 +388,8 @@ void show_notice_then_return_to_menu(NetFrontWork *w) {
     }
 }
 #else
-/* Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708
-   frames or a button press, then closes it and returns the front end to mode 11.
+/* Shows the notice step by step: closes the keyboard and opens the notice text, waits for its sound and 8 frames,
+   then up to 0x708 frames or a button press, then closes it and returns the front end to mode 11.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
@@ -421,6 +444,7 @@ void MatchStart_Run(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: fade out. */
         fade_screen_out(0, 1);
         configure_stream_channel_level_ramp(0, 0, 0x10);
         w->countdown = 0x10;
@@ -434,6 +458,7 @@ void MatchStart_Run(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: ask the server to start the match. */
         start_request_timeout();
         w->awaitedRequest = 0x16;
         Lobby_AskMatchEntry(1, on_match_entry_answer);
@@ -443,6 +468,7 @@ void MatchStart_Run(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 4:
+        /* Step 4: the floor's camera spot; bring the other players' characters into the room. */
         /* The original passes the work's unk6 to both, which take nothing. */
         LobbyCamera_LoadSpot(w->unk6);
         create_overlay_draw_item_26(w->unk6);
@@ -462,6 +488,7 @@ void MatchStart_Run(NetFrontWork *w) {
         create_avatar_hold_task();
         /* fallthrough */
     case 5:
+        /* Step 5: fade in, then bring our own character in. */
         if (--w->countdown < 0) {
             fade_screen_in(0, 0x10);
             floor = cnLbc_CheckInFloorOrder(2) - 1;
@@ -981,8 +1008,8 @@ void DemoWork_Setup(s32 v) {
     }
 }
 
-/* The screen work at D_003065FC as func_005D4A70 reads it. */
-/* Moves to the next step, restarts the frame count and starts the area fade.
+/* Moves to the next step, restarts the frame count, loops the chosen scenario's movie and starts the area fade
+   (the screen work at D_003065FC, as func_005D4A70 reads it).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static inline void StartFadeOut(NetBootWork *w) {
@@ -1060,6 +1087,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
 
     switch (w->picStep) {
     case 0:
+        /* Step 0: set the four pictures up. */
         for (i = 0; i < 4; i++) {
             w->itemTex[i] = 0;
             w->visible[i] = 0;
@@ -1086,6 +1114,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         w->picStep++;
         break;
     case 1:
+        /* Step 1: open the frame. */
         w->items[1].y -= 10;
         w->items[1].h += 20;
         if (w->items[1].h >= 0xA0) {
@@ -1099,6 +1128,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         }
         break;
     case 2: {
+        /* Step 2: fade the flash out while it widens. */
         s32 a = (w->items[2].color >> 24) & 0xFF;
 
         a -= 0x10;
@@ -1121,6 +1151,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         break;
     }
     case 3: {
+        /* Step 3: let the colours settle. */
         s32 c = (u8)w->items[0].color - 0x22;
 
         if (c < 0x56) {
@@ -1141,6 +1172,7 @@ void DemoWork_StepPictures(NetBootWork *w) {
         break;
     }
     case 4:
+        /* Step 4: wait 60 frames. */
         w->frames++;
         if (w->frames >= 60) {
             w->picStep++;

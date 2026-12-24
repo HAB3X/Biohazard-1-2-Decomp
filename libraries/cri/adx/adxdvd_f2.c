@@ -4,13 +4,9 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdvd.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXPS2_GetDvdLayer func_00130FB0
 #define ADXPS2_IsExistFileDvd func_00130F80
-#define ADXPS2_SeekDvd func_00130FC8
-#define ADXPS2_SetDvdLayer func_00130F98
 #define ADXT_SetSrdRmodeSw func_00129DB0
 #define adxt_srd_rmode_sw adxt_vsync_svr_flag
-#define dvCiGetDvdLayer func_00139D38
 #include "cri/adx_ps2.h"
 #include "cri/dvci.h"
 

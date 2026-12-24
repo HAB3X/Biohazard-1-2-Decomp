@@ -4,7 +4,6 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_hds.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFHDS_Finish func_00168C08
 
 void SFH_Finish(void);
 

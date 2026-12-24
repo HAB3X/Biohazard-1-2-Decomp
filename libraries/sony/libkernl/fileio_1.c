@@ -7,7 +7,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define data_001CCD50 _fs_rcv_bufdbl
 #include "sdk/stdarg_4.h"
 
 typedef unsigned int u_int;
@@ -75,7 +74,7 @@ extern int _sif_FsRcv_Data[16];
 
 extern char _rcv_data_cmd[];
 
-extern int data_001CCD50;
+extern int _fs_rcv_bufdbl;
 
 extern void _sceFs_Rcv_Intr(void *, void *);
 
@@ -141,7 +140,7 @@ int sceFsInit(void)  {
 	memcpy(_fsversion, (void *)UNCACHED(_rcv_data_rpc), 4);
 	memcpy(&mode, (void *)UNCACHED(&_rcv_data_rpc[1]), 4);
 	/* Step 6. Kind 2 is the newer driver, which uses two answer areas. The library is now started. */
-	data_001CCD50 = mode == 2;
+	_fs_rcv_bufdbl = mode == 2;
 	_fs_init = 1;
 	return 0;
 }

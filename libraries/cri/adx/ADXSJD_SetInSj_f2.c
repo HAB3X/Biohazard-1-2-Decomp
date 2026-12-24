@@ -10,7 +10,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define ADXB_SetAc3InSj func_00122B00
 #define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
 
 typedef signed char Sint8;

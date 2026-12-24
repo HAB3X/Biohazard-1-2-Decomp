@@ -7,8 +7,7 @@
    AHX and AC-3 are two other ways of packing sound (AHX mostly for speech, AC-3 for surround sound).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXB_SetAc3InSj func_00122B00
-#define adxb_ac3_setinsjfn D_001F1D18
+#define adxb_ac3_setinsjfn ac3setsjifunc
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 extern void (*adxb_ac3_setinsjfn)(void *ac3, SfdSj *sj);

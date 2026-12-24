@@ -1,11 +1,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > accounts and records > online_results_and_rankings_short.c */
-/* NETWK.BIN: short functions of the online results and rankings screens. */
+/* Short functions of the online lobby (NETWK.BIN): the chat line, the lobby and room lists, the steps of entering and
+   making a room, the hand-over screen's member page, and the answers to many server requests (each run when the server
+   replies; most move the screen on a step, or show the server's message when it failed). The front end's work is
+   NetFrontWork (netwk_front.h): the screen in byte 1, then the step counters.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
 #include "actor_step.h"
 #include "collection_f2.h"
 #include "netwk_message_boxes.h"
+#include "ctrl_bits.h"
 #include "online_lobby_chat_decls.h"
 #include "online_lobby_decls.h"
 #include "online_lobby_types.h"
@@ -91,7 +97,7 @@ s32 run_chat_line(void) {
         } else {
             request_bank12_sound_by_event(1);
         }
-    } else if (gChatFocus[0] != 0 && input_pressed(0x10) != 0) {
+    } else if (gChatFocus[0] != 0 && input_pressed(CTRL_MENU_CANCEL) != 0) {
         gChatFocus[0] = 0;
         request_bank12_sound_by_event(2);
         return 1;
@@ -270,9 +276,8 @@ void handle_lobby_enter_answer(NetResult res) {
    File 1 only. */
 #ifdef VERSION_F2
 extern u8 gLobbyRecords[], gLobbySelection[], gLobbyArea[], gLobbyFloor[];
-/* File 2 only. */
-/* Starts the room front end for the third floor kind (the other game's copy): clears its step bytes, the area and
-   floor, the lobby records and the selection, and resets the background.
+/* Resets the lobby front end for the room list (screen 2 in File 2): zeroes the step counters, the area, the floor, the
+   lobby records and the selection, and resets the background.
    Games: File 2 only.
    Versions: Japanese. */
 void init_dir3_room_frontend(void) {
@@ -762,6 +767,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
 
     switch (w->step2) {
     case 0:
+        /* Step 0: build the room's detail (step3 0) or the match details; show the picked member's record. */
         /* match: both builders are called with w although they take nothing from it here: it is still in a0 */
         if (w->step3 == 0) {
             RoomDetail_Build(w);
@@ -786,6 +792,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 1:
+        /* Step 1: wait 10 frames. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step2++;
@@ -793,6 +800,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: keep the shown record up to date, then run the menu (unless a chat line is open). */
         w->unk962 = 1;
         if (w->step3 == 0) {
             p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
@@ -819,7 +827,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                     if (D_0023C1C4 > 5) {
                         cursor_nav_short(&D_0023C1C8, (u16)(D_0023C1C4 - 5), 2);
                     }
-                    if (input_pressed(0x20) != 0) {
+                    if (input_pressed(CTRL_CONFIRM) != 0) {
                         switch (l->choice) {
                         case 0:
                             break;
@@ -860,7 +868,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                             break;
                         }
                         w->countdown = 1;
-                    } else if (input_pressed(0x10) != 0) {
+                    } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
                         if (l->choice != 1) {
                             request_bank12_sound_by_event(2);
                             l->choice = 1;
@@ -895,7 +903,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
             } else if (gMemberLineCount[0] <= 9
                        || cursor_nav_byte((s8 *)&w->unk97E, (u8)(gMemberLineCount[0] - 9), 2) == 0) {
                 cursor_nav_byte(&l->choice, 2, 3);
-                if (input_pressed(0x20) != 0) {
+                if (input_pressed(CTRL_CONFIRM) != 0) {
                     switch (l->choice) {
                     case 0:
                         break;
@@ -935,7 +943,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                         break;
                     }
                     w->countdown = 1;
-                } else if (input_pressed(0x10) != 0 && l->choice != 1) {
+                } else if (input_pressed(CTRL_MENU_CANCEL) != 0 && l->choice != 1) {
                     request_bank12_sound_by_event(2);
                     l->choice = 1;
                 }

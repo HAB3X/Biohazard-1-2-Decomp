@@ -129,7 +129,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Collection_SwitchScreen` | L1 goes to the previous screen number and R1 to the next one; R1 wraps from 6 to 2, and L1 from 2 goes to the list (1) |
 | `Collection_BuildPictureFileName` | Builds the file name of entry i's picture from its name, or leaves it empty |
 | `Collection_ReadStick` | The left stick as d-pad bits into stick |
-| `LimitHigh` | Keeps \*v from going past max, or below min |
+| `LimitHigh` | Keeps \*v from going past max |
+| `SetCapped` | Stores x in \*v, but never more than max |
 | `SetFloored` | Stores x in \*v, but never less than min |
 | `KeepCovered` | Moves a picture's place \*v so that its size size still reaches edge |
 | `PullBack` | Subtracts by from \*v |
@@ -152,7 +153,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Collection_Close` | Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams and resets its pointer |
 | `CollectionPicture_AddClutPacket` | The GS packet that sends the picture's 256-colour CLUT |
 | `CollectionPicture_AddPixelsPacket` | The GS packet that sends the picture's pixels (8 bits each) |
-| `func_00546870` | Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the screen width, placed from the picture's own x ... |
+| `CollectionPicture_AddDrawPacket` | Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the screen width, placed from the picture's own x ... |
 | `CollectionPicture_BuildPackets` | Builds both draw packets for the loaded picture |
 | `CollectionPicture_SetTint` | Sets the tint colour of the picture in both of its draw packets |
 

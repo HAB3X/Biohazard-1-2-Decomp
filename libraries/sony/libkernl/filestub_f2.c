@@ -6,7 +6,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define __ps2_klibinfo__ D_001F0320
-#define _fswildcard D_001F03F0
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/sif.h"
 #include "sdk/libkernl.h"

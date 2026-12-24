@@ -681,3 +681,9 @@ gFriendCheckSlot = 0x006AE418; // guess
 gMessageTagNames = 0x005EBE50; // guess
 // src: BEHAVIOUR sent once while signing in, after the connection test echoes and the first data message (Cnet_TakeEcho)
 Cnet_SendAfterEchoTest = 0x00557770; // type:func
+// src: MH1-SYM yn 0x0053BB40 (File 1's name for the same function)
+sceNetcnfifAddEntry = 0x005C5F48; // type:func
+// src: MH1-SYM yn 0x0053BE70 (File 1's name for the same function)
+sceNetcnfifCheckSpecialProvider = 0x005C6278; // type:func
+// src: MH1-SYM yn 0x0053BEF8 (File 1's name for the same function)
+sceNetcnfifGetAddr = 0x005C6300; // type:func

@@ -8,7 +8,6 @@
    Games: File 2 only. Versions: Japanese. */
 
 #define data_001D5FA0 my_th_info
-#define scmd_sema_keep_cmd D_001EDF18
 #include "sdk/libcdvd_3.h"
 
 void cmd_sem_init(void);

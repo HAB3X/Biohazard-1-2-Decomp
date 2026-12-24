@@ -4,7 +4,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFX_GetTypeDivField func_0017D348
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
 

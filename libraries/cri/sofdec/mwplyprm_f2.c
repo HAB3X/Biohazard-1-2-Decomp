@@ -6,10 +6,6 @@
    Games: File 2 only. Versions: Japanese. */
 #define MWSFD_GetMvInf query_movie_decoder_stream_info_unchecked_adapter
 #define MWSFD_GetPlyInf query_movie_decoder_stats_unchecked_adapter
-#define mwPlyGetAdxtHn func_0015F820
-#define mwPlySetAudioCh func_0015F998
-#define mwPlySetSpeed func_00160660
-#define mwPlySetVideoCh func_0015FA70
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 

@@ -112,7 +112,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `LobbyList_Show` | Puts up the lobby list: its widgets, its header and the black background |
 | `RoomList_DrawWidgets` | The room list's widgets: the cursor bar and marks (by unk2), and with unk2 0 the selected floor's name and number under their captions |
 | `handle_lobby_enter_answer` | The answer to entering a lobby: opens the room list, or goes back to the first step |
-| `init_dir3_room_frontend` | Starts the room front end for the third floor kind (the other game's copy): clears its step bytes, the area and floor, the lobby records and the selection, and ... |
+| `init_dir3_room_frontend` | Resets the lobby front end for the room list (screen 2 in File 2): zeroes the step counters, the area, the floor, the lobby records and the selection, and ... |
 | `switch_front_subscreen` | Goes to step 4 of the room list, at the place how names, and closes every dialog and the keyboard |
 | `show_lobby_message` | Shows a dialog (unk15) in step 4 of the room list |
 | `run_lobby_subscreen` | A frame of the room list: unless FrontEnd_HandleRequests takes it, runs the screen unk1 names |

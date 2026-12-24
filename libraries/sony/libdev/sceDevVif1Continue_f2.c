@@ -3,6 +3,8 @@
 /* Sony's device library (libdev): letting VIF1 go on.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
    src/game/libdev/sceDevVif1Continue.c.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define sceDevVif1GetStat classify_VIF1_status
@@ -17,6 +19,6 @@ int sceDevVif1Continue(void) {
     if (sceDevVif1GetStat() != 1) {
         return 0;
     }
-    LIBDEV_REG32(VIF1_FBRST) = 8;
+    LIBDEV_REG32(VIF1_FBRST) = VIF_FBRST_CARRY_ON;
     return 1;
 }

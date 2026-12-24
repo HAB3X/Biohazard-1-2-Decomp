@@ -3,6 +3,8 @@
 /* Sony's device library (libdev): writing to VIF0's FIFO.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
    src/game/libdev/sceDevVif0PutFifo.c.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
@@ -10,16 +12,16 @@
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Pushes data into VIF0's small waiting line, 16 bytes at a time. In: the data, and how many 16-byte units. Out: how
-   many were pushed.
+/* Pushes data into VIF0's line of waiting data, 16 bytes at a time. In: the data, and how many 16-byte pieces.
+   Out: how many it pushed: always all of them (see the @bug).
    Games: File 2 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0PutFifo.c sceDevVif0PutFifo
-int sceDevVif0PutFifo(u_long128 *source, int quadword_count) {
+int sceDevVif0PutFifo(u_long128 *source, int pieces) {
     int written = 0;
 
-    while (quadword_count--) {
-        /* @bug: bit 28 is VIF1's "FIFO full" (16 quadwords); VIF0's count field ends at bit 27, so this never stops. */
+    while (pieces--) {
+        /* @bug: VIF1's "line full" bit. VIF0's line is shorter and never sets it, so this never stops the push. */
         if (LIBDEV_REG32(VIF0_STAT) & VIF_STAT_FIFO_FULL) {
             return written;
         }

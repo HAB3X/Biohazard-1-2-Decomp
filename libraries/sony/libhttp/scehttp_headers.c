@@ -5,8 +5,6 @@
    Keep-Alive header, and reads the response's Content-Length.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define http_find_header search
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -15,13 +13,8 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-struct sceHTTPHeaderList *http_find_header(struct sceHTTPHeaderList *list, const char *name);
+struct sceHTTPHeaderList *search(struct sceHTTPHeaderList *list, const char *name);
 
-/* Adds the standard headers that the request does not have yet (Host,
-   Accept, Accept-Encoding, Accept-Charset, Pragma and Cache-Control,
-   User-Agent, Content-Type, Content-Length; the Accept* and User-Agent ones
-   only if enabled in std_headers) and sets in *mask a bit for each one added.
-   Then drops a Keep-Alive "Connection" header left by the last response. */
 extern char D_0071A060[];
 
 extern char D_0071A068[];
@@ -79,7 +72,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     *mask = 0;
 
     /* Host: the server's name. Always added. */
-    if (http_find_header(conn->headers, D_0071A060 /* "HOST" */) == 0) {
+    if (search(conn->headers, D_0071A060 /* "HOST" */) == 0) {
         node = sceHTTPAddHeaderList(conn->headers,
                                     (conn->std_headers & 0x10) ? D_0071A068 /* "Host" */ : D_0071A060 /* "HOST" */,
                                     conn->uri->host);
@@ -93,7 +86,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     }
     /* Accept: which kinds of content are wanted. Added when the connection's standard-headers setting asks for it. */
     if (conn->std_headers & 0x01) {
-        if (http_find_header(conn->headers, D_0071A070 /* "Accept" */) == 0) {
+        if (search(conn->headers, D_0071A070 /* "Accept" */) == 0) {
             node = sceHTTPAddHeaderList(conn->headers, D_0071A070 /* "Accept" */, D_0071A078);
             if (node == 0) {
                 return -1;
@@ -106,7 +99,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     }
     /* Accept-Encoding, on the same condition. */
     if (conn->std_headers & 0x08) {
-        if (http_find_header(conn->headers, D_0071A088 /* "Accept-Encoding" */) == 0) {
+        if (search(conn->headers, D_0071A088 /* "Accept-Encoding" */) == 0) {
             node = sceHTTPAddHeaderList(conn->headers, D_0071A088 /* "Accept-Encoding" */, D_0071A098 /* "" */);
             if (node == 0) {
                 return -1;
@@ -119,7 +112,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     }
     /* Accept-Charset, on the same condition. */
     if (conn->std_headers & 0x02) {
-        if (http_find_header(conn->headers, D_0071A0A0 /* "Accept-Charset" */) == 0) {
+        if (search(conn->headers, D_0071A0A0 /* "Accept-Charset" */) == 0) {
             node = sceHTTPAddHeaderList(conn->headers, D_0071A0A0 /* "Accept-Charset" */,
                                         D_0071A0B0 /* "iso-8859-1;q=0.01" */);
             if (node == 0) {
@@ -151,7 +144,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     }
     /* User-Agent: the name the game set, or the library's own name and version. */
     if (conn->std_headers & 0x04) {
-        if (http_find_header(conn->headers, D_0071A0F0 /* "User-Agent" */) == 0) {
+        if (search(conn->headers, D_0071A0F0 /* "User-Agent" */) == 0) {
             p = conn->user_agent;
             if (p != 0) {
                 p = sceHTTPLibSkipWS(p);
@@ -185,7 +178,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     /* For a POST or PUT with a body: Content-Type (for form data) and Content-Length (the body's size). */
     if (conn->method == SCE_HTTP_METHOD_POST || conn->method == SCE_HTTP_METHOD_PUT) {
         if ((conn->post_len > 0 && conn->post_data != 0) || conn->post_len == 0) {
-            if (http_find_header(conn->headers, D_0071A120 /* "Content-Type" */) == 0) {
+            if (search(conn->headers, D_0071A120 /* "Content-Type" */) == 0) {
                 if (conn->post_flags & 0x01) {
                     node = sceHTTPAddHeaderList(conn->headers, D_0071A120 /* "Content-Type" */,
                                                 D_0071A130 /* "application/x-www-form-urlencoded" */);
@@ -198,7 +191,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
                     *mask |= 0x20;
                 }
             }
-            if (http_find_header(conn->headers, D_0071A158 /* "Content-Length" */) == 0) {
+            if (search(conn->headers, D_0071A158 /* "Content-Length" */) == 0) {
                 memset(buf, 0, 16);
                 sprintf(buf, D_0071A168 /* "%d" */, conn->post_len);
                 node = sceHTTPAddHeaderList(conn->headers, D_0071A158 /* "Content-Length" */, buf);
@@ -220,7 +213,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     if (conn->http11 != 0) {
         return 0;
     }
-    node = http_find_header(conn->headers, D_0071A170 /* "Connection" */);
+    node = search(conn->headers, D_0071A170 /* "Connection" */);
     if (node == 0) {
         return 0;
     }
@@ -243,8 +236,6 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
 }
 
 
-/* Returns the value of the Content-Length header of the response, -1 if
-   missing or malformed. */
 extern char D_0071A158[];
 
 /* Finds the "Content-Length" header in the server's reply and reads the number in it: the size of the body that

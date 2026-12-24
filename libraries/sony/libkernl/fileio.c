@@ -7,7 +7,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define data_001CCD48 ee_retbuf_sel
 #define data_001DBF88 D_0023EF08
 #include "sdk/stdarg_4.h"
 
@@ -96,7 +95,7 @@ int sceFsInit(void);
 
 struct _sceFsIob *get_iob(int fd);
 
-extern int data_001CCD48;
+extern int ee_retbuf_sel;
 
 int _sceFsWaitS(int no);
 
@@ -120,7 +119,7 @@ extern struct _sceFsIoctl {
 
 extern void *data_001DBF88;
 
-extern int data_001CCD48;
+extern int ee_retbuf_sel;
 
 /* Sends a special command to an open file or device, for things plain reading and writing cannot do.
    In: `fd`, the open file's number; `request`, the command; `arg`, its data. Out: the device's answer. -9 for a file
@@ -166,15 +165,16 @@ int sceIoctl(int fd, int request, void *arg)  {
 		_sceFsSigSema();
 		return 0;
 	case 2:
-		*(int *)arg = *(int *)UNCACHED(_rcv_data_cmd + 16 + data_001CCD48 * 1088);
+		*(int *)arg = *(int *)UNCACHED(_rcv_data_cmd + 16 + ee_retbuf_sel * 1088);
 		_sceFsSigSema();
 		return 0;
 	case 3:
-		*(long *)arg = *(long *)UNCACHED(_rcv_data_cmd + 16 + data_001CCD48 * 1088);
+		*(long *)arg = *(long *)UNCACHED(_rcv_data_cmd + 16 + ee_retbuf_sel * 1088);
 		_sceFsSigSema();
 		return 0;
 	}
-	/* Step 4. Any other command: put the file, the command and up to 1,024 bytes of its data in a request. */
+	/* Step 4. Any other command: put the file and the command in a request, and with data, always 1,024 bytes of it
+	   (however short the command's data is). */
 	p->fd = io->i_fd;
 	p->request = request;
 	if (arg == 0)

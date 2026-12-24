@@ -5,13 +5,6 @@
    printing a certificate and its names.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_https_acc1_len Read_dump_buf_len
-#define g_https_acc2_len Write_dump_buf_len
-#define g_https_alloc malloc_func
-#define g_https_free free_func
-#define g_https_method meth
-#define g_https_realloc realloc_func
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,23 +18,20 @@ void scePrintf(const char *fmt, ...);
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/rcom-1.1.0/sslcert.h"
 
-extern int g_https_acc1_len;
+extern int Read_dump_buf_len;
 
-extern int g_https_acc2_len;
+extern int Write_dump_buf_len;
 
-extern SSL_METHOD *g_https_method;
+extern SSL_METHOD *meth;
 
-extern void *(*g_https_alloc)(unsigned int size);
+extern void *(*malloc_func)(unsigned int size);
 
-extern void *(*g_https_realloc)(void *p, unsigned int size);
+extern void *(*realloc_func)(void *p, unsigned int size);
 
-extern void (*g_https_free)(void *p);
+extern void (*free_func)(void *p);
 
 void signal_output(void);
 
-/* Installs the memory hooks (the user's, or xmalloc and friends) for the
-   SSL and RSA libraries, initializes SSL and picks the client method from
-   mode (0 = SSLv23, 1 = SSLv2, 2 = SSLv3, 3 = TLSv1). Returns 0, or < 0. */
 extern char D_0071A9A0[];
 
 extern char D_0071A9C8[];
@@ -58,10 +48,10 @@ int https_init_common(int mode) {
     int ret;
 
     /* Step 1. The memory functions: the game's if it supplied them, otherwise the library's own. */
-    g_https_alloc = sceHTTPLibMallocFunction ? sceHTTPLibMallocFunction : xmalloc;
-    g_https_realloc = sceHTTPLibReallocFunction ? sceHTTPLibReallocFunction : xrealloc;
-    g_https_free = sceHTTPLibFreeFunction ? sceHTTPLibFreeFunction : xfree;
-    R_set_mem_functions((R_MallocFunc)g_https_alloc, (R_ReallocFunc)g_https_realloc, g_https_free);
+    malloc_func = sceHTTPLibMallocFunction ? sceHTTPLibMallocFunction : xmalloc;
+    realloc_func = sceHTTPLibReallocFunction ? sceHTTPLibReallocFunction : xrealloc;
+    free_func = sceHTTPLibFreeFunction ? sceHTTPLibFreeFunction : xfree;
+    R_set_mem_functions((R_MallocFunc)malloc_func, (R_ReallocFunc)realloc_func, free_func);
     /* Step 2. Start the SSL library. */
     SSL_load_error_strings();
     ret = SSL_library_init();
@@ -72,16 +62,16 @@ int https_init_common(int mode) {
     /* Step 3. Pick the protocol version. */
     switch (mode) {
     case 0:
-        g_https_method = SSLv23_client_method();
+        meth = SSLv23_client_method();
         break;
     case 1:
-        g_https_method = SSLv2_client_method();
+        meth = SSLv2_client_method();
         break;
     case 2:
-        g_https_method = SSLv3_client_method();
+        meth = SSLv3_client_method();
         break;
     case 3:
-        g_https_method = TLSv1_client_method();
+        meth = TLSv1_client_method();
         break;
     default:
         scePrintf(D_0071A9C8 /* "invalid SSL version\n" */);
@@ -95,9 +85,6 @@ done:
 
 void print_cert_info(X509 *x);
 
-/* Converts an ASN1 time to "YYYYMMDDHHMMSS": UTCTime (13 bytes) gets the
-   century from its first digit (< '5' -> 20), GeneralizedTime (15 bytes)
-   is copied. Returns 0, or -1. */
 extern char D_0071B008[];
 
 extern char D_0071B028[];
@@ -287,7 +274,8 @@ out:
     return ret;
 }
 
-/* Does nothing useful: two empty loops left where developers' output was taken out.
+/* Does nothing useful: two empty loops left where developers' output was taken out. Its name (Sony's) says it sends
+   output; only the empty loops are left, so callers use it as a short pause.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_busy_wait
@@ -296,20 +284,19 @@ void signal_output(void) {
 
     int n;
 
-    n = g_https_acc2_len;
+    n = Write_dump_buf_len;
     if (n > 0) {
         for (i = 0; i < n; i++)
             ;
     }
-    if (g_https_acc1_len > 0) {
-        for (i = 0; i < g_https_acc1_len; i++)
+    if (Read_dump_buf_len > 0) {
+        for (i = 0; i < Read_dump_buf_len; i++)
             ;
     }
 }
 
 void print_name_info(X509_NAME *name);
 
-/* Debug dump of a certificate on stderr. */
 extern char D_0071B1B8[];
 
 extern char D_0071B1D8[];
@@ -358,7 +345,6 @@ void print_cert_info(X509 *x) {
     scePrintf(D_0071B290 /* "      Extension Count: %d\n" */, X509_get_ext_count(x));
 }
 
-/* Debug dump of an X509_NAME on stderr. */
 extern char D_0071B2B0[];
 
 extern char D_0071B2C0[];

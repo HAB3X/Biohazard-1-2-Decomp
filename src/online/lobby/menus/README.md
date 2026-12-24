@@ -82,7 +82,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `QuickEntry_Enter` | Step 2 of the quick entry (screen 13): sends our short record, enters the chosen room (up to 0x708 frames for the answer in unk979), asks for ... |
-| `QuickEntry_MakeRoom` | The quick entry's own room, File 2's order: makes a room on the floor, reads the floor's room rules and copies them to the found rooms, sends our short record ... |
+| `QuickEntry_MakeRoom` | The quick entry's own room, File 2's order (the attributes go before the room is made, and the short record names the picked entry): makes a room on the floor, ... |
 | `show_notice_then_return_to_menu` | Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708 frames or a button press, then closes it and ... |
 | `MatchStart_Run` | The match-start steps (unk10): fades out, asks the server, plays the floor's music, brings the other players' avatars into the room ... |
 | `init_auto_frontend_mode13` | Restarts the front end on screen 13 at its first step, clearing its step counters, the background, the lobby area and floor and the plaza list |
@@ -107,7 +107,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `CharSelect_Init` | Sets up the character-select screen: the start sounds, font 6 and its text list, a black background, the boot information's four player slots cleared (one ... |
 | `release_char_selection_assets` | Stops the three music streams, frees the character selection's textures and reloads the lobby font |
 | `DemoWork_Setup` | Clears the 0x218-byte demo workspace, stores v in it, and loads the common demo textures when v is 0 |
-| `StartFadeOut` | Moves to the next step, restarts the frame count and starts the area fade |
+| `StartFadeOut` | Moves to the next step, restarts the frame count, loops the chosen scenario's movie and starts the area fade (the screen work at D_003065FC, as func_005D4A70 ... |
 | `func_005D4A70` | A screen's steps: waits for its menu (unless skipped) to choose 5, plays out for 0x78 frames and returns 1 |
 | `Lobby_DrawPicture` | Draws texture tex (when it is set) on the 2D sprite s: one textured rectangle on the screen |
 | `DemoWork_StepPictures` | The opening pictures, a step a frame: sets the four pictures up, opens the frame, fades the flash out while it widens, lets the colours settle, waits 60 ... |

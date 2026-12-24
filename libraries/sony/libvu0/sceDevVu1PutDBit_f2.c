@@ -5,7 +5,6 @@
    src/sdk/libvu0/sceDevVu1PutDBit.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define sceDevVu1PutDBit func_00102438
 #define CFC2(value, reg) __asm__ volatile ("cfc2 %0, " reg : "=r" (value))
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 #define VU_FBRST "$vi28"

@@ -4,13 +4,6 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mem.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFMEM_AddRead func_00169C88
-#define SFMEM_Destroy func_00169BF8
-#define SFMEM_Pause func_00169C18
-#define SFMEM_Seek func_00169CA8
-#define SFMEM_Standby func_00169C00
-#define SFMEM_Start func_00169C08
-#define SFMEM_Stop func_00169C10
 
 typedef struct SfdHandle SfdHandle;
 

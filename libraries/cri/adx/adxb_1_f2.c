@@ -5,8 +5,6 @@
    Words used here: the decoder (unpacker) turns packed sound data back into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXB_Finish func_00124498
-#define ADXPD_Finish func_00134A78
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/skg.h"

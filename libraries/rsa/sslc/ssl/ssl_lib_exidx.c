@@ -66,7 +66,7 @@
 #include <stdio.h>
 /* These getters use the nethttp copy of the SSL-C headers: its connection record has the layout the game's
    own getters show (Monster Hunter's symbols name them in address order: mode 0xB4, depth 0xB8, check function
-   0xBC, step function 0xC0, alert function 0xC4). include/ssl/ssl/ssl_2.h places these members 8 bytes later. */
+   0xBC, step function 0xC0, alert function 0xC4). */
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"

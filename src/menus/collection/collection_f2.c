@@ -112,6 +112,7 @@ void Collection_Start(u8 *w) {
     s32 size;
 
     Options_SetFrameWait(0);
+    /* The shop's pictures, then the shop's work and the COLLECTION's own. */
     Collection_LoadPictures();
     gShopWork = (ShopWork *)w;
     memset(gShopWork, 0, sizeof(ShopWork));
@@ -283,6 +284,7 @@ void CollectionChoice_RunTask(s8 *w) {
     }
     switch (w[2]) {
     case 0:
+        /* Step 0: load the font, clear the work and fade in. */
         load_font_and_start_text_list(7);
         gCollectionWork = (CollectionWork *)(w + 0x228);
         memset(gCollectionWork, 0, sizeof(CollectionWork));
@@ -299,6 +301,7 @@ void CollectionChoice_RunTask(s8 *w) {
         }
         break;
     case 2: {
+        /* Step 2: left and right pick; confirm takes the choice (and fades out); cancel leaves. */
         u16 pad = *(u16 *)(w + 0x58);
 
         if ((pad & 1) && gCollectionWork->sel != 0) {
@@ -323,6 +326,8 @@ void CollectionChoice_RunTask(s8 *w) {
         break;
     }
     case 3:
+        /* Steps 3-5: the memory card screen; for DATA CONVERT a good card then opens the save; then back to the
+           choice. */
         if (gCollectionWork->sel == 0) {
             Card_SetUpScreenF2(5, 1);
         } else {
@@ -348,6 +353,7 @@ void CollectionChoice_RunTask(s8 *w) {
         }
         break;
     case 0x63:
+        /* Step 0x63: back to the main menu. */
         if (--gCollectionWork->waitFrames == 0) {
             Collection_ReturnToMainMenu((s32)w);
         }
@@ -386,6 +392,7 @@ void Collection_RunTask(s8 *w) {
     default:
         return;
     case 0:
+        /* Step 0: set the menu up. */
         func_001DAC90();
         clear_voice_archive_slot_bytes();
         Collection_Start((u8 *)w + 0x228);
@@ -393,6 +400,7 @@ void Collection_RunTask(s8 *w) {
         w[2]++;
         break;
     case 1:
+        /* Step 1: wait until the task is ready, then open the list. */
         gCollectionWork->pressed = *(u16 *)(w + 0x58);
         gCollectionWork->held = *(u16 *)(w + 0x56);
         gCollectionWork->unk38 = *(u16 *)(w + 0x5A);
@@ -401,6 +409,8 @@ void Collection_RunTask(s8 *w) {
         }
         break;
     case 2:
+        /* Step 2: run the screen the mode names: 1 the shop's list, 2 the pictures, 3 the 3D preview, 4-6 the other
+           screens. */
         gCollectionWork->pressed = *(u16 *)(w + 0x58);
         gCollectionWork->held = *(u16 *)(w + 0x56);
         gCollectionWork->unk38 = *(u16 *)(w + 0x5A);
@@ -417,6 +427,7 @@ void Collection_RunTask(s8 *w) {
             CollectionPreview_Run(w);
             break;
         case 4:
+            /* Step 4: leave. */
             CollectionScreen4_Run(w);
             break;
         case 5:
@@ -602,16 +613,21 @@ void Collection_ReadStick(void) {
     }
 }
 
-/* Keeps *v from going past max, or below min.
-   File 2 only. */
+/* Keeps *v from going past max.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void LimitHigh(f32 *v, f32 max) {
     if (!(*v <= max)) {
         *v = max;
     }
 }
 
-/* match: the helpers take the member's address, which gives the original's stores.
-   File 2 only. */
+/* Stores x in *v, but never more than max.
+
+   match: the helpers take the member's address, which gives the original's stores.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void SetCapped(f32 *v, f32 x, f32 max) {
     if (!(max <= x)) {
         *v = x;
@@ -701,6 +717,7 @@ void CollectionPictures_Run(s8 *w) {
     step = &gCollectionWork->step;
     switch (*step) {
     case 0:
+        /* Steps 0-2: set up and make the picked entry's picture file name (with none, start again at step 1). */
         CollectionPictures_Setup();
         gCollectionWork->step++;
         /* fallthrough */
@@ -718,12 +735,14 @@ void CollectionPictures_Run(s8 *w) {
         gCollectionWork->step++;
         /* fallthrough */
     case 3:
+        /* Step 3: ask for the picture file. */
         if (Collection_RequestFile(gCollectionWork->unkA0, gCollectionWork->unk54, 0) != 0) {
             break;
         }
         gCollectionWork->step++;
         /* fallthrough */
     case 4:
+        /* Step 4: wait for it, unpack it, build its draw packets, then fade it in (step 10). */
         if (Collection_FileStatus(gCollectionWork->unk54) == 0) {
             break;
         }
@@ -738,6 +757,8 @@ void CollectionPictures_Run(s8 *w) {
         gCollectionWork->tint = 0x808080;
         break;
     case 5: {
+        /* Step 5: looking. Cancel leaves; 0x200 hides or shows the help; the page buttons step to the previous or next
+           unlocked entry; the stick zooms and scrolls. */
         s32 sel;
 
         if (Collection_CancelPressed() != 0) {
@@ -826,6 +847,7 @@ void CollectionPictures_Run(s8 *w) {
         break;
     }
     case 10: {
+        /* Step 10: fade the picture in. */
         u32 *color = &gCollectionWork->tint;
         u32 alpha = COLOR_ALPHA(*color);
 
@@ -838,6 +860,7 @@ void CollectionPictures_Run(s8 *w) {
         break;
     }
     case 11: {
+        /* Step 11: fade it out (going to another entry, or leaving). */
         u32 *color = &gCollectionWork->tint;
         u32 alpha = COLOR_ALPHA(*color);
 
@@ -850,6 +873,7 @@ void CollectionPictures_Run(s8 *w) {
         break;
     }
     case 0x63:
+        /* Step 0x63: leave to the list. */
         CollectionPictures_Leave(w);
         w[2] = 1;
         break;
@@ -1099,6 +1123,7 @@ void CollectionPreview_Run(s8 *w) {
     Collection_ReadStick();
     switch (gCollectionWork->step) {
     case 0:
+        /* Steps 0-2: set up, wait 3 frames, and note the picked entry's models (none: step 5). */
         CollectionPreview_Setup();
         gCollectionWork->step++;
         /* fallthrough */
@@ -1120,6 +1145,7 @@ void CollectionPreview_Run(s8 *w) {
         Collection_ResetView();
         /* fallthrough */
     case 3: {
+        /* Step 3: set up its models one a frame (one not ready yet: start again at step 1). */
         /* match: &objs[unk3F] added as a number */
         DrawObjFull *o = (DrawObjFull *)((u32)gCollectionWork->objs + gCollectionWork->unk3F * sizeof(DrawObjFull));
 
@@ -1143,6 +1169,8 @@ void CollectionPreview_Run(s8 *w) {
     }
         /* fallthrough */
     case 4: {
+        /* Step 4: looking. Cancel leaves; buttons 0x40 and 0x80 turn the models; 0x200 hides or shows the help; the
+           page buttons step to another unlocked entry. */
         DrawObjFull *o;
         s32 i;
         s32 sel;
@@ -1206,6 +1234,7 @@ void CollectionPreview_Run(s8 *w) {
         break;
     }
     case 0x63:
+        /* Step 0x63: leave to the list. */
         CollectionPreview_Leave(w);
         w[1] = 1;
         break;
@@ -1412,7 +1441,7 @@ u32 *CollectionPicture_AddPixelsPacket(u32 *p) {
    screen width, placed from the picture's own x and y and sized by its zoom, in the given colour. Returns the end of
    the packet.
    File 2 only. */
-u32 *func_00546870(u32 *p, u32 color) {
+u32 *CollectionPicture_AddDrawPacket(u32 *p, u32 color) {
     s32 y0;
     s32 widthBits;
     s32 n;
@@ -1534,7 +1563,7 @@ void CollectionPicture_BuildPackets(void) {
         gif[7] = 0x42;
         gif[8] = 5;
         gif[9] = 8;
-        func_00546870(gCollectionWork->drawStart[i] =
+        CollectionPicture_AddDrawPacket(gCollectionWork->drawStart[i] =
                           CollectionPicture_AddPixelsPacket(CollectionPicture_AddClutPacket(p + 0x14)),
                       0);
     }
@@ -1545,6 +1574,6 @@ void CollectionPicture_BuildPackets(void) {
 /* Sets the tint colour of the picture in both of its draw packets.
    File 2 only. */
 void CollectionPicture_SetTint(u32 color) {
-    func_00546870(gCollectionWork->drawStart[0], color);
-    func_00546870(gCollectionWork->drawStart[1], color);
+    CollectionPicture_AddDrawPacket(gCollectionWork->drawStart[0], color);
+    CollectionPicture_AddDrawPacket(gCollectionWork->drawStart[1], color);
 }
