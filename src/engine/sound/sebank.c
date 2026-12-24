@@ -1260,46 +1260,49 @@ void flSndAllStop(void) {
     SdrAllStop();
 }
 
-#ifdef NON_MATCHING   /* first honest draft (big-noc): Capcom's HdMerge from Monster Hunter's decomp (mh1-xbox
-   src/main/sound/hdmerge_nm.c, MIT licence: LICENSES/borrowed-mh1.txt) as it is, on this game's globals: 941
-   instructions for 938, 800 aligned differences at level 3 and 243 at level 4 (203 after a climb over the declaration
-   order) with the file at 3.0b38 (every other function here matches at 3.0b38 too; at the game's 3.0b52 level 4 gives
-   326). The draft before, with memcpy for the chunk headers, was 1,173: the original copies each header member, as
-   MH1's does. Left: registers from the first lines (the original keeps n in s2, src in s1, dst in s0).
-   2026-12-24 (nm-2): the first 363 words match; the rest are temporaries swapped from the samples section on (tbl and
-   q2 in a2/t4 for t4/t2). One variable per role for every section (q, base, pad, k, j, tbl): 523; an own tbl, i or j
-   for the samples section: 218-327; base2 = 0 moved: no change; the optimiser switches: 203. */
 #pragma push
-/* match: level 4 is this draft's closest (203 aligned differences at 3.0b38; 800 at level 3) */
+/* match: built at optimization level 4 while the rest of the file is at level 3 (209 words differ at level 3). Each
+   chunk has its own counters, table pointer, record pointer and write pointer; their declaration order sets the
+   registers (within a chunk: base, table, record, write pointer), and the sample sets walk their sets with k and
+   each set's entries with their own counter. The programs' write pointer starts from an integer sum
+   (`(u32)table + count * 4`): as a pointer sum the compiler adds the table's 0x10 last. */
 #pragma optimization_level 4
 /* Combines the headers of several sound banks into the single header of the merged bank: the waves, samples, sample
    sets and programs of each bank after the ones before, renumbered; each chunk padded with 0xFF to 16 bytes. Returns
    the header's size, or -4 when two banks use one program number. Capcom's name is HdMerge (Monster Hunter's).
    Both games. */
+// src: MH1 0x0021E310
 s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     u16 vcnt[16];
     u16 scnt[16];
     u16 sscnt[16];
     u32 i;
     u32 j;
-    u32 j_3;
-    u16 base3;
-    u32 pad_1;
+    u32 vagiPad;
     u32 k;
-    u32 k_2;
+    u32 entry;
+    u32 m;
     u32 pad;
-    s32 *tbl;
-    s32 *tbl_3;
-    u8 *q0;
-    u8 *q1;
-    u8 *q3;
-    u8 *q4;
+    s32 *vagiTbl;
+    u8 *fill;
+    u8 *vagiOut;
     u32 body;
-    u16 base0;
-    u16 base1;
-    u16 base2;
-    u8 *q2;
-    u16 base4;
+    u16 vagiBase;
+    s32 *smplTbl;
+    s32 off;
+    HDSMPL *smplIn;
+    u8 *smplOut;
+    u16 smplBase;
+    s32 *ssetTbl;
+    HDSSET *ssetIn;
+    u8 *ssetOut;
+    u16 *ids;
+    u16 ssetBase;
+    HDPROG *progIn;
+    u8 *progOut;
+    HDSPLIT *splitIn;
+    s32 *srcOff;
+    s32 *dstOff;
 
     flMemset(vcnt, 0, 0x20);
     flMemset(scnt, 0, 0x20);
@@ -1359,13 +1362,13 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     DstHd.head->smpl = -1;
     DstHd.head->vagi = -1;
     DstHd.head->setb = -1;
-    q0 = (u8 *)DstHd.head + 0x28;
+    fill = (u8 *)DstHd.head + 0x28;
     for (i = 0; i < 24; i++) {
-        *q0++ = 0xFF;
+        *fill++ = 0xFF;
     }
 
     /* wave info */
-    DstHd.vagi = (HDLIST *)q0;
+    DstHd.vagi = (HDLIST *)fill;
     {
         HDLIST *d;
         HDLIST *s;
@@ -1387,8 +1390,8 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
         }
     }
     DstHd.vagi->max--;
-    tbl = DstHd.vagi->offset;
-    q1 = (u8 *)(tbl + (DstHd.vagi->max + 1));
+    vagiTbl = DstHd.vagi->offset;
+    vagiOut = (u8 *)(vagiTbl + (DstHd.vagi->max + 1));
     body = 0;
     for (i = 0; i < n; i++) {
         if ((s32)SrcHd[i].vagi != -1) {
@@ -1396,30 +1399,30 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
                 s32 o = SrcHd[i].vagi->offset[j];
                 if (o != -1) {
                     HDVAGI *v = (HDVAGI *)(o + (s32)SrcHd[i].vagi);
-                    *tbl++ = q1 - (u8 *)DstHd.vagi;
-                    ((HDVAGI *)q1)->offset = v->offset;
-                    ((HDVAGI *)q1)->rate = v->rate;
-                    ((HDVAGI *)q1)->loop = v->loop;
-                    ((HDVAGI *)q1)->reserved = v->reserved;
-                    ((HDVAGI *)q1)->offset += body;
-                    q1 += 8;
+                    *vagiTbl++ = vagiOut - (u8 *)DstHd.vagi;
+                    ((HDVAGI *)vagiOut)->offset = v->offset;
+                    ((HDVAGI *)vagiOut)->rate = v->rate;
+                    ((HDVAGI *)vagiOut)->loop = v->loop;
+                    ((HDVAGI *)vagiOut)->reserved = v->reserved;
+                    ((HDVAGI *)vagiOut)->offset += body;
+                    vagiOut += 8;
                 } else {
-                    *tbl++ = o;
+                    *vagiTbl++ = o;
                 }
             }
             body += SrcHd[i].head->body_size;
         }
     }
-    pad_1 = 0x10 - ((q1 - (u8 *)DstHd.vagi) & 0xF);
-    if (pad_1 != 0x10) {
-        for (k = 0; k < pad_1; k++) {
-            *q1++ = 0xFF;
+    vagiPad = 0x10 - ((vagiOut - (u8 *)DstHd.vagi) & 0xF);
+    if (vagiPad != 0x10) {
+        for (k = 0; k < vagiPad; k++) {
+            *vagiOut++ = 0xFF;
         }
     }
-    DstHd.vagi->size = q1 - (u8 *)DstHd.vagi;
+    DstHd.vagi->size = vagiOut - (u8 *)DstHd.vagi;
 
     /* samples */
-    DstHd.smpl = (HDLIST *)q1;
+    DstHd.smpl = (HDLIST *)vagiOut;
     {
         HDLIST *d;
         HDLIST *s;
@@ -1441,70 +1444,70 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
         }
     }
     DstHd.smpl->max--;
-    tbl = DstHd.smpl->offset;
-    q2 = (u8 *)(tbl + (DstHd.smpl->max + 1));
-    base2 = 0;
+    smplTbl = DstHd.smpl->offset;
+    smplOut = (u8 *)(smplTbl + (DstHd.smpl->max + 1));
+    vagiBase = 0;
     for (i = 0; i < n; i++) {
         if ((s32)SrcHd[i].smpl != -1) {
             for (j = 0; j < scnt[i]; j++) {
-                s32 o = SrcHd[i].smpl->offset[j];
-                if (o != -1) {
-                    HDSMPL *v = (HDSMPL *)(o + (s32)SrcHd[i].smpl);
-                    *tbl++ = q2 - (u8 *)DstHd.smpl;
-                    ((HDSMPL *)q2)->vag = v->vag;
-                    ((HDSMPL *)q2)->vel_low = v->vel_low;
-                    ((HDSMPL *)q2)->vel_fade = v->vel_fade;
-                    ((HDSMPL *)q2)->vel_high = v->vel_high;
-                    ((HDSMPL *)q2)->vel_pitch = v->vel_pitch;
-                    ((HDSMPL *)q2)->vel_pitch_center = v->vel_pitch_center;
-                    ((HDSMPL *)q2)->vel_pitch_curve = v->vel_pitch_curve;
-                    ((HDSMPL *)q2)->vel_amp = v->vel_amp;
-                    ((HDSMPL *)q2)->vel_amp_center = v->vel_amp_center;
-                    ((HDSMPL *)q2)->vel_amp_curve = v->vel_amp_curve;
-                    ((HDSMPL *)q2)->base_note = v->base_note;
-                    ((HDSMPL *)q2)->detune = v->detune;
-                    ((HDSMPL *)q2)->panpot = v->panpot;
-                    ((HDSMPL *)q2)->group = v->group;
-                    ((HDSMPL *)q2)->priority = v->priority;
-                    ((HDSMPL *)q2)->volume = v->volume;
-                    ((HDSMPL *)q2)->reserved = v->reserved;
-                    ((HDSMPL *)q2)->adsr1 = v->adsr1;
-                    ((HDSMPL *)q2)->adsr2 = v->adsr2;
-                    ((HDSMPL *)q2)->key_ar = v->key_ar;
-                    ((HDSMPL *)q2)->key_ar_center = v->key_ar_center;
-                    ((HDSMPL *)q2)->key_dr = v->key_dr;
-                    ((HDSMPL *)q2)->key_dr_center = v->key_dr_center;
-                    ((HDSMPL *)q2)->key_sr = v->key_sr;
-                    ((HDSMPL *)q2)->key_sr_center = v->key_sr_center;
-                    ((HDSMPL *)q2)->key_rr = v->key_rr;
-                    ((HDSMPL *)q2)->key_rr_center = v->key_rr_center;
-                    ((HDSMPL *)q2)->key_sl = v->key_sl;
-                    ((HDSMPL *)q2)->key_sl_center = v->key_sl_center;
-                    ((HDSMPL *)q2)->pitch_lfo_delay = v->pitch_lfo_delay;
-                    ((HDSMPL *)q2)->pitch_lfo_fade = v->pitch_lfo_fade;
-                    ((HDSMPL *)q2)->amp_lfo_delay = v->amp_lfo_delay;
-                    ((HDSMPL *)q2)->amp_lfo_fade = v->amp_lfo_fade;
-                    ((HDSMPL *)q2)->pitch_lfo_depth = v->pitch_lfo_depth;
-                    ((HDSMPL *)q2)->amp_lfo_depth = v->amp_lfo_depth;
-                    ((HDSMPL *)q2)->vag += base2;
-                    q2 += 0x2A;
+                off = SrcHd[i].smpl->offset[j];
+                if (off != -1) {
+                    smplIn = (HDSMPL *)(off + (s32)SrcHd[i].smpl);
+                    *smplTbl++ = smplOut - (u8 *)DstHd.smpl;
+                    ((HDSMPL *)smplOut)->vag = smplIn->vag;
+                    ((HDSMPL *)smplOut)->vel_low = smplIn->vel_low;
+                    ((HDSMPL *)smplOut)->vel_fade = smplIn->vel_fade;
+                    ((HDSMPL *)smplOut)->vel_high = smplIn->vel_high;
+                    ((HDSMPL *)smplOut)->vel_pitch = smplIn->vel_pitch;
+                    ((HDSMPL *)smplOut)->vel_pitch_center = smplIn->vel_pitch_center;
+                    ((HDSMPL *)smplOut)->vel_pitch_curve = smplIn->vel_pitch_curve;
+                    ((HDSMPL *)smplOut)->vel_amp = smplIn->vel_amp;
+                    ((HDSMPL *)smplOut)->vel_amp_center = smplIn->vel_amp_center;
+                    ((HDSMPL *)smplOut)->vel_amp_curve = smplIn->vel_amp_curve;
+                    ((HDSMPL *)smplOut)->base_note = smplIn->base_note;
+                    ((HDSMPL *)smplOut)->detune = smplIn->detune;
+                    ((HDSMPL *)smplOut)->panpot = smplIn->panpot;
+                    ((HDSMPL *)smplOut)->group = smplIn->group;
+                    ((HDSMPL *)smplOut)->priority = smplIn->priority;
+                    ((HDSMPL *)smplOut)->volume = smplIn->volume;
+                    ((HDSMPL *)smplOut)->reserved = smplIn->reserved;
+                    ((HDSMPL *)smplOut)->adsr1 = smplIn->adsr1;
+                    ((HDSMPL *)smplOut)->adsr2 = smplIn->adsr2;
+                    ((HDSMPL *)smplOut)->key_ar = smplIn->key_ar;
+                    ((HDSMPL *)smplOut)->key_ar_center = smplIn->key_ar_center;
+                    ((HDSMPL *)smplOut)->key_dr = smplIn->key_dr;
+                    ((HDSMPL *)smplOut)->key_dr_center = smplIn->key_dr_center;
+                    ((HDSMPL *)smplOut)->key_sr = smplIn->key_sr;
+                    ((HDSMPL *)smplOut)->key_sr_center = smplIn->key_sr_center;
+                    ((HDSMPL *)smplOut)->key_rr = smplIn->key_rr;
+                    ((HDSMPL *)smplOut)->key_rr_center = smplIn->key_rr_center;
+                    ((HDSMPL *)smplOut)->key_sl = smplIn->key_sl;
+                    ((HDSMPL *)smplOut)->key_sl_center = smplIn->key_sl_center;
+                    ((HDSMPL *)smplOut)->pitch_lfo_delay = smplIn->pitch_lfo_delay;
+                    ((HDSMPL *)smplOut)->pitch_lfo_fade = smplIn->pitch_lfo_fade;
+                    ((HDSMPL *)smplOut)->amp_lfo_delay = smplIn->amp_lfo_delay;
+                    ((HDSMPL *)smplOut)->amp_lfo_fade = smplIn->amp_lfo_fade;
+                    ((HDSMPL *)smplOut)->pitch_lfo_depth = smplIn->pitch_lfo_depth;
+                    ((HDSMPL *)smplOut)->amp_lfo_depth = smplIn->amp_lfo_depth;
+                    ((HDSMPL *)smplOut)->vag += vagiBase;
+                    smplOut += 0x2A;
                 } else {
-                    *tbl++ = o;
+                    *smplTbl++ = off;
                 }
             }
-            base2 += vcnt[i];
+            vagiBase += vcnt[i];
         }
     }
-    pad = 0x10 - ((q2 - (u8 *)DstHd.smpl) & 0xF);
+    pad = 0x10 - ((smplOut - (u8 *)DstHd.smpl) & 0xF);
     if (pad != 0x10) {
-        for (k_2 = 0; k_2 < pad; k_2++) {
-            *q2++ = 0xFF;
+        for (m = 0; m < pad; m++) {
+            *smplOut++ = 0xFF;
         }
     }
-    DstHd.smpl->size = q2 - (u8 *)DstHd.smpl;
+    DstHd.smpl->size = smplOut - (u8 *)DstHd.smpl;
 
     /* sample sets */
-    DstHd.sset = (HDLIST *)q2;
+    DstHd.sset = (HDLIST *)smplOut;
     {
         HDLIST *d;
         HDLIST *s;
@@ -1526,44 +1529,44 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
         }
     }
     DstHd.sset->max--;
-    tbl_3 = DstHd.sset->offset;
-    q3 = (u8 *)(tbl_3 + (DstHd.sset->max + 1));
-    base3 = 0;
+    ssetTbl = DstHd.sset->offset;
+    ssetOut = (u8 *)(ssetTbl + (DstHd.sset->max + 1));
+    smplBase = 0;
     for (i = 0; i < n; i++) {
         if ((s32)SrcHd[i].sset != -1) {
-            for (j_3 = 0; j_3 < sscnt[i]; j_3++) {
-                s32 o = SrcHd[i].sset->offset[j_3];
-                if (o != -1) {
-                    HDSSET *v = (HDSSET *)(o + (s32)SrcHd[i].sset);
-                    u16 *a = v->smpl;
-                    *tbl_3 = q3 - (u8 *)DstHd.sset;
-                    ((HDSSET *)q3)->vel_curve = v->vel_curve;
-                    ((HDSSET *)q3)->vel_low = v->vel_low;
-                    ((HDSSET *)q3)->vel_high = v->vel_high;
-                    ((HDSSET *)q3)->n = v->n;
-                    q3 += 4;
-                    for (k = 0; k < v->n; k++) {
-                        *(u16 *)q3 = *a++ + base3;
-                        q3 += 2;
+            for (k = 0; k < sscnt[i]; k++) {
+                off = SrcHd[i].sset->offset[k];
+                if (off != -1) {
+                    ssetIn = (HDSSET *)(off + (s32)SrcHd[i].sset);
+                    ids = ssetIn->smpl;
+                    *ssetTbl = ssetOut - (u8 *)DstHd.sset;
+                    ((HDSSET *)ssetOut)->vel_curve = ssetIn->vel_curve;
+                    ((HDSSET *)ssetOut)->vel_low = ssetIn->vel_low;
+                    ((HDSSET *)ssetOut)->vel_high = ssetIn->vel_high;
+                    ((HDSSET *)ssetOut)->n = ssetIn->n;
+                    ssetOut += 4;
+                    for (entry = 0; entry < ssetIn->n; entry++) {
+                        *(u16 *)ssetOut = *ids++ + smplBase;
+                        ssetOut += 2;
                     }
-                    tbl_3++;
+                    ssetTbl++;
                 } else {
-                    *tbl_3++ = o;
+                    *ssetTbl++ = off;
                 }
             }
-            base3 += scnt[i];
+            smplBase += scnt[i];
         }
     }
-    pad = 0x10 - ((q3 - (u8 *)DstHd.sset) & 0xF);
+    pad = 0x10 - ((ssetOut - (u8 *)DstHd.sset) & 0xF);
     if (pad != 0x10) {
         for (k = 0; k < pad; k++) {
-            *q3++ = 0xFF;
+            *ssetOut++ = 0xFF;
         }
     }
-    DstHd.sset->size = q3 - (u8 *)DstHd.sset;
+    DstHd.sset->size = ssetOut - (u8 *)DstHd.sset;
 
     /* programs */
-    DstHd.prog = (HDLIST *)q3;
+    DstHd.prog = (HDLIST *)ssetOut;
     {
         HDLIST *d;
         HDLIST *s;
@@ -1588,87 +1591,84 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     for (i = 0; i <= DstHd.prog->max; i++) {
         DstHd.prog->offset[i] = -1;
     }
-    q4 = (u8 *)DstHd.prog->offset;
-    q4 += (DstHd.prog->max + 1) * 4;
-    base4 = 0;
+    progOut = (u8 *)((u32)DstHd.prog->offset + (DstHd.prog->max + 1) * 4);
+    ssetBase = 0;
     for (i = 0; i < n; i++) {
         if ((s32)SrcHd[i].prog != -1) {
             for (j = 0; j <= SrcHd[i].prog->max; j++) {
-                s32 *so = &SrcHd[i].prog->offset[j];
-                s32 *d = &DstHd.prog->offset[j];
-                if (*so != -1) {
-                    HDPROG *p;
-                    HDSPLIT *sp;
-                    if (*d != -1) {
+                srcOff = &SrcHd[i].prog->offset[j];
+                dstOff = &DstHd.prog->offset[j];
+                if (*srcOff != -1) {
+                    if (*dstOff != -1) {
                         return -4;
                     }
-                    *d = q4 - (u8 *)DstHd.prog;
-                    p = (HDPROG *)(*so + (s32)SrcHd[i].prog);
-                    sp = (HDSPLIT *)(p + 1);
-                    ((HDPROG *)q4)->split = p->split;
-                    ((HDPROG *)q4)->n = p->n;
-                    ((HDPROG *)q4)->split_size = p->split_size;
-                    ((HDPROG *)q4)->volume = p->volume;
-                    ((HDPROG *)q4)->panpot = p->panpot;
-                    ((HDPROG *)q4)->transpose = p->transpose;
-                    ((HDPROG *)q4)->detune = p->detune;
-                    ((HDPROG *)q4)->key_pan = p->key_pan;
-                    ((HDPROG *)q4)->key_pan_center = p->key_pan_center;
-                    ((HDPROG *)q4)->attr = p->attr;
-                    ((HDPROG *)q4)->reserved = p->reserved;
-                    ((HDPROG *)q4)->lfo_wave = p->lfo_wave;
-                    ((HDPROG *)q4)->lfo_wave2 = p->lfo_wave2;
-                    ((HDPROG *)q4)->lfo_phase = p->lfo_phase;
-                    ((HDPROG *)q4)->lfo_phase2 = p->lfo_phase2;
-                    ((HDPROG *)q4)->lfo_random = p->lfo_random;
-                    ((HDPROG *)q4)->lfo_random2 = p->lfo_random2;
-                    ((HDPROG *)q4)->lfo_freq = p->lfo_freq;
-                    ((HDPROG *)q4)->lfo_freq2 = p->lfo_freq2;
-                    ((HDPROG *)q4)->lfo_pitch = p->lfo_pitch;
-                    ((HDPROG *)q4)->lfo_pitch2 = p->lfo_pitch2;
-                    ((HDPROG *)q4)->lfo_amp = p->lfo_amp;
-                    ((HDPROG *)q4)->lfo_amp2 = p->lfo_amp2;
-                    ((HDPROG *)q4)->x20 = p->x20;
-                    ((HDPROG *)q4)->x21 = p->x21;
-                    ((HDPROG *)q4)->x22 = p->x22;
-                    ((HDPROG *)q4)->x23 = p->x23;
-                    q4 += 0x24;
-                    for (k = 0; k < p->n; k++) {
-                        ((HDSPLIT *)q4)->sset = sp->sset;
-                        ((HDSPLIT *)q4)->range_low = sp->range_low;
-                        ((HDSPLIT *)q4)->fade = sp->fade;
-                        ((HDSPLIT *)q4)->range_high = sp->range_high;
-                        ((HDSPLIT *)q4)->number = sp->number;
-                        ((HDSPLIT *)q4)->bend_low = sp->bend_low;
-                        ((HDSPLIT *)q4)->bend_high = sp->bend_high;
-                        ((HDSPLIT *)q4)->key_pitch = sp->key_pitch;
-                        ((HDSPLIT *)q4)->key_pitch_center = sp->key_pitch_center;
-                        ((HDSPLIT *)q4)->key_amp = sp->key_amp;
-                        ((HDSPLIT *)q4)->key_amp_center = sp->key_amp_center;
-                        ((HDSPLIT *)q4)->key_pan = sp->key_pan;
-                        ((HDSPLIT *)q4)->key_pan_center = sp->key_pan_center;
-                        ((HDSPLIT *)q4)->volume = sp->volume;
-                        ((HDSPLIT *)q4)->panpot = sp->panpot;
-                        ((HDSPLIT *)q4)->transpose = sp->transpose;
-                        ((HDSPLIT *)q4)->detune = sp->detune;
-                        sp++;
-                        ((HDSPLIT *)q4)->sset += base4;
-                        q4 += 0x14;
+                    *dstOff = progOut - (u8 *)DstHd.prog;
+                    progIn = (HDPROG *)(*srcOff + (s32)SrcHd[i].prog);
+                    splitIn = (HDSPLIT *)(progIn + 1);
+                    ((HDPROG *)progOut)->split = progIn->split;
+                    ((HDPROG *)progOut)->n = progIn->n;
+                    ((HDPROG *)progOut)->split_size = progIn->split_size;
+                    ((HDPROG *)progOut)->volume = progIn->volume;
+                    ((HDPROG *)progOut)->panpot = progIn->panpot;
+                    ((HDPROG *)progOut)->transpose = progIn->transpose;
+                    ((HDPROG *)progOut)->detune = progIn->detune;
+                    ((HDPROG *)progOut)->key_pan = progIn->key_pan;
+                    ((HDPROG *)progOut)->key_pan_center = progIn->key_pan_center;
+                    ((HDPROG *)progOut)->attr = progIn->attr;
+                    ((HDPROG *)progOut)->reserved = progIn->reserved;
+                    ((HDPROG *)progOut)->lfo_wave = progIn->lfo_wave;
+                    ((HDPROG *)progOut)->lfo_wave2 = progIn->lfo_wave2;
+                    ((HDPROG *)progOut)->lfo_phase = progIn->lfo_phase;
+                    ((HDPROG *)progOut)->lfo_phase2 = progIn->lfo_phase2;
+                    ((HDPROG *)progOut)->lfo_random = progIn->lfo_random;
+                    ((HDPROG *)progOut)->lfo_random2 = progIn->lfo_random2;
+                    ((HDPROG *)progOut)->lfo_freq = progIn->lfo_freq;
+                    ((HDPROG *)progOut)->lfo_freq2 = progIn->lfo_freq2;
+                    ((HDPROG *)progOut)->lfo_pitch = progIn->lfo_pitch;
+                    ((HDPROG *)progOut)->lfo_pitch2 = progIn->lfo_pitch2;
+                    ((HDPROG *)progOut)->lfo_amp = progIn->lfo_amp;
+                    ((HDPROG *)progOut)->lfo_amp2 = progIn->lfo_amp2;
+                    ((HDPROG *)progOut)->x20 = progIn->x20;
+                    ((HDPROG *)progOut)->x21 = progIn->x21;
+                    ((HDPROG *)progOut)->x22 = progIn->x22;
+                    ((HDPROG *)progOut)->x23 = progIn->x23;
+                    progOut += 0x24;
+                    for (k = 0; k < progIn->n; k++) {
+                        ((HDSPLIT *)progOut)->sset = splitIn->sset;
+                        ((HDSPLIT *)progOut)->range_low = splitIn->range_low;
+                        ((HDSPLIT *)progOut)->fade = splitIn->fade;
+                        ((HDSPLIT *)progOut)->range_high = splitIn->range_high;
+                        ((HDSPLIT *)progOut)->number = splitIn->number;
+                        ((HDSPLIT *)progOut)->bend_low = splitIn->bend_low;
+                        ((HDSPLIT *)progOut)->bend_high = splitIn->bend_high;
+                        ((HDSPLIT *)progOut)->key_pitch = splitIn->key_pitch;
+                        ((HDSPLIT *)progOut)->key_pitch_center = splitIn->key_pitch_center;
+                        ((HDSPLIT *)progOut)->key_amp = splitIn->key_amp;
+                        ((HDSPLIT *)progOut)->key_amp_center = splitIn->key_amp_center;
+                        ((HDSPLIT *)progOut)->key_pan = splitIn->key_pan;
+                        ((HDSPLIT *)progOut)->key_pan_center = splitIn->key_pan_center;
+                        ((HDSPLIT *)progOut)->volume = splitIn->volume;
+                        ((HDSPLIT *)progOut)->panpot = splitIn->panpot;
+                        ((HDSPLIT *)progOut)->transpose = splitIn->transpose;
+                        ((HDSPLIT *)progOut)->detune = splitIn->detune;
+                        splitIn++;
+                        ((HDSPLIT *)progOut)->sset += ssetBase;
+                        progOut += 0x14;
                     }
                 }
             }
-            base4 += sscnt[i];
+            ssetBase += sscnt[i];
         }
     }
-    pad = 0x10 - ((q4 - (u8 *)DstHd.prog) & 0xF);
+    pad = 0x10 - ((progOut - (u8 *)DstHd.prog) & 0xF);
     if (pad != 0x10) {
         for (k = 0; k < pad; k++) {
-            *q4++ = 0xFF;
+            *progOut++ = 0xFF;
         }
     }
-    DstHd.prog->size = q4 - (u8 *)DstHd.prog;
+    DstHd.prog->size = progOut - (u8 *)DstHd.prog;
 
-    DstHd.head->header_size = q4 - DstHd.top;
+    DstHd.head->header_size = progOut - DstHd.top;
     DstHd.head->body_size = body;
     DstHd.head->prog = (u8 *)DstHd.prog - DstHd.top;
     DstHd.head->sset = (u8 *)DstHd.sset - DstHd.top;
@@ -1678,7 +1678,6 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     return DstHd.head->header_size;
 }
 #pragma pop
-#endif
 
 /* Sends a bank into slot 3 (the room's).
    Both games. */

@@ -9490,9 +9490,9 @@ main	001A7A60	13	SdrGetState	C	1A7970 1A7A00
 main	001A7AA0	53	pack_sdr_se_command_with_optional_fields	C	
 main	001A7B80	52	pack_sdr_word_and_payload	C	
 main	001A7C50	96	makebuff8	C	
-main	001A7DD0	38	sound_driver_buffer_append	C	
+main	001A7DD0	38	makebuff	C	
 main	001A7E70	34	makebuff_ext	C	
-main	001A7F00	236	func_001A7F00	left	1A7AA0 1A7DD0 1A7C50 1A7B80 1A7E70
+main	001A7F00	236	sending_req	C	1A7AA0 1A7DD0 1A7C50 1A7B80 1A7E70
 main	001A82B0	101	set_up_file_systems	C	108ED8 107C70 130FF8 10AC68 130D48 12B2F8 12C160
 main	001A8450	76	reset_host_file_system	C	108ED8 107C70 130FF8 10AC68 130D48
 main	001A8580	13	unload_host_file_list	C	1310E8
@@ -10023,7 +10023,7 @@ main	001BDDD0	4	build_hdd_file_path	C	10A4D8
 main	001BDDE0	60	build_partition_name	C	10A4D8 10AE00
 main	001BDED0	11	begin_resource_root_switch	C	
 main	001BDF00	83	service_resource_root_switch	C	1ADBE0 1BDC10
-main	001BE050	938	merge_sound_bank_metadata	left	18D9E0
+main	001BE050	938	merge_sound_bank_metadata	C	18D9E0
 main	001BEF00	55	MemcardInit	C	107C70 180848 180AC8 101D28
 main	001BEFE0	12	mc_sync	C	181DD8
 main	001BF010	128	mc_check_card	C	1BEFE0 180E58

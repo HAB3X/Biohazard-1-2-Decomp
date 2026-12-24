@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,066 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,064 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -1117,15 +1117,6 @@ Code whose place nobody has worked out yet.
 |---|---|---|---|---|
 | `f2_func_001B2B50` | `main` 001B2B50 | 203 | [draft](../../src/engine/not_sorted_yet/own1_f2.c#L183) | Collects the enemy kinds and models one enemy group of the room's enemy sets has now |
 | `func_003512D0` | `submain` 003512D0 | 545 | [draft](../../src/engine/not_sorted_yet/helpers_own1_f2.c#L1019) | Goes through every unlock list's entries (D\_0035DA40: a mode word, then a condition per word: kind, a, b in its bytes; kind 0xFF ends) and sets the save's fresh bit of each whose conditions hold ... |
-
-## Engine: sound
-
-Sound effects and music.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_001A7F00` | `main` 001A7F00 | 236 | [draft](../../src/engine/sound/sdr.c#L589) | Pack one queued command; its opcode says how many bytes it takes |
-| `merge_sound_bank_metadata` | `main` 001BE050 | 938 | [draft](../../src/engine/sound/sebank.c#L1279) | Combines the headers of several sound banks into the single header of the merged bank: the waves, samples, sample sets and programs of each bank after the ones before, renumbered; each chunk padded ... |
 
 ## Menus: character select
 
