@@ -151,7 +151,7 @@ align:
             t->pos[0] = hit.x + away.x * radius;
             t->pos[2] = hit.z + away.z * radius;
         } else if (turn > -0x4000 && turn < -0x1000) {
-            if (probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate(
+            if (Scissortail_CanStepSideways(
                     t, yaw, 0, &normal.x)) {
                 return;
             }
@@ -161,7 +161,7 @@ align:
             t->pos[0] = hit.x + away.x * radius;
             t->pos[2] = hit.z + away.z * radius;
         } else if (turn > 0x1000 && turn < 0x4000) {
-            if (probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate(
+            if (Scissortail_CanStepSideways(
                     t, yaw, 1, &normal.x)) {
                 return;
             }
@@ -180,7 +180,7 @@ align:
             t->pos[0] = hit.x - (innerEnd.x - end.x) - normal.x * radius;
             t->pos[2] = hit.z - (innerEnd.z - end.z) - normal.z * radius;
         } else if (turn > -0x4000 && turn < -0x1000) {
-            if (probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate(
+            if (Scissortail_CanStepSideways(
                     t, yaw, 2, &normal.x)) {
                 return;
             }
@@ -190,7 +190,7 @@ align:
             t->pos[0] = hit.x - (innerEnd.x - end.x) - normal.x * radius;
             t->pos[2] = hit.z - (innerEnd.z - end.z) - normal.z * radius;
         } else if (turn > 0x1000 && turn < 0x4000) {
-            if (probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate(
+            if (Scissortail_CanStepSideways(
                     t, yaw, 3, &normal.x)) {
                 return;
             }

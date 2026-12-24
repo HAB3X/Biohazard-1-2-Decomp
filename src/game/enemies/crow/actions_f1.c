@@ -99,12 +99,12 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer2 = 60 / gFrameStep;
         break;
     case 1:
         if (target->motionKind == 0xB0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 3;
             Char_GetBonePos((DrawObjFull *)target, 0x15, bonePos);
             ofs[0] = 32.0f * Angle_Sin16(t->rot[1]);
@@ -114,7 +114,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->rot[0] = 0;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
         } else if (--t->timer2 <= 0) {
             Crow_StartAction(t, 1, 8);
@@ -127,11 +127,11 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
                 t->act[2] += 2;
                 target->grabAnswer = 0x63;
                 Crow_SetMotion(t, 15, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 Crow_SetMotion(t, 9, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                 spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
             }
         }
@@ -141,13 +141,13 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->act[2] = 2;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -172,14 +172,14 @@ void Crow_DropToFloorAfterHit(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 0x13, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 16.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             SetVector((Vec3 *)&cw->speedX, 0.0f, kMinusOnePointEight, 0.0f);
             SetVector((Vec3 *)t->accel, 0.0f, -8.0f, 0.0f);
             to[1] = -2000.0f;
@@ -199,10 +199,10 @@ void Crow_DropToFloorAfterHit(Thing *t) {
         Vec3_Add(t->pos, t->pos, t->accel);
         Vec3_Add(t->accel, t->accel, &cw->speedX);
         if (!(dv->dropY + 17.0f < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 0x14, 0.0f);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         Vec3_Add(t->pos, t->pos, t->accel);
@@ -212,7 +212,7 @@ void Crow_DropToFloorAfterHit(Thing *t) {
             t->pos[1] = y;
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = y;
             Crow_SetMotion(t, 0x17, 0.0f);

@@ -49,6 +49,6 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
         t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 3;
         AlphaHunter_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }

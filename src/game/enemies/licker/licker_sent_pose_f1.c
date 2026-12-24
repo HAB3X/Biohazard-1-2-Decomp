@@ -18,6 +18,7 @@
 #include "enemy_ai.h"
 #include "giant_spider_f1_decls.h"
 #include "game_enemies_licker_decls.h"
+#include "world_state.h"
 
 /* The pose and action an enemy glides to (as Thing has them for File 1). */
 typedef struct {
@@ -88,13 +89,14 @@ s32 Licker_StartEventAction(DrawObjFull *o) {
     }
     if (((u8 *)&o->status)[3] == 0) {
         if (o->act[1] != 0xF && o->act[1] < 0x12) {
-            if ((D_0048ADA0[0] & 0x20) || (D_0048ADA0[0] & 0x40) || (D_0048ADA0[0] & 0x80)) {
+            if ((gWorldState.flagBanks[6][4] & 0x20) || (gWorldState.flagBanks[6][4] & 0x40) ||
+                (gWorldState.flagBanks[6][4] & 0x80)) {
                 Licker_ChangeAction(o, 1, 0x12);
-                if (D_0048ADA0[0] & 0x20) {
+                if (gWorldState.flagBanks[6][4] & 0x20) {
                     o->act[3] = 0x85;
-                } else if (D_0048ADA0[0] & 0x40) {
+                } else if (gWorldState.flagBanks[6][4] & 0x40) {
                     o->act[3] = 0x86;
-                } else if (D_0048ADA0[0] & 0x80) {
+                } else if (gWorldState.flagBanks[6][4] & 0x80) {
                     o->act[3] = 0x87;
                 }
                 return 1;

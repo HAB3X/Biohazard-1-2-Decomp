@@ -43,17 +43,17 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     case 3:
         if (o->act[3] == 1) {
             o->act[2] = 4;
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             return 1;
         }
         left = o->timer0 - 1;
         o->timer0 = left;
         if (left == 0 || o->act[3] == 2) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
             Char_StartActionSub(o, 1, 0, 1);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return 1;
         }
         break;

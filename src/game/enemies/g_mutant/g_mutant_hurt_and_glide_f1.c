@@ -130,7 +130,7 @@ void GMutant_GlideToSentPose(Thing *t) {
     s16 n;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     step = t->act[2];
     switch (step) {
     case 0:
@@ -142,14 +142,14 @@ void GMutant_GlideToSentPose(Thing *t) {
         t->slideTurn = t->slideTurn / Identity_S16(t->slideTime);
         if (((HurtGMutant *)t)->far != 0) {
             GMutant_SetMotion(t, 3, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         } else {
             GMutant_SetMotion(t, 2, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] = t->rot[1] + t->slideTurn;
         n = t->slideTime - 1;

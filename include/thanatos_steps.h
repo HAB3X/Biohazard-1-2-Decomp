@@ -57,11 +57,11 @@ void Enemy_StepReturnToPost(ActorF2 *a);
 /* Roaming. */
 void func_006CF660(Thing *t);
 void Thanatos_StepTurnAround(Thing *t);
-void func_006CFE00(Thing *t);
-void func_006D01E0(Thing *t);
+void func_006BFE80(Thing *t);
+void func_006C0220(Thing *t);
 
 /* Attacks. */
-void func_006D0E80(Thing *t);
+void Thanatos_StrikeStepF2(Thing *t);
 #endif
 
 /* Waiting and entering the room. */
@@ -71,7 +71,7 @@ void Thanatos_BurstIntoRoom(Thing *t);
 void Thanatos_PauseAfterEntryStep(Thing *t);
 #else
 void func_006D0A70(Thing *t);
-void func_006D38B0(Thing *t);
+void Thanatos_StepDoorBreakthroughF2(Thing *t);
 void func_006D3D60(Thing *t);
 void Thanatos_WaitThenChooseNext(Thing *t);
 #endif

@@ -28,7 +28,7 @@ void GammaHunter_ChooseAction(Thing *o);
 void GammaHunter_GetUpLastStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x34, 0.0f);
         if (t->hp <= 0) {
             t->hp = t->maxHp;
@@ -75,7 +75,7 @@ void GammaHunter_StartMoving(Thing *t) {
         t->act[1] = 0;
     }
     GammaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Picks at random which of its two motion variants a step will use (action 1 steps 0, 2 and 6, and action 3 step 0).

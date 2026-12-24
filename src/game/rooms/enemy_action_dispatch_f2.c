@@ -32,7 +32,7 @@ void run_enemy_action_handler(Thing *t) {
    flags) or goes on to step 1 of its action; every call also ticks its animation at the speed of its speed row.
    File 2 only. */
 void tick_enemy_wait_step(Thing *t) {
-    if (--FIELD(t, s16, 0xC) < 0) {
+    if (--t->timer0 < 0) {
         if (t->enemyFlags & 0x800) {
             Zombie_StartWander(t);
         } else {

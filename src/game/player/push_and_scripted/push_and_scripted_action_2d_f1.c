@@ -19,28 +19,31 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 /* Plays the motion D_006DC170 of action 0x2D and stays in it.
    File 1 only. */
 void Char_PlayAction2DMotion(DrawObjFull *o) {
-    o->moveFlags |= 0x14;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x2D;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC170);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

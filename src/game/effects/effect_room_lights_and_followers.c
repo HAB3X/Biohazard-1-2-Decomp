@@ -318,10 +318,10 @@ f32 Effect_ShowIfRoomAllows(Obj250L *e) {
     f32 h = D_006D8190[gOptionsRoom[0]];
 
     if (gOptionsScenario[0] != 0x23 || (gWorldState.flagBanks[7][0] & 0x40000) || h == 0.0f) {
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         e->act[0] = 2;
     } else {
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->act[0] = 1;
     }
     return h;
@@ -387,11 +387,11 @@ void Effect_UpdateDelayed(Obj250L *e) {
         frames = e->timer0 - 1;
         e->timer0 = frames;
         if ((s16)frames > 0) {
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             return;
         }
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
     }
     e->timer1 -= 2;
     tab = (EffectPartTab *)e->partIds;

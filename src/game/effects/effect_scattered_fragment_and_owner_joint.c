@@ -60,7 +60,7 @@ void Effect_UpdateScatteredFragment(DrawObjFull *o) {
         if (v->scale < 0.0f) {
             v->scale = 0.0f;
             o->act[0] = 2;
-            o->visible = 0;
+            o->visible = 0; /* not drawn */
         }
     }
     build_matrix_from_rotation_and_position(o);
@@ -68,7 +68,7 @@ void Effect_UpdateScatteredFragment(DrawObjFull *o) {
         Grid_FirstTriangleHit(o->prevPos, o->pos, hit, normal, 0, 0,
                                                                     &kind) != 0) {
         o->act[0] = 2;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
     }
 }
 
@@ -97,7 +97,7 @@ void Effect_PlaceOnOwnerJoint(Obj250L *e) {
     u8 *joints;
 
 #ifdef VERSION_F2
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     e->act[0] = 1;
 #else
     height = Effect_ShowIfRoomAllows(e);

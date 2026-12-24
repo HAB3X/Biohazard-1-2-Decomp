@@ -25,13 +25,13 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
 void RegisLicker_TurnToFaceTargetStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->targetAngle < 0) {
             RegisLicker_StartMotion(t, 1, 0.0f);
         } else {
             RegisLicker_StartMotion(t, 2, 0.0f);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->turnStep = gFrameStep * 273;
         break;
     case 1:
@@ -40,7 +40,7 @@ void RegisLicker_TurnToFaceTargetStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -94,7 +94,7 @@ s32 RegisLicker_TryCloseSnare(Thing *t) {
         if (Npc_MayInteractWith(t, target, 0x10000, 0xE, 100.0f) != 0) {
             RegisLicker_SetAction(t, 2, 1);
             t->contactFlags |= 1;
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
             return 1;
         }
     }

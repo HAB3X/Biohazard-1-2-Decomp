@@ -241,7 +241,7 @@ void update_item_page(void) {
         rebuild_menu_player_list();
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
-                func_006AD960(gUiScreen, gUiScreen->players[i], 0);
+                Menu_LoadPlayerItems(gUiScreen, gUiScreen->players[i], 0);
             }
         }
         switch (page[0]) {

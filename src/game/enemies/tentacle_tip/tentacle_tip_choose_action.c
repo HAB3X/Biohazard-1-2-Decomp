@@ -31,7 +31,7 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -91,7 +91,7 @@ void TentacleTip_ChooseAction(Thing *t) {
         t->act[1] = 6;
     }
     TentacleTip_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts action act at step step, keeping the old pair in unkBE8, with that step's wait, and tells the others (unkC36
@@ -105,7 +105,7 @@ void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     TentacleTip_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
@@ -120,7 +120,7 @@ void Enemy_StartRandomAction1Step(Thing *t) {
     t->act[0] = 1;
     t->act[1] = t->nextStep;
     TentacleTip_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts a jump or fall: from its upward speed v (0xD04), the height h to fall and the gravity step, works out how many
@@ -153,6 +153,6 @@ void TentacleTip_StartBaseMotion(Thing *t) {
         Enemy_StartMotion(t, 0xB, 50.0f, 0.0f);
     } else {
         Enemy_StartMotion(t, 0, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }

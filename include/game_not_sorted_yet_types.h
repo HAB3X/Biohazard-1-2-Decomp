@@ -163,4 +163,9 @@ typedef struct {
     u32 v[8];
 } Tbl8;
 
+typedef struct {
+    s16 ids[16];
+    void *parts[16];
+} PartTab;
+
 #endif

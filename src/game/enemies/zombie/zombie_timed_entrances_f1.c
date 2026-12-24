@@ -36,15 +36,15 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
     s16 delay;
 
     t->moveFlags = 5;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             who = t->set;
             delay = gEnemySets[who].startDelay;
             t->timer1 = delay * 0x3C / gFrameStep;
@@ -55,20 +55,20 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
         left = t->timer1 - 1;
         t->timer1 = left;
         if (left <= 0) {
-            t->visible = 1;
+            t->visible = 1; /* drawn */
             if (gOptionsScenario[0] == 1 && gOptionsScenario[1] == 1 && gOptionsScenario[2] == 1) {
                 t->act[2] = 3;
                 Zombie_SetMotionBlend(t, 0x36, 0);
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->timer1 = ((EntranceEnemy *)t)->value * 0x3C / gFrameStep;
                 Zombie_SetMotion(t, 8, 0);
-                Actor_SetTrackRestartMarks(t);
+                Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             }
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         left = t->timer1 - 1;
         t->timer1 = left;
         if (left <= 0) {
@@ -77,13 +77,13 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 8, 0);
         }
         break;
     case 4:
         if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x68, 0);
         }
         break;
@@ -113,14 +113,14 @@ void Zombie_StandThenRaiseFlag(Thing *t) {
     s32 id;
 
     t->moveFlags = 0xD;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         if (((EntranceEnemy *)t)->value != 0) {
             if (EvFlagIsSet(((EntranceEnemy *)t)->value)) {
                 t->act[2] = 3;
@@ -130,21 +130,21 @@ void Zombie_StandThenRaiseFlag(Thing *t) {
             }
         }
         Zombie_SetMotionFromFrame(t, 0x58, 0, (f32)(s32)(random_number(1) % 0x50));
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 0x3C / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         left = t->timer1 - 1;
         t->timer1 = left;
         if (left <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             id = ((EntranceEnemy *)t)->value;
             if (id != 0) {
                 flag = id;

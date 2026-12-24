@@ -39,15 +39,15 @@ void Leechman_UseDoorAction29(DrawObjFull *o) {
     Thing *t = (Thing *)o;
     RoomPointView *v = (RoomPointView *)o;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
         if (Leechman_IsFacingDoor(o) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Leechman_PlayMotion(t, 3, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             t->timer1 = 60 / gFrameStep;
             t->doorAction = 0x29;
             Actor_StartDoorModelProgram(o, (u8)t->doorModel);
@@ -61,21 +61,21 @@ void Leechman_UseDoorAction29(DrawObjFull *o) {
         }
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         t->pos[0] += v->delta.x;
         t->pos[2] += v->delta.z;
         t->rot[1] += t->spin[1];
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 120 / gFrameStep;
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     case 2:
         if (--t->timer1 < 0) {
             Leechman_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     }
 }
@@ -90,10 +90,10 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
     Thing *t = (Thing *)o;
     RoomPointView *v = (RoomPointView *)o;
 
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 12, 0.0f);
         t->contactFlags &= ~1;
         Sound_StartFromBank((SndOwner *)o, 0x4A, 1);
@@ -125,7 +125,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
             t->rot[1] += t->spin[1];
         }
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         if (probe_rotated_offset_against_grid((u8 *)t, &off.x, t->rot[1], hit, normal) !=
             2) {

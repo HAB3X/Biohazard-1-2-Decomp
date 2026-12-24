@@ -55,7 +55,7 @@ void func_006A0A10(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);

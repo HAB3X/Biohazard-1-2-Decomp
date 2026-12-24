@@ -37,18 +37,18 @@ void Dog_ChangeMotion(Thing *t, s32 id, f32 blend);
    gives it tells the others and enters action 5, step 3.
    Both games. */
 void Dog_WaitOutDelayStep(Thing *t) {
-    t->moveFlags |= 5;
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         break;
     case 1:
         if (gGame.playerNo == get_first_room_owner(t->room)) {
             if (gEnemySets[t->set].released != 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             }
         }
@@ -71,10 +71,10 @@ void Dog_GlideToSentPose(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         l->count = 20;
         l->delta[0] /= l->count;
         l->delta[1] /= l->count;
@@ -82,14 +82,14 @@ void Dog_GlideToSentPose(Thing *t) {
         l->turn /= l->count;
         if (l->flag != 0) {
             Dog_ChangeMotion(t, VER(8, 7), 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
             Dog_ChangeMotion(t, 5, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;
         if (--l->count <= 0) {

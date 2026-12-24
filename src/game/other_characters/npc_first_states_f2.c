@@ -56,7 +56,7 @@ void func_00713D80(ActorF2 *a) {
     case 0:
         flags = D_0048FE78[0];
         if (flags & 0x10) {
-            a->visible = 0;
+            a->visible = 0; /* not drawn */
         } else if (flags & 0x40) {
             D_0048FE78[0] = flags | 0x10;
             a->unk1178 = 0;
@@ -71,7 +71,7 @@ void func_00713D80(ActorF2 *a) {
         break;
     case 1:
         if (a->unkFE8 == 0) {
-            a->visible = 0;
+            a->visible = 0; /* not drawn */
         }
         break;
     }

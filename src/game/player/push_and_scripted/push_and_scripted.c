@@ -1885,7 +1885,7 @@ void Char_PlayBlowAndFollowUp(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o);
         }
         if (o->touched != 0) {
-            *(u8 *)((s32)o + 0x116) = 0;
+            o->touched = 0;
             o->contactFlags |= 1;
             o->act[2] = 3;
         }

@@ -16,11 +16,11 @@ void GiantSpider_ChooseAction(Thing *t);
 /* Plays a stagger motion, then goes down (action 4, step 4 or 5, by its health) when it ends.
    Both games. */
 void GiantSpider_StaggerStep(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0xE, 0.0f);
         break;
     case 1:
@@ -41,10 +41,10 @@ void GiantSpider_BiteStep(Thing *t) {
     u8 profile;
 
     if (t->target != NULL) {
-        t->moveFlags |= 8;
+        t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0xC, 0.0f);
             t->parts[33] &= 0xFE;
             Sound_StartFromBank(t, 0x80, 1);

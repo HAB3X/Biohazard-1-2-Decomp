@@ -62,7 +62,7 @@ void Pose_FallForward(FallingPose *e) {
     switch (e->step) {
     case 0:
         e->step++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->fallSpeed = -2.0f;
         e->gravity = kMinusPointEight;
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
@@ -199,7 +199,7 @@ void Effect_FollowHeldItemMuzzle(LinkedPose *e) {
     switch (e->step) {
     case 0:
         e->step++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
     case 1:
         if (e->stop != 0 || (t = D_3967EC[e->item].thing) == 0 || (owner[0x115] & 1)) {
             e->step++;
@@ -440,7 +440,7 @@ void Effect_WalkOnFloorWithFollower(WalkPose *e) {
     switch (e->step) {
     case 0:
         e->step++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         work = Effect_NewFollowing(e, 0);
         if (work == NULL) {
             Shot_HideAndFree(e);

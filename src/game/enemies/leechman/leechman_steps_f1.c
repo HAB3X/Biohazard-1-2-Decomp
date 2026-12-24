@@ -420,7 +420,7 @@ void Leechman_Flinch(Thing *t) {
     case 0:
         t->act[2]++;
         Leechman_PlayMotion(
-            t, (FIELD(t, u8, 0xB1F) & 1) + 0x17, 0.0f);
+            t, (t->hitWhere & 1) + 0x17, 0.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:

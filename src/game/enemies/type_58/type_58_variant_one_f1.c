@@ -25,7 +25,7 @@ void Enemy58_Init(Thing *t) {
     flmatInit(t->mtx);
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     flmatSetTrans(t->mtx, t->pos[0], t->pos[1], t->pos[2]);
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x1707;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
@@ -66,9 +66,9 @@ void Enemy58_BreakWithLight(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
+        t->visible = 0; /* not drawn */
         pos = D_006FE4B8;
         Vec3_Add((f32 *)&pos, (f32 *)&pos, t->pos);
         spawn_scaled_effect_by_table(2.0f, (f32 *)&pos, 1);

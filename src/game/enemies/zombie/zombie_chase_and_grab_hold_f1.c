@@ -180,11 +180,11 @@ void Zombie_ChaseLoopTimeout(Thing *t) {
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
         lim = FIELD(t, u32, 0xC8C) >> 1;
         err = t->targetAngle;
-        if (err >= -lim && err <= lim && FIELD(t, f32, 0xBD4) < 100.0f) {
+        if (err >= -lim && err <= lim && t->targetDist < 100.0f) {
             Enemy_EndAction(t);
             return;
         }
-        if (!(FIELD(t, s32, 0xC94) & 0x800)) {
+        if (!(t->enemyFlags & 0x800)) {
             if (FIELD(t, s16, 0xD62) != 5) {
                 Enemy_EnterAction(t, 1, 5);
                 return;
@@ -650,7 +650,7 @@ void Zombie_PlacedGrabWait(Thing *t) {
     s16 n;
 
     p = t->target;
-    if (FIELD(p, u8, 0x54F) == 0xB0) {
+    if (p->motionKind == 0xB0) {
         t->act[2]++;
         Zombie_SetMotionBlend(t, 0x6F, 0);
         v = D_006E5568;

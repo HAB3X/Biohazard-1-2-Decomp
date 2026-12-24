@@ -34,7 +34,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void memset(void *dst, int c, u32 n);
 s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode);
 
-void send_local_player_actor_full_or_auxiliary_state_event_candidate(DrawObjFull *o, s32 kind);
+void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
 
 /* Puts the actor in substate 0xBC when a control bit is held, or in 0xBB when its metric has changed; returns 1
    for 0xBC and 0 otherwise.
@@ -401,11 +401,11 @@ void Player_LeaveRoomTemporarily(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 1);
+        Char_SendOwnUpdate(o, 1);
         o->itemEvents = 0;
         Char_DropHeldItems(o, 0);
         if (o->itemEvents != 0) {
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 7);
+            Char_SendOwnUpdate(o, 7);
             o->itemEvents = 0;
         }
         o->status = status;

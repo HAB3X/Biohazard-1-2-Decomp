@@ -84,7 +84,7 @@ void func_0055FC60(Obj250L *e) {
     e->act[0] = 1;
     e->act[1] = 0;
     e->act[2] = 0;
-    e->visible = 0;
+    e->visible = 0; /* not drawn */
     if (e->unk5 != 0) {
         e->scale = 1.0f - D_002491B0 * (f32)(u32)e->unk5;
         e->unk23E |= 0x100;
@@ -96,7 +96,7 @@ void func_0055FC60(Obj250L *e) {
 void Effect_WaitThenFall(Obj250L *e) {
     if (--e->timer0 < 0) {
         e->act[0] = 2;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         Effect_UpdateFalling(e);
     }
 }
@@ -148,7 +148,7 @@ void func_00563740(SparkFxF2 *p) {
     Vec3 v;
     u8 *owner;
 
-    p->visible = 1;
+    p->visible = 1; /* drawn */
     p->act[0] = 1;
     p->act[1] = 0;
     p->pos = p->start;
@@ -198,12 +198,12 @@ void Effect_UpdateDriftingFragment(ActorM *a) {
         if (a->unk214 < 0.0f) {
             a->unk214 = 0.0f;
             a->act[0] = 2;
-            a->visible = 0;
+            a->visible = 0; /* not drawn */
         }
     }
     if (Grid_FirstTriangleHit(a->prevPos, a->pos, hit, normal, 0, 0, kind) != 0) {
         a->act[0] = 2;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
     }
 }
 

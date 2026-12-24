@@ -37,9 +37,9 @@ void RegisLicker_TongueSnare(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 5, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         *(RegisVec3 *)t->goalPos = *(RegisVec3 *)((RegisBones *)target->model)->targetBone->world[3];
         t->vel[0] = (t->pos[0] - t->goalPos[0]) / 38.0f * gFrameStep;
         t->vel[1] = 0.0f;
@@ -104,9 +104,9 @@ void RegisLicker_PullHeldVictim(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 6, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 4;
         ((RegisView *)t)->unkD32 = 1;
         break;
@@ -120,10 +120,10 @@ void RegisLicker_PullHeldVictim(Thing *t) {
             }
         }
         if (t->grabAnswer == 4 || ((RegisView *)target)->grabMotion != 0xB0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             RegisLicker_StartMotion(t, 7, 0.0f);
         } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             target->grabAnswer = 0x63;
             RegisLicker_StartMotion(t, 7, 0.0f);
         }

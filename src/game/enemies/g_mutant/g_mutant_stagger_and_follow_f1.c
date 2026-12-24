@@ -63,7 +63,7 @@ void GMutant_Stagger(Thing *t) {
     case 1:
         D_0023BF2C = Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             mot = 0x16;
             if (FIELD(t, u8, 0xD1A) == 1) {
                 mot = 0x15;
@@ -100,7 +100,7 @@ void GMutant_Die(Thing *t) {
         GMutant_SetMotion(t, 0x13, 0, 0.0f, 7.0f);
         break;
     default:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

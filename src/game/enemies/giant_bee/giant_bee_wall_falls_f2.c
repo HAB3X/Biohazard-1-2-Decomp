@@ -27,26 +27,26 @@ void GiantBee_FallFromWallStep(Thing *t) {
     WallGiantBee *bee = (WallGiantBee *)t;
     f32 floor;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 3;
         GiantBee_PlayMotion(t, 0x11, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0x10, 18.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             GiantBee_NoteWaterBelow(t);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(D_2492F8 + bee->floorY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = D_2492F8 + bee->floorY;
             t->posture = 0;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
@@ -78,25 +78,25 @@ void GiantBee_FallFromWallStep(Thing *t) {
 void GiantBee_FallFromCeilingStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantBee_PlayMotion(t, 4, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
-            t->noFloor = 1;
+            t->act[2]++; /* on to the next piece */
+            t->noFloor = 1; /* it is not put on the floor */
             t->posture = 3;
             Char_BounceHeadingOffWall(&t->actor, ((WallGiantBee *)t)->normal);
             t->unkD0 = -5.0f;
             GiantBee_PlayMotion(t, 0x10, 18.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             GiantBee_NoteWaterBelow(t);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (t->pos[1] <= t->floorY) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
             t->posture = 0;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
@@ -125,15 +125,15 @@ void GiantBee_AppearOnWallNowStep(Thing *t) {
     s16 delay;
 
     t->moveFlags = 5;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->posture = 1;
         if (gEnemySets[t->set].released != 0) {
-            t->visible = 1;
+            t->visible = 1; /* drawn */
             delay = gEnemySets[t->set].startDelay;
             t->timer1 = delay * 60 / gFrameStep;
             if (GiantBee_FindWall(&t->actor, bee->normal,

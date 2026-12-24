@@ -230,7 +230,7 @@ void Crow_MoveStep6F2(Thing *t) {
    File 2 only. */
 void Crow_TakeOffStepF2(Thing *t) {
     /* match: stored through an integer address, so the later byte stores do not share its register. */
-    *(u8 *)((s32)t + 0xC9E) = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;

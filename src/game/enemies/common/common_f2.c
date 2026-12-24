@@ -30,12 +30,12 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
 void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         start_motion_on_all_tracks_set_two(o, 0x64, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

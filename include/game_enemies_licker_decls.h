@@ -12,7 +12,7 @@ extern u8 D_006DBCB0[];
 extern Vec3 D_006DBDA0;
 
 extern Vec3 gEnemySpeedsColumn1[];
-s8 steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(Thing *t);
+s8 Licker_SteerOffSurface(Thing *t);
 extern void (*D_006DBBC0[])(Thing *t);
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);
 extern u32 D_0048ADA0[];

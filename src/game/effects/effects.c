@@ -21,6 +21,7 @@
 #include "crow_actions.h"
 #include "game_effects_decls.h"
 #include "game_effects_file_types.h"
+#include "world_state.h"
 
 typedef struct {
     u8 unk0[4];
@@ -102,9 +103,9 @@ void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b) {
 /* Gives effect e the default colour and size from the global colour table, then sets flag 0x100.
    Both games. */
 void Effect_SetDefaultTint(Obj250L *e) {
-    Effect_SetTint(e, D_0048BE14[0], D_0048BE14[1],
-        D_0048BE14[2]);
-    e->scale = D_0048BE14[3];
+    Effect_SetTint(e, gWorldState.effectTint[0], gWorldState.effectTint[1],
+        gWorldState.effectTint[2]);
+    e->scale = gWorldState.effectTint[3];
     e->unk23E |= 0x100;
 }
 
@@ -198,7 +199,7 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
     }
     n = D_0023A940[e->unk4][1];
     if (e->act[0] == 0) {
-        if (!(D_0048AEAA[0] & 1)) {
+        if (!(gWorldState.effectFlags & 1)) {
             Effect_Free(e);
             return;
         }

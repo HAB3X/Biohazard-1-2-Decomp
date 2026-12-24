@@ -497,7 +497,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `Scr_SetFlagIfHasItem` | Script op: sets or clears a bit of the session flag words according to Char_FindItemSlot on the local player |
 | `func_006D1360` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the current frame and act[1], waits for the animation and the view check, then hands over to ... |
 | `Scr_MotionStepSpawningFloorEffects` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts effect 0x81 on the floor under two bones of ... |
-| `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like func_006D2C90 it crouches, leaps up and comes down, but each time it comes down on the next waypoint of its route ... |
+| `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each time it comes down on the next waypoint ... |
 | `func_006D0150` | Sets up an enemy of the kind Enemy_RecoverFromHit finishes: targets the first player in play (D_0023C028), builds its matrix, shows it, starts motion 0, sets ... |
 
 ### [scripts_12_f2.c](scripts_12_f2.c)
@@ -613,25 +613,25 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 | `Enemy_RecoverFromHit` | Thanatos_ChooseNext for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp since unkD4E staggers (action 2-4) instead of func_006D3A80 |
 | `func_006D4380` | Unless Enemy_IsRunByThisMachine says so, starts action 5 with a random one of D_0023B3D0's waits |
 | `func_006D4040` | Whether player p is hidden from t (Enemy_IsPlayerHidden) |
-| `Thanatos_TakeHitB` | Takes a hit on Thanatos in its second update (func_006CFD10; Thanatos_TakeHit is the first one's): notes the attacker and from which eighth around it the hit ... |
+| `Thanatos_TakeHitB` | Takes a hit on Thanatos in its second update (Thanatos_UpdateScripted; Thanatos_TakeHit is the first one's): notes the attacker and from which eighth around it ... |
 
 ### [scripts_flag_bank_conditions.c](scripts_flag_bank_conditions.c)
 
 | Function | What it does |
 |---|---|
-| `Script_IfFlagMain` | Script condition: skips the following block unless a bit of the flag bank is set (or clear, if negated); returns 2 when it skips |
-| `script_op_condition_byte_index_flag_bank` | Script condition: skips the following block unless a bit of the flag bank is set (or clear, if negated); returns 2 when it skips |
-| `Script_ClearRowBit` | Script_ClearRowBit: room script command, clear strided halfword bank |
-| `script_op_enable_typed_linked_records` | Arms the zones of kind args[0] picked by id args[1] (and args[2] for kinds 2 and 3) |
-| `script_op_disable_typed_linked_records` | Disarms the zones of kind args[0] picked by id args[1] (and args[2] for kinds 2 and 3) |
-| `script_op_add_counter_four` | Script command: adds a value to one of four (File 2: eight) counters; returns 0 |
-| `script_op_subtract_counter_four` | Script command: subtracts a value from one of four (File 2: eight) counters; returns 0 |
-| `script_op_set_zone_value` | Online: sets the value args[1] and the byte args[2] of the kind-0 zones with id args[0], and the value of the matching offline switches that are on |
-| `script_op_disarm_switch_zones_b` | Op 0x59 online: disarms the kind-3 zones (sub-kinds 1 and 3) and the kind-4 zones (0x64 1) with id args[0], and the matching offline switches |
-| `script_op_arm_zones_1` | Online: arms the kind-1 zones with id args[0] and the matching offline switches |
-| `script_op_disarm_zones_1` | Online: disarms the kind-1 zones with id args[0] and the matching offline switches |
-| `script_op_arm_zones_0_2` | Online: arms the kind-0 and kind-2 zones with id args[0] and the matching offline switches |
-| `script_op_disarm_zones_0_2` | Online: disarms the kind-0 and kind-2 zones with id args[0] and the matching offline switches |
+| `Script_IfFlagMain` | Script "if": goes on only when flag n of the world's flags is as asked |
+| `script_op_condition_byte_index_flag_bank` | Script "if": the same test as Script_IfFlagMain above, on flag bank 3, and with the flag's number cut to one byte (0 to 255) |
+| `Script_ClearRowBit` | Script command: switches off one bit of a room's sixth number in the world state |
+| `script_op_enable_typed_linked_records` | Script command: arms trigger zones |
+| `script_op_disable_typed_linked_records` | Script command: disarms trigger zones |
+| `script_op_add_counter_four` | Script command: adds a number to one of the script's counters |
+| `script_op_subtract_counter_four` | Script command: takes a number away from one of the script's counters |
+| `script_op_set_zone_value` | Script command: gives a value to the kind-0 trigger zones with one id |
+| `script_op_disarm_switch_zones_b` | Script command (number 0x59): disarms two sorts of switch zone with one id: kind-3 zones of sub-kind 1 or 3, and kind-4 zones whose number 0x64 bytes in is 1 |
+| `script_op_arm_zones_1` | Script command: arms the kind-1 trigger zones with one id, and the stored switches that match |
+| `script_op_disarm_zones_1` | Script command: disarms the kind-1 trigger zones with one id, and the stored switches that match |
+| `script_op_arm_zones_0_2` | Script command: arms the kind-0 and kind-2 trigger zones with one id, and the stored switches that match |
+| `script_op_disarm_zones_0_2` | Script command: disarms the kind-0 and kind-2 trigger zones with one id, and the stored switches that match |
 
 ### [scripts_give_partner_item_f1.c](scripts_give_partner_item_f1.c)
 
@@ -720,6 +720,12 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 | Function | What it does |
 |---|---|
 | `Zone_StartInteractionForCharacter` | Starts what a zone of a given kind asks of the character that steps into it: kinds 3 and 4 start a timed job; kinds 2, 13, 14, 26, 27, 31, 33 and 34 aim the ... |
+
+### [thanatos_scripted_steps.c](thanatos_scripted_steps.c)
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ScriptedTryRetarget` | Whether a scripted Thanatos turns on a player now (then it starts action 2, step 3, and this gives 1) |
 
 ### [tick_actor_follow_target_f2.c](tick_actor_follow_target_f2.c)
 

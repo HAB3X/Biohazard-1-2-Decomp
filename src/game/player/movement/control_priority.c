@@ -61,7 +61,7 @@ s32 Char_StepClip101CRelease(DrawObjFull *actor) {
         o->act[1] = 0x59;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
     if (o->type == 0 && Char_CheckRun(actor, 1) != 0) {
@@ -81,7 +81,7 @@ s32 Char_StepClip101CRelease(DrawObjFull *actor) {
         o->act[1] = 0x4A;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -118,7 +118,7 @@ s32 Char_PrioritizeControls(DrawObjFull *actor) {
         o->act[1] = 0x59;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
     if ((o->heldBtns & 0x10) && (o->edgeBtns & 2)) {
@@ -126,7 +126,7 @@ s32 Char_PrioritizeControls(DrawObjFull *actor) {
         o->act[1] = 0x5A;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
     if (o->type == 0 && Char_CheckRun(actor, 1) != 0) {

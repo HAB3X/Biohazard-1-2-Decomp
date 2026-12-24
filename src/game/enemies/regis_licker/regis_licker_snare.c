@@ -41,7 +41,7 @@ s32 RegisLicker_TryCloseSnare(Thing *t) {
         if (Npc_MayInteractWith(t, target, 0x10000, 0xE, 100.0f) != 0) {
             RegisLicker_SetAction(t, 2, 1);
             t->contactFlags |= 1;
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
             return 1;
         }
     }

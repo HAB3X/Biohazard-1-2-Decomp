@@ -37,12 +37,12 @@ void Caterpillar_WaitAndDropIn(Thing *t) {
     CatView *v = (CatView *)t;
 
     t->moveFlags = 7;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         if (gEnemySets[t->set].unk2E != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             gEnemySets[t->set].hiddenStep = 0;
             t->unkC2B = 0;
             t->tellOthers = 0x32;
@@ -51,18 +51,18 @@ void Caterpillar_WaitAndDropIn(Thing *t) {
         break;
     case 1:
         if (--t->timer0 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             v->slip[1] = -10.0f;
             t->accel[1] = -0.5f;
             return;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += v->slip[1];
         v->slip[1] += t->accel[1];
         if (t->pos[1] < t->floorY) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
             Caterpillar_SetMotion(t, 15, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks(&t->actor);
@@ -70,7 +70,7 @@ void Caterpillar_WaitAndDropIn(Thing *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (t->motionTracks[0].event & 0x40) {
             Caterpillar_ChooseNext(t);
         }
@@ -105,7 +105,7 @@ void Caterpillar_FlinchBack(Thing *t) {
         break;
     case 1:
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer2 = 6 / gFrameStep;
         }
         break;
@@ -114,9 +114,9 @@ void Caterpillar_FlinchBack(Thing *t) {
             Caterpillar_ApplyLocalDisplacement((DrawObjFull *)t);
             v->slip[2] += t->accel[2];
         } else {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
@@ -136,8 +136,8 @@ void spawn_yaw_effects_72_73_74(Thing *t);
 void Caterpillar_DieAndShrink(Thing *t) {
     CatView *v = (CatView *)t;
 
-    t->enemyFlags |= 0x201;
-    t->noHitTimer = 0xFF;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     D_0023BE60 = t->attacker;
     switch (t->act[2]) {
     default:
@@ -161,18 +161,18 @@ void Caterpillar_DieAndShrink(Thing *t) {
         t->accel[1] = 0.0f;
         t->accel[2] = kMinusOnePointEight;
         Caterpillar_SetMotion(t, D_006D7540[v->deathRow].fallMotion, 0, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         spawn_yaw_effects_72_73_74(t);
         break;
     case 1:
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer2 = 2 / gFrameStep;
         }
         return;
     case 2:
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         } else {
             Caterpillar_ApplyLocalDisplacement((DrawObjFull *)t);
             v->slip[2] += t->accel[2];
@@ -180,30 +180,30 @@ void Caterpillar_DieAndShrink(Thing *t) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer2 = 20 / gFrameStep;
             Caterpillar_SetMotion(t, D_006D7540[v->deathRow].deadMotion, 0, 0.0f, 5.0f);
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 5:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->scale[1] -= D_00239E4C;
         if (t->scale[1] <= 0.0f) {
             t->act[2] = 0x63;
-            t->visible = 0;
-            t->noHitTimer = 0xFF;
+            t->visible = 0; /* not drawn */
+            t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             t->hitShape = D_0023A840[1];
         }
         break;
     case 6:
         if (--t->timer2 <= 0) {
-            t->visible = 1;
+            t->visible = 1; /* drawn */
             t->noHitTimer = 0;
             t->scale[1] = 1.0f;
             Caterpillar_ChooseNext(t);
@@ -231,7 +231,7 @@ s32 Caterpillar_TakeHit(Thing *t) {
     t->hitWhere = *sidePtr;
     v->hitAngle = Enemy_BearingFromTarget(t, D_0023BE60);
     t->contactFlags |= 1;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->act[0] = 4;
     t->act[1] = 0;
     t->act[2] = 0xFF;
@@ -274,13 +274,13 @@ void Caterpillar_WaitCrawlAndRest(Thing *t) {
         if (D_006D6434[0] != t->motionTracks[0].motion) {
             Caterpillar_SetMotion(t, 0, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             if (D_006D644C[0] != t->motionTracks[0].motion) {
                 Caterpillar_SetMotion(t, 4, 0, 0.0f, 10.0f);
             }
@@ -291,7 +291,7 @@ void Caterpillar_WaitCrawlAndRest(Thing *t) {
             D_0023BE6C = Actor_AdvanceMotionTracks(t, 1.0f);
             if (t->targetDist <= 30.0f) {
                 if (D_0023BE6C != 0) {
-                    t->act[2]++;
+                    t->act[2]++; /* on to the next piece */
                     Caterpillar_StartIdle(t);
                 } else {
                     t->act[3] = 1;
@@ -305,7 +305,7 @@ void Caterpillar_WaitCrawlAndRest(Thing *t) {
                                             t, (SeePos *)t->goalPos, t->turnSpeed, 0x6AA4, t->unkC84);
             }
         } else if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Caterpillar_StartIdle(t);
         }
         break;

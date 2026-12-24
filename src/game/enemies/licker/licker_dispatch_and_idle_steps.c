@@ -297,12 +297,28 @@ void Licker_IdleStep(Thing *t) {
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
-/* Action 1, step 7. Side steps (motion 0xA or 0xB, by act[3]) while turning toward the target, until the wait ends,
-   then picks the next action.
-   File 1 only. */
+/* Step 7 of the Licker's "moving about" action (action 1): it side-steps while turning to face its target.
+
+   What the player sees: the Licker shuffles sideways, left or right, and keeps turning towards you. After a set wait it
+   picks what to do next.
+   When the game runs it: once a frame while the Licker is in action 1, step 7.
+   In: t, the Licker. act[3] says which side: not 0 picks animation 0xA, 0 picks animation 0xB (which of the two is left
+   and which right is not known yet).
+   Out: nothing; the Licker itself is changed.
+
+   The pieces, by the number in t->act[2]:
+        0           start the side-step animation
+        1           turn towards the target and play the animation until the wait (timer1) runs out
+        0xA, 0xB    the Licker was resting on a wall or ceiling: leave that pose first
+
+   File 2 has its own copy of this step, in licker_steps_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_SideStepTurnStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: start the animation for the chosen side, from its first frame. */
         t->act[2]++;
         if (t->act[3] != 0) {
             Licker_SetMotion(t, 0xA, 0.0f);
@@ -312,15 +328,20 @@ void Licker_SideStepTurnStep(Thing *t) {
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
+        /* Piece 1: count the wait down. When it is over, choose the next action. */
         if (--t->timer1 < 0) {
             Licker_ChooseNextAction(t);
         } else {
+            /* Until then, turn towards the target: targetAngle is how far off the target is, and the turn this frame is
+               that much but never more than the Licker's turning speed. */
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
+        /* Play the animation at the Licker's own speed (the first number in its row of the enemy speed table). */
         Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
     case 0xB:
+        /* Pieces 0xA and 0xB: handled by the step that takes it out of its resting pose. */
         Licker_LeaveRestingPoseStep(t);
         break;
     }

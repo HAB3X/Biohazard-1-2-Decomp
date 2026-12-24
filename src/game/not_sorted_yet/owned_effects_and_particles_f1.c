@@ -86,7 +86,7 @@ void Effect_UpdateSpinParticle(SpinFx *e) {
         if (e->opacity < 0.0f) {
             e->opacity = 0.0f;
             e->state = 2;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
         }
     }
 }
@@ -168,7 +168,7 @@ Obj250L *Effect_SpawnRandomColourParticle(DrawObjFull *parent, s32 kind, u8 flag
         fx->kind = 0xB;
         fx->unk4 = 0x80;
         fx->unk5 = kind;
-        fx->visible = 0;
+        fx->visible = 0; /* not drawn */
         fx->unkE8 = 5.0f + parent->pos[1];
         fx->unk32[0] = colour;
         fx->timer0 = D_0023A790[i] + (random_number(1) & 0xF);
@@ -306,7 +306,7 @@ void Leechman_SpawnLeechEffects(Thing *t) {
         return;
     }
     if ((e = Effect_AllocForId(0xB9)) != NULL) {
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         e->unk4 = 0x80;
         e->update = Effect_RunOwnerParticleBursts;
         e->kind = 0xB;
@@ -371,7 +371,7 @@ void Effect_RunOwnedBurst(Obj250L *p) {
     switch (p->act[0]) {
     case 0:
         p->act[0]++;
-        p->visible = 1;
+        p->visible = 1; /* drawn */
         p->unk1F8 = ((s32 *)p->unk1F4)[6];
         p->timer3 = 5;
         p->unk174[0x1E0 - 0x174] = 0;
@@ -383,7 +383,7 @@ void Effect_RunOwnedBurst(Obj250L *p) {
         }
         switch (p->act[1]) {
         case 0:
-            p->visible = 1;
+            p->visible = 1; /* drawn */
             p->act[1]++;
             p->pos = *(Vec3 *)p->ofs;
         case 1:
@@ -393,12 +393,12 @@ void Effect_RunOwnedBurst(Obj250L *p) {
         }
         if (p->unk5 == 0) {
             if (p->visible && --p->timer1 < 0) {
-                p->visible = 0;
+                p->visible = 0; /* not drawn */
             }
             if (p->unk174[0x1E0 - 0x174] != 0) {
                 p->act[0]++;
                 p->act[1] = 0;
-                p->visible = 0;
+                p->visible = 0; /* not drawn */
                 return;
             }
             if (--p->timer3 <= 0) {
@@ -413,7 +413,7 @@ void Effect_RunOwnedBurst(Obj250L *p) {
         } else if (--p->timer1 < 0) {
             p->act[0]++;
             p->act[1] = 0;
-            p->visible = 0;
+            p->visible = 0; /* not drawn */
             return;
         }
         ps = (EffectPartSet *)p->partIds;

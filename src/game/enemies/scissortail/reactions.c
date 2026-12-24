@@ -12,7 +12,7 @@ void Scissortail_LaunchOffWall(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x22);
         {
             s32 frames = 20;
@@ -39,10 +39,10 @@ void Scissortail_LaunchOffWall(Thing *t) {
             Quat_AlignToAxis(scis->alignment, scis->surfaceNormal, 1);
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
-            t->noFloor = 1;
+            t->act[2]++; /* on to the next piece */
+            t->noFloor = 1; /* it is not put on the floor */
             Scissortail_StartMotion(t, 0x23);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->unkC40 = t->pos[1] - scis->floorY;
             if (t->unkC40 == 0.0f) {
                 t->unkC40 = D_00239E14;
@@ -54,14 +54,14 @@ void Scissortail_LaunchOffWall(Thing *t) {
         }
         break;
     case 2:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->forward[1] -= t->accel[1];
         t->pos[1] += t->forward[1];
         if (--t->timer1 < 0) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -79,10 +79,10 @@ void Scissortail_KnockbackAndFall(Thing *t) {
     if (src == NULL) {
         return;
     }
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 0;
         t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)src->kind);
         PointToPoint(&dir.x, t->pos, src->pos);
@@ -102,7 +102,7 @@ void Scissortail_KnockbackAndFall(Thing *t) {
         }
         Scissortail_StartJumpOrFall(t, t->unkC40, 0.0f);
         Scissortail_StartMotion(t, 0x24);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         t->forward[1] -= t->accel[1];
@@ -115,7 +115,7 @@ void Scissortail_KnockbackAndFall(Thing *t) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -133,11 +133,11 @@ void Scissortail_StepBackAndFall(Thing *t) {
     if (src == NULL) {
         return;
     }
-    t->noFloor = 1;
-    t->moveFlags |= 4;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)src->kind);
 #ifdef VERSION_F2
         flvecRotY(&ofs.x, D_00239D30 * (s32)(u16)t->rot[1] / 65536.0f);
@@ -162,7 +162,7 @@ void Scissortail_StepBackAndFall(Thing *t) {
             t->forward[0] = 0.0f;
         }
         Scissortail_StartMotion(t, 0x24);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         t->forward[1] -= t->accel[1];
@@ -171,7 +171,7 @@ void Scissortail_StepBackAndFall(Thing *t) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -182,28 +182,28 @@ void Scissortail_StepBackAndFall(Thing *t) {
 void Scissortail_StepSurfaceTurn(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;
 
-    t->noFloor = 1;
-    t->moveFlags |= 5;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xA);
         break;
     case 1:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xB);
         break;
     case 2:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xA);
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -219,7 +219,7 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
         break;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -239,32 +239,32 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
         break;
     case 0xA:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xD);
         break;
     case 0xB:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xF);
         break;
     case 0xC:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xD);
         break;
     case 0x14:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xC);
         break;
     case 0x15:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xE);
         break;
     case 0x16:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xC);
         break;
     }

@@ -55,13 +55,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Leechman_PlayTurnedMotionStep` | Action 4, step 5: plays that motion to its end, then goes to action 4, step 0 |
-| `Leechman_PlayTurnedOtherWayMotionStep` | Action 4, step 7: plays that motion to its end, then goes to action 4, step 0 |
-| `Leechman_GetUpStep` | Action 4, step 1: gets up with its first get-up motion, refilling its health if it had none, and goes back to idling (action 1, step 0) when the motion ends |
-| `Leechman_GetUpAfterLieStillStep` | Action 4, step 3: gets up with its second get-up motion, refilling its health if it had none, and goes back to idling (action 1, step 0) when the motion ends |
-| `Leechman_HoldTurnedStep` | Action 4, step 4: turns a quarter turn and holds the first frame of a motion until its wait runs out, then goes to action 4, step 5 |
-| `Leechman_HoldTurnedOtherWayStep` | Action 4, step 6: turns a quarter turn the other way and holds the first frame of a motion until its wait runs out, then goes to action 4, step 7 |
-| `Leechman_WaitToEmergeStep` | Action 5, step 2: stays hidden until its enemy set releases it and this machine runs the room, tells the other players, then goes to action 5, step 3 to come ... |
+| `Leechman_PlayTurnedMotionStep` | Down, step 5: after lying turned one way, the Leech Man plays animation 0x21 to its end and goes back to the first "down" step |
+| `Leechman_PlayTurnedOtherWayMotionStep` | Down, step 7: the same as Leechman_PlayTurnedMotionStep above, for the other direction (animation 0x22) |
+| `Leechman_GetUpStep` | Down, step 1: the Leech Man gets back up |
+| `Leechman_GetUpAfterLieStillStep` | Down, step 3: the Leech Man gets back up after lying still |
+| `Leechman_HoldTurnedStep` | Down, step 4: the Leech Man turns a quarter turn where it lies and holds still for a while |
+| `Leechman_HoldTurnedOtherWayStep` | Down, step 6: the same as Leechman_HoldTurnedStep above, turning the other way (animation 0x22), and going on to step 7 |
+| `Leechman_WaitToEmergeStep` | Hidden, step 2: the Leech Man waits out of sight until it is let out |
 
 ### [leechman_find_target_f1.c](leechman_find_target_f1.c)
 

@@ -11,7 +11,7 @@ void Crow_GlideToSentPose(Thing *t);
 #ifdef VERSION_F1
 
 /* Actions. */
-void initialize_variant_e_actor_motion_flags_and_surface_state_candidate(Thing *t);
+void Crow_Init(Thing *t);
 void Crow_RunMoveAction(Thing *t);
 void Crow_Attack(Thing *t);
 void Crow_RunHurtAction(Thing *t);
@@ -26,9 +26,9 @@ void Crow_MoveStep3(Thing *o);
 void Crow_MoveStep4(Thing *o);
 void Crow_MoveStep6(Thing *t);
 void Crow_TakeOffStep(Thing *t);
-void func_005B0F00(Thing *t);
+void Crow_ChaseFlyStep(Thing *t);
 void Crow_ClimbAwayStep(Thing *t);
-void func_005B1900(Thing *t);
+void Crow_RoamFlyStep(Thing *t);
 
 /* After a hit. */
 void Crow_TakeOffAfterHitStep(Thing *t);

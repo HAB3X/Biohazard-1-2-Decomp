@@ -139,7 +139,7 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
         case 8:
             if (t->act[2] < 5) {
                 REPORT_HIT(t);
-                t->hp = 0;
+                t->hp = 0; /* no health left */
                 result = 1;
                 Zombie_EnterHitReaction(t);
             } else {

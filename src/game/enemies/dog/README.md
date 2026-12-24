@@ -146,6 +146,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_IdleWaitStepF2` | File 2: waits in place in one of two idle motions (2 or 3; 2 for kind 0x41) |
 | `Dog_SearchIdleStepF2` | File 2: idles looking for a target |
 
+### [dog_leap_attack_step_f1.c](dog_leap_attack_step_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Dog_LeapAttackStep` | Action 2, step 0: leaps at the target with motion 0x14, rebounds off a hit character or blocking wall in motion 0xC, lands in motion 0x15, and returns to ... |
+
 ### [dog_motion_and_actions.c](dog_motion_and_actions.c)
 
 | Function | What it does |
@@ -157,6 +165,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_StartTurnToTarget` | Starts to turn round to its target, with the motion for that side from frame 12, and keeps the angle |
 | `Dog_StartTurnToTargetSide` | Starts to turn toward the side its target is on, by a set angle a game frame |
 | `Dog_StartSetupMotion` | Starts the motion of a dog that has just been set up: lying down (from frame 102 of its lying motion) in action 4, else the motion in the action's fourth number |
+
+### [dog_recoil_and_twitch_f2.c](dog_recoil_and_twitch_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Dog_LieDownAndTwitchF2` | File 2's copy of Dog_LieDownAndTwitch: lies down (motion 0x24, turned by the motion it fell with), twitching now and then (0x20) until its timer runs out, when ... |
+
+### [dog_rush_target_step_f1.c](dog_rush_target_step_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Dog_RushTargetStep` | Action 1, step 5: rushes toward the target in motion 8, steering around walls or turning around when the target is behind it, and chooses the next action once ... |
 
 ### [dog_update_f1.c](dog_update_f1.c)
 
@@ -181,6 +205,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_FallDownStepF2` | File 2's version of Dog_FallDownStep: plays motion 0x1C, then goes to action 4 |
 | `Dog_ChooseByDistance` | Picks the next action when the target is within 200 units; from further away it goes to action 1, step 2 |
 | `Dog_StartSetupMotion` | Starts the motion of a dog that has just been set up: lying down (from frame 102 of its lying motion) in action 4, else the motion in the action's fourth number |
+
+### [dog_update_head_track.c](dog_update_head_track.c)
+
+| Function | What it does |
+|---|---|
+| `Dog_UpdateHeadTrack` | Aims the dog's upper body straight ahead (0), toward its target (1), or 34 degrees left/right (2/3), sets the interpolation frame count when switching, and ... |
 
 ### [dog_wait_and_glide.c](dog_wait_and_glide.c)
 

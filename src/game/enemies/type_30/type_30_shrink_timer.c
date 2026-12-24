@@ -62,10 +62,10 @@ void Enemy30_GlideToSentPose(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         l->count = 0x14;
         l->delta[0] /= l->count;
         l->delta[1] /= l->count;
@@ -73,14 +73,14 @@ void Enemy30_GlideToSentPose(Thing *t) {
         l->turn /= l->count;
         if (l->flag != 0) {
             switch_motion_with_action_blend(t, 4);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
             switch_motion_with_action_blend(t, 3);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;
         if (--l->count <= 0) {
@@ -102,12 +102,12 @@ void Enemy30_GlideToSentPose(Thing *t) {
 void tick_shrink_timer(Thing *t) {
     s16 frames;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         frames = 60 / gFrameStep;
         t->timer3 = frames;
         t->timer1 = frames;
@@ -127,11 +127,11 @@ void tick_shrink_timer(Thing *t) {
 void tick_fade_timer(Thing *t) {
     s16 frames;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         frames = 60 / gFrameStep;
         t->timer3 = frames;
         t->timer1 = frames;
@@ -153,15 +153,15 @@ void Enemy30_ComeBack(Thing *t) {
     DrawObjFull *target = t->target;
 
     if (target != NULL) {
-        t->noFloor = 1;
-        t->skipRootMotion = 1;
-        t->noHitTimer = 0xFF;
+        t->noFloor = 1; /* it is not put on the floor */
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->enemyFlags |= 0x301;
         switch (t->act[1]) {
         case 0:
             t->act[1]++;
-            t->visible = 0;
-            t->hp = 0;
+            t->visible = 0; /* not drawn */
+            t->hp = 0; /* no health left */
             Enemy_ForgetTargets(t);
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
             gEnemySets[t->set].hiddenStep = 0;
@@ -223,7 +223,7 @@ void pick_random_step(Thing *t) {
     t->act[3] = 0;
     Enemy30_SetStepTimers(t);
 #endif
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/type_30/enemy30_actions_f2.c. */

@@ -46,10 +46,10 @@ void TentacleTip_GlideToSentPose(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         l->count = 0x14;
         l->delta[0] /= l->count;
         l->delta[1] /= l->count;
@@ -57,14 +57,14 @@ void TentacleTip_GlideToSentPose(Thing *t) {
         l->turn /= l->count;
         if (l->flag != 0) {
             Variant_KeepOrPickMotion(t, 2, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
             Variant_KeepOrPickMotion(t, 1, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;
         if (--l->count <= 0) {
@@ -87,12 +87,12 @@ void TentacleTip_GlideToSentPose(Thing *t) {
 void TentacleTip_DieMotionA(Thing *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(o, 0xA, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74((DrawObjFull *)o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
@@ -108,12 +108,12 @@ void TentacleTip_DieMotionA(Thing *o) {
 void TentacleTip_DieMotionB(Thing *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(o, 0xB, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74((DrawObjFull *)o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {

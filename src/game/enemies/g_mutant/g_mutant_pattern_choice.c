@@ -34,7 +34,7 @@ void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
         t->layers[gLoopIndex].unk10[0xB] = D_006E0690[set][gLoopIndex];
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/g_mutant/g_mutant_hit_effect_f2.c. */

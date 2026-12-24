@@ -57,13 +57,13 @@ void Licker_SideStepTurnStep(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (a->act[3] != 0) {
             Licker_SetMotionF2(a, 0xA, 0.0f);
         } else {
             Licker_SetMotionF2(a, 0xB, 0.0f);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         left = a->timer1 - 1;
@@ -73,7 +73,7 @@ void Licker_SideStepTurnStep(ActorD *a) {
         } else {
             a->rot[1] += S16_ClampAbs(a->unkBF4, a->unkBF6);
         }
-        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -89,13 +89,13 @@ void Licker_SideStepTurnRepeatStep(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (a->act[3] != 0) {
             Licker_SetMotionF2(a, 0xA, 0.0f);
         } else {
             Licker_SetMotionF2(a, 0xB, 0.0f);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         left = a->timer1 - 1;
@@ -105,7 +105,7 @@ void Licker_SideStepTurnRepeatStep(ActorD *a) {
         } else {
             a->rot[1] += S16_ClampAbs(a->unkBF4, a->unkBF6);
         }
-        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -122,7 +122,7 @@ void Licker_GlideToSavedPointStep(ActorD *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 20;
         a->unkCC8[0] /= a->unkCD4;
         a->unkCC8[1] /= a->unkCD4;
@@ -130,14 +130,14 @@ void Licker_GlideToSavedPointStep(ActorD *a) {
         a->unkCD8 /= a->unkCD4;
         if (a->unkCE2 != 0) {
             Licker_SetMotionF2(a, 7, 0.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
             Licker_SetMotionF2(a, 6, 0.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] += a->unkCD8;
         if (--a->unkCD4 <= 0) {
@@ -158,7 +158,7 @@ void Licker_GlideToSavedPointStep(ActorD *a) {
    File 2 only. */
 void Licker_RunAttackAction(ActorD *a) {
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
@@ -174,7 +174,7 @@ void Licker_RunAttackAction(ActorD *a) {
 void Licker_MeleeAttackStep(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->contactFlags &= 0xFE;
         if (a->act[3] != 0) {
             Licker_SetMotionF2(a, 0x18, 0.0f);
@@ -183,7 +183,7 @@ void Licker_MeleeAttackStep(ActorD *a) {
             Licker_SetMotionF2(a, 0x19, 0.0f);
             Sound_StartFromBank(a, 5, 1);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, gEnemySpeedsColumn2[a->unkBB8.byte[1]][0]) > 0) {
@@ -202,11 +202,11 @@ void Licker_MeleeAttackStep(ActorD *a) {
    File 2 only. */
 void Licker_RunHurtAction(ActorD *a) {
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
@@ -221,7 +221,7 @@ void Licker_RunHurtAction(ActorD *a) {
 void Licker_Flinch(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(a, a->act[3] + 0x1F, 0.0f);
         break;
     case 1:
@@ -237,10 +237,10 @@ void Licker_Flinch(ActorD *a) {
    File 2 only. */
 void Licker_RunDownAction(ActorD *a) {
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkBB8.byte[3] = 0;
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
@@ -257,7 +257,7 @@ void Licker_RunDownAction(ActorD *a) {
 void Licker_FallDownStep(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (a->motion == 0x23) {
             a->rot[1] += 0x8000;
         }
@@ -283,12 +283,12 @@ void Licker_LieStep(ActorD *a) {
     s16 left;
 
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(a, 0x2C, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_ForgetTargets(a);
         break;
     case 1:
@@ -297,12 +297,12 @@ void Licker_LieStep(ActorD *a) {
         if (left < 0) {
             Licker_StartActionSavingOld(a, 4, 1);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         a->act[2] = 1;
         Licker_SetMotionF2(a, 0x2C, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -313,12 +313,12 @@ void Licker_LieOtherSideStep(ActorD *a) {
     s16 left;
 
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(a, 0x30, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_ForgetTargets(a);
         break;
     case 1:
@@ -327,12 +327,12 @@ void Licker_LieOtherSideStep(ActorD *a) {
         if (left < 0) {
             Licker_StartActionSavingOld(a, 4, 5);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         a->act[2] = 1;
         Licker_SetMotionF2(a, 0x30, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -344,13 +344,13 @@ void Licker_FadeOutStep(ActorD *a) {
     s16 span;
     u8 fade;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->hp = 0;
+        a->act[2]++; /* on to the next piece */
+        a->hp = 0; /* no health left */
         span = 60 / gFrameStep;
         a->timer0 = span;
         a->timer1 = span;
@@ -370,14 +370,14 @@ void Licker_FadeOutStep(ActorD *a) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 0.0f);
+    Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
 }
 
 /* Action 5 (hidden): makes it unhittable, switches its floor handling off, on the first frame restores full colour,
    then runs the step in act[1].
    File 2 only. */
 void Licker_RunHiddenAction(ActorD *a) {
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkBBC.byte[1] = 1;
     a->unkCB0 |= 0x301;
     if (a->act[2] == 0) {
@@ -413,10 +413,12 @@ void Licker_HiddenStepEmptyThree(void) {
 /* Action 5, step 5. Hides the licker and takes it out of play.
    File 2 only. */
 void Licker_HideStep(ActorD *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.byte[1] = 1;
     a->unkC9E = 1;
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
 }
 
 #pragma push

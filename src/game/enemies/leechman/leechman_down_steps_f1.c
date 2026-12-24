@@ -1,6 +1,12 @@
 /* FILE 1 ONLY | game > enemies > leechman > leechman_down_steps_f1.c */
-/* Leechman (type 27), File 1: the steps of action 4 (down) that get it up and turn it while it lies, and the hidden
- * step (action 5, step 2) that waits to come out. */
+/* The Leech Man (enemy type 27), File 1: what it does while it is down, and while it hides.
+
+   How to read it: act[0] is the enemy's action (4 is "down", 5 is "hidden", 1 is "standing about"), act[1] the step of
+   that action, and act[2] how far through the step it is. The game calls the step's function once a frame. In every
+   step here the Leech Man cannot be hit (moveFlags 4, set again each frame).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,16 +20,26 @@ void Leechman_StartAction(Thing *t, s32 act, s32 step);
 void Leechman_PlayMotion(Thing *t, s32 motion, f32 start);
 s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 
-/* Action 4, step 5: plays that motion to its end, then goes to action 4, step 0.
-   File 1 only. */
+/* Down, step 5: after lying turned one way, the Leech Man plays animation 0x21 to its end and goes back to the first
+   "down" step.
+
+   What the player sees: the Leech Man on the ground finishes shifting round.
+   When the game runs it: once a frame while it is in action 4, step 5.
+   In: o, the Leech Man. Out: nothing; it is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_PlayTurnedMotionStep(Thing *o) {
-    o->moveFlags |= 4;
+    o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
     case 0:
+        /* First call: start animation 0x21 from its first frame. */
         o->act[2]++;
         Leechman_PlayMotion(o, 0x21, 0.0f);
         break;
     case 1:
+        /* After that: move the animation on by one frame. A result above 0 says it has ended: back to action 4, step 0.
+           */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 4, 0);
         }
@@ -31,16 +47,22 @@ void Leechman_PlayTurnedMotionStep(Thing *o) {
     }
 }
 
-/* Action 4, step 7: plays that motion to its end, then goes to action 4, step 0.
-   File 1 only. */
+/* Down, step 7: the same as Leechman_PlayTurnedMotionStep above, for the other direction (animation 0x22).
+
+   In: o, the Leech Man. Out: nothing; it is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_PlayTurnedOtherWayMotionStep(Thing *o) {
-    o->moveFlags |= 4;
+    o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
     case 0:
+        /* First call: start animation 0x22. */
         o->act[2]++;
         Leechman_PlayMotion(o, 0x22, 0.0f);
         break;
     case 1:
+        /* After that: play it; when it ends, back to action 4, step 0. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 4, 0);
         }
@@ -48,38 +70,55 @@ void Leechman_PlayTurnedOtherWayMotionStep(Thing *o) {
     }
 }
 
-/* Action 4, step 1: gets up with its first get-up motion, refilling its health if it had none, and goes back to
-   idling (action 1, step 0) when the motion ends.
-   File 1 only. */
+/* Down, step 1: the Leech Man gets back up.
+
+   What the player sees: a Leech Man that was knocked down, or seemed dead, stands up again. If it had no health left it
+   is back at full health.
+   When the game runs it: once a frame while it is in action 4, step 1.
+   In: o, the Leech Man. Out: nothing; it is changed. At the end it is standing about (action 1, step 0).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_GetUpStep(Thing *o) {
-    o->moveFlags |= 4;
+    o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
     case 0:
+        /* First call: start the get-up animation (0x1E). */
         o->act[2]++;
         Leechman_PlayMotion(o, 0x1E, 0.0f);
-        gEnemySetTimer[o->set] = 0xFF;
+        gEnemySetTimer[o->set] = 0xFF; /* the timer of its group goes to its highest value (255) */
+        /* No health left: full health again. */
         if (o->hp <= 0) {
             o->hp = o->maxHp;
         }
-        o->knockDown = 0;
-        gEnemySets[o->set].dead = 0;
+        o->knockDown = 0; /* the count of hits towards the next knock-down starts again */
+        gEnemySets[o->set].dead = 0; /* its group is no longer marked dead */
         break;
     case 1:
+        /* After that: play the animation. When it ends, start action 1, step 0, but at piece 10 of that step (act[2]),
+           which skips the step's opening pieces. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 1, 0);
-            o->act[2] = 0xA;
+            o->act[2] = 10;
         }
         break;
     }
 }
 
-/* Action 4, step 3: gets up with its second get-up motion, refilling its health if it had none, and goes back to
-   idling (action 1, step 0) when the motion ends.
-   File 1 only. */
+/* Down, step 3: the Leech Man gets back up after lying still. The same as Leechman_GetUpStep above, with the other
+   get-up animation (0x1D).
+
+   What the player sees: a Leech Man that lay still stands up again, at full health if it had none.
+   In: o, the Leech Man. Out: nothing; it is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_GetUpAfterLieStillStep(Thing *o) {
-    o->moveFlags |= 4;
+    o->moveFlags |= 4; /* it cannot be hit this frame */
     switch (o->act[2]) {
     case 0:
+        /* First call: start the get-up animation, reset its group's timer, refill its health if it had none, clear the
+           knock-down count and the group's "dead" mark. */
         o->act[2]++;
         Leechman_PlayMotion(o, 0x1D, 0.0f);
         gEnemySetTimer[o->set] = 0xFF;
@@ -90,24 +129,34 @@ void Leechman_GetUpAfterLieStillStep(Thing *o) {
         gEnemySets[o->set].dead = 0;
         break;
     case 1:
+        /* After that: play the animation; when it ends, action 1, step 0, at piece 10. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 1, 0);
-            o->act[2] = 0xA;
+            o->act[2] = 10;
         }
         break;
     }
 }
 
-/* Action 4, step 4: turns a quarter turn and holds the first frame of a motion until its wait runs out, then goes
-   to action 4, step 5.
-   File 1 only. */
-void Leechman_HoldTurnedStep(Thing *o) {
-    s16 t;
+/* Down, step 4: the Leech Man turns a quarter turn where it lies and holds still for a while.
 
+   What the player sees: the Leech Man on the ground swings round a quarter turn and stays frozen in that pose, then
+   goes on to finish the move (step 5).
+   When the game runs it: once a frame while it is in action 4, step 4.
+   In: o, the Leech Man. Out: nothing; it is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Leechman_HoldTurnedStep(Thing *o) {
+    s16 t; /* the wait, one less */
+
+    /* For this frame: flag 0x200, computer partners ignore it; flag 1 (not known yet); and it cannot be hit. */
     o->enemyFlags |= 0x201;
     o->moveFlags |= 4;
     switch (o->act[2]) {
     case 0:
+        /* First call: turn a quarter turn (0x4000 of the 0x10000 in a full turn), start animation 0x21, forget who it
+           was after, and start its wait. */
         o->act[2]++;
         o->rot[1] += 0x4000;
         Leechman_PlayMotion(o, 0x21, 0.0f);
@@ -115,6 +164,8 @@ void Leechman_HoldTurnedStep(Thing *o) {
         Enemy_StartReactionTimer(o);
         break;
     case 1:
+        /* After that: count the wait down; when it is over, go to step 5. The animation is moved on by 0 frames, so it
+           stays on its first frame. */
         t = o->timer1 - 1;
         o->timer1 = t;
         if (t < 0) {
@@ -123,22 +174,28 @@ void Leechman_HoldTurnedStep(Thing *o) {
         Actor_AdvanceMotionTracks(o, 0.0f);
         break;
     case 5:
+        /* Piece 5 (another part of the game can set this number): start the animation again and wait as before. */
         o->act[2] = 1;
         Leechman_PlayMotion(o, 0x21, 0.0f);
         break;
     }
 }
 
-/* Action 4, step 6: turns a quarter turn the other way and holds the first frame of a motion until its wait runs
-   out, then goes to action 4, step 7.
-   File 1 only. */
+/* Down, step 6: the same as Leechman_HoldTurnedStep above, turning the other way (animation 0x22), and going on to step
+   7.
+
+   In: o, the Leech Man. Out: nothing; it is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_HoldTurnedOtherWayStep(Thing *o) {
-    s16 t;
+    s16 t; /* the wait, one less */
 
     o->enemyFlags |= 0x201;
     o->moveFlags |= 4;
     switch (o->act[2]) {
     case 0:
+        /* First call: turn a quarter turn the other way, start animation 0x22, forget its target, start the wait. */
         o->act[2]++;
         o->rot[1] -= 0x4000;
         Leechman_PlayMotion(o, 0x22, 0.0f);
@@ -146,6 +203,7 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
         Enemy_StartReactionTimer(o);
         break;
     case 1:
+        /* After that: count the wait down, holding the first frame; then step 7. */
         t = o->timer1 - 1;
         o->timer1 = t;
         if (t < 0) {
@@ -154,24 +212,35 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
         Actor_AdvanceMotionTracks(o, 0.0f);
         break;
     case 5:
+        /* Piece 5: start the animation again and wait as before. */
         o->act[2] = 1;
         Leechman_PlayMotion(o, 0x22, 0.0f);
         break;
     }
 }
 
-/* Action 5, step 2: stays hidden until its enemy set releases it and this machine runs the room, tells the other
-   players, then goes to action 5, step 3 to come out.
-   File 1 only. */
+/* Hidden, step 2: the Leech Man waits out of sight until it is let out.
+
+   What the player sees: nothing, until the game lets this Leech Man out; then it appears (step 3).
+   When the game runs it: once a frame while it is in action 5, step 2.
+   In: o, the Leech Man. Out: nothing; it is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_WaitToEmergeStep(Thing *o) {
+    /* For this frame: walls do not stop it, it cannot be hit, and its animation moves it unscaled; and its animation
+       does not move it at all (skipRootMotion). */
     o->moveFlags |= 0xD;
     o->skipRootMotion = 1;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        o->visible = 0;
+        o->visible = 0; /* first call: not drawn */
         break;
     case 1:
+        /* After that: only the machine of the first player in this room decides (online, one machine runs each room).
+           When the Leech Man's group has been released, note the new hidden step (4 is step 3 plus 1) in the Leech Man
+           and in its group, tell the other players' machines (message 0x32), and go to step 3 to come out. */
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             if (gEnemySets[o->set].released != 0) {
                 o->unkC2B = 4;

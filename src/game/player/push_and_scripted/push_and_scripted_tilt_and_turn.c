@@ -17,6 +17,7 @@
 #include "game_not_sorted_yet_decls.h"
 #include "and_scripted_tilt_and_turn_decls.h"
 #include "enums/condition.h"
+#include "game_player_push_and_scripted_types.h"
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
@@ -116,10 +117,6 @@ void Char_StepTilt(DrawObjFull *o) {
     }
 }
 
-typedef struct {
-    u8 pad00[0x1E8];
-    f32 motionLength; /* 0x1E8: frames of the current motion */
-} MotionLengthView;
 
 /* Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion.
    File 1 only. */

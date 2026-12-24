@@ -5,6 +5,7 @@
 #include "ver.h"
 #include "npc.h"
 #include "gamedecl.h"
+#include "world_state.h"
 
 
 #ifdef VERSION_F2
@@ -69,7 +70,8 @@ void initialize_actor_6c_command_phase(Npc *t) {
         v->phase++;
         break;
     case 1:
-        if (gOptionsScenario[0] != 1 && FIELD(t, u16, VER(0xBB4, 0xBC8)) == 0x79 && (D_0048AD94[0] & 0x100)) {
+        if (gOptionsScenario[0] != 1 && FIELD(t, u16, VER(0xBB4, 0xBC8)) == 0x79 &&
+            (gWorldState.flagBanks[6][1] & 0x100)) {
             v->phase = phase + 1;
         }
         if (!v->pending) {

@@ -27,7 +27,7 @@ void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
     ActorF2 *target;
 
     target = a->target;
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     if (target == NULL) {
         Enemy_EndAction(a);
         return;
@@ -38,7 +38,7 @@ void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
     }
     move_actor_by_rotated_offset(&a->actor, 10.0f, a->unkC60, D_007267C8);
     if (Enemy_TurnYawLimited(&a->actor, a->unk9A - a->rot[1], 0x400) != 0) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend((Thing *)a, 0x32, 0);
     }
 }
@@ -52,10 +52,10 @@ void Zombie_GoToTargetPlayTurn(ActorF2 *a) {
 
     target = a->target;
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->contactFlags &= 1;
         Zombie_SetMotionBlend((Thing *)a, 0x33, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     }
     if (target == NULL) {
         Enemy_EndAction(a);
@@ -81,7 +81,7 @@ void Zombie_GoToTargetProbeAhead(ActorF2 *a) {
 
     target = a->target;
     a->unkC9E = 1;
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     if (target == NULL) {
         Enemy_EndAction(a);
         return;
@@ -94,7 +94,7 @@ void Zombie_GoToTargetProbeAhead(ActorF2 *a) {
     off.y = 110.0f;
     off.z = 120.0f;
     if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) != 2) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->contactFlags |= 1;
         Zombie_SetMotionBlend((Thing *)a, 0x34, 0);
         return;

@@ -55,10 +55,10 @@ void Leechman_GlideStep(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         l->count = 0x14;
         l->delta[0] /= l->count;
         l->delta[1] /= l->count;
@@ -66,14 +66,14 @@ void Leechman_GlideStep(Thing *t) {
         l->turn /= l->count;
         if (l->flag != 0) {
             Leechman_PlayMotion(t, 3, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
             Leechman_PlayMotion(t, 2, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;
         if (--l->count <= 0) {
@@ -94,13 +94,15 @@ void Leechman_GlideStep(Thing *t) {
    goes to action 5, step 1.
    File 1 only. */
 void Leechman_HideForAWhileStep(Thing *t) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
-    t->visible = 0;
-    t->skipRootMotion = 1;
+    t->visible = 0; /* not drawn */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
         if (gRoomLeechmanPointCounts[t->room] > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 0xE10 / gFrameStep;
             gEnemySets[t->set].unk23[1] = 0;
         } else {

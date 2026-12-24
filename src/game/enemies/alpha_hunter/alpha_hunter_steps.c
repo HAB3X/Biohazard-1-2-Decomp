@@ -33,10 +33,10 @@ u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step);
 void AlphaHunter_WaitAndWatch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         AlphaHunter_ChangeMotion(t, 0x18);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         AlphaHunter_IdleWatchForTarget(t);
@@ -50,13 +50,13 @@ void AlphaHunter_WaitAndWatch(Thing *t) {
 void AlphaHunter_RunAfterTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Enemy_UpdateChaseGoal(t, 0);
         AlphaHunter_ChangeMotion(t, 2);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Enemy_UpdateChaseGoal(t, 1);
         AlphaHunter_TurnTowardPoint(t, t->goalPos, 0x200);
         Enemy_DripBlood(t, &t->pickup);
@@ -69,9 +69,9 @@ void AlphaHunter_RunAfterTarget(Thing *t) {
 void AlphaHunter_PlayMotion6ThenChoose(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotion(t, 6);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
@@ -88,7 +88,7 @@ void AlphaHunter_PlayMotion6ThenChoose(Thing *t) {
 void AlphaHunter_AttackStep2(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         AlphaHunter_ChangeMotion(t, 0x14);
         break;
@@ -111,10 +111,10 @@ void AlphaHunter_AttackStep2(Thing *t) {
 void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotion(
             t, t->timer2 == 1 ? 0xA : 0xB);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
@@ -136,7 +136,7 @@ void AlphaHunter_GetUpPosture2(Thing *t) {
     t->moveFlags = 4;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 2;
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
@@ -159,7 +159,7 @@ void AlphaHunter_GetUpPosture1(Thing *t) {
     t->moveFlags = 4;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 1;
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
@@ -181,7 +181,7 @@ void AlphaHunter_KnockedDown(Thing *t) {
     t->enemyFlags |= 1;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotion(t, 0x1D);
         break;
     case 1:
@@ -266,11 +266,11 @@ void AlphaHunter_Idle(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         r = random_number(1);
         AlphaHunter_ChangeMotion(t, (r & 1) ? 0 : 0x18);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         AlphaHunter_IdleWatchForTarget(t);

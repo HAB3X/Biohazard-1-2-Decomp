@@ -367,7 +367,7 @@ void Job_RunDialPuzzle(DialJob *j) {
         break;
     case 7:
         j->step = 12;
-        if (D_0048AC14[0] & 0x100000) {
+        if (gWorldState.flags[1] & 0x100000) {
             PlayerFlag_Put(0x34, 0, j->player);
             PlayerFlag_Put(0x35, 1, j->player);
         }
@@ -434,7 +434,7 @@ void Job_RunDialPuzzle(DialJob *j) {
         LEAVE_DIAL();
         break;
     case 14:
-        if (D_0048AC14[0] & 0x100000) {
+        if (gWorldState.flags[1] & 0x100000) {
             PlayerFlag_Put(0x34, 0, j->player);
             PlayerFlag_Put(0x35, 1, j->player);
         }

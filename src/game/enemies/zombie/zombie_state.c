@@ -775,7 +775,7 @@ void Zombie_EnterHitReaction(Thing *t) {
             break;
         case 2:
             Zombie_PickStagger(t);
-            if (FIELD(t, u8, 0xB1F) == 0) {
+            if (t->hitWhere == 0) {
                 t->posture = 2;
             } else {
                 t->posture = 1;

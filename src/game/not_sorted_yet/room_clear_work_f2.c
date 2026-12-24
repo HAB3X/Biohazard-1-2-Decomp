@@ -10,6 +10,7 @@
 #include "collection_f2.h"
 #include "game_not_sorted_yet_types.h"
 #include "room_clear_work_f2_decls.h"
+#include "world_state.h"
 
 /* A 0x40-byte record copied as a block. */
 
@@ -42,8 +43,6 @@ typedef struct {
 } RoomWork;
 
 extern RoomWork D_00470090;
-extern s32 D_0048BE14[4];
-extern s16 D_0048AEAA[];
 
 /* Clears the room work area: the model slot bindings, the style overrides, the model records and the 16 interaction
    records.
@@ -75,11 +74,11 @@ void Room_ClearWork(void) {
     for (i = 0; i < 16; i++) {
         memset(D_00470090.unk4F40[i], 0, 0x60);
     }
-    D_0048BE14[0] = 0;
-    D_0048BE14[1] = 0;
-    D_0048BE14[2] = 0;
-    D_0048BE14[3] = 0;
-    D_0048AEAA[0] = 0;
+    gWorldState.effectTint[0] = 0;
+    gWorldState.effectTint[1] = 0;
+    gWorldState.effectTint[2] = 0;
+    gWorldState.effectTint[3] = 0;
+    gWorldState.effectFlags = 0;
     gGame.unk3A = 0;
     Camera_ClearForcedCamera();
 }

@@ -51,7 +51,7 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
             }
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     if (o->inWater != 0) {
@@ -59,7 +59,7 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
     } else {
         Enemy_StartMotion(o, 0, 0.0f, 0.0f);
     }
-    Actor_SetTrackRestartMarks(o);
+    Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
 }
 
 #ifdef VERSION_F2
@@ -76,7 +76,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
         probe.y += 500.0f;
         t->waterY = Coll_GetFloorHeight(&probe.x, &waterKind, 0x81);
         if (waterKind == 0x81 && t->floorKind == 3) {
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             t->inWater = 1;
             if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 6) { /* File 2 has no swim step 7 */
                 return;
@@ -88,7 +88,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
             t->castsShadow = 0;
             t->pickup = 0x81;
         } else if ((waterKind != 0x81 && t->floorKind == 3) || t->floorKind == FLOOR_KIND_NONE) {
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             t->pos[1] = gh->savedFloorY;
         } else {
             t->inWater = 0;
@@ -108,7 +108,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
 void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->inWater != 0) {
             if (((Thing *)o)->targetAngle < 0) {
                 GammaHunter_PlayMotion(o, 9, 0.0f);
@@ -124,7 +124,7 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
             }
             ((Thing *)o)->turnStep = gFrameStep * 0xA3;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         if (--o->timer1 < 0 || (((Thing *)o)->targetAngle < 0x800 && ((Thing *)o)->targetAngle > -0x800)) {
@@ -132,7 +132,7 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
         } else {
             o->unk92 += S16_ClampAbs(((Thing *)o)->targetAngle, ((Thing *)o)->turnStep);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -148,10 +148,10 @@ void GammaHunter_LeapStep(Thing *t) {
     f32 floor;
     u8 kind;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->unkC40 = 1.0f;
         GammaHunter_PlayMotion((Character *)t, 0xB, 0.0f);
         if (t->inWater) {
@@ -169,18 +169,18 @@ void GammaHunter_LeapStep(Thing *t) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks((Character *)t, t->unkC40) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion((Character *)t, 0xC, 0.0f);
-        Actor_SetTrackRestartMarks((Character *)t);
+        Actor_SetTrackRestartMarks((Character *)t); /* mark every animation layer to start over */
         t->accel[1] = gFrameStep;
         v->fallSpeed = 0.0f;
         break;
     case 3:
-        Actor_AdvanceMotionTracks((Character *)t, t->unkC40);
+        Actor_AdvanceMotionTracks((Character *)t, t->unkC40); /* move the animation on by one frame */
         if (t->layers[0].frame == v->endFrame) {
             t->collMask2 = 0;
         }

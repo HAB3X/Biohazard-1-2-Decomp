@@ -169,7 +169,7 @@ void start_motion_six_then_wait_fcc(Npc *n) {
         n->visible = 1;
         Camera_ForceRoomCamera(7, 0xFFFF);
     case 1:
-        if (FIELD(n, s8, 0xFCC) == 0 && query_sound_bank_request_state(0xC) >= 0) {
+        if (n->scriptKind == 0 && query_sound_bank_request_state(0xC) >= 0) {
             Npc_SendActionToOthers(n, 1);
             advance_demo_room_script_phase(n);
         }

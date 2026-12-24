@@ -1,5 +1,11 @@
 # What's in the executables
 
+In short, for someone new: each game's disc holds ten or so programs. One starts the console up and holds the engine
+(drawing, sound, files); the others are loaded when needed: one for playing the game, one for the online lobby, one for
+the title screen and so on. The first half of this page lists those programs as they are on the disc. The second half,
+"Source layout", says how this project's folders map onto them; if you only want to read the code, start there, or at
+[src/README.md](../src/README.md).
+
 Facts about the Japanese discs, from `tools/survey.py` and splat (2026-10-11). Function counts here are
 from that first pass; current counts are in PROGRESS.md.
 
@@ -98,6 +104,6 @@ The game code is sorted by `config/<ELF>/game.parts.tsv`, which gives every stre
   functions only one game has; the other game leaves them out.
 - **Where File 2 differs** (its structs are often bigger), the shared headers and C use `#ifdef VERSION_F2`.
   `tools/build.py` compiles every file with `-DVERSION_F1` or `-DVERSION_F2`.
-- Names in shared C are File 1's, so `Session_SendMessage` means File 1's address 0x1AF000. In File 2 such a name only
-  resolves through File 2's symbol lists; one File 2 doesn't have stays undefined, and the link says which function
-  needs it.
+- Names in shared C are File 1's, so `Session_SendMessage` is the function at File 1's address 0x1AF000. In File 2 such
+  a name only resolves through File 2's symbol lists; one File 2 doesn't have stays undefined, and the link says which
+  function needs it.

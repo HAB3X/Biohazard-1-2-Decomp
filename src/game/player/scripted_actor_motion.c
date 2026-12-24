@@ -54,7 +54,7 @@ void Char_StepScriptedMotion(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        configure_actor_motion_with_node_layout_admission_candidate(v->blend * Char_BlendTimeFactor(o), o, v->mode);
+        Motion_StartWithLayout(v->blend * Char_BlendTimeFactor(o), o, v->mode);
         Actor_SetTrackRestartMarks(o);
         break;
     case 1:

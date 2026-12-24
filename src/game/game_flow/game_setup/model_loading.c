@@ -77,7 +77,7 @@ void CharModel_ReleaseSlotAssets(s32 slot, DrawObjFull *obj, s32 tex) {
     } else {
         release_assets_by_key_range(slot * 8 + 0x1000, 8);
     }
-    obj->visible = 0;
+    obj->visible = 0; /* not drawn */
     *buf = NULL;
 }
 

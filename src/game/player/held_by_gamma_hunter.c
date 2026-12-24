@@ -33,7 +33,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
     ground = 0;
     step = o->act[2];
     o->moveFlags |= VER(0x1F, 0x1B);
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -74,18 +74,18 @@ void Char_HeldInJaws(DrawObjFull *o) {
         o->moveFlags &= ~1;
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
-        who = Char_Get(o->hitterType, o->hitterIndex);
+        who = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (who == NULL) {
             stand_again(o, 10.0f);
             return;
@@ -99,12 +99,14 @@ void Char_HeldInJaws(DrawObjFull *o) {
         who->grabKind = 0x18;
         turn = who->rot[1] + 0x8000;
         Angle_Ease(&o->rot[1], &o->rot[1], &turn, 1.0f, 2.0f);
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6]);
         turn = by->rot[1] + 0x8000;
@@ -112,7 +114,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         turn = by->rot[1] + 0x8000;
         Angle_Ease(&o->rot[1], &o->rot[1], &turn, 1.0f, 2.0f);
@@ -120,10 +122,11 @@ void Char_HeldInJaws(DrawObjFull *o) {
     case 3: {
         Vec3 at;
 
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 1]);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->rot[1] = by->rot[1] + 0x8000;
         at = gJawsCatchOffset;
         hang_from_jaws(o, by, &at);
@@ -146,23 +149,24 @@ void Char_HeldInJaws(DrawObjFull *o) {
         break;
     }
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 3]);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (by != NULL) {
             by->grabAnswer = GRAB_ESCAPED;
             o->rot[1] = by->rot[1] + 0x8000;
         }
         break;
     case 6:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         ground = 0;
         if (o->inWater) {
             floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
             if (ground == 2 || ground == 0) {
                 if (o->pos[1] + o->rootMove[1] < floor) {
-                    o->act[2]++;
+                    o->act[2]++; /* on to the next piece */
                     o->rootMove[1] = 0.0f;
                     o->pos[1] = floor;
                 }
@@ -179,17 +183,18 @@ void Char_HeldInJaws(DrawObjFull *o) {
         } else {
             floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
             if (o->pos[1] + o->rootMove[1] < floor) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 o->rootMove[1] = 0.0f;
                 o->pos[1] = floor;
             }
         }
         break;
     case 7:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (!o->inWater) {
             Effect_Spawn41AtActor(o);
         }
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 4]);
         break;
@@ -199,8 +204,9 @@ void Char_HeldInJaws(DrawObjFull *o) {
         }
         return;
     case 10:
-        o->act[2]++;
-        o->hp = 0;
+        o->act[2]++; /* on to the next piece */
+        o->hp = 0; /* no health left */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 2]);
         o->rot[1] = by->rot[1] + 0x8000;
@@ -208,26 +214,29 @@ void Char_HeldInJaws(DrawObjFull *o) {
     case 11:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->status |= VER(0x120, 0x140);
-            Char_DropHeldItems(o, 0);
-            o->motionKind = 0xA0;
+            Char_DropHeldItems(o, 0); /* drop what it holds */
+            o->motionKind = 0xA0; /* what others see it doing: "dying" */
             start_step(o, 4, 8);
             o->status |= VER(0x1000, 0x400000);
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
         }
         if (o->motionTracks[0].frame >= 124.0f) {
-            o->visible = 0;
+            o->visible = 0; /* not drawn */
         }
         break;
     case 20:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -32.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 5]);
         break;
     case 21:
         if (o->motionTracks[0].event & 0x10) {
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
@@ -238,6 +247,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
         Coll_GetFloorHeight(o->pos, &ground, 3);
         if (ground == 3) {
@@ -263,7 +273,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
     ground = 0;
     step = o->act[2];
     o->moveFlags |= VER(0x1F, 0x1B);
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         start_step(o, 1, 0x4A);
         return;
@@ -304,18 +314,18 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         o->moveFlags &= ~1;
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
-        who = Char_Get(o->hitterType, o->hitterIndex);
+        who = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (who == NULL) {
             start_step(o, 1, 0x4A);
             return;
@@ -329,12 +339,14 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         who->grabKind = 0x19;
         turn = who->rot[1] + 0x8000;
         Angle_Ease(&o->rot[1], &o->rot[1], &turn, 1.0f, 2.0f);
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6]);
         turn = by->rot[1] + 0x8000;
@@ -342,7 +354,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         turn = by->rot[1] + 0x8000;
         Angle_Ease(&o->rot[1], &o->rot[1], &turn, 1.0f, 2.0f);
@@ -350,10 +362,11 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
     case 3: {
         Vec3 at;
 
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 1]);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->rot[1] = by->rot[1] + 0x8000;
         at = gLeapingJawsCatchOffset;
         hang_from_jaws(o, by, &at);
@@ -376,23 +389,24 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         break;
     }
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 3]);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (by != NULL) {
             by->grabAnswer = GRAB_ESCAPED;
             o->rot[1] = by->rot[1] + 0x8000;
         }
         break;
     case 6:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         ground = 0;
         if (o->inWater) {
             floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
             if (ground == 2 || ground == 0) {
                 if (o->pos[1] + o->rootMove[1] < floor) {
-                    o->act[2]++;
+                    o->act[2]++; /* on to the next piece */
                     o->rootMove[1] = 0.0f;
                     o->pos[1] = floor;
                 }
@@ -409,17 +423,18 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         } else {
             floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
             if (o->pos[1] + o->rootMove[1] < floor) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 o->rootMove[1] = 0.0f;
                 o->pos[1] = floor;
             }
         }
         break;
     case 7:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (!o->inWater) {
             Effect_Spawn41AtActor(o);
         }
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 4]);
         break;
@@ -429,8 +444,9 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         }
         return;
     case 10:
-        o->act[2]++;
-        o->hp = 0;
+        o->act[2]++; /* on to the next piece */
+        o->hp = 0; /* no health left */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 2]);
         o->rot[1] = by->rot[1] + 0x8000;
@@ -438,26 +454,29 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
     case 11:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->status |= VER(0x120, 0x140);
-            Char_DropHeldItems(o, 0);
-            o->motionKind = 0xA0;
+            Char_DropHeldItems(o, 0); /* drop what it holds */
+            o->motionKind = 0xA0; /* what others see it doing: "dying" */
             start_step(o, 4, 8);
             o->status |= VER(0x1000, 0x400000);
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
         }
         if (o->motionTracks[0].frame >= 124.0f) {
-            o->visible = 0;
+            o->visible = 0; /* not drawn */
         }
         break;
     case 20:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -32.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 5]);
         break;
     case 21:
         if (o->motionTracks[0].event & 0x10) {
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
@@ -468,6 +487,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
         Coll_GetFloorHeight(o->pos, &ground, 3);
         if (ground == 3) {

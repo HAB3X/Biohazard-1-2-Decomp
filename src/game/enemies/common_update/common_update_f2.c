@@ -282,16 +282,17 @@ void Actor_RunActionFiveF2(ActorD *a) {
 /* Puts a character back to standing (action 1, motion 0x2050) and tells the other players.
    File 2 only. */
 void Char_ReturnToStanding(DrawObjFull *t) {
-    t->motionKind = 0;
-    t->actionFlags &= ~1;
+    t->motionKind = 0; /* what others see it doing: nothing special */
+    t->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+    /* Back to action 1 (moving about normally), standing. */
     t->act[0] = 1;
     t->act[1] = 0;
     t->act[2] = 1;
     t->act[3] = 0;
-    Char_SaveStart(t);
-    Char_StartMotion(t, 0x2050, 0.0f, 10.0f);
-    Actor_SetTrackRestartMarks(t);
-    Char_SendUpdate(t, 1);
+    Char_SaveStart(t); /* remember where it stands as this begins */
+    Char_StartMotion(t, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
+    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
 }
 
 /* Message 4, write: puts the player who killed the enemy into the message, taken from the owner of the hit when there
@@ -717,7 +718,7 @@ ActorF2 *Enemy_ApplyDeadMsg66(EnemySet *set, u8 *msg) {
     if (a == NULL) {
         return NULL;
     }
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
     a->unkD00 = *msg;
     a->act[0] = 4;
@@ -762,7 +763,7 @@ ActorF2 *Enemy_ApplyDeadStartToSet(EnemySet *set, u8 *msg) {
     if (a == NULL) {
         return NULL;
     }
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
     a->act[0] = 4;
     a->act[1] = msg[0];

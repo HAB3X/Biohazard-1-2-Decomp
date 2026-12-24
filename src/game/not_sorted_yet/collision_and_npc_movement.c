@@ -1432,7 +1432,7 @@ void Char_MoveCollSphere(DrawObjFull *o) {
     from[0] = o->prevPos[0] + o->sphereTurned[0];
     from[1] = o->prevPos[1] + o->sphereTurned[1];
     from[2] = o->prevPos[2] + o->sphereTurned[2];
-    flvecApplyMat33(off, sph, (f32 *)((u8 *)o + 0x50));
+    flvecApplyMat33(off, sph, o->mtx);
     to[0] = o->pos[0] + off[0];
     to[1] = o->pos[1] + off[1];
     to[2] = o->pos[2] + off[2];

@@ -62,7 +62,17 @@ void GMutant_ChaseAlongRoute(Thing *t);
 void func_006EC7E0(Thing *t, EnemySet *set);
 void func_006ECA70(Thing *t, EnemySet *set);
 void func_006ECD30(Thing *t, EnemySet *set);
-void select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(Thing *t, s32 a);
+void Dog_UpdateHeadTrack(Thing *t, s32 a);
 void Enemy_DripBlood(Thing *t, u8 *counter);
+
+typedef struct {
+    union {
+        Thing e;
+        struct {
+            u8 pad0[0xCE8];
+            u8 sharkSaveFlag;   /* 0xCE8 */
+        };
+    };
+} EnemyActionSaveView;
 
 #endif

@@ -97,7 +97,7 @@ s32 test_near_position_or_event_flag8(Thing *t) {
    File 1 only. */
 s32 test_actor_signed_fcc_equals_zero(Npc *n) {
     /* match: `!(x != 0)` gives the original's sltu/xori; `x == 0` gives sltiu. */
-    return !(FIELD(n, s8, 0xFCC) != 0);
+    return !(n->scriptKind != 0);
 }
 
 /* Tells whether the actor is within 100 units of the fixed script position or script flag bit 3 is clear.

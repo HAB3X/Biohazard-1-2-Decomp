@@ -175,7 +175,7 @@ s32 Thanatos_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
 void Thanatos_PauseAfterEntryStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer0 = 0xB4 / gFrameStep;
         break;
     case 1:
@@ -185,7 +185,7 @@ void Thanatos_PauseAfterEntryStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     PlayerFlag_Put(0x50, 1, 0);
 }
 #endif

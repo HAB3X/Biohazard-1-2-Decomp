@@ -37,10 +37,10 @@ void wait_global4_then_resolve_target_enqueue(Thing *t) {
             g->sub = 0;
         }
         g->mode = 0;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
     if (gWorldState.flagBanks[6][0] & 4) {
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         Switch_PlaceById(0, t);
         *(Vec3 *)t->pos = g->saved;
         t->rot[1] = g->savedYaw;
@@ -48,5 +48,5 @@ void wait_global4_then_resolve_target_enqueue(Thing *t) {
         advance_demo_room_script_phase(t);
         return;
     }
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
 }

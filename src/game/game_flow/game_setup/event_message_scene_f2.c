@@ -109,7 +109,7 @@ void configure_scene_actor(ActorScene *actor, SceneSlot *slot, s8 kind) {
         slot->unk2 = 1;
     }
     actor->active = 1;
-    actor->visible = 0;
+    actor->visible = 0; /* not drawn */
     actor->act[0] = 6;
     actor->act[3] = 0;
     actor->act[2] = 0;

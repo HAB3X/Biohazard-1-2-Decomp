@@ -38,12 +38,12 @@ void RegisLicker_RunIdleAction(Thing *t) {
 void RegisLicker_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (t->timer1 > 0) {
             t->timer1--;
         } else if (Enemy_PickTarget(t, 0xFA)) {
@@ -58,18 +58,18 @@ void RegisLicker_IdleStep(Thing *t) {
 /* Action 1, step 2. Waits unhittable (motion 0) until its wait is over, then goes back to action 1, step 0.
    Both games. */
 void RegisLicker_WaitInvulnerableStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -86,7 +86,7 @@ void RegisLicker_RunAttackAction(Thing *t) {
 void RegisLicker_PitchedAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_AimTongueSlash(t);
         t->parts[33] &= 0xFE;
         Sound_StartFromBank(t, 0x3E, 1);
@@ -124,7 +124,7 @@ void RegisLicker_RunHurtAction(Thing *t) {
 void RegisLicker_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, t->act[3] + 0xB, 0.0f);
         break;
     case 1:
@@ -141,7 +141,7 @@ void RegisLicker_RunDownAction(Thing *t) {
 #ifdef VERSION_F2
     t->castsShadow = 1;
 #endif
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
 #ifdef VERSION_F2
     jtbl_249788[t->act[1]](t);

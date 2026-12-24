@@ -596,13 +596,13 @@ void StaticProp_InitZoneAndQueue(Thing *t) {
     Zone *z;
 
     t->moveFlags = 0x13;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x309;
     switch (t->act[0]) {
     case 0:
         t->act[0]++;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->castsShadow = 0;
         flmatInit(t->mtx);
         Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
@@ -614,7 +614,7 @@ void StaticProp_InitZoneAndQueue(Thing *t) {
             t->shadowDef = D_006DC710;
 #endif
         } else {
-            t->moveFlags |= 4;
+            t->moveFlags |= 4; /* for this frame: nothing can hit it */
             t->shadowDef = NULL;
         }
         *(PropVec3Copy *)t->prevPos = *(PropVec3Copy *)t->pos;

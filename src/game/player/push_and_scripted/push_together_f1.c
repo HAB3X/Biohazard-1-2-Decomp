@@ -72,8 +72,8 @@ void Char_PushTogether(DrawObjFull *o) {
     u8 helpers;
     DrawObjFull *p;
 
-    o->moveFlags |= 0xD;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         o->status &= ~PUSH_LEADER;
         stand_again(o, 10.0f);
@@ -88,21 +88,23 @@ void Char_PushTogether(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 8;
-        o->unk_D10 = 1;
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->status & PUSH_LEADER) {
             Grid_CountPush(o->pushObject, o->rot[1]);
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_006DC380);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             o->moveSum[2] = o->rootMove[2];
-            Char_SendUpdate(o, 9);
+            Char_SendUpdate(o, 9); /* (online) tell the other players' machines (update kind 9) */
             request_bank2_sound_unremapped(gRoomObjects[o->pushObject].pos, 0x1B, Grid_GetParameter5(o->pushObject));
             MOVE_LOAD(gRoomObjects[o->pushObject]);
         } else {
@@ -110,14 +112,16 @@ void Char_PushTogether(DrawObjFull *o) {
                 p = &gPlayers[i];
                 if (p->status & PUSH_LEADER) {
                     if (o->pushObject == p->pushObject) {
+                        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                         or_primary_motion_track_flags_82(o);
                         Char_StartMotionRef(o, *(f32 *)p->motionTracks, 10.0f, (MotRef *)D_006DC380);
-                        Actor_SetTrackRestartMarks(o);
+                        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
                         o->moveSum[2] = p->moveSum[2];
                         KEEP_LEVEL_WITH(p);
                     }
                 }
             }
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
@@ -125,13 +129,13 @@ void Char_PushTogether(DrawObjFull *o) {
         break;
     case 2:
         helpers = count_helpers(o);
-        Actor_AdvanceMotionTracks(o, 1.0f + helpers);
+        Actor_AdvanceMotionTracks(o, 1.0f + helpers); /* move the animation on by one frame */
         if (o->status & PUSH_LEADER) {
             o->moveSum[2] += o->rootMove[2];
             if (o->moveSum[2] >= 50.0f) {
                 o->rootMove[2] -= o->moveSum[2] - 50.0f;
-                o->act[2]++;
-                Char_SendUpdate(o, 9);
+                o->act[2]++; /* on to the next piece */
+                Char_SendUpdate(o, 9); /* (online) tell the other players' machines (update kind 9) */
                 return;
             }
             MOVE_LOAD(gRoomObjects[o->pushObject]);
@@ -141,7 +145,8 @@ void Char_PushTogether(DrawObjFull *o) {
                 if ((p->status & PUSH_LEADER) && o->pushObject == p->pushObject) {
                     KEEP_LEVEL_WITH(p);
                     if (o->act[1] != p->act[1] || o->act[2] != p->act[2]) {
-                        o->act[2]++;
+                        o->act[2]++; /* on to the next piece */
+                        /* The animation must not move it this frame. */
                         o->rootMove[0] = 0.0f;
                         o->rootMove[1] = 0.0f;
                         o->rootMove[2] = 0.0f;
@@ -149,6 +154,7 @@ void Char_PushTogether(DrawObjFull *o) {
                     }
                 }
             }
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;

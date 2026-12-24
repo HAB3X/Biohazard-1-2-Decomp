@@ -35,10 +35,10 @@ s32 Enemy_TakeCachedTarget(Thing *t);
    Both games. */
 void GammaHunter_GrabAttackStep(Thing *o) {
     if (o->target != NULL) {
-        o->noFloor = 1;
+        o->noFloor = 1; /* it is not put on the floor */
         switch (o->act[2]) {
         case 0:
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->parts[33] &= 0xFE;
             GammaHunter_PlayMotion(o, 0x13, 0.0f);
             o->grabAnswer = 0;
@@ -75,15 +75,15 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
 #endif
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x14, 0.0f);
-        Actor_SetTrackRestartMarks((Enemy *)t);
+        Actor_SetTrackRestartMarks((Enemy *)t); /* mark every animation layer to start over */
         ofs = D_006D6330;
         flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] = target->pos[0] + ofs.x;
@@ -98,12 +98,12 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
             t->act[2] = 3;
             GammaHunter_PlayMotion(t, 0x16, 0.0f);
         } else if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 2 && --t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             target->grabAnswer = 99;
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x15, 0.0f);
         break;
     case 3:
@@ -129,10 +129,10 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
    Both games. */
 void GammaHunter_GrabAttackOtherStep(Thing *o) {
     if (o->target != NULL) {
-        o->noFloor = 1;
+        o->noFloor = 1; /* it is not put on the floor */
         switch (o->act[2]) {
         case 0:
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->parts[33] &= 0xFE;
             GammaHunter_PlayMotion(o, 0x18, 0.0f);
             o->grabAnswer = 0;
@@ -169,16 +169,16 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
-    t->noFloor = 1;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->noFloor = 1; /* it is not put on the floor */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
 #endif
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x19, 0.0f);
-        Actor_SetTrackRestartMarks((Enemy *)t);
+        Actor_SetTrackRestartMarks((Enemy *)t); /* mark every animation layer to start over */
         ofs = D_006D6340;
         flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] = target->pos[0] + ofs.x;
@@ -198,7 +198,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x1A, 0.0f);
         break;
     case 3:

@@ -40,9 +40,9 @@ void Zombie_PatrolSetOff(ActorF2 *a) {
     Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(a, a->unkD7A, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     }
 }
 
@@ -54,7 +54,7 @@ void Zombie_PatrolLoop(ActorF2 *a) {
 
     Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     left = a->timer1 - 1;
     a->timer1 = left;
     if (left <= 0) {
@@ -62,7 +62,7 @@ void Zombie_PatrolLoop(ActorF2 *a) {
         return;
     }
     if (a->enemyFlags & 0x800) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
     }
 }
 
@@ -100,25 +100,25 @@ void Zombie_ReachGrabTry(ActorF2 *a) {
    File 2 only. */
 void Zombie_OpenDoorWalkStart(ActorF2 *a) {
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
-    a->enemyFlags |= 0x201;
-    a->act[2]++;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->act[2]++; /* on to the next piece */
     a->unkD92 = 1;
     a->timer1 = 0x78 / gFrameStep;
     Zombie_SetMotionBlend(a, 3, 0);
-    Actor_SetTrackRestartMarks(a);
+    Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     Switch_SetUpFromZone(a, a->doorId);
 }
 
 /* Starts motion 3 with a timer from D_00726CF0, chosen by the halfword at 0x3E of its set.
    File 2 only. */
 void Zombie_DoorWalkStart(ActorF2 *a) {
-    a->act[2]++;
+    a->act[2]++; /* on to the next piece */
     a->castsShadow = 1;
     a->unkD92 = 1;
     a->timer1 = D_00726CF0[D_0071A06E[a->set].val];
     Zombie_SetMotionBlend(a, 3, 0);
-    Actor_SetTrackRestartMarks(a);
+    Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
 }
 
 /* Action handler of a hidden enemy: step 0 copies its set's byte 0x43 to 0x24 and byte 0x41 (modulo 8) to the halfword
@@ -128,24 +128,24 @@ void Zombie_ReturnToRoomStart(ActorF2 *a) {
     s16 left;
 
     a->moveFlags = 5;
-    a->noFloor = 1;
-    a->noHitTimer = 0xFF;
+    a->noFloor = 1; /* it is not put on the floor */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 0x209;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         ((ActorAltF2 *)a)->unkBBB = 0;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         gEnemySets[a->set].unk23[1] = gEnemySets[a->set].unk43[0];
         D_0071A06E[a->set].val = gEnemySets[a->set].startDelay % 8;
         a->timer1 = 10;
         Zombie_SetMotion(a, 0, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_ClearAndSendEvent(a, 1);
         reset_four_target_bytes_to_ff(a);
         break;
     case 1:
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {

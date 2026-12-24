@@ -2209,16 +2209,16 @@ s32 Char_TiltToGround(DrawObjFull *o) {
     flvecOuterProduct(&n.x, &b.x, &c.x);
     if (flAbs(pa.y - pc.y) <= 80.0f && flAbs(pa.y - pb.y) <= 80.0f) {
         up = D_006DEC58;
-        if (flvecInnerProduct((f32 *)((u8 *)o + 0x178), &up.x) <= Angle_Cos16(0x100)) {
+        if (flvecInnerProduct(o->floorNormal, &up.x) <= Angle_Cos16(0x100)) {
             Mat_MakeBasisYAxisYZ(m, &n.x, (f32 *)&o->unkA8);
-            flmatCopy(m2, (f32 *)((u8 *)o + 0x50));
+            flmatCopy(m2, o->mtx);
             m[14] = 0.0f;
             m[13] = 0.0f;
             m[12] = 0.0f;
             m2[14] = 0.0f;
             m2[13] = 0.0f;
             m2[12] = 0.0f;
-            flmatBlend((f32 *)((u8 *)o + 0x50), m2, m, 1.0f - o->tilt, o->tilt);
+            flmatBlend(o->mtx, m2, m, 1.0f - o->tilt, o->tilt);
             return 0;
         }
     }

@@ -112,7 +112,7 @@ void func_006A45B0(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
@@ -120,7 +120,7 @@ void func_006A45B0(Npc *n) {
    File 2 only. */
 void func_006A4630(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
@@ -139,7 +139,7 @@ void func_006A46A0(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);
@@ -220,7 +220,7 @@ void func_006A4B00(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
@@ -228,7 +228,7 @@ void func_006A4B00(Npc *n) {
    File 2 only. */
 void func_006A4B80(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
@@ -253,7 +253,7 @@ void func_006A4BF0(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);
@@ -283,7 +283,7 @@ void func_006A4E50(ActorF2 *a) {
 
     switch (a->unkFEE) {
     case 0:
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         row->unk7 &= 0xFE;
         a->unkFEE += 1;
         break;

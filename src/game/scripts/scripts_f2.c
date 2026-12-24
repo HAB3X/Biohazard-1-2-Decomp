@@ -1132,9 +1132,9 @@ void func_006CECE0(Thing *t) {
 /* Hides the actor and sets its flags at 0x546 and 0x32.
    File 2 only. */
 void Thanatos_Hidden(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
 }
 
 /* Runs the handler for the actor's current substate.

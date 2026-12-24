@@ -10,7 +10,7 @@ extern u8 D_003AEF77[];
 extern s16 D_003AEF7C[];
 extern s16 D_003AEF7E[];
 extern f32 D_003AEF80[];
-void func_005489B0(DrawObjFull *o);
+void Effect_UpdateRoomMotionTrack(DrawObjFull *o);
 extern u8 D_0023A7D0;
 extern u8 D_0023A7D8;
 void push_shape_contacts_outside_sliding_model_xz_rectangle_candidate(Thing *t);

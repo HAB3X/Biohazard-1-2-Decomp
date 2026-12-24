@@ -89,7 +89,7 @@ void Licker_SetMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -107,7 +107,7 @@ void Licker_SetMotionF2(Thing *t, s32 motion,
 void Licker_LeaveRestingPoseStep(Thing *t) {
     switch (t->act[2]) {
     case 10:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         START_MOTION(t, 0x15, 0.0f);
         break;
     case 11:
@@ -116,7 +116,7 @@ void Licker_LeaveRestingPoseStep(Thing *t) {
         }
         break;
     case 12:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch (t->posture) {
         case 0:
             START_MOTION(t, 0x16, 0.0f);
@@ -133,7 +133,7 @@ void Licker_LeaveRestingPoseStep(Thing *t) {
         if (t->layers[0].frame == 22.0f) {
             t->act[2] = 0;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -195,7 +195,7 @@ void Licker_ClearLookHistory(Actor *t) {
 void Licker_AfterHitStep(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         Licker_ChangeAction(t, 4, 4);
     } else if (t->motion == 0x21) {

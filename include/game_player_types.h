@@ -58,4 +58,19 @@ typedef struct {
     f32 v[3];
 } StepVec3Val;
 
+typedef struct {
+    u8 pad00[0x12];
+    s16 alignFrames; /* 0x12: frames left of the alignment */
+} AlignFramesView;
+
+typedef struct CurveMatrixOwner {
+    u8 unk0[0x180];
+    f32 matrix[16];     /* 0x180 */
+} CurveMatrixOwner;
+
+typedef struct CurveRef {
+    void *keys;
+    s32 count;
+} CurveRef;
+
 #endif

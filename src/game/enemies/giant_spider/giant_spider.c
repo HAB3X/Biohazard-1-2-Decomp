@@ -53,9 +53,9 @@ void GiantSpider_RollTurnSide(Thing *t);
 void GiantSpider_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -77,7 +77,7 @@ void GiantSpider_IdleStep(Thing *t) {
 void GiantSpider_TurnInPlaceStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->act[3] != 0) {
             t->turnStep = gFrameStep * -0xCC;
             GiantSpider_PlayMotion(t, 7, 0.0f);
@@ -85,7 +85,7 @@ void GiantSpider_TurnInPlaceStep(Thing *t) {
             t->turnStep = gFrameStep * 0xCC;
             GiantSpider_PlayMotion(t, 8, 0.0f);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         t->rot[1] += t->turnStep;
@@ -94,7 +94,7 @@ void GiantSpider_TurnInPlaceStep(Thing *t) {
         } else if (t->timer3 == 0 && Enemy_PickTarget(t, 0xFA) != 0) {
             GiantSpider_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -108,13 +108,13 @@ void GiantSpider_DropToFloor(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 4, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
-            t->noFloor = 1;
+            t->act[2]++; /* on to the next piece */
+            t->noFloor = 1; /* it is not put on the floor */
             height = t->pos[1] - (166.0f + v->lowerHeight);
             t->unkC40 = height;
             if (height == 0.0f) {
@@ -126,11 +126,11 @@ void GiantSpider_DropToFloor(Thing *t) {
         }
         break;
     case 2:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->forward[1] -= t->accel[1];
         t->pos[1] += t->forward[1];
         if (Actor_AdvanceMotionTracks(t, 20.0f / t->timer1) > 0 || t->pos[1] < 166.0f + v->lowerHeight) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->posture = 0;
             Char_BounceHeadingOffWall(&t->actor, &v->refVec.x);
@@ -155,7 +155,7 @@ void GiantSpider_DropToFloor(Thing *t) {
    motion for the new surface. File 1 also limits the timer in one scenario.
    Both games. */
 static inline void restore_surface_action(Thing *t) {
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[1] = t->act[3];
@@ -174,28 +174,28 @@ static inline void restore_surface_action(Thing *t) {
 void GiantSpider_TurnOntoSurface(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
 
-    t->noFloor = 1;
-    t->moveFlags |= 0xD;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         GiantSpider_PlayMotion(t, 2, 0.0f);
         break;
     case 1:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         GiantSpider_PlayMotion(t, 3, 0.0f);
         break;
     case 2:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         GiantSpider_PlayMotion(t, 2, 0.0f);
         break;
     case 3:
         t->act[2] = 6;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         GiantSpider_PlayMotion(t, 2, 0.0f);
         break;
     case 4:
@@ -243,20 +243,20 @@ void GiantSpider_SlideBackStep(Thing *t) {
     SlideView *p = (SlideView *)t;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         p->count = 0x14;
         p->step[0] /= (f32)p->count;
         p->step[1] /= (f32)p->count;
         p->step[2] /= (f32)p->count;
         p->yawStep /= p->count;
         GiantSpider_PlayMotion(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, p->step, t->pos);
         t->rot[1] += p->yawStep;
         if (--p->count <= 0) {
@@ -287,7 +287,7 @@ void GiantSpider_SpitStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 9, 0.0f);
             t->parts[33] &= 0xFE;
             break;
@@ -316,11 +316,11 @@ void GiantSpider_LeapAtTargetStep(Thing *t) {
     if (!t->target) {
         return;
     }
-    t->moveFlags |= 8;
-    t->noFloor = 1;
+    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 10, 0.0f);
         t->contactFlags &= ~1;
         Sound_StartFromBank(t, 0x51, 1);
@@ -345,7 +345,7 @@ void GiantSpider_LeapAtTargetStep(Thing *t) {
                 t->noFloor = 0;
             }
             if (t->act[2] == 1 && t->pos[1] > floor + 50.0f) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->forward[1] = 0.0f;
                 t->accel[1] = gFrameStep;
             }
@@ -362,7 +362,7 @@ void GiantSpider_SpitSlowStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0xB, 0.0f);
             t->parts[33] &= 0xFE;
             break;
@@ -389,8 +389,8 @@ static inline void prepare_drop(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     f32 height;
 
-    t->act[2]++;
-    t->noFloor = 1;
+    t->act[2]++; /* on to the next piece */
+    t->noFloor = 1; /* it is not put on the floor */
     height = t->pos[1] - (D_00239E58 + v->lowerHeight);
     t->unkC40 = height;
     if (height == 0.0f) {
@@ -405,16 +405,16 @@ static inline void prepare_drop(Thing *t) {
 static inline void tick_drop(Thing *t, s32 landingMotion) {
     SpiderTail *v = (SpiderTail *)t;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     t->forward[1] -= t->accel[1];
     t->pos[1] += t->forward[1];
     if (--t->timer1 < 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->noFloor = 0;
         t->pos[1] = v->lowerHeight;
         GiantSpider_PlayMotion(t, landingMotion, 0.0f);
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* The end of a drop: when the landing motion ends it goes to action 4, step 1 alive, else step 2.
@@ -436,7 +436,7 @@ void GiantSpider_JumpOffSurfaceStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 25, 0.0f);
         t->timer0 = 20 / gFrameStep;
         Vec3_Scale(t->forward, &v->refVec.x, 5.0f * gFrameStep);
@@ -460,7 +460,7 @@ void GiantSpider_JumpOffSurfaceStep(Thing *t) {
             prepare_drop(t);
             GiantSpider_SetFallTimer(t, t->unkC40, t->forward[1]);
             GiantSpider_PlayMotion(t, 26, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
@@ -477,7 +477,7 @@ void GiantSpider_JumpOffSurfaceStep(Thing *t) {
 void GiantSpider_Drop(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 22, 0.0f);
         break;
     case 1:
@@ -485,7 +485,7 @@ void GiantSpider_Drop(Thing *t) {
             prepare_drop(t);
             GiantSpider_SetFallTimer(t, t->unkC40, -10.0f);
             GiantSpider_PlayMotion(t, 23, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
@@ -707,7 +707,7 @@ static inline void turn_onto_surface(Thing *t, Vec3 *hit, Vec3 *normal, Vec3 *or
     } else {
         t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
     }
-    t->moveFlags |= 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
     t->pos[0] = hit->x + 131.0f * normal->x;
     t->pos[1] = hit->y + 131.0f * normal->y;
     t->pos[2] = hit->z + 131.0f * normal->z;

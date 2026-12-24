@@ -9,13 +9,13 @@
 s8 *Crowd_TakeRecord(s8 id) {
     s8 *e;
 
-    if (D_0023BF3C >= 32) {
+    if (gLowZombieCount >= 32) {
         return NULL;
     }
-    memset(&D_00386BD0[D_0023BF3C], 0, 0x40);
-    e = (s8 *)&D_00386BD0[D_0023BF3C];
+    memset(&gLowZombies[gLowZombieCount], 0, 0x40);
+    e = (s8 *)&gLowZombies[gLowZombieCount];
     *e = id;
-    D_0023BF3C++;
+    gLowZombieCount++;
     return e;
 }
 
@@ -47,7 +47,7 @@ void LowZombie_UpdateCrowd(Enemy *t) {
         t->moveFlags = 7;
         t->hitShape = NULL;
         t->enemyFlags |= 1;
-        t->crowdFirst = D_0023BF3C;
+        t->crowdFirst = gLowZombieCount;
         for (i = 0; (part = i) < D_0023AD24[t->unkBA7]; i++) {
             if ((e = (LowZombieRec *)Crowd_TakeRecord(t->unkBA7)) == NULL) {
                 break;
@@ -63,8 +63,8 @@ void LowZombie_UpdateCrowd(Enemy *t) {
                     e->frame[n] = D_006E4930[n].rx[e->key[n]].t;
                 }
             }
-            D_00710900[t->crowdFirst + part] = e->pos;
-            D_00710880[t->crowdFirst + part] = e->heading;
+            gLowZombiePositions[t->crowdFirst + part] = e->pos;
+            gLowZombieHeadings[t->crowdFirst + part] = e->heading;
             e->timer = ((random_number(1) & 0xFFFF) % 10) * 20 + 300;
             Crowd_PickRandomPointAhead(e->heading, &e->goalPos.x, 250.0f);
             Vec3_Add(&e->goalPos.x, &e->goalPos.x, &e->homePos.x);

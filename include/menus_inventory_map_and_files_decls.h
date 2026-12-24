@@ -112,7 +112,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o,
     u8 item);
 void cycle_ui_subpage(void);
 void draw_menu_border(void);
-void func_006AD960(UiScreen *s, u8 player, s32 a);
+void Menu_LoadPlayerItems(UiScreen *s, u8 player, s32 a);
 void ItemMenu_Run(void);
 void Map_RunScreen(void);
 void SuspendScreen_Run(void);

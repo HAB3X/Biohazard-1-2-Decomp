@@ -86,7 +86,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_CheckSavedPose` | Tells whether the tentacle tip can glide to the pose another player sent: the saved action is 1 with one of the first seven steps and the place is more than 10 ... |
+| `TentacleTip_CheckSavedPose` | Can the tentacle tip slide to the place another player's machine sent for it? What the player sees: online, a tentacle that has drifted from where the other ... |
 
 ### [tentacle_tip_choose_action.c](tentacle_tip_choose_action.c)
 
@@ -130,6 +130,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_HideUntilOurs` | Hides the actor until its room's owner is this player and its record is active, then sends the actor to action 5 |
 | `TentacleTip_HideThenDrop` | Hides the actor until its room's owner is this player and its record is active, then sends the actor to action 5, substate 3 |
 | `TentacleTip_LookForItem` | While the actor is in an early substate, looks for the nearest pickup and, when one is found, sends the actor to fetch it |
+
+### [tentacle_tip_respawn_f2.c](tentacle_tip_respawn_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `TentacleTip_RespawnF2` | Hides it with full health and, after a wait, puts it at its respawn point (number 0xBB5), or 400 above the floor when the room has none, and starts action 5, ... |
 
 ### [tentacle_tip_turn_wait.c](tentacle_tip_turn_wait.c)
 

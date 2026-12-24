@@ -42,10 +42,10 @@ void AlphaHunter_ApproachTarget(Thing *t) {
 #endif
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Enemy_UpdateChaseGoal(t, 0);
         AlphaHunter_ChangeMotion(t, 3);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         AlphaHunter_ClearAim(t);
         break;
     case 1:
@@ -59,7 +59,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             AlphaHunter_ClearAim(t);
             break;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Enemy_UpdateChaseGoal(t, 1);
         AlphaHunter_TurnTowardPoint(t, t->goalPos, 0x200);
         AlphaHunter_AimBodyAtTarget(t, 1);
@@ -74,7 +74,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             break;
         }
         if (t->targetDist <= 200.0f && (t->targetAngle >= 0x6000 || t->targetAngle < -0x5FFF)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
             AlphaHunter_ClearAim(t);
         }
@@ -84,7 +84,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             t->act[2] = 1;
             t->rot[1] = t->rot[1] - 0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 3);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             AlphaHunter_ClearAim(t);
         }
         break;
@@ -98,32 +98,32 @@ void AlphaHunter_ApproachTarget(Thing *t) {
 void AlphaHunter_AppearAfterDelay(Thing *t) {
     s32 frames;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->posture = 0;
         t->weight = 0x64;
         AlphaHunter_ChangeMotion(t, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             t->unkC2B = 0;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
         frames = t->timer1 - 1;
         t->timer1 = frames;
         if ((s16)frames <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 0x1E;
             FADE_MODE(t) = 1;
             FADE_ALPHA(t) = 0xFF;
@@ -142,7 +142,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         frames = t->timer1 - 1;
         t->timer1 = frames;
         if ((s16)frames <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2] = 5;
@@ -159,7 +159,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
             FADE_ALPHA(t) = 0;
         }
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->parts[1] = 0;
             FADE_MODE(t) = -1;
             FADE_ALPHA(t) = 0xFF;

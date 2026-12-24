@@ -29,7 +29,7 @@ void follow_linked_sequence_actor(DrawObjFull *o) {
         if (parent->act[0] == 1) {
             switch (parent->act[1]) {
             case 0xD8:
-                Actor_AdvanceMotionTracks(o, 1.0f);
+                Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             case 0xD7:
                 if (gWorldState.flagBanks[6][0] & 0x8000000) {
                     o->act[1] = 1;

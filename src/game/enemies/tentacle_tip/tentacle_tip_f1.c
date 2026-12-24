@@ -57,15 +57,15 @@ void TentacleTip_WaitForItem(Thing *t) {
     u8 pick;
     u8 owner;
 
-    t->moveFlags |= 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
     t->noHitTimer = 0;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Variant_KeepOrPickMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         owner = gGamePlayerNo[0];
@@ -79,7 +79,7 @@ void TentacleTip_WaitForItem(Thing *t) {
                 t->act[3] = pick;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -92,22 +92,22 @@ void TentacleTip_HeadForItem(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->pickup = t->act[3];
         t->goalPosVec = *(Vec3 *)D_3967D8[t->pickup];
         break;
     case 1:
         pick = ItemActor_FindNearestToPos(t->pos, t->goalPos);
         if (t->pickup != pick) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pickup = pick;
         }
         if (t->layers[0].frame == 14.0f) {
             request_spatial_actor_sound_bank12(t, 9, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (--t->timer1 < 0) {
@@ -118,7 +118,7 @@ void TentacleTip_HeadForItem(Thing *t) {
                 t->act[3] = t->pickup;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -138,7 +138,7 @@ void TentacleTip_Update(Thing *t) {
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~0x100;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     target = t->target;
     if (target != NULL) {
         t->targetDist = Enemy_MeasureTargetDistance(t, target);
@@ -174,12 +174,12 @@ void TentacleTip_Respawn(Thing *t) {
     SpawnRecord *record;
     f32 f;
 
-    t->moveFlags |= 1;
-    t->noFloor = 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         t->color[0] = t->color[1] = t->color[2] = 0xFF;
         t->hp = t->maxHp;
         f = Enemy_GetScale(t);
@@ -220,14 +220,14 @@ void TentacleTip_FadeOut(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->color[0] = t->color[1] = t->color[2] = 0xFF;
         f = Enemy_GetScale(t);
         t->scale[2] = f;
         t->scale[1] = f;
         t->scale[0] = f;
         t->timer1 = t->timer3 = 60 / gFrameStep;
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         if (t->prevAct[0] == 2) {
             spawn_linked_effects_72_73_74(t);
             request_spatial_actor_sound_bank12(t, 0xC, 0);
@@ -246,7 +246,7 @@ void TentacleTip_FadeOut(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
 }
 
 /* Answers a hit: takes the damage it was dealt and, when that kills the tip, marks its enemy set as dead, starts

@@ -73,7 +73,7 @@ void Zombie_Move(ActorF2 *a) {
     if (a->unkBB4 != 1) {
         Enemy_UpdatePlayerInterest(a, a->unkBE4, a->unkBE8, a->unkCA8, a->unkD6D);
     }
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     Enemy_PickTarget(a, 0xFA0);
     D_00726820[a->unk4](a);
 }
@@ -107,7 +107,7 @@ void Zombie_RunGrab(ActorF2 *a) {
     u8 state;
     void *target = a->target;
 
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     state = a->act[1];
     if (state == 0xB || target != NULL) {
         D_00726600[state](a);

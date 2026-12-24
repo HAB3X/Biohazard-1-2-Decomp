@@ -88,11 +88,11 @@ void Char_StepCombineItems(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1C;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
-        o->act[2]++;
+        o->motionKind = 0x1C; /* what others see it doing: number 0x1C (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        o->act[2]++; /* on to the next piece */
         o->loadWay = o->act[3];
         switch (o->loadWay) {
         case 0:
@@ -134,12 +134,12 @@ void Char_StepCombineItems(DrawObjFull *o) {
         break;
     case 0xFF:
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 0xA:
         PLAY_WITH_HANDS(0x2064, 6.0f);
@@ -205,7 +205,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
         break;
     case 0x34:
         PLAY_WITH_HANDS(0x2065, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x35:
         USE_ONE_AFTER_ANOTHER(0x36, D_00389744[0]);
@@ -237,7 +237,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
         break;
     case 0x40:
         PLAY_WITH_HANDS(0x2065, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x41:
         USE_ONE_AFTER_ANOTHER(0x42, D_00389744[0]);
@@ -251,7 +251,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
         break;
     case 0x46:
         PLAY_WITH_HANDS(0x206C, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x47:
         USE_ONE_AFTER_ANOTHER(0xFF, D_00389744[0]);
@@ -261,21 +261,21 @@ void Char_StepCombineItems(DrawObjFull *o) {
         switch (gRoomItemId[o->handItem][0]) {
         case 12:
             PLAY_WITH_HANDS(0x2071, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             break;
         case 13:
             PLAY_WITH_HANDS(0x206F, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             break;
         default:
             PLAY_WITH_HANDS(0x206D, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             break;
         }
         break;
 #else
         PLAY_WITH_HANDS(0x206D, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
 #endif
     case 0x51:
@@ -314,8 +314,8 @@ void Char_StepCombineItems(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         break;
     case 0x6E:
         Char_UseItem(o, 0, o->loadItem, o->loadWith, 0xFF);
@@ -323,8 +323,8 @@ void Char_StepCombineItems(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         break;
     }
 }
@@ -346,11 +346,11 @@ void Char_StepReload(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1C;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
-        o->act[2]++;
+        o->motionKind = 0x1C; /* what others see it doing: number 0x1C (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        o->act[2]++; /* on to the next piece */
         if (gRoomItemCount[o->handItem][0] == 0) {
             o->flags |= 0x100000;
         }
@@ -402,12 +402,12 @@ void Char_StepReload(DrawObjFull *o) {
         o->act[2] = 0xFF;
     case 0xFF:
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 0x14:
         PLAY_WITH_HANDS(0x2064, 10.0f);
@@ -444,7 +444,7 @@ void Char_StepReload(DrawObjFull *o) {
         break;
     case 0x2A:
         PLAY_WITH_HANDS(0x2065, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x2B:
         switch (o->act[1]) {
@@ -539,7 +539,7 @@ void Char_StepReload(DrawObjFull *o) {
         break;
     case 0x54:
         PLAY_WITH_HANDS(0x2065, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x55:
         switch (o->act[1]) {
@@ -593,21 +593,21 @@ void Char_StepReload(DrawObjFull *o) {
         switch (gRoomItemId[o->handItem][0]) {
         case 12:
             PLAY_WITH_HANDS(0x2071, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             break;
         case 13:
             PLAY_WITH_HANDS(0x206F, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             break;
         default:
             PLAY_WITH_HANDS(0x206D, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             break;
         }
         break;
 #else
         PLAY_WITH_HANDS(0x206D, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
 #endif
     case 0x8D:
@@ -652,7 +652,7 @@ void Char_StepReload(DrawObjFull *o) {
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             if (D_006E5945[(u16)o->weaponKind * 0x44] == 2 || D_006E5945[(u16)o->weaponKind * 0x44] == 7) {
                 o->act[2] = 6;
-                Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+                Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
             } else {
                 o->act[2] = 1;
             }
@@ -670,7 +670,7 @@ void Char_StepReload(DrawObjFull *o) {
             ItemSlot_ShowInHand(o->handItem);
             o->weaponKind = Char_GetHeldWeaponKind(o);
         }
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         if (!(o->motionTracks[1].frame < o->motionTracks[1].endFrame)) {
             o->act[2] = 1;
         }

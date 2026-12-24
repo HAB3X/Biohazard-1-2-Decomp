@@ -27,7 +27,7 @@ void func_00712FF0(Npc *n) {
         } else {
             EvFlag_PutAsOurs(0x50, 1);
             n->state = 4;
-            n->hp = 0;
+            n->hp = 0; /* no health left */
             queue_actor_message_with_zero_payload(n->slot);
         }
         Npc_SendActionToOthers(n, 0);

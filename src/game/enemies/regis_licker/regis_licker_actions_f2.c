@@ -25,21 +25,21 @@ void RegisLicker_StartMotion(Thing *o, s32 motion, f32 start);
 void RegisLicker_CollapseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0x14, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0x11, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -59,7 +59,7 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotionF2(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -69,9 +69,9 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotionF2(t, 0x11, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
         Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }

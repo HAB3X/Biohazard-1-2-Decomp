@@ -57,8 +57,8 @@ typedef struct {
 } LowZombieRec;         /* 0x40 */
 
 extern s8 D_0023AD24[8];
-extern s8 D_0023BF3C;
-extern LowZombieRec D_00386BD0[32];
+extern s8 gLowZombieCount;
+extern LowZombieRec gLowZombies[32];
 extern CrowdPart gCrowdFigures[32];
 extern Material gMaterials[];
 extern LowZombiePlace D_006E3FF0[][12];
@@ -81,8 +81,8 @@ extern u32 D_006E47A0[], D_006E4830[], D_006E48B0[];
 extern NodeCurves D_006E4930[6];
 extern LowZombieQuad D_006E49C0;
 extern Vec3 D_006E49D0;
-extern s32 D_00710880[32];
-extern Vec3 D_00710900[32];
+extern s32 gLowZombieHeadings[32];
+extern Vec3 gLowZombiePositions[32];
 extern Vec3 gCrowdFigurePositions[32];
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);

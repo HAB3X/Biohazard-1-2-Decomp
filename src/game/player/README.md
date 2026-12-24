@@ -11,11 +11,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [commands/](commands) | Starting, refusing and cancelling a character's actions | 79 |
-| [hurt/](hurt) | Falling, getting up, being shoved and dying | 38 |
+| [hurt/](hurt) | Falling, getting up, being shoved and dying | 39 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
-| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 81 |
-| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 102 |
-| [struggle/](struggle) | Breaking free of a grab (button mashing) | 41 |
+| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 82 |
+| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 113 |
+| [struggle/](struggle) | Breaking free of a grab (button mashing) | 43 |
 
 ## Files here
 
@@ -34,6 +34,34 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Char_BittenByPattern` | Action 5, step 16: the enemy catches the character from the front or the back; once it is ready the character is hurt with one of two motions after another, as ... |
+
+### [char_load_face_motion.c](char_load_face_motion.c)
+
+| Function | What it does |
+|---|---|
+| `Char_LoadFaceMotion` | Loads the face motion of a message scene's character: its face matrix file (hpNN.mat by character for a player, hnNN.mat by its model for anyone else) into the ... |
+
+### [char_slide_into_spot.c](char_slide_into_spot.c)
+
+| Function | What it does |
+|---|---|
+| `Char_SlideIntoSpotThenEndAction` | Motion kind 0x30 at a spot 10 ahead of it: walks there (unless within 40), then slides into place on motion D_006D5950 |
+
+### [char_step_door_align_f2.c](char_step_door_align_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepDoorAlignF2` | Walks to the door spot, then eases the character onto it, facing it, before going on to the next state |
+
+### [char_step_sink_to_death_f1.c](char_step_sink_to_death_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepSinkToDeath` | Plays the motion D_006D59B8 of action 0x30, then sinks the model's root (falling faster each frame) for 60 frames (120 at the full frame rate) and dies: health ... |
 
 ### [delayed_render_ramp_and_uv_sequence_f2.c](delayed_render_ramp_and_uv_sequence_f2.c)
 
@@ -75,7 +103,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_HeldAtBone` | Action 5, step 4: the character is drawn under bone HOLD_BONE of the enemy over a few frames, blending in by how far it was, and hurt there; when the enemy ... |
+| `Char_HeldAtBone` | A character is held up by the enemy that caught it |
 
 ### [held_by_dog.c](held_by_dog.c)
 
@@ -126,6 +154,15 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 |---|---|
 | `InteractionJob_QueueMarker` | Sets where the character stands and which way to face, then queues the reaction once |
 
+### [motion_bind_and_door_walk.c](motion_bind_and_door_walk.c)
+
+| Function | What it does |
+|---|---|
+| `Char_AlignToSavedGoalF2` | Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways) |
+| `Curve_SetOwnerMatrixF2` | Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve has run out of keys |
+| `Char_WalkThroughDoorForActions42And65` | Action 0x42 or 0x65 at a door (motion kind 7): walks to the door spot (0x65 by the third way), then walks on through it for the door's walk-on distance, 0x42 ... |
+| `Char_SendOwnUpdate` | Online, our own player tells the others its state: kind 1 its action, place, facing, health, status and the rest of what they show (clearing status bit ... |
+
 ### [nearness_lists.c](nearness_lists.c)
 
 | Function | What it does |
@@ -138,7 +175,13 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Npc_StepMotionEightIdle` | Starts movement way 8 with request 0x640 when the NPC's 0x114C flag is set, then returns to way 0 once done |
+| `Npc_StepMotionEightIdle` | A computer-run person waits for a signal, then moves in way 8 until that is done |
+
+### [pickup_and_door_leave_steps.c](pickup_and_door_leave_steps.c)
+
+| Function | What it does |
+|---|---|
+| `Char_AlignAndHoldForPickUpConfirm` | Action one, step 0x1A: (0) walks to its spot (unless within 40), (10) plays motion 0x204A and slides to where its root travel takes it, logging event 0xF when ... |
 
 ### [player.c](player.c)
 
@@ -231,7 +274,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 |---|---|
 | `combine_items` | Combines two held items: a recipe that applies at once is done on the spot, anything else starts the combine action on the actor |
 | `Noop_Void` | (empty) |
-| `Face_UpdateMotion` | Calls advance_face_motion_weights_and_apply_node_matrices_candidate |
+| `Face_UpdateMotion` | Calls Char_StepFaceMotions |
 | `Enemy_PlayMotionSounds` | Plays the sounds of the primary motions of the 67d440 actor family as their listed frames pass |
 | `Claim_TakeOrRelease` | Claims or releases a player's timed slot and, in a running session, sends the new state to the other players |
 | `tick_follow_effect` | Tick of an effect that follows a matrix and carries parts: copies the followed matrix, applies the offset, restarts when asked and evaluates the parts' scalar ... |
@@ -311,7 +354,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `func_00640860` | Empty function |
 | `func_006448A0` | Empty function |
 | `func_00652CA0` | Empty function |
-| `func_00652D20` | Calls advance_face_motion_weights_and_apply_node_matrices_candidate |
+| `func_00652D20` | Calls Char_StepFaceMotions |
 | `func_006A3F90` | Returns 0 |
 | `func_00701F00` | Whether this player owns the actor's room, where the session asks for an owner |
 | `func_007036F0` | State 5 of an NPC: steps its return to the saved place |
@@ -531,7 +574,7 @@ Drafts that do not match the game yet: `Pick_Step`, `func_0070D990`.
 | `func_00701FE0` | Resets the thing for its next choice: clears its counters at 0xD6B and 0xD6E and its knock-down build-up, leaves it out of hits, runs func_007020D0, then gives ... |
 | `func_00708360` | Same as func_00701F10 with the layer table D_007501F0 |
 | `func_00708890` | Whether it may head for the next door of its route: only on the machine that owns its room, not while its target choice is 3 or 5 or it wants any player more ... |
-| `func_00708950` | With a target in D_24B2EC closer than 500, sets its route goal to the target and tests (turned round for the test) whether it notices it from behind: 1 when it ... |
+| `func_00708950` | Does the enemy notice the target that stands behind it? What the player sees: an enemy with its back to you can still notice you when you come within 500 units |
 
 ### [player_25_f1.c](player_25_f1.c)
 
@@ -750,7 +793,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0062D320` | The same step handler with motion 0x27, for the kind that also sets byte 0x32 to 0xFF; it hands over to action 4, step 1 |
 | `Scissortail_StepFadeOut` | Fade-out step handler: step 0 sets the timers to 60 ticks (over gFrameStep); step 1 fades the actor's colour and alpha to 0 as the timer runs down, then hands ... |
 | `reroll_actor_step` | Saves the actor's action and step and restarts it in action 1: steps 0 to 3 are followed by a new one of them at random (mostly 2), any other by step 0, with ... |
-| `choose_response_action` | Picks the actor's next action from the interaction response code for its target: code 1 gives action 1 step 6 or 7 by chance; code 3 runs func_0062DDA0 when ... |
+| `choose_response_action` | Picks the actor's next action from the interaction response code for its target: code 1 gives action 1 step 6 or 7 by chance; code 3 runs ... |
 | `Scissortail_PickNextStep` | Picks the actor's next step: while it has health left, restarts action 1 or hands over to Scissortail_ReactToHit by its second action byte; otherwise starts ... |
 | `func_00630260` | While its set's byte 0x39 is set and it is not in action 1 step 9 or 0xA, keeps the enemy hidden |
 | `func_00630BD0` | Starts the motion for the actor's step: 0x27 in action 4, 0 in action 5, otherwise the one named by its fourth action byte, then activates the track banks |
@@ -796,7 +839,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | Function | What it does |
 |---|---|
 | `func_005625B0` | Saves the actor's action and step, starts the given ones with their timers (func_00562600) and sets its message number (0xC54) to 0x18 |
-| `func_00562600` | Sets the timers of a new step: action 1 step 0 picks one of three variants and waits 300 to 479 frames; action 3 step 0 picks a variant; action 4 step 0 waits ... |
+| `func_00562600` | Sets an enemy's timers when it starts a new step |
 | `Actor_StartMotionIfNew` | Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation |
 | `func_0056A330` | Saves the actor's action and step, starts the given ones with their timers (func_0056A380) and sets its message number (0xC54) to 0x18 |
 | `func_0057A6E0` | Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation |
@@ -944,8 +987,8 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Npc_IsInSpecialMotion` | Tells whether the actor's motion at 0x1F2 is 0x6E, 0x6F or 0x70 and differs from the one at 0x212 |
 | `Npc_ApplyBoneAngles` | Applies the actor's two stored angle triples (at 0xD2C and 0xD3E) to model nodes (the first to the node at 0xD3D and to node 4, the second to the node at ... |
 | `func_007037C0` | Runs the handler for the NPC's current phase (four phases) |
-| `Npc_UpdateBrainA` | Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to func_00708780 or func_007086A0 instead |
-| `Npc_UpdateBrainB` | Follows the actor's target: with no target runs func_00708430; when the target gate admits it hands over to func_00708780; otherwise runs the handler for the ... |
+| `Npc_UpdateBrainA` | Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to Thanatos_PickAttackSecondCopy or func_007086A0 ... |
+| `Npc_UpdateBrainB` | Follows the actor's target: with no target runs func_00708430; when the target gate admits it hands over to Thanatos_PickAttackSecondCopy; otherwise runs the ... |
 | `func_00705AA0` | 1 when the target in D_24B2EC should be dropped: a player or NPC who is out of the game, has bit 0x400 or 8 of 0xBB8 set or is in motion kind 0xA; any other ... |
 | `func_007086A0` | Thanatos_PickSpottedAction's copy without the room check and with its own random pick (D_24B2F0) and counter (D_24B2F8): picks one of sixteen actions at random ... |
 | `Npc_IsInSpecialMotion2` | Same test as Npc_IsInSpecialMotion, for another kind's table |
@@ -1058,7 +1101,7 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `Actor_ProbeForward` | Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus yawOffset, against the room; when it hits, ... |
 | `func_006F7F80` | A task that sinks an effect: after `delay` frames it finds the effect of kind `id` and moves it down by -200 / 60 a frame for 60 frames, then ends |
 | `Job_WaitForActor` | Job: goes on to state 3, keeping the state it was in as its step, while the character has flag 0x40 of unkBA4 (a partner also has to be in room unk22); ... |
-| `func_006FCFF0` | Job: ends at once for a computer partner; otherwise sets event flag args[0] as the player's when script counter 0 has reached the time D_0074FD60 gives for the ... |
+| `func_006FCFF0` | A scripted job that raises an event flag once enough time has passed in the scenario |
 | `Enemy_IsNearSavedPlaceB` | When the actor's saved action is 1 and its step one of those listed, works out the way and the turn back to the saved position; returns 1 when it is between 10 ... |
 
 ### [player_42_f2.c](player_42_f2.c)
@@ -1237,8 +1280,8 @@ Drafts that do not match the game yet: `func_00661020`.
 
 | Function | What it does |
 |---|---|
-| `start_random_motion_c_variant` | Keeps the place of the character the NPC found, starts way 0xC with one of four variants at random and, when that ends, tells the others and moves the script on |
-| `Npc_WaitForCharacterWithin300` | Waits in way 9 until a character is within 300 units, then starts way 0xC toward it (variant 1) and goes back to waiting when that ends |
+| `start_random_motion_c_variant` | A computer-run person finds whoever it is looking for and makes one of four moves towards them, picked at random |
+| `Npc_WaitForCharacterWithin300` | A computer-run person waits until someone it is looking for comes within 300 units, moves at them, then waits again |
 
 ### [player_npc_pool.c](player_npc_pool.c)
 
@@ -1454,6 +1497,15 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 |---|---|
 | `turn_left` | How far a character still has to turn |
 | `Char_StepToDoorSpot` | Brings a character to the spot (moveStart) and heading (moveHeading) from which it goes through a door, a step a call; `how` is 0 when it walks, 1 to slide ... |
+
+### [surface_change_and_knock_down_f2.c](surface_change_and_knock_down_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `func_00639F40` | Walking from one kind of floor onto the other: a character in action 1 (and without 0x54A bit 1) whose step is in the other floor's table takes the same step ... |
+| `func_0063C500` | File 2's knock-down (0x0063C500): Char_KnockDown with a second argument |
 
 ### [turn_timer.c](turn_timer.c)
 

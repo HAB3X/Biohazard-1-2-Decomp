@@ -199,10 +199,6 @@ void Thanatos_RunTargetAction(Thing *t) {
 }
 
 /* Its jump: how far it moves each frame (0xD58). */
-typedef struct {
-    u8 pad0[0xD58];
-    f32 jump[3];        /* 0xD58 */
-} ThanatosJumpView;
 #define JUMP(t) (((ThanatosJumpView *)(t))->jump)
 /* match: the moves read the jump through a raw offset from 0xD54, the step before it. */
 #define JUMP_RAW(t) ((f32 *)((u8 *)(t) + 0xD54))

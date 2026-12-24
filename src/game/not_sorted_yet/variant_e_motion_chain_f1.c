@@ -23,18 +23,18 @@ void Crow_SetMotion(DrawObjFull *o, s32 motion, f32 start);
 void tick_variant_e_stand_sequence(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Crow_SetMotion(o, 0x11, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Crow_SetMotion(o, 0x14, 0.0f);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Crow_SetMotion(o, 0x17, 0.0f);
         }
         break;

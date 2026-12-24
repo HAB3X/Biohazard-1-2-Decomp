@@ -137,7 +137,7 @@ void Licker_BackAwayStep(Thing *t) {
             Licker_ChooseNextAction(t);
         } else {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle + 0x8000, t->turnSpeed2);
-            steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(t);
+            Licker_SteerOffSurface(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x);
         break;

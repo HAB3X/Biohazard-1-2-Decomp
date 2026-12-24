@@ -19,19 +19,20 @@
    File 1 only. */
 s32 route_control_request(DrawObjFull *o) {
     if (Char_DoZoneAction(o, 0)) {
-        Char_SendUpdate(o, 3);
+        Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
     if (o->ctrl.pressed & CTRL_RUN) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return 1;
     }
     if (o->ctrl.pressed & CTRL_CONFIRM) {

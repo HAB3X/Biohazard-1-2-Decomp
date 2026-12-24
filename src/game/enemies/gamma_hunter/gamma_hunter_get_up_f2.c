@@ -17,25 +17,25 @@ void GammaHunter_ChooseAction(Thing *t);
    sub-step 5 starts the motion again.
    File 2 only. */
 void func_005817F0(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x2F, 0.0f);
-        Actor_SetTrackRestartMarks((ActorD *)t);
+        Actor_SetTrackRestartMarks((ActorD *)t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         break;
     case 1:
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 4);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
         GammaHunter_PlayMotion(t, 0x2F, 0.0f);
-        Actor_SetTrackRestartMarks((ActorD *)t);
+        Actor_SetTrackRestartMarks((ActorD *)t); /* mark every animation layer to start over */
         break;
     }
     GammaHunter_AlignToFloor(t, 0);
@@ -49,7 +49,7 @@ void GammaHunter_GetUpStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x31, 0.0f);
         if (t->hp <= 0) {
             t->hp = t->maxHp;
@@ -78,7 +78,7 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->motion == 0x2C) {
             t->rot[1] += -0x8000;
         }
@@ -106,28 +106,28 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
    then gets up through action 4, step 7; sub-step 5 starts the motion again.
    File 2 only. */
 void func_00581BA0(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->motion == 0x28) {
             t->rot[1] += -0x8000;
         }
         GammaHunter_PlayMotion(t, 0x32, 0.0f);
-        Actor_SetTrackRestartMarks((ActorD *)t);
+        Actor_SetTrackRestartMarks((ActorD *)t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         break;
     case 1:
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 7);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
         GammaHunter_PlayMotion(t, 0x32, 0.0f);
-        Actor_SetTrackRestartMarks((ActorD *)t);
+        Actor_SetTrackRestartMarks((ActorD *)t); /* mark every animation layer to start over */
         break;
     }
 }

@@ -19,7 +19,7 @@ void RegisLicker_StartMotion(DrawObjFull *o, s32 motion, f32 start);
 void RegisLicker_RecoilA(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(o, 0xE, 0.0f);
         break;
     case 1:
@@ -35,7 +35,7 @@ void RegisLicker_RecoilA(DrawObjFull *o) {
 void RegisLicker_RecoilB(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(o, 0xF, 0.0f);
         break;
     case 1:
@@ -62,5 +62,5 @@ void RegisLicker_ResumeAfterHit(Thing *o) {
         o->act[1] = 0;
         RegisLicker_SetStepTimers(o);
     }
-    o->tellOthers = 1;
+    o->tellOthers = 1; /* (online) tell the other players' machines */
 }

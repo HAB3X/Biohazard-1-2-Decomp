@@ -26,8 +26,8 @@
    Both games. */
 void Reaction18_EnterStep12(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x12);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x13 of action 3, saves where it starts and sends its state to the other players;
@@ -35,8 +35,8 @@ void Reaction18_EnterStep12(DrawObjFull *o) {
    Both games. */
 void Reaction21_EnterAction3Step13(DrawObjFull *o) {
     ENTER_STEP(o, 3, 0x13);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 #ifdef VERSION_F2
@@ -46,8 +46,8 @@ void Reaction21_EnterAction3Step13(DrawObjFull *o) {
    File 2 only. */
 void Reaction02_EnterStep1D(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x1D);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x1A of action 1, saves where it starts and sends its state to the other players;
@@ -55,8 +55,8 @@ void Reaction02_EnterStep1D(DrawObjFull *o) {
    File 2 only. */
 void Reaction03_EnterStep1A(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x1A);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x6B of action 1, saves where it starts and sends its state to the other players;
@@ -64,8 +64,8 @@ void Reaction03_EnterStep1A(DrawObjFull *o) {
    File 2 only. */
 void Reaction04_EnterStep6B(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x6B);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x70 of action 1, saves where it starts and does not send its state; slot 15 (0xF) of
@@ -73,7 +73,7 @@ void Reaction04_EnterStep6B(DrawObjFull *o) {
    File 2 only. */
 void Reaction0F_EnterStep70(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x70);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Puts the character into step 0x6C of action 1, saves where it starts and does not send its state; slot 17 (0x11)
@@ -81,7 +81,7 @@ void Reaction0F_EnterStep70(DrawObjFull *o) {
    File 2 only. */
 void Reaction11_EnterStep6C(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x6C);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Puts the character into step 0xC2 of action 1, saves where it starts and sends its state to the other players;
@@ -89,8 +89,8 @@ void Reaction11_EnterStep6C(DrawObjFull *o) {
    File 2 only. */
 void Reaction14_EnterStepC2(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xC2);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0xC3 of action 1, saves where it starts and sends its state to the other players;
@@ -98,8 +98,8 @@ void Reaction14_EnterStepC2(DrawObjFull *o) {
    File 2 only. */
 void Reaction15_EnterStepC3(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xC3);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0xCE of action 1, saves where it starts and sends its state to the other players;
@@ -107,8 +107,8 @@ void Reaction15_EnterStepC3(DrawObjFull *o) {
    File 2 only. */
 void Reaction1B_EnterStepCE(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xCE);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x61 of action 1, saves where it starts and sends its state to the other players;
@@ -116,8 +116,8 @@ void Reaction1B_EnterStepCE(DrawObjFull *o) {
    File 2 only. */
 void Reaction1D_EnterStep61(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x61);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x39 of action 1, saves where it starts and sends its state to the other players;
@@ -125,8 +125,8 @@ void Reaction1D_EnterStep61(DrawObjFull *o) {
    File 2 only. */
 void Reaction1E_EnterStep39(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x39);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x7F of action 1, saves where it starts and sends its state to the other players;
@@ -134,8 +134,8 @@ void Reaction1E_EnterStep39(DrawObjFull *o) {
    File 2 only. */
 void Reaction1F_EnterStep7F(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x7F);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0x80 of action 1, saves where it starts and does not send its state; slot 32 (0x20)
@@ -143,7 +143,7 @@ void Reaction1F_EnterStep7F(DrawObjFull *o) {
    File 2 only. */
 void Reaction20_EnterStep80(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x80);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Puts the character into step 0x41 of action 1, saves where it starts and sends its state to the other players;
@@ -151,8 +151,8 @@ void Reaction20_EnterStep80(DrawObjFull *o) {
    File 2 only. */
 void Reaction2A_EnterStep41(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x41);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the character into step 0xB6 of action 1, saves where it starts and sends its state (message kind 1); it is
@@ -160,8 +160,8 @@ void Reaction2A_EnterStep41(DrawObjFull *o) {
    File 2 only. */
 void Actor_EnterStepB6(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xB6);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 1);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
 }
 
 #endif

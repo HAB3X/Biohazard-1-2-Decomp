@@ -946,7 +946,7 @@ void Partner_WalkToNearestPlace(DrawObjFull *obj) {
     copy_single_room_node_xyz(obj->pos, obj->room, obj->waitPlace);
     Partner_SetGoal(obj, 0);
     Partner_SetAction(obj, 0);
-    obj->motionKind = 0;
+    obj->motionKind = 0; /* what others see it doing: nothing special */
 }
 
 #pragma pop

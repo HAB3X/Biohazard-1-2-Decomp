@@ -68,7 +68,7 @@ void Actor_AddRotatedVelocity(DrawObjFull *o) {
 
     flmatInit((f32 *)&m);
     Mtx_SetAngles(o->rot[0], o->rot[1], o->rot[2], &m);
-    flvecApplyMat33(v, (f32 *)((u8 *)o + 0xC0), (f32 *)&m);
+    flvecApplyMat33(v, o->vel, (f32 *)&m);
     o->pos[0] = o->pos[0] + v[0];
     o->pos[1] += Identity_F32(v[1]);
     o->pos[2] += Identity_F32(v[2]);
@@ -658,7 +658,7 @@ void tick_message64_then_flag60(Job *j) {
     }
 }
 
-extern u32 D_0048ACD8[], D_0048AD18[], D_0048AD58[];
+extern u32 D_0048AD18[], D_0048AD58[];
 
 /* Job: rolls this game's random choices. gScriptCounters[2] gets one of eight values (D_0023A868) and [1] and [0] are
    set to 1 and 0; player flags are set for one of eight flags after args[0], one of 0x1C to 0x1E, one of 0x3D to 0x3F
@@ -680,7 +680,7 @@ void Job_RollRandomScenarioChoices(Job *j) {
     PlayerFlag_Put((m ^ random_number(0)) % 3 + 0x3D, 1, j->player);
     n = random_number(0);
     PlayerFlag_Put(D_006D6690[(n + random_number(2)) & 0xF][gGame.playerNo] + 0x45, 1, j->player);
-    D_0048ACD8[0] |= 0x1000000;
+    gWorldState.flagBanks[3][2] |= 0x1000000;
     if (is_session_offline() == 1) {
         EvFlag_PutAsOurs(0x70, random_number(1) & 1);
         EvFlag_PutAsOurs(0x71, random_number(1) & 1);

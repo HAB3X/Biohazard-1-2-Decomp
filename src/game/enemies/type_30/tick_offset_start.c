@@ -31,9 +31,9 @@ void tick_offset_start(DrawObjFull *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(o, 0xE);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (v->unkBE8 == 3 && v->unkBE9 == 1) {
             first = D_006DADE0;
             flvecRotY((f32 *)&first, kTwoPi * (f32)(s32)(u16)o->unk92 / 65536.0f);

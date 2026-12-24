@@ -20,13 +20,13 @@ void Dog_FadeAwayStepF2(ActorD *a) {
     s32 q;
     s32 slot;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->hp = 0;
+        a->act[2]++; /* on to the next piece */
+        a->hp = 0; /* no health left */
         q = 60 / gFrameStep;
         a->timer0 = q;
         a->timer1 = q;
@@ -49,5 +49,5 @@ void Dog_FadeAwayStepF2(ActorD *a) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 0.0f);
+    Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
 }

@@ -18,13 +18,13 @@ void Enemy_EnterAction(Thing *t, s32 act,
 /* Sets the actor's flags and a 30-frame wait, starts its scene program and motion 0.
    File 2 only. */
 void Zombie_StartDoorScriptB(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->act[2]++;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->act[2]++; /* on to the next piece */
     t->f2_unkD92 = 1;
     t->timer1 = 0x1E;
     Actor_StartDoorModelProgram(t, (u8)t->doorModel);
     Zombie_SetMotionBlend(t, 0, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Plays the motion out with flag 0x20 of unk54A off, then sends the enemy to action 1, substate 0x24.

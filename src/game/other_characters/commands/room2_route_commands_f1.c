@@ -14,6 +14,7 @@
 #include "game_other_characters_commands_decls.h"
 #include "game_other_characters_commands_types.h"
 #include "game_types.h"
+#include "world_state.h"
 
 s32 Npc_GetLifeStatus(Npc *n);
 void Npc_StepRoomScriptInScenario29(Npc *n);
@@ -27,7 +28,6 @@ typedef struct {
     u8 pad2[0xFD2 - 0xFB9];
     u8 phase;
 } CommandsScenView;
-extern s32 D_0048AD94[];
 void Npc_AdvanceScriptPhase(void *t);
 
 /* A non-player character walking a fixed route, as its route task sees it. */
@@ -98,7 +98,7 @@ void idle_until_global_bit_then_advance(Actor *t) {
         }
         v->phase++;
     case 1:
-        if (D_0048AD94[0] & 1) {
+        if (gWorldState.flagBanks[6][1] & 1) {
             Npc_AdvanceScriptPhase(t);
         }
         return;

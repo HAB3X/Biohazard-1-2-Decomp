@@ -74,7 +74,7 @@ void Effect_UpdateStandard(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0]++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         e->flags |= 0x8000;
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
     case 1:
@@ -83,7 +83,7 @@ void Effect_UpdateStandard(Obj250L *e) {
             if (--e->timer0 >= 0) {
                 return;
             }
-            e->visible = 1;
+            e->visible = 1; /* drawn */
             e->act[1]++;
             e->pos.x = e->ofs[0];
             e->pos.y = e->ofs[1];
@@ -132,7 +132,7 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0]++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
     case 1:
         switch (e->act[1]) {
@@ -140,7 +140,7 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
             if (--e->timer0 >= 0) {
                 return;
             }
-            e->visible = 1;
+            e->visible = 1; /* drawn */
             e->act[1]++;
             e->pos.x = e->ofs[0];
             e->pos.y = e->ofs[1];
@@ -199,7 +199,7 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0]++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         e->flags |= 0x8000;
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
     case 1:
@@ -208,7 +208,7 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
             if (--e->timer0 >= 0) {
                 return;
             }
-            e->visible = 1;
+            e->visible = 1; /* drawn */
             e->act[1]++;
             e->pos.x = e->ofs[0];
             e->pos.y = e->ofs[1];
@@ -261,7 +261,7 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
             break;
         }
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
 #ifndef VERSION_F2
         e->flags |= 0x8000; /* File 2 sets no flag here */
 #endif
@@ -322,7 +322,7 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
 
     if (e->act[0] == 0) {
         if (--e->timer0 < 0) {
-            e->visible = 1;
+            e->visible = 1; /* drawn */
             e->act[0] = 1;
             Mtx_SetAngles(0, random_number(1) & 0xFFFF, 0, (Mat44 *)m);
             flvecApplyMat33_2(v->vel, m);
@@ -333,7 +333,7 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
             build_matrix_from_rotation_and_position(e);
             return;
         }
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         return;
     }
     v->rot[0] += v->spin[0];

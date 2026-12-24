@@ -32,7 +32,7 @@ extern f32 D_00249324;
 /* Sets unk32 to 0xFF and steps its saved-position restore sequence.
    File 2 only. */
 void func_006F8330(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     Npc_StepRestoreSavedPose(t);
 }
 

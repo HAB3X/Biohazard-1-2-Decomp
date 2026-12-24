@@ -43,11 +43,11 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
    File 2 only. */
 void Dog_RunHurtActionF2(ActorD *a) {
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
@@ -63,7 +63,7 @@ void Dog_RunHurtActionF2(ActorD *a) {
 void Dog_FlinchF2(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(a, a->act[3] + 0x17, 0.0f);
         break;
     case 1:
@@ -83,7 +83,7 @@ void Dog_TurnBackToAttackerStepF2(ActorD *a) {
     if (target != NULL) {
         switch (a->act[2]) {
         case 0:
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(a, 0x1A, 0.0f);
             a->rot[1] = Enemy_GetBearingToPlayer(a, target->kind);
             return;
@@ -100,7 +100,7 @@ void Dog_TurnBackToAttackerStepF2(ActorD *a) {
    File 2 only. */
 void Dog_RunDownActionF2(ActorD *a) {
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
@@ -108,7 +108,7 @@ void Dog_RunDownActionF2(ActorD *a) {
         a->shadowDef = *(s32 *)0x249CB0;
     }
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     jtbl_0071C5F0[a->act[1]](a);
 }
@@ -118,10 +118,10 @@ void Dog_RunDownActionF2(ActorD *a) {
    File 2 only. */
 void Dog_PlayHurtMotionF2(ActorD *a) {
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(a, 0x1F, 0.0f);
         break;
     case 1:
@@ -137,10 +137,10 @@ void Dog_PlayHurtMotionF2(ActorD *a) {
    File 2 only. */
 void Dog_PlayFallMotion(ActorD *a) {
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(a, 0x22, 0.0f);
         break;
     case 1:
@@ -154,7 +154,7 @@ void Dog_PlayFallMotion(ActorD *a) {
 /* File 2's version of Dog_RunHiddenAction: sets the dog's flags and, on the first tick, its full colour.
    File 2 only. */
 void Dog_RunHiddenActionF2(ActorD *a) {
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x301;
     if (a->act[2] == 0) {
         a->unkCE6 = 0xFF;
@@ -170,13 +170,13 @@ void Dog_RunHiddenActionF2(ActorD *a) {
    owns the room and the flag of its set is raised.
    File 2 only. */
 void Dog_WaitForSignalStepF2(ActorD *a) {
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     a->unkBBC.byte[1] = 1;
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 0;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 0; /* not drawn */
         break;
     case 1:
         if (gGamePlayerNo[0] == get_first_room_owner(a->room)) {
@@ -198,13 +198,13 @@ void Dog_WaitForSignalStepF2(ActorD *a) {
 void Dog_HiddenReturnStepF2(ActorD *a) {
     RelocDesc *d;
 
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     a->unkBBC.byte[1] = 1;
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 0;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 0; /* not drawn */
         a->unkC4C = 0;
         break;
     case 1:

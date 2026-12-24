@@ -57,9 +57,9 @@ void GiantSpider_WalkAboutStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 1) {
                 Enemy_UpdateRouteGoal(t, 0, t->unkB9D);
@@ -88,7 +88,7 @@ void GiantSpider_WalkAboutStep(Thing *t) {
         } else {
             GiantSpider_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     }
 }
@@ -101,9 +101,9 @@ void GiantSpider_ChaseStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 4) {
                 Enemy_UpdateChaseGoal(t, 0);
@@ -128,7 +128,7 @@ void GiantSpider_ChaseStep(Thing *t) {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x16C);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     }
 }
@@ -140,9 +140,9 @@ void GiantSpider_ChaseStep(Thing *t) {
 void GiantSpider_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0xD, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -163,30 +163,30 @@ void GiantSpider_Flinch(Thing *t) {
 /* Action 4, step 2: dies: plays motion 0x13, then stays in motion 0x15. From act[2] 5 it lies there at once.
    File 2 only. */
 void GiantSpider_DieStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         GiantSpider_PlayMotion(t, 0x13, 0.0f);
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x15, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
         GiantSpider_PlayMotion(t, 0x15, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
 }
@@ -194,30 +194,30 @@ void GiantSpider_DieStep(Thing *t) {
 /* Action 4, step 5: dies: plays motion 0x12, then stays in motion 0x14. From act[2] 5 it lies there at once.
    File 2 only. */
 void GiantSpider_DieOtherSideStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         GiantSpider_PlayMotion(t, 0x12, 0.0f);
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x14, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
         GiantSpider_PlayMotion(t, 0x14, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
 }

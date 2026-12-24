@@ -156,7 +156,7 @@ s32 actor_action_three_step_two_flag(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }

@@ -170,7 +170,7 @@ void Dog_MoveStep0(Thing *t) {
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+    Dog_UpdateHeadTrack(t, 0);
 }
 
 
@@ -223,7 +223,7 @@ void Dog_TurnToTargetStep(Thing *t) {
             }
             break;
         }
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+        Dog_UpdateHeadTrack(t, 0);
     }
 }
 extern f32 gEnemySpeedsColumn1[][3];
@@ -280,6 +280,6 @@ void Dog_CircleTargetStep(Thing *t) {
             Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
             break;
         }
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+        Dog_UpdateHeadTrack(t, 1);
     }
 }

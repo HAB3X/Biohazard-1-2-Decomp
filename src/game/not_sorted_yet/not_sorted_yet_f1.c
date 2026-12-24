@@ -261,7 +261,7 @@ typedef struct {
 extern WeaponInfo gWeapons[];
 void Char_SaveStart(DrawObjFull *o);
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
-s32 select_resource_use_action_from_quantity_class_template_and_character_flags(ReadyActor *o);
+s32 Item_SelectUseAction(DrawObjFull *o);
 
 #define START_ACTION(o, step) \
     do { \
@@ -299,7 +299,7 @@ s32 Char_StepReadyWeapon(ReadyActor *o) {
     }
     o->weapon = Char_GetHeldWeaponKind((Character *)o);
     if ((o->ctrl.pressed & CTRL_CONFIRM)
-            && select_resource_use_action_from_quantity_class_template_and_character_flags(o) != 0) {
+            && Item_SelectUseAction((DrawObjFull *)o) != 0) {
         return 1;
     }
     if ((o->ctrl.pressed & CTRL_RUN) && Char_StartOwnSpecialStep((Character *)o) != 0) {

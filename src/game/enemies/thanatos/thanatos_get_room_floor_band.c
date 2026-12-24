@@ -163,7 +163,7 @@ void Thanatos_OpenAndCrossDoor(Thing *t) {
 
     t->unk54A = 0xF;
     t->unk32 = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (t->act[2]) {
     case 0xFF:
         t->tellOthers = 0x3C;
@@ -186,13 +186,13 @@ void Thanatos_OpenAndCrossDoor(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Thanatos_SetMotion(t, 0x12, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
 #ifdef VERSION_F2
             /* File 2 leaves the flag alone in scenarios 0x15 to 0x17 */
             if (gOptions.scenario < SCENARIO_SHOWDOWN_1 || gOptions.scenario > SCENARIO_SHOWDOWN_3)
@@ -207,7 +207,7 @@ void Thanatos_OpenAndCrossDoor(Thing *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--ct->crossTimer <= 0) {
             VER(Thanatos_AdvanceRoute, func_006D35A0)(t, node, (void *)(u32)v->link);
             t->tellOthers = 0x48;

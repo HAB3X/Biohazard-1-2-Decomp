@@ -13,20 +13,20 @@ void GammaHunter_IdleCycle(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, 3, 0.0f);
         } else {
             GammaHunter_PlayMotion(t, 0, 0.0f);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 GammaHunter_StartMoving(t);
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
         } else if (Enemy_PickTarget(t, 0xFA)) {
             GammaHunter_ChooseAction(t);
@@ -42,7 +42,7 @@ void GammaHunter_IdleCycle(Thing *t) {
             GammaHunter_PlayMotion(t, pair.m[0][t->act[3]],
                                                                                            0.0f);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     }
 }
@@ -56,13 +56,13 @@ void GammaHunter_ChaseTarget(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
         } else {
             GammaHunter_PlayMotion(t, 6, 0.0f);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 4) {
                 Enemy_UpdateChaseGoal(t, 0);
@@ -85,6 +85,7 @@ void GammaHunter_ChaseTarget(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
         break;
     }
@@ -96,7 +97,7 @@ void GammaHunter_ChaseTarget(Thing *t) {
 void GammaHunter_FinishFall(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->inWater != 0) {
             if (t->hitWhere == 0) {
                 GammaHunter_PlayMotion(t, 0x27, 0.0f);
@@ -142,10 +143,10 @@ void GammaHunter_FinishFall(Thing *t) {
 // src: BEHAVIOUR (action 0, network glide)
 void GammaHunter_GlideToSavedSpot(Thing *t) {
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->slideTime = 20;
         t->slideStep[0] /= t->slideTime;
         t->slideStep[1] /= t->slideTime;
@@ -153,27 +154,27 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
         t->slideTurn /= t->slideTime;
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else if (t->unkCCA[0] != 0) {
             GammaHunter_PlayMotion(t, 6, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
             GammaHunter_PlayMotion(t, 4, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if ((t->motion == 4 || t->motion == 6) && t->inWater != 0) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else if (t->motion == 5 && t->inWater == 0) {
             if (t->unkCCA[0] != 0) {
                 GammaHunter_PlayMotion(t, 6, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else {
                 GammaHunter_PlayMotion(t, 4, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             }
         }
         Vec3_Add(t->pos, t->slideStep, t->pos);

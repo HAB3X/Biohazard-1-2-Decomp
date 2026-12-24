@@ -9,13 +9,13 @@
 void GammaHunter_WalkRoute(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
         } else {
             GammaHunter_PlayMotion(t, 4, 0.0f);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 1) {
                 Enemy_UpdateRouteGoal(t, 0, t->routeGroup);
@@ -40,6 +40,7 @@ void GammaHunter_WalkRoute(Thing *t) {
             GammaHunter_StartAction(t, 1, 2);
             return;
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     }

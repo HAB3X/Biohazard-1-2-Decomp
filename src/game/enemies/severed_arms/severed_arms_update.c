@@ -43,14 +43,14 @@ void SeveredArms_Update(Thing *t) {
     }
     t->unkC29 = t->posture;
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
     t->enemyFlags &= ~8;
     D_006FFED0[t->act[0]](t);
-    t->moveFlags |= 0x25;
-    t->noFloor = 1;
+    t->moveFlags |= 0x25; /* for this frame: walls do not stop it, nothing can hit it, it is carried along */
+    t->noFloor = 1; /* it is not put on the floor */
     if (!t->skipRootMotion) {
         Char_RotatedDisplacement((DrawObjFull *)t);
     }
@@ -68,13 +68,13 @@ void SeveredArms_Init(Thing *t) {
     s32 start;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
-    t->noFloor = 1;
-    t->enemyFlags |= 0x201;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->node = 0xFF;
     t->nextNode = 0xFF;
     t->collMask = 0x20FFFF;
@@ -93,7 +93,7 @@ void SeveredArms_Init(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         return;
     }
     if (gEnemySets[set].dead & 3) {
@@ -102,8 +102,8 @@ void SeveredArms_Init(Thing *t) {
         t->act[1] = t->unkB9E;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->hp = 0;
-        t->visible = 0;
+        t->hp = 0; /* no health left */
+        t->visible = 0; /* not drawn */
     } else {
         start = sv->startStep;
         if (start != 0) {
@@ -112,7 +112,7 @@ void SeveredArms_Init(Thing *t) {
             t->act[1] = sv->startStep;
             t->act[2] = 0;
             t->act[3] = 0;
-            t->visible = 0;
+            t->visible = 0; /* not drawn */
             return;
         }
         SeveredArms_SetMotion(t, 0);
@@ -123,5 +123,5 @@ void SeveredArms_Init(Thing *t) {
         t->act[3] = 0;
         SeveredArms_SetStepTimers(t);
     }
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

@@ -63,7 +63,7 @@ void Thanatos_WaitStep(Thing *t) {
             case 2:
             case 3:
                 v->timer = 0x12C / gFrameStep;
-                if (func_006C4EE0(t) != 0) {
+                if (Thanatos_ShouldLeaveForTarget(t) != 0) {
                     t->act[0] = THANATOS_ACT_ROAM;
                     t->act[1] = 4;
                     t->act[2] = 0xFF;

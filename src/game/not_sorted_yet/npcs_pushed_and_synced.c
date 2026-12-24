@@ -53,7 +53,7 @@ s32 Npc_StepBeingPushed(Npc *n) {
         return 0;
     }
     if (--n->pushTime != 0) {
-        n->moveFlags |= 1;
+        n->moveFlags |= 1; /* for this frame: walls do not stop it */
         return 2;
     }
     *(Vec3 *)n->pos = *(Vec3 *)n->pushEnd;

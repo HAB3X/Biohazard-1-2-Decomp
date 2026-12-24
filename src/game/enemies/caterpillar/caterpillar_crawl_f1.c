@@ -26,7 +26,7 @@ s32 Caterpillar_StepMotionAndWait(DrawObjFull *o) {
     s16 n;
 
     if (o->unk1F2 == 3) {
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         n = o->timer1 - 1;
         o->timer1 = n;
         return n <= 0;
@@ -89,7 +89,7 @@ void Caterpillar_CrawlAlongRoute(Thing *t) {
                 Caterpillar_ChooseNext(t);
                 return;
             }
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         if (t->targetHidden != 0) {
             t->rot[1] = t->rot[1] + Enemy_TurnTowardPos(

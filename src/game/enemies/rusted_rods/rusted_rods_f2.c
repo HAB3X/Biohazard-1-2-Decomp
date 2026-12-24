@@ -22,7 +22,7 @@
 void RustedRods_RunFirstStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
     } else {
         D_00249730[o->act[1]](o);
     }
@@ -31,7 +31,7 @@ void RustedRods_RunFirstStepTable(DrawObjFull *o) {
 /* Hides the rods.
    File 2 only. */
 void RustedRods_Hide(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
 }
 
 /* Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods
@@ -40,7 +40,7 @@ void RustedRods_Hide(ActorF2 *a) {
 void RustedRods_RunSecondStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
     } else {
         D_00249734[o->act[1]](o);
     }

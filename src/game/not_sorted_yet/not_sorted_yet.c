@@ -45,13 +45,10 @@
 #include "enums/item_id.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
+#include "game_not_sorted_yet_types.h"
 
 /* An effect's part lists (Obj250L.partIds and parts).
    match: both are reached through one pointer; the members themselves are each addressed from the effect. */
-typedef struct {
-    s16 ids[16];
-    void *parts[16];
-} PartTab;
 
 typedef struct {
     u8 pad0[0x34];
@@ -738,7 +735,7 @@ void Room_StartColourEffects(void) {
     s32 k;
 
     for (i = 0, f = D_003632F0; i < D_003639A4[0]; i++, f++) {
-        p = Effect_SpawnWithOwner(NULL, func_00547680, 0, 1);
+        p = Effect_SpawnWithOwner(NULL, ColorProg_TickGlobal, 0, 1);
         if (p != NULL) {
             u8 *q = (u8 *)p;
 
@@ -1707,7 +1704,7 @@ void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
             if ((floorKind & 0x81) == 0x81) {
                 *(Vec3 *)up = *(Vec3 *)pos;
                 up[1] += 1.0f;
-                spawn_table_selected_actor_effect_and_position_notification_candidate(
+                Effect_SpawnTableHitWithSound(
                     h->owner, 0, up, h->effectKind);
             } else {
                 spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(

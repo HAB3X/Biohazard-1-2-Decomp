@@ -25,9 +25,9 @@ void Enemy58_BreakWithLightB(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
+        t->visible = 0; /* not drawn */
         pos = D_006FE4C8;
         Vec3_Add(&pos.x, &pos.x, t->pos);
         spawn_scaled_effect_by_table(2.0f, &pos.x, 1);

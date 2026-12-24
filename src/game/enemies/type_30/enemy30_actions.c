@@ -42,7 +42,7 @@ void dispatch_actor_60bd20_primary_one_target(Thing *t) {
         Enemy_PickTarget(t, 0xFA);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
     D_006DACD0[t->act[1]](t);
@@ -53,9 +53,9 @@ void dispatch_actor_60bd20_primary_one_target(Thing *t) {
 void Enemy30_Idle(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -78,14 +78,14 @@ void Enemy30_Idle(Thing *t) {
 void Enemy30_IdleTwoPart(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 1);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             if (--t->timer1 < 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 switch_motion_with_action_blend(t, 2);
             }
         } else if (Enemy_PickTarget(t, 0xFA)) {
@@ -106,9 +106,9 @@ void Enemy30_IdleTwoPart(Thing *t) {
 void Enemy30_ApproachStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 3);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1: {
         s16 n = t->timer1 - 1;
@@ -121,7 +121,7 @@ void Enemy30_ApproachStep(Thing *t) {
         } else {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
-        Actor_AdvanceMotionTracks(t, kOnePointTwo);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
     }
@@ -133,9 +133,9 @@ void Enemy30_ApproachStep(Thing *t) {
 void Enemy30_TurnToTargetStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 3);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1: {
         s16 n = t->timer1 - 1;
@@ -146,7 +146,7 @@ void Enemy30_TurnToTargetStep(Thing *t) {
         } else {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
-        Actor_AdvanceMotionTracks(t, kOnePointTwo);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
     }
@@ -156,7 +156,7 @@ void Enemy30_TurnToTargetStep(Thing *t) {
    Both games. */
 void Enemy30_Attack(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
     D_006DACF8[t->act[1]](t);
@@ -168,7 +168,7 @@ void Enemy30_Attack(Thing *t) {
 void Enemy30_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
     D_006DAD08[t->act[1]](t);
@@ -180,7 +180,7 @@ void Enemy30_RunHurtAction(Thing *t) {
 void Enemy30_PlayHurtMotion(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, t->act[3] + 9);
         break;
     case 1:
@@ -199,7 +199,7 @@ void Enemy30_Recoil(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 0xC);
         if (ref != NULL) {
             t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)ref->kind);
@@ -221,7 +221,7 @@ void Enemy30_Recoil(Thing *t) {
    Both games. */
 void Enemy30_Die(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
     D_006DAD20[t->act[1]](t);
@@ -233,7 +233,7 @@ void Enemy30_Die(Thing *t) {
 void Enemy30_GetUp(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 0xF);
         t->rot[1] = t->rot[1] - 0x8000;
         gEnemySetTimer[t->set] = 0xFF;
@@ -253,7 +253,7 @@ void Enemy30_GetUp(Thing *t) {
 void Enemy30_FallDown(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 0x11);
         break;
     case 1:
@@ -270,7 +270,7 @@ void Enemy30_FallDown(Thing *t) {
 void Enemy30_Recover(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 0x12);
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;

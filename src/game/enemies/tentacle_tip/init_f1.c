@@ -17,7 +17,7 @@ void TentacleTip_Init(Thing *t) {
     f32 s;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->castsShadow = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -28,7 +28,7 @@ void TentacleTip_Init(Thing *t) {
     *(ThingVec4 *)t->sphere = t->postureQuat;
     *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     t->enemyFlags |= 0x40;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 5;
@@ -48,19 +48,19 @@ void TentacleTip_Init(Thing *t) {
         t->act[1] = t->unkC2B - 1;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (t->act[1] == 8) {
             TentacleTip_SetStepTimers(t);
-            t->tellOthers = 1;
+            t->tellOthers = 1; /* (online) tell the other players' machines */
         }
     } else if (gEnemySets[t->set].unk45 & 1) {
         t->act[0] = 5;
         t->act[1] = 8;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         TentacleTip_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     } else {
         t->act[0] = TENTACLE_TIP_ACT_RUN_MOVE_ACTION;
         t->act[1] = 0;
@@ -70,7 +70,7 @@ void TentacleTip_Init(Thing *t) {
             t->hp = t->maxHp;
         }
         TentacleTip_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
     TentacleTip_StartBaseMotion(t);
 }

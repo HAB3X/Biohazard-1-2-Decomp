@@ -63,6 +63,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_00569450` | The button mashing of a held character: step 0 sets the count unkCDD from D_00729050 by character, steps 2 and 3 take its presses off and, at 0, go on to step ... |
 | `func_00569530` | Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4 (at 4, with the gauge empty and health ... |
 
+### [struggle_first_two_grabs.c](struggle_first_two_grabs.c)
+
+| Function | What it does |
+|---|---|
+| `Struggle_RunStepF2` | Runs a character's action 5 by its step, unless a motion change is pending |
+| `Struggle_StepGrab1And2` | Runs grab steps 1 and 2 of action 5: loads the character's struggle count from D_006E7840 row 1 or 2, answers hits and button-mash exhaustion across sub-steps ... |
+
 ### [struggle_mash_steps.c](struggle_mash_steps.c)
 
 | Function | What it does |

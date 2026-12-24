@@ -14,9 +14,9 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 void TentacleTip_WaitStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1: {
         s16 n = t->timer1 - 1;
@@ -25,7 +25,7 @@ void TentacleTip_WaitStep(Thing *t) {
         if (n < 0) {
             TentacleTip_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
     }

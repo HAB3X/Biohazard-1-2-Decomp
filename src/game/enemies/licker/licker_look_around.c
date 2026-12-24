@@ -36,7 +36,7 @@ void Licker_StepRandomHeadTrack(Person *o, s32 mode);
 void Licker_LookAroundStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         switch (((ModeView *)o)->posture) {
         case 0:
             Licker_SetMotion(o, 2, 0.0f);
@@ -48,7 +48,7 @@ void Licker_LookAroundStep(DrawObjFull *o) {
             Licker_SetMotion(o, 3, 0.0f);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         Licker_ClearLookHistory(&o->actor);
         o->timer0 = (random_number(1) % 30 + 0x1E) / gFrameStep;
         break;

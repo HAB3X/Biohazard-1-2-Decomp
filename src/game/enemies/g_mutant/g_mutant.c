@@ -249,7 +249,7 @@ void GMutant_PlayMotion7Step(Thing *t) {
         t->tellOthers = 0x41;
     /* falls through into step 0 */
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] = 0;
         GMutant_SetMotion(t, 7, 0, 0.0f, 10.0f);
         break;
@@ -288,9 +288,9 @@ void GMutant_PlayMotion6Step(Thing *t) {
 /* Action 4, dead: sets its flags, runs the step from the table and asks for event 0x59 when its counter runs out.
    Both games. */
 void GMutant_Dead(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->parts[33] |= 1;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     gGMutantAttacker = FIELD(t, s32, 0x11C);
     D_006E0550[t->act[1]](t);
     if (Enemy_TickEverySecond(t) != 0) {

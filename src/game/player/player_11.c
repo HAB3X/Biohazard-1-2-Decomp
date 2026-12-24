@@ -24,6 +24,7 @@
 #include "game_player_decls.h"
 #endif
 #include "player_11_decls.h"
+#include "game_player_types.h"
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 f32 Player_GetVirusPercent(void);
@@ -38,10 +39,6 @@ extern u8 D_006DC4A8[];
 void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 
-typedef struct {
-    u8 pad00[0x12];
-    s16 alignFrames; /* 0x12: frames left of the alignment */
-} AlignFramesView;
 #ifndef VERSION_F2   /* File 2's copy is in SLPM_656.92/game/m_more4.c */
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 #endif

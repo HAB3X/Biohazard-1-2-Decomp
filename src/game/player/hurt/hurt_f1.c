@@ -39,18 +39,21 @@ void Actor_StepFall(DrawObjFull *o) {
     Vec3 below;
     ModelRoot *root;
 
+    /* for this frame: it keeps its floor, nothing can hit it, its animation moves it unscaled, flag 0x10 (not known
+       yet) */
     o->moveFlags |= 0x1E;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x31;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
-        o->act[2]++;
+        o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -75,8 +78,9 @@ void Actor_StepFall(DrawObjFull *o) {
                 o->act[2] = 0x1E;
             }
         }
-        request_random_actor_sound_variant(o);
+        request_random_actor_sound_variant(o); /* one of two sounds, at random */
         Effect_RecordHeight(&((Enemy *)o)->actor);
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[2]) {
         case 0x1E:
@@ -90,18 +94,18 @@ void Actor_StepFall(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)D_006DC208);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     case 0xA:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         if (o->act[3] != 0) {
             o->unk4E4[0] = 0;
         }
         return;
     case 0xB:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
         *(f32 *)&o->unk4E4[1] = -18.0f / (f32)(gOptions.halfRate ? 1 : 2);
         o->unk4E4[2] = 0;
@@ -113,20 +117,21 @@ void Actor_StepFall(DrawObjFull *o) {
             *(f32 *)&o->unk4E4[1] = 0.0f;
             o->unk4E4[2] = 0;
             o->pos[1] = o->waterY;
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             play_footstep_sound(o, 2);
         }
         return;
     case 0xD:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1019, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         Eff_SpawnWaterSplash(o, 1);
         return;
     case 0xE:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         return;
     case 0xF:
@@ -134,16 +139,17 @@ void Actor_StepFall(DrawObjFull *o) {
         o->act[1] = 0x4A;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         return;
     case 0x14:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         return;
     case 0x15:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1042, 2.0f, 0.0f);
         Effect_Spawn41AtActor(o);
@@ -151,7 +157,7 @@ void Actor_StepFall(DrawObjFull *o) {
         return;
     case 0x16:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         o->moveFlags &= ~2;
         return;
@@ -161,7 +167,7 @@ void Actor_StepFall(DrawObjFull *o) {
         return;
     case 0x1E:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer0 = gOptions.halfRate ? 0x3C : 0x78;
             o->accel[0] = 0.0f;
             o->accel[1] = -8.0f / (f32)(gOptions.halfRate ? 1 : 2);
@@ -186,16 +192,16 @@ void Actor_StepFall(DrawObjFull *o) {
         *(f32 *)&o->unk4E4[1] = 0.0f;
         o->unk4E4[2] = 0;
         o->status |= 0x120;
-        o->hp = 0;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->hp = 0; /* no health left */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 5;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->status |= 0x1000;
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         break;
     default:
         break;

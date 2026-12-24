@@ -40,6 +40,7 @@
 #include "game_player_decls.h"
 #include "player_3_decls.h"
 #include "enums/actor_type.h"
+#include "game_player_types.h"
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
@@ -90,15 +91,7 @@ static inline f32 Value(f32 x) {
     return x;
 }
 
-typedef struct CurveRef {
-    void *keys;
-    s32 count;
-} CurveRef;
 
-typedef struct CurveMatrixOwner {
-    u8 unk0[0x180];
-    f32 matrix[16];     /* 0x180 */
-} CurveMatrixOwner;
 
 /* The object whose texture is scrolled: the u and v offsets are at 0x228 and 0x22C. */
 typedef struct UvOwner {
@@ -150,7 +143,7 @@ s32 Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound, s32 vary,
 
 void Char_StartJointAction(DrawObjFull *o, s32 a);
 
-void send_local_player_actor_full_or_auxiliary_state_event_candidate(DrawObjFull *o, s32 kind);
+void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
 void Char_LetGoOfItem(DrawObjFull *o, s32 slot);
 
 void Msg_MarkPlayerAcknowledged(u8 a, u8 *b);
@@ -1317,9 +1310,9 @@ void Player_ForceDead(s32 restore) {
     p->act[3] = 0;
     Char_SaveStart(p);
     p->status |= 0x1000;
-    send_local_player_actor_full_or_auxiliary_state_event_candidate(p, 1);
+    Char_SendOwnUpdate(p, 1);
     if (p->itemEvents != 0) {
-        send_local_player_actor_full_or_auxiliary_state_event_candidate(p, 7);
+        Char_SendOwnUpdate(p, 7);
         p->itemEvents = 0;
     }
     if (restore == 1) {

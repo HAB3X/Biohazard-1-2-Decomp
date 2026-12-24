@@ -45,10 +45,10 @@ void QueenLeech_StaggerStep(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             if (t->knockDown >= 0x3E8) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 QueenLeech_StartMotion(t, 2, 0xA, 0, 0.0f);
                 Actor_ClearTrackRestartMarks(t);
             } else {
@@ -57,7 +57,7 @@ void QueenLeech_StaggerStep(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             QueenLeech_ChooseNext(t, 0);
         }
@@ -72,10 +72,10 @@ void QueenLeech_GlideToSavedSpotStep(Thing *t) {
     SlideView *p = (SlideView *)t;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         p->count = 0x14;
         p->step[0] /= (f32)p->count;
         p->step[1] /= (f32)p->count;
@@ -83,14 +83,14 @@ void QueenLeech_GlideToSavedSpotStep(Thing *t) {
         p->yawStep /= p->count;
         if (p->alt != 0) {
             QueenLeech_StartMotion(t, 6, 0xA, 0, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         } else {
             QueenLeech_StartMotion(t, 5, 0xA, 0, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, p->step, t->pos);
         t->rot[1] += p->yawStep;
         if (--p->count <= 0) {

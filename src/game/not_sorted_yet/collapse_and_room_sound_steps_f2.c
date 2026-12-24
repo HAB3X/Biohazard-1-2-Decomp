@@ -33,24 +33,27 @@ void Actor_QueueReaction(Thing *t, s32 code);
    plays its death sound for the machine that runs it. Identical to Char_StartCollapseB.
    File 2 only. */
 void Char_StartCollapseA(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->status |= 0x140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -66,24 +69,27 @@ void Char_StartCollapseA(DrawObjFull *o) {
    plays its death sound for the machine that runs it. Identical to Char_StartCollapseA.
    File 2 only. */
 void Char_StartCollapseB(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->status |= 0x140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -124,8 +130,8 @@ void Task_StartRoomSoundB(void *task) {
    File 2 only. */
 void Enemy_RunFrameUnhittable(Thing *t) {
     t->moveFlags = 0x17;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x309;
     jtbl_007502E0[t->act[0]](t);
 }

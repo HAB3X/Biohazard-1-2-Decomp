@@ -40,7 +40,7 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -64,7 +64,7 @@ void Dog_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     Dog_StartStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Puts the dog's upper body straight by clearing its turn offsets.
@@ -137,7 +137,7 @@ void Dog_StartTurnToTargetSide(Thing *t) {
         Dog_ChangeMotion(t, VER(9, 8), 0.0f);
         t->turnStep = gFrameStep * 0x139;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_update_f2.c. */
@@ -149,6 +149,6 @@ void Dog_StartSetupMotion(Thing *t) {
         Enemy_StartMotion(t, 0x2B, 102.0f, 0.0f);
     } else {
         Enemy_StartMotion(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }

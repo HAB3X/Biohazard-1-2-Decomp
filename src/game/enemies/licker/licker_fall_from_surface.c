@@ -49,12 +49,12 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x26, 0.0f);
         return;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             v->unkBA5 = 1;
             height = o->pos[1] - (D_00239E80 + v->surfaceOfs);
             v->dropHeight = height;
@@ -65,7 +65,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
             Char_BounceHeadingOffWall(&o->actor, v->refVec);
             Licker_StartFall(o, v->dropHeight, -10.0f);
             Licker_SetMotion(o, 0x27, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         return;
     case 2:
@@ -76,7 +76,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
             o->pos[1] = D_00239E80 + v->surfaceOfs;
             Licker_ChangeAction(o, 4, 0);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

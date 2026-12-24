@@ -17,7 +17,7 @@ void dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candi
 void Zombie_Update(Thing *t);
 void Dog_Update(Thing *t);
 void Enemy_RunActionByParity(Thing *t);
-void update_actor_6cf0c0_alignment_contacts_state_and_root_motion_candidate(Thing *t);
+void GiantSpider_Update(Thing *t);
 void Moth_Update(Enemy *t);
 void Caterpillar_Update(Thing *t);
 void Crowd_Update(Thing *t);

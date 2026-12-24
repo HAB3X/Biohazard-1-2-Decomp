@@ -8,6 +8,43 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [align_wait_then_move_f2.c](align_wait_then_move_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_AlignWaitThenMoveF2` | Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands |
+
+### [char_step_being_revived_f1.c](char_step_being_revived_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepBeingRevived` | Steps 0xA3 to 0xAC of a character being helped up: while the partner is in its helping steps (0x98 to 0xA1) it holds motion kind 0x3B, logging event 6 with the ... |
+
+### [char_step_tilt_turn_f2.c](char_step_tilt_turn_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepTiltTurnF2` | Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion |
+
+### [door_entry_and_revive.c](door_entry_and_revive.c)
+
+| Function | What it does |
+|---|---|
+| `Char_GoToSpotThenPlayMotionF2` | Goes to a spot, plays motion D_0071DD10 without a shadow and goes on to step 0x81 |
+| `func_00607140` | Moves sideways (step 0x82 to one side, others to the other) without a shadow; what the probe to that side finds stops the movement or sends o on to step 0x80 |
+| `Char_WalkToSpotThenPlayDoorEntry` | Starts an interaction at a door: walks to its spot (unless within 40), plays the entry motion (one for door type 0x18 and one for the others) while sliding ... |
+| `Char_EndInteractionAndWaitF2` | Ends an interaction and holds its waiting motion, one for door type 0x18 and one for the others |
+| `func_0060A420` | Plays motion D_0071DE98 at a room grid object; when the object is gone o stands |
+| `func_0060A650` | Plays the room grid object's sound and motion D_0071DEA0, sends request 4 about the object, then stands |
+| `func_0060A960` | Sends request 4 about the room grid object o uses, plays motion D_0071DEA8, then stands |
+| `func_0060B070` | Ends o's push of a room grid object: turns o square to the grid and holds motion D_0071DEB0; when the object is gone o stands |
+
 ### [play_visual_descriptors_f1.c](play_visual_descriptors_f1.c)
 
 **File 1 only.**

@@ -89,30 +89,30 @@ void GiantBee_DartAttackStep(Thing *t) {
     Vec3 v;
     void *tg = t->target;
     t->posture = 3;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     if (tg != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 0xF;
             t->unkD0 = 2.0f;
             GiantBee_PlayMotion(t, 8, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             break;
         case 1:
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
             t->pos[1] += t->unkD0;
             t->rot[1] += S16_ClampAbs(t->targetAngle, 0x800);
             if (--t->timer1 <= 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 GiantBee_PlayMotion(t, 0xB, 0.0f);
-                Actor_SetTrackRestartMarks(t);
+                Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             }
             break;
         case 2:
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
             if (!(t->layers[0].frame < 24.0f)) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 v = D_006FC240;
                 flvecRotY(&v.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
                 *(Vec3 *)&t->unkCC = v;
@@ -122,7 +122,7 @@ void GiantBee_DartAttackStep(Thing *t) {
             }
             break;
         case 3:
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
             Vec3_Add((f32 *)t->pos, (f32 *)t->pos, (f32 *)&t->unkCC);
             if (t->floorKind != FLOOR_KIND_NONE) {
                 if (!(t->floorY < t->pos[1])) {
@@ -130,13 +130,13 @@ void GiantBee_DartAttackStep(Thing *t) {
                 }
             }
             if (Enemy_HasTouchedCharacter(t)) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->parts[33] |= 1;
                 request_spatial_actor_sound_bank12(t, 8, 0);
                 GiantBee_PlayMotion(t, 0xC, 0.0f);
             } else if (--t->timer1 <= 0 ||
                     GiantBee_FindWallAhead(t, &hit, &normal, 0, 50.0f)) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->parts[33] |= 1;
                 GiantBee_PlayMotion(t, 0xC, 0.0f);
             }

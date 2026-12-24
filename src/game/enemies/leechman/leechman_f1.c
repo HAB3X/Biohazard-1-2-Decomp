@@ -83,9 +83,9 @@ void Leechman_WalkAlongRouteStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 2, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         if (t->prevAct[0] != 1 || t->prevAct[1] != 3) {
             Enemy_UpdateRouteGoal(t, 0, t->unkB9D);
         } else {
@@ -104,6 +104,7 @@ void Leechman_WalkAlongRouteStep(Thing *t) {
         } else if (Leechman_IsFacingDoor((DrawObjFull *)t) != 0) {
             Leechman_StartAction(t, 1, 0xD);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     }
@@ -139,7 +140,7 @@ void Leechman_Update(Thing *t) {
         }
     }
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -245,12 +246,12 @@ void Leechman_EmergeAtSpawnPoint(Thing *t) {
     s8 point;
     u8 room;
 
-    t->moveFlags |= 0xD;
+    t->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
-        t->skipRootMotion = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (gRoomLeechmanPointCounts[t->room] > 0) {
             room = t->room;
             delays = D_0023A8A8;
@@ -269,10 +270,10 @@ void Leechman_EmergeAtSpawnPoint(Thing *t) {
         }
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (--t->timer1 < 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             Leechman_PlayMotion(t, 5, 0.0f);
         }
         break;
@@ -296,7 +297,7 @@ void Leechman_Init(Thing *t) {
     u8 c;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -307,7 +308,7 @@ void Leechman_Init(Thing *t) {
     t->postureQuat = *src;
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 0xB;
@@ -336,13 +337,13 @@ void Leechman_Init(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     } else if (t->unkC2B != 0) {
         t->act[0] = LEECHMAN_ACT_HIDDEN;
         t->act[1] = t->unkC2B - 1;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     } else {
         if (gEnemySets[c].dead & 3) {
             t->act[0] = LEECHMAN_ACT_DOWN;
@@ -353,7 +354,7 @@ void Leechman_Init(Thing *t) {
                 t->act[1] = 0;
             }
             Leechman_SetStepTimers(t);
-            t->tellOthers = 1;
+            t->tellOthers = 1; /* (online) tell the other players' machines */
         } else {
             t->act[0] = 1;
             t->act[1] = 0;
@@ -363,7 +364,7 @@ void Leechman_Init(Thing *t) {
                 t->hp = t->maxHp;
             }
             Leechman_SetStepTimers(t);
-            t->tellOthers = 1;
+            t->tellOthers = 1; /* (online) tell the other players' machines */
         }
     }
     Leechman_SetStartMotion(t);
@@ -424,7 +425,7 @@ void Leechman_RunAction1(Thing *t) {
         t->unkC37 = 1;
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
     D_006D6F40[t->act[1]](t);
 }
@@ -435,9 +436,9 @@ void Leechman_RunAction1(Thing *t) {
 void Leechman_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
@@ -449,7 +450,7 @@ void Leechman_IdleStep(Thing *t) {
         }
         break;
     case 5:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 10, 0.0f);
         break;
     case 6:
@@ -458,7 +459,7 @@ void Leechman_IdleStep(Thing *t) {
         }
         break;
     case 10:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 11, 0.0f);
         break;
     case 11:

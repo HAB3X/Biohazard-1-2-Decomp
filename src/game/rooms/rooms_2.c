@@ -517,7 +517,7 @@ void Crow_Update(Thing *actor) {
     o->noHit = 0;
     o->syncCode = 0;
     if (o->subFlag != 0) {
-        o->moveFlags |= 0x21;
+        o->moveFlags |= 0x21; /* for this frame: walls do not stop it, it is carried along */
     }
     Enemy_UpdateTargetRelation(actor, o->target);
     Enemy_DecayKnockDown(actor);

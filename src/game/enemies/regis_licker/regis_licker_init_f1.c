@@ -19,7 +19,7 @@ void RegisLicker_Init(RegisInitView *o) {
     u8 seconds;
 
     Mtx_SetAngles(o->angleX, o->angleY, o->angleZ, (Mat44 *)o->rot);
-    o->visible = 1;
+    o->visible = 1; /* drawn */
     o->castsShadow = 1;
     o->scale = 1.0f;
     o->unkC80 = 0;

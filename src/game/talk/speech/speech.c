@@ -809,7 +809,7 @@ void Talk_SayPicked(DrawObjFull *p) {
         if (p->type == ACTOR_TYPE_PLAYER) {
             if (p->kind == gGame.playerNo && r != 0) {
                 p->talkWait = gOptions.halfRate != 0 ? 30 : 60;
-                Char_SendUpdate(p, 0xB);
+                Char_SendUpdate(p, 0xB); /* (online) tell the other players' machines (update kind 0xB) */
             }
         }
         p->unkDAA = 1;

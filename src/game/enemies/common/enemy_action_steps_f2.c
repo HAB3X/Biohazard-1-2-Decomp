@@ -51,8 +51,8 @@ s32 Enemy_GoToNearestItem(ActorF2 *a) {
 void Enemy_RunAction(ActorF2 *a) {
     f32 size;
 
-    a->noHitTimer = 0xFF;
-    a->noFloor = 1;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    a->noFloor = 1; /* it is not put on the floor */
     a->enemyFlags |= 0x301;
     if (a->act[2] == 0) {
         a->castsShadow = 1;

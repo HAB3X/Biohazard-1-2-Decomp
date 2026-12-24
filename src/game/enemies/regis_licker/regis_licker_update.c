@@ -41,18 +41,18 @@ static inline u32 MaskedBits(u32 set, u32 mask) {
 void RegisLicker_CollapseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0x14, 0.0f);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0x11, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (gOptionsScenario[0] == 2 && gOptionsScenario[1] == 0x23) {
             u8 id = t->params[0];
 
@@ -62,7 +62,7 @@ void RegisLicker_CollapseStep(Thing *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -78,7 +78,7 @@ void RegisLicker_Update(Thing *t) {
 
     *(Angles4 *)t->prevRot = *(Angles4 *)t->rot;
     t->moveFlags = 0x17;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~VER(0x100, 0x2100);
@@ -125,7 +125,7 @@ void RegisLicker_Update(Thing *t) {
 void RegisLicker_FallToFloorStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0x12, 0.0f);
 #ifndef VERSION_F2
         if (gOptionsScenario[0] == 2 && gOptionsScenario[1] == 0x23 && !(gWorldState.flagBanks[6][9] & 0x4000)) {
@@ -135,20 +135,20 @@ void RegisLicker_FallToFloorStep(Thing *t) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 0x13, 0.0f);
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->pos[1] = t->floorY;
         RegisLicker_StartMotion(t, 0x10, 0.0f);
         break;

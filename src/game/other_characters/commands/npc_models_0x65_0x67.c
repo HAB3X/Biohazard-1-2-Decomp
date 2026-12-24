@@ -65,7 +65,7 @@ void Npc67_Init(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 

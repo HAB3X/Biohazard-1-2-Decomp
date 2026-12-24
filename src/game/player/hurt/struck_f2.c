@@ -36,29 +36,31 @@ void Char_StepStruckF2(DrawObjFull *o) {
     s32 hit;
     f32 zero[3];
 
-    o->moveFlags |= 8;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     if (o->hitStrength) {
-        o->noHitTimer = 0xFF;
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     if (o->hitFlags & 1) {
         o->noHitTimer = 0;
     }
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         if (o->hitStrength == 0) {
             o->noHitTimer = gOptions.halfRate ? 5 : 10;
         }
         if (o->hitFlags & 1) {
             request_class0_actor_sound(o, random_number(1) % 2 + 8);
         } else {
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
+            /* the hit effect on a random part of the body */
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         if (o->unk13D == 0xC) {
@@ -82,7 +84,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 }
                 break;
             default:
-                by = Char_Get(o->hitterType, o->hitterIndex);
+                by = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
                 break;
             }
             if (by == NULL || by->active == 0) {
@@ -167,12 +169,12 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 Char_StartMotion(o, motion, 0.0f, 10.0f);
                 if (o->hitStrength == 2) {
                     o->act[2] = 3;
-                    Actor_SetTrackRestartMarks(o);
+                    Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
                 }
             }
         } else {
             o->act[2] = 10;
-            o->moveFlags |= 7;
+            o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
             zero[0] = 0.0f;
             zero[1] = 0.0f;
             zero[2] = 0.0f;
@@ -182,28 +184,29 @@ void Char_StepStruckF2(DrawObjFull *o) {
             o->pos[2] = o->probeHit[2] + 50.0f * Angle_Cos16(way);
             o->act[3] = o->rot[1] - way >= 0x8000;
             o->rot[1] = way;
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->motionTracks[1].event & 0x40) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 20.0f); /* the standing animation, blended in over 20 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 3:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         d = &gFlightDefs[o->act[3]];
         frames = o->motionTracks[0].unk8;
         if (frames == 0.0f) {
@@ -216,8 +219,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
         o->accel[2] = d->brake / FRAME_STEPS;
     case 4:
         d = &gFlightDefs[o->act[3]];
-        o->moveFlags |= 0xA;
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, its animation moves it unscaled */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 4.0f)) {
             *(Vec3 *)o->pushLocal = *(Vec3 *)o->vel;
             o->pushLocal[2] *= o->act[3] ? 1.0f : -1.0f;
@@ -235,7 +238,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         if (o->pos[1] + o->vel[1] < floor) {
             o->moveFlags &= ~2;
             if (!(o->motionTracks[0].frame < o->motionTracks[0].unk8)) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 break;
             }
         }
@@ -258,7 +261,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 break;
             case 2:
                 o->act[2] = 10;
-                o->moveFlags |= 7;
+                o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                 or_primary_motion_track_flags_82(o);
                 Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] ? 12 : 11) * 8]);
                 break;
@@ -266,7 +270,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         }
         break;
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         d = &gFlightDefs[o->act[3]];
         Char_StartMotion(o, o->act[3] ? 0x1040 : 0x1042, 0.0f, 10.0f);
         o->timer0 = FRAMES(d->slideFrames);
@@ -289,25 +293,26 @@ void Char_StepStruckF2(DrawObjFull *o) {
         }
         break;
     case 10:
-        o->act[2]++;
-        o->moveFlags |= 7;
+        o->act[2]++; /* on to the next piece */
+        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] == 0 ? 11 : 12) * 8]);
         break;
     case 11:
-        o->moveFlags |= 7;
+        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 12:
-        o->moveFlags |= 7;
+        o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         o->act[0] = 1;
         o->act[1] = 0x81;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         break;
     case 0xFF:
         func_0063C500(o, 0);

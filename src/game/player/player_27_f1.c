@@ -154,7 +154,7 @@ void build_actor_matrix_from_deltas(Thing *t) {
 
     flmatInit(m);
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
-    if (FIELD(t, u8, 0xBA3) != 0) {
+    if (t->posture != 0) {
         flQuatCnv((f32 *)((u8 *)t + 0xD18), q);
         flmatMul33_2(m, q);
     }

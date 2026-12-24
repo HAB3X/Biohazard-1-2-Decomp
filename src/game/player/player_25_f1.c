@@ -90,7 +90,7 @@ typedef struct {
 } PlayerFrameView;
 
 s32 Grid_FindUnder(u8 *area, f32 *pos);
-void send_local_player_actor_full_or_auxiliary_state_event_candidate(DrawObjFull *o, s32 what);
+void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
 
 /* The play record: distance moved and frames spent in each condition. */
 
@@ -477,8 +477,8 @@ void Player_BecomeZombie(DrawObjFull *o) {
         }
         if (is_locally_controlled_actor(o) == 1) {
             announce_own_player_left_room(o->kind);
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 1);
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 7);
+            Char_SendOwnUpdate(o, 1);
+            Char_SendOwnUpdate(o, 7);
         }
     }
 }

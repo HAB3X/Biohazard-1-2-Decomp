@@ -45,28 +45,30 @@ void Char_StepShoved2(DrawObjFull *o) {
     u8 *t;
     s16 idx;
 
-    o->moveFlags |= 0x18;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        t = Char_Get(V(o)->contact[0], V(o)->contact[1]);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
         if (t == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         side = !(V(o)->facingFlags & 0x80);
@@ -81,13 +83,14 @@ void Char_StepShoved2(DrawObjFull *o) {
             o->rot[1] = yaw + 0x8000;
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_007190A0 + idx * 8);
-        request_random_actor_sound_variant(o);
+        request_random_actor_sound_variant(o); /* one of two sounds, at random */
+        /* the hit effect on a random part of the body */
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
@@ -112,28 +115,30 @@ void Char_StepShoved4(DrawObjFull *o) {
     u8 *t;
     s16 idx;
 
-    o->moveFlags |= 0x18;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        t = Char_Get(V(o)->contact[0], V(o)->contact[1]);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
         if (t == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         side = !(V(o)->facingFlags & 0x80);
@@ -148,13 +153,14 @@ void Char_StepShoved4(DrawObjFull *o) {
             o->rot[1] = yaw + 0x8000;
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F30 + idx * 8);
-        request_random_actor_sound_variant(o);
+        request_random_actor_sound_variant(o); /* one of two sounds, at random */
+        /* the hit effect on a random part of the body */
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
@@ -179,28 +185,30 @@ void Char_StepShoved3(DrawObjFull *o) {
     u8 *t;
     s16 idx;
 
-    o->moveFlags |= 0x18;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        t = Char_Get(V(o)->contact[0], V(o)->contact[1]);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
         if (t == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         side = !(V(o)->facingFlags & 0x80);
@@ -215,13 +223,14 @@ void Char_StepShoved3(DrawObjFull *o) {
             o->rot[1] = yaw + 0x8000;
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00719100 + idx * 8);
-        request_random_actor_sound_variant(o);
+        request_random_actor_sound_variant(o); /* one of two sounds, at random */
+        /* the hit effect on a random part of the body */
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:

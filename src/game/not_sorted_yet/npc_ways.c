@@ -44,7 +44,7 @@
 #include "npc_ways_decls.h"
 
 void Char_RunSecondaryAction(DrawObjFull *o);
-void select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+s32 Item_SelectUseAction(DrawObjFull *o);
 s32 Npc_ClassifyTargetYaw(DrawObjFull *o, s16 ang, s16 w);
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
 void Char_TurnToward(DrawObjFull *o, s32 a);
@@ -386,7 +386,7 @@ void Npc_WayAimAndFire(DrawObjFull *o) {
     case 1:
         o->wayStep++;
         if (o->act[0] == 2) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep = 3;
         } else if (o->act[0] == 1) {
             o->act[0] = 2;
@@ -401,7 +401,7 @@ void Npc_WayAimAndFire(DrawObjFull *o) {
     case 2:
         Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep++;
         }
         break;
@@ -467,7 +467,7 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
         if (o->act[0] == 2) {
             o->unk24 = Char_PickAimTarget(o);
             if (o->act[1] == 1) {
-                select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+                Item_SelectUseAction(o);
                 o->wayStep = 3;
             } else {
                 o->act[0] = 2;
@@ -496,7 +496,7 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
 #endif
         Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep++;
         }
         break;
@@ -517,7 +517,7 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
     case 4:
         Char_RunSecondaryAction(o);
         if (--((Npc *)o)->unk113C != 0) {
-            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            Item_SelectUseAction(o);
             o->wayStep = 3;
             o->unk24 = Char_PickAimTarget(o);
 #ifdef VERSION_F2

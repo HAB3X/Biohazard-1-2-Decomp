@@ -9,4 +9,18 @@ typedef struct {
     s16 crossTimer;     /* 0xC: door crossing countdown */
 } ThanatosCrossTimerView;
 
+typedef struct {
+    s16 v[4];
+} ThanatosRot4;
+
+typedef struct {
+    u8 pad0[VER(0xC44, 0xC60)];
+    Vec3 goal;              /* 0xC44, File 2 0xC60 */
+} GoalView;
+
+typedef struct {
+    u8 pad0[VER(0xD58, 0xD74)];
+    f32 jump[3];        /* 0xD58 */
+} ThanatosJumpView;
+
 #endif

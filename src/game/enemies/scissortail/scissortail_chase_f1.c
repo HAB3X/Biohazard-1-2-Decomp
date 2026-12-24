@@ -38,9 +38,9 @@ void chase_target_using_motion8_route_goal(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (o->prevAct[0] != 1 || o->prevAct[1] != 6) {
                 Enemy_UpdateChaseGoal(o, 0);
@@ -65,7 +65,7 @@ void chase_target_using_motion8_route_goal(Thing *o) {
             }
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -81,9 +81,9 @@ void chase_target_using_motion9_route_goal(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 9);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (o->prevAct[0] != 1 || o->prevAct[1] != 7) {
                 Enemy_UpdateChaseGoal(o, 0);
@@ -108,7 +108,7 @@ void chase_target_using_motion9_route_goal(Thing *o) {
             }
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -124,9 +124,9 @@ void retreat_with_motion8_opposite_target(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         t = o->timer1 - 1;
@@ -137,7 +137,7 @@ void retreat_with_motion8_opposite_target(Thing *o) {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed);
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
         break;
     case 0xA:
         o->act[2] = 0;
@@ -152,9 +152,9 @@ void retreat_with_motion9_opposite_target(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 9);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         t = o->timer1 - 1;
@@ -165,7 +165,7 @@ void retreat_with_motion9_opposite_target(Thing *o) {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed2);
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1); /* move the animation on by one frame */
         break;
     case 0xA:
         o->act[2] = 0;
@@ -181,8 +181,8 @@ void Scissortail_KeepHidden(Thing *t) {
 
     if (t->unkC37 != 0) {
         if (!(t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION && t->act[1] == 0xD)) {
-            t->visible = 0;
-            t->noHitTimer = 0xFF;
+            t->visible = 0; /* not drawn */
+            t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             if (gGamePlayerNo[0] == get_first_room_owner(t->room)) {
                 n = t->timer3 - 1;
                 t->timer3 = n;

@@ -81,7 +81,7 @@ void func_006A54C0(Npc *n) {
    File 2 only. */
 void func_006A55F0(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
@@ -106,7 +106,7 @@ void func_006A5660(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);
@@ -151,7 +151,7 @@ static inline void request_command_phase_move(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 8;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
@@ -190,13 +190,13 @@ void GiantBee_Init(Thing *t) {
     s32 sub;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
     t->noFloor = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->shadowDef = NULL;
     t->hitShape = D_0023B090[1];
     t->postureQuat = *D_006F4C98[0]->src;
@@ -263,7 +263,7 @@ void GiantBee_Init(Thing *t) {
         t->act[1] = t->unkC2B;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         return;
     } else {
         if (t->posture == 1 || t->posture == 2) {
@@ -277,9 +277,9 @@ void GiantBee_Init(Thing *t) {
                 t->act[1] = 0;
                 t->act[2] = 0;
                 t->act[3] = 0;
-                t->noFloor = 1;
+                t->noFloor = 1; /* it is not put on the floor */
                 GiantBee_PlayMotion(t, 0, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else {
                 t->posture = 0;
             }
@@ -294,17 +294,17 @@ void GiantBee_Init(Thing *t) {
             t->act[2] = 0;
             t->act[3] = 0;
             GiantBee_PlayMotion(t, 0, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else if (t->posture == 3) {
             t->act[0] = 1;
             t->act[1] = 0xB;
             t->act[2] = 0;
             t->act[3] = 0;
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             GiantBee_PlayMotion(t, 2, 48.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
     }
     GiantBee_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

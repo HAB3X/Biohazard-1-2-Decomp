@@ -128,17 +128,36 @@ void func_005625B0(ActorF2 *a, u8 act, u8 step) {
     a->unkC54 = 0x18;
 }
 
-/* Sets the timers of a new step: action 1 step 0 picks one of three variants and waits 300 to 479 frames; action 3
-   step 0 picks a variant; action 4 step 0 waits by the difficulty.
-   File 2 only. */
+/* Sets an enemy's timers when it starts a new step.
+
+   What the player sees: the enemy waits a random time before its next move, so it does not act like clockwork.
+   When the game runs it: each time this enemy changes its action or step (func_005625B0 above calls it), and when it
+   answers a hit.
+   In: a, the enemy. (This file sits in the "player" folder by mistake; which enemy it is for has not been worked out
+   yet.)
+   Out: nothing; the enemy's timer and variant are set.
+
+   By action and step:
+        action 1, step 0   one of three variants at random (act[3]), and a wait of 5 to 8 seconds
+        action 3, step 0   one of three variants at random
+        action 4, step 0   a wait that depends on the difficulty
+        anything else      no wait
+
+   The function has no name yet (func_ and its place in memory).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00562600(ActorF2 *a) {
-    a->timer1 = 0;
+    a->timer1 = 0; /* no wait unless a case below sets one */
     if (a->act[0] == 1 && a->act[1] == 0) {
+        /* A random number from 0 to 2 picks the variant. The wait is 300 to 479 ticks (a tick is a sixtieth of a
+           second), divided by the ticks in a frame to make frames. */
         a->act[3] = (u16)random_number(1) % 3;
         a->timer1 = ((u16)random_number(1) % 180 + 300) / gFrameStep;
     } else if (a->act[0] == 3 && a->act[1] == 0) {
         a->act[3] = (u16)random_number(1) % 3;
     } else if (a->act[0] == 4 && a->act[1] == 0) {
+        /* unkC47 says which row of difficulty waits this enemy uses */
         a->timer1 = Enemy_RollWaitByDifficulty((Thing *)a, a->unkC47);
     }
 }
@@ -203,7 +222,7 @@ void func_0058C3C0(DrawObjFull *o) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        Vec3_Add((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        Vec3_Add(o->pos, l->delta, o->pos);
         o->rot[1] = o->rot[1] + l->turn;
         if (--l->count <= 0) {
             *(Vec3 *)o->pos = *(Vec3 *)l->savedPos;
@@ -948,7 +967,7 @@ void func_006F5A10(Thing *t) {
    File 2 only. */
 void func_006F64C0(Thing *t) {
     /* match: the test reads through an integer address, so the store does not share its base register. */
-    if (*(s16 *)((s32)t + 0xC) != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
+    if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
         func_005B29C0(t, 0);
         t->timer0 = 0;
     }
@@ -1244,7 +1263,7 @@ void func_00707EC0(Thing *t) {
 /* Tells whether the actor's saved action (0xCDA) is 1, 5 or 6; the two branches on its definition test the same.
    File 2 only. */
 s32 func_00708D00(Thing *t) {
-    u8 act = FIELD(t, u8, 0xCDA);
+    u8 act = t->slideAct[0];
 
     if (act == 1) {
         return 1;

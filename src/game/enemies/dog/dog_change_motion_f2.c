@@ -31,14 +31,16 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
         } else if (motion == 0x25) {
             blend = 10.0f;
         } else if (motion == 0x14) {
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         } else if (cur == 0x25 || motion == 0x26) {
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         }
         Enemy_StartMotionF2(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }

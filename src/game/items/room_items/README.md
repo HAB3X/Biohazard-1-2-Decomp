@@ -43,7 +43,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `find_logical_resource` | The slot of the item at place (> 0) |
 | `ItemPlace_Restore` | The item at place is placed again (flag 1, not 0x200000): its thing made if it hasn't one |
 | `ItemPlace_Take` | The item at place is taken: no longer placed, its thing and its (unk20) gone |
-| `ItemSlot_NewOwned` | A new item id (count of it) that character who holds |
+| `ItemSlot_NewOwned` | Makes a new item that a character is holding (not one lying in a room) |
 | `ItemPlace_Show` | The item at place: shown (lying here: its thing made) |
 | `ItemSlot_PlaceAgain` | The item at place is placed again (flag 1) and, lying in this room, gets its pick-up area |
 | `ItemPlace_IsTaken` | Whether the item at place has been taken |

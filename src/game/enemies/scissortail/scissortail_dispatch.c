@@ -72,7 +72,7 @@ void Scissortail_RunMoveAction(Thing *t) {
         Scissortail_CheckRoom12Gate(t);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -86,9 +86,9 @@ void Scissortail_RunMoveAction(Thing *t) {
 void Scissortail_PlayMotion7ThenIdle(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 7);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -108,7 +108,7 @@ void Scissortail_PlayMotion7ThenIdle(Thing *t) {
    Both games. */
 void Scissortail_RunAttackAction(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -124,7 +124,7 @@ void Scissortail_AttackTarget(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->parts[33] &= 0xFE;
             Scissortail_StartMotion(t, 0x12);
             Sound_StartFromBank(t, 0x17, 1);
@@ -144,7 +144,7 @@ void Scissortail_AttackTarget(Thing *t) {
 void Scissortail_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -158,7 +158,7 @@ void Scissortail_RunHurtAction(Thing *t) {
 void Scissortail_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, t->act[3] + 0x1C);
         break;
     case 1:
@@ -174,7 +174,7 @@ void Scissortail_Flinch(Thing *t) {
    File 1 only. */
 void Scissortail_RunDownAction(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->posture = 0;
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
@@ -188,8 +188,8 @@ void Scissortail_RunDownAction(Thing *t) {
    from jtbl_006DE680.
    File 1 only. */
 void Scissortail_RunReturnAction(Thing *t) {
-    t->moveFlags |= 5;
-    t->noHitTimer = 0xFF;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
     if (t->act[2] == 0) {
         t->color[2] = 0xFF;
@@ -204,27 +204,27 @@ void Scissortail_RunReturnAction(Thing *t) {
    other consoles and moves to action 1, sub-action 2.
    File 1 only. */
 void Scissortail_WaitToPounce(Thing *t) {
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 1;
-        t->act[2]++;
+        t->visible = 1; /* drawn */
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x29);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Scissortail_FindTarget(t) &&
             (s8)Scissortail_ClingToWall(t)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 2:
-        t->act[2]++;
-        t->skipRootMotion = 1;
+        t->act[2]++; /* on to the next piece */
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Scissortail_StartMotion(t, 0xA);
         t->unkC2B = 0;
         D_0071A05A[t->set * 0x60] = 0;
@@ -232,11 +232,11 @@ void Scissortail_WaitToPounce(Thing *t) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             Scissortail_SetAction(t, 1, 2);
             t->act[2] = 1;
             Scissortail_StartMotion(t, 8);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             t->posture = 1;
             Quat_AlignToAxis(
                 (f32 *)((u8 *)t + 0xD18), (f32 *)((u8 *)t + 0xD00), (s8)t->posture);

@@ -328,7 +328,7 @@ void Npc_StepRestoreSavedPose(Npc *a) {
 
     switch (a->scriptStep[0]) {
     case 0:
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->scriptStep[0]++;
         a->unk102C = 0;
         a->status |= 0x1000000;
@@ -353,7 +353,7 @@ void Npc_StepRestoreSavedPose(Npc *a) {
         }
         a->scriptStep[0]++;
         SET_NPC_RESTING_WAY(a, 1);
-        a->visible = 1;
+        a->visible = 1; /* drawn */
     case 3:
         distance = Char_GetFloorDistance((DrawObjFull *)a, a->walkGoal);
         if (a->status & 0x80000) {
@@ -379,7 +379,7 @@ void Npc_StepRestoreSavedPose(Npc *a) {
         break;
     case 10:
         a->state = 2;
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         Npc_SendActionToOthers(a, 1);
         a->scriptStep[3] = 0;
         a->scriptStep[2] = 0;

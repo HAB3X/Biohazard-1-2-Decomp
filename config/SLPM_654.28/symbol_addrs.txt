@@ -13633,3 +13633,9 @@ gTm2Suffix = 0x00238090;
 gNetSettingsStartMode = 0x0023C22C;
 // src: BEHAVIOUR run_soft_keyboard sets it while the on-screen keyboard is up, clear_keyboard_shown clears it, run_settings_screens draws the keyboard when it is set
 gKeyboardShown = 0x0023C228;
+// src: VALUE the float 0.9 (0x3F666666) in the main program data; Char_StepDoorHit takes that share of full health
+kNineTenths = 0x00239DD4;
+// src: BEHAVIOUR how many of gLowZombies are used: low_detail_zombie_f1.c counts it up to 32
+gLowZombieCount = 0x0023BF3C;
+// src: BEHAVIOUR how many of gCrowdFigures are used: crowd_figures_f1.c counts it up to 32
+gCrowdFigureCount = 0x0023BF40;

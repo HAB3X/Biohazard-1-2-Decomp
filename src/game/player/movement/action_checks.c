@@ -301,7 +301,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
             } else {
                 Char_StartAction(o, 1, 0x47);
             }
-            Char_SendUpdate(o, 6);
+            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
@@ -318,7 +318,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 } else {
                     Char_StartAction(o, 1, 0x3B);
                 }
-                Char_SendUpdate(o, 6);
+                Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
                 return 1;
             }
         }
@@ -329,7 +329,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x56);
-            Char_SendUpdate(o, 6);
+            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
@@ -339,7 +339,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x58);
-            Char_SendUpdate(o, 6);
+            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
@@ -349,7 +349,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x57);
-            Char_SendUpdate(o, 6);
+            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
@@ -359,7 +359,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x56);
-            Char_SendUpdate(o, 6);
+            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
@@ -369,7 +369,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x57);
-            Char_SendUpdate(o, 6);
+            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
@@ -395,7 +395,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                             Char_TouchZones(o, 1, 5);
                             o->wallPush = 0;
                             if (Char_DoZoneAction(o, 0)) {
-                                Char_SendUpdate(o, 3);
+                                Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
                                 return 1;
                             }
                         }
@@ -454,7 +454,7 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
                 Npc_TakePartnerThroughDoor(o);
                 o->unkBD0 = 0;
             }
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
             return 1;
         }
     }
@@ -466,7 +466,7 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
             Npc_TakePartnerThroughDoor(o);
             o->unkBD0 = 0;
         }
-        announce_own_player_left_room(o->kind);
+        announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         return 1;
     }
 #endif
@@ -513,7 +513,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
         }
     }
     if (Char_DoZoneAction(o, 0)) {
-        Char_SendUpdate(o, 3);
+        Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
     if (o->unkBBD == old) {
@@ -761,13 +761,13 @@ s32 Char_CheckConditionChange(DrawObjFull *o) {
     if (o->status & VER(0x80, 0x20)) {
         return 0;
     }
-    Player_SetHealthClass(o);
+    Player_SetHealthClass(o); /* work out fine / caution / danger from its health */
     cond = o->condition;
     if (o->status & 8) {
         cond = 3;
     }
     if (cond != o->prevCondition) {
-        o->moveFlags |= 0x10;
+        o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
         Char_StartAction(o, 1, 0x62);
         return 1;
     }
@@ -834,7 +834,7 @@ s32 Char_HandleJointRequest(DrawObjFull *o) {
                             o->unkC64 = 2;
                             o->unkC65 = 3;
                             o->unkC66 = Char_GetNetId(k);
-                            Char_SendUpdate(o, 8);
+                            Char_SendUpdate(o, 8); /* (online) tell the other players' machines (update kind 8) */
                             break;
                         case ACTOR_TYPE_NPC:
                             break;
@@ -859,23 +859,23 @@ s32 Char_HandleJointRequest(DrawObjFull *o) {
         case 2:
             o->status &= ~VER(0x80000, 0x8000000);
             Char_StartAction(o, 1, 0);
-            Char_SendUpdate(o, 1);
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
             Char_StartActionSub(o, 1, 0, 1);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return 1;
         case 3:
             if (o->motionKind == 0x16) {
                 Char_StartActionSub(o, 1, 0xA1, 2);
-                Char_SendUpdate(o, 1);
+                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             }
             break;
         case 4:
             if (o->motionKind == 0x16 && o->act[1] != 0xA2) {
                 Char_StartAction(o, 1, 0xA2);
-                Char_SendUpdate(o, 1);
+                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             }
             break;
         default:
@@ -1368,7 +1368,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
     if (Char_DoZoneAction(o, 0) != 0) {
         o->pickUpAsked = 0;
         o->actionAsked = 0;
-        Char_SendUpdate(o, 3);
+        Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
     if (o->type == ACTOR_TYPE_PLAYER) {
@@ -1382,7 +1382,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
                 } else {
                     Char_StartAction(o, 1, 0x16);
                 }
-                Char_SendUpdate(o, 4);
+                Char_SendUpdate(o, 4); /* (online) tell the other players' machines (update kind 4) */
                 return 1;
             case 3:
                 o->pickUpAsked = 0;
@@ -1410,7 +1410,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
             Char_StartAction(o, 1, 0x36);
             o->act[3] = o->actionAskedArg;
             clear_answer_and_send_item_message(o, 5, o->unkCB0);
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             break;
         case 2:
             if (is_session_submode_1_or_2() == 0 &&
@@ -1420,7 +1420,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
             Char_StartAction(o, 1, 0x37);
             o->act[3] = o->standHeading >> 8;
             clear_answer_and_send_item_message(o, 6, o->unkCB0);
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             break;
         }
         return 1;

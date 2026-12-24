@@ -27,7 +27,7 @@ void Effect_UpdateWithRandomPartAngle(RenderWork *rw) {
 
     if (rw->state == 0) {
         rw->state = 1;
-        rw->visible = 1;
+        rw->visible = 1; /* drawn */
         rw->unk1F8 = (s32)rw->unk1F4->data;
         rw->unk9C = (random_number(1) & 0xF) << 12;
         rw->unkC = rw->unk204 == 0x32;
@@ -62,11 +62,11 @@ void Effect_UpdateDelayed(RenderWork *rw) {
 
     if (rw->state == 0) {
         if (--rw->unkC > 0) {
-            rw->visible = 0;
+            rw->visible = 0; /* not drawn */
             return;
         }
         rw->state++;
-        rw->visible = 1;
+        rw->visible = 1; /* drawn */
     }
     rw->unkE -= 2;
     list = rw->list;

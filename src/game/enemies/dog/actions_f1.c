@@ -19,16 +19,16 @@ void Dog_BiteHeldTarget(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->moveFlags |= 1;
+        t->moveFlags |= 1; /* for this frame: walls do not stop it */
         if (target->motionKind != 0xB0) {
             choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
         } else {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x18, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->timer1 = 4;
             ofs = D_006DA988;
             if (target->set == 1) {
@@ -43,23 +43,23 @@ void Dog_BiteHeldTarget(Thing *t) {
         }
         break;
     case 1:
-        t->moveFlags |= 1;
+        t->moveFlags |= 1; /* for this frame: walls do not stop it */
         if (t->grabAnswer == 5) {
             t->act[2] = 3;
             t->hp -= 500;
             Dog_ChangeMotion(t, 0x1B, 0.0f);
         } else if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
             t->act[2] = 3;
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             Dog_ChangeMotion(t, 0x19, 0.0f);
         } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             target->grabAnswer = 0x63;
         }
         break;
     case 2:
-        t->act[2]++;
-        t->skipRootMotion = 1;
+        t->act[2]++; /* on to the next piece */
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         Dog_ChangeMotion(t, 0x19, 0.0f);
         break;
     case 3:
@@ -89,8 +89,8 @@ void Dog_StepBallisticRecoil(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)hit->kind);
         t->pos[1] = ((DogModelBones *)t->model)->jointMtx->m[3][1];
         Dog_ChangeMotion(t, 0x22, 0.0f);
@@ -109,16 +109,16 @@ void Dog_StepBallisticRecoil(Thing *t) {
         }
         Dog_StartJumpTimer(t, dy, 0.0f);
         if (t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x23, 0.0f);
         }
         break;
     case 1:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         dog->recoilVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, dog->recoilVel);
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 18.0f / (f32)t->timer1) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x23, 0.0f);
         }
         break;
@@ -139,11 +139,11 @@ void Dog_StepBallisticRecoil(Thing *t) {
    enemy-set respawn timer clears (dead), then enters action 4, step 2.
    File 1 only. */
 void Dog_LieDownAndTwitch(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->motion == 0x1F) {
             t->rot[1] -= 0x4000;
         } else if (t->motion == 0x23) {
@@ -159,7 +159,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
         if (t->timer1 < 0) {
             Enemy_StartReactionTimer(t);
             t->act[2] = 2;
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         t->timer3 = ((random_number(1) % 30) + 30) / gFrameStep;
         break;
@@ -170,7 +170,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
             t->act[2] = 3;
             Dog_ChangeMotion(t, 0x27, 0.0f);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (--t->timer3 < 0) {
@@ -180,7 +180,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
         if (gEnemySetTimer[t->set] == 0xFF) {
             Dog_StartAction(t, 4, 2);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
         break;
     case 3:
     case 4:
@@ -365,12 +365,12 @@ void Dog_DropInStep(Thing *t) {
     u32 w;
     f32 rate;
 
-    t->moveFlags |= 0xD;
-    t->noFloor = 1;
+    t->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Dog_ChangeMotion(t, 0x14, 18.0f);
         w = gWorldState.flagBanks[6][t->params[5] >> 5];
         if (!(w & (1 << (t->params[5] & 0x1F)))) {
@@ -385,11 +385,11 @@ void Dog_DropInStep(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x15, 0.0f);
         if (t->floorKind != FLOOR_KIND_NONE) {
             dy = t->pos[1] - t->floorY;

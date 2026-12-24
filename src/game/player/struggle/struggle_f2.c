@@ -61,7 +61,7 @@ s32 func_00568080(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -70,10 +70,11 @@ s32 func_00568080(DrawObjFull *o) {
     case 7:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -108,7 +109,7 @@ s32 func_00568830(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -117,10 +118,11 @@ s32 func_00568830(DrawObjFull *o) {
     case 8:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -155,7 +157,7 @@ s32 func_005689B0(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -164,10 +166,11 @@ s32 func_005689B0(DrawObjFull *o) {
     case 7:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -199,7 +202,7 @@ s32 func_00568B30(DrawObjFull *t) {
             if (Player_ReduceMashCount(t) <= 0) {
                 if (t->hp > 1) {
                     t->act[2] = 5;
-                    Char_SendUpdate(t, 1);
+                    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
             }
         }
@@ -231,7 +234,7 @@ s32 func_00568C40(DrawObjFull *t) {
             if (Player_ReduceMashCount(t) <= 0) {
                 if (t->hp > 1) {
                     t->act[2] = 5;
-                    Char_SendUpdate(t, 1);
+                    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
             }
         }
@@ -263,7 +266,7 @@ s32 func_00568D50(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -314,7 +317,7 @@ s32 func_00568EF0(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -347,7 +350,7 @@ s32 func_00569010(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -383,7 +386,7 @@ s32 func_00569130(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -392,10 +395,11 @@ s32 func_00569130(DrawObjFull *o) {
     case 6:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -421,7 +425,7 @@ s32 func_00569450(DrawObjFull *t) {
             case 3:
                 if (t->hp > 1) {
                     t->act[2] = 0xA;
-                    Char_SendUpdate(t, 1);
+                    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
                 break;
             }
@@ -454,7 +458,7 @@ s32 func_00569530(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }

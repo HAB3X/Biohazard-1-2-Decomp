@@ -60,7 +60,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
         probe.y += 500.0f;
         t->waterY = Coll_GetFloorHeight(&probe.x, &waterKind, 0x81);
         if (waterKind == 0x81 && t->floorKind == 3) {
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             t->inWater = 1;
             if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && (t->act[1] == 6 || t->act[1] == 7)) {
                 return;
@@ -72,7 +72,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
             t->castsShadow = 0;
             t->pickup = 0x81;
         } else if ((waterKind != 0x81 && t->floorKind == 3) || t->floorKind == FLOOR_KIND_NONE) {
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             t->pos[1] = gh->savedFloorY;
         } else {
             t->inWater = 0;
@@ -185,12 +185,12 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x14, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         ofs = D_006D6330;
         flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] = target->pos[0] + ofs.x;
@@ -205,12 +205,12 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
             t->act[2] = 3;
             GammaHunter_PlayMotion(t, 0x16, 0.0f);
         } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             target->grabAnswer = 99;
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x15, 0.0f);
         break;
     case 3:
@@ -240,13 +240,13 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
-    t->noFloor = 1;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x19, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         ofs = D_006D6340;
         flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] = target->pos[0] + ofs.x;
@@ -266,7 +266,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x1A, 0.0f);
         break;
     case 3:
@@ -305,11 +305,11 @@ void GammaHunter_StepSwallowPull(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
-    t->noFloor = 1;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x11, 18.0f);
         if (Grid_ShortenSegment(
                 t->pos, target->pos, hitPos, normal1, -1, 0, &hitFlags) == 0) {
@@ -327,17 +327,17 @@ void GammaHunter_StepSwallowPull(Thing *t) {
         t->timer1 = 5;
         break;
     case 1:
-        t->moveFlags |= 1;
+        t->moveFlags |= 1; /* for this frame: walls do not stop it */
         if (--t->timer1 >= 0) {
             t->pos[0] += gh->pullVel[0];
             t->pos[2] += gh->pullVel[2];
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 16 / gFrameStep;
         ofs.v = D_006D6320;
         flvecRotY(&ofs.v.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);

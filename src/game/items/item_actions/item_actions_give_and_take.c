@@ -12,7 +12,7 @@
 /* the player states in which the holder is not asked to give the item up */
 #ifdef VERSION_F2
 #define HELD_APART 0x3F0
-#define report_item_transfer func_005CA610     /* File 2's twin, unnamed there */
+#define report_item_transfer Item_ReportTransferF2     /* File 2's twin, unnamed there */
 #else
 #define HELD_APART 0x5E4
 #endif

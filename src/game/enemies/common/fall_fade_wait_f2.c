@@ -26,12 +26,12 @@ void Enemy_RunFallAction(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkD0 = D_249198;
         a->unkCC = 0;
         a->unkD4 = 0;
         func_006F7500(a, 0x1A, 20.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         a->pos[1] = a->pos[1] + a->unkD1C;
@@ -41,9 +41,9 @@ void Enemy_RunFallAction(ActorF2 *a) {
             a->pos[1] = lim;
         }
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             func_006F7500(a, 7, 20.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 2:
@@ -56,7 +56,7 @@ void Enemy_RunFallAction(ActorF2 *a) {
         if (!(a->unkD1C < 1.0f)) {
             Enemy_EnterActionStep(a, 1, 8);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -70,13 +70,13 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
     s32 time;
     s32 slot;
 
-    a->noHitTimer = 0xFF;
-    a->moveFlags |= 4;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     a->enemyFlags |= 0x301;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->hp = 0;
+        a->act[2]++; /* on to the next piece */
+        a->hp = 0; /* no health left */
         time = 0x3C / gFrameStep;
         a->timer3 = time;
         a->timer1 = time;
@@ -104,7 +104,7 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
 }
 
 /* The idle steps of Crow_IdleLookout (player_9_f2.c) with motion 5 or 0x1B at random.
@@ -114,13 +114,13 @@ void Enemy_IdleRandomMotion(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (random_number(1) & 1) {
             func_006F7500(a, 5, 0.0f);
         } else {
             func_006F7500(a, 0x1B, 0.0f);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (a->timer3 != 0) {
@@ -132,7 +132,7 @@ void Enemy_IdleRandomMotion(ActorF2 *a) {
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
@@ -150,7 +150,7 @@ void Enemy_IdleRandomMotion(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

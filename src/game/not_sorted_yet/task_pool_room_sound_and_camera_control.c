@@ -27,6 +27,7 @@
 #include "dog_f1.h"
 #include "game_not_sorted_yet_types.h"
 #include "room_sound_and_camera_control_decls.h"
+#include "world_state.h"
 s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 
 typedef struct {
@@ -257,8 +258,6 @@ extern ActorC4 *D_00386410[0x80];
 extern s32 D_0023BD8C;
 extern s32 gZoneList;
 extern Work470090 D_00470090;
-extern s32 D_0048BE14[4];
-extern s16 D_0048AEAA[];
 extern Unk387650 gJobHooks[2];
 extern Actor110 gJobs[3][10];
 extern ObjC0 D_003E6A30[0x20];
@@ -751,11 +750,11 @@ void Room_ClearWork(void) {
     for (i = 0; i < 16; i++) {
         memset(D_00470090.unk4730[i], 0, 0x60);
     }
-    D_0048BE14[0] = 0;
-    D_0048BE14[1] = 0;
-    D_0048BE14[2] = 0;
-    D_0048BE14[3] = 0;
-    D_0048AEAA[0] = 0;
+    gWorldState.effectTint[0] = 0;
+    gWorldState.effectTint[1] = 0;
+    gWorldState.effectTint[2] = 0;
+    gWorldState.effectTint[3] = 0;
+    gWorldState.effectFlags = 0;
     gGame.unk3A = 0;
     Camera_ClearForcedCamera();
 }

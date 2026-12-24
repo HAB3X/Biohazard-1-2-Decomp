@@ -28,9 +28,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_MoveStep2` | Action 1, step 2: as step 1, with motion 2 |
 | `Crow_MoveStep6` | Action 1, step 6: as step 0, with motion 6 |
 | `Crow_TakeOffStep` | Action 1, step 7: the crow takes off |
+| `Crow_ChaseFlyStep` | Action 1, step 8: flies after its target (or the last spot where it saw one), banking around walls and holding its height until its step timer runs out and it ... |
 | `Crow_ClimbAwayStep` | Action 1, step 10: climbs away, nose up, until it is 1500 units above its floor value, then goes to action 5, step 3 (hidden) |
 | `Crow_GlideToSentPose` | Action 1, step 13: glides over 20 frames to the pose another machine sent, then takes its position, heading, action and timers |
 | `Crow_Attack` | Action 2, attacking: runs the step from the table |
+| `Crow_DivePeckStep` | Action 2, step 0: climbs, dives at the target's upper body to peck on contact, levels out, and returns to chasing in action 1, step 8 |
+| `Crow_DiveLatchStep` | Action 2, step 1: climbs, dives at the target to latch on in action 2, step 2 when grabAnswer confirms contact, or pulls out and returns to chasing in action ... |
 | `Crow_TargetContactActor` | Takes the player or NPC that the crow's contact record names as its target; returns 0 when there is none |
 | `Crow_RunHurtAction` | Action 3, hurt: raises the hurt flag of its set and runs the step from the table |
 | `Crow_TakeOffAfterHitStep` | Action 3, step 0: plays motion 0x10, then takes to the air (action 1, step 8) with motion 7 from frame 20 |
@@ -143,8 +146,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Crow_MoveStep3F2` | Action 1, step 3: plays motion 3 once, then picks the next step, or waits and goes for a target that has come near |
-| `Crow_MoveStep4F2` | Action 1, step 4: plays motion 4 once, then picks the next step, or waits and goes for a target that has come near |
+| `Crow_MoveStep3F2` | Step 3 of the crow's moving action: it plays animation 3 once and looks for someone to attack |
+| `Crow_MoveStep4F2` | Step 4 of the crow's moving action: the same as step 3 (Crow_MoveStep3F2 above), with animation 4 |
 
 ### [crow_second_copies_f2.c](crow_second_copies_f2.c)
 
@@ -163,6 +166,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_IdlePeckOrLook` | Plays motion 5 or 0x1B once at random before picking the next idle step, or waits out its reaction timer when it notices a target |
 | `Crow_DescendAndLand` | Levels the crow's roll and pitch while descending at 4.5 units a frame, switches to landing motion 8 near the floor, and enters action 1, step 0 once landed |
 | `Crow_DropAndTakeOff` | Drops to its recorded floor height during motion 0x1A while accelerating upward, then switches to motion 7 and climbs into action 1, step 8 once its upward ... |
+| `Crow_RoamFlyStep` | Action 1, step 12: flies from route node to route node while banking around walls and holding cruising altitude, switching to chase flight at step 8 as soon as ... |
 | `Crow_RecoilAndFlyOff` | Slides along glideYaw during the first half of hurt motion 0x12 and reverses direction for the second half, then starts motion 7 from frame 20 and enters ... |
 | `Crow_DiveAndLand` | Dives from motion 0x19, lands on groundY in motions 0x14 and 0x16, and resumes step 8 |
 | `Crow_WaitReleaseTakeOff` | Keeps the crow hidden until its enemy set is released and its start delay runs out, then sets its event flag, starts motion 7 from frame 20, picks a route ... |

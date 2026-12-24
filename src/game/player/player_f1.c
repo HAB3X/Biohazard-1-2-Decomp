@@ -124,10 +124,10 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
 void Noop_Void(void) {
 }
 
-/* Calls advance_face_motion_weights_and_apply_node_matrices_candidate.
+/* Calls Char_StepFaceMotions.
    File 1 only. */
 void Face_UpdateMotion(void) {
-    advance_face_motion_weights_and_apply_node_matrices_candidate();
+    Char_StepFaceMotions();
 }
 
 /* Plays the sounds of the primary motions of the 67d440 actor family as their listed frames pass.

@@ -37,9 +37,9 @@ void Neptune_Init(Thing *t) {
     t->target = p;
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     Neptune_StartIdleAction(t);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->castsShadow = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     start_motion_and_activate_banks(0.0f, t, 0, 0, 0);
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -72,7 +72,7 @@ void Neptune_Init(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 2;
         t->act[3] = 99;
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->pos[1] += 20.0f;
         t->shadowDef = NULL;
         start_motion_and_activate_banks(0.0f, t, 15, 10, 0);
@@ -97,7 +97,7 @@ void Neptune_LungeAndBite(Thing *t) {
         t->tellOthers = 0x41;
         /* fall through */
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->act[3] = 0;
         t->grabAnswer = 0;
         start_motion_and_activate_banks(0.0f, t, 6, 10, 0);
@@ -107,7 +107,7 @@ void Neptune_LungeAndBite(Thing *t) {
         return;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             ref[0] = 1700.0f;
             ref[1] = -1280.0f;
             ref[2] = 6800.0f;
@@ -126,8 +126,8 @@ void Neptune_LungeAndBite(Thing *t) {
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->grabAnswer == 1) {
-                t->noHitTimer = 0xFF;
-                t->act[2]++;
+                t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+                t->act[2]++; /* on to the next piece */
                 ((Thing *)t->found)->grabAnswer = 0x62;
                 start_motion_and_activate_banks(0.0f, t, 8, 0, 0);
                 Actor_ClearTrackRestartMarks(t);
@@ -140,15 +140,15 @@ void Neptune_LungeAndBite(Thing *t) {
         }
         break;
     case 3:
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             start_motion_and_activate_banks(0.0f, t, 9, 10, 0);
             Actor_ClearTrackRestartMarks(t);
         }
         break;
     case 4:
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Neptune_ResetForNextAttack(t);
             return;
@@ -206,7 +206,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
             Actor_ClearTrackRestartMarks(t);
             return;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (Enemy_IsRunByThisMachine(t) != 0 &&
             Enemy_Notices(t, gNeptuneTarget, 0x5550, 0, 500.0f) != 0) {
             Neptune_StartIdleOrAttackAction(t);
@@ -246,7 +246,7 @@ void Neptune_SwimRoute(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         return;
     }
     switch (t->act[2]) {
@@ -283,7 +283,7 @@ void Neptune_SwimRoute(Thing *t) {
             t->rot[1] = t->rot[1] + (s16)Enemy_TurnTowardPos(
                                         t, (SeePos *)t->goalPos, 0x16C, 0x3FFC, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {

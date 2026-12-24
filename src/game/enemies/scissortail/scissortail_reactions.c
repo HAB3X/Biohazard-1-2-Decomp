@@ -47,9 +47,9 @@ void Scissortail_StartIdle(DrawObjFull *o);
 void Scissortail_WaitFacingTarget(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, o->act[3] + 3);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (o->act[3] != 0) {
             o->act[2] = 2;
         }
@@ -60,7 +60,7 @@ void Scissortail_WaitFacingTarget(DrawObjFull *o) {
         } else if (((TargetView *)o)->targetDir > 0x4000 || ((TargetView *)o)->targetDir < -0x4000) {
             Scissortail_ReactToTarget(o);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -68,7 +68,7 @@ void Scissortail_WaitFacingTarget(DrawObjFull *o) {
         }
         break;
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 3);
         break;
     case 6:
@@ -88,7 +88,7 @@ void Scissortail_WaitFacingTarget(DrawObjFull *o) {
 void Scissortail_RecoilThenRecover(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 0x20);
         break;
     case 1:
@@ -105,7 +105,7 @@ void Scissortail_RecoilThenRecover(DrawObjFull *o) {
 void Scissortail_RecoilThenFall(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(o, 0x21);
         break;
     case 1:
@@ -124,10 +124,10 @@ void Scissortail_WakeUp(DrawObjFull *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 1;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 1; /* drawn */
         Scissortail_StartMotion(o, 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->timer1 = 180 / gFrameStep;
         o->hp = o->maxHp;
         Enemy_ForgetTargets(o);
@@ -143,7 +143,7 @@ void Scissortail_WakeUp(DrawObjFull *o) {
             gEnemySets[o->character].hiddenStep = 0;
             Enemy_SendChangedMessage(o, 0x32);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

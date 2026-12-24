@@ -32,7 +32,7 @@ void Thanatos_Hide(Thing *t) {
     t->act[1] = 0;
     t->act[2] = 1;
     t->act[3] = 0;
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->shadow = 0;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
 }

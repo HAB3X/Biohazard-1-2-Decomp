@@ -72,7 +72,8 @@ void Knockback_StartRandomPair(u8 *args, u8 *slots);
 s32 Enemy_ClassifyMotion(Thing *t);
 void Enemy_StartRandomAttack(Thing *t);
 
-/* Takes a hit on Thanatos in its second update (func_006CFD10; Thanatos_TakeHit is the first one's): notes the attacker
+/* Takes a hit on Thanatos in its second update (Thanatos_UpdateScripted; Thanatos_TakeHit is the first one's): notes
+   the attacker
    and from which eighth around it the hit came, shows the
    hit effect and takes up to 500 damage (a fifth of it, and it turns on the attacker, unless it is in its reaction
    4). In reaction 4 it ignores the hit through most of the first motion and staggers late in the second. A kill

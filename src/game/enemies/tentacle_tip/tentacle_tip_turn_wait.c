@@ -26,7 +26,7 @@ void Variant_KeepOrPickMotion(DrawObjFull *o, s32 motion, f32 start);
 void TentacleTip_TurnInPlace(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->act[3] != 0) {
             ((Thing *)o)->turnStep = gFrameStep * 0x16C;
             Variant_KeepOrPickMotion(o, 4, 0.0f);
@@ -34,7 +34,7 @@ void TentacleTip_TurnInPlace(DrawObjFull *o) {
             ((Thing *)o)->turnStep = gFrameStep * -0x16C;
             Variant_KeepOrPickMotion(o, 3, 0.0f);
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         o->unk92 += ((Thing *)o)->turnStep;
@@ -43,7 +43,7 @@ void TentacleTip_TurnInPlace(DrawObjFull *o) {
         } else if (TentacleTip_PickTarget(o) != 0) {
             TentacleTip_ChooseAction(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[*((u8 *)&o->status + 1)][0]);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[*((u8 *)&o->status + 1)][0]); /* move the animation on by one frame */
         break;
     }
 }

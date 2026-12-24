@@ -146,8 +146,8 @@ void GMutant_DieBySide(Thing *t) {
         Actor_ClearTrackRestartMarks(t);
         break;
     case 1:
-        t->moveFlags |= 5;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -172,8 +172,8 @@ void GMutant_Die(Thing *t) {
         GMutant_SetMotion(t, 0x13, 0, 0.0f, 7.0f);
         break;
     default:
-        t->moveFlags |= 5;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -210,10 +210,10 @@ void GMutant_GlideToSentPose(Thing *t) {
     s16 n;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         g->glideFrames = 20;
         g->glide[0] = g->glide[0] / (f32)g->glideFrames;
         g->glide[1] = g->glide[1] / (f32)g->glideFrames;
@@ -221,14 +221,14 @@ void GMutant_GlideToSentPose(Thing *t) {
         g->glideYaw = g->glideYaw / Identity_S16(g->glideFrames);
         if (g->far != 0) {
             GMutant_SetMotion(t, 3, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         } else {
             GMutant_SetMotion(t, 2, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, g->glide, t->pos);
         t->rot[1] = t->rot[1] + g->glideYaw;
         n = g->glideFrames - 1;

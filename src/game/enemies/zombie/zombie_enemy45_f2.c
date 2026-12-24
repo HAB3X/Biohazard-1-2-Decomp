@@ -142,7 +142,7 @@ void Enemy45_Hurt(Thing *t) {
     case 0:
         t->act[2]++;
         Enemy_SwitchTargetToAttacker(t, t->unkC24);
-        if (FIELD(t, u8, 0xB37) == 0) {
+        if (t->hitWhere == 0) {
             func_005E94F0(t, 0xB, 0);
         } else {
             func_005E94F0(t, 0xC, 0);
@@ -181,7 +181,7 @@ void Enemy45_TurnToDoor(Thing *t) {
     if (Enemy_TurnYawLimited(&t->actor, t->standHeading - t->rot[1], 0x800)) {
         t->act[2]++;
     }
-    move_actor_by_rotated_offset(&t->actor, 5.0f, (f32 *)((u8 *)t + 0xABC), D_0071CD50);
+    move_actor_by_rotated_offset(&t->actor, 5.0f, t->standPos, D_0071CD50);
     Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
@@ -869,7 +869,7 @@ void Zombie_PickStagger(Thing *t) {
     s32 d;
     s32 v;
 
-    if (FIELD(t, u8, 0xB37) == 0) {
+    if (t->hitWhere == 0) {
         a = D_0023AE58;
         r = pick_random_available_motion(t, &a);
     } else {

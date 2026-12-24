@@ -6,7 +6,9 @@
 
 typedef struct {
     u32 flags;
-    u8 unk4[0x40];
+    u8 unk4;
+    u8 cls;         /* 0x5: the weapon's class (Item_SelectUseAction picks the action by it) */
+    u8 unk6[62];
 } ActionWeaponRow;
 
 typedef struct {

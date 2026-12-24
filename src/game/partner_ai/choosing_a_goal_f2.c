@@ -760,7 +760,7 @@ void update_partner_frame(DrawObjFull *obj) {
         !(obj->status & 0x40)) {
         func_007E9AD0(obj, i);
         if (obj->f2_unk10BA & 0x800) {
-            obj->moveFlags |= 4;
+            obj->moveFlags |= 4; /* for this frame: nothing can hit it */
         }
         Partner_RunGoal(obj);
         if (obj->unk105B != 0) {

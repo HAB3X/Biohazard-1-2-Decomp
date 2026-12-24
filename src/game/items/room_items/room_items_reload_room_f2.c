@@ -92,11 +92,11 @@ void Item_LoadRoomFile(u16 room) {
 void ItemActor_WaitToShow(Obj250L *p) {
     s16 t;
 
-    p->visible = 0;
+    p->visible = 0; /* not drawn */
     t = p->timer2 - 1;
     p->timer2 = t;
     if (t == 0) {
-        p->visible = 1;
+        p->visible = 1; /* drawn */
         p->update = func_00567520;
     }
 }

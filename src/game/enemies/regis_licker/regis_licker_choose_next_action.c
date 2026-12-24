@@ -59,5 +59,5 @@ void RegisLicker_ChooseNextAction(Thing *t) {
         t->act[1] = 1;
     }
     RegisLicker_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

@@ -72,19 +72,19 @@ void Zombie_PatrolStart(Thing *t) {
     if (t->prevAct[0] == 1 && t->prevAct[1] == 0xA) {
         t->act[2] = 2;
         Zombie_SetMotionBlend(t, m->motion, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
         v = D_006E5280[t->timer0 + t->params[1] * 8];
         m->motion = v;
         if ((s16)(s32)v == 5) {
             t->act[2] = 2;
             Zombie_SetMotionBlend(t, m->motion, 0);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             t->unkC37 = 0;
         } else {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 8, 0);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             t->unkC37 = 1;
         }
     }
@@ -99,7 +99,7 @@ void Zombie_ApproachObstacleStart(Thing *t) {
     Vec3 b;
     Vec3 a;
 
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     a.y = 110.0f;
     a.z = 150.0f;
     a.x = 0.0f;
@@ -112,7 +112,7 @@ void Zombie_ApproachObstacleStart(Thing *t) {
         return;
     }
     Zombie_SetMotionBlend(t, 5, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     t->unkC37 = 0;
 }
 
@@ -125,7 +125,7 @@ void Zombie_WalkToMarkStart(Thing *t) {
     Vec3 a;
     Vec3 b;
 
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     if (v->slot < 0) {
         Enemy_EndAction(t);
         return;
@@ -144,7 +144,7 @@ void Zombie_WalkToMarkStart(Thing *t) {
         v->next = v->goal;
     }
     Zombie_SetMotionBlend(t, 8, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     t->unkC37 = 1;
 }
 
@@ -152,26 +152,26 @@ void Zombie_WalkToMarkStart(Thing *t) {
    File 1 only. */
 void Zombie_WaitAtDoor(Thing *t) {
     t->moveFlags = 0xC;
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1:
     case 6:
         t->act[2] = 3;
         FIELD(t, u8, 0xD7A) = 1;
         t->timer1 = 0x78 / gFrameStep;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         Zombie_SetMotionBlend(t, 8, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Switch_SetUpFromZone(t, ((LinkViewX *)t)->link);
         break;
     case 4:
         t->act[2] = 5;
         FIELD(t, u8, 0xD7A) = 1;
         t->timer1 = 0x1E;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         Actor_StartDoorModelProgram(t, (u8)t->doorModel);
         Zombie_SetMotionBlend(t, 0, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 5:
         break;
@@ -183,8 +183,8 @@ void Zombie_WaitAtDoor(Thing *t) {
 void Zombie_WalkOutOfDoorStart(Thing *t) {
     s8 dir;
 
-    t->act[2]++;
-    t->visible = 1;
+    t->act[2]++; /* on to the next piece */
+    t->visible = 1; /* drawn */
     if (gEnemySets[t->set].dead & 8) {
         create_three_model_works(t, 3);
     }
@@ -202,7 +202,7 @@ void Zombie_WalkOutOfDoorStart(Thing *t) {
         FIELD(t, u8, 0xD7C) = 0;
         Zombie_SetMotionBlend(t, 8, 0);
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
 }
 
@@ -211,19 +211,19 @@ void Zombie_WalkOutOfDoorStart(Thing *t) {
 void Zombie_ReturnToRoomStart(Thing *t) {
 
     t->moveFlags = 5;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         D_0071A054[t->set].v = D_0071A073[t->set].v;
         D_0071A06E[t->set].v = gEnemySets[t->set].startDelay % 8;
         t->timer1 = 0xA;
         Zombie_SetMotion(t, 0, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ClearAndSendEvent(t, 1);
         if (t->unk4 == 1) {
             t->unkD58 = 0;
@@ -232,7 +232,7 @@ void Zombie_ReturnToRoomStart(Thing *t) {
         Enemy_ResetColour(t);
         break;
     case 1:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (--t->timer1 <= 0) {
             t->act[0] = ZOMBIE_ACT_USE_DOOR;
             t->act[1] = 6;

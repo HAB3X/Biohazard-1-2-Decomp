@@ -200,7 +200,7 @@ s32 EnemySet_RunScenarioOp(void *room, void *mark, u8 a, s32 b) {
 void Enemy_UpdateStepA(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 8);
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -215,7 +215,7 @@ void Enemy_UpdateStepA(Thing *t) {
    File 2 only. */
 void Enemy_UpdateStepB(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -267,9 +267,9 @@ void Actor_RunDash(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(t, 0.0f, 0xA);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->parts[33] &= 0xFE;
         Sound_StartFromBank(t, 0x33, 1);
         Sound_StartFromBank(t, 0x34, 1);
@@ -282,7 +282,7 @@ void Actor_RunDash(Thing *t) {
             Actor_SetAction(t, 1, 0xD);
         }
         anim = t->speedRow;
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[anim * 3]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[anim * 3]); /* move the animation on by one frame */
         return;
     }
 }
@@ -293,7 +293,7 @@ void Actor_RunDash(Thing *t) {
 void Actor_RunStrike(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         Actor_ChangeMotionSlow(t, 0.0f, 0xE);
         Sound_StartFromBank(t, 0x35, 1);
@@ -324,11 +324,12 @@ void Actor_RunStrike(Thing *t) {
 void Actor_RunCollapse(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(t);
         Actor_ChangeMotionSlow(t, 0.0f, 0x17);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->room != 0x1B && !(D_0048FFF4[0] & 0x100000)) {
             EvFlag_PutAsOurs(0x34, 1);
         }
@@ -337,12 +338,12 @@ void Actor_RunCollapse(Thing *t) {
         gEnemySets[t->set].dead = 1;
         return;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         return;
     case 5:
         t->act[2] = 1;
         Actor_ChangeMotionSlow(t, 0.0f, 0x17);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->shadowDef = D_0071E3D0[0];
         t->weight = 0x64;
         return;
@@ -365,7 +366,7 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
         }
         o->hp = o->hp - delta;
         if (o->hp <= 0) {
-            o->hp = 0;
+            o->hp = 0; /* no health left */
             return 1;
         }
         if (o->maxHp < o->hp) {

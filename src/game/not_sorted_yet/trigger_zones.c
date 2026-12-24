@@ -693,7 +693,7 @@ void Zone_ShowMessageOnEntry(ZoneMsg *z) {
                 Map_ShowLevel(z->flag & 0x3FFF);
             }
         } else if (z->flag & 0x4000) {
-            if (D_0048AEA9[0] >= 8) {
+            if (gWorldState.fileCount >= 8) {
                 return;
             }
             install_job(8, 8, D_006D67C0[0], o->kind);

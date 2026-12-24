@@ -21,7 +21,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
     u8 step = o->act[2];
 
     o->moveFlags |= VER(0xF, 0xB);
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -66,18 +66,18 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
-        by = Char_Get(o->hitterType, o->hitterIndex);
+        by = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (by == NULL) {
             stand_again(o, 10.0f);
             return;
@@ -95,12 +95,14 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         by->hitWhere = o->act[3];
         by->grabKind = 13;
         o->timer0 = gOptions.halfRate ? 30 : 60;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         if (o->timer0 == 0) {
@@ -108,13 +110,14 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         } else {
             o->timer0--;
             if (o->grabSignal == GRAB_READY) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 o->grabSignal = 0;
                 if (o->act[3] == 0) {
                     Char_StartMotionRef(o, 0.0f, 0.0f, &gLeechmanFrontMotions[(u8)o->motionGroup * 4]);
                 } else {
                     Char_StartMotionRef(o, 0.0f, 0.0f, &gLeechmanBehindMotions[(u8)o->motionGroup * 4]);
                 }
+                /* The animation must not move it this frame. */
                 o->rootMove[0] = 0.0f;
                 o->rootMove[1] = 0.0f;
                 o->rootMove[2] = 0.0f;
@@ -126,7 +129,8 @@ void Char_HeldByLeechman(DrawObjFull *o) {
                 *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
                 o->timer2 = PLACE_FRAMES;
             } else {
-                Actor_AdvanceMotionTracks(o, 1.0f);
+                Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
+                /* The animation must not move it this frame. */
                 o->rootMove[0] = 0.0f;
                 o->rootMove[1] = 0.0f;
                 o->rootMove[2] = 0.0f;
@@ -141,15 +145,16 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         heading = o->act[3] ? by->rot[1] : by->rot[1] + 0x8000;
         Angle_Ease(&o->rot[1], &o->rot[1], &heading, 1.0f, 2.0f);
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             if (o->act[3] == 0) {
                 Char_StartMotionRef(o, 0.0f, 0.0f, &gLeechmanFrontMotions[(u8)o->motionGroup * 4 + 1]);
             } else {
                 Char_StartMotionRef(o, 0.0f, 0.0f, &gLeechmanBehindMotions[(u8)o->motionGroup * 4 + 1]);
             }
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             Char_TakeHitByKind(o, 10);
         }
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
@@ -169,7 +174,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         }
         break;
     case 10:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 36.0f, 10.0f, &gLeechmanFrontMotions[(u8)o->motionGroup * 4 + 2]);
@@ -185,7 +190,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         }
         break;
     case 30:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->status |= VER(0x40000, 0x100000);
         by->grabAnswer = GRAB_DOWN;
         fallAt = gLeechmanFallOffset;
@@ -208,22 +213,24 @@ void Char_HeldByLeechman(DrawObjFull *o) {
     case 31:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0 || o->grabSignal == GRAB_DEAD) {
             o->grabSignal = 0;
-            o->hp = 0;
+            o->hp = 0; /* no health left */
             o->act[2] = 50;
         }
         break;
     case 50:
         o->status |= VER(0x120, 0x140);
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         start_step(o, 4, 6);
         o->status |= VER(0x1000, 0x400000);
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
     case 0xFF:
+        /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
         stand_again(o, 15.0f);
         break;

@@ -42,7 +42,7 @@ void AlphaHunter_Update(Thing *t) {
     t->noHitTimer = 0;
     t->tellOthers = 0;
 #ifdef VERSION_F2
-    t->visible = 1;
+    t->visible = 1; /* drawn */
 #endif
     Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
@@ -55,7 +55,7 @@ void AlphaHunter_Update(Thing *t) {
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -92,13 +92,13 @@ void AlphaHunter_Update(Thing *t) {
 /* match: the room test reads the enemy set rows as bytes, as gEnemySetsDead does. */
 void AlphaHunter_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
     t->noFloor = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->node = 0xFF;
     t->nextNode = 0xFF;
     t->shadowDef = D_0023AB1C[0];
@@ -120,7 +120,7 @@ void AlphaHunter_Init(Thing *t) {
         t->act[1] = 1;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->partShown[1] = 0;
         t->unk_CA0 = -1;
         t->unk_CA1 = 0xFF;
@@ -132,7 +132,7 @@ void AlphaHunter_Init(Thing *t) {
         t->act[1] = t->unkB9E;
         t->act[2] = 3;
         t->act[3] = 0;
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         t->partShown[1] = 0;
         t->unk_CA0 = -1;
         t->unk_CA1 = 0xFF;
@@ -144,7 +144,7 @@ void AlphaHunter_Init(Thing *t) {
         t->act[1] = t->unkC2B;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (t->unkC2B != 2) {
             t->partShown[1] = 0;
             t->unk_CA0 = -1;
@@ -162,7 +162,7 @@ void AlphaHunter_Init(Thing *t) {
     t->unk_CA0 = -1;
     t->unk_CA1 = 0xFF;
     AlphaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 #endif
 
@@ -176,42 +176,42 @@ void AlphaHunter_BackHop(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotion(t, 4);
         t->unk32 = 0xFF;
         break;
     case 1:
         t->unk32 = 0xFF;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 18.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkCC = -(Angle_Sin16(t->rot[1]) * 20.0f);
             t->unkD0 = 32.0f;
             t->unkD4 = -(Angle_Cos16(t->rot[1]) * 20.0f);
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
         }
         break;
     case 2:
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         if (t->unkD0 <= 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = floorY;
             t->noFloor = 0;
             AlphaHunter_ChangeMotion(t, 5);
@@ -236,33 +236,33 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         *(s16 *)t->unk10 = t->targetAngle + t->rot[1];
         AlphaHunter_ChangeMotion(t, 0x16);
         t->unk32 = 0xFF;
         break;
     case 1:
         t->unk32 = 0xFF;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Enemy_TurnBy(&t->actor, *(s16 *)t->unk10 - t->rot[1], 0x800);
         if (!(t->layers[0].frame < 18.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkCC = Angle_Sin16(t->rot[1]) * 16.0f;
             t->unkD0 = 32.0f;
             t->unkD4 = Angle_Cos16(t->rot[1]) * 16.0f;
             t->contactFlags &= ~1;
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
         }
         break;
     case 2:
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         if (t->unkD0 <= 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             *(s16 *)t->unk10 = 0;
         }
         break;
@@ -280,7 +280,7 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
             }
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0 && *(s16 *)t->unk10 != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             AlphaHunter_ChangeMotion(t, 0x17);
         }
@@ -307,12 +307,12 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
     t->moveFlags = 5;
     t->unk32 = 0xFF;
     t->enemyFlags |= 0x209;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].unk2E != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkE = (s16)gEnemySets[t->set].unk41 * 60 / gFrameStep;
             t->unkC2B = 0;
             Enemy_SendChangedMessage(t, 0x32);
@@ -320,17 +320,17 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         break;
     case 1:
         if (--t->unkE <= 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             t->unkE = t->params[5] * 10;
             AlphaHunter_ChangeMotionNoBlend(t, 4);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += 16.0f;
         if (--t->unkE <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             flvecRotY(&step, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
             *(Vec3 *)&t->unkCC = step;
             t->unkD0 = 16.0f;
@@ -338,7 +338,7 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         probe[0] = 0.0f;
@@ -348,13 +348,13 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         if (Coll_IsLineBlocked(t->pos, probe, 0xFF, 0x81) == 1) {
             floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
             if (!(floorY < t->pos[1])) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->noFloor = 0;
                 t->pos[1] = floorY;
                 AlphaHunter_ChangeMotion(t, 5);
             }
         } else if (!(gHunterWork->startY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             AlphaHunter_ChangeMotion(t, 5);
         }

@@ -42,7 +42,7 @@ s32 service_struggle_table_006E7858(DrawObjFull *o) {
             case 3:
                 if (o->hp > 1) {
                     o->act[2] = 10;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
                 break;
             }
@@ -80,12 +80,12 @@ s32 service_struggle_table_006E7860(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 10;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return 1;
                 }
             }
@@ -95,13 +95,14 @@ s32 service_struggle_table_006E7860(DrawObjFull *o) {
     case 10:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -133,10 +134,10 @@ s32 service_struggle_table_006E7888(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 7;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 } else if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
             }
         }
@@ -145,19 +146,20 @@ s32 service_struggle_table_006E7888(DrawObjFull *o) {
     case 8:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
         break;
     case 9:
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         break;
     }
     return 0;
@@ -186,10 +188,10 @@ s32 service_struggle_table_006E7890(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 } else if (o->hp > 1) {
                     o->act[2] = 4;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
             }
         }
@@ -198,19 +200,20 @@ s32 service_struggle_table_006E7890(DrawObjFull *o) {
     case 7:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
         break;
     case 8:
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         break;
     }
     return 0;
@@ -236,10 +239,10 @@ s32 service_struggle_table_006E7898(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 } else if (o->hp > 1) {
                     o->act[2] = 3;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
             }
         }
@@ -248,19 +251,20 @@ s32 service_struggle_table_006E7898(DrawObjFull *o) {
     case 6:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
         break;
     case 7:
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         break;
     }
     return 0;
@@ -302,7 +306,7 @@ s32 service_struggle_table_006E78C0(DrawObjFull *o) {
             case 6:
                 if (o->hp > 1) {
                     o->act[2] = 10;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
                 break;
             }
@@ -311,20 +315,21 @@ s32 service_struggle_table_006E78C0(DrawObjFull *o) {
     case 10:
         if (o->hp == 1) {
             if (o->flags & 0x200) {
-                o->hp = 0;
+                o->hp = 0; /* no health left */
             }
         }
         break;
     case 11:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -356,10 +361,10 @@ s32 service_struggle_table_006E78D0(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 7;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 } else if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
             }
         }
@@ -367,13 +372,14 @@ s32 service_struggle_table_006E78D0(DrawObjFull *o) {
     case 6:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -396,19 +402,20 @@ s32 service_struggle_table_006E78E0(DrawObjFull *o) {
     case 2:
         if (Player_ReduceMashCount(o) <= 0) {
             o->act[2] = 10;
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         }
         break;
     case 11:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
+            o->noHitTimer = gOptionsHalfRate[0] ? 30 : 60;
             o->motionPassed |= 0x20;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }

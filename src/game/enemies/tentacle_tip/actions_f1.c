@@ -17,16 +17,16 @@ void TentacleTip_SeekItem(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 2, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->pickup = t->act[3];
         t->goalPosVec = *(Vec3 *)D_003967D8[t->pickup];
         break;
     case 1:
         pick = ItemActor_FindNearestToPos(t->pos, t->goalPos);
         if (pick == 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             break;
         }
         if (t->pickup != pick) {
@@ -43,12 +43,14 @@ void TentacleTip_SeekItem(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(ang, t->turnSpeed);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
         break;
     case 2:
         if (--t->timer1 < 0) {
             TentacleTip_ChooseAction(t);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
         break;
     }
@@ -72,7 +74,7 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
     probe.y = Coll_GetFloorHeight(&probe.x, &kind, 0x81) - 3.0f;
     if (kind == 0x81 && probe.y > t->floorY) {
         t->inWater = 1;
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->floorY = probe.y;
         t->castsShadow = 0;
         if (t->pos[1] < probe.y) {
@@ -104,8 +106,8 @@ void TentacleTip_FallDead(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         if (t->room == 0x1A) {
             t->rot[1] = -0x4000;
         }
@@ -123,23 +125,23 @@ void TentacleTip_FallDead(Thing *t) {
             t->unkC40 = 1.0f;
         }
         Enemy_ForgetTargets(t);
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         break;
     case 1:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         } else if (t->pos[1] < t->floorY) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40); /* move the animation on by one frame */
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0xD, 0.0f);
         spawn_linked_effects_72_73_74((DrawObjFull *)t);
         request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xC, 0);
@@ -159,20 +161,20 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
     f32 h;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Variant_KeepOrPickMotion(t, 0xE, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0xF, 0.0f);
         tt->fallVel[2] = 0.0f;
         tt->fallVel[0] = 0.0f;
@@ -194,11 +196,11 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
             Variant_KeepOrPickMotion(t, 0x10, 0.0f);
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40);
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40); /* move the animation on by one frame */
         }
         break;
     case 4:
@@ -218,16 +220,16 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
 void TentacleTip_DropFromCeiling(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
 
-    t->moveFlags |= 1;
-    t->noFloor = 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Variant_KeepOrPickMotion(t, 6, 0.0f);
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->motionTracks[0].frame == 50.0f) {
             if (t->pos[1] - t->floorY > 1.0f) {
                 t->act[2] = 2;
@@ -244,10 +246,10 @@ void TentacleTip_DropFromCeiling(Thing *t) {
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -266,11 +268,11 @@ void TentacleTip_DropFromCeiling(Thing *t) {
 void TentacleTip_LeapToItem(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 1;
-        t->act[2]++;
+        t->visible = 1; /* drawn */
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 5, 0.0f);
         t->unkC40 = 1.0f / (f32)(t->set % 3 + 1);
         t->pickup = t->act[3];
@@ -282,18 +284,18 @@ void TentacleTip_LeapToItem(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->rot[1] = t->spin[1];
         } else {
             t->rot[1] += S16_ClampAbs(t->spin[1] - t->rot[1], t->turnSpeed);
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 6, 0.0f);
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->motionTracks[0].frame == 50.0f) {
             if (t->pos[1] - t->floorY > 1.0f) {
                 t->act[2] = 4;
@@ -310,10 +312,10 @@ void TentacleTip_LeapToItem(Thing *t) {
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
         break;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {

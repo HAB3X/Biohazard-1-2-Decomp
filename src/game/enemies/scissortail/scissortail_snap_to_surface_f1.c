@@ -27,12 +27,12 @@ void Scissortail_StartIdle(Thing *t);
 void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
     ClingView *v = (ClingView *)t;
 
-    t->moveFlags |= 5;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->enemyFlags |= 0x301;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 1;
         if (Scissortail_ProbeNearestWall(&t->actor, v->surfaceNormal, v->surfacePoint) != 0) {
             Quat_AlignToAxis(v->alignment, v->surfaceNormal,
@@ -43,7 +43,7 @@ void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
             t->posture = 0;
         }
         Scissortail_StartMotion(t, 8);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 120 / gFrameStep;
         break;
     case 1:
@@ -54,7 +54,7 @@ void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
                 Scissortail_StartIdle(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         break;
     case 0xA:
         t->act[2] = 0;

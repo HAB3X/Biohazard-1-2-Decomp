@@ -33,36 +33,40 @@ void Player_StepPairedAction(DrawObjFull *o) {
     f32 speed;
 
     partner = Char_GetLinked(o);
+    /* for this frame: nothing can hit it, its animation moves it unscaled, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1C;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     if (partner == NULL) {
         o->status &= ~0x80000;
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 0.0f); /* the standing animation, blended in over 0 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (partner->type) {
     default:
         switch (partner->act[0]) {
         default:
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         case 1:
             break;
@@ -84,18 +88,19 @@ void Player_StepPairedAction(DrawObjFull *o) {
             o->act[1] = 0xA2;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return;
         default:
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         break;
@@ -107,31 +112,33 @@ void Player_StepPairedAction(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 1);
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         if (partner->hp == 0) {
             o->status &= ~0x80000;
             partner->status &= ~0x80000;
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         if (partner->act[0] == 1) {
@@ -149,14 +156,14 @@ void Player_StepPairedAction(DrawObjFull *o) {
     partner->status |= 0x80000;
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x16;
-        partner->motionKind = 0x3B;
-        o->unk_D10 = 1;
+        o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
+        partner->motionKind = 0x3B; /* what others see it doing: number 0x3B (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         /* fall through */
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         switch (o->act[1]) {
         case 0x98:
             selfRow = 0;
@@ -187,14 +194,16 @@ void Player_StepPairedAction(DrawObjFull *o) {
             partnerRow = selfRow = 3;
             break;
         }
-        Actor_AdvanceMotionTracks(o, 0.0f);
-        Actor_AdvanceMotionTracks(partner, 0.0f);
+        Actor_AdvanceMotionTracks(o, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(partner, 0.0f); /* move the animation on by one frame */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(partner);
         Char_StartMotionRef(o, 0.0f, 10.0f, gShoulderCarrierMotions + selfRow * 8);
         Char_StartMotionRef(partner, 0.0f, 10.0f, gShoulderPartnerMotions + partnerRow * 8);
-        Actor_SetTrackRestartMarks(o);
-        Actor_SetTrackRestartMarks(partner);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+        Actor_SetTrackRestartMarks(partner); /* mark every animation layer to start over */
         break;
     case 2:
         switch (o->act[1]) {
@@ -226,8 +235,8 @@ void Player_StepPairedAction(DrawObjFull *o) {
             speed = 1.0f;
             break;
         }
-        Actor_AdvanceMotionTracks(partner, speed);
-        Actor_AdvanceMotionTracks(o, speed);
+        Actor_AdvanceMotionTracks(partner, speed); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(o, speed); /* move the animation on by one frame */
         break;
     }
     switch (o->act[1]) {

@@ -18,23 +18,23 @@ void TentacleTip_LeapAtTarget(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         TentacleTip_SelectMotion(t, 5, 0.0f);
         t->unkC40 = (f32)t->timer1 / 120.0f;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer3 = 0;
         TentacleTip_SelectMotion(t, 6, 0.0f);
         t->collMask2 = VER(0x848, 0x48);
         break;
     case 3:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->contactFlags |= 1;
             TentacleTip_StartActionSavingOld(t, 1, 3);
@@ -79,15 +79,15 @@ void TentacleTip_ClingAndBite(Thing *t) {
         return;
     }
     if (t->act[2] < 2) {
-        t->moveFlags |= 1;
-        t->noHitTimer = 0xFF;
+        t->moveFlags |= 1; /* for this frame: walls do not stop it */
+        t->noHitTimer = 0xFF; /* nothing can hit it */
     }
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         TentacleTip_SelectMotion(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->timer1 = 10;
         t->timer0 = 60;
         tt->attachPlayer = (t->act[3] >> 4) & 0xF;
@@ -100,14 +100,14 @@ void TentacleTip_ClingAndBite(Thing *t) {
         if ((u8)Char_CannotBeDisturbed(
                 (DrawObjFull *)target) != 0 ||
             test_actor_target_floor_bit_clear(t) == 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         } else if (target->motionKind == 0xA0 || target->motionKind == 0xB0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         } else if (t->timer0 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 < 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             } else if (t->timer1 % 5 == 0) {
                 t->contactFlags &= ~1;
                 Sound_StartFromBank((SndOwner *)t, 0x41, 1);
@@ -118,7 +118,7 @@ void TentacleTip_ClingAndBite(Thing *t) {
         TentacleTip_FollowAttachNode(t);
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->rot[0] = 0;
         TentacleTip_SelectMotion(t, 8, 0.0f);
         t->contactFlags |= 1;
@@ -148,14 +148,14 @@ void TentacleTip_ClingAndBite(Thing *t) {
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40) > 0) {
             if (t->hp > 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             } else {
                 TentacleTip_StartActionSavingOld(t, 4, 3);
             }
         }
         break;
     case 4:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->rot[1] += -0x8000;
         TentacleTip_SelectMotion(t, 9, 0.0f);
         break;
@@ -182,8 +182,8 @@ void TentacleTip_RecoilAndDie(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)src->kind);
         TentacleTip_SelectMotion(t, 0xC, 0.0f);
         PointToPoint(&dir.x, t->pos, src->pos);
@@ -203,23 +203,23 @@ void TentacleTip_RecoilAndDie(Thing *t) {
             t->unkC40 = 1.0f;
         }
         Enemy_ForgetTargets(t);
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         break;
     case 1:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         } else if (t->pos[1] < t->floorY) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40); /* move the animation on by one frame */
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         TentacleTip_SelectMotion(t, 0xD, 0.0f);
         spawn_linked_effects_72_73_74((DrawObjFull *)t);
         request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xC, 0);
@@ -272,11 +272,11 @@ void TentacleTip_DropAndEnterRoom(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
     f32 h;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->hp = t->maxHp;
 #ifdef VERSION_F2
         Enemy_SendChangedMessage(t, 8);
@@ -304,11 +304,11 @@ void TentacleTip_DropAndEnterRoom(Thing *t) {
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
             TentacleTip_SelectMotion(t, 0x10, 0.0f);
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40);
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40); /* move the animation on by one frame */
         }
         break;
     case 2:

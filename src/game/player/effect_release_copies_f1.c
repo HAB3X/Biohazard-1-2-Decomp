@@ -110,7 +110,7 @@ void Effect_RampAndStepSheet(Obj250L *p, SheetGrid *g) {
         break;
     case 2:
         p->act[0]++;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         break;
     case 3:
     default:

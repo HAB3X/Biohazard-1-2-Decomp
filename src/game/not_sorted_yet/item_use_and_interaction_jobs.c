@@ -166,7 +166,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o);
 s32 Char_ItemStepLeaveOnControl(DrawObjFull *o);
 s32 actor_action_two_default_zero_stub(DrawObjFull *o);
 s32 Char_MayBreakOffActionNarrow(DrawObjFull *o);
-s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
+s32 Item_SelectUseAction(DrawObjFull *o);
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, void *m);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -641,7 +641,7 @@ s32 Char_ItemStepReady(DrawObjFull *o) {
     if (o->ctrl.pressed & CTRL_CONFIRM) {
         if (!(gWeapons[(u16)o->weaponKind].flags & 2)) {
             Player_UpdateGunElevation(o, 0);
-            if (select_resource_use_action_from_quantity_class_template_and_character_flags(o)) {
+            if (Item_SelectUseAction(o)) {
                 return 1;
             }
         }

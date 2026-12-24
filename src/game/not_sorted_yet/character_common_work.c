@@ -159,7 +159,7 @@ void Char_UpdateMatrix(DrawObjFull *o) {
     f32 d[4];
     f32 z[4];
     f32 r[16];
-    f32 *m = (f32 *)((u8 *)o + 0x50);
+    f32 *m = o->mtx;
 
     flmatInit(m);
     flmatInit(r);

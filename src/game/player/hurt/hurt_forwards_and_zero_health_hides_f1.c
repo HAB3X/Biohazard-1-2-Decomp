@@ -1,6 +1,12 @@
 /* FILE 1 ONLY | game > player > hurt > hurt_forwards_and_zero_health_hides_f1.c */
-/* GAME.BIN: the starts of single action steps, status and zone helpers, the button-mash control of action 5 and
-   functions that only pass their arguments on. */
+/* Characters hurt and dying, File 1: two steps that only hand over to another function, and three steps of the "dead"
+   action (action 4) in which the character dies and is hidden.
+
+   See hurt.c for how actions, steps and pieces work, and Actor_RunDeadAction (hurt_die_without_motion.c) for the list
+   of the dead action's steps.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,29 +25,48 @@
 #include "hurt_3_f1_decls.h"
 #include "enums/actor_type.h"
 
-/* Only passes on to Char_StepStruck.
-   File 1 only. */
+/* A step of the hurt action that does nothing itself: it hands the character to Char_StepStruck, which plays "struck by
+   a hit". The game has a function of its own for it; its name is an older guess.
+
+   In: o, the character. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void hurt_three_forwards_to_ballistic(void *o) {
     Char_StepStruck(o);
 }
 
-/* Only passes on to Char_StepStruck.
-   File 1 only. */
+/* A second step that hands over to Char_StepStruck in the same way.
+
+   In: o, the character. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void hurt_three_second_forwards_to_ballistic(void *o) {
     Char_StepStruck(o);
 }
 
-/* Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped. A player leaves
-   the room; ours also sets gGameOwnCharOut and makes sound 0.
-   File 1 only. */
+/* Dead action, step 5: a character dies and is hidden, with the local player's sound.
+
+   What the player sees: the character vanishes. If it is the character played on this machine, its sound 0 plays and
+   the game notes that this player is out.
+   When the game runs it: once a frame while the character is in action 4, step 5; only the first call does anything.
+   In: o, the character. Out: nothing; the character itself is changed.
+
+   How it differs from Char_RemoveDeadFromGame (hurt_dying_f1.c): the local player's sound and "out" note.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Actor_DieHiddenLoud(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0: hide it and mark it dead ("dying" for others to see, the "down" status flags and 0x1000, no health);
+           its animation must not move it. */
         o->act[2]++;
         o->visible = 0;
         o->motionKind = 0xA0;
@@ -52,9 +77,11 @@ void Actor_DieHiddenLoud(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
+        /* A player's character: tell the other machines it has left its room. */
         if (o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
+        /* The character played on this machine: note that our character is out, and play its sound 0. */
         if (is_locally_controlled_actor(o) == 1) {
             gGameOwnCharOut[0] = 1;
             request_class0_actor_sound(o, 0);
@@ -65,16 +92,22 @@ void Actor_DieHiddenLoud(DrawObjFull *o) {
     }
 }
 
-/* The same again.
-   File 1 only. */
+/* Dead action, step 6: the same as Actor_DieHiddenLoud above. The game has it three times.
+
+   In: o, the character. Out: nothing; the character itself is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Actor_DieHiddenLoudB(DrawObjFull *o) {
+    /* Every frame: all five movement flags, and it cannot be hit. */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0, as in Actor_DieHiddenLoud: hide it, mark it dead, tell the others, local sound and note. */
         o->act[2]++;
         o->visible = 0;
         o->motionKind = 0xA0;
@@ -98,16 +131,22 @@ void Actor_DieHiddenLoudB(DrawObjFull *o) {
     }
 }
 
-/* The same again.
-   File 1 only. */
+/* Dead action, step 8: the third copy of Actor_DieHiddenLoud.
+
+   In: o, the character. Out: nothing; the character itself is changed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Actor_DieHiddenLoudC(DrawObjFull *o) {
+    /* Every frame: all five movement flags, and it cannot be hit. */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0, as in Actor_DieHiddenLoud: hide it, mark it dead, tell the others, local sound and note. */
         o->act[2]++;
         o->visible = 0;
         o->motionKind = 0xA0;

@@ -17,7 +17,7 @@ void Enemy_RunActionByParity(Thing *t) {
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     t->moveFlags = 0x14;
     t->noFloor = 0;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
     D_0023B018[t->act[0] & 1](t);
     if (t->skipRootMotion == 0) {

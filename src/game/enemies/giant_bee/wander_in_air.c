@@ -15,21 +15,21 @@ void GiantBee_WanderInAir(Thing *t) {
     Vec3 off;
     u8 pick;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     t->posture = 3;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 3;
         GiantBee_PlayMotion(t, 2, 48.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         off = D_006FC1F8;
         flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] += off.x;
         t->pos[2] += off.z;
         break;
     case 1:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         pick = D_23B060[random_number(1) & 7];
         switch (pick) {
         case 0:
@@ -45,7 +45,7 @@ void GiantBee_WanderInAir(Thing *t) {
         t->timer1 = 20;
         /* fallthrough */
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->rot[1] += t->spin[1];
         if (t->floorKind != FLOOR_KIND_NONE) {
             if (!(200.0f + bee->floorY < t->pos[1])) {
@@ -79,37 +79,37 @@ void GiantBee_WanderInAir(Thing *t) {
 void GiantBee_DieInAir(Thing *t) {
     GiantBeeWork *bee = (GiantBeeWork *)t;
 
-    t->moveFlags |= 4;
-    t->noHitTimer = 0xFF;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     t->enemyFlags |= 1;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         GiantBee_PlayMotion(t, 0x10, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        t->noFloor = 1;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        t->noFloor = 1; /* it is not put on the floor */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 18.0f)) {
             if (t->floorKind == FLOOR_KIND_NONE) {
                 t->act[2] = 5;
                 t->timer1 = 40;
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
         }
         break;
     case 2:
-        t->noFloor = 1;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        t->noFloor = 1; /* it is not put on the floor */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(D_00239E5C + bee->floorY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = D_00239E5C + bee->floorY;
             t->posture = 0;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         if (!(bee->floorY < t->pos[1])) {
             t->pos[1] = bee->floorY;
@@ -117,9 +117,9 @@ void GiantBee_DieInAir(Thing *t) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0x16, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 4:
@@ -133,11 +133,11 @@ void GiantBee_DieInAir(Thing *t) {
         }
         break;
     case 5:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->act[2] = 3;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     }

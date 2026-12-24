@@ -27,7 +27,7 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
         o->act[1] = 0xAD;
         o->act[2] = 0xFF;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
@@ -46,7 +46,7 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
             o->act[1] = 0xAD;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
@@ -55,7 +55,7 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
         o->act[1] = 0xAD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     switch (o->act[1]) {
@@ -73,13 +73,13 @@ s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
                 o->unkC64 = 2;
                 o->unkC65 = 4;
                 o->unkC66 = Char_GetNetId(link);
-                Char_SendUpdate(o, 8);
+                Char_SendUpdate(o, 8); /* (online) tell the other players' machines (update kind 8) */
                 o->unkC64 = 0;
                 o->act[0] = 1;
                 o->act[1] = 0xAD;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 link->act[0] = 1;
                 link->act[1] = 0xA2;

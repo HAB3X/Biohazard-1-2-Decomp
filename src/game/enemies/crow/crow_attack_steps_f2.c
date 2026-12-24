@@ -65,13 +65,13 @@ void Crow_AttackStep0(Thing *t) {
 /* Attack sub-step 0 of the crow: clears its tilt, sets a half-second countdown and a speed, and starts motion 9.
    File 2 only. */
 void Crow_AttackSetUp(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     t->rot[2] = 0;
     t->rot[0] = 0;
     t->timer1 = 30 / gFrameStep;
     t->unkD0 = 4.0f;
     Crow_SetMotion(t, 9, 0.0f);
-    Actor_SetTrackRestartMarks((DrawObjFull *)t);
+    Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
 }
 
 /* Attack sub-step 1 of the crow: rises by its speed (no root motion), kept 20 below the room's ceiling for variants
@@ -79,17 +79,17 @@ void Crow_AttackSetUp(Thing *t) {
    a cry.
    File 2 only. */
 void func_005B7A30(Thing *t) {
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->pos[1] += t->unkD0;
     if (t->unk_4 != 0 && D_0047092C[0] - 20.0f <= t->pos[1]) {
         t->pos[1] = D_0047092C[0] - 20.0f;
     }
     t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
-    Actor_AdvanceMotionTracks((Enemy *)t, 1.0f);
+    Actor_AdvanceMotionTracks((Enemy *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 < 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 0xA, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         request_spatial_actor_sound_bank12(t, 8, 0);
     }
 }
@@ -98,7 +98,7 @@ void func_005B7A30(Thing *t) {
    level pitch over that time (the same function as Actor_BeginSlide).
    File 2 only. */
 void func_005B7DE0(ActorF2 *a) {
-    a->act[2]++;
+    a->act[2]++; /* on to the next piece */
     a->contactFlags |= 1;
     a->timer1 = 0xA / gFrameStep;
     Vec3_Scale(((ActorAltF2 *)a)->accel, &a->unkD18, 1.0f / (f32)(a->timer1 + 1));
@@ -147,12 +147,12 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer2 = 60 / gFrameStep;
         break;
     case 1:
         if (target->motionKind == 0xB0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 3;
             Actor_GetPartPosition((DrawObjFull *)target, 0x15, bonePos);
             ofs[0] = 32.0f * Angle_Sin16(t->rot[1]);
@@ -162,7 +162,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->rot[0] = 0;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
         } else if (--t->timer2 <= 0) {
             Crow_StartActionF2(t, 1, 8);
@@ -176,11 +176,11 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
                 t->act[2] += 2;
                 target->grabAnswer = 0x63;
                 Crow_SetMotion(t, 15, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 Crow_SetMotion(t, 9, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                 spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
             }
         }
@@ -190,13 +190,13 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->act[2] = 2;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 4:
         if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Crow_StartActionF2(t, 1, 8);
             CROW_PECK_DONE(t);
         }
@@ -236,7 +236,7 @@ void Crow_ChooseNextMoveStep(Thing *t) {
     t->act[0] = 1;
     t->act[1] = t->nextStep;
     Crow_StartStepTimersF2(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* With a target, takes off (action 1, step 7), or goes on to the next move step when its interest in the target is
@@ -258,7 +258,7 @@ void Crow_TakeOffOrChooseNextStepF2(Thing *t) {
     t->act[3] = 0;
     t->act[2] = 0;
     Crow_StartStepTimersF2(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts an action at a step, keeps the old pair and tells the other players. Action 10 tells them with 0x20, the
@@ -275,7 +275,7 @@ void Crow_StartActionF2(Thing *t, s32 act, s32 step) {
     if ((u8)act == 10) {
         t->tellOthers = 0x20;
     } else {
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
@@ -304,7 +304,7 @@ void TentacleTip_Update(Thing *t) {
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~0x100;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     target = t->target;
     if (target != NULL) {
         t->targetDist = Enemy_MeasureTargetDistance(t, target);
@@ -335,7 +335,7 @@ void TentacleTip_Init(Thing *t) {
     f32 s;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->castsShadow = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -346,7 +346,7 @@ void TentacleTip_Init(Thing *t) {
     *(ThingVec4 *)t->sphere = t->postureQuat;
     *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     t->enemyFlags |= 0x40;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 5;
@@ -366,19 +366,19 @@ void TentacleTip_Init(Thing *t) {
         t->act[1] = t->unkC2B - 1;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (t->act[1] == TIP_GONE) {
             TentacleTip_SetStepTimers(t);
-            t->tellOthers = 1;
+            t->tellOthers = 1; /* (online) tell the other players' machines */
         }
     } else if (gEnemySets[t->set].unk45 & 1) {
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->act[0] = 5;
         t->act[1] = TIP_GONE;
         t->act[2] = 0;
         t->act[3] = 0;
         TentacleTip_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     } else {
         t->act[0] = 1;
         t->act[1] = 0;
@@ -388,7 +388,7 @@ void TentacleTip_Init(Thing *t) {
             t->hp = t->maxHp;
         }
         TentacleTip_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
     TentacleTip_StartBaseMotion(t);
 }

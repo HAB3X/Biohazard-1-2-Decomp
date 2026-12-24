@@ -19,7 +19,7 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
     f32 rot[3];
     f32 fx[3];
 
-    o->visible = 0;
+    o->visible = 0; /* not drawn */
     if (((RodsCluster *)gRustedRodsOwner)->step3Phase == 2) {
         o->act[0] = 2;
         o->act[1] = 0;

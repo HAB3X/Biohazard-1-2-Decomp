@@ -25,7 +25,7 @@ void Effect_UpdateStandard(RenderWork *e) {
     if (e->state == 0) {
         if (e->unk9 == 0) {
             e->unk9 = 1;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->unk1F8 = (s32)e->unk1F4->data;
         }
         delay = e->unkC - 1;
@@ -33,7 +33,7 @@ void Effect_UpdateStandard(RenderWork *e) {
         if (delay >= 0) {
             return;
         }
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->state = 1;
     }
     /* match: a switch; an if comes out 4 instructions shorter. */

@@ -102,7 +102,7 @@ void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
     o->unkC9E = 1;
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->unkCD4 = 0x14;
         o->unkCC8[0] /= o->unkCD4;
         o->unkCC8[1] /= o->unkCD4;
@@ -110,14 +110,14 @@ void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
         o->unkCD8 /= o->unkCD4;
         if (o->unkCE2 != 0) {
             switch_motion_with_action_blend(o, 4);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else {
             switch_motion_with_action_blend(o, 3);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         Vec3_Add(o->pos, o->unkCC8, o->pos);
         o->rot[1] = o->rot[1] + o->unkCD8;
         if (--o->unkCD4 <= 0) {
@@ -146,13 +146,13 @@ void Enemy_StepHiddenReturn(ActorD *a) {
     if (t != NULL) {
         a->unkBBC.byte[1] = 1;
         a->unkC9E = 1;
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         a->unkCB0 |= 0x301;
         switch (a->act[1]) {
         case 0:
             a->act[1]++;
-            a->visible = 0;
-            a->hp = 0;
+            a->visible = 0; /* not drawn */
+            a->hp = 0; /* no health left */
             Enemy_ForgetTargets(a);
             a->unkC48 = 0;
             slot = a->set;
@@ -271,6 +271,6 @@ void Enemy30_HideInFlaggedRooms(ActorD *a) {
         return;
     }
     if (FlagTest(gWorldState.flagBanks[6], gOptions.room)) {
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
     }
 }

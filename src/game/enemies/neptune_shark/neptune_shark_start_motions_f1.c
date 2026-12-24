@@ -17,5 +17,5 @@ void start_motion_and_activate_banks(Thing *t, s32 motion, u32 blend, f32 start)
     for (gNeptuneLoop = 0; gNeptuneLoop < t->anims->per; gNeptuneLoop++) {
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }

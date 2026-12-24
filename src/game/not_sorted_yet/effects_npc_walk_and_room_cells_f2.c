@@ -257,7 +257,7 @@ void Effect_UpdateSpinParticle(SpinFx *e) {
         if (e->opacity < 0.0f) {
             e->opacity = 0.0f;
             e->state = 2;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
         }
     }
 }
@@ -272,7 +272,7 @@ void update_camera_adjusted_effect(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->flags |= 0x8000;
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
         e->pos.x = e->ofs[0];
@@ -311,7 +311,7 @@ void update_camera_adjusted_effect(Obj250L *e) {
 void Enemy_RaiseEventFlagWhenTimeUp(Thing *t) {
     s32 left;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     left = t->timer2;
     left--;
     t->timer2 = left;
@@ -389,7 +389,7 @@ void func_005542A0(FlagFx *e) {
     switch (e->state) {
     case 0:
         e->state++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         break;
     default:
         break;

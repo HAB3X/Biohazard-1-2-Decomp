@@ -45,7 +45,7 @@ void collect_item_positions(u16 scenario);
    Both games. */
 void Player_RoomStartOwn(DrawObjFull *p) {
     p->room = gOptions.room;
-    p->visible = 1;
+    p->visible = 1; /* drawn */
     if (is_session_offline() == 1) {
 #ifdef VERSION_F2
         /* File 2 clears the reservations only for a player, and resets the area's mode. */
@@ -64,8 +64,8 @@ void Player_RoomStartOwn(DrawObjFull *p) {
     }
     if (p->doorPending != 0) {
         Char_DoZoneAction(p, 1);
-        Char_SendUpdate(p, 3);
-        Char_SendUpdate(p, 1);
+        Char_SendUpdate(p, 3); /* (online) tell the other players' machines (update kind 3) */
+        Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
         return;
     }
     switch (p->act[0]) {
@@ -83,19 +83,19 @@ void Player_RoomStartOwn(DrawObjFull *p) {
         }
         if (p->status & VER(0x40000, 0x100000)) {
             VER(Player_ForceDead, kill_player_actor)(0);
-            Char_SendUpdate(p, 1);
+            Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
             return;
         }
         if (p->status & VER(0x4A0, 0x70)) {
-            Char_DropHeldItems(p, 0);
-            p->motionKind = 0xA0;
+            Char_DropHeldItems(p, 0); /* drop what it holds */
+            p->motionKind = 0xA0; /* what others see it doing: "dying" */
             p->act[0] = 4;
             p->act[1] = 8;
             p->act[2] = 0;
             p->act[3] = 0;
-            Char_SaveStart(p);
+            Char_SaveStart(p); /* remember where it stands as this begins */
             p->status |= VER(0x1000, 0x400000);
-            Char_SendUpdate(p, 1);
+            Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
             return;
         }
         if (p->hp == 0 && !(p->status & VER(0x18, 0x8))) {
@@ -108,8 +108,8 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->act[1] = 0;
             p->act[2] = 0;
             p->act[3] = 0;
-            Char_SaveStart(p);
-            Char_SendUpdate(p, 1);
+            Char_SaveStart(p); /* remember where it stands as this begins */
+            Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
             return;
         }
         p->flags |= 4;
@@ -122,16 +122,17 @@ void Player_RoomStartOwn(DrawObjFull *p) {
 void Player_RoomStartOther(DrawObjFull *p) {
     if (is_session_submode_1_or_2() == 0) {
         p->room = gOptions.room;
-        p->visible = 1;
-        p->motionKind = 0;
-        p->actionFlags &= ~1;
+        p->visible = 1; /* drawn */
+        p->motionKind = 0; /* what others see it doing: nothing special */
+        p->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         p->act[0] = 1;
         p->act[1] = 0;
         p->act[2] = 1;
         p->act[3] = 0;
-        Char_SaveStart(p);
-        Char_StartMotion(p, 0x2050, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(p);
+        Char_SaveStart(p); /* remember where it stands as this begins */
+        Char_StartMotion(p, 0x2050, 0.0f, 0.0f); /* the standing animation, blended in over 0 frames */
+        Actor_SetTrackRestartMarks(p); /* mark every animation layer to start over */
         return;
     }
     if (is_session_offline() == 1 && p->isNpc != 0) {
@@ -145,7 +146,7 @@ void Player_RoomStartOther(DrawObjFull *p) {
             p->act[1] = 0;
             p->act[2] = 0;
             p->act[3] = 0;
-            Char_SaveStart(p);
+            Char_SaveStart(p); /* remember where it stands as this begins */
             return;
         }
     }
@@ -176,7 +177,7 @@ void Player_RoomStartOther(DrawObjFull *p) {
                 p->act[1] = 0;
                 p->act[2] = 0;
                 p->act[3] = 0;
-                Char_SaveStart(p);
+                Char_SaveStart(p); /* remember where it stands as this begins */
                 return;
             case 6:
             case 7:
@@ -205,6 +206,7 @@ void Player_RoomStart(DrawObjFull *p) {
     p->status &= ~0x10000;
     p->fired = 0;
     clear_motion_links_over_node_tree(*(void **)((u8 *)p->model + 0x820));
+    /* The animation must not move it this frame. */
     p->rootMove[0] = 0;
     p->rootMove[1] = 0;
     p->rootMove[2] = 0;
@@ -218,7 +220,7 @@ void Player_RoomStart(DrawObjFull *p) {
     p->fadeTime = 0;
     p->flags &= ~0xC000;
     p->status &= 0xDBD7FFFF;
-    p->actionFlags &= ~1;
+    p->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
     p->tilt = 0;
     p->motion = 0;
     p->unkF4[0x13F - 0xF4] = 0;
@@ -341,7 +343,7 @@ void Players_Update(void) {
         }
         if (gGame.msgPlaying == 0) {
             if (p->room != gOptions.room) {
-                p->visible = 0;
+                p->visible = 0; /* not drawn */
                 if (is_session_offline() == 1) {
                     Player_UpdateStatusEffects(p);
                 }
@@ -352,7 +354,7 @@ void Players_Update(void) {
                 continue;
             }
             if (!(p->status & 0x100)) {
-                p->visible = 1;
+                p->visible = 1; /* drawn */
             }
         }
         Char_LinkFace(&p->person);
@@ -365,7 +367,7 @@ void Players_Update(void) {
         Player_Step(p);
         if (func_00638990(p) != 0) {
             Char_UpdateMatrix(p);
-            p->moveFlags |= 4;
+            p->moveFlags |= 4; /* for this frame: nothing can hit it */
         } else {
             Char_RotatedDisplacement(p);
             Char_UpdateMatrix(p);
@@ -379,7 +381,7 @@ void Players_Update(void) {
         nudge_actor_by_surface_offset(p);
         if (f2_func_0068B150(&area, p->pos) != 0) {
             p->floorY += func_0068B270(p->unkCB0);
-            p->moveFlags |= 1;
+            p->moveFlags |= 1; /* for this frame: walls do not stop it */
             if (p->status & 0x100) {
                 p->status &= 0xFEFFFFFF;
                 if ((1 << (p->kind & 3)) & gRoomObjects[p->unkCB0].who) {
@@ -398,7 +400,7 @@ void Players_Update(void) {
         }
         Char_UpdateColourFade(p);
         if (p->itemEvents != 0) {
-            Char_SendUpdate(p, 7);
+            Char_SendUpdate(p, 7); /* (online) tell the other players' machines (update kind 7) */
             p->itemEvents = 0;
         }
         p->hasTarget = 0;
@@ -457,7 +459,7 @@ void Players_Update(void) {
         }
         if (gGame.msgPlaying == 0) {
             if (p->room != gOptions.room) {
-                p->visible = 0;
+                p->visible = 0; /* not drawn */
                 if (is_session_offline() == 1) {
                     Player_UpdateStatusEffects(p);
                 }
@@ -468,7 +470,7 @@ void Players_Update(void) {
                 continue;
             }
             if (!(p->status & 0x100)) {
-                p->visible = 1;
+                p->visible = 1; /* drawn */
             }
         }
         Char_LinkFace(&p->person);
@@ -481,7 +483,7 @@ void Players_Update(void) {
         Player_Step(p);
         if (Char_StepNetPush(p) != 0) {
             Char_UpdateMatrix(p);
-            p->moveFlags |= 4;
+            p->moveFlags |= 4; /* for this frame: nothing can hit it */
         } else {
             Char_RotatedDisplacement(p);
             Char_UpdateMatrix(p);
@@ -499,7 +501,7 @@ void Players_Update(void) {
                 p->unkCB0 = area;
             }
             p->floorY += Grid_GetLift(p->unkCB0);
-            p->moveFlags |= 1;
+            p->moveFlags |= 1; /* for this frame: walls do not stop it */
         } else {
             if ((p->status & 0x4000) && !(p->moveFlags & 2)) {
                 Grid_MoveChar(-1, p->unkCB0);
@@ -509,7 +511,7 @@ void Players_Update(void) {
         }
         Char_UpdateColourFade(p);
         if (p->itemEvents != 0) {
-            Char_SendUpdate(p, 7);
+            Char_SendUpdate(p, 7); /* (online) tell the other players' machines (update kind 7) */
             p->itemEvents = 0;
         }
         p->hasTarget = 0;

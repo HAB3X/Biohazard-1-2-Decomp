@@ -36,7 +36,7 @@ void switch_motion_with_action_blend(Thing *t, s32 motion) {
         }
         Enemy_StartMotion(t, motion, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -93,7 +93,7 @@ void choose_approach_or_contact_step(Thing *t) {
         break;
     }
     Enemy30_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts action act at step step, keeping the old pair in unkBE8, with that step's wait, and tells the others (unkC36
@@ -107,7 +107,7 @@ void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     Enemy30_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts a jump or fall: from its upward speed v (0xD04), the height h to fall and the gravity step, works out how many
@@ -145,7 +145,7 @@ void select_action_4_step_by_hp(Thing *t) {
 void select_action_4_by_hp_or_knockdown(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         if (t->hp > 0) {
             set_action_and_step_keeping_previous(t, 4, 4);

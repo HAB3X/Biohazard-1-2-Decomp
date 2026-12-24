@@ -865,7 +865,7 @@ s32 Enemy_IsTargetBlocked(Thing *t) {
 /* Tells whether the actor's saved action (0xCDA) is 1, 5 or 6; the two branches on its definition test the same.
    File 2 only. */
 s32 Enemy_IsInBusyAction(Thing *t) {
-    u8 act = FIELD(t, u8, 0xCDA);
+    u8 act = t->slideAct[0];
 
     if (act == 1) {
         return 1;

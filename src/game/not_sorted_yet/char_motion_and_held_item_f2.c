@@ -130,16 +130,16 @@ void Char_KillAndDropItems(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->status |= 0x210000;
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         o->status |= 0x40;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         break;
     }
 }

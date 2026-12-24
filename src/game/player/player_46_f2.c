@@ -121,17 +121,17 @@ void Char_TakePendingHit(DrawObjFull *o) {
     hit->syncFlags |= 1;
     if (o->type == ACTOR_TYPE_PLAYER && hit->floorKind == 2 && hit->reaction == 9) {
         o->status |= 0x210000;
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         o->status |= 0x40;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         hit->syncFlags |= 1;
-        Char_SendUpdate(o, 5);
+        Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         return;
     }
     if (o->status & 0x1008) {
@@ -171,7 +171,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[1] = hit->reaction;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         hit->syncFlags |= 1;
         return;
     }
@@ -259,7 +259,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[1] = (s8)hit->reaction - 0x80;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         memset(o->unkB1C, 0, sizeof(o->unkB1C));
     } else {
         hp = o->hp;
@@ -274,7 +274,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
             }
         }
         if (Char_ChangeHealthIfOurs(o, (s16)hit->damage, 0) != 0) {
-            o->hp = 0;
+            o->hp = 0; /* no health left */
             if (func_00634500(o) != 0) {
                 return;
             }
@@ -286,8 +286,8 @@ void Char_TakePendingHit(DrawObjFull *o) {
             o->act[1] = hit->reaction;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 5);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         } else {
             if (func_00634500(o) != 0) {
                 return;
@@ -297,14 +297,14 @@ void Char_TakePendingHit(DrawObjFull *o) {
             o->act[1] = hit->reaction;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 5);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         }
     }
     hit->syncFlags |= 1;
     if (is_session_submode_1_or_2() == 1 && o->type == ACTOR_TYPE_NPC) {
         o->status |= 0x80000;
-        Char_SendUpdate(o, 5);
+        Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         o->status &= ~0x80000;
     }
 }

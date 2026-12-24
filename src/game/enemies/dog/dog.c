@@ -158,7 +158,7 @@ void Dog_WatchTargetStep(Thing *t) {
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+    Dog_UpdateHeadTrack(t, 1);
 }
 
 /* Action 1, step 11: the same as step 10 with motion 3, which loops.
@@ -183,7 +183,7 @@ void Dog_WatchTargetLoopStep(Thing *t) {
         }
         break;
     }
-    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+    Dog_UpdateHeadTrack(t, 1);
 }
 
 /* Action 1, step 13: does nothing.

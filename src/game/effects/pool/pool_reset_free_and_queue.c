@@ -65,7 +65,7 @@ s32 Effect_Free(Obj250L *p) {
     Obj250L *prev;
     Obj250L *next;
 
-    p->visible = 0;
+    p->visible = 0; /* not drawn */
     p->active = 0;
     prev = p->prev;
     if (prev == NULL) {

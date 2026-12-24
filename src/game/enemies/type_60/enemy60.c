@@ -43,9 +43,9 @@ void Enemy60_Update(Thing *t) {
     t->unkC29 = t->posture;
     D_00708460[t->act[0]](t);
     t->enemyFlags |= 0x20B;
-    t->moveFlags |= 0x25;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->moveFlags |= 0x25; /* for this frame: walls do not stop it, nothing can hit it, it is carried along */
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
@@ -56,7 +56,7 @@ void Enemy60_Init(Thing *t) {
     StartView *v = (StartView *)t;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
@@ -88,7 +88,7 @@ void Enemy60_Init(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     Enemy60_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Runs the handler for the actor's current substate.
@@ -114,10 +114,10 @@ void Enemy60_RunMainAction(Thing *t) {
 /* Hides the actor and sets the flags that keep it out of play.
    Both games. */
 void Enemy60_HideStep(Thing *t) {
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->moveFlags = 5;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 9;
 }
 
@@ -132,5 +132,5 @@ void Enemy60_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     Enemy60_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

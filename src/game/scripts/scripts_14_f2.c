@@ -19,6 +19,7 @@
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "game_scripts_f2_decls.h"
 #include "game_items_room_items_decls.h"
+#include "world_state.h"
 
 extern s8 gCharacterCount;
 void Zone_ResetKind5(Zone *z);
@@ -216,7 +217,7 @@ s32 Scr_ArmZoneRandom(u32 *args) {
                 if (*e == -1) {
                     return 0;
                 }
-                for (i = 0; i < D_0048AEA9[0]; i++) {
+                for (i = 0; i < gWorldState.fileCount; i++) {
                     if (gWorldState.files[i] == *(u16 *)e) {
                         return 0;
                     }

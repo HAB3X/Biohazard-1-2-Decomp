@@ -54,7 +54,7 @@ void Leechman_RollTurnSide(Actor *t);
 void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->act[3] != 0) {
             ((Thing *)o)->turnStep = gFrameStep * 0x111;
             Leechman_PlayMotion(o, 8, 0.0f);
@@ -62,7 +62,7 @@ void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
             ((Thing *)o)->turnStep = gFrameStep * -0x111;
             Leechman_PlayMotion(o, 7, 0.0f);
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         o->unk92 += ((Thing *)o)->turnStep;
@@ -71,7 +71,7 @@ void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
         } else if (Leechman_FindTargetOrItem(o) != 0) {
             Leechman_NoticeTarget(o);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -83,14 +83,14 @@ void Leechman_LeaveRoomStep(DrawObjFull *o) {
     Thing *t = (Thing *)o;
     LeaveRoomPointView *v = (LeaveRoomPointView *)o;
 
-    o->moveFlags |= 5;
-    t->noFloor = 1;
+    o->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     o->unk31[1] = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->unkC37 = 0;
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(o, 6, 0.0f);
         o->act[3] = Leechman_FindNearestRoomPoint(o, v->point);
         *(Vec3 *)o->pos = *(Vec3 *)v->point;
@@ -117,7 +117,7 @@ void Leechman_GrabAttackStep(DrawObjFull *o) {
     if (o->unk24 != 0) {
         switch (o->act[2]) {
         case 0:
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Leechman_PlayMotion(o, 0xE, 0.0f);
             t->grabAnswer = 0;
             o->unkF4[0x21] &= 0xFE;

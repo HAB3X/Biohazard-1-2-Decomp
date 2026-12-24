@@ -782,12 +782,12 @@ void func_007037C0(ActorF2 *t) {
 }
 
 /* Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to
-   func_00708780 or func_007086A0 instead.
+   Thanatos_PickAttackSecondCopy or func_007086A0 instead.
    File 2 only. */
 void Npc_UpdateBrainA(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
         if (func_00704D90(a, 0x8000, 150.0f) != 0) {
-            func_00708780(a);
+            Thanatos_PickAttackSecondCopy(a);
             return;
         }
         func_007086A0(a);
@@ -797,7 +797,7 @@ void Npc_UpdateBrainA(ActorF2 *a) {
 }
 
 /* Follows the actor's target: with no target runs func_00708430; when the target gate admits it hands over to
-   func_00708780; otherwise runs the handler for the current step.
+   Thanatos_PickAttackSecondCopy; otherwise runs the handler for the current step.
    File 2 only. */
 void Npc_UpdateBrainB(ActorF2 *a) {
     void *target = a->target;
@@ -809,7 +809,7 @@ void Npc_UpdateBrainB(ActorF2 *a) {
     }
     if (Player_OwnsActorRoom(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]
         && notice_if_run_by_this_machine(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
-        func_00708780(a);
+        Thanatos_PickAttackSecondCopy(a);
         return;
     }
     D_00750160[a->act[1]](a);

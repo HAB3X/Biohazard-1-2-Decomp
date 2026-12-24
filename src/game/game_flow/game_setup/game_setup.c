@@ -366,7 +366,7 @@ void Room_ClearForLeaving(void) {
     clear_text_queue_and_unregister();
     Effect_ReleaseMovie();
     for (i = 0, o = gPlayers; i < (s32)gCharacterCount; i++, o++) {
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
     }
     D_00470090[1] = 0;
     Enemy_SaveRoomToSets();

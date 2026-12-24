@@ -48,7 +48,7 @@ void Enemy_ForgetTargets(Thing *t);
 void Neptune_Update(Thing *t) {
     t->moveFlags = 0x18;
     if (t->unk4 == 0) {
-        t->moveFlags |= 5;
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     }
     t->noHitTimer = 0;
     t->tellOthers = 0;
@@ -103,8 +103,8 @@ void Neptune_Move(Thing *t) {
 /* Action 2 (attacking): switches its floor handling off and runs the step in act[1].
    File 1 only. */
 void Neptune_Attack(Thing *t) {
-    t->noFloor = 1;
-    t->moveFlags |= 0x4;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 0x4; /* for this frame: nothing can hit it */
     jtbl_006FC4D0[t->act[1]](t);
 }
 
@@ -121,7 +121,7 @@ void Neptune_LeapStep(Thing *t) {
     case 0:
         t->act[2] = 1;
         t->act[3] = 0;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         Actor_StartFollowEffect(t, 1);
         t->pos[1] = -1380.0f;
         if (D_006FC5D4[0] != (u16)t->layers[0].motion) {
@@ -129,41 +129,41 @@ void Neptune_LeapStep(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->pos[0] <= 500.0f)) {
-            t->act[2]++;
-            t->noHitTimer = 0xFF;
+            t->act[2]++; /* on to the next piece */
+            t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             t->act[3] = 2;
             t->pos[1] = -1280.0f;
             start_motion_and_activate_banks(0.0f, t, 5, 0xA, 0);
         }
         break;
     case 2:
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             start_motion_and_activate_banks(0.0f, t, (gGamePlayFrames[0] & 1) + 2, 0xA, 0);
             Actor_ClearTrackRestartMarks(t);
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->rot[1] ^= 0x8000;
             start_motion_and_activate_banks(0.0f, t, 0, 0, 0);
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->pos[0] -= 1.0f;
         if (t->pos[0] < 250.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             FIELD(t, f32, 0xCDC) = -6.0f;
             t->unkD0 = 0.0f;
         }
         break;
     case 5:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += FIELD(t, f32, 0xCDC);
         t->vel[1] += t->unkD0;
         if (t->pos[1] <= -1380.0f) {

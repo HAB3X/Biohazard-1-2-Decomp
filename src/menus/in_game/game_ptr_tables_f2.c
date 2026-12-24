@@ -286,7 +286,7 @@ u32 D_0071ED30[296] = {
     (u32)func_00604CA0, (u32)func_00620110, (u32)Char_CheckStepEndButton,
     (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)func_00620110,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)func_006217B0,
+    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)Char_PrioritizeControlsF2,
      (u32)Char_ChooseActionReadyTurningOnSpot,
     (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking,
             (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking,
@@ -353,7 +353,8 @@ u32 D_0071F920[4] = {
 
 void (*D_006DEC90[16])() = {
     func_00640860, Char_RunActionOneChecks, func_00554C20, func_00567840, func_00640860,
-    func_00567D90, func_00640860, func_00640860, func_00640860, func_00640860,
+    (void (*)())Struggle_RunStepF2, /* it returns its step's result, which this table's callers do not use */
+    func_00640860, func_00640860, func_00640860, func_00640860,
     func_00640860, func_00640860, func_00640860, NULL, NULL, NULL,
 };
 
@@ -369,7 +370,7 @@ u32 f2_D_00720000[36] = {
     (u32)func_006516C0, (u32)func_00652080, 0x006408A0U, 0x006408A0U, 0x006408A0U, 0x006408A0U, 0x006408A0U,
     0x006408A0U, 0x006408A0U, 0x006408A0U, (u32)Char_PlayBlowAndFollowUp,
     (u32)Char_PlayMotionAndHoldGunLevel, (u32)Char_StepTilt, (u32)func_0060D7E0,
-    (u32)Char_PlayMotionAndUseUpItem, (u32)Char_LevelGunAndPlayShort, (u32)f2_func_0060DD80,
+    (u32)Char_PlayMotionAndUseUpItem, (u32)Char_LevelGunAndPlayShort, (u32)Char_StepTiltTurnF2,
     (u32)Char_LevelGunAndPlay, 0x006408A0U, 0x006408A0U, (u32)Char_PlayBlowAndFollowUp,
     (u32)Char_PlayMotionAndHoldGunLevel, (u32)Char_StepTilt, (u32)func_0060D7E0,
     (u32)Char_PlayMotionAndUseUpItem, (u32)Char_LevelGunAndPlayShort, (u32)func_0060E340,
@@ -1374,7 +1375,7 @@ void (*D_0074DA60[8])() = {
 };
 
 void (*D_00709230[4])() = {
-    func_006DA660, Enemy_StepTurnAround, Enemy_StepTurnToPoint, func_006DB080,
+    Thanatos_ScriptedPatrolWalkStep, Enemy_StepTurnAround, Enemy_StepTurnToPoint, Thanatos_ScriptedRouteAheadStep,
 };
 
 void (*D_0074DA90[4])() = {
@@ -1382,11 +1383,11 @@ void (*D_0074DA90[4])() = {
 };
 
 void (*D_0074DAA0[4])() = {
-    func_006DC560, func_006DC9D0, func_006DCF50, NULL,
+    Thanatos_ScriptedChaseWalkStep, func_006DC9D0, func_006DCF50, NULL,
 };
 
 void (*D_00709250[8])() = {
-    func_006D1360, func_006D1360, func_006D1530, func_006DD160, func_006D1880,
+    func_006D1360, func_006D1360, func_006D1530, Thanatos_ScriptedJumpAtTarget, func_006D1880,
     NULL, NULL, NULL,
 };
 
@@ -1740,12 +1741,6 @@ u32 D_00751480[12] = {
     0x005644D0U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00751530[24] = {
-    0x00567E24U, 0x00567E34U, 0x00567E44U, 0x00567E54U, 0x00567E64U, 0x00567E74U, 0x00567E84U, 0x00567E94U,
-    0x00567EA4U, 0x00567EB4U, 0x00567EC4U, 0x00567ED4U, 0x00567EE4U, 0x00567EF4U, 0x00567F04U, 0x00567F14U,
-    0x00567F74U, 0x00567F24U, 0x00567F34U, 0x00567F44U, 0x00567F54U, 0x00567F74U, 0x00567F64U, 0x00000000U,
-};
-
 u32 D_007515C0[12] = {
     0x0056B1C8U, 0x0056B2F8U, 0x0056B458U, 0x0056B34CU, 0x0056B360U, 0x0056B3A4U, 0x0056B318U, 0x0056B44CU,
     0x0056B41CU, 0x00000000U, 0x00000000U, 0x00000000U,
@@ -1757,10 +1752,6 @@ u32 D_00751610[12] = {
 };
 
 /* The table at 0x007516A0 is the jump table of RegisLicker_FallToFloorStep, built from C. */
-
-u32 D_00751770[8] = {
-    0x00589C5CU, 0x00589CECU, 0x00589D7CU, 0x00589E44U, 0x00589F04U, 0x00589FC4U, 0x00589FD8U, 0x0058A068U,
-};
 
 u32 D_007517B0[8] = {
     0x0058B3F0U, 0x0058B420U, 0x0058B5DCU, 0x0058B5DCU, 0x0058B408U, 0x0058B3F0U, 0x0058B438U, 0x0058B438U,
@@ -1876,10 +1867,6 @@ u32 D_00752800[12] = {
     0x005DC38CU, 0x005DC38CU, 0x005DC31CU, 0x005DC338U,
 };
 
-u32 D_00752830[8] = {
-    0x005DD104U, 0x005DD1E0U, 0x005DD24CU, 0x005DD2F8U, 0x005DD2F8U, 0x005DD37CU, 0x00000000U, 0x00000000U,
-};
-
 u32 D_00752870[16] = {
     0x005DFD94U, 0x005DFDC8U, 0x005DFE08U, 0x005DFE78U, 0x005DFEC4U, 0x005DFF18U, 0x005DFFE8U, 0x005E0070U,
     0x005E010CU, 0x005E01F8U, 0x005E0274U, 0x005E0290U, 0x005E02E8U, 0x005E0340U, 0x005E040CU, 0x005E0438U,
@@ -1985,11 +1972,6 @@ u32 D_007531D0[8] = {
     0x00629050U, 0x006290D8U, 0x0062949CU, 0x0062968CU, 0x006294B8U, 0x00629548U, 0x006295D8U, 0x00000000U,
 };
 
-u32 D_007531F0[12] = {
-    0x0062C2ECU, 0x0062C39CU, 0x0062C410U, 0x0062C578U, 0x0062C5C8U, 0x0062C610U, 0x0062C69CU, 0x0062C69CU,
-    0x0062C69CU, 0x0062C69CU, 0x0062C638U, 0x0062C654U,
-};
-
 u32 D_00753220[12] = {
     0x0062E5C8U, 0x0062E6C4U, 0x0062E5D8U, 0x0062E614U, 0x0062E5D8U, 0x0062E614U, 0x0062E5D8U, 0x0062E614U,
     0x0062E614U, 0x00000000U, 0x00000000U, 0x00000000U,
@@ -2005,10 +1987,6 @@ u32 D_007533A0[8] = {
 
 u32 D_00753460[8] = {
     0x006458ECU, 0x00645948U, 0x0064598CU, 0x006459ECU, 0x00645B54U, 0x00645BB4U, 0x00645D38U, 0x00000000U,
-};
-
-u32 D_00753480[8] = {
-    0x006460ACU, 0x00646190U, 0x006461E8U, 0x00646284U, 0x006462B0U, 0x006462F4U, 0x00646354U, 0x006463F4U,
 };
 
 u32 D_007534F0[12] = {
@@ -2100,15 +2078,7 @@ u32 D_007550D0[8] = {
     0x006BDFB0U, 0x006BE094U, 0x006BE114U, 0x006BE13CU, 0x006BE21CU, 0x006BE2B0U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00755330[8] = {
-    0x006CF138U, 0x006CF220U, 0x006CF270U, 0x006CF368U, 0x006CF408U, 0x006CF4A8U, 0x006CF4C4U, 0x006CF508U,
-};
-
 /* The table at 0x00755350 is the jump table of Thanatos_OpenAndCrossDoor, built from C. */
-
-u32 D_00755370[8] = {
-    0x006D3AC4U, 0x006D39F4U, 0x006D399CU, 0x006D399CU, 0x006D399CU, 0x006D39D8U, 0x006D39D8U, 0x00000000U,
-};
 
 /* The table at 0x00755390 is the jump table of Actor_PlaceFromScenarioRecord, built from C. */
 

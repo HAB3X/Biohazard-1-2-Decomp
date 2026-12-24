@@ -47,9 +47,9 @@ void Enemy_FollowRoute(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (a->unkBFC != 1 || a->unkBFD != 1) {
                 Enemy_UpdateRouteGoal(a, 0, a->unkBB5);
@@ -76,6 +76,7 @@ void Enemy_FollowRoute(ActorF2 *a) {
                 }
             }
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
@@ -90,9 +91,9 @@ void Enemy_ChaseGoal(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (a->unkBFC != 1 || (a->unkBFD != 5 && a->unkBFD != 6)) {
                 Enemy_UpdateChaseGoal(a, 0);
@@ -114,6 +115,7 @@ void Enemy_ChaseGoal(ActorF2 *a) {
                 a->rot[1] += S16_ClampAbs(a->unkBF4, a->unkBF6);
             }
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
@@ -130,10 +132,10 @@ void Enemy_EatNearestItem(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkC56 = ItemActor_FindNearestToPos(a->pos, a->unkD54);
         Actor_ChangeMotion(a, 0x19, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         a->timer0 = ((s16)a->unk1EC + 0x12C) / gFrameStep;
         if (is_session_offline() == 1) {
             a->weight = 0x64;
@@ -143,7 +145,7 @@ void Enemy_EatNearestItem(ActorF2 *a) {
     case 1:
         pickup = ItemActor_FindNearestToPos(a->pos, a->unkD54);
         if (a->unkC56 != pickup) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->unkC56 = pickup;
         } else {
             left = a->timer0 - 1;
@@ -159,7 +161,7 @@ void Enemy_EatNearestItem(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         left = a->timer1 - 1;
@@ -176,7 +178,7 @@ void Enemy_EatNearestItem(ActorF2 *a) {
             }
             a->shadowDef = D_00720940[a->unk5];
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -188,10 +190,10 @@ void Enemy_EatNearestItem(ActorF2 *a) {
 void func_00655F50(ActorF2 *a) {
     f32 v;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->castsShadow = 0;
         Actor_ChangeMotion(a, 0x1A, 0.0f);
         if (a->motionTracks == 0.0f) {
@@ -228,7 +230,7 @@ void func_00655F50(ActorF2 *a) {
 void Boss_PlayMoveClamped(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->contactFlags &= 0xFE;
         if (a->act[1] == 0xB) {
             Actor_ChangeMotion(a, 3, 0.0f);
@@ -263,9 +265,9 @@ void Boss_PlayMoveClamped(ActorF2 *a) {
 void Enemy_ChargeToLimit(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 5, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1: {
         f32 limit = 11488;
@@ -275,6 +277,7 @@ void Enemy_ChargeToLimit(ActorF2 *a) {
         } else if (!(a->pos[0] <= limit)) {
             a->pos[0] = limit;
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
@@ -288,18 +291,18 @@ void Enemy_ChargeToLimit(ActorF2 *a) {
 void Enemy_WakeUp(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 0x1F, 0.0f);
         func_00654000(a);
         Enemy_WakeHiddenEnemy();
         break;
     case 1:
         if (!(a->motionTracks < 100.0f)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Actor_ChangeMotion(a, 1, 30.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
-            Actor_AdvanceMotionTracks(a, 1.0f);
+            Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 2:
@@ -307,7 +310,7 @@ void Enemy_WakeUp(ActorF2 *a) {
             ((ActorAltF2 *)a)->unkD26 = 360 / gFrameStep;
             hand_actor_over_to_target(a);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -321,12 +324,12 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
     u8 slot;
     RelocRecord *r;
 
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 0;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 0; /* not drawn */
         func_0065A670(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         size = Enemy_GetScale(a);
@@ -382,11 +385,11 @@ void Enemy_Reappear(ActorF2 *a) {
     f32 dz;
     u8 slot;
 
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 1;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 1; /* drawn */
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);
         func_0065A670(a, 0);
@@ -395,7 +398,7 @@ void Enemy_Reappear(ActorF2 *a) {
         gEnemySets[slot].dead = 0;
         Enemy_ForgetTargets(a, slot);
         Actor_ChangeMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         *(Vec3 *)a->unkD54 = *(Vec3 *)a->pos;
         break;
     case 1:
@@ -408,6 +411,7 @@ void Enemy_Reappear(ActorF2 *a) {
             Enemy_SendChangedMessage(a, 0x32, slot);
             Enemy_PickNextAction(a);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         break;
     }
@@ -423,9 +427,9 @@ void Crow_IdleLookout(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Crow_SetMotionCopyF2(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (a->timer3 != 0) {
@@ -437,7 +441,7 @@ void Crow_IdleLookout(ActorF2 *a) {
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
@@ -455,7 +459,7 @@ void Crow_IdleLookout(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -467,9 +471,9 @@ void Crow_IdleLookout3(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Crow_SetMotionCopyF2(a, 3, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (a->timer3 != 0) {
@@ -481,7 +485,7 @@ void Crow_IdleLookout3(ActorF2 *a) {
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
@@ -499,7 +503,7 @@ void Crow_IdleLookout3(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -511,9 +515,9 @@ void Crow_IdleLookout4(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Crow_SetMotionCopyF2(a, 4, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (a->timer3 != 0) {
@@ -525,7 +529,7 @@ void Crow_IdleLookout4(ActorF2 *a) {
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
@@ -543,7 +547,7 @@ void Crow_IdleLookout4(ActorF2 *a) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -553,25 +557,25 @@ void Crow_IdleLookout4(ActorF2 *a) {
 void Crow_ThreePartMotion(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Crow_SetMotionCopyF2(a, 0x18, 0.0f);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Crow_SetMotionCopyF2(a, 0x14, 0.0f);
         }
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Crow_SetMotionCopyF2(a, 0x16, 0.0f);
         }
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Crow_SetMotionCopyF2(a, 7, 20.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
             Enemy_EnterActionStep(a, 1, 8);
         }
         break;
@@ -626,7 +630,7 @@ void Enemy_PlayActionMotion(ActorF2 *a) {
             if (D_24B2CC != 0) {
                 func_00701FE0(a);
             } else {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -665,7 +669,7 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
             a->act[2] = 0;
             a->act[3] = 0;
             if (a->unk1F2 == 0x6E || a->unk1F2 == 0x6F) {
-                Actor_AdvanceMotionTracks(a, 1.0f);
+                Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
             } else {
                 func_00701F10(a, 5, 0, 0.0f, 10.0f);
             }
@@ -682,7 +686,7 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
     s16 left;
 
     a->moveFlags = 0xB;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 1;
     switch (a->act[2]) {
     case 0xFF:
@@ -695,6 +699,7 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
         }
         break;
     case 1:
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         left = a->timer1 - 1;
         a->timer1 = left;
@@ -703,8 +708,8 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
             a->act[1] = 0;
             a->act[2] = 0;
             a->act[3] = 0;
-            a->visible = 0;
-            a->noHitTimer = 0xFF;
+            a->visible = 0; /* not drawn */
+            a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             Npc_PickRouteSpot(a, ((ActorAltF2 *)a)->unk1E2, a->doorId);
             a->unkC54 = 0x48;
         }
@@ -736,7 +741,7 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
             if (D_24B2F4 != 0) {
                 func_00708430(a);
             } else {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -775,6 +780,7 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
             a->act[2] = 0;
             a->act[3] = 0;
             if (a->unk1F2 == 0x6E) {
+                /* move the animation on by one frame */
                 Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
             } else {
                 func_00708360(a, 3, 0, 0.0f, 10.0f);
@@ -790,8 +796,8 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
     s16 left;
 
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
-    a->enemyFlags |= 0x201;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (a->act[2]) {
     case 0xFF:
         a->unkC54 = 0x3C;
@@ -803,6 +809,7 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
         }
         break;
     case 1:
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
         left = a->timer1 - 1;
         a->timer1 = left;
@@ -811,8 +818,8 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
             a->act[1] = 0;
             a->act[2] = 0;
             a->act[3] = 0;
-            a->visible = 0;
-            a->noHitTimer = 0xFF;
+            a->visible = 0; /* not drawn */
+            a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             func_00707740(a, ((ActorAltF2 *)a)->unk1E2, a->doorId);
             a->unkC54 = 0x48;
         }

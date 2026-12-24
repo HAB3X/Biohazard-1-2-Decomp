@@ -38,7 +38,7 @@ SlidingAction gSlidingModelActions[4] = {
 void SlidingModel_Run(Thing *t) {
     t->moveFlags = 0x13;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     gSlidingModelActions[t->act[0]](t);
 }
 
@@ -53,7 +53,7 @@ void SlidingModel_Init(SlidingModel *s) {
         flmatInit(&s->matrix);
         Mtx_SetAngles(s->rot[0], s->rot[1], s->rot[2], &s->matrix);
         s->act[1] = 1;
-        s->visible = 0;
+        s->visible = 0; /* not drawn */
         s->layerCount = 1;
         s->enemyFlags |= 0x1305;
         s->shadowDef = NULL;

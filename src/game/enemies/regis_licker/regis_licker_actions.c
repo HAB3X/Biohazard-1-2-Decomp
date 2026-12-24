@@ -21,7 +21,7 @@ void RegisLicker_SetAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     RegisLicker_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/regis_licker/regis_licker_actions_f2.c. */
@@ -40,7 +40,7 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -62,7 +62,7 @@ void RegisLicker_SetStepTimers(Thing *t) {
 void RegisLicker_AfterHitStep(Thing *t) {
     if (t->hp <= 0) {
         if (t->hp < 0) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         RegisLicker_SetAction(t, 4, 0);
     } else {
@@ -77,33 +77,33 @@ void RegisLicker_AfterHitStep(Thing *t) {
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotion(t, 0x11, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
         Enemy_StartMotion(t, 0, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
 /* Action 2, step 3: chains motions 8, 9 and 10 with paired hit descriptors (0x58/0x84, then 0x59/0x85).
    Both games. */
 void RegisLicker_TripleSlash(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 8, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 2;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 9, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->contactFlags &= ~1;
         Sound_StartFromBank(t, 0x58, 1);
         Sound_StartFromBank(t, 0x84, 1);
@@ -112,12 +112,12 @@ void RegisLicker_TripleSlash(Thing *t) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->contactFlags |= 1;
         }
         break;
     case 4:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         RegisLicker_StartMotion(t, 10, 0.0f);
         t->contactFlags &= ~1;
         Sound_StartFromBank(t, 0x59, 1);

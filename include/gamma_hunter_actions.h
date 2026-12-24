@@ -82,4 +82,17 @@ void GammaHunter_CheckWaterEdge(Thing *t);
 s32 GammaHunter_TakeHit(Thing *t);
 void GammaHunter_StepSwallowPull(Thing *t);
 
+typedef struct {
+    union {
+        Thing e;
+        struct {
+            u8 pad0[0xD0];
+            f32 grav;       /* 0xD0 */
+            u8 padD4[ENM_VER(0xD04, 0xD1C) - 0xD4];
+            f32 pullVel[3]; /* 0xD04 / 0xD1C */
+        };
+    };
+} GammaBallisticView;
+
+
 #endif

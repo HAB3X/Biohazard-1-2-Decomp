@@ -75,7 +75,7 @@ s32 Grid_EntryHalfHeight(u8 thing, Actor *o);
 s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist);
 void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind);
 s32 Char_StepAlwaysOne();
-s32 transition_substates_0f_10_34_from_selector_gates_candidate(DrawObjFull *o);
+s32 Char_StepLiftZones(DrawObjFull *o);
 void Char_RunAction(DrawObjFull *o);
 void ItemSlot_PutAway(u8 i);
 void Item_RemoveFromRoomForActor(DrawObjFull *o, s32, u8 item);

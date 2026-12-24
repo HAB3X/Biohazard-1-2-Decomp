@@ -34,13 +34,13 @@ void TentacleTip_IdleLoops(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
 #ifdef VERSION_F2
         Variant_KeepOrPickMotion(o, 0, 0.0f);
 #else
         Variant_KeepOrPickMotion(o, 0, 0.0f);
 #endif
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
@@ -63,13 +63,13 @@ void TentacleTip_IdleTimed(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
 #ifdef VERSION_F2
         Variant_KeepOrPickMotion(o, 1, 0.0f);
 #else
         Variant_KeepOrPickMotion(o, 1, 0.0f);
 #endif
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         t = o->timer1 - 1;
@@ -79,7 +79,7 @@ void TentacleTip_IdleTimed(Thing *o) {
         } else if (TentacleTip_PickTarget(o)) {
             TentacleTip_ChooseAction(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
         break;
     }
 }
@@ -89,12 +89,12 @@ void TentacleTip_IdleTimed(Thing *o) {
 void TentacleTip_DieA(Thing *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(o, 0xA, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -109,12 +109,12 @@ void TentacleTip_DieA(Thing *o) {
 void TentacleTip_DieB(Thing *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(o, 0xB, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -128,12 +128,12 @@ void TentacleTip_DieB(Thing *o) {
    5.
    File 1 only. */
 void TentacleTip_HideUntilOurs(Thing *o) {
-    o->moveFlags |= 1;
-    o->noFloor = 1;
+    o->moveFlags |= 1; /* for this frame: walls do not stop it */
+    o->noFloor = 1; /* it is not put on the floor */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
         break;
     case 1:
         if (gGame.playerNo == get_first_room_owner(o->room)) {
@@ -152,12 +152,12 @@ void TentacleTip_HideUntilOurs(Thing *o) {
    5, substate 3.
    File 1 only. */
 void TentacleTip_HideThenDrop(Thing *o) {
-    o->moveFlags |= 1;
-    o->noFloor = 1;
+    o->moveFlags |= 1; /* for this frame: walls do not stop it */
+    o->noFloor = 1; /* it is not put on the floor */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
         break;
     case 1:
         if (gGame.playerNo == get_first_room_owner(o->room)) {

@@ -65,6 +65,12 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | `Char_CheckWalkTurn` | Forward is let go while walking: turns on the spot to the left (8) or right (4) with the entry of the floor's step set, unless a status flag is set (File 1 ... |
 | `Char_CheckZonesAndIdle` | What a character does where it stands: touches the zones around it, starts a pending reaction or door (a pending door in motion 0x16 starts step 0xDD when it ... |
 
+### [char_step_lift_zones.c](char_step_lift_zones.c)
+
+| Function | What it does |
+|---|---|
+| `Char_StepLiftZones` | Steps 0xF, 0x10 and 0x34 on lift floors: checks forward and back against Zone_CheckLiftFloor to move between steps 0xF, 0x10, 0x34, 0x35 and 0x63 or run a ... |
+
 ### [control_priority.c](control_priority.c)
 
 | Function | What it does |
@@ -85,7 +91,7 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | `turn_actor_yaw_to_stick_heading` | Turns the character's heading (rot[1]) by 0x800 a frame while a turn button is held (8 one way, 4 the other), and snaps it to the stick's heading once it is ... |
 | `Char_CheckStep2CInterrupt` | Step table entry 0x2C: in sub-step 2 equal to 1, when the motion has covered the move left (moveSum against rootMove) and any direction or button (0xF3F) is ... |
 | `Char_ChooseActionStopping` | Step table entry 0x32 (the stop after a run that Char_CheckStep0CEnd ends): obstacles, the action button, zones and idle, two empty checks, aiming, the quick ... |
-| `Char_ChooseActionSteps0F1034` | Step table entries 0xF, 0x10 and 0x34, for players only: the action button, zones and idle, then one more check ... |
+| `Char_ChooseActionSteps0F1034` | Step table entries 0xF, 0x10 and 0x34, for players only: the action button, zones and idle, then one more check (Char_StepLiftZones) |
 | `Char_CheckStepEndButton` | Step table entries 0x3E to 0x40: when button 0x10 is pressed, sets sub-step 2 to 0xFF to end the step and tells the others (message 1) |
 | `Char_ChooseActionReadyTurningOnSpot` | Step table entries 0x4B and 0x4C, the turn on the spot of step set 1 (set 1 runs from step 0x4A to 0x55; what stance it is is not settled, called 'ready' here ... |
 | `Char_ChooseActionReadyWalking` | Step table entry 0x4D (walking in set 1): an empty check, obstacles, the action button, zones and idle, an aim button (0x440) pressed starts step 0x59, run, ... |

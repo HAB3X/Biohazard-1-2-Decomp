@@ -74,7 +74,7 @@ void QueenLeech_Update(Thing *t) {
     t->tellOthers = 0;
     t->enemyFlags &= ~1;
     v->step3Phase = 0;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     t->skipRootMotion = 0;
     t->noHitTimer = 0;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -142,7 +142,7 @@ void QueenLeech_Init(Thing *t) {
     u8 player;
 
     if (t->hp <= 0) {
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->act[0] = QUEEN_LEECH_ACT_PLAY_DEATH;
         t->act[1] = 0;
         /* Both stores go to the same substep in each game. */
@@ -162,9 +162,9 @@ void QueenLeech_Init(Thing *t) {
     t->targetDist = (f32)99999999;
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     QueenLeech_ChooseStep(t);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->castsShadow = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     QueenLeech_StartMotion(t, 0, 0, 0, 0.0f);
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -241,7 +241,7 @@ void QueenLeech_WaitIdleStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
 }
 
 /* Action 1, step 2. Raises itself (motion 2, then 3) and picks a new target when its motion's mark comes; goes for
@@ -258,16 +258,16 @@ void QueenLeech_AlertStep(Thing *t) {
             Actor_ClearTrackRestartMarks(&t->actor);
             break;
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             QueenLeech_StartMotion(t, 3, 0xA, 0, 0.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         if ((s8)t->motionTracks[0].event & 0x40) {
             QueenLeech_ChooseNext(t, 0);
         }
@@ -304,7 +304,7 @@ void QueenLeech_WatchTargetStep(Thing *t) {
         }
         return;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]); /* move the animation on by one frame */
         if (Enemy_PickTarget(t, 0xFA) != 0) {
             if (notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, 0x2AA8,
                                                                                0) != 0) {
@@ -350,16 +350,16 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
             Actor_ClearTrackRestartMarks(&t->actor);
             return;
         }
-        Actor_AdvanceMotionTracks(t, speed);
+        Actor_AdvanceMotionTracks(t, speed); /* move the animation on by one frame */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, speed);
+        Actor_AdvanceMotionTracks(t, speed); /* move the animation on by one frame */
         if (t->motionTracks[0].event & 0x40) {
             player = QueenLeech_FindPlayerWithin(t, 1100.0f);
             switch (player) {
             case 0:
             case 0xFF:
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 QueenLeech_StartMotion(t, 3, 10, 0, 0.0f);
                 break;
             default:
@@ -372,7 +372,7 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, speed);
+        Actor_AdvanceMotionTracks(t, speed); /* move the animation on by one frame */
         player = QueenLeech_FindPlayerWithin(t, 1100.0f);
         if (player != 0xFF && player != 0) {
             t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
@@ -387,7 +387,7 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         break;
     }
 }
@@ -405,7 +405,7 @@ void QueenLeech_EnterAttackStep(Thing *t) {
             if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]) > 0) {
                 t->act[2] = 2;
                 QueenLeech_StartMotion(t, 7, 10, 0, 0.0f);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else {
                 t->act[2] = 1;
             }
@@ -413,11 +413,11 @@ void QueenLeech_EnterAttackStep(Thing *t) {
         case 0x67:
             t->act[2] = 2;
             QueenLeech_StartMotion(t, 7, 10, 0, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
         case 0x70:
             t->act[2] = 2;
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
             break;
         default:
             t->act[2] = 1;
@@ -427,15 +427,15 @@ void QueenLeech_EnterAttackStep(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         if (t->motionTracks[0].event & 0x40) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             QueenLeech_StartMotion(t, 7, 10, 0, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         Enemy_PickTarget(t, 250);
         if (QueenLeech_TryAttack(t)) {
             return;
@@ -470,13 +470,13 @@ void QueenLeech_AttackWithWindupStep(Thing *t) {
         t->act[2] = 0;
         t->tellOthers = 0x4A;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         QueenLeech_StartMotion(t, 12, 10, 0, 0.0f);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]); /* move the animation on by one frame */
         if (t->motionTracks[0].event & 0x40) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             QueenLeech_StartMotion(t, D_0023AFE8[t->act[1]], 10, 0, 0.0f);
             v->soundId = 2;
             v->soundTimer = 10 / gFrameStep;
@@ -485,7 +485,7 @@ void QueenLeech_AttackWithWindupStep(Thing *t) {
         }
         return;
     case 2:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]); /* move the animation on by one frame */
         if (t->motionTracks[0].event & 0x40) {
             if (t->act[1] == 0) {
                 v->step0Timer = 360 / gFrameStep;
@@ -513,13 +513,13 @@ void QueenLeech_AttackStep(Thing *t) {
         t->act[2] = 0;
         t->tellOthers = 0x4A;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->act[1] == 3) {
             v->step3Phase = 2;
         }
         motion = D_0023AFE8[t->act[1]];
         if ((u16)t->motionTracks[0].motion == D_006FBA74[motion].frame) {
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]); /* move the animation on by one frame */
         } else {
             QueenLeech_StartMotion(t, motion, 0xA, 0, 0.0f);
         }
@@ -528,7 +528,7 @@ void QueenLeech_AttackStep(Thing *t) {
         t->unkC37 = random_number(1) & 7;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]); /* move the animation on by one frame */
         if ((s8)t->motionTracks[0].event & 0x40) {
             if (t->act[1] == 0) {
                 v->step0Timer = 0x168 / gFrameStep;
@@ -554,14 +554,14 @@ void QueenLeech_SpitStep(Thing *t) {
         t->act[2] = 0;
         t->tellOthers = 0x4A;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         QueenLeech_StartMotion(t, D_0023AFE8[t->act[1]], 10, 0, 0.0f);
         Actor_ClearTrackRestartMarks(&t->actor);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 50.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             pos = ((FlBone **)t->model->blockTable)[17]->world[3];
             pos[1] += 90.0f;
             pos[2] -= 90.0f;
@@ -604,8 +604,8 @@ void QueenLeech_PlayDeath(Thing *t) {
     s32 sound;
     s32 effect;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     gQueenLeechAttacker = (Character *)t->partner;
     switch (t->act[2]) {
     case 0:
@@ -643,7 +643,7 @@ void QueenLeech_PlayDeath(Thing *t) {
             finished = 1;
         }
         if (finished) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             QueenLeech_StartMotion(t, 14, 10, 0, 0.0f);
             Actor_ClearTrackRestartMarks(&t->actor);
 #ifndef VERSION_F2
@@ -655,17 +655,17 @@ void QueenLeech_PlayDeath(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, kPointEight);
+        Actor_AdvanceMotionTracks(t, kPointEight); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 334.0f)) {
-            t->act[2]++;
-            t->moveFlags |= 7;
+            t->act[2]++; /* on to the next piece */
+            t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         }
         break;
     case 3:
-        t->moveFlags |= 7;
+        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         if (Actor_AdvanceMotionTracks(t, kPointEight)) {
             t->act[2] = 99;
-            t->visible = 0;
+            t->visible = 0; /* not drawn */
 #ifndef VERSION_F2
             Hive_SetRoomFlag(0x13, 1);
 #endif
@@ -673,7 +673,7 @@ void QueenLeech_PlayDeath(Thing *t) {
         }
         break;
     default:
-        t->moveFlags |= 7;
+        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         break;
     }
     /* The timer at 0xC switches from the motion timeout to the delay before moving. */
@@ -683,7 +683,7 @@ void QueenLeech_PlayDeath(Thing *t) {
     case 1:
         if (--t->timer0 < 0) {
             t->act[3]++;
-            t->moveFlags |= 7;
+            t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
             t->pos[0] = 5800.0f;
             t->pos[1] = -950.0f;
             t->pos[2] = 4525.0f;
@@ -691,7 +691,7 @@ void QueenLeech_PlayDeath(Thing *t) {
         }
         break;
     default:
-        t->moveFlags |= 7;
+        t->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         break;
     }
     if (D_006FBA74[14].frame == (u16)t->motionTracks[0].motion) {
@@ -859,7 +859,7 @@ s32 QueenLeech_AnswerHit(Thing *t) {
     D_0071A04C[t->set].hp = t->hp;
     Player_ClearFrameCounterD2C(gQueenLeechAttacker);
     if (result == 1) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->act[0] = QUEEN_LEECH_ACT_PLAY_DEATH;
         t->act[1] = 0;
         t->act[2] = 0xFF;

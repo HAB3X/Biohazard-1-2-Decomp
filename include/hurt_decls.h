@@ -19,7 +19,7 @@ s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 void Effect_SpawnDoorBreak(u8 model);
 void construct_positioned_dual_pool_transient(Thing *t, f32 *pos);
 s8 Char_ChangeHealthIfOurs(DrawObjFull *o, s32 delta, s32 mode);
-extern f32 D_00239DD4;
+extern f32 kNineTenths;
 extern u8 D_006D6E60[];
 void set_head_node_height_by_mode(DrawObjFull *o, u8 mode);
 extern u8 D_006D6ED0[];

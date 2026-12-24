@@ -29,19 +29,19 @@ void wait_for_player_action_d7_d8_then_link(Thing *t) {
     DrawObjFull *p;
 
     if (D_0048AC18[0] & 0x4000000) {
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     } else {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
     for (p = gPlayers; p < &gPlayers[4]; p++) {
         if (p->act[0] == 1 && (p->act[1] == 0xD7 || p->act[1] == 0xD8)) {
-            t->visible = 1;
+            t->visible = 1; /* drawn */
             t->target = p;
             t->act[0] = 2;
             t->act[1] = 0;
             t->act[2] = 0;
             start_motion_tracks_with_zero_blend(t, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Cocoon_RunEventAction(t);
             return;
         }

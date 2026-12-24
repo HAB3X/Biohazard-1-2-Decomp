@@ -719,18 +719,27 @@ ItemSlot *ItemPlace_Take(s16 place) {
     }
 }
 
-/* A new item id (count of it) that character who holds.
-   Both games. */
-ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
-    ItemSlot *e = ItemSlot_New(0, 0, id);
+/* Makes a new item that a character is holding (not one lying in a room).
 
+   What the player sees: nothing by itself; the item is now in that character's pockets.
+   When the game runs it: when a character is given an item.
+   In: who, the character's number; id, which item it is (handgun, herb and so on); count, how many of it (rounds in a
+   gun, for example).
+   Out: the new item's record in the table of items in play, or NULL (nothing) when the table is full.
+
+   Games: Both games.
+   Versions: Japanese. */
+ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
+    ItemSlot *e = ItemSlot_New(0, 0, id); /* take a free record in the table for this kind of item */
+
+    /* The table is full: no item. */
     if (e == NULL) {
         return NULL;
     }
-    e->flags = 1;
-    e->inRoom = 0;
+    e->flags = 1; /* flag 1 only (what flag 1 is for is not known yet) */
+    e->inRoom = 0; /* it does not lie in a room */
     e->count = count;
-    e->owner = who + 1;
+    e->owner = who + 1; /* owners are numbered from 1, so that 0 can stand for "nobody" */
     return e;
 }
 

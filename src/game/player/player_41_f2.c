@@ -198,21 +198,36 @@ void Job_WaitForActor(Job *j, DrawObjFull *a) {
     Job_Clear(j);
 }
 
-/* Job: ends at once for a computer partner; otherwise sets event flag args[0] as the player's when script counter 0
-   has reached the time D_0074FD60 gives for the difficulty (one row offline, the other online), then ends.
-   File 2 only. */
-void func_006FCFF0(Job *j) {
-    Times8 t = D_0074FD60;
-    DrawObjFull *p = &gPlayers[j->player];
+/* A scripted job that raises an event flag once enough time has passed in the scenario.
 
+   What the player sees: nothing directly; the room script can read the flag later.
+   When the game runs it: once, as one of the jobs the room script starts for a player. The job ends at once.
+   In: j, the job. j->player is the player it is for; j->args[0] is the number of the flag to raise.
+   Out: nothing.
+
+   How it works: script counter 0 counts the time. The table D_0074FD60 gives the time to compare it with: one row for
+   playing offline and one for online, and in each row one time for each of the four difficulties. A computer-run
+   partner never gets the flag.
+
+   The function has no name yet (func_ and its place in memory).
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void func_006FCFF0(Job *j) {
+    Times8 t = D_0074FD60; /* a copy of the table of times */
+    DrawObjFull *p = &gPlayers[j->player]; /* the player the job is for */
+
+    /* A computer-run partner: end the job, no flag. */
     if (p->isNpc != 0) {
         Job_Clear(j);
         return;
     }
+    /* Row 0 when offline, row 1 when online; the column is the difficulty (0 to 3). If the counter has reached that
+       time, raise the flag as this player's. */
     if (t.v[is_session_offline() != 1][gGame.difficulty % 4] <= gScriptCounters[0]) {
         PlayerFlag_Put(j->args[0], 1, j->player);
     }
-    Job_Clear(j);
+    Job_Clear(j); /* either way the job is done */
 }
 
 /* When the actor's saved action is 1 and its step one of those listed, works out the way and the turn back to the

@@ -103,7 +103,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
                     break;
                 }
             }
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             ((Vec3 *)o->rootMove)->x = 0.0f;
 ((Vec3 *)o->rootMove)->y = 0.0f;
 ((Vec3 *)o->rootMove)->z = 0.0f;
@@ -128,11 +128,11 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         }
         break;
     case 0xF0:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->motionTracks[0].event & 0x10) {
             break;
         }
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         ahead.x = Angle_Sin16(o->moveHeading);
         ahead.z = Angle_Cos16(o->moveHeading);
         ahead.y = 0.0f;
@@ -207,7 +207,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         break;
     case 0xF2:
         if (o->timer3-- != 0) {
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             ((Vec3 *)o->rootMove)->x = 0.0f;
 ((Vec3 *)o->rootMove)->y = 0.0f;
 ((Vec3 *)o->rootMove)->z = 0.0f;

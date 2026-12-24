@@ -142,7 +142,7 @@ void func_005B8020(ActorF2 *a) {
    File 2 only. */
 void Crow_LandWhenOnFloor(Thing *t) {
     /* match: the test reads through an integer address, so the store does not share its base register. */
-    if (*(s16 *)((s32)t + 0xC) != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
+    if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
         func_005B29C0(t, 0);
         t->timer0 = 0;
     }

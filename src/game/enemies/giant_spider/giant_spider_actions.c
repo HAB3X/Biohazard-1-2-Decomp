@@ -42,7 +42,7 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -101,7 +101,7 @@ void GiantSpider_PlayWalkOrStandMotion(Thing *t, s8 k) {
         GiantSpider_PlayMotion(t, 0, 0.0f);
         break;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Starts what follows a hit. Without health it goes down; the hardest hit knocks it over (action 4, step 0) or off

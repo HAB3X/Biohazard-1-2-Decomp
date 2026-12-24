@@ -40,12 +40,12 @@ extern IdList3 D_249DF0;
    File 2 only. */
 void Enemy45_OpenDoorStart(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->act[2]++;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->act[2]++; /* on to the next piece */
     t->timer1 = 0x5A;
     func_005E94F0(t, 1, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     Switch_SetUpFromZone(t, (u8)t->doorId);
 }
 
@@ -59,9 +59,9 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
     u8 unused;
 
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     n = t->timer1 - 1;
     t->timer1 = n;
     if (n <= 0) {
@@ -81,13 +81,13 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
    File 2 only. */
 void Zombie_StartDoorScript(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->act[2]++;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->act[2]++; /* on to the next piece */
     t->timer1 = 0x1E;
     Actor_StartDoorModelProgram(t, (u8)t->doorModel);
     func_005E94F0(t, 0, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Starts motion 5 and moves the enemy toward the point at 0xABC by the offset D_0071CD50, unless it is within 5 units
@@ -95,9 +95,9 @@ void Zombie_StartDoorScript(Thing *t) {
    File 2 only. */
 void Enemy45_WalkToDoorStart(Thing *t) {
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
-    t->enemyFlags |= 0x201;
-    t->act[2]++;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->act[2]++; /* on to the next piece */
     t->parts[33] &= 0xFE;
     func_005E94F0(t, 5, 0);
     move_actor_by_rotated_offset(&t->actor, 5.0f, &t->standPos[0], D_0071CD50);
@@ -107,7 +107,7 @@ void Enemy45_WalkToDoorStart(Thing *t) {
    to its handler once it is within 50 units of that point.
    File 2 only. */
 void Zombie_GoToPointWalk(ActorF2 *a) {
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     if (f2_func_00687AD0(a) == 0) {
         Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
         if (Enemy_IsPointWithinRange(a->unkC60, a->pos, 50.0f) != 0) {
@@ -126,9 +126,9 @@ void Zombie_LeaveByDoor(ActorF2 *t) {
     u8 unused;
 
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     n = t->timer1 - 1;
     t->timer1 = n;
     if (n <= 0) {

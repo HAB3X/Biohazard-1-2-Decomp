@@ -25,13 +25,13 @@ void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
    File 1 only. */
 void Enemy58_Update(Thing *t) {
     t->moveFlags = 0x13;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     D_006FE370[t->act[0]](t);
     if (t->shadowDef == NULL) {
-        t->moveFlags |= 4;
+        t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
     if (t->hp <= 0) {
-        t->moveFlags |= 4;
+        t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
     enqueue_work_pointer_with_tags2_7(t);
 }
@@ -40,7 +40,7 @@ void Enemy58_Update(Thing *t) {
    difficulty.
    File 1 only. */
 void Enemy58_InitRespawning(Thing *t) {
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 0;
     switch (gGameDifficulty[0]) {
     case 0:
@@ -61,7 +61,7 @@ void Enemy58_InitRespawning(Thing *t) {
 /* Sets variant 1 up: hidden, with event flag 0x2D and its two room objects not looked up yet.
    File 1 only. */
 void Enemy58_InitHidden(Thing *t) {
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->shadow = 0;
     t->params[9] = 0x2D;
     t->params[4] = 0xFF;
@@ -71,7 +71,7 @@ void Enemy58_InitHidden(Thing *t) {
 /* Sets variant 2 up: visible, without a shadow, with event flag 0x2C.
    File 1 only. */
 void Enemy58_InitShown(Thing *t) {
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 0;
     t->params[9] = 0x2C;
 }
@@ -100,7 +100,7 @@ void Enemy58_ShowIntactModel(Thing *t) {
     /* match: a one-case switch; an if gives two instructions fewer */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->params[4] = resolve_resource_byte_id_table32(0);
         t->params[5] = resolve_resource_byte_id_table32(1);
         break;
@@ -121,7 +121,7 @@ void Enemy58_TakeHit(Thing *t) {
     if (t->damage > 0) {
         k = t->hitWeapon;
         if (k < 0x3F && (gWeapons[k][0] & 0x10)) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
             Enemy_SendChangedMessage(t, 8);
         }
     }
@@ -130,7 +130,7 @@ void Enemy58_TakeHit(Thing *t) {
 /* Action 2, being destroyed: runs its variant's function.
    File 1 only. */
 void Enemy58_RunDestroyAction(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     jtbl_006FE3B0[t->unk4](t);
 }
 
@@ -142,9 +142,9 @@ void Enemy58_DestroyStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
+        t->visible = 1; /* drawn */
         v = D_006FE4A8;
         Vec3_Add(&v.x, &v.x, (f32 *)t->pos);
         spawn_scaled_effect_by_table(1.0f, &v, 0);
@@ -174,7 +174,7 @@ void Enemy58_DestroyStep(Thing *t) {
 /* Action 3, destroyed: runs its variant's function.
    File 1 only. */
 void Enemy58_RunDestroyedAction(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     jtbl_006FE3C0[t->unk4](t);
 }
 
@@ -184,9 +184,9 @@ void Enemy58_RunDestroyedAction(Thing *t) {
 void Enemy58_RestoreStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
+        t->hp = 0; /* no health left */
         if (t->params[0] > 0) {
             t->act[2] = 1;
             t->timer1 = t->params[0] * (gOptionsHalfRate[0] ? 30 : 60);
@@ -215,9 +215,9 @@ void Enemy58_ShowBrokenModel(Thing *t) {
     /* match: a one-case switch; an if gives two instructions fewer */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
+        t->hp = 0; /* no health left */
         t->params[4] = resolve_resource_byte_id_table32(0);
         t->params[5] = resolve_resource_byte_id_table32(1);
         break;
@@ -236,9 +236,9 @@ void Enemy58_HideDestroyed(Thing *t) {
     /* match: a one-case switch gives the original's branch over the return; an if does not. */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
+        t->hp = 0; /* no health left */
         break;
     }
 }

@@ -100,7 +100,7 @@ void Npc67_Update(Npc *n) {
    File 2 only. */
 void Npc67_Start(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
@@ -119,7 +119,7 @@ void Npc67_UpdateNormal(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);
@@ -238,7 +238,7 @@ void Npc65_Update(Npc *n) {
    File 2 only. */
 void Npc65_Start(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
@@ -257,7 +257,7 @@ void Npc65_UpdateNormal(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);

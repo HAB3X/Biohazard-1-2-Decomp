@@ -85,7 +85,7 @@ void Caterpillar_IdleStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Action 1, step 1. Plays the motions of one row of a table one after the other (0xFF ends them), then picks what
@@ -106,7 +106,7 @@ void Caterpillar_PlayMotionChain(Thing *t) {
         if (Caterpillar_StepMotionAndWait(t)) {
             row = D_006D74A0 + FIELD(t, u8, 0xCE7) * 4;
             m = row[t->act[2]];
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             if (m == 0xFF) {
                 Caterpillar_ChooseNext(t);
             } else {
@@ -138,12 +138,12 @@ void Caterpillar_SpitShot(Thing *t) {
         t->act[2] = 0;
         t->tellOthers = 0x41;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Caterpillar_SetMotion(t, 5, 0, 0.0f, 10.0f);
         return;
     case 1:
         if (!(t->layers[0].frame < 70.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Shot_Create(t, t->mtx, (f32 *)(*(u8 **)((u8 *)t->model + 0x830) + 0x30), t->rot, 10, 0);
         }
         break;
@@ -154,7 +154,7 @@ void Caterpillar_SpitShot(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Action 5: runs the current step.
@@ -185,7 +185,7 @@ void Caterpillar_CrawlToTarget(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (notice_if_run_by_this_machine(t, D_0023BE64, 0x2AA8, 0, 200.0f)) {
             Caterpillar_ChooseNearAction(t);
             return;

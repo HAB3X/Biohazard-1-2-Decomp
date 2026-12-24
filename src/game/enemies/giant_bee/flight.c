@@ -13,7 +13,7 @@ void GiantBee_SwoopAndBob(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->spin[1] = t->timer0;
         t->timer2 = 16;
         t->accel[2] = 20.0f / (f32)t->timer2;
@@ -21,20 +21,20 @@ void GiantBee_SwoopAndBob(Thing *t) {
         t->accel[1] = -((f32)((random_number(1) % 5) * 2 + 10) / 10.0f);
         bee->swoopTimer = 6;
         GiantBee_PlayMotion(t, 2, 48.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         /* fallthrough */
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         GiantBee_TurnTowardTarget(t);
         GiantBee_MoveInSwoop(t);
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer2 = 8;
             t->accel[2] = bee->swoop.z / (f32)t->timer2;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         GiantBee_TurnTowardTarget(t);
         GiantBee_MoveInSwoop(t);
         if (t->floorKind != FLOOR_KIND_NONE) {
@@ -43,16 +43,16 @@ void GiantBee_SwoopAndBob(Thing *t) {
             }
         }
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             GiantBee_Bob(t, 0, t->unk_4);
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         GiantBee_TurnTowardTarget(t);
         GiantBee_Bob(t, 1, t->unk_4);
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer2 = 60;
             t->accel[2] = 0.0f;
             t->accel[1] = 90.0f / (f32)t->timer2;
@@ -60,7 +60,7 @@ void GiantBee_SwoopAndBob(Thing *t) {
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         GiantBee_TurnTowardTarget(t);
         GiantBee_Bob(t, 1, t->unk_4);
         t->accel[2] += t->accel[1];
@@ -90,16 +90,16 @@ void GiantBee_GlideStopAndGo(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->spin[1] = t->timer0;
         t->timer2 = 30;
         bee->swoop = D_006FC1F8;
         t->accel[2] = D_006FC200[0] / (f32)t->timer2;
         GiantBee_PlayMotion(t, 2, 48.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         /* fallthrough */
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         bee->swoop.z -= t->accel[2];
         if (bee->swoop.z <= 0.0f) {
             bee->swoop.z = 0.0f;
@@ -109,20 +109,20 @@ void GiantBee_GlideStopAndGo(Thing *t) {
         t->pos[0] += off.x;
         t->pos[2] += off.z;
         if (--t->timer2 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer2 = 30;
             bee->swoop.z = 0.0f;
             t->spin[1] = t->rot[1];
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!((bee->swoop.z += t->accel[2]) < D_006FC200[0])) {
             bee->swoop.z = D_006FC200[0];
         }
@@ -145,24 +145,24 @@ void GiantBee_StingDive(Thing *t) {
     Vec3 off;
 
     t->posture = 3;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     if (target == NULL) {
         return;
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 15;
         t->accel[1] = 2.0f;
         GiantBee_PlayMotion(t, 8, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += t->accel[1];
         t->rot[1] += S16_ClampAbs(t->targetAngle, 0x800);
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             bee->swoop.x = 0.0f;
             bee->swoop.y = 0.0f;
             bee->swoop.z = 0.0f;
@@ -176,12 +176,12 @@ void GiantBee_StingDive(Thing *t) {
             t->contactFlags &= ~1;
             Sound_StartFromBank((SndOwner *)t, 0x81, 1);
             GiantBee_PlayMotion(t, 0x18, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        t->moveFlags |= 4;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        t->moveFlags |= 4; /* for this frame: nothing can hit it */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(&bee->swoop.x, &bee->swoop.x, t->accel);
         if (bee->swoop.z <= D_006FC200[0]) {
             bee->swoop.z = D_006FC200[0];

@@ -42,13 +42,13 @@
 void GammaHunter_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, 3, 0.0f);
         } else {
             GammaHunter_PlayMotion(t, 0, 0.0f);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -72,10 +72,10 @@ void GammaHunter_BehindAttackStep(Thing *t) {
     f32 d;
 
     if (p != NULL) {
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->parts[33] &= 0xFE;
             t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)p->kind);
             GammaHunter_PlayMotion(t, 0xF, 0.0f);
@@ -118,10 +118,10 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (Grid_ShortenSegment(
                 t->pos, target->pos, &hit.x, &normal.x, -1, 0, &type)) {
             Vec3 zero = {0};
@@ -142,9 +142,9 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x11, 0.0f);
         break;
     case 1:
-        t->moveFlags |= 5;
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
         if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             break;
         }
         if (!(t->layers[0].frame < 16.0f) && t->layers[0].frame < 16.0f + reach.v[gOptionsHalfRate[0]]) {
@@ -162,7 +162,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
     case 2: {
         Vec3 d;
 
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 16 / gFrameStep;
         d = D_006D6310;
         flvecRotY(&d, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
@@ -205,14 +205,14 @@ void GammaHunter_StepSwallowPull(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
-    t->noFloor = 1;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->noFloor = 1; /* it is not put on the floor */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
 #endif
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion(t, 0x11, 18.0f);
         if (Grid_ShortenSegment(
                 t->pos, target->pos, hitPos, normal1, -1, 0, &hitFlags) == 0) {
@@ -230,17 +230,17 @@ void GammaHunter_StepSwallowPull(Thing *t) {
         t->timer1 = 5;
         break;
     case 1:
-        t->moveFlags |= 1;
+        t->moveFlags |= 1; /* for this frame: walls do not stop it */
         if (--t->timer1 >= 0) {
             t->pos[0] += gh->pullVel[0];
             t->pos[2] += gh->pullVel[2];
         }
         if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 16 / gFrameStep;
         ofs.v = D_006D6320;
         flvecRotY(&ofs.v.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
@@ -271,7 +271,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
 void GammaHunter_SwipeStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->contactFlags &= 0xFE;
         GammaHunter_PlayMotion(t, 0x10, 0.0f);
         Sound_StartFromBank(t, 0x6A, 1);
@@ -290,7 +290,7 @@ void GammaHunter_SwipeStep(Thing *t) {
 void GammaHunter_Hurt(Thing *t) {
 #ifdef VERSION_F2
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
 #endif
     gEnemySets[t->set].dead |= 0x10;
@@ -302,7 +302,7 @@ void GammaHunter_Hurt(Thing *t) {
 void GammaHunter_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, (t->act[3] & 1) + 0x1F, 0.0f);
         } else {
@@ -322,7 +322,7 @@ void GammaHunter_Flinch(Thing *t) {
 void GammaHunter_Down(Thing *t) {
 #ifdef VERSION_F2
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
 #endif
     jtbl_006D62B0[t->act[1]](t);
@@ -332,27 +332,27 @@ void GammaHunter_Down(Thing *t) {
    In File 1 a negative starting timer makes it wait for the enemy set to restart instead.
    Both games. */
 void GammaHunter_LieDownStep(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
 #ifdef VERSION_F1
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
 #endif
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->motion == 0x25 || t->motion == 0x2A) {
             t->rot[1] += -0x8000;
         }
         GammaHunter_PlayMotion(t, 0x2C, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
 #ifdef VERSION_F1
         if (t->timer1 < 0) {
             Enemy_StartReactionTimer(t);
             t->act[2] = 2;
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
 #endif
         break;
@@ -360,20 +360,20 @@ void GammaHunter_LieDownStep(Thing *t) {
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
 #ifdef VERSION_F1
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
 #endif
     case 5:
         t->act[2] = VER(2, 1);
         GammaHunter_PlayMotion(t, 0x2C, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
     GammaHunter_AlignToFloor(t, 0);
@@ -385,7 +385,7 @@ void GammaHunter_LieDownStep(Thing *t) {
 void GammaHunter_FlinchBySide(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->inWater != 0) {
             if (t->hitWhere == 0) {
                 GammaHunter_PlayMotion(t, 0x23, 0.0f);

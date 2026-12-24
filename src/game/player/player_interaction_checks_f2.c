@@ -187,7 +187,7 @@ void set_status_bit_or_start_poison(DrawObjFull *o, s32 mode) {
             o->poisonTime = gOptions.halfRate ? ((u16)random_number(1) % 0x19C8 + 0x960) / 2
                     : (u16)random_number(1) % 0x19C8 + 0x960;
             Effect_NewPoisonEffect(o);
-            Char_SendUpdate(o, 0xE);
+            Char_SendUpdate(o, 0xE); /* (online) tell the other players' machines (update kind 0xE) */
         }
         break;
     case 4:

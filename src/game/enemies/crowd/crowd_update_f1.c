@@ -25,7 +25,7 @@ void Crowd_Update(Thing *t) {
     case 0:
         n = 0;
         t->act[0]++;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->moveFlags = 7;
         t->hitShape = NULL;
         t->enemyFlags |= 1;

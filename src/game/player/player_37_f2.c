@@ -195,7 +195,7 @@ void Enemy_FlyChaseA(Thing *t) {
         t->timer1 = left;
         if (left < 0) {
             Scissortail_ReactToTarget(t);
-        } else if (t->targetDist < FIELD(t, f32, 0xBD4)) {
+        } else if (t->targetDist < t->chaseRange) {
             Scissortail_ReactToTarget(t);
         } else {
             if (gNavNodeCount > 0) {
@@ -241,7 +241,7 @@ void Enemy_FlyChaseB(Thing *t) {
         t->timer1 = left;
         if (left < 0) {
             Scissortail_ReactToTarget(t);
-        } else if (t->targetDist < FIELD(t, f32, 0xBD4)) {
+        } else if (t->targetDist < t->chaseRange) {
             Scissortail_ReactToTarget(t);
         } else {
             if (gNavNodeCount > 0) {

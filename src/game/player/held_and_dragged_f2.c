@@ -16,8 +16,9 @@ void Char_HeldAndDragged(DrawObjFull *o) {
     DrawObjFull *who;
     u8 step = o->act[2];
 
+    /* for this frame: walls do not stop it, its animation moves it unscaled, flag 0x10 (not known yet) */
     o->moveFlags |= 0x19;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -39,18 +40,18 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
-        who = Char_Get(o->hitterType, o->hitterIndex);
+        who = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (who == NULL) {
             stand_again(o, 10.0f);
             return;
@@ -62,16 +63,18 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         who->grabPartner = o->kind;
         who->unkB24 = o;
         who->grabKind = 17;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
     case 2:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, &gHeldAndDraggedMotions[(u8)o->motionGroup * 3]);
         spot = gHeldAndDraggedSpot;
@@ -86,7 +89,7 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         if (o->timer2 != 0) {
             o->timer2--;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 3:
         interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, 8 - o->timer2, 8.0f);
@@ -102,7 +105,7 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x1E);
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
@@ -115,10 +118,11 @@ void Char_HeldAndDragged(DrawObjFull *o) {
                 o->act[2] = 5;
             } else {
                 o->act[2] = 7;
-                o->moveFlags |= 2;
+                o->moveFlags |= 2; /* for this frame: it keeps its floor */
+                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                 or_primary_motion_track_flags_82(o);
                 Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldAndDraggedMotions[(u8)o->motionGroup * 3 + 1]);
-                request_random_actor_sound_variant(o);
+                request_random_actor_sound_variant(o); /* one of two sounds, at random */
                 to = gHeldAndDraggedDeathSpot;
                 flvecApplyMat33_2(&to, by->mtx);
                 o->pos[0] = to.x + by->mtx[12];
@@ -129,8 +133,9 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
         break;
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndDraggedMotions[(u8)o->motionGroup * 3 + 2]);
         break;
@@ -140,20 +145,21 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
         break;
     case 7:
-        o->moveFlags |= 2;
+        o->moveFlags |= 2; /* for this frame: it keeps its floor */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 8:
-        o->moveFlags |= 2;
-        o->hp = 0;
+        o->moveFlags |= 2; /* for this frame: it keeps its floor */
+        o->hp = 0; /* no health left */
         o->status |= 0x140;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         start_step(o, 4, 8);
         o->status |= 0x400000;
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;

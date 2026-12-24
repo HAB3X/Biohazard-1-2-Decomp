@@ -1,5 +1,12 @@
 /* FILE 1 ONLY | game > enemies > type 60 > enemy60_steps_f1.c */
-/* Enemy type 60, not identified. */
+/* Enemy type 60. Which creature it is has not been worked out. What the code shows: it appears with an orange light, a
+   burst effect and a sound, and can hurt whoever touches it while it appears.
+
+   How to read it: act[0] is the enemy's action, act[1] the step of that action, act[2] how far through the step it is.
+   The game calls the step's function once a frame.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -12,45 +19,66 @@
 void Effect_Spawn54AtOffset(u8 *pos, Vec3 *v);
 void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
 
-/* Runs the function of its current step.
-   File 1 only. */
+/* Runs this enemy's current step.
+
+   When the game runs it: once a frame for each enemy of type 60.
+   In: t, the enemy. Out: nothing.
+
+   How it works: D_0023B394 is a list of two functions, one for each step; act[1] picks the one to call.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy60_RunStep(Thing *t) {
     D_0023B394[t->act[1]](t);
 }
 
-/* Starts effect 0x54, an orange light and one of two sounds where it stands; after 10 frames attaches a contact
-   descriptor (the step clears and sets hit bit 0 around it, so this is an attack window as well as an appearance) and
-   starts action 1 after 90.
-   File 1 only. */
+/* The enemy appears.
+
+   What the player sees: an orange light, a burst (effect 0x54) and one of two sounds where it stands. For a short while
+   after, touching it hurts.
+   When the game runs it: once a frame while the enemy is in its appearing step.
+   In: t, the enemy. Out: nothing; the enemy itself is changed.
+
+   The pieces, by the number in t->act[2]:
+        0  light, effect and sound; start two countdowns (10 and 90 frames)
+        1  after 10 frames: switch its hit on and play a second sound
+        2  after 90 frames in all: switch its hit off and start action 1
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy60_AppearStep(Thing *t) {
-    Vec3 v;
-    s8 odd;
+    Vec3 v; /* an offset of nothing: the effect goes exactly where the enemy is */
+    s8 odd; /* 1 or 0 at random: which of the two sounds */
 
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: appear. */
         t->act[2]++;
-        t->timer1 = 90;
-        t->timer0 = 10;
+        t->timer1 = 90; /* 90 frames until it is done appearing */
+        t->timer0 = 10; /* 10 frames until its hit switches on */
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;
-        Effect_Spawn54AtOffset((u8 *)t->mtx, &v);
-        construct_actor_surface_tagged_orange(t, t->pos);
+        Effect_Spawn54AtOffset((u8 *)t->mtx, &v); /* the burst, effect 0x54, at the enemy's place */
+        construct_actor_surface_tagged_orange(t, t->pos); /* the orange light */
         odd = random_number(1) & 1;
-        request_bank1_sound_no_owner(t->pos, odd ? 0x19 : 0x18);
+        request_bank1_sound_no_owner(t->pos, odd ? 0x19 : 0x18); /* sound 0x18 or 0x19 of sound bank 1 */
         break;
     case 1:
+        /* Piece 1: count both timers down. When the short one runs out, go to piece 2. */
         if (--t->timer1 <= 0) {
             t->timer1 = 0;
         }
         if (--t->timer0 <= 0) {
             t->act[2]++;
-            t->grabAnswer = 0;
+            t->grabAnswer = 0; /* clear the answer to any grab */
+            /* bit 1 of this byte off: its hit is on (the comment above the function says how this was worked out) */
             t->parts[33] &= 0xFE;
-            Sound_StartFromBank(t, 0x6F, 1);
+            Sound_StartFromBank(t, 0x6F, 1); /* sound 0x6F */
         }
         break;
     case 2:
+        /* Piece 2: when the long timer runs out, bit 1 back on (the hit is off) and action 1, step 0 begins. */
         if (--t->timer1 <= 0) {
             t->parts[33] |= 1;
             Enemy60_StartAction(t, 1, 0);
@@ -59,21 +87,31 @@ void Enemy60_AppearStep(Thing *t) {
     }
 }
 
-/* Empty function.
-   File 1 only. */
+/* Does nothing. The enemy's list of actions has a place for action 3, and this empty function fills it.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy60_UnusedActionThree(void) {
 }
 
-/* Empty function.
-   File 1 only. */
+/* Does nothing. It fills the place for action 4, as Enemy60_UnusedActionThree does for action 3.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy60_UnusedActionFour(void) {
 }
 
-/* Reads its sub-step when it has a target (no effect on the game).
-   File 1 only. */
+/* Looks at how far through its step the enemy is, and does nothing with the answer. Left over in the original game; it
+   changes nothing the player can see.
+
+   In: t, the enemy. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 static void Enemy60_UnusedStepRead(Thing *t) {
     if (t->target != NULL) {
-        /* match: a switch on the step whose one case returns: only the step's load is left */
+        /* match: the look is written as a "switch" with one case that only returns. Written any other way, the compiler
+           does not build the original code. */
         switch (t->act[2]) {
         case 0:
             return;
@@ -81,15 +119,25 @@ static void Enemy60_UnusedStepRead(Thing *t) {
     }
 }
 
-/* Sets how long action 1 step 0 waits: ten times a count held in the enemy, or 240 frames when that is 0.
-   File 1 only. */
-void Enemy60_SetStepTimers(Thing *t) {
-    s32 delay;
-    u8 action;
+/* Sets how long the enemy waits in the first step of action 1.
 
+   When the game runs it: when the enemy starts an action.
+   In: t, the enemy. Out: nothing; its timers are set.
+
+   How long: the room's set-up gives each enemy some numbers (params). The first one times ten is the wait in frames. If
+   it is 0, the wait is 4 seconds (240 ticks; gFrameStep is how many ticks a frame takes).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Enemy60_SetStepTimers(Thing *t) {
+    s32 delay; /* the number from the room's set-up */
+    u8 action; /* the enemy's action */
+
+    /* Both timers start at zero. */
     t->timer1 = 0;
     *(s16 *)t->unkC = 0;
     action = t->act[0];
+    /* Only action 1, step 0 gets a wait; the other actions and steps get none. */
     switch (action) {
     case 1:
         switch (t->act[1]) {
@@ -109,5 +157,5 @@ void Enemy60_SetStepTimers(Thing *t) {
     case 5:
         break;
     }
-    Enemy60_UnusedStepRead(t);
+    Enemy60_UnusedStepRead(t); /* the leftover look that does nothing */
 }

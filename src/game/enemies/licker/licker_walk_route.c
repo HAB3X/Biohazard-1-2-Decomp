@@ -59,7 +59,7 @@ void Licker_WalkRouteStep(Thing *t) {
             /* File 2 does not steer in the frame it reacts to a target */
             else if (func_005FE090(t) == 0) {
 #else
-            if (steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(t) == 0) {
+            if (Licker_SteerOffSurface(t) == 0) {
 #endif
                 Enemy_UpdateRouteGoal(t, 1, t->unkB9D);
                 t->rot[1] += S16_ClampAbs(Geom_HeadingTo(t->pos, t->goalPos) - t->rot[1], t->turnSpeed);

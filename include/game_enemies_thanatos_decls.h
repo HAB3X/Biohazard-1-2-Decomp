@@ -22,7 +22,7 @@ extern s16 gSharedLoopCounter;          /* (a shared loop counter) */
 extern u8 D_00707B88[][5];      /* per variation: each layer's motion bank */
 extern s8 D_0023BFFC;
 s32 Thanatos_CompareFloorWithDoor(Thing *t);
-s32 func_006C4EE0(Thing *t);
+s32 Thanatos_ShouldLeaveForTarget(Thing *t);
 extern void (*D_00707B10[])(Thing *t);
 extern void (*D_0023B288[2])(Thing *);
 void Thanatos_PickSpottedAction(Thing *t);
@@ -39,7 +39,7 @@ void Enemy_SendScenarioMessageOnce(Thing *t, s32 a);
 void Thanatos_ShowModelParts(Thing *t);
 void Thanatos_TurnHeadToTarget(Thing *t, u8 mode);
 void Thanatos_Hide(Thing *t);
-void func_006CFD10(Thing *t);
+void Thanatos_UpdateScripted(Thing *t);
 extern void *D_00707D70[];
 extern void *D_0023B318[];
 extern Vec4f **D_006F4D2C[];
