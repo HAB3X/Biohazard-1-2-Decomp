@@ -81,7 +81,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
             }
         }
         if (who->type == ACTOR_TYPE_PLAYER && o->room != u->state.room) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
             o->room = u->state.room;
             route_session_op_two_zero_args(o->kind);
 #ifndef VERSION_F2
@@ -167,11 +167,11 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
                 ItemSlot_Release(who->useItem, 0xFF);
             }
             if (who->room != gOptions.room) {
-                Char_SaveStart(who);
+                Char_SaveStart(who); /* remember where it stands as this begins */
             }
 #ifdef VERSION_F2
             else if (who->act[2] == 0) {
-                Char_SaveStart(who);
+                Char_SaveStart(who); /* remember where it stands as this begins */
             }
 #endif
             Player_PlayOffRoomSound(who, 1);
@@ -187,7 +187,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         o->virus = Virus_PointsForLevel(o, u->place.virusBand);
         if (o->hp != 0 && (o->status & 0x100)) {
             if (o->room == gOptions.room) {
-                o->visible = 1;
+                o->visible = 1; /* drawn */
             }
             stand_again(o, 0.0f);
         }
@@ -269,7 +269,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         memset(&who->grabHeld, 0, 0x18);
 #endif
         if (who->room != gOptions.room) {
-            Char_SaveStart(who);
+            Char_SaveStart(who); /* remember where it stands as this begins */
         }
         break;
     case 6:
@@ -529,6 +529,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
     }
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
     *(Rot4 *)o->prevRot = *(Rot4 *)o->rot;
+    /* The animation must not move it this frame. */
     o->rootMove[0] = 0.0f;
     o->rootMove[1] = 0.0f;
     o->rootMove[2] = 0.0f;

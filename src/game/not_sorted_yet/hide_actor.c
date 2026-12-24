@@ -10,11 +10,11 @@
 /* Hides the actor and its shadow, clears four of its bytes and takes its health.
    Both games. */
 void Enemy_HideAndZeroHealth(Thing *t) {
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->shadow = 0;
     t->params[0] = 0;
     t->params[3] = 0;
     t->params[2] = 0;
     t->params[1] = 0;
-    t->hp = 0;
+    t->hp = 0; /* no health left */
 }

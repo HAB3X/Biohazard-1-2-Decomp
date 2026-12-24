@@ -71,7 +71,7 @@ void Crow_ChooseNextMoveStep(Thing *t) {
     t->act[0] = 1;
     t->act[1] = t->nextStep;
     Crow_StartStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* With a target, takes off (action 1, step 7), or goes on to the next move step when its interest in the target is
@@ -93,7 +93,7 @@ void Crow_TakeOffOrChooseNextStep(Thing *t) {
     t->act[3] = 0;
     t->act[2] = 0;
     Crow_StartStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts an action at a step, keeps the old pair and tells the other players.
@@ -106,5 +106,5 @@ void Crow_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     Crow_StartStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

@@ -285,7 +285,7 @@ void GammaHunter_Update(Thing *t) {
         }
     }
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -311,7 +311,7 @@ void GammaHunter_Init(Thing *t) {
     HunterView *v = (HunterView *)t;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->castsShadow = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -322,7 +322,7 @@ void GammaHunter_Init(Thing *t) {
     *(Vec4f *)t->sphere = t->postureQuat;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->enemyFlags |= 0x40;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 5;
@@ -354,7 +354,7 @@ void GammaHunter_Init(Thing *t) {
             t->hp = t->maxHp;
         }
         GammaHunter_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
     GammaHunter_RestartMotion((DrawObjFull *)t);
     Actor_StartFollowEffect(t, 2);

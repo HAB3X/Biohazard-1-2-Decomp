@@ -8,6 +8,7 @@
 #include "gamedecl.h"
 #include "other_characters_commands_file_types.h"
 #include "game_other_characters_commands_decls.h"
+#include "world_state.h"
 
 void Npc_WalkTo(void *n, f32 *to);
 f32 Char_GetDistance(void *o, f32 *pos);
@@ -31,7 +32,6 @@ typedef struct {
 void Npc_AdvanceScriptPhase(void *t);
 void save_actor_6d6de0_transform();
 
-extern u32 D_0048AD94[];
 extern NpcRec78 gNpcRecords[];
 
 /* Walks the NPC to a fixed exit and, once it is within 50 units, hides it, moves it away and moves the room script
@@ -81,7 +81,7 @@ void Npc_WalkInToWaitPoint(Actor *t) {
 
     pos = D_006FBB08;
     dest = D_006FBB18;
-    if (D_0048AD94[0] & 0x400) {
+    if (gWorldState.flagBanks[6][1] & 0x400) {
         g->wait = 0;
         g->state = 2;
         g->step = 0;
@@ -171,7 +171,7 @@ void rotate_then_relocate_actor(Npc *n) {
         n->walkHeading = 0x4000;
         return;
     case 1:
-        if (FIELD(n, s8, 0xFCC) == 0) {
+        if (n->scriptKind == 0) {
             n->scriptStep[2]++;
             n->visible = 0;
             return;

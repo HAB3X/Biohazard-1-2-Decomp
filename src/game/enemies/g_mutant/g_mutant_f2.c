@@ -151,7 +151,7 @@ void GMutant_Stagger(Thing *t) {
     case 1:
         D_0023BF2C = Actor_AdvanceMotionTracks(t, 1.0f);
         if (--*(s16 *)t->unk10 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             motion = 0x16;
             if (g->hitSide == 1) {
                 motion = 0x15;

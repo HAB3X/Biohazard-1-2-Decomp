@@ -17,5 +17,5 @@ void Caterpillar_SetMotion(Thing *t, s32 motion, f32 start, f32 blend) {
     for (gCaterpillarLoop = 0; gCaterpillarLoop < t->anims->per; gCaterpillarLoop++) {
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }

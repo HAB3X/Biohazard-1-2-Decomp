@@ -19,7 +19,7 @@ void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     SeveredArms_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts action 4, step 0.

@@ -144,7 +144,7 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
         p->act[0]++;
         p->act[1] = random_number(1) % 5;
         p->kind = 0x12;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         p->flags |= 0x8000;
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
         p->pos.x = p->ofs[0];
@@ -160,7 +160,7 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
             break;
         }
         p->act[0] = 2;
-        p->visible = 1;
+        p->visible = 1; /* drawn */
     case 2:
         if (p->timer1 < 0) {
             Effect_ReleaseParts(p);
@@ -203,12 +203,12 @@ void Effect_UpdateTrailAfterParent(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0] = 1;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
     case 1:
         parent = e->target;
         if (parent->active == 0 || parent->unk4 != 0xF) {
             e->act[0] = 2;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             return;
         }
         e->mtxCopy = parent->mtxCopy;
@@ -237,7 +237,7 @@ void Effect_UpdateSimple(Obj250L *p) {
 
     if (p->act[0] == 0) {
         p->act[0]++;
-        p->visible = 1;
+        p->visible = 1; /* drawn */
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
         p->pos.x = p->ofs[0];
         p->pos.y = p->ofs[1];

@@ -176,23 +176,28 @@ s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b);
 /* Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, substate 0xCD.
    File 1 only. */
 void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= 0x800000;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5820);
         break;
@@ -202,12 +207,13 @@ void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[0] = 1;
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
@@ -215,22 +221,27 @@ void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
 /* Plays the motion D_006D5920 of action 0x2A, then puts the actor in action 1, substate 0xBA.
    File 1 only. */
 void Char_PlayMotion2AThenNext(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x2A;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x2A; /* what others see it doing: number 0x2A (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5920);
         break;
@@ -240,7 +251,7 @@ void Char_PlayMotion2AThenNext(DrawObjFull *o) {
             o->act[1] = 0xBA;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
         break;
     }
@@ -249,30 +260,34 @@ void Char_PlayMotion2AThenNext(DrawObjFull *o) {
 /* Plays the motion D_006DC328 of action 0x3B and holds its last frame.
    Both games. */
 void initialize_action3b_then_play(DrawObjFull *o) {
+    /* for this frame: nothing can hit it, its animation moves it unscaled, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1C;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x3B;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x3B; /* what others see it doing: number 0x3B (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC328);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
@@ -1065,7 +1080,7 @@ void Player_SendItemChanges(void) {
     for (a = p->items, b = D_0048BFF8, i = 0; i < 4; i++, a++, b++) {
         if (*a != *b) {
             if (FIELD(&gGame, u8, 0xA0) == 0) {
-                Char_SendUpdate(p, 0xC);
+                Char_SendUpdate(p, 0xC); /* (online) tell the other players' machines (update kind 0xC) */
                 memcpy(D_0048BFF8, p->items, 4);
             }
             break;
@@ -1075,7 +1090,7 @@ void Player_SendItemChanges(void) {
         for (b = D_0048BFFC, a = &p->extraItems[1], i = 0; i < 4; i++, a++, b++) {
             if (*a != *b) {
                 if (FIELD(&gGame, u8, 0xA0) == 0) {
-                    Char_SendUpdate(p, 0xF);
+                    Char_SendUpdate(p, 0xF); /* (online) tell the other players' machines (update kind 0xF) */
                     memcpy(D_0048BFFC, &p->extraItems[1], 4);
                 }
                 break;
@@ -1351,9 +1366,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             if (n == NULL) {
                 break;
             }
-            n->visible = 1;
+            n->visible = 1; /* drawn */
             if (t->room != n->room) {
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
             }
             n->room = t->room;
             n->hp = t->unk16;
@@ -1384,9 +1399,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             t->unk25 = *(s8 *)&b->b7;
             t->unk28 = b->u.k1.w;
             if (n != NULL) {
-                n->visible = 1;
+                n->visible = 1; /* drawn */
                 if (t->room != n->room) {
-                    n->visible = 0;
+                    n->visible = 0; /* not drawn */
                     n->pos[0] = t->pos.x;
                     n->pos[1] = t->pos.y;
                     n->pos[2] = t->pos.z;
@@ -1434,7 +1449,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->state = 5;
             n->unk1154 = t->unk21;
             n->room = t->room;
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
             n->scriptStep[0] = 0;
             n->scriptStep[1] = 0;
             n->scriptStep[2] = 0;
@@ -1454,9 +1469,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 break;
             }
             if (t->room != n->room) {
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
             } else {
-                n->visible = 1;
+                n->visible = 1; /* drawn */
             }
             if (n->state == 5 && t->unk30 != 5) {
                 n->status &= ~0x01000000;
@@ -1483,7 +1498,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             }
             n->state = 5;
             n->room = t->room;
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
             n->phase = t->unk28;
             n->scriptStep[0] = 0;
             n->scriptStep[1] = 0;
@@ -1521,9 +1536,9 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             if (n == NULL) {
                 break;
             }
-            n->visible = 1;
+            n->visible = 1; /* drawn */
             if (t->room != n->room) {
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
                 n->pos[0] = t->pos.x;
                 n->pos[1] = t->pos.y;
                 n->pos[2] = t->pos.z;

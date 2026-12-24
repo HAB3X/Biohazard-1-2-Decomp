@@ -23,9 +23,9 @@ void update_swinging_turn(Thing *t, s16 yaw, s32 limit);
 void tick_chase_turn(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 4);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[1] != 6) {
             t->turnStep = 0;
             t->timer2 = 60 / gFrameStep;
@@ -42,7 +42,7 @@ void tick_chase_turn(Thing *t) {
                 update_swinging_turn(t, t->targetAngle, 0x638E);
             }
         }
-        Actor_AdvanceMotionTracks(t, kOnePointTwo);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
 }
@@ -55,9 +55,9 @@ void Enemy30_StandAndWait(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] == 4 && t->prevAct[1] == 1) {
             offset = D_006DAD60;
             flvecRotY((f32 *)&offset, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
@@ -69,7 +69,7 @@ void Enemy30_StandAndWait(Thing *t) {
         if (--t->timer1 < 0) {
             choose_approach_or_contact_step(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -79,9 +79,9 @@ void Enemy30_StandAndWait(Thing *t) {
 void tick_roam(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 3);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[1] != 3) {
             t->turnStep = 0;
             t->timer2 = 60 / gFrameStep;
@@ -98,7 +98,7 @@ void tick_roam(Thing *t) {
                 choose_approach_or_contact_step(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, kOnePointTwo);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
 }

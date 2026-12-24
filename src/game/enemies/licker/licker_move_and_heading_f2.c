@@ -86,7 +86,7 @@ void Licker_RunMovingAction(Thing *t) {
         Enemy_PickTarget(t, 250);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -107,9 +107,9 @@ void Licker_ChaseWalkStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 6, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] != 1 || t->prevAct[1] != 5) {
             Enemy_UpdateChaseGoal(t, 0);
         } else {
@@ -129,7 +129,7 @@ void Licker_ChaseWalkStep(Thing *t) {
                 Enemy_UpdateChaseGoal(t, 1);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -146,9 +146,9 @@ void Licker_ChaseRunStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] != 1 || t->prevAct[1] != 6) {
             Enemy_UpdateChaseGoal(t, 0);
         } else {
@@ -168,7 +168,7 @@ void Licker_ChaseRunStep(Thing *t) {
                 Enemy_UpdateChaseGoal(t, 1);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].unk4);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].unk4); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -182,7 +182,7 @@ void Licker_ChaseRunStep(Thing *t) {
 void Licker_RecoilStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 0x22, 0.0f);
         break;
     case 1:
@@ -329,7 +329,7 @@ void Licker_HideInFlaggedRooms(Thing *t) {
         return;
     }
     if (FlagTest(gWorldState.flagBanks[6], gOptions.room)) {
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     }
 }
 

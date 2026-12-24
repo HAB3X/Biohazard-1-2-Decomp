@@ -38,7 +38,7 @@ void GMutant_Init(Thing *t) {
 
     t->target = gGMutantTarget = &gPlayers[Enemy_FindFirstPlayerInPlay(t)];
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     g->drawReady = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -53,7 +53,7 @@ void GMutant_Init(Thing *t) {
     t->node = 0;
     t->targetIndex = 0;
     g->hitPlayerIdx = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->maxHp = t->hp;
     for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
         t->layers[gLoopIndex].unk10[0xB] = 0;
@@ -136,15 +136,15 @@ void GMutant_HeavyHitSequence(Thing *t) {
 #endif
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame <= 75.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             mot = *g->motionSeq++;
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             blend = *g->motionSeq++;
             GMutant_SetMotion(t, mot, 0, 0.0f, (f32)(u32)blend);
 #ifdef VERSION_F2
@@ -155,7 +155,7 @@ void GMutant_HeavyHitSequence(Thing *t) {
     case 3:
         D_0023BF2C = Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (--*(s16 *)t->unk10 <= 0 && D_0023BF2C > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->knockDown = 0;
             mot = *g->motionSeq++;
             blend = *g->motionSeq++;
@@ -172,7 +172,7 @@ void GMutant_HeavyHitSequence(Thing *t) {
                 GMutant_ChooseNext(t);
                 return;
             }
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             blend = *g->motionSeq++;
             GMutant_SetMotion(t, next, 0, 0.0f, (f32)(u32)blend);
 #ifdef VERSION_F2
@@ -224,7 +224,7 @@ void GMutant_WalkAlongRoute(Thing *t) {
             }
             return;
         default:
-            Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20);
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* move the animation on by one frame */
             break;
         }
         break;
@@ -262,7 +262,7 @@ void GMutant_WalkAlongRoute(Thing *t) {
                 t, (SeePos *)t->goalPos, t->turnSpeed, 0x6AA4, g->turnSide);
         }
 #endif
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* move the animation on by one frame */
         break;
     }
     if (--*(s16 *)t->unkC <= 0) {
@@ -286,7 +286,7 @@ void GMutant_ChaseAlongRoute(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* move the animation on by one frame */
         return;
     }
     if (t->unkBF8[0][t->targetIndex] < 0xFA) {
@@ -344,7 +344,7 @@ void GMutant_ChaseAlongRoute(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, D_0023BF20); /* move the animation on by one frame */
         t->rot[1] += g->rotVelY;
         if (!(t->layers[0].frame < g->motionEnd) ||
             GMUTANT_PIVOT_ENDS(Enemy_IsInView(&t->actor, (f32 *)t->unkC44, 0x71C)) ||
@@ -399,7 +399,7 @@ void GMutant_StaggerSequence(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             mot = *g->motionSeq++;
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             blend = *g->motionSeq++;
             GMutant_SetMotion(t, mot, 0, 0.0f, (f32)(u32)blend);
         }
@@ -407,7 +407,7 @@ void GMutant_StaggerSequence(Thing *t) {
     case 2:
         D_0023BF2C = Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (--*(s16 *)t->unk10 <= 0 && D_0023BF2C > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             mot = *g->motionSeq++;
             if (t->enemyFlags & 0x20) {
                 g->cueValue = 50;
@@ -424,7 +424,7 @@ void GMutant_StaggerSequence(Thing *t) {
                 GMutant_ChooseNext(t);
                 return;
             }
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             blend = *g->motionSeq++;
             GMutant_SetMotion(t, next, 0, 0.0f, (f32)(u32)blend);
         }

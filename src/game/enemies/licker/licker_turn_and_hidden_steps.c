@@ -38,13 +38,13 @@ void Licker_ChooseNextAction(Thing *t);
 /* Action 5, step 3. Walks in (motion 6) for five seconds, then tells its enemy set it is out and goes to action 1.
    File 1 only. */
 void Licker_WalkInStep(Thing *t) {
-    t->moveFlags |= 5;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Licker_SetMotion(t, 6, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 300 / gFrameStep;
         break;
     case 1:
@@ -54,7 +54,7 @@ void Licker_WalkInStep(Thing *t) {
             Enemy_SendChangedMessage(t, 0x32);
             Licker_ChangeAction(t, 1, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -66,13 +66,13 @@ void Licker_WalkInStep(Thing *t) {
 void Licker_SideStepTurnRepeatStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->act[3] != 0) {
             Licker_SetMotion(t, 0xA, 0.0f);
         } else {
             Licker_SetMotion(t, 0xB, 0.0f);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0) {
@@ -80,7 +80,7 @@ void Licker_SideStepTurnRepeatStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -95,14 +95,14 @@ void Licker_SideStepTurnRepeatStep(Thing *t) {
 void Licker_TurnAwayStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->act[3] != 0) {
             Licker_SetMotion(t, 0xD, 0.0f);
         } else {
             Licker_SetMotion(t, 0xC, 0.0f);
         }
         t->turnStep = gFrameStep * 585;
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0 || t->targetAngle > 0x7000 || t->targetAngle < -0x7000) {
@@ -110,7 +110,7 @@ void Licker_TurnAwayStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs((s16)(u16)(t->targetAngle + 0x8000), t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -125,7 +125,7 @@ void Licker_TurnAwayStep(Thing *t) {
 void tick_spin_in_place(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->act[3] != 0) {
             t->turnStep = gFrameStep * 585;
             Licker_SetMotion(t, 0xC, 0.0f);
@@ -133,7 +133,7 @@ void tick_spin_in_place(Thing *t) {
             t->turnStep = gFrameStep * -585;
             Licker_SetMotion(t, 0xD, 0.0f);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         t->rot[1] += t->turnStep;
@@ -144,7 +144,7 @@ void tick_spin_in_place(Thing *t) {
                 Licker_ReactToTarget(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -161,13 +161,13 @@ void Licker_FadeOutStep(Thing *t) {
     s16 frames;
     u8 level;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         frames = 60 / gFrameStep;
         t->timer0 = frames;
         t->timer1 = frames;
@@ -184,7 +184,7 @@ void Licker_FadeOutStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_hidden_and_react_f2.c. */
@@ -192,34 +192,34 @@ void Licker_FadeOutStep(Thing *t) {
    by the room, tells the others and hides again.
    File 1 only. */
 void Licker_HiddenSignalStep(Thing *t) {
-    t->moveFlags |= 5;
-    t->noFloor = 1;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         t->posture = 0;
         break;
     case 1:
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             Licker_SetMotion(t, 6, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             t->timer1 = t->params[5] * 60 / gFrameStep;
         }
         break;
     case 2:
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 6;
             gEnemySets[t->set].hiddenStep = 6;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         break;
     }
 }

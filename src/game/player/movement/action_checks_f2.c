@@ -224,7 +224,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
         }
     }
     if (Char_DoZoneAction(o, 0)) {
-        Char_SendUpdate(o, 3);
+        Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
     if (o->unkBBD == old) {

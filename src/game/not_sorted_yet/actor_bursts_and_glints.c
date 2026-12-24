@@ -40,6 +40,7 @@
 #include "game_talk_speech_decls.h"
 #include "and_scripted_play_motion_f1_decls.h"
 #include "character_steps_and_update_lists_decls.h"
+#include "world_state.h"
 
 typedef struct {
     s8 active;          /* 0x00 */
@@ -109,7 +110,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
         s32 i;
 
         /* match: read through the address, so the count is reloaded each pass */
-        for (i = 0; i < *(u8 *)&D_0048AEA9; i++) {
+        for (i = 0; i < gWorldState.fileCount; i++) {
             if (gWorldState.files[i] == (z->unk52 & 0x1FFF)) {
                 t->state = 3;
             }
@@ -225,7 +226,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
     bones = (FlBone **)(FIELD(t, u8 *, 0x34) + 0x820);
     defs = gThingKinds[t->kind].defs;
     if (t->kind == 1) {
-        idx = (defs[FIELD(t, u16, 0xBBA)].unk5 != 1) ? 20 : 14;
+        idx = (defs[t->virusHold3].unk5 != 1) ? 20 : 14;
     } else {
         idx = 2;
     }

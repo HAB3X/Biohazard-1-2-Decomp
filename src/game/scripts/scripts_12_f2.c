@@ -415,7 +415,7 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
 void Thanatos_WaitThenChooseNext(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer0 = 0xB4 / gFrameStep;
         break;
     case 1:
@@ -425,7 +425,7 @@ void Thanatos_WaitThenChooseNext(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (gOptions.scenario < SCENARIO_SHOWDOWN_1 || gOptions.scenario > SCENARIO_SHOWDOWN_3) {
         PlayerFlag_Put(0x50, 1, 0);
     }
@@ -485,9 +485,9 @@ s32 Scr_RemovePartner(u32 *args) {
         return 0;
     }
     p->status |= 0x1F0;
-    Char_DropHeldItems(p, 0);
+    Char_DropHeldItems(p, 0); /* drop what it holds */
     p->active = 0;
-    p->visible = 0;
+    p->visible = 0; /* not drawn */
     return 0;
 }
 
@@ -495,19 +495,19 @@ s32 Scr_RemovePartner(u32 *args) {
    File 2 only. */
 void Enemy_StepWaitThenAct(Thing *t) {
     t->moveFlags = 0xB;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
             Enemy_RecoverFromHit(t);
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Once past its first phase, an actor with unkD65 clear that finds a target goes on to func_006D3B60; otherwise sets
@@ -550,7 +550,7 @@ void func_006D1360(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         }
         break;

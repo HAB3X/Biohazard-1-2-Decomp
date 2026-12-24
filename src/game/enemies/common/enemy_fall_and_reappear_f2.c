@@ -43,22 +43,22 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
     f32 y;
     f32 lim;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->contactFlags |= 1;
         Enemy_PlayOrContinueMotion(a, 1);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (!(a->motionTracks < 16.0f)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         lim = a->floorY;
         y = a->pos[1] - 5.0f;
         a->pos[1] = y;
@@ -81,19 +81,19 @@ void Enemy_ReappearAction(ActorF2 *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Enemy_PlayOrContinueMotion(a, 2);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         if (a->unkCE4 < 8) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->unkCE4 = 0;
-            a->visible = 0;
+            a->visible = 0; /* not drawn */
             a->unkCE4 = 0xFF;
         } else {
             a->unkCE4 -= 8;
@@ -105,7 +105,7 @@ void Enemy_ReappearAction(ActorF2 *a) {
         break;
     case 3:
         pos = D_0074E9C8;
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         slot = a->set;
         gEnemySets[slot].dead = 0;
         *(Vec3 *)a->pos = pos;
@@ -115,7 +115,7 @@ void Enemy_ReappearAction(ActorF2 *a) {
         break;
     case 5:
         a->act[2] = 3;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         Enemy_PlayOrContinueMotion(a, 2);
         break;
     }

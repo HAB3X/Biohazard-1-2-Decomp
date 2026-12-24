@@ -69,7 +69,7 @@ void LowZombie_DrawCrowd(struct Enemy *t, u16 unused, void *anim) {
         flSetRenderState((i + 0x3A) & 0xFF, (u32)&gMaterials[model->ids[((ModelPart *)model->buf)->mats[i]]]);
     }
     for (j = t->crowdFirst; j < t->crowdFirst + t->crowdCount; j++) {
-        e = &D_00386BD0[j];
+        e = &gLowZombies[j];
         if (e->type == t->unkBA7) {
             for (n = 0; n < 6; n++) {
                 bone = ((FlBone **)model->blocks)[n];
@@ -109,10 +109,10 @@ void LowZombie_DrawCrowd(struct Enemy *t, u16 unused, void *anim) {
                 bone->local[3][1] = ty;
                 bone->local[3][2] = tz;
             }
-            Mtx_SetAngles(0, D_00710880[j], 0, (Mat44 *)t->mtx);
-            t->mtx[12] = D_00710900[j].x;
-            t->mtx[13] = D_00710900[j].y;
-            t->mtx[14] = D_00710900[j].z;
+            Mtx_SetAngles(0, gLowZombieHeadings[j], 0, (Mat44 *)t->mtx);
+            t->mtx[12] = gLowZombiePositions[j].x;
+            t->mtx[13] = gLowZombiePositions[j].y;
+            t->mtx[14] = gLowZombiePositions[j].z;
             Actor_PoseSkeleton(t);
             flSetSkinTransMatrixList((f32 *)h, *(FlBone **)model->blocks);
             flSetMatrixList((s16 *)model->unk818, (f32 *)h);

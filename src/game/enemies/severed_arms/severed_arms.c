@@ -19,19 +19,19 @@ typedef struct {
 /* Hides the actor, sets its flags and byte 0x32 to 0xFF, then runs the handler for its current phase.
    Both games. */
 void SeveredArms_HiddenIdleStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     t->enemyFlags |= 0x209;
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     D_0023B270[t->act[2]](t);
 }
 
 /* Moves to the next phase, sets a 30-frame wait and starts a random motion from 0 to 2.
    Both games. */
 void SeveredArms_StartIdlePhase(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     t->timer2 = 0x1E;
     SeveredArms_SetMotion(t, random_number(1) % 3);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Plays a random sound on a timer and starts the actor's reaction when a target comes within 500 units.
@@ -51,16 +51,16 @@ void SeveredArms_IdleUntilNear(Thing *t) {
 /* Hides the actor, sets its flags and byte 0x32 to 0xFF, then runs the handler for its current phase.
    Both games. */
 void SeveredArms_HiddenWaitStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     t->enemyFlags |= 0x209;
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     D_0023B278[t->act[2]](t);
 }
 
 /* Moves to the next phase.
    Both games. */
 void SeveredArms_StartWaitPhase(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
 }
 
 /* Counts down the actor's wait and, once it is over and a target is within 500 units, puts the actor in action 2.
@@ -93,9 +93,9 @@ void SeveredArms_ReachOutStep(Thing *t) {
 /* Moves to the next phase, shows the actor and starts its response.
    Both games. */
 void SeveredArms_AppearPhase(Thing *t) {
-    t->act[2]++;
-    t->visible = 1;
-    t->noHitTimer = 0xFF;
+    t->act[2]++; /* on to the next piece */
+    t->visible = 1; /* drawn */
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     SeveredArms_SetMotion(t, 9);
 }
 
@@ -104,19 +104,19 @@ void SeveredArms_AppearPhase(Thing *t) {
    Both games. */
 void SeveredArms_SettlePhase(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->grabAnswer = 0;
         t->parts[33] &= 0xFE;
         t->timer1 = 0;
         SeveredArms_SetMotion(t, random_number(1) % 3);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
 /* Moves to the next phase, sets a one-second wait and sets the actor's stop bit.
    Both games. */
 void SeveredArms_StartGrabWait(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     t->timer2 = 0x3C / gFrameStep;
     t->parts[33] |= 1;
 }
@@ -132,18 +132,18 @@ void SeveredArms_PlayHoldEntry(Thing *t) {
         } else {
             SeveredArms_SetMotion(t, 8);
         }
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = 0xFF; /* nothing can hit it */
         return;
     }
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 3;
         if (t->hasGoal != 0) {
             SeveredArms_SetMotion(t, 4);
         } else {
             SeveredArms_SetMotion(t, 7);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
@@ -160,7 +160,7 @@ void SeveredArms_HoldVictim(Thing *t) {
         } else {
             SeveredArms_SetMotion(t, 8);
         }
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = 0xFF; /* nothing can hit it */
         return;
     }
     if (link == 4 || link == 6) {
@@ -170,7 +170,7 @@ void SeveredArms_HoldVictim(Thing *t) {
         } else {
             SeveredArms_SetMotion(t, 8);
         }
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = 0xFF; /* nothing can hit it */
         return;
     }
     if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
@@ -192,10 +192,10 @@ void SeveredArms_Hurt(Thing *t) {
    animation ends.
    Both games. */
 void SeveredArms_HurtStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         SeveredArms_SetMotion(t, 0xA);
         t->parts[33] |= 1;
         break;
@@ -220,8 +220,8 @@ void SeveredArms_RunStep(Thing *t) {
 /* Hides the actor and puts 0xFF in its byte 0x32.
    Both games. */
 void SeveredArms_HideStep(Thing *t) {
-    t->visible = 0;
-    t->noHitTimer = 0xFF;
+    t->visible = 0; /* not drawn */
+    t->noHitTimer = 0xFF; /* nothing can hit it */
 }
 
 /* Runs the handler for the actor's current substate.
@@ -233,12 +233,12 @@ void SeveredArms_Reset(Thing *t) {
 /* Hides the actor and starts motion 0, then puts it in action 1.
    Both games. */
 void SeveredArms_ResetStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = 0xFF; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         SeveredArms_SetMotion(t, 0);
         t->act[0] = SEVERED_ARMS_ACT_RUN_WAIT_ACTION;
         t->act[1] = 0;
@@ -272,7 +272,7 @@ s32 Enemy_TakeCachedTarget(Thing *t);
    with its own routine.
    Both games. */
 void SeveredArms_ReachUntilTouch(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (t->grabAnswer == 1) {
         if (Enemy_TakeCandidateTarget(t) != 0) {
             if (t->hitWhere == 0) {

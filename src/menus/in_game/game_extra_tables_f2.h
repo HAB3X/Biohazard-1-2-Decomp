@@ -16,7 +16,7 @@ extern u8 func_00547AA0[];
 extern u8 Effect_FreePartsAndSlotCF2[];
 extern u8 func_005488D0[];
 extern u8 Effect_WaitThenShow[];
-extern u8 func_005489B0[];
+extern u8 Effect_UpdateRoomMotionTrack[];
 extern u8 Char_StartStepD9F2[];
 extern u8 Reaction23_EnterStepDA[];
 extern u8 Char_StartStepDBF2[];

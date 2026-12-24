@@ -103,7 +103,7 @@ void Pose_FallForward(FallingPose *e) {
     switch (e->step) {
     case 0:
         e->step++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->fallSpeed = -2.0f;
         e->gravity = D_0024917C;
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
@@ -137,15 +137,16 @@ void Pose_FallForward(FallingPose *e) {
    File 2 only. */
 void Char_StartStanding(DrawObjFull *t) {
     t->unk31[1] = 0xFF;
-    t->motionKind = 0;
-    t->actionFlags &= ~1;
+    t->motionKind = 0; /* what others see it doing: nothing special */
+    t->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+    /* Back to action 1 (moving about normally), standing. */
     t->act[0] = 1;
     t->act[1] = 0;
     t->act[2] = 1;
     t->act[3] = 0;
-    Char_SaveStart(t);
-    Char_StartMotion(t, 0x2050, 0.0f, 10.0f);
-    Actor_SetTrackRestartMarks(t);
+    Char_SaveStart(t); /* remember where it stands as this begins */
+    Char_StartMotion(t, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* A task for a sound that follows a place: it starts the sound at the volume and pan the listener's position gives
@@ -235,7 +236,7 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotionF2(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -244,11 +245,11 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
 void Enemy_PlayMotion2Step(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Enemy_PlayOrContinueMotion(t, 2);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -265,15 +266,15 @@ void Enemy_PlayOrContinueMotion(Thing *t, s32 motion) {
         Enemy_StartMotionLayers(t, motion, 0.0f, blend);
         return;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Runs one frame of this enemy: saves its previous position and angles, then runs the handler for its action.
    File 2 only. */
 void Enemy_RunFrameSavingPlace(ActorF2 *a) {
     a->moveFlags = 0x17;
-    a->noHitTimer = 0xFF;
-    a->noFloor = 1;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    a->noFloor = 1; /* it is not put on the floor */
     *(Pos3 *)a->prevPos = *(Pos3 *)a->pos;
     *(Rot4 *)a->prevRot = *(Rot4 *)a->rot;
     D_00750340[a->act[0]](a);

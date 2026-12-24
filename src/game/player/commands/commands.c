@@ -53,7 +53,7 @@ void Npc_UpdateTalkAndLife(Npc *o) {
                 o->wayStep[0] = 0;
             }
             o->way = 0;
-            o->visible = 1;
+            o->visible = 1; /* drawn */
         }
         Npc_StepConversationTurn(o, (u8 *)o + 0x10A4);
         return;
@@ -62,7 +62,7 @@ void Npc_UpdateTalkAndLife(Npc *o) {
         o->state = 3;
     } else {
         o->state = 4;
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(o->slot);
     }
     Npc_SendActionToOthers(o, 0);
@@ -96,7 +96,7 @@ void Npc_WaitForLifeToSettle(Npc *o) {
                     o->wayStep[0] = 0;
                 }
                 o->way = 0;
-                o->visible = 1;
+                o->visible = 1; /* drawn */
             }
             if (is_session_submode_1_or_2() == 1 && Room_ActorIsOurs(1, o->slot)) {
                 Npc_SendActionToOthers(o, 1);
@@ -126,8 +126,8 @@ void Npc_StartAction1AtSelectedStep(DrawObjFull *o, u8 sel) {
     o->act[1] = sel;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Puts the actor in action 1 with substate 0x8C when it was in one of 0x88 to 0x8B and substate 0x8D otherwise,
@@ -143,14 +143,14 @@ void set_actor_secondary8c_or8d(DrawObjFull *o) {
         o->act[1] = 0x8C;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     default:
         o->act[0] = 1;
         o->act[1] = 0x8D;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
@@ -163,17 +163,18 @@ void initialize_actor_zero_health_flags(DrawObjFull *o) {
     o->status |= VER(0x18, 8);
     o->prevCondition = 3;
     o->condition = 3;
-    o->hp = 0;
-    o->motionKind = 0;
-    o->actionFlags &= ~1;
+    o->hp = 0; /* no health left */
+    o->motionKind = 0; /* what others see it doing: nothing special */
+    o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+    /* Back to action 1 (moving about normally), standing. */
     o->act[0] = 1;
     o->act[1] = 0;
     o->act[2] = 1;
     o->act[3] = 0;
-    Char_SaveStart(o);
-    Char_StartMotion(o, 0x2050, 0.0f, 0.0f);
-    Actor_SetTrackRestartMarks((Thing *)o);
-    Char_SendUpdate(o, 1);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_StartMotion(o, 0x2050, 0.0f, 0.0f); /* the standing animation, blended in over 0 frames */
+    Actor_SetTrackRestartMarks((Thing *)o); /* mark every animation layer to start over */
+    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
 }
 
 /* Puts the actor back at its saved position and facing, clears its tilt and its motion vector.
@@ -187,6 +188,7 @@ void restore_actor_saved_transform(Actor *t) {
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     FIELD(t, s16, VER(0x548, 0x544)) = FIELD(t, s16, VER(0x548, 0x544)) & -2;
     FIELD(t, s32, VER(0xB90, 0xBA8)) = 0;
+    /* The animation must not move it this frame. */
     t->rootMove[0] = 0.0f;
     t->rootMove[1] = 0.0f;
     t->rootMove[2] = 0.0f;
@@ -199,8 +201,8 @@ void set_actor_action_one_secondary_0(DrawObjFull *o) {
     o->act[1] = 0;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 1);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
 }
 
 /* Puts the actor in action 1, substate 0, sets two flags and sends its state to the other players.
@@ -210,10 +212,10 @@ void set_actor_action_one_snapshot(DrawObjFull *o) {
     o->act[1] = 0;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->status |= 0x200000;
     o->unkBD0 = 1;
-    Char_SendUpdate(o, 1);
+    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
 }
 
 /* Returns 0.
@@ -236,14 +238,14 @@ s32 Player_SetButtonModeOrStartStep6E(DrawObjFull *o) {
         o->unk_D10 = 5;
         play_footstep_sound(o, 0);
     } else {
-        o->unk_D10 = 1;
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
     }
     if (o->ctrl.pressed & CTRL_CONFIRM) {
         o->act[0] = 1;
         o->act[1] = 0x6E;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -309,7 +311,7 @@ s32 Player_CheckIdleActions(DrawObjFull *o) {
         o->act[1] = 0xDE;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckWalk(o, 2)) {
@@ -347,7 +349,7 @@ s32 preempt_actor_control_chain(DrawObjFull *o) {
         o->act[1] = 0x74;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -380,7 +382,7 @@ s32 Player_CheckUpReleasedStep74(DrawObjFull *o) {
         o->act[1] = 0x74;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -410,7 +412,7 @@ s32 preempt_actor_control_chain_or_select(DrawObjFull *o) {
         o->act[1] = 0x74;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 2)) {
@@ -421,7 +423,7 @@ s32 preempt_actor_control_chain_or_select(DrawObjFull *o) {
         o->act[1] = 0x77;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -445,7 +447,7 @@ s32 Player_CheckDownReleasedStep74(DrawObjFull *o) {
         o->act[1] = 0x74;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -466,7 +468,7 @@ s32 Player_CheckDownStep74Or7A(DrawObjFull *o) {
         o->act[1] = 0x74;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 2)) {
@@ -477,7 +479,7 @@ s32 Player_CheckDownStep74Or7A(DrawObjFull *o) {
         o->act[1] = 0x7A;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -590,7 +592,7 @@ s32 Char_StepCddEdgeAction(DrawObjFull *actor) {
                 o->act[1] = 0xD6;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(actor);
+                Char_SaveStart(actor); /* remember where it stands as this begins */
             } else if (o->cdd != prev) {
                 o->timer = gOptions.halfRate ? 15 : 30;
             }
@@ -602,7 +604,7 @@ s32 Char_StepCddEdgeAction(DrawObjFull *actor) {
         o->act[1] = 0x82;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
     if (o->edgeBtns & 4) {
@@ -610,7 +612,7 @@ s32 Char_StepCddEdgeAction(DrawObjFull *actor) {
         o->act[1] = 0x83;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
     return 0;

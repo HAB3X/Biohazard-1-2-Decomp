@@ -1,7 +1,16 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > talk > speech > bits_in_719628_and_index_lookup.c */
-/* GAME.BIN: the room script (r%03d.evb): its header is 0x20 offsets, made pointers when it is
-   loaded; entries 0x10-0x17 are tables of offsets ending with 0. */
+/* Two small jobs for the room script (the list of commands that runs a room's events; each room has one, in a file
+   named r000.evb and so on):
+      - switching one of a row of on/off flags (gTimerRunningBits),
+      - looking up which variant of the scene the current room uses.
+
+   About the flags: the room script's "is timer N running" test reads them, which gave the row its name. Trigger zones
+   and enemy placement switch them through the two functions below. The functions are still named after the row's place
+   in memory (0x719628); they will be renamed when the files that call them are free to change.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -9,40 +18,64 @@
 #include "game.h"
 #include "gamedecl.h"
 #include "shared_decls.h"
+#include "world_state.h"
 
 
-/* Script flag n on.
-   Both games. */
+/* Switches flag n on.
+
+   When the game runs it: when a trigger zone or the enemy placement asks for it.
+   In: n, the flag's number. Out: nothing.
+
+   How it works: the flags are kept 32 to a word. n / 32 picks the word, and "1 << (n % 32)" is the one bit inside it;
+   "|=" switches that bit on and leaves the rest.
+
+   Games: Both games.
+   Versions: Japanese. */
 void set_bit_in_719628(s32 n) {
     gTimerRunningBits[n / 32] |= 1 << (n % 32);
 }
 
-/* Script flag n off.
-   Both games. */
+/* Switches flag n off. The same as set_bit_in_719628 above, but "&= ~" switches the bit off.
+
+   In: n, the flag's number. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void clear_bit_in_719628(s32 n) {
     gTimerRunningBits[n / 32] &= ~(1 << (n % 32));
 }
 
-/* The scene variant: byte (current room) of entry D_0048AEA5 of the script's table 0x18 (offsets
-   ending with -1); -1 when there's none. */
+/* Which variant of the scene the current room uses.
 
-/* likely: Script_GetSceneVariant (high; the scene variant from script table 0x18; not applied: the main executable
-   calls it)
-   File 1 only. */
+   When the game runs it: the main program asks when it loads a room's speech.
+   In: nothing.
+   Out: the variant's number, or -1 when the room script has no such table or the row asked for is past its end.
+
+   How it works: the room script's header holds a table (entry 0x18) of rows; -1 ends it. The world state says which row
+   is in use (speechRow). The row has one byte for each room.
+
+   The name is an older guess; it stays because the main program calls the function by it.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 lookup_scene_auxiliary_resource_index(void) {
-    u8 i;
-    u8 *script = gOptions.script;
-    s32 n;
-    s32 *table = ((s32 **)script)[0x18];
+    u8 i; /* the row in use */
+    u8 *script = gOptions.script; /* the room script */
+    s32 n; /* how many rows the table has */
+    s32 *table = ((s32 **)script)[0x18]; /* the table: where each row starts, counted from the start of the script */
 
+    /* No table: no variant. */
     if (table == NULL) {
         return -1;
     }
+    /* Count the rows up to the -1 that ends the table. */
     for (n = 0; table[n] != -1; n++) {
     }
-    i = D_0048AEA5[0];
+    i = gWorldState.speechRow; /* the row the world state says is in use */
+    /* A row past the end: no variant. */
     if (n < i) {
         return -1;
     }
+    /* The byte for the current room in that row. */
     return (script + table[i])[gOptions.room];
 }

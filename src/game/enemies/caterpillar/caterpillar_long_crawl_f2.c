@@ -88,7 +88,7 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t) {
         t->tellOthers = 0x3B;
         return;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         KEEP_CRAWLING();
         return;
     case 1:
@@ -157,5 +157,5 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t) {
             s->healed += 100;
         }
     }
-    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }

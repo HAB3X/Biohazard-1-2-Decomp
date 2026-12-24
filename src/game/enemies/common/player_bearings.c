@@ -50,12 +50,12 @@ u8 Enemy_IsHiddenFromPlayer(Actor *o, s8 k) {
 void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Enemy_StartMotionOnAllTracks(o, 0x64, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

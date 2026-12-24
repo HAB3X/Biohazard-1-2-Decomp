@@ -28,7 +28,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
     s32 freed;
 
     o->moveFlags |= VER(0xC, 8);
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -73,7 +73,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             case 34:
                 if (o->grabSignal != GRAB_DEAD) {
                     start_step(o, 3, 0x10);
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return;
                 }
                 break;
@@ -84,18 +84,18 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
-        by = Char_Get(o->hitterType, o->hitterIndex);
+        by = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (by == NULL) {
             stand_again(o, 10.0f);
             return;
@@ -114,12 +114,14 @@ void Char_HeldByZombie(DrawObjFull *o) {
         by->hitWhere = o->act[3];
         by->grabKind = o->act[3] ? GRAB_KIND_BEHIND : GRAB_KIND_FRONT;
         o->timer0 = gOptions.halfRate ? 30 : 60;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         o->rot[1] = (o->act[3] ? 0x8000 : 0) + Geom_HeadingTo(o->pos, by->pos);
@@ -128,16 +130,17 @@ void Char_HeldByZombie(DrawObjFull *o) {
         } else {
             o->timer0--;
             if (o->grabSignal == GRAB_READY) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 o->grabSignal = 0;
                 if (o->act[3] == 0) {
                     Char_StartMotionRef(o, 0.0f, 10.0f, &gZombieFrontMotions[(u8)o->motionGroup * 6]);
                 } else {
                     Char_StartMotionRef(o, 0.0f, 10.0f, &gZombieBehindMotions[(u8)o->motionGroup * 6]);
                 }
-                Actor_SetTrackRestartMarks(o);
+                Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             } else {
-                Actor_AdvanceMotionTracks(o, 1.0f);
+                Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
+                /* The animation must not move it this frame. */
                 o->rootMove[0] = 0.0f;
                 o->rootMove[1] = 0.0f;
                 o->rootMove[2] = 0.0f;
@@ -147,14 +150,14 @@ void Char_HeldByZombie(DrawObjFull *o) {
     case 2:
         o->rot[1] = (o->act[3] ? 0x8000 : 0) + Geom_HeadingTo(o->pos, by->pos);
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer1 = gZombieBiteOrder[0];
             o->timer2 = 1;
         }
         break;
     case 3:
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 0.0f, 0.0f,
                                 &gZombieFrontMotions[(gZombieBiteOrder[o->timer2] ? 2 : 1) + (u8)o->motionGroup * 6]);
@@ -162,7 +165,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 0.0f,
                                 &gZombieBehindMotions[(gZombieBiteOrder[o->timer2] ? 2 : 1) + (u8)o->motionGroup * 6]);
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 4:
         o->act[2] = 6;
@@ -190,17 +193,17 @@ void Char_HeldByZombie(DrawObjFull *o) {
             case 30:
                 if (o->type == ACTOR_TYPE_NPC) {
                     o->status |= VER(0x10000000, 0x80000);
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     o->status &= VER(~0x10000000, ~0x80000);
                 } else {
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
                 break;
             }
         }
         break;
     case 10:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
         if (o->character == CHARACTER_MARK && (o->hitFlags & 1)) {
             Char_StartMotionRef(o, 0.0f, 10.0f, &gKickOffMotions[0]);
@@ -216,7 +219,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
         break;
     case 20:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_KICKED_OFF;
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 0.0f, 10.0f, &gZombieFrontMotions[(u8)o->motionGroup * 6 + 4]);
@@ -230,12 +233,12 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
         break;
     case 30:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (by != NULL) {
             by->grabAnswer = GRAB_DOWN;
         }
 #ifdef VERSION_F1
-        o->moveFlags |= 4;
+        o->moveFlags |= 4; /* for this frame: nothing can hit it */
 #endif
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 0.0f, 0.0f, &gZombieFrontMotions[(u8)o->motionGroup * 6 + 5]);
@@ -245,30 +248,30 @@ void Char_HeldByZombie(DrawObjFull *o) {
         break;
     case 31:
 #ifdef VERSION_F1
-        o->moveFlags |= 4;
+        o->moveFlags |= 4; /* for this frame: nothing can hit it */
 #endif
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer1 = gZombieBiteOrder[0];
             o->timer2 = 1;
         }
         break;
     case 32:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->act[3] != 0) {
             o->rot[1] += 0x8000;
         }
     case 33:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 0.0f,
                             &gZombieFloorMotions[(gZombieBiteOrder[o->timer2] != 0) +
                                                  (u8)o->motionGroup * FLOOR_MOTIONS]);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 34:
         if (o->grabSignal == GRAB_DEAD) {
             o->grabSignal = 0;
-            o->hp = 0;
+            o->hp = 0; /* no health left */
             o->act[2] = 50;
         } else if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->timer2++;
@@ -280,7 +283,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
         break;
     case 35:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (by != NULL) {
             by->grabAnswer = GRAB_ESCAPED;
         }
@@ -292,7 +295,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
         break;
     case 37:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (by != NULL) {
             by->grabAnswer = GRAB_KICKED_OFF;
         }
@@ -304,30 +307,31 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
         break;
     case 50:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 0.0f, &gZombieFloorMotions[(u8)o->motionGroup * FLOOR_MOTIONS + 4]);
         break;
     case 51:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 52:
         o->status &= VER(~0x40000, ~0x100000);
         if (o->type == ACTOR_TYPE_NPC) {
-            Char_DropHeldItems(o, 0);
-            o->motionKind = 0xA0;
+            Char_DropHeldItems(o, 0); /* drop what it holds */
+            o->motionKind = 0xA0; /* what others see it doing: "dying" */
             o->act[0] = 4;
             o->act[1] = 0;
             o->act[2] = 10;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 1);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         } else {
             Char_PickEndAction(o, 10);
         }
         break;
     case 0xFF:
+        /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
         if (o->character == CHARACTER_MARK && (o->hitFlags & 1) && o->kind == gGamePlayerNo[0] &&
             (o->ctrl.cur & CTRL_RUN) &&
@@ -336,7 +340,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->act[1] = VER(0x15, 0x1F);
             o->act[2] = 10;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return;
         }
         stand_again(o, 15.0f);

@@ -600,7 +600,8 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
     }
 }
 
-/* A scripted Thanatos's run of leaps: like func_006D2C90 it crouches, leaps up and comes down, but each time it comes
+/* A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but
+   each time it comes
    down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it leaps again 30
    frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. Each landing
    raises dust (0x81) and sets landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.

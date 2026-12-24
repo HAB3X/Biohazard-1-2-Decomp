@@ -149,7 +149,7 @@ void Thanatos_Flinch(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             if (t->enemyFlags & 0x20) {
                 t->tellOthers = 0x58;
@@ -181,7 +181,7 @@ void Thanatos_ReactToHit(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             if (t->enemyFlags & 0x20) {
                 t->tellOthers = 0x58;
@@ -268,28 +268,28 @@ void Thanatos_StaggerAndHold(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Thanatos_SetMotion(t, 0x13, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             v->holdTimer = Enemy_RollWaitByDifficulty(
                 t, v->diffParam);
             Thanatos_SetMotion(t, 0x19, 0, 0.0f, 10.0f);
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--v->holdTimer <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Thanatos_SetMotion(t, 0x18, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(&t->actor);
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             Thanatos_ChooseNext(t);
         }

@@ -15,11 +15,11 @@ void switch_motion_with_action_blend(Thing *t, s32 motion);
 /* Starts motion 0x10 with linked effects, then moves the actor to action 4, substate 3 when the animation ends.
    File 1 only. */
 void tick_actor_60bd20_primary_four_effect(Thing *o) {
-    o->noHitTimer = 0xFF;
-    o->enemyFlags |= 0x201;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    o->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(o, 0x10);
         spawn_linked_effects_72_73_74(o);
         break;
@@ -34,11 +34,11 @@ void tick_actor_60bd20_primary_four_effect(Thing *o) {
 /* Starts motion 0x13 with linked effects, then moves the actor to action 4, substate 7 when the animation ends.
    File 1 only. */
 void tick_actor_60bd20_primary_effect(Thing *o) {
-    o->noHitTimer = 0xFF;
-    o->enemyFlags |= 0x201;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    o->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(o, 0x13);
         spawn_linked_effects_72_73_74(o);
         break;

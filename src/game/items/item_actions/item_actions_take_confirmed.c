@@ -146,7 +146,7 @@ static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
         Item_RemoveFromBankList((u8)owner - 1, item);
         Item_RegroupBankList((u8)owner - 1);
     } else {
-        o->motionKind = 0x3E;
+        o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
         other = &gPlayers[(u8)owner - 1];
         Char_LetGoOfItem(other, item);
         Char_TidyItems(other);
@@ -182,7 +182,7 @@ s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
         return 0;
     case 1:
         result = (s8)kind;
-        o->motionKind = 0x3E;
+        o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
         if (Char_GetItemRoom(o) == 0) {
             if (owner != 0) {
                 ItemSlot_RemoveActor(item);

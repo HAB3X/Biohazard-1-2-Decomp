@@ -57,7 +57,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
                         o->act[1] = 2;
                         o->act[2] = 0x1E;
                         o->act[3] = 0;
-                        Char_SaveStart(o);
+                        Char_SaveStart(o); /* remember where it stands as this begins */
                         o->act[3] = volleys;
                     }
                 }
@@ -74,7 +74,7 @@ void Char_ChoosePushStep(DrawObjFull *o) {
                     o->act[1] = 0x32;
                     o->act[2] = 0x14;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                     o->act[3] = volleys;
                 }
                 break;

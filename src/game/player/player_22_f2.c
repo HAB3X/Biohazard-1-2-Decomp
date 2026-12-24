@@ -197,18 +197,35 @@ s32 func_00708890(Thing *t) {
                                            (Vec3 *)t->standPos) != 0;
 }
 
-/* With a target in D_24B2EC closer than 500, sets its route goal to the target and tests (turned round for the test)
-   whether it notices it from behind: 1 when it does, else -1.
-   File 2 only. */
+/* Does the enemy notice the target that stands behind it?
+
+   What the player sees: an enemy with its back to you can still notice you when you come within 500 units.
+   When the game runs it: as one of the tests the enemy's thinking runs.
+   In: t, the enemy. The target to test is the one noted in D_24B2EC. (This file sits in the "player" folder by mistake;
+   which enemy it is for has not been worked out yet.)
+   Out: 1 when the enemy notices the target, -1 when it does not or there is no target. The enemy's route goal is also
+   set to where the target stands.
+
+   How it works: the "notice" test looks ahead of the enemy. So the enemy is turned half a turn for the test and turned
+   back afterwards.
+
+   The function has no name yet (func_ and its place in memory).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00708950(Thing *t) {
+    /* No target noted: no. */
     if (D_24B2EC == NULL) {
         return -1;
     }
+    /* The target is 500 units away or more: no. */
     if (!(t->targetDist < 500.0f)) {
         return -1;
     }
-    t->rot[1] ^= 0x8000;
-    *(Vec3 *)t->goalPos = *(Vec3 *)((Thing *)D_24B2EC)->pos;
+    t->rot[1] ^= 0x8000; /* turn half a turn: "^= 0x8000" flips the top bit of the heading, which adds half a turn */
+    *(Vec3 *)t->goalPos = *(Vec3 *)((Thing *)D_24B2EC)->pos; /* the route goal becomes where the target stands */
+    /* The notice test, with a view 0x1554 wide (about 30 degrees) to each side and out to 500 units. Whatever the
+       answer, the enemy is turned back. */
     if (notice_if_run_by_this_machine(t, D_24B2EC, 0x1554, 0xE, 500.0f) != 0) {
         t->rot[1] ^= 0x8000;
         return 1;

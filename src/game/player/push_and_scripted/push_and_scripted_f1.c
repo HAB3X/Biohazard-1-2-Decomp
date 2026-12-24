@@ -25,7 +25,7 @@ static inline void Char_StartAction1Step(DrawObjFull *o, u8 step) {
     o->act[1] = step;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Settles who owns a room object several players push: an actor without an object restarts action 1 in motion 0x2050;
@@ -37,15 +37,16 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
     u8 id = ((ActorUnnamedMembers *)o)->unkCB0;
 
     if (id == 0) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return 1;
     }
     for (i = 0; i < gCharacterCount; i++) {
@@ -76,7 +77,7 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
                         o->act[1] = steps[i][0];
                         o->act[2] = 0;
                         o->act[3] = 0;
-                        Char_SaveStart(o);
+                        Char_SaveStart(o); /* remember where it stands as this begins */
                         return 1;
                     }
                 }
@@ -121,15 +122,16 @@ s32 Char_YieldSharedGrid(DrawObjFull *o) {
     ActorUnnamedMembers *v = (ActorUnnamedMembers *)o;
 
     if (v->unkCB0 == 0) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return 1;
     }
     if (o->status & 0x04000000) {
@@ -148,7 +150,7 @@ s32 Char_YieldSharedGrid(DrawObjFull *o) {
         o->act[1] = 0xB4;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -164,15 +166,16 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
     u8 id = ((ActorUnnamedMembers *)o)->unkCB0;
 
     if (id == 0) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return 1;
     }
     if (!(FIELD(o, u32, 0xF80) & 1)) {
@@ -192,7 +195,7 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
                         o->act[1] = steps[i][0];
                         o->act[2] = 0;
                         o->act[3] = 0;
-                        Char_SaveStart(o);
+                        Char_SaveStart(o); /* remember where it stands as this begins */
                         return 1;
                     }
                 }

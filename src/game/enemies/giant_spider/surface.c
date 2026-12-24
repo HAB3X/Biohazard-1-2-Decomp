@@ -49,8 +49,8 @@ static inline void prepare_drop(Enemy *t) {
     SurfaceView *v = (SurfaceView *)t;
     f32 height;
 
-    t->act[2]++;
-    t->noFloor = 1;
+    t->act[2]++; /* on to the next piece */
+    t->noFloor = 1; /* it is not put on the floor */
     height = t->pos[1] - (D_00239E58 + v->surfaceOfs);
     v->dropHeight = height;
     if (height == 0.0f) {
@@ -65,16 +65,16 @@ static inline void prepare_drop(Enemy *t) {
 static inline void tick_drop(Enemy *t, s32 landingMotion) {
     SurfaceView *v = (SurfaceView *)t;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     v->velocity[1] -= v->gravity;
     t->pos[1] += v->velocity[1];
     if (--t->timer1 < 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->noFloor = 0;
         t->pos[1] = v->surfaceOfs;
         GiantSpider_PlayMotion(t, landingMotion, 0.0f);
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Both games. */
@@ -100,7 +100,7 @@ extern u16 gOptionsRoom[];
    motion for the new surface. File 1 also limits the timer in one scenario.
    Both games. */
 static inline void restore_surface_action(Enemy *t) {
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[1] = t->act[3];
@@ -204,7 +204,7 @@ static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *norm
     } else {
         t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
     }
-    t->moveFlags |= 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
     t->pos[0] = hit->x + 131.0f * normal->x;
     t->pos[1] = hit->y + 131.0f * normal->y;
     t->pos[2] = hit->z + 131.0f * normal->z;

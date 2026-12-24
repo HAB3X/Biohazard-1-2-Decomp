@@ -46,15 +46,15 @@ void GiantSpider_Move(Thing *t) {
 void GiantSpider_StandStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0) {
             GiantSpider_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -62,17 +62,17 @@ void GiantSpider_StandStep(Thing *t) {
 /* Action 1, step 5: turns on the spot toward its target until it nearly faces it or its wait ends.
    File 2 only. */
 void GiantSpider_TurnToTargetStep(Thing *t) {
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->targetAngle < 0) {
             GiantSpider_PlayMotion(t, 7, 0.0f);
         } else {
             GiantSpider_PlayMotion(t, 8, 0.0f);
         }
         t->turnStep = gFrameStep * 0xCC;
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0 || (t->targetAngle < 0x800 && t->targetAngle > -0x800)) {
@@ -80,7 +80,7 @@ void GiantSpider_TurnToTargetStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -90,7 +90,7 @@ void GiantSpider_TurnToTargetStep(Thing *t) {
    File 2 only. */
 void GiantSpider_Hurt(Thing *t) {
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[t->set].dead |= 0x10;
     jtbl_0073E090[t->act[1]](t);
@@ -101,7 +101,7 @@ void GiantSpider_Hurt(Thing *t) {
    File 2 only. */
 void GiantSpider_Down(Thing *t) {
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     if (t->act[2] == 0) {
         t->posture = 0;
@@ -112,11 +112,11 @@ void GiantSpider_Down(Thing *t) {
 /* Action 4, step 0: goes down with motion 0xF, then lies there (step 1) or is dead (step 2).
    File 2 only. */
 void GiantSpider_FallDownStep(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0xF, 0.0f);
         break;
     case 1:
@@ -136,7 +136,7 @@ void GiantSpider_FallDownStep(Thing *t) {
 void GiantSpider_GetUpStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0x11, 0.0f);
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
@@ -158,7 +158,7 @@ void GiantSpider_GetUpStep(Thing *t) {
 void GiantSpider_GetUpOtherSideStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         GiantSpider_PlayMotion(t, 0x10, 0.0f);
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
@@ -285,7 +285,7 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotionF2(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -333,5 +333,5 @@ void GiantSpider_SetRestingMotion(Thing *t) {
     } else {
         Enemy_StartMotionF2(t, 0, z, z);
     }
-    Actor_SetTrackRestartMarks((DrawObjFull *)t);
+    Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
 }

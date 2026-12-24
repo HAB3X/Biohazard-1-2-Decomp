@@ -103,7 +103,7 @@ void func_006F8380(Npc *n) {
         } else {
             EvFlag_PutAsOurs(0x50, 1);
             n->state = 4;
-            n->hp = 0;
+            n->hp = 0; /* no health left */
             queue_actor_message_with_zero_payload(n->slot);
         }
         Npc_SendActionToOthers(n, 0);
@@ -113,7 +113,7 @@ void func_006F8380(Npc *n) {
 /* Sets bit 0 of the actor's flags at 0x546.
    File 2 only. */
 void func_006F8DE0(ActorF2 *a) {
-    a->moveFlags |= 1;
+    a->moveFlags |= 1; /* for this frame: walls do not stop it */
 }
 
 /* Has the NPC stop following player unk103E - 1 (state 0) once the two are in different rooms; returns 1.

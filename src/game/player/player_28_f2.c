@@ -1301,7 +1301,7 @@ void func_006F20D0(Thing *t) {
    File 2 only. */
 void func_006F3A70(Thing *t) {
     /* match: stored through an integer address, so the later byte stores do not share its register. */
-    *(u8 *)((s32)t + 0xC9E) = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -1452,7 +1452,7 @@ void func_00701AC0(Thing *t) {
             t->rot[1] += -0x8000;
             flmatInit33((f32 *)(FIELD(t->model, u8 *, 0x824) + 0x40));
         }
-        func_00701F10(t, D_24A590[FIELD(t, u8, 0xB37)], 0, 0.0f, 15.0f);
+        func_00701F10(t, D_24A590[t->hitWhere], 0, 0.0f, 15.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
@@ -1550,7 +1550,7 @@ void func_00707F10(Thing *t) {
             t->rot[1] += -0x8000;
             flmatInit33((f32 *)(FIELD(t->model, u8 *, 0x824) + 0x40));
         }
-        func_00708360(t, D_24A5C8[FIELD(t, u8, 0xB37)], 0, 0.0f, 10.0f);
+        func_00708360(t, D_24A5C8[t->hitWhere], 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {

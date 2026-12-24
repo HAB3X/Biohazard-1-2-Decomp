@@ -97,7 +97,7 @@ void func_006A0AB0(Actor *a) {
             a->act[3] = 0;
             a->unkFD4 = 0;
         }
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkFD3 = 9;
         a->unkFE9 = 8;
         Npc_FindWantedTarget((Npc *)a);
@@ -113,7 +113,7 @@ void func_006A0AB0(Actor *a) {
                 a->act[3] = 0;
                 a->unkFD4 = 0;
             }
-            a->visible = 1;
+            a->visible = 1; /* drawn */
             a->unkFD3 = 0xC;
             a->unkFEE = 1;
             a->unkFE8 = 1;
@@ -151,7 +151,7 @@ void func_00712FE0(void) {
 void Npc_Hide(ActorF2 *a) {
     gNpcRecords[a->unkFD1].unk7 &= 0xFE;
     ActorF2_EnterState(a, 0);
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
 }
 
 /* State 5 of an NPC: steps its return to the saved place.

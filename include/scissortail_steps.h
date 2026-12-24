@@ -24,7 +24,7 @@ void Scissortail_RecoilThenRecover(DrawObjFull *o);
 #ifdef VERSION_F1
 
 /* Actions. */
-void initialize_actor_655560_variant_resources_bounds_support_and_entry_state_candidate(Thing *t);
+void Scissortail_Init(Thing *t);
 void Scissortail_RunMoveAction(Thing *t);
 void Scissortail_RunHurtAction(Thing *t);
 void Scissortail_RunDownAction(Thing *t);
@@ -46,8 +46,8 @@ void Scissortail_GlideToSentPose(Thing *t);
 /* Attacks. */
 void Scissortail_AttackTarget(Thing *t);
 void func_00626050(Thing *t);
-void func_006263D0(Thing *t);
-void func_00626880(Thing *t);
+void Scissortail_LeapDownAttack(Thing *t);
+void Scissortail_GrabTarget(Thing *t);
 
 /* After a hit. */
 void Scissortail_Flinch(Thing *t);
@@ -91,8 +91,8 @@ void Enemy_SlideToSavedPos(ActorF2 *o);
 /* Attacks. */
 void Scissortail_AttackTarget(ActorD *a);
 void func_0062B8A0(Thing *t);
-void func_0062BDD0(Thing *t);
-void func_0062C280(Thing *t);
+void Scissortail_LeapDownAttack(Thing *t);
+void Scissortail_GrabTarget(Thing *t);
 
 /* After a hit. */
 void play_category_motion_then_follow_up(ActorD *a);

@@ -90,8 +90,8 @@ void Enemy_RunFrameByAction(Thing *t) {
     void *target;
 
     t->moveFlags = 0x17;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->tellOthers = 0;
     target = t->target;
     if (target != NULL) {
@@ -100,7 +100,7 @@ void Enemy_RunFrameByAction(Thing *t) {
     }
     D_00715C60[t->act[0]](t);
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -132,14 +132,14 @@ void func_00548D70(Thing *t, u8 state) {
 void Enemy_TickWaitAsRoomOwner(Thing *t) {
     u8 me;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     func_00551560(t);
     me = gGame.playerNo;
     if (me == get_first_room_owner(t->room) && t->act[1] == 0) {
         if (--*(s16 *)t->unk10 < 0) {
             func_00551360(t);
             *(s16 *)t->unk10 = (random_number(1) % 0x78 + 0xB4) / gFrameStep;
-            t->tellOthers = 1;
+            t->tellOthers = 1; /* (online) tell the other players' machines */
         }
     }
 }
@@ -610,7 +610,7 @@ void Enemy_HideAtStart(ActorF2 *a) {
     case 0:
         a->act[1]++;
         a->unkCE7 = 0xFF;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->castsShadow = 0;
         start_motion_on_all_tracks_set_two(a, 0x66, 0.0f, 0.0f);
         break;

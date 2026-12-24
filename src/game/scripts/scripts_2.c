@@ -88,8 +88,6 @@ void unregister_first_room_actor_matching(u8 type, s32 id);
 void *resolve_scenario_callback_pointer(u8 id);
 LinkedTask *Task_Alloc(s32 last);
 
-extern u16 D_0048AEAA[];
-extern f32 D_0048BE14[4];
 
 void Effect_NewHiddenPerPlayer(void);
 
@@ -777,11 +775,11 @@ s32 script_op_clear_extended_flag_bit(u32 *args) {
 s32 script_op_set_scaled_parameters(u32 *args) {
     switch (args[0]) {
     case 1:
-        D_0048AEAA[0] |= 1;
-        D_0048BE14[0] = (f32)args[1] / 1000.0f;
-        D_0048BE14[1] = (f32)args[2] / 1000.0f;
-        D_0048BE14[2] = (f32)args[3] / 1000.0f;
-        D_0048BE14[3] = (f32)args[4] / 1000.0f;
+        gWorldState.effectFlags |= 1;
+        gWorldState.effectTint[0] = (f32)args[1] / 1000.0f;
+        gWorldState.effectTint[1] = (f32)args[2] / 1000.0f;
+        gWorldState.effectTint[2] = (f32)args[3] / 1000.0f;
+        gWorldState.effectTint[3] = (f32)args[4] / 1000.0f;
         Effect_NewHiddenPerPlayer();
         break;
     default:

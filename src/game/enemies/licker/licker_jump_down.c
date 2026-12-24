@@ -52,12 +52,12 @@ void Licker_JumpDownStep(DrawObjFull *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x12, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             v->unkBA5 = 1;
             Licker_SetMotion(o, 0x13, 0.0f);
             height = o->pos[1] - v->surfaceOfs;
@@ -74,7 +74,7 @@ void Licker_JumpDownStep(DrawObjFull *o) {
         v->fallSpeed -= v->gravity;
         o->pos[1] += v->fallSpeed;
         if (Actor_AdvanceMotionTracks(o, 20.0f / (f32)o->timer1) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             v->posture = 0;
             Char_BounceHeadingOffWall(&o->actor, v->refVec);
             o->pos[1] = v->surfaceOfs;

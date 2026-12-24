@@ -66,7 +66,7 @@ void Enemy_StepReturnToPost(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 20;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
@@ -78,18 +78,18 @@ void Enemy_StepReturnToPost(ActorF2 *a) {
             } else {
                 Thanatos_SetMotion(a, 4, 0, 0.0f, 10.0f);
             }
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
             if (a->unkBD2 != 0) {
                 Enemy_StartMotionForSet(a, 3, 0, 0.0f, 10.0f);
             } else {
                 Thanatos_SetMotion(a, 3, 0, 0.0f, 10.0f);
             }
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;

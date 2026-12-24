@@ -85,7 +85,7 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
 
     switch (a->step) {
     case 0:
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->step++;
         a->unk1048 = 0;
         a->flags |= 0x4000;
@@ -110,7 +110,7 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
         }
         a->step++;
         SET_RESTING_MODE(a, 1);
-        a->visible = 1;
+        a->visible = 1; /* drawn */
     case 3:
         distance = Char_GetFloorDistance(a, a->restorePos);
         if (a->flags & 0x08000000) {
@@ -136,7 +136,7 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
         break;
     case 10:
         a->unkFEB = 2;
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         Npc_SendActionToOthers(a, 1);
         a->unkFEF = 0;
         a->unkFEE = 0;

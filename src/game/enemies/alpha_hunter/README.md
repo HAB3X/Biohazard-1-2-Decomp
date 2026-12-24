@@ -16,7 +16,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `AlphaHunter_StepAimJoints` | Clamps target aim angles to +-0x2FFF, steps gHunterWork's joint angles over framesLeft ticks, adds joint 22's animated Euler angles, and multiplies by the ... |
+| `AlphaHunter_StepAimJoints` | Turns the Hunter's upper body a little further towards where it wants to aim |
 
 ### [alpha_hunter.c](alpha_hunter.c)
 
@@ -164,6 +164,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_ProbeForWall` | Looks for a wall within reach of o, yawOffset to the side of its heading |
 | `AlphaHunter_CountDownCooldowns` | Counts down the alpha hunter's two cooldowns |
 | `AlphaHunter_UnusedAction` | Actions 6, 8 and 9 |
+
+### [alpha_hunter_step_door_f1.c](alpha_hunter_step_door_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_StepDoor` | Action 7, step 0: places the alpha hunter at its room door, plays the door-opening or waiting motion for that door kind, and enters idle or roam once inside |
+
+### [alpha_hunter_step_linked_door_f1.c](alpha_hunter_step_linked_door_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_StepLinkedDoor` | Action 7, step 3: resolves the linked door or trigger-zone endpoint for the hunter's set, steps through the door sequence while reporting periodic updates, and ... |
 
 ### [alpha_hunter_steps.c](alpha_hunter_steps.c)
 

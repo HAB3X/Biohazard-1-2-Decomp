@@ -25,7 +25,7 @@ static inline void start_crawl_motion(Thing *t) {
     if (gCaterpillarChaseMotion[0] != t->motionTracks[0].motion) {
         Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 0.0f, 10.0f);
     } else {
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -89,7 +89,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
     if (!(u8)Caterpillar_WaitIfNotRoomOwner(t) &&
         func_00611900((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
         Caterpillar_ChooseMoveFromTable2((ActorF2 *)t)) {
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     }
     switch (t->act[2]) {
@@ -110,7 +110,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
         t->tellOthers = 0x3B;
         return;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         start_crawl_motion(t);
         t->timer0 = 60 / gFrameStep;
         s->framesChasing = 0;
@@ -146,52 +146,54 @@ void Caterpillar_ChaseTarget(Thing *t) {
         return;
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         return;
     case 5:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 0;
             t->rot[1] ^= -0x8000;
             show_itself(t);
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 16.0f, 0.0f);
         }
         return;
     case 12:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         return;
     case 13:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 60 / gFrameStep;
             t->rot[1] ^= -0x8000;
             show_itself(t);
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 16.0f, 0.0f);
         }
         return;
     case 14:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 0;
         }
         return;
     case 15:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (Caterpillar_CanKeepTarget((ActorF2 *)t)) {
             t->act[2] = 0;
         }
         return;
     }
     if (disabled_feature_query_zero(0x40)) {
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     }
     if (Caterpillar_IsPathBlocked(t, gCaterpillarTarget->kind)) {
@@ -227,5 +229,5 @@ void Caterpillar_ChaseTarget(Thing *t) {
         stop_crawling(t);
         return;
     }
-    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }

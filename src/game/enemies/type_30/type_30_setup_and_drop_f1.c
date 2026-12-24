@@ -82,7 +82,7 @@ void Enemy30_Init(DrawObjFull *o) {
     f32 scale;
 
     Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)o->unk50);
-    o->visible = 1;
+    o->visible = 1; /* drawn */
     v->unk553 = 1;
     o->moveScale = 1.0f;
     o->unkC80[0] = 0;
@@ -117,7 +117,7 @@ void Enemy30_Init(DrawObjFull *o) {
         o->act[0] = 5;
         o->act[1] = 0;
         v->unkC2B = 0;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
     }
     Enemy_StartMotion(o, 0, 0.0f, 0.0f);
     o->act[2] = 0;

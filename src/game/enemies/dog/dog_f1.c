@@ -157,7 +157,7 @@ void Dog_ChaseStep(Thing *t) {
             Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
             break;
         }
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
+        Dog_UpdateHeadTrack(t, 1);
     }
 }
 
@@ -507,14 +507,14 @@ void Dog_MoveStep1(Thing *t) {
     }
     if (t->act[2] == 3 || t->act[2] == 4) {
         if (t->turnStep > 0) {
-            select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 2);
+            Dog_UpdateHeadTrack(t, 2);
         } else if (t->turnStep < 0) {
-            select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 3);
+            Dog_UpdateHeadTrack(t, 3);
         } else {
-            select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+            Dog_UpdateHeadTrack(t, 0);
         }
     } else {
-        select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
+        Dog_UpdateHeadTrack(t, 0);
     }
 }
 

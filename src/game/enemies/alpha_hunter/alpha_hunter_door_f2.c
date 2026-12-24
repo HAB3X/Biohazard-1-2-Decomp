@@ -35,12 +35,12 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
     s32 status;
 
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->noFloor = 0;
     switch (t->act[2]) {
     case 0:
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
         place = door = D_0071A054[t->set].v;
         if (read_zone_link_endpoint(door, &kind, &room, &bit) == 0) {
@@ -104,22 +104,22 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         }
         break;
     case 1:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 50;
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 1);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         Switch_SetUpFromZone((s32)t, D_0071A054[t->set].v);
         return;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
         return;
     case 3:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         return;
     case 4:
         switch (Switch_GetStatus(D_0071A054[t->set].v)) {
@@ -135,27 +135,27 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         }
         break;
     case 5:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 30;
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         Actor_StartDoorModelProgram(t, t->doorModel);
         return;
     case 6:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->act[2] = 11;
             return;
         }
         break;
     case 7:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->contactFlags &= ~1;
         return;
     case 8:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->doorPending = 0;
         t->doorAction = 0;
         place = door = D_0071A054[t->set].v;
@@ -163,14 +163,14 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         STAND_BEFORE_DOOR();
         status = Switch_GetStatus((u8)door);
         if (status == 1 || status == 6) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->contactFlags |= 1;
             return;
         }
         if (t->doorPending != 0) {
             switch (t->doorAction) {
             case 7:
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->contactFlags |= 1;
                 return;
             }
@@ -178,10 +178,10 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         break;
     case 9:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 30;
             AlphaHunter_ChangeMotionF2(t, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         return;
     case 10:
@@ -191,7 +191,7 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         }
         break;
     case 11:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0x13);
         t->contactFlags &= ~1;
         return;

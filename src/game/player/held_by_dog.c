@@ -17,7 +17,7 @@ void Char_HeldByDog(DrawObjFull *o) {
     s32 freed;
 
     o->moveFlags |= VER(0xC, 8);
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -47,7 +47,7 @@ void Char_HeldByDog(DrawObjFull *o) {
                 if (((u8)o->motionGroup == 0 && o->motionTracks[0].motion == 1) ||
                     ((u8)o->motionGroup == 1 && o->motionTracks[0].motion == 51)) {
                     start_step(o, 3, 0x10);
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     return;
                 }
                 break;
@@ -55,18 +55,18 @@ void Char_HeldByDog(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
-        who = Char_Get(o->hitterType, o->hitterIndex);
+        who = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (who == NULL) {
             stand_again(o, 10.0f);
             return;
@@ -78,21 +78,23 @@ void Char_HeldByDog(DrawObjFull *o) {
         who->grabPartner = o->kind;
         who->unkB24 = o;
         who->grabKind = 10;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
     case 2:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[3] = Char_IsInFrontOf(o, (DrawObjFull *)by, 0) != 0;
         o->rot[1] = by->rot[1] + (o->act[3] ? 0 : 0x8000);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByDogMotions[(u8)(o->act[3] ? 5 : 0) + (u8)o->motionGroup * 6]);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
@@ -102,8 +104,8 @@ void Char_HeldByDog(DrawObjFull *o) {
                 o->rot[1] += 0x8000;
                 Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldByDogMotions[(u8)o->motionGroup * 6 + 1]);
             }
-            Actor_SetTrackRestartMarks(o);
-            o->act[2]++;
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+            o->act[2]++; /* on to the next piece */
             Char_TakeHitByKind(o, 0x1A);
         }
         return;
@@ -117,16 +119,17 @@ void Char_HeldByDog(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByDogMotions[(u8)o->motionGroup * 6 + 3]);
         } else if (o->grabSignal == GRAB_KILL) {
             o->grabSignal = 0;
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 5:
         if (by != NULL) {
             by->grabAnswer = GRAB_ESCAPED;
         }
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByDogMotions[(u8)o->motionGroup * 6 + 2]);
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         break;
     case 6:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -134,7 +137,7 @@ void Char_HeldByDog(DrawObjFull *o) {
         }
         break;
     case 7:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (by != NULL) {
             by->grabAnswer = GRAB_KICKED_OFF;
         }
@@ -147,26 +150,27 @@ void Char_HeldByDog(DrawObjFull *o) {
         break;
     case 9:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 10:
         o->status &= VER(~0x40000, ~0x100000);
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         if (o->type == ACTOR_TYPE_NPC) {
-            Char_DropHeldItems(o, 0);
-            o->motionKind = 0xA0;
+            Char_DropHeldItems(o, 0); /* drop what it holds */
+            o->motionKind = 0xA0; /* what others see it doing: "dying" */
             o->act[0] = 4;
             o->act[1] = 0;
             o->act[2] = 10;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 1);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         } else {
             Char_PickEndAction(o, 10);
         }
         break;
     case 0xFF:
+        /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
         stand_again(o, 10.0f);
         break;

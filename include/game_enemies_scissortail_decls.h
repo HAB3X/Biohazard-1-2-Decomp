@@ -24,7 +24,7 @@ extern void (*D_006DE5C0[])(Thing *t);  /* its actions */
 extern s32 D_0038965C[];
 extern Vec3 D_006DE7B0;
 extern f32 D_006DE6C8[];
-s32 func_006295B0(Thing *t);
+s32 Scissortail_TakeHit(Thing *t);
 void func_00629C30(Thing *t);
 void Scissortail_FollowSurfaceEdge(Thing *t);
 void Scissortail_KeepHidden(Thing *t);

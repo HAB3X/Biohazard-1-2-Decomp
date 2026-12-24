@@ -26,11 +26,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy60_RunStep` | Runs the function of its current step |
-| `Enemy60_AppearStep` | Starts effect 0x54, an orange light and one of two sounds where it stands; after 10 frames attaches a contact descriptor (the step clears and sets hit bit 0 ... |
-| `Enemy60_UnusedActionThree` | Empty function |
-| `Enemy60_UnusedActionFour` | Empty function |
-| `Enemy60_UnusedStepRead` | Reads its sub-step when it has a target (no effect on the game) |
-| `Enemy60_SetStepTimers` | Sets how long action 1 step 0 waits: ten times a count held in the enemy, or 240 frames when that is 0 |
+| `Enemy60_RunStep` | Runs this enemy's current step |
+| `Enemy60_AppearStep` | The enemy appears |
+| `Enemy60_UnusedActionThree` | Does nothing |
+| `Enemy60_UnusedActionFour` | Does nothing |
+| `Enemy60_UnusedStepRead` | Looks at how far through its step the enemy is, and does nothing with the answer |
+| `Enemy60_SetStepTimers` | Sets how long the enemy waits in the first step of action 1 |
 
 Made by `tools/signs.py`.

@@ -18,9 +18,9 @@ void func_0062FA30(Thing *t);
 void Scissortail_WalkRoute(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 8);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 2) {
                 Enemy_UpdateRouteGoal(t, 0, t->routeGroup);
@@ -49,6 +49,7 @@ void Scissortail_WalkRoute(Thing *t) {
             }
             func_0062A8A0(t);
         }
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:

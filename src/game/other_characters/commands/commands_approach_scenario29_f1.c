@@ -36,7 +36,7 @@ void approach_scenario29_fixed_position(Thing *t) {
             g->sub = 0;
         }
         g->mode = 1;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
     if (50.0f <= Char_GetDistance(t, &g->goal.x)) {
         return;

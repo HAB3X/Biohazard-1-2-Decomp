@@ -23,12 +23,12 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0x2C;
+    t->moveFlags |= 0x2C; /* for this frame: nothing can hit it, its animation moves it unscaled, it is carried along */
     switch (t->act[2]) {
     case 0: {
         Vec3 p;
 
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         p = *offset;
         flvecRotY(&p.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         grab->delta.x = (target->pos[0] + p.x - t->pos[0]) / 5.0f;
@@ -44,13 +44,13 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
             t->pos[2] += grab->delta.z;
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 4;
             t->timer3 = 0;
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (!(t->timer3 & 1)) {
             Leechman_PlayMotion(t, motion + 1, 0.0f);
         } else {
@@ -72,7 +72,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (--t->timer1 <= 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 held->grabAnswer = 0x63;
             } else {
                 t->act[2] = 2;
@@ -80,7 +80,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
         }
         break;
     case 4:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, motion + 3, 0.0f);
         break;
     case 5:
@@ -111,7 +111,7 @@ void Leechman_ReactToHit(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch (hit->hitWhere & 3) {
         case 0:
             Leechman_PlayMotion(t, 25, 0.0f);

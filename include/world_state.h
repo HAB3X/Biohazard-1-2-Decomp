@@ -46,7 +46,7 @@ typedef struct {
     u8 unk297;              /* 0x297 */
     u8 commandPending;      /* 0x298: set by Npc_MarkCommandPending, cleared when the command is cancelled */
     u8 fileCount;           /* 0x299: entries in files */
-    u16 unk29A;             /* 0x29A */
+    u16 effectFlags;        /* 0x29A: bit 0: the room script has set effectTint (script_op_set_scaled_parameters) */
     u8 points[4];           /* 0x29C: per player (File 2): the results show them, each is worth 10 in the score */
     u8 roomVariant[0x80];   /* 0x2A0: by room (gRoomVariant) */
     s8 unk320[0x80];        /* 0x320: by room */
@@ -75,14 +75,17 @@ typedef struct {
     u8 bankIds[4][8];       /* 0x11D2 (0x12D6): per bank, eight resource ids */
 #ifdef VERSION_F2
     u16 files[9];           /* 0x12F6: the files found, fileCount of them, by item id */
-    s32 unk1308[4];         /* 0x1308: per player */
+    f32 effectTint[4];      /* 0x1308: the colour ([0]-[2]) and size ([3]) the room script gives the per-player
+                               effects (script_op_set_scaled_parameters; Effect_SetDefaultTint uses them) */
     u16 countedItemUses[4]; /* 0x1318: per player kind, how many of countedItem it used up */
     u16 countedItem;        /* 0x1320: the item whose use-ups are counted (Scr_SetLastPickedItem sets it; 0xFFFF:
                                none) */
     u8 goneSetBits;         /* 0x1322: one bit (EnemySet.unk5B[3]) per flagged enemy set that died */
     u8 unk1323;
 #else
-    u16 files[17];          /* 0x11F2: the files found, fileCount of them, by item id */
+    u16 files[9];           /* 0x11F2: the files found, fileCount of them, by item id */
+    f32 effectTint[4];      /* 0x1204: the colour ([0]-[2]) and size ([3]) the room script gives the per-player
+                               effects (script_op_set_scaled_parameters; Effect_SetDefaultTint uses them) */
     ScriptTimers timers[4]; /* 0x1214: per player (gScriptTimers) */
 #endif
 } WorldState;

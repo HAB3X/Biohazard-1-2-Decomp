@@ -24,7 +24,7 @@ void Dog_GetUpStepF2(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (a->motion == 26) {
             a->rot[1] = a->rot[1] - 0x4000;
         } else if (a->motion == 30) {

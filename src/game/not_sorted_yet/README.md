@@ -121,6 +121,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_RunActionOneChecks` | Runs the step check of the character's action 1 step, unless a status bit that blocks it is set |
 | `Char_IsAvailableToEnemy` | Tells whether a character is still in play for the enemy that asks: not in status 8 or 0x400, not out of the game and not in one special state |
 
+### [char_walk_to_spot_steps.c](char_walk_to_spot_steps.c)
+
+| Function | What it does |
+|---|---|
+| `Char_FloorUnder` | Puts o's floor under the spot at, keeping o where it is |
+| `Vec_AddTo` | Adds two vectors into d |
+| `Char_WalkToSpotThenSlideActions13And47` | Action 0x13 or 0x47 at a door spot, like Char_WalkToSpotThenSlideWithDoorMotion: (0) walks to its stand spot (unless within 40), (1) plays the door motion for ... |
+| `Char_WalkToSpotThenSlideWithDoorMotion` | Action 0x3B or 0x14 at a door spot (motion kind 0xB): (0) walks to its stand spot (unless within 40), (1) plays the door motion for the action, works out where ... |
+| `Char_FallDownLieAndGetUp` | Being knocked down (motion kind 0x28): (0-2) falls with the motion for its condition, unless already lying in 0x1043 or 0x1044, and then lies in 0x1043; (10) ... |
+| `Char_ClimbToDoorLevelThenPlayAction` | Actions 0x35, 0x5E and 0x63 (motion kind 0x1A): from the door spot it climbs or drops to 50 above it for door action 0xE, cycling motion 0x205D up or 0x205E ... |
+| `Char_WalkToSpotThenPlayThreeMotions` | Action one, step 0x12 (motion kind 7): walks to its spot (unless within 40), plays D_006FBAD0 sliding where its root travel takes it, then D_006FBAD8 until it ... |
+
 ### [character_common_work.c](character_common_work.c)
 
 | Function | What it does |
@@ -244,6 +256,12 @@ Drafts that do not match the game yet: `Npc_WayStand`, `Char_GetStrideFrame`, `Z
 | `CollisionProxy_StartJobOnTouch` | When a character we control touches the zone, starts job 9 in slot 8 with the zone's values |
 
 Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
+
+### [contact_effect_spawners.c](contact_effect_spawners.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnTableHitWithSound` | Makes the hit effect D_006D7BD0 gives a contact kind (below 0x44, in File 2 0x48) at pos, following arg1 as a matrix: none for -1; 0x2F moved up to 32 across ... |
 
 ### [contact_sweep_segment_f1.c](contact_sweep_segment_f1.c)
 

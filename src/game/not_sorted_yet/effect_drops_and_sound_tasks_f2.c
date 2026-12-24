@@ -150,7 +150,7 @@ void func_005540D0(FlagSoundFx *fx) {
     switch (fx->state) {
     case 0:
         fx->state++;
-        fx->visible = 1;
+        fx->visible = 1; /* drawn */
         fx->wait = 0;
         break;
     }
@@ -176,7 +176,7 @@ void func_005541A0(SoundFx *fx) {
     switch (fx->state) {
     case 0:
         fx->state++;
-        fx->visible = 1;
+        fx->visible = 1; /* drawn */
         break;
     }
     if (fx->trigger != 0) {
@@ -358,7 +358,7 @@ void Effect_StartPairAtPoint(f32 *pos) {
         Effect_UpdateStandard);
     if ((fx = Effect_AllocForId(0x75)) != NULL) {
         fx->active = 1;
-        fx->visible = 0;
+        fx->visible = 0; /* not drawn */
         fx->update = func_00563A60;
         fx->draw = Actor_DrawByKind;
         fx->kind = 0x35;

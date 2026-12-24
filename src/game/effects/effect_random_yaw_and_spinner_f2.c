@@ -59,7 +59,7 @@ void Effect_UpdateSimple(Obj250L *e) {
 
     if (e->act[0] == 0) {
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
         e->pos.x = e->ofs[0];
         e->pos.y = e->ofs[1];
@@ -96,7 +96,7 @@ void Effect_UpdateFallingSpinner(DropFx *e) {
         e->state++;
         e->delay = (u16)random_number(1) % 5;
         e->kind = 0x12;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         e->flags |= 0x8000;
         e->unk1F8 = *(s32 *)(e->def + 0x18);
         e->pos = *(Vec3 *)e->ofs;
@@ -110,7 +110,7 @@ void Effect_UpdateFallingSpinner(DropFx *e) {
             return;
         }
         e->state = 2;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
     case 2:
         if (e->life < 0) {
             Effect_ReleaseParts((Obj250L *)e);

@@ -1059,7 +1059,7 @@ void Actor_ClearContactsAndQueueShape(Thing *t) {
     t->hitStop = 0;
     t->hitPending = 0;
     t->touched = 0;
-    FIELD(t, u8, 0x11B) = 0;
+    t->parts[39] = 0;
     w = t->noHitTimer;
     if (w != 0) {
         if ((w & 0xFF) != 0xFF) {

@@ -33,28 +33,30 @@ void Char_DieFromAttackA(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        attacker = Char_Get(o->hitterType, o->hitterIndex);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else {
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
             if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
@@ -65,26 +67,27 @@ void Char_DieFromAttackA(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718EE0[idx]);
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
+            /* the hit effect on a random part of the body */
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         o->status |= 0x140;
-        o->hp = 0;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->hp = 0; /* no health left */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -99,28 +102,30 @@ void Char_DieFromAttackB(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        attacker = Char_Get(o->hitterType, o->hitterIndex);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else {
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
             if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
@@ -131,26 +136,27 @@ void Char_DieFromAttackB(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F50[idx]);
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
+            /* the hit effect on a random part of the body */
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         o->status |= 0x140;
-        o->hp = 0;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->hp = 0; /* no health left */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -165,28 +171,30 @@ void Char_DieFromAttackC(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        attacker = Char_Get(o->hitterType, o->hitterIndex);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else {
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
             if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
@@ -197,26 +205,27 @@ void Char_DieFromAttackC(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718FD0[idx]);
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
+            /* the hit effect on a random part of the body */
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         o->status |= 0x140;
-        o->hp = 0;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->hp = 0; /* no health left */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -231,28 +240,30 @@ void Char_DieFromAttackD(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        attacker = Char_Get(o->hitterType, o->hitterIndex);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else {
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
             if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
@@ -263,26 +274,27 @@ void Char_DieFromAttackD(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00719020[idx]);
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
+            /* the hit effect on a random part of the body */
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         o->status |= 0x140;
-        o->hp = 0;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->hp = 0; /* no health left */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -297,28 +309,30 @@ void Char_DieFromAttackE(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        attacker = Char_Get(o->hitterType, o->hitterIndex);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else {
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
             if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
@@ -329,26 +343,27 @@ void Char_DieFromAttackE(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_007190C0[idx]);
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
+            /* the hit effect on a random part of the body */
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         o->status |= 0x140;
-        o->hp = 0;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->hp = 0; /* no health left */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;

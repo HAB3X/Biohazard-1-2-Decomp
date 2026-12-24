@@ -48,10 +48,10 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(
             o, ((ReachModelBones *)target->model)->unk82C + 0x30);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         v->unk115 &= 0xFE;
         Sound_StartFromBank(o, 6, 1);
         break;

@@ -31,17 +31,17 @@ void start_motion_on_unmarked_tracks(void *t, s16 motion, u32 blend,
 void RustedRods_PlayHoldMotionStep(Thing *t) {
     if (gRustedRodsOwner[1] == 0) {
         t->act[0] = RUSTED_RODS_ACT_HIDE;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     } else {
         /* match: a switch with a default gives the original's beq / b layout for the step test */
         switch (t->act[1]) {
         case 0:
             t->act[1]++;
             start_motion_on_unmarked_tracks(t, 2, 0, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             break;
         default:
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
             break;
         }
     }

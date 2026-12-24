@@ -14,4 +14,40 @@
 #define VER(f1, f2) (f1)
 #endif
 
+/* A File 1 offset into an enemy as the build has it: SLES_515.89 moves the enemy fields after 0xB1C by 0x18, as the
+   Enemy struct does. For File 1 code that writes the offset as a number; ENM_VER for code both games build. */
+#ifdef VERSION_F1_PAL
+#define ENM(o) ((o) > 0xB1C && (o) < 0xD90 ? (o) + 0x18 : (o))
+#else
+#define ENM(o) (o)
+#endif
+#ifdef VERSION_F2
+#define ENM_VER(f1, f2) (f2)
+#else
+#define ENM_VER(f1, f2) ENM(f1)
+#endif
+
+/* A label the two games keep at different addresses, for code both build. Unlike a number in VER(), a label
+   relocates, so the regional builds can follow it. */
+#ifdef VERSION_F2
+#define VER_LABEL(f1, f2) (f2)
+#else
+#define VER_LABEL(f1, f2) (f1)
+#endif
+
+/* A File 1 offset into a character (Character, Npc) as the build has it. SLES_515.89 (VERSION_F1_PAL) uses File 2's
+   layout there: 0x18 more after 0xB1C, and 8 fewer again from 0xBE8 (person_fields.h, PAL_CHARACTER). */
+#if defined(VERSION_F1_PAL)
+#define CHR(o) ((o) <= 0xB1C ? (o) : (o) < 0xBE8 ? (o) + 0x18 : (o) + 0x10)
+#else
+#define CHR(o) (o)
+#endif
+
+/* A character offset that File 1 and File 2 put in different places: f2 in File 2, else CHR(f1). */
+#ifdef VERSION_F2
+#define CHR_VER(f1, f2) (f2)
+#else
+#define CHR_VER(f1, f2) CHR(f1)
+#endif
+
 #endif

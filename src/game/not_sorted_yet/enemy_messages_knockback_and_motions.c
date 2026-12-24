@@ -261,7 +261,7 @@ void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
         case 2:
             k->state++;
             flmatInvert(m, t->mtx);
-            flvecApplyMat33(v, (f32 *)((u8 *)t + 0x12C), m);
+            flvecApplyMat33(v, t->hitDir, m);
             ax = flAbs(v[0]);
             d = &defs[i];
             k->vx = d->x;

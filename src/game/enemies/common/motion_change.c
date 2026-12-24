@@ -36,6 +36,7 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
     t->DISTANCE_LEFT -= flAbs(t->rootMove[0]);
     if (t->DISTANCE_LEFT <= 0.0f) {
         t->act[2] = step;
+        /* The animation must not move it this frame. */
         t->rootMove[0] = 0.0f;
         t->rootMove[1] = 0.0f;
         t->rootMove[2] = 0.0f;
@@ -89,7 +90,7 @@ void Actor_KeepMotion(Thing *t, s32 motion) {
         Enemy_StartMotionOnAllTracks(t, motion, 0.0f, 10.0f);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 

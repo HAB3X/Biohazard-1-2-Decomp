@@ -30,7 +30,7 @@ void GamePhase_PlayMessage(void) {
     switch (gGame.step) {
     case 0:
         g->timer = 0;
-        announce_own_player_left_room(gGame.playerNo);
+        announce_own_player_left_room(gGame.playerNo); /* tell the other players' machines it has left its room */
         close_sound_bank_loader();
         if ((s8)g->unk65 != 0) {
             g->step = 2;

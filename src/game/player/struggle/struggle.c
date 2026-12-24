@@ -61,9 +61,9 @@ s32 Player_StepStruggle(DrawObjFull *o) {
     case 0:
         return service_struggle_table_006E7840(o);
     case 1:
-        return service_action_five_secondary_one_two_metric_and_extended_recovery_states(o);
+        return Struggle_StepGrab1And2(o);
     case 2:
-        return service_action_five_secondary_one_two_metric_and_extended_recovery_states(o);
+        return Struggle_StepGrab1And2(o);
     case 3:
         return service_struggle_table_006E7888(o);
     case 4:

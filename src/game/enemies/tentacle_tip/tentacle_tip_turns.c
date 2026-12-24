@@ -35,9 +35,9 @@ void TentacleTip_ChooseAction(Thing *t);
 void TentacleTip_WalkToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->turnStep = gFrameStep * 0x16C;
         break;
     case 1:
@@ -50,7 +50,7 @@ void TentacleTip_WalkToTarget(Thing *t) {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
         break;
     }
 }
@@ -60,9 +60,9 @@ void TentacleTip_WalkToTarget(Thing *t) {
 void TentacleTip_WalkToTargetB(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 2, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->turnStep = gFrameStep * 0x16C;
         break;
     case 1:
@@ -75,7 +75,7 @@ void TentacleTip_WalkToTargetB(Thing *t) {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]); /* move the animation on by one frame */
         break;
     }
 }
@@ -86,13 +86,13 @@ void TentacleTip_WalkToTargetB(Thing *t) {
 void TentacleTip_TurnToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->targetAngle < 0) {
             Variant_KeepOrPickMotion(t, 3, 0.0f);
         } else {
             Variant_KeepOrPickMotion(t, 4, 0.0f);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->turnStep = gFrameStep * 0x16C;
         break;
     case 1:
@@ -101,7 +101,7 @@ void TentacleTip_TurnToTarget(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

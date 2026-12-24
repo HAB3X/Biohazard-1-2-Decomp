@@ -63,7 +63,7 @@ void Dog_Update(Thing *t) {
         }
     }
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -108,7 +108,7 @@ void func_0058B640(Thing *t) {
         }
     }
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201;
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -121,9 +121,9 @@ void func_0058B640(Thing *t) {
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_00718718, dog->slots);
     if (t->posture != 0) {
-        t->moveFlags |= 4;
-        t->noHitTimer = 0xFF;
-        t->enemyFlags |= 0x201;
+        t->moveFlags |= 4; /* for this frame: nothing can hit it */
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     }
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
@@ -136,7 +136,7 @@ void Dog_RunMoveActionF2(Thing *t) {
         Enemy_PickTarget(t, 250);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -154,7 +154,7 @@ void Dog_RunMoveActionF2(Thing *t) {
 void Dog_RecoilStepF2(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x1B, 0.0f);
         break;
     case 1:
@@ -170,7 +170,7 @@ void Dog_RecoilStepF2(Thing *t) {
 void Dog_FallDownStepF2(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x1C, 0.0f);
         break;
     case 1:
@@ -194,7 +194,7 @@ void Dog_ChooseByDistance(Thing *t) {
         t->act[2] = 0;
         t->act[3] = 0;
         Dog_StartStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
@@ -206,6 +206,6 @@ void Dog_StartSetupMotion(Thing *t) {
         Enemy_StartMotionF2(t, 0x24, 102.0f, 0.0f);
     } else {
         Enemy_StartMotionF2(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }

@@ -431,7 +431,7 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
         o->ik[1].tgt[1] = o->rightFootY;
     }
     if (r) {
-        update_model_hierarchy(*(void **)bones, (f32 *)((u8 *)o + 0x50));
+        update_model_hierarchy(*(void **)bones, o->mtx);
     }
 }
 

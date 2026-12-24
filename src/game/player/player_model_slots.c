@@ -114,7 +114,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         obj->unk550[1] = 0xB;
         obj->lookBone = 0x15;
 #endif
-        Player_SetHealthClass(obj);
+        Player_SetHealthClass(obj); /* work out fine / caution / danger from its health */
         obj->prevCondition = obj->condition;
         obj->forward[0] = 0;
         obj->forward[1] = 0;

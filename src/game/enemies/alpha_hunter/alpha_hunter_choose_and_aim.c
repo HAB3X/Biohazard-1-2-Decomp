@@ -44,7 +44,7 @@ void AlphaHunter_StartIdleOrRoam(Thing *t) {
     t->act[0] = 1;
     t->act[1] = t->nextStep;
     AlphaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_choose_action_f2.c. */
@@ -67,7 +67,7 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
         t->act[0] = 1;
         t->act[1] = 3;
         AlphaHunter_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
@@ -86,7 +86,7 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
         }
         Enemy_StartMotion(t, motion, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -104,7 +104,7 @@ void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
     if ((u8)act == 10) {
         t->tellOthers = 0x20;
     } else {
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
@@ -114,7 +114,7 @@ void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
     if (t->motion != motion) {
         Enemy_StartMotion(t, motion, 0.0f, 0.0f);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -191,7 +191,7 @@ void AlphaHunter_StartChase(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 3;
     AlphaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts action 3 for a strong hit: step 7 in the air, else step 5, 6 or 2 by the kind of hit. Its posture

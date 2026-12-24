@@ -58,7 +58,7 @@ void Enemy_StepKnockedBack(ActorF2 *a) {
     if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
         a->rot[1] = a->rot[1] + 0x7FFF + 1; /* match: adding 0x8000 in one step takes 1 instruction more */
         func_006F7500(a, 7, 20.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_EnterActionStep(a, 1, 8);
     }
 }
@@ -67,18 +67,18 @@ void Enemy_StepKnockedBack(ActorF2 *a) {
    when the count at 0xE runs out it levels the actor, sets new vectors and starts motion 12.
    File 2 only. */
 void Enemy_StepThrown(ActorF2 *a) {
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     Vec3_Add(a->pos, a->pos, &a->unkD18);
     Vec3_Add(&a->unkD18, &a->unkD18, (f32 *)&a->unkCC);
     Actor_CheckSpecialFloor(a);
     a->rot[0] += a->unk98;
     if (--a->timer1 <= 0) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->rot[0] = 0;
         Vec3_Set((f32 *)&a->unkCC, 0.0f, D_2491B0, 0.0f);
         Vec3_Set(&a->unkD18, 0.0f, 0.0f, 0.0f);
         func_006F7500(a, 12, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     }
 }
 

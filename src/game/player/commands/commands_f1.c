@@ -40,7 +40,7 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
     f32 d;
 
     n->status |= 0x1000000;
-    n->moveFlags |= 5;
+    n->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     n->unk31[1] = 0xFF;
     switch (n->scriptStep[0]) {
     case 0:
@@ -110,9 +110,9 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
         break;
     case 3:
         if (!(n->room == gOptionsRoom[0])) {
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
         } else {
-            n->visible = 1;
+            n->visible = 1; /* drawn */
         }
         break;
     }

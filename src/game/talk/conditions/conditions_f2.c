@@ -26,7 +26,7 @@
 #define HALF_D18(p) ((p)->unkD14)
 #define HALF_D1A(p) ((p)->unkD16)
 #define HALF_D34(p) (*(u16 *)(p)->unkD30)
-s8 test_actor_inventory_resource_predicate_by_selector_candidate(DrawObjFull *p, s32 sel);
+s32 Char_HasItemMatchingSelector(DrawObjFull *o, s8 sel);
 s32 pack_actor_health_d14_and_ba0_status(DrawObjFull *p);
 s32 pack_actor_health_d14(DrawObjFull *p);
 s32 pack_actor_health_d14_and_ba0_hundred(DrawObjFull *p);
@@ -521,9 +521,9 @@ s32 func_005CD590(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = test_actor_inventory_resource_predicate_by_selector_candidate(p, 2);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 3);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 4);
+    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
     state = pack_health_band_by_counter_300_700(p);
     if (hasItem != 0) {
         state |= 0x40;
@@ -541,9 +541,9 @@ s32 func_005CD640(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = test_actor_inventory_resource_predicate_by_selector_candidate(p, 2);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 3);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 4);
+    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
     state = pack_actor_health_d14_and_ba0_status(p);
     if (hasItem != 0) {
         state |= 0x40;
@@ -561,9 +561,9 @@ s32 func_005CD6F0(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = test_actor_inventory_resource_predicate_by_selector_candidate(p, 2);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 3);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 4);
+    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
     state = pack_actor_health_d14(p);
     if (hasItem != 0) {
         state |= 0x40;
@@ -581,9 +581,9 @@ s32 func_005CD7A0(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = test_actor_inventory_resource_predicate_by_selector_candidate(p, 2);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 3);
-    hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 4);
+    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
+    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
     state = pack_actor_health_d14_and_ba0_hundred(p);
     if (hasItem != 0) {
         state |= 0x40;

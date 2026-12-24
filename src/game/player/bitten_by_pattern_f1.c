@@ -19,8 +19,8 @@ void Char_BittenByPattern(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
 
-    o->moveFlags |= 0xC;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -49,14 +49,14 @@ void Char_BittenByPattern(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
@@ -79,12 +79,14 @@ void Char_BittenByPattern(DrawObjFull *o) {
         by->hitWhere = o->act[3];
         by->grabKind = 20;
         o->timer0 = gOptions.halfRate ? 30 : 60;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         FACE_HOLDER(o, by);
@@ -93,16 +95,17 @@ void Char_BittenByPattern(DrawObjFull *o) {
         } else {
             o->timer0--;
             if (o->grabSignal == GRAB_READY) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 o->grabSignal = 0;
                 if (o->act[3] == 0) {
                     Char_StartMotionRef(o, 0.0f, 10.0f, &gBittenFromFrontMotions[(u8)o->motionGroup * 5]);
                 } else {
                     Char_StartMotionRef(o, 0.0f, 10.0f, &gBittenFromBehindMotions[(u8)o->motionGroup * 5]);
                 }
-                Actor_SetTrackRestartMarks(o);
+                Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             } else {
-                Actor_AdvanceMotionTracks(o, 1.0f);
+                Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
+                /* The animation must not move it this frame. */
                 o->rootMove[0] = 0.0f;
                 o->rootMove[1] = 0.0f;
                 o->rootMove[2] = 0.0f;
@@ -112,14 +115,14 @@ void Char_BittenByPattern(DrawObjFull *o) {
     case 2:
         FACE_HOLDER(o, by);
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer1 = gBitePattern[0];
             o->timer2 = 1;
         }
         break;
     case 3:
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 0.0f, 0.0f, &gBittenFromFrontMotions[(gBitePattern[o->timer2] ? 2 : 1) +
                                                                         (u8)o->motionGroup * 5]);
@@ -127,7 +130,7 @@ void Char_BittenByPattern(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 0.0f, &gBittenFromBehindMotions[(gBitePattern[o->timer2] ? 2 : 1) +
                                                                         (u8)o->motionGroup * 5]);
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 4:
         o->act[2] = 6;
@@ -150,17 +153,17 @@ void Char_BittenByPattern(DrawObjFull *o) {
             case 10:
                 if (o->type == ACTOR_TYPE_NPC) {
                     o->status |= 0x10000000;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     o->status &= ~0x10000000;
                 } else {
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 }
                 break;
             }
         }
         break;
     case 10:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
         if (o->act[3] == 0) {
             Char_StartMotionRef(o, 0.0f, 10.0f, &gBittenFromFrontMotions[(u8)o->motionGroup * 5 + 3]);
@@ -174,6 +177,7 @@ void Char_BittenByPattern(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
         stand_again(o, 15.0f);
         return;

@@ -43,7 +43,7 @@ void TentacleTip_HideInScenario1C(Thing *t) {
             return;
         }
         if (gOptions.scenario == SCENARIO_THE_HIVE && gOptions.room == 0x21 && gRoomCamerasCurrent[0] == 6) {
-            t->visible = 0;
+            t->visible = 0; /* not drawn */
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 0xB;
             gEnemySets[t->set].hiddenStep = 0xB;
             Enemy_SendChangedMessage(t, 0x32);
@@ -59,10 +59,10 @@ void TentacleTip_GlideToSentPose(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         l->count = 0x14;
         l->delta[0] /= l->count;
         l->delta[1] /= l->count;
@@ -70,14 +70,14 @@ void TentacleTip_GlideToSentPose(Thing *t) {
         l->turn /= l->count;
         if (l->flag != 0) {
             Variant_KeepOrPickMotion(t, 2, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
             Variant_KeepOrPickMotion(t, 1, 0.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;
         if (--l->count <= 0) {

@@ -80,11 +80,11 @@ void AlphaHunter_IdleF2(Thing *t) {
     default:
         return;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         AlphaHunter_ChangeMotionF2(t,
             (random_number(1) & 1) ? 0U : 0x18U);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         AlphaHunter_IdleWatchForTarget(t);
@@ -101,13 +101,13 @@ void AlphaHunter_RunAfterTargetF2(Thing *t) {
     default:
         return;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Enemy_UpdateChaseGoal(t, 0);
         AlphaHunter_ChangeMotionF2(t, 2);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Enemy_UpdateChaseGoal(t, 1);
         Enemy_DripBlood(t, &t->pickup);
         break;
@@ -121,17 +121,17 @@ void AlphaHunter_BackAwayStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_GetRandomLongWait(0x16); /* match: the original passes a stray 0x16 in a0 */
         AlphaHunter_ChangeMotionF2(t, 1);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         t->pos[0] -= 5.0f * Angle_Sin16(t->rot[1]);
         t->pos[2] -= 5.0f * Angle_Cos16(t->rot[1]);
         AlphaHunter_TurnTowardPoint(t, tgt->pos, 0x600);
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Enemy_DripBlood(t, &t->pickup);
         break;
     }
@@ -152,10 +152,10 @@ s16 AlphaHunter_GetTurnToTarget(ActorD *a, void *target) {
 void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotionF2(
             t, *(s16 *)t->unk10 == 1 ? 0xA : 0xB);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
@@ -192,19 +192,19 @@ void AlphaHunter_EntranceStep2F2(void) {
    File 2 only. */
 void AlphaHunter_AppearStep(Thing *t) {
     t->moveFlags = 0xD;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->timer1 = D_0071CFD0[gEnemySets[t->set].startDelay & 7];
         AlphaHunter_ChangeMotionNoBlendF2(t, 1);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_SetFullColour(t);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -289,7 +289,7 @@ void AlphaHunter_StartChase(Thing *t) {
         t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 3;
         AlphaHunter_SetStepTimers(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
@@ -308,7 +308,7 @@ void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion) {
         }
         Enemy_StartMotionLayers(t, motion, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 

@@ -60,7 +60,7 @@ extern s8 D_00753181[];
 extern s16 D_24B164;
 extern u8 D_396E1C[][0x40];
 void func_0057B590(ActorD *a, s32 x, s32 y, s32 z);
-void func_0062DDA0(ActorD *a);
+void Scissortail_ChooseTargetActionF2(ActorD *a);
 void TimedText_ShowMode0(s32 text, s32 frames);
 void Npc_Reset(Npc *n);
 void func_007036D0(void *n);

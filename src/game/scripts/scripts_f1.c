@@ -537,18 +537,18 @@ s32 script_op_warp_partner_to_room(s32 *args) {
     Partner_SetGoal(o, 0);
     Partner_SetAction(o, 0);
     if (o->room != gOptionsRoom[0]) {
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         o->flags &= 0xFFFF3FFF;
         o->fadeStep = 0;
         o->fadeTime = 0;
         o->fadeColor = -1;
     }
-    o->motionKind = 0;
+    o->motionKind = 0; /* what others see it doing: nothing special */
     o->act[0] = 1;
     o->act[1] = 0;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     move = func_00829690(room, place);
     if (move != -1) {
         o->moveWay = move;
@@ -581,18 +581,18 @@ s32 script_op_set_partner_action(s32 *args) {
     o->reaction = reaction;
     o->unk92 = heading;
     if (o->room != gOptionsRoom[0]) {
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         o->flags &= 0xFFFF3FFF;
         o->fadeStep = 0;
         o->fadeTime = 0;
         o->fadeColor = -1;
     }
-    o->motionKind = 0;
+    o->motionKind = 0; /* what others see it doing: nothing special */
     o->act[0] = 1;
     o->act[1] = 0;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     if (who != 0) {
         if (gOptionsRoom[0] != o->room) {
             switch (reaction) {

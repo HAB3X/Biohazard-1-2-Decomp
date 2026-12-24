@@ -118,16 +118,16 @@ void Actor_UpdateActiveBank(void) {
    File 1 only. */
 void Player_StartAction1StepCFAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xCF);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Starts action 1, step 0xCE and tells the others (message 3).
    File 1 only. */
 void Player_StartAction1StepCEAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xCE);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Letting go of left starts action 1, step 0xCD; returns 1 when it did.
@@ -135,7 +135,7 @@ void Player_StartAction1StepCEAndTell(DrawObjFull *o) {
 s32 Player_StartStepCDOnLeftReleased(DrawObjFull *o) {
     if (o->ctrl.released & 8) {
         ENTER_ACTION_ONE(o, 0xCD);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -146,7 +146,7 @@ s32 Player_StartStepCDOnLeftReleased(DrawObjFull *o) {
 s32 Player_StartStepCDOnRightReleased(DrawObjFull *o) {
     if (o->ctrl.released & 4) {
         ENTER_ACTION_ONE(o, 0xCD);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -155,28 +155,33 @@ s32 Player_StartStepCDOnRightReleased(DrawObjFull *o) {
 /* Plays the looping motion of action 0x27 and ticks its animation.
    Both games. */
 void initialize_numeric_action27_contact(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         func_00558440(o);
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -188,29 +193,33 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
 void Char_StepSideRoll(DrawObjFull *o) {
     u8 side;
 
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xD0 ? 3 : 4) * 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
         side = VER(classify_rotated_side_offset_forward_probe_surface_bits_candidate, func_00559050)(
@@ -220,22 +229,23 @@ void Char_StepSideRoll(DrawObjFull *o) {
 #ifdef VERSION_F2
         case 4:   /* File 2 has a fifth answer, handled like 0 */
 #endif
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         case 1:
             o->act[2] = 3;
             o->moveSum[0] = D_0023BE50;
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             Actor_CountDownMoveDistance((Thing *)o, 4);
             break;
         case 2:
             o->act[2] = 5;
             o->moveSum[0] = D_0023BE54;
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             Actor_CountDownMoveDistance((Thing *)o, 6);
             break;
         case 3:
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;
             o->rootMove[2] = 0;
@@ -243,7 +253,7 @@ void Char_StepSideRoll(DrawObjFull *o) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         Actor_CountDownMoveDistance((Thing *)o, 4);
         break;
     case 4:
@@ -251,14 +261,15 @@ void Char_StepSideRoll(DrawObjFull *o) {
         o->act[1] = o->act[1] == 0xD0 ? 0xD2 : 0xD3;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         break;
     case 5:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         Actor_CountDownMoveDistance((Thing *)o, 6);
         break;
     case 6:
@@ -266,8 +277,9 @@ void Char_StepSideRoll(DrawObjFull *o) {
         o->act[1] = o->act[1] == 0xD0 ? 0xD4 : 0xD5;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
@@ -280,6 +292,8 @@ void Char_StepSideRoll(DrawObjFull *o) {
 void play_d2_d3_recovery_motion(DrawObjFull *o) {
     s32 angle;
 
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->noHitTimer = 0xFF;
@@ -288,20 +302,22 @@ void play_d2_d3_recovery_motion(DrawObjFull *o) {
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xD2 ? 5 : 6) * 8);
         break;
@@ -311,6 +327,7 @@ void play_d2_d3_recovery_motion(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006D57D0);
         angle = o->act[1] == 0xD2 ? 0x4000 : 0xC000;
@@ -319,7 +336,7 @@ void play_d2_d3_recovery_motion(DrawObjFull *o) {
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
@@ -360,7 +377,7 @@ void scroll_room_work_effect(Obj250L *e) {
         e->velocity[1] = 1.0f;
         e->velocity[0] = 1.0f;
         e->timer0 = 0x96;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->act[0]++;
     case 1:
         e->pos.z += ((ScrollView *)e)->scroll;
@@ -373,7 +390,7 @@ void scroll_room_work_effect(Obj250L *e) {
         break;
     case 2:
         e->act[0]++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         break;
     default:
     case 3:
@@ -387,31 +404,31 @@ void scroll_room_work_effect(Obj250L *e) {
 void Player_StartAction1StepB9Mash60(DrawObjFull *o) {
     o->struggle = 0x3C;
     ENTER_ACTION_ONE(o, 0xB9);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Starts action 1, step 0xBE and tells the others (message 3).
    File 1 only. */
 void Player_StartAction1StepBEAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xBE);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Starts action 1, step 0xC2 and tells the others (message 3).
    File 1 only. */
 void Player_StartAction1StepC2AndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xC2);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Starts action 1, step 0xC3 and tells the others (message 3).
    File 1 only. */
 void Player_StartAction1StepC3AndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xC3);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Returns 0.
@@ -466,11 +483,11 @@ s32 choose_step_3_or_4_by_chance_or_frames(DrawObjFull *o) {
         if (o->ctrl.pressed & CTRL_CONFIRM) {
             if (o->unk1E4 >= 120.0f && o->unk1E4 < 130.0f) {
                 o->act[2] = 3;
-                Char_SendUpdate(o, 1);
+                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 return 1;
             }
             o->act[2] = 4;
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             return 1;
         }
     }
@@ -535,35 +552,40 @@ s32 func_00559010(void) {
 /* Plays motion D_006D5960 without a shadow, then goes on to step 0xC8.
    Both games. */
 void play_hidden_flag_action30(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->castsShadow = 0;
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5960);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
@@ -575,7 +597,7 @@ void play_hidden_flag_action30(DrawObjFull *o) {
         o->act[1] = 0xC8;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
@@ -583,33 +605,36 @@ void play_hidden_flag_action30(DrawObjFull *o) {
 /* Waits D_0023A7F8 frames, plays motion D_006D5980 without a shadow, completes the event job's request and stands.
    Both games. */
 void delay_action3d_motion(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->castsShadow = 0;
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
         o->act[1] = 0xC5;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x3D;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x3D; /* what others see it doing: number 0x3D (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->status |= VER(0x80000, 0x8000000);
         o->timer0 = D_0023A7F8;
     case 1:
         if (o->timer0-- == 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5980);
         break;
@@ -625,18 +650,20 @@ void delay_action3d_motion(DrawObjFull *o) {
 #else
         InteractionJob_FinishForPlayer(o);
 #endif
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -644,44 +671,50 @@ void delay_action3d_motion(DrawObjFull *o) {
 /* Plays motion D_006D5988 without a shadow, completes the event job's request and stands.
    Both games. */
 void play_ba0_flagged_action30(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->flags |= 0x40;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006D5988);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         VER(InteractionJob_FinishForPlayer, func_00590380)(o);
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -782,7 +815,7 @@ s32 actor_action_one_ce2_f80_transition(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -794,7 +827,7 @@ s32 actor_action_one_ce2_f80_transition(DrawObjFull *o) {
    Both games. */
 void Char_DropHeldAndSetFlag400(DrawObjFull *o) {
     o->status |= VER(0x400, 0x10);
-    Char_DropHeldItems(o, 0);
+    Char_DropHeldItems(o, 0); /* drop what it holds */
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
@@ -815,7 +848,7 @@ void set_status_bit_or_start_poison(DrawObjFull *o, s32 mode) {
                         (u16)(random_number(1) %
                               (u16)((gOptions.halfRate ? 0x1194 : 0x2328) - (gOptions.halfRate ? 0x4B0 : 0x960)));
             Effect_NewPoisonEffect(o);
-            Char_SendUpdate(o, 0xE);
+            Char_SendUpdate(o, 0xE); /* (online) tell the other players' machines (update kind 0xE) */
         }
         break;
     }
@@ -944,17 +977,18 @@ void actor_action_one_step1f_secondary_noop(void) {
    Both games; File 2 starts no door model program for actions 0x26 and 0x27.
    Both games. */
 void Char_StepDoorMotion(DrawObjFull *o) {
-    o->moveFlags |= 0xD;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x38;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -967,21 +1001,21 @@ void Char_StepDoorMotion(DrawObjFull *o) {
             switch (o->act[1]) {
             case 0x69:
             case 0x6A:
-                o->motionKind = 0x39;
+                o->motionKind = 0x39; /* what others see it doing: number 0x39 (not named yet) */
                 break;
             case 0x28:
             case 0x29:
-                o->motionKind = 0x3A;
+                o->motionKind = 0x3A; /* what others see it doing: number 0x3A (not named yet) */
                 break;
             default:
-                o->motionKind = 0xA;
+                o->motionKind = 0xA; /* what others see it doing: number 0xA (not named yet) */
                 break;
             }
         }
         break;
     case 2:
-        o->act[2]++;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         switch (o->motion) {
         case 0x201B:
         case 0x201C:
@@ -1014,29 +1048,31 @@ void Char_StepDoorMotion(DrawObjFull *o) {
             break;
         }
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
     case 4:
         o->noHitTimer = 0;
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
     }
@@ -1045,20 +1081,23 @@ void Char_StepDoorMotion(DrawObjFull *o) {
 /* Action 1, step 0x30: the character stays where it is, hidden.
    Both games. */
 void Char_HideAtAction1Step30(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x18;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x18; /* what others see it doing: number 0x18 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         break;
     }
 }
@@ -1072,48 +1111,52 @@ void actor_action_one_step32_noop(void) {
    Both games. */
 void actor_action_two_step11(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x80;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         o->aimPitch = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_0023AC60);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -1162,18 +1205,18 @@ void Char_EnterDownOrDead(DrawObjFull *actor, u8 kind) {
     if (is_session_offline() == 1) {
         o->status &= ~0x80;
         o->status |= 0x40000000;
-        Char_DropHeldItems(actor, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(actor, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
-        Char_SendUpdate(actor, 1);
-        Char_DropHeldItems(actor, 0);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
+        Char_SendUpdate(actor, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_DropHeldItems(actor, 0); /* drop what it holds */
         return;
     }
-    Player_SetHealthClass(actor);
+    Player_SetHealthClass(actor); /* work out fine / caution / danger from its health */
     o->lifeState = 2;
     switch (kind) {
     case 0:
@@ -1181,29 +1224,30 @@ void Char_EnterDownOrDead(DrawObjFull *actor, u8 kind) {
         o->act[1] = 0x11;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         break;
     case 1:
         o->act[0] = 3;
         o->act[1] = 0x10;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
         break;
     case 2:
     default:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(actor);
-        Char_StartMotion(actor, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(actor);
+        Char_SaveStart(actor); /* remember where it stands as this begins */
+        Char_StartMotion(actor, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(actor); /* mark every animation layer to start over */
         break;
     }
-    Char_SendUpdate(actor, 1);
+    Char_SendUpdate(actor, 1); /* (online) tell the other players' machines (update kind 1) */
     Char_DropHeldAndSetFlag400(actor);
 }
 #endif

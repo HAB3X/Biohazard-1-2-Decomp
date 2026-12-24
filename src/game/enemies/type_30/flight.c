@@ -234,7 +234,7 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
         t->hp = 0;
         set_action_and_step_keeping_previous(t, 3, 2);
         t->act[2] = 10;
-        FIELD(t, Enemy *, 0x11C) = target;
+        t->attacker = target;
     } else if (FIELD(target, u8, VER(0x54F, 0x54B)) == 0xA0 ||
                (FIELD(target, u8, VER(0x54F, 0x54B)) == 0x90 && target->hitStrength == 2)) {
         t->act[2]++;

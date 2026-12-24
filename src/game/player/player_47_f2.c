@@ -34,30 +34,31 @@ void Npc_SaveRecordPlace(void);
    returns the character to idle.
    File 2 only. */
 void actor_action_one_states21_22_motion(DrawObjFull *o) {
-    o->moveFlags |= 0xD;
+    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         switch (o->act[1]) {
         case 0x21:
-            o->motionKind = 0x12;
+            o->motionKind = 0x12; /* what others see it doing: number 0x12 (not named yet) */
             FIELD(o, MotRec *, 0xBA4) = D_006DF0A0;
             break;
         case 0x22:
-            o->motionKind = 0x13;
+            o->motionKind = 0x13; /* what others see it doing: number 0x13 (not named yet) */
             FIELD(o, MotRec *, 0xBA4) = D_006DF0C0;
             break;
         }
     case 2:
-        o->act[2]++;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, (s16)REC(o)->motion, REC(o)->start, REC(o)->blend);
         FIELD(o, MotRec *, 0xBA4) += 1;
         if (o->kind != gGame.playerNo) {
@@ -71,13 +72,13 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
             o->rot[1] += *(s16 *)o->unkC4E;
         }
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             if (REC(o)->motion == 0xFFFF) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
             } else {
                 Char_StartMotion(o, (s16)REC(o)->motion, REC(o)->start, REC(o)->blend);
                 FIELD(o, MotRec *, 0xBA4) += 1;
@@ -117,7 +118,7 @@ void func_007038F0(ActorF2 *a) {
     a->unkBB8 |= 0x4000;
     a->moveFlags &= ~1;
     a->unkBB8 |= 0x10000000;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkFF0 = 0x65B;
     a->unkFF2 = 0;
     a->unk1167 = 1;

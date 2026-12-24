@@ -13,8 +13,8 @@ void Char_HeldByNeptune(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
 
-    o->moveFlags |= 0xC;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -46,14 +46,14 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
@@ -75,14 +75,16 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         by->carryMove[1] = 0.0f;
         by->carryMove[2] = 0.0f;
         o->timer2 = gOptions.halfRate ? 8 : 16;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
     case 1:
         if (o->timer2-- == 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->rot[1] = by->rot[1] + 0x8000;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5]);
         } else if (o->timer1 != 0) {
@@ -94,20 +96,21 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->grabSignal == GRAB_READY || (o->motionTracks[0].event & 0x40)) {
             o->grabSignal = 0;
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer0 = 0;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 1]);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x12);
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
@@ -118,12 +121,13 @@ void Char_HeldByNeptune(DrawObjFull *o) {
             o->act[2] = 9;
         } else if (o->grabSignal == GRAB_KILL) {
             o->grabSignal = 0;
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 3]);
         break;
@@ -133,7 +137,8 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         }
         break;
     case 7:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 4]);
         by->grabAnswer = GRAB_KICKED_OFF;
@@ -144,9 +149,10 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         }
         break;
     case 9:
-        o->act[2]++;
-        o->hp = 0;
+        o->act[2]++; /* on to the next piece */
+        o->hp = 0; /* no health left */
         by->grabAnswer = GRAB_ESCAPED;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 2]);
         break;
@@ -154,20 +160,21 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->status &= ~0x40000;
             if (o->type == ACTOR_TYPE_NPC) {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 10;
                 o->act[3] = 0;
-                Char_SaveStart(o);
-                Char_SendUpdate(o, 1);
+                Char_SaveStart(o); /* remember where it stands as this begins */
+                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             } else {
                 Char_PickEndAction(o, 10);
             }
         }
         break;
     case 0xFF:
+        /* One second in which it cannot be hit: 30 frames at 30 a second, 60 at 60 a second. */
         o->noHitTimer = gOptions.halfRate ? 30 : 60;
         stand_again(o, 10.0f);
         return;

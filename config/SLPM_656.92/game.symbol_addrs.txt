@@ -125,9 +125,9 @@ Caterpillar_WaitThenAppear = 0x00698D70; // type:func
 // src: BEHAVIOUR While this machine owns the room and the step is 0, counts down a wait. When it ends, it picks a target: with one found it starts action 2, otherwise it waits another 180 frames (scaled by the frame rate).
 Enemy_WaitForTarget = 0x006B2F50; // type:func guess
 func_006B3030 = 0x006B3030; // type:func
-func_006CED00 = 0x006CED00; // type:func
 func_006D2F20 = 0x006D2F20; // type:func
-func_006D38B0 = 0x006D38B0; // type:func
+// src: BEHAVIOUR Places Thanatos at its room-entry door or spawn spot, waits out the door interaction timer, plays breakthrough motion 0x12, and resets its room entry state once the animation completes
+Thanatos_StepDoorBreakthroughF2 = 0x006D38B0; // type:func
 func_006D46B0 = 0x006D46B0; // type:func
 func_006D6AF0 = 0x006D6AF0; // type:func
 func_006DA2D0 = 0x006DA2D0; // type:func
@@ -2295,3 +2295,53 @@ gCaterpillarGoalDistance = 0x0024B1E4;
 gCaterpillarWaits = 0x00249FD0;
 // src: BEHAVIOUR GUESS update_file_pages_menu calls it on confirm with the list index (row + scroll) and goes to the reading step, where File 1 calls open_found_file; its own code is not decompiled
 FoundFile_OpenF2 = 0x006C6520; // type:func
+// src: BEHAVIOUR Runs a character's action 5 by its step, unless a motion change is pending
+Struggle_RunStepF2 = 0x00567D90; // type:func
+// src: BEHAVIOUR Picks act[3], the variant of the current action and step: at random for most, by which side its target is on for action 1 step 9, by the distance to its target for action 2 step 1, and by its motion w
+Scissortail_PickStepVariantF2 = 0x0062E370; // type:func
+// src: BEHAVIOUR Action 2, step 1: lunges out of the water at its target
+GammaHunter_LungeFromWaterStepF2 = 0x0057FC50; // type:func
+// src: BEHAVIOUR Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long as its set says, or standing
+RegisLicker_InitF2 = 0x00583CA0; // type:func
+// src: BEHAVIOUR Action 2, step 1: shoots its tongue toward the target's bone with motion 5, rotates the head bone toward the goal and switches to step 2 if the target is snared
+RegisLicker_TongueSnareF2 = 0x00584340; // type:func
+// src: BEHAVIOUR Hides it with full health and, after a wait, puts it at its respawn point (number 0xBB5), or 400 above the floor when the room has none, and starts action 5, step 9
+TentacleTip_RespawnF2 = 0x005BC090; // type:func
+// src: BEHAVIOUR Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the item taken from it and the item given to the actor
+Item_ReportTransferF2 = 0x005CA610; // type:func
+// src: BEHAVIOUR File 2 copy of File 1's Dog_StepBallisticRecoil, matched from C (dog_hurt_steps_f2.c)
+Dog_StepBallisticRecoilF2 = 0x005DCD90; // type:func
+// src: BEHAVIOUR File 2 copy of File 1's Dog_LieDownAndTwitch, matched from C (dog_hurt_steps_f2.c)
+Dog_LieDownAndTwitchF2 = 0x005DD0B0; // type:func
+// src: BEHAVIOUR Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands
+Char_AlignWaitThenMoveF2 = 0x0060CA90; // type:func
+// src: BEHAVIOUR Evaluates prioritized player control checks while excluding the character matching D_0048BF7E[0]
+Char_PrioritizeControlsF2 = 0x006217B0; // type:func
+// src: BEHAVIOUR Chooses floor or wall attack/approach step from target range and bearing
+Scissortail_ChooseTargetActionF2 = 0x0062DDA0; // type:func
+// src: BEHAVIOUR Walks to the door spot, then eases the character onto it, facing it, before going on to the next state
+Char_StepDoorAlignF2 = 0x00647EA0; // type:func
+// src: BEHAVIOUR Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when grabAnswer 1 claims a candidate target
+Zombie_HoldSetOffsetF2 = 0x0067B430; // type:func
+// src: BEHAVIOUR Chooses lunge, return-to-home, or distance-based pursuit after a reset
+Zombie_ChooseHomeActionF2 = 0x00685690; // type:func
+// src: BEHAVIOUR Puts the message text into the speaker line
+Window_SetSpeakerTextF2 = 0x006BB320; // type:func
+// src: BEHAVIOUR Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0023B2C0), turned toward it first when it is out of view, setting its two strike sizes (0xC78, 0xC68) from D_0023B2C8
+Thanatos_StrikeStepF2 = 0x006D0E80; // type:func
+// src: BEHAVIOUR File 2's second copy of animate_y_translation_child_and_set_selector_scenario_flag_candidate, other sounds and keys
+animate_y_translation_child_second_copy = 0x006E59F0; // type:func
+// src: BEHAVIOUR File 2's second copy of Thanatos_PickAttack (0x00708780): it takes step 3 while unkD48 counts, keeps the table's byte at 0xD6B, and does not change step 2 for a target in condition 2
+Thanatos_PickAttackSecondCopy = 0x00708780; // type:func
+// src: BEHAVIOUR Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve has run out of keys
+Curve_SetOwnerMatrixF2 = 0x0055FB50; // type:func
+// src: BEHAVIOUR Goes to a door's spot, starts the door's model and the motion of step 0x71 or 0x72, then stands
+Char_GoToDoorAndStartModelF2 = 0x006060E0; // type:func
+// src: BEHAVIOUR Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81
+Char_GoToSpotThenPlayMotionF2 = 0x00606CB0; // type:func
+// src: BEHAVIOUR Ends an interaction and holds its waiting motion, one for door type 0x18 and one for the others
+Char_EndInteractionAndWaitF2 = 0x00607640; // type:func
+// src: BEHAVIOUR Ends an interaction and holds a motion for 3600 frames, then goes from step 0x90 to 0x94, or from 0x91 to 0x95
+Char_EndInteractionAndHoldF2 = 0x00607FA0; // type:func
+// src: BEHAVIOUR A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 units a frame, 24 or 20 up, slowed by 4 or 3 a frame) until it lands on its floor, plays motion 0x
+Thanatos_JumpInRoomStepF2 = 0x006D2B90; // type:func

@@ -95,7 +95,7 @@ s32 Contact_SweepSegment(Hit *h, u8 *o,
 s32 Contact_SweepTrackedPoint(Hit *h, u8 *o, HitDef *d, s32 *k,
         s32 *done);
 s32 Contact_SweepSegmentWithMargin();
-s32 query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(Hit *h, u8 *o, HitDef *d, s32 *k,
+s32 Contact_SweepCone(Hit *h, u8 *o, HitDef *d, s32 *k,
         s32 *done);
 void restore_packet_response_serial(Hit *h);
 void route_packed_sound_byte(u8 *o, u8 sound);
@@ -182,7 +182,7 @@ void Attacks_UpdateInProgress(void) {
             r = Contact_SweepSegmentWithMargin(h, o, d, &k, &done);
             break;
         case 4:
-            r = query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(h, o, d, &k, &done);
+            r = Contact_SweepCone(h, o, d, &k, &done);
             break;
         default:
             next = h->next;

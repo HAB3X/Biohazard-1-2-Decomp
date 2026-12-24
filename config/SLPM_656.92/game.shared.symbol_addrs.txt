@@ -91,7 +91,8 @@ Room_StartColourEffects = 0x005469A0; // type:func guess
 RoomLight_UpdateEffect = 0x00546A70; // type:func guess
 // src: BEHAVIOUR Flips a material's texture through a run of pictures, holding each picture for a set number of frames (blind reading round 4)
 Material_AnimateFrames = 0x00546EF0; // type:func
-func_00547680 = 0x00547040; // type:func
+// src: BEHAVIOUR steps a global scene colour effect's active channel group and writes its scaled colour offsets while its script mask bit is set
+ColorProg_TickGlobal = 0x00547040; // type:func
 // src: BEHAVIOUR Makes the effects of room 23 (kind 0) or room 20 (kind 1) of scenario 1 (blind reading round 4)
 Room_StartEffectSet = 0x00547380; // type:func
 // src: BEHAVIOUR Sends every effect that carries the end flag to step 2 (blind reading round 4)
@@ -233,7 +234,8 @@ f2_func_00556610 = 0x00556610; // type:func
 Char_FindItemPlaceByCount = 0x00556DF0; // type:func
 Char_FindItemPlaceForUse = 0x00556EE0; // type:func
 Char_CanLoadWeapon = 0x00557010; // type:func
-select_resource_use_action_from_quantity_class_template_and_character_flags = 0x00557160; // type:func
+// src: BEHAVIOUR chooses the character action for the held item and weapon flags, starts it and saves the action start
+Item_SelectUseAction = 0x00557160; // type:func
 Char_HasItem198 = 0x00557940; // type:func
 Char_StartOwnSpecialStep = 0x005579B0; // type:func
 Player_UpdateGunElevation = 0x00557B30; // type:func
@@ -241,7 +243,8 @@ Player_UpdateGunElevation = 0x00557B30; // type:func
 Actor_IsTargetGoneOrDisabled = 0x00557EC0; // type:func
 Player_ReadControlsWhileWaiting = 0x00558190; // type:func
 initialize_numeric_action27_contact = 0x00558350; // type:func guess
-f2_func_00558440 = 0x00558440; // type:func
+// src: BEHAVIOUR Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways)
+Char_AlignToSavedGoalF2 = 0x00558440; // type:func
 Actor_CountDownMoveDistance = 0x005586E0; // type:func
 play_d4_d5_two_motions = 0x00558BF0; // type:func
 f2_func_00558E50 = 0x00558E50; // type:func
@@ -377,7 +380,8 @@ Item_CanTake = 0x00567130; // type:func
 activate_delayed_item_at_zero = 0x00567700; // type:func
 actor_action_three_step_two_flag = 0x00567F90; // type:func guess
 Char_TransformHeldItem = 0x00568040; // type:func
-service_action_five_secondary_one_two_metric_and_extended_recovery_states = 0x00568200; // type:func
+// src: BEHAVIOUR runs grab struggle steps 1 and 2 of action 5 using D_006E7840 rows 1 and 2 and returns to idle after recovery
+Struggle_StepGrab1And2 = 0x00568200; // type:func
 service_struggle_table_006E7858 = 0x00568590; // type:func
 service_struggle_table_006E7860 = 0x00568680; // type:func
 service_struggle_table_006E78D0 = 0x005692B0; // type:func
@@ -528,7 +532,8 @@ GammaHunter_SwipeStep = 0x00580AC0; // type:func guess
 GammaHunter_FlinchBySide = 0x00580C70; // type:func
 // src: BEHAVIOUR finishes knockdown motion and picks down action by health and water
 GammaHunter_FinishFall = 0x00580D50; // type:func
-primary_three_state3_ballistic_response_away_from_bound_entity_candidate = 0x00580F10; // type:func
+// src: BEHAVIOUR flies the gamma hunter backward along a ballistic arc after a hit until landing
+GammaHunter_KnockbackFlyStep = 0x00580F10; // type:func
 f2_func_00581A00 = 0x00581A00; // type:func
 // src: BEHAVIOUR goes to action 1, step 0 or 1 by chance
 GammaHunter_StartMoving = 0x00581F40; // type:func
@@ -554,7 +559,8 @@ RegisLicker_TurnToFaceTargetStep = 0x00584030; // type:func
 RegisLicker_WaitInvulnerableStep = 0x00584120; // type:func
 // src: BEHAVIOUR Action 2 (attacking): runs the step in act[1].
 RegisLicker_RunAttackAction = 0x005841C0; // type:func
-f2_func_00584740 = 0x00584740; // type:func
+// src: BEHAVIOUR Action 2, step 2: holds the snared victim in motion 6 while scaling its tongue, then finishes the pull in motion 7
+RegisLicker_PullHeldVictimF2 = 0x00584740; // type:func
 // src: BEHAVIOUR Regis Licker motions 8-10 combo attack
 RegisLicker_TripleSlash = 0x00584A40; // type:func
 // src: BEHAVIOUR Action 3 (hurt): marks its enemy set as hurt and runs the step in act[1].
@@ -628,7 +634,8 @@ ItemSlot_GetFullCount = 0x00589750; // type:func
 ItemType_GetScale = 0x005897C0; // type:func
 get_content_property_signed_half_six = 0x005899B0; // type:func guess
 ItemSlot_GetClass = 0x00589A50; // type:func
-test_actor_inventory_resource_predicate_by_selector_candidate = 0x00589C10; // type:func
+// src: BEHAVIOUR tests whether a character carries an item matching selector 0..7 across its main slots and Yoko's 32 extra slots
+Char_HasItemMatchingSelector = 0x00589C10; // type:func
 set_resource_instance_high_flag = 0x0058A110; // type:func guess
 Item_SendOperation = 0x0058A180; // type:func
 ItemActor_FindNearestToPos = 0x0058A330; // type:func
@@ -776,7 +783,8 @@ Char_RemoveFromPlayC = 0x005A32B0; // type:func
 Motion_IsLayoutCompatible = 0x005A3B10; // type:func
 func_005A1680 = 0x005A3C40; // type:func
 Model_RestoreTrackIds = 0x005A3CF0; // type:func
-configure_actor_motion_with_node_layout_admission_candidate = 0x005A3D70; // type:func
+// src: BEHAVIOUR starts an actor motion across single-layer layout-checked or multi-layer tracks and clamps loop start
+Motion_StartWithLayout = 0x005A3D70; // type:func
 advance_motion_with_temp_track_ids = 0x005A4090; // type:func
 // src: BEHAVIOUR copies the local matrices and the position of the bones that belong to a motion track from the first skeleton to the second
 Char_CopyMotionTrackBones = 0x005A4180; // type:func
@@ -865,7 +873,8 @@ trace_contact_surface = 0x005AEB20; // type:func guess
 Effect_SpawnContactByKind = 0x005AECD0; // type:func
 Eff_SpawnPlayerHitByFloor = 0x005AF510; // type:func
 spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate = 0x005AF680; // type:func
-spawn_table_selected_actor_effect_and_position_notification_candidate = 0x005AFA00; // type:func
+// src: BEHAVIOUR makes the table hit effect of a contact kind and plays its sound
+Effect_SpawnTableHitWithSound = 0x005AFA00; // type:func
 Effect_SpawnGlint = 0x005AFCA0; // type:func guess
 spawn_actor_effect_c6_with_random_mode_count_candidate = 0x005AFF90; // type:func
 Enemy_DripBlood = 0x005B0370; // type:func
@@ -1227,12 +1236,13 @@ Dog_StartSetupMotion = 0x005DEDF0; // type:func
 Dog_PitchToSlope = 0x005DEF10; // type:func
 // src: BEHAVIOUR puts its upper body straight
 Dog_StraightenUpperBody = 0x005DF230; // type:func
-select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate = 0x005DF250; // type:func
+// src: BEHAVIOUR aims the dog's head at its target, to the side, or straight ahead and steps its neck/head bones
+Dog_UpdateHeadTrack = 0x005DF250; // type:func
 // src: BEHAVIOUR steps the dog's head track and turns its neck and head bones
 Dog_StepHeadTrack = 0x005DF7F0; // type:func
 // src: BEHAVIOUR sets the speed, gravity and frames of a jump
 Dog_StartJumpTimer = 0x005DFAD0; // type:func
-// src: BEHAVIOUR function: The dog starts turning toward the side its target is on. (C name func_005DA220; called by tick_actor_6055e0_secondary_five_approach_obstacle_and_reversal_candidate; src/both_games/game/enemi
+// src: BEHAVIOUR function: The dog starts turning toward the side its target is on. (C name func_005DA220; called by Dog_RushTargetStep; src/both_games/game/enemi
 Dog_StartTurnToTargetSide = 0x005DFB90; // type:func
 // src: BEHAVIOUR starts to turn round to its target
 Dog_StartTurnToTarget = 0x005DFC00; // type:func
@@ -1469,7 +1479,8 @@ hold_visual1e_secondary_descriptor = 0x0060CCE0; // type:func guess
 Char_PlayMotionAndHoldGunLevel = 0x0060D1B0; // type:func guess
 Char_PlayMotionAndUseUpItem = 0x0060D9D0; // type:func guess
 Char_LevelGunAndPlayShort = 0x0060DBB0; // type:func guess
-f2_func_0060DD80 = 0x0060DD80; // type:func
+// src: BEHAVIOUR Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion
+Char_StepTiltTurnF2 = 0x0060DD80; // type:func
 Char_LevelGunAndPlay = 0x0060E180; // type:func guess
 compose_related_actor_pair_node0d_pose_correction_from_timer_candidate = 0x0060F090; // type:func
 Route_ResetPointRecords = 0x00610030; // type:func
@@ -1626,7 +1637,8 @@ Char_ClearJointRequest = 0x00624460; // type:func
 Char_HandleJointRequest = 0x006244F0; // type:func
 // src: BEHAVIOUR calls Char_TouchZones(o,0,0) then Char_DoZoneAction(o,0) and sends message 3 when it acted
 Char_TouchZonesAndAct = 0x006248E0; // type:func guess
-transition_substates_0f_10_34_from_selector_gates_candidate = 0x00624940; // type:func
+// src: BEHAVIOUR checks Zone_CheckLiftFloor for forward and back inputs to transition between lift steps 0xF, 0x10, 0x34, 0x35 and 0x63
+Char_StepLiftZones = 0x00624940; // type:func
 // src: BEHAVIOUR only character 1 (Mark) of our own kind: run held with an aim button starts action 2 step 0x15 (File 2 0x1F)
 Char_CheckMarkRunAim = 0x00624CF0; // type:func
 Char_CheckWalkTurn = 0x00624D90; // type:func
@@ -1692,7 +1704,8 @@ build_matrix_from_rotation_and_position = 0x00627B00; // type:func
 Effect_SetTint = 0x00627B60; // type:func
 // src: BEHAVIOUR waits 0 to 4 frames then spins and falls (effect_texture_offsets_and_spinners.c, effect_random_yaw_and_spinner_f2.c)
 Effect_UpdateFallingSpinner = 0x00627F70; // type:func
-sample_parent_bound_effect_then_hold_fade_and_emit_type1e_parent_particles = 0x00628200; // type:func
+// src: BEHAVIOUR samples a parent-bound effect's parts, holds, fades out and frees it, emitting rising tinted particles for kind-0x1E parents
+Effect_UpdateParentBoundFadeAndEmit = 0x00628200; // type:func
 // src: BEHAVIOUR updates the effect and samples its parts; the yaw is random only when flag 0x80 is set (effects_3.c, effects_16_f2.c) (call sites: floor_effects_and_bone_points.c,character_steps_and_update_lists.c,enemy_frames_and_small_tasks_f2.c,not_sor
 Effect_UpdateSimple = 0x00628720; // type:func guess
 // src: BEHAVIOUR counts timer0 down then installs update_effect_with_random_yaw (effects_2.c) (call sites: enemy_frames_and_small_tasks_f2.c,effect_starters_and_model_slot_raise_f2.c) (review-15)
@@ -1717,7 +1730,8 @@ Scissortail_StepBackAndFall = 0x0062CD00; // type:func
 Scissortail_ReactToTarget = 0x0062DBE0; // type:func
 // src: BEHAVIOUR body: saves the old action, starts the new one, tells the others
 Scissortail_SetAction = 0x0062E320; // type:func
-probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate = 0x006304E0; // type:func
+// src: BEHAVIOUR probes a sideways segment on the scissortail's surface and turns when blocked or unsupported
+Scissortail_CanStepSideways = 0x006304E0; // type:func
 Scissortail_StartJumpOrFall = 0x00630990; // type:func
 Scissortail_StartMotion = 0x00630A40; // type:func
 Scissortail_StartMotion8Or9 = 0x00630C60; // type:func
@@ -1856,10 +1870,12 @@ Char_StepScriptedMotion = 0x00652A60; // type:func
 // src: BEHAVIOUR Finishes a head-look request: when the flag at 0xB3C bit 2 is set it clears it and re-runs Char_UpdateHeadLook (blind reading round 4)
 Char_UpdateHeadAim = 0x00652B70; // type:func
 func_0064A670 = 0x00652CB0; // type:func
-func_0064A6F0 = 0x00652D30; // type:func
+// src: BEHAVIOUR loads a message scene character face matrix and lip files
+Char_LoadFaceMotion = 0x00652D30; // type:func
 // src: BEHAVIOUR claims a free face-motion slot and binds its target and five tracks
 Char_BindFaceMotionSlot = 0x00652FC0; // type:func
-advance_face_motion_weights_and_apply_node_matrices_candidate = 0x00653100; // type:func
+// src: BEHAVIOUR Steps the face-motion slots of message scenes and blends their weights into the face nodes
+Char_StepFaceMotions = 0x00653100; // type:func
 blend_six_face_matrix_banks_and_rebuild_basis_candidate = 0x006533C0; // type:func
 f2_func_006567C0 = 0x006567C0; // type:func
 f2_func_00657550 = 0x00657550; // type:func
@@ -1876,7 +1892,8 @@ Net_SendFlagWord = 0x0065CC40; // type:func
 Item_SendAck = 0x0065D060; // type:func
 Item_ApplyReceivedAck = 0x0065D100; // type:func
 Char_SendUpdate = 0x0065D140; // type:func
-send_local_player_actor_full_or_auxiliary_state_event_candidate = 0x0065DB60; // type:func
+// src: BEHAVIOUR Online, our own player tells the others its state (kind 1) or its item events (kind 7)
+Char_SendOwnUpdate = 0x0065DB60; // type:func
 clear_answer_and_send_item_message = 0x0065F360; // type:func
 Claim_RequestOrRelease = 0x0065F600; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
@@ -2933,7 +2950,8 @@ load_storage_cells = 0x006BCFD0; // type:func guess
 rebuild_menu_player_list = 0x006BD210; // type:func
 // src: BEHAVIOUR sets the selected player to the local player unless it is one of the four listed players
 reset_selected_player_if_unlisted = 0x006BD370; // type:func guess
-func_006AD960 = 0x006BD3C0; // type:func
+// src: BEHAVIOUR populates scr->items[player] from held or fallen items, sets the player's alternate name and hand slot, and loads storage cells
+Menu_LoadPlayerItems = 0x006BD3C0; // type:func
 // src: BEHAVIOUR fills an item cell record (id, count, name, description) from an item slot; the item screen's notices read it
 fill_item_cell_text = 0x006BD890; // type:func
 // src: BEHAVIOUR clears three bytes and three halfwords of the screen state (InvScreen.a, .b) and optionally turns byte 0x303B from 3 into 2
@@ -3098,7 +3116,7 @@ clear_push_wall = 0x006CE3D0; // type:func guess
 run_push_wall = 0x006CE430; // type:func
 push_players_behind_wall = 0x006CE480; // type:func guess
 Thanatos_TurnHeadToTarget = 0x006CE870; // type:func
-// src: BEHAVIOUR function: Steps one of the Thanatos's values toward its limit and stops it there. (C name func_006BEDC0; called by func_006CFD10; src/both_games/game/enemies/thanatos/thanatos.c:77)
+// src: BEHAVIOUR function: Steps one of the Thanatos's values toward its limit and stops it there. (C name func_006BEDC0; called by Thanatos_UpdateScripted; src/both_games/game/enemies/thanatos/thanatos.c:77)
 Thanatos_StepRampValue = 0x006CEC40; // type:func
 // src: BEHAVIOUR function: Starts the Thanatos's hidden action, with no shadow and out of play. (C name func_006BF240; called by func_006BE760, func_006BEE80; src/both_games/game/enemies/thanatos/thanatos_hide.c:30)
 Thanatos_Hide = 0x006CF0B0; // type:func
@@ -3769,8 +3787,10 @@ D_00710130 = 0x00757BF0;
 D_00710134 = 0x00757BF4;
 D_00710139 = 0x00757BF9;
 D_0071013A = 0x00757BFA;
-D_00710880 = 0x00758340;
-D_00710900 = 0x007583C0;
+// src: BEHAVIOUR per low-detail zombie, the heading it is drawn at: low_detail_zombie.c turns the matrix by it
+gLowZombieHeadings = 0x00758340;
+// src: BEHAVIOUR per low-detail zombie, where it is drawn: low_detail_zombie.c puts it in the matrix
+gLowZombiePositions = 0x007583C0;
 // src: BEHAVIOUR one position per crowd figure (Vec3[32]): crowd_update_f1.c copies each figure's place in, low_detail_zombie.c draws them there
 gCrowdFigurePositions = 0x00758540;
 D_00710A84 = 0x00758544;
@@ -4076,7 +4096,8 @@ D_00386750 = 0x00387ED0;
 gFreeShotStack = 0x00387FD0;
 D_00386950 = 0x003880D0;
 D_00386BA0 = 0x00388320;
-D_00386BD0 = 0x00388350;
+// src: BEHAVIOUR the 32 records (LowZombieRec) of the low-detail zombies: low_detail_zombie_f1.c fills one per zombie, Crowd_ClearFigures empties them
+gLowZombies = 0x00388350;
 // src: BEHAVIOUR the crowd's 32 figures (CrowdPart[32]): Crowd_ClearFigures clears them, Crowd_TakeFigure hands them out
 gCrowdFigures = 0x00388B50;
 // src: BEHAVIOUR typed JobHook[]; Job_Hook indexes it and Job_Clear unhooks a job from entry 0 or 1
@@ -4635,7 +4656,8 @@ D_0071A069 = 0x00760669;
 Item_StartDelayedUpdate = 0x005650F0; // type:func
 // src: BEHAVIOUR Waits out an effect's delay, then shows it and runs its step 2 (blind reading round 4)
 Effect_WaitThenShow = 0x00548330; // type:func
-func_005489B0 = 0x00548370; // type:func
+// src: BEHAVIOUR advances a falling effect along its rotated local velocity until it hits the floor, spawning impact effects or sampling child tracks
+Effect_UpdateRoomMotionTrack = 0x00548370; // type:func
 D_00249750 = 0x00249750;
 D_00249758 = 0x00249758;
 D_00475078 = 0x00475078;
@@ -6015,3 +6037,46 @@ D_0023A838 = 0x00249780;
 Player_IsBusyOrFlagged = 0x0058EB60; // type:func
 Partner_SetModesForRoom = 0x007E98E0; // type:func
 D_006DBD50 = 0x0071D9C0;
+// src: BEHAVIOUR motion kind 0x30: walks to a spot 10 ahead, slides in on motion D_006D5950, and past frame 130 goes on to state 0xC1, 0xBF or 0xC0 by step
+Char_SlideIntoSpotThenEndAction = 0x0055BF00; // type:func
+align_action30_offset_goal_wait_with_timeout_then_play_two_stage_exit_motion = 0x0055CD70; // type:func
+// src: BEHAVIOUR walks to the door spot, plays the entry motion for the door type while sliding onto the spot, then step 0x89
+Char_WalkToSpotThenPlayDoorEntry = 0x00607310; // type:func
+restore_pair_partner_class_then_play_descriptorbc_and_return_candidate = 0x00609F20; // type:func
+// src: BEHAVIOUR scissortail attack step 2: springs down off a wall or ceiling and lands
+Scissortail_LeapDownAttack = 0x0062BDD0; // type:func
+// src: BEHAVIOUR scissortail attack step 3: grabs its target and holds on
+Scissortail_GrabTarget = 0x0062C280; // type:func
+// src: BEHAVIOUR action one step 0x1A: walks to its spot, plays 0x204A sliding with its root travel, turns a quarter and holds 0x2025; from step 30 waits for the pickup confirmation
+Char_AlignAndHoldForPickUpConfirm = 0x006441B0; // type:func
+actor_action_one_state67_align_wait_and_consume_root_distance_candidate = 0x0064CC50; // type:func
+Thanatos_Init = 0x006CED00; // type:func
+// src: BEHAVIOUR the update of a scripted Thanatos (one with a def entry)
+Thanatos_UpdateScripted = 0x006D9E50; // type:func
+func_006BFE80 = 0x006CFE00; // type:func
+func_006C0220 = 0x006D01E0; // type:func
+// src: BEHAVIOUR action one step 0x12: walks to its spot, slides into it on the first of three motions, walks on its walk-on distance on the second, plays the third and stands
+Char_WalkToSpotThenPlayThreeMotions = 0x006A3FA0; // type:func
+// src: BEHAVIOUR actions 0x42 and 0x65 at a door: walks to the door spot, then on through it for its walk-on distance; at a door fades out and changes rooms, elsewhere starts action 0x7E
+Char_WalkThroughDoorForActions42And65 = 0x00646040; // type:func
+actor_action_two_secondary_resource_animation_candidate = 0x0064D5C0; // type:func
+// src: BEHAVIOUR thanatos entrance: leaps into the room and lands
+Thanatos_LeapIntoRoom = 0x006CF0E0; // type:func
+func_006C2410 = 0x006D27E0; // type:func
+// src: BEHAVIOUR a scripted Thanatos walks its route node to node until it sees a target
+Thanatos_ScriptedPatrolWalkStep = 0x006DA660; // type:func
+// src: BEHAVIOUR a scripted Thanatos may turn on a player: its current one when far above or below, or the first it can pick
+Thanatos_ScriptedTryRetarget = 0x006DAB90; // type:func
+// src: BEHAVIOUR a scripted Thanatos's route step (from node to node, the neighbour ahead)
+Thanatos_ScriptedRouteAheadStep = 0x006DB080; // type:func
+// src: BEHAVIOUR a scripted Thanatos walks after its target
+Thanatos_ScriptedChaseWalkStep = 0x006DC560; // type:func
+// src: BEHAVIOUR a scripted Thanatos leaps up and comes down on its target
+Thanatos_ScriptedJumpAtTarget = 0x006DD160; // type:func
+D_00306604 = 0x00313824;
+D_0048ADA0 = 0x00490000;
+D_006FBAD0 = 0x0073CBB0;
+D_006FBAD8 = 0x0073CBB8;
+D_006FBAE0 = 0x0073CBC0;
+D_006D5950 = 0x00717950;
+gGamePlayFrames = 0x004912B8;

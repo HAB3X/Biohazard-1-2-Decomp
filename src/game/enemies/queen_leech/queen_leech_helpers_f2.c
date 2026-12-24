@@ -34,7 +34,7 @@ void Enemy_SendChangedMessage(ActorF2 *a, s8 se);
 /* Action 1, step 6. Becomes unhittable, then runs the watching step.
    File 2 only. */
 void QueenLeech_WatchPlayersInvulnerable(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     QueenLeech_WatchPlayersStep(t);
 }
 
@@ -44,9 +44,9 @@ void QueenLeech_WatchPlayersInvulnerable(Thing *t) {
 void QueenLeech_StartMotion(DrawObjFull *o, s32 motion, s32 blend, f32 start) {
     if (o->unk1F2 != D_006FBA74[motion][0]) {
         start_motion_on_unmarked_tracks(o, motion, blend, start);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     } else {
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
     }
 }
 

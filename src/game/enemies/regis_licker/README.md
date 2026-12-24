@@ -79,6 +79,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `RegisLicker_Init` | Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long as its set says, or standing |
 
+### [regis_licker_init_f2.c](regis_licker_init_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RegisLicker_InitF2` | Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long as its set says, or standing |
+
 ### [regis_licker_pull_held_victim_f1.c](regis_licker_pull_held_victim_f1.c)
 
 **File 1 only.**
@@ -103,6 +111,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `RegisLicker_TryCloseSnare` | Checks whether a target below the Regis Licker is within 100 units and starts the tongue snare (action 2, step 1) |
+
+### [regis_licker_tongue_snare_f2.c](regis_licker_tongue_snare_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RegisLicker_TongueSnareF2` | Action 2, step 1: shoots its tongue toward the target's bone with motion 5, rotates the head bone toward the goal and switches to step 2 if the target is snared |
+| `RegisLicker_PullHeldVictimF2` | Action 2, step 2: holds the snared victim in motion 6 while scaling its tongue, then finishes the pull in motion 7 |
 
 ### [regis_licker_turn_and_motion.c](regis_licker_turn_and_motion.c)
 

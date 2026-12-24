@@ -111,7 +111,7 @@ void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
 void Effect_InitSpinningParticle(SpinFx *e) {
     f32 t;
 
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     e->state = 1;
     e->flag9 = 0;
     build_matrix_from_rotation_and_position(e);
@@ -222,7 +222,7 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
                 mode = (u8)((mode == 0x41) ? 5 : 8);
             }
             fx->kind = 0x10;
-            fx->visible = 0;
+            fx->visible = 0; /* not drawn */
             fx->update = Effect_RunOwnerEffectStep;
             fx->draw = Effect_DrawQueuedPart;
             fx->unk4 = mode;
@@ -252,7 +252,7 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
                 mode = (u8)((mode == 0x41) ? 5 : 8);
             }
             fx->kind = 0x10;
-            fx->visible = 0;
+            fx->visible = 0; /* not drawn */
             fx->update = func_005BD7D0;
             fx->draw = Effect_DrawQueuedPart;
             fx->unk4 = mode;

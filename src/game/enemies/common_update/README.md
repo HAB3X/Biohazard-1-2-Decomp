@@ -173,6 +173,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_UpdateRouteGoal` | Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet when restarting, else on to the next node ... |
 
+### [enemy_saves_action_in_set_f1.c](enemy_saves_action_in_set_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_HasActionTwoFlag` | Returns 1 when an enemy's current attack action and step should be written back to its enemy set |
+
 ### [enemy_small_messages_f2.c](enemy_small_messages_f2.c)
 
 **File 2 only.**
@@ -191,7 +199,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_SwitchTargetToAttacker` | With a chance of the given number in 32, an enemy that this machine runs turns on whoever hit it: if that is a player or NPC in its room, in the game and not ... |
+| `Enemy_SwitchTargetToAttacker` | An enemy that was just hit may turn on its attacker |
 
 ### [enemy_take_noticed_target.c](enemy_take_noticed_target.c)
 
@@ -206,6 +214,25 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 ### [knockdown_f2.c](knockdown_f2.c)
 
 **File 2 only.**
+
+### [paired_grabs_f1.c](paired_grabs_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepPairedGrab3` | Action 5, paired grab response 3: eases toward the licker facing angle across frame 12 and releases or knocks the character down |
+| `Char_StepPairedGrab8` | Action 5, paired grab response 8: eases the character opposite the partner yaw and finishes with either the release or escape motion |
+| `Char_StepPairedGrab7` | Action 5, paired grab response 7: holds the character in place through a paired grab motion and plays the release motion on signal 0x63 |
+| `Char_StepPairedGrab17` | Action 5, paired grab response 17: holds the character at an elevated yaw offset from the partner until signal 0x63 drops them to the floor |
+| `Char_StepPairedGrab19` | Action 5, paired grab response 19: holds the character at a partner-relative offset and drops them to the floor into action 4 |
+| `Char_StepPairedGrab11` | Action 5, paired grab response 11: advances through two 0x62 stages at the partner yaw before finishing or releasing on signal 0x63 |
+| `Char_StepPairedGrab12` | Action 5, paired grab response 12: faces the partner across one 0x62 stage before finishing or releasing on signal 0x63 |
+| `Char_StepPairedGrab18` | Action 5, paired grab response 18: aligns to partner joint 29 while facing opposite, then recoils downward and knocks the character down |
+| `Char_StepPairedGrab21` | Action 5, paired grab response 21: runs a paired grab motion at the partner yaw and picks the release step from the floor kind |
+| `Char_StepPairedGrab26` | Action 5, paired grab response 26: places the character 160 units below prevPos height at the partner back and releases by floor kind |
+| `Char_StepPairedGrab6` | Action 5, paired grab response 6: eases into a partner-relative offset over 8 steps, turns to match the partner, and releases after signal 0x63 |
+| `Char_StepPairedGrab23` | Action 5, paired grab response 23: chooses the front or back paired grab motion and offset, eases into place, and releases on signal 0x63 |
 
 ### [paired_offsets.c](paired_offsets.c)
 

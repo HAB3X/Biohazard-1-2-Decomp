@@ -30,10 +30,10 @@ void Licker_ChooseNextAction(Thing *t);
    its enemy set's dead mark, then picks the next action.
    File 2 only. */
 void Licker_ReviveStep(Thing *t) {
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 0x2A, 0.0f);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {
@@ -54,10 +54,10 @@ void Licker_ReviveStep(Thing *t) {
    its enemy set's dead mark, then picks the next action.
    File 2 only. */
 void Licker_ReviveOtherSideStep(Thing *t) {
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 0x2E, 0.0f);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {

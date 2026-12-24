@@ -273,7 +273,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 |---|---|
 | `choose_partner_item_for_lead` | The item among slots the partner should pick for the lead: for characters 3 and 7 first by the lead's state (low health, status, the partner's status), then by ... |
 | `pick_partner_item_for_request` | For a lead's request item (0x136, 0x137, 0x13A, 0x13C), picks the partner's item among its 0xF-0x12 (the one asked for first, an empty one at once) into \*out; ... |
-| `run_partner_bring_item_step` | The partner's step bringing the lead his item (unk10AC): walks to him (and back to where he was), waits within 200, and hands over; gives up when the lead is ... |
+| `run_partner_bring_item_step` | A computer-run partner brings the lead player an item |
 
 ### [partner_items_f2.c](partner_items_f2.c)
 
@@ -281,7 +281,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `Partner_ChooseCapsuleMedicine` | Which item the partner loads an empty capsule shooter with: the hemostat when the player bleeds, else the recovery medicine when the player's health is at or ... |
+| `Partner_ChooseCapsuleMedicine` | What should the partner load an empty capsule shooter with? What the player sees: a partner with an empty capsule shooter loads it with the medicine you need ... |
 
 ### [partner_zone_tables_f1.c](partner_zone_tables_f1.c)
 

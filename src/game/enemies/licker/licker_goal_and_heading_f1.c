@@ -73,7 +73,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         t->pickup = o->act[3];
         prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(
             o, D_006DBCB0 + (t->pickup - 0x85) * 0xC);

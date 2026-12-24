@@ -6,7 +6,7 @@
 
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Camera_ToggleOverride(void);
-s32 service_action_five_secondary_one_two_metric_and_extended_recovery_states(DrawObjFull *o);
+s32 Struggle_StepGrab1And2(DrawObjFull *o);
 s32 service_struggle_table_006E7888(DrawObjFull *o);
 s32 service_struggle_table_006E7860(DrawObjFull *o);
 s32 service_struggle_table_006E78D0(DrawObjFull *o);

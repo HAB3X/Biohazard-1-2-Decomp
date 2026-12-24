@@ -62,9 +62,9 @@ void Licker_PounceStep(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x1C, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->unkC40 = (50.0f + (t->pos[1] - 69.0f - ((PounceModelBones *)target->model)->unk870->m[3][1])) / 95.0f;
         licker->unk115 &= 0xFE;
         Sound_StartFromBank(t, 7, 1);

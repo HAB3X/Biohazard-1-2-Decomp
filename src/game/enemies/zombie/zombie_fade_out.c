@@ -20,8 +20,8 @@ void Zombie_FadeOut(Thing *t) {
 
     if (level < 8) {
         t->color[0] = 0;
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         Enemy_ResetColour(t);
     } else {
         t->color[0] = level - 8;
@@ -30,5 +30,5 @@ void Zombie_FadeOut(Thing *t) {
     t->color[2] = level;
     t->color[1] = level;
     t->color[3] = level;
-    Actor_AdvanceMotionTracks(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
 }

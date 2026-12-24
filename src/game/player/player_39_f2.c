@@ -142,10 +142,10 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unk54B = 0x30;
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unk4E4[0] = 0.0f;
         a->unk4E4[1] = 0.0f;
         a->unk4E4[2] = 0.0f;
@@ -154,7 +154,8 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
         a->goal[1] = a->pos[1];
         a->goalYaw = a->savedYaw;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_006D5970);
         *(Vec3Copy *)a->start = *(Vec3Copy *)a->pos;
@@ -356,7 +357,7 @@ void Npc_Reset(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 

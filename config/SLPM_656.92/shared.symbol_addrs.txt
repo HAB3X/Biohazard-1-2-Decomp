@@ -8053,8 +8053,10 @@ D_0023BF2C = 0x0024B184;
 gLoopIndex = 0x0024B188;
 D_0023BF34 = 0x0024B18C;
 D_0023BF38 = 0x0024B190;
-D_0023BF3C = 0x0024B194;
-D_0023BF40 = 0x0024B198;
+// src: BEHAVIOUR how many of gLowZombies are used: low_detail_zombie_f1.c counts it up to 32
+gLowZombieCount = 0x0024B194;
+// src: BEHAVIOUR how many of gCrowdFigures are used: crowd_figures_f1.c counts it up to 32
+gCrowdFigureCount = 0x0024B198;
 // src: BEHAVIOUR gamedecl.h comment 'objects placed'; Grid_SetUpRoom increments it and Grid_ClearAll clears it
 gRoomObjectsPlaced = 0x0024B1A4;
 // src: BEHAVIOUR objects.c comment 'objects are on'; Grid_LoadGrid sets it, Grid_ClearAll clears it, Grid_BuildBlockedGrid tests it

@@ -63,7 +63,6 @@ typedef struct {
     u8 padFD6[0x1155 - 0xFD6];
     s8 flag1155;     /* 0x1155 */
 } NpcScenarioView;
-extern s32 D_0048AD94[];
 
 /* Update function of NPC model 0x67: runs the handler of its state (n->state), then the common updates (resources
    and pose, queued control publication, transition message scheduler).
@@ -364,7 +363,7 @@ void Npc65_RepeatRequest(Npc *t) {
         v->phase++;
         break;
     case 1:
-        if (D_0048AD94[0] & 0x80) {
+        if (gWorldState.flagBanks[6][1] & 0x80) {
             v->phase = phase + 1;
         }
         if (v->fcc == 0) {

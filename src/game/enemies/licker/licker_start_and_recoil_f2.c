@@ -30,15 +30,15 @@ void Licker_ChooseNextAction(Thing *t);
 void Licker_WalkOntoCeilingStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->posture == 2) {
             Licker_PickIdleStep(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -52,7 +52,7 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
 void Licker_RecoilFallStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 0x23, 0.0f);
         break;
     case 1:
@@ -69,7 +69,7 @@ void Licker_RecoilFallStep(Thing *t) {
 void Licker_LieDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotionF2(t, 0x2D, 0.0f);
         break;
     case 1:
@@ -90,7 +90,7 @@ void Licker_LieDownStep(Thing *t) {
 void Licker_AfterHitStep(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         Licker_StartActionSavingOld(t, 4, 4);
     } else if (t->motion == 0x21) {
@@ -115,7 +115,7 @@ void Licker_StartFirstMotion(Thing *t) {
     } else {
         Enemy_StartMotionF2(t, 0, z, z);
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Goes back to the motion of the given step after the licker has changed to another surface (File 2's step numbers:
@@ -153,5 +153,5 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind) {
         }
         break;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }

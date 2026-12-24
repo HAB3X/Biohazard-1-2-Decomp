@@ -91,7 +91,7 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
     obj->wayBusy = 0;
     obj->unkBD0 = 0;
     obj->status &= STATUS_KEEP;
-    obj->actionFlags &= ~1;
+    obj->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
     obj->tilt = 0.0f;
     obj->motion = 0;
 #ifdef VERSION_F2
@@ -156,7 +156,7 @@ void advance_off_room_waypoint_timer(DrawObjFull *obj) {
    Both games. */
 void Partner_SetActionForMoveStep2(DrawObjFull *obj) {
     if (obj->aiStep != 2) {
-        obj->motionKind = 0;
+        obj->motionKind = 0; /* what others see it doing: nothing special */
         return;
     }
     switch ((u8)obj->moveWay) {
@@ -171,14 +171,14 @@ void Partner_SetActionForMoveStep2(DrawObjFull *obj) {
     case 2:
     case 8:
     case 9:
-        obj->motionKind = 0x1A;
+        obj->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
         break;
     case 6:
     case 7:
-        obj->motionKind = 0x27;
+        obj->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
         break;
     case 13:
-        obj->motionKind = 0x31;
+        obj->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
         break;
     }
 }

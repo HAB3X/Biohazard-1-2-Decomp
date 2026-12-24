@@ -639,7 +639,7 @@ void Door_ChooseSlotProgram(u8 slot) {
         bind_model_slot_to_pose(model, &s->pose);
         s->doorModel = model;
         s->active = 1;
-        s->visible = 1;
+        s->visible = 1; /* drawn */
         seq = D_006ED840[s->prog];
         s->step = 0;
         s->motion = seq[s->step];

@@ -75,13 +75,13 @@ void Enemy45_Move(Thing *t) {
    target it goes for it after a short wait, if the target is still there.
    File 2 only. */
 void Enemy45_Idle(ActorD *a) {
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer1 = Enemy_RandomWaitFrames();
         func_005E94F0(a, 0, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) == 2) {
@@ -89,7 +89,7 @@ void Enemy45_Idle(ActorD *a) {
                 Enemy45_GoIdle(a);
             }
         } else if (Enemy_PickTarget(a, 0xFA) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
         }
         break;
@@ -101,7 +101,7 @@ void Enemy45_Idle(ActorD *a) {
                 a->act[2] = 1;
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -114,12 +114,12 @@ void Enemy45_WalkRoute(ActorD *a) {
     s16 left;
     s16 wait;
 
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         func_005E94F0(a, 1, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_UpdateRouteGoal((Thing *)a, 0, a->unkBB5);
         break;
     case 1:
@@ -131,11 +131,11 @@ void Enemy45_WalkRoute(ActorD *a) {
             Enemy_UpdateRouteGoal((Thing *)a, 1, a->unkBB5);
             Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
             if (Enemy_PickTarget(a, 0xFA) != 0) {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
                 a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
             }
         }
-        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]); /* move the animation on by one frame */
         break;
     case 2:
         wait = a->timer0 - 1;
@@ -149,7 +149,7 @@ void Enemy45_WalkRoute(ActorD *a) {
         }
         Enemy_UpdateRouteGoal((Thing *)a, 1, a->unkBB5);
         Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
-        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]); /* move the animation on by one frame */
         break;
     }
 }
@@ -158,13 +158,13 @@ void Enemy45_WalkRoute(ActorD *a) {
    may end it sooner.
    File 2 only. */
 void Enemy45_StandAndWatch(ActorD *a) {
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer0 = 0x1E;
         func_005E94F0(a, 0, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Zombie_UpdateHeadLook(a, 0);
         break;
     case 1:
@@ -176,7 +176,7 @@ void Enemy45_StandAndWatch(ActorD *a) {
             Zombie_UpdateHeadLook(a, 0);
             return;
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Zombie_UpdateHeadLook(a, 1);
         if (--a->timer1 <= 0) {
             func_005E8EF0(a);
@@ -190,15 +190,15 @@ void Enemy45_StandAndWatch(ActorD *a) {
    func_005E9800 may end it sooner.
    File 2 only. */
 void Enemy45_WalkAfterTarget(ActorD *a) {
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer0 = 0x1E;
         a->timer2 = 0x3C;
         Enemy_UpdateChaseGoal(a, 0);
         func_005E94F0(a, 1, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Zombie_ResetHeadLook(&a->actor);
         break;
     case 1:
@@ -212,7 +212,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
         }
         Enemy_UpdateChaseGoal(a, 1);
         Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF8);
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Zombie_UpdateHeadLook(a, 1);
         if (!(Enemy_PickTarget(a, 0xFA) & 0xFF)) {
             Enemy45_GoIdle(a);
@@ -236,15 +236,15 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
    door in its way, and starts step 3 within 100 of the target; after 30 frames func_005E9800 may end it sooner.
    File 2 only. */
 void Enemy45_HurryAfterTarget(ActorD *a) {
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer0 = 0x1E;
         a->timer1 = 0x3C;
         Enemy_UpdateChaseGoal(a, 0);
         func_005E94F0(a, 2, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Zombie_ResetHeadLook(&a->actor);
         break;
     case 1:
@@ -261,7 +261,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
         }
         Enemy_UpdateChaseGoal(a, 1);
         Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF8);
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Zombie_UpdateHeadLook(a, 1);
         if (!(Enemy_PickTarget(a, 0xFA) & 0xFF)) {
             Enemy45_GoIdle(a);
@@ -278,15 +278,15 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
    it. It idles when it has no target left; after 30 frames func_005E9800 may end it sooner.
    File 2 only. */
 void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer0 = 0x1E;
         a->timer1 = 0x3C;
         Enemy_UpdateChaseGoal(a, 0);
         func_005E94F0(a, 1, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Zombie_ResetHeadLook(&a->actor);
         break;
     case 1:
@@ -300,7 +300,7 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
         }
         Enemy_UpdateChaseGoal(a, 1);
         Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF8);
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Zombie_UpdateHeadLook(a, 1);
         if (!(Enemy_PickTarget(a, 0xFA) & 0xFF)) {
             Enemy45_GoIdle(a);
@@ -317,12 +317,12 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
    when it is far, then goes back to the saved action, step and timers.
    File 2 only. */
 void glide_actor_to_stored_point(ActorD *a) {
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     a->moveFlags = 5;
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 20;
         a->unkCC8[0] /= a->unkCD4;
         a->unkCC8[1] /= a->unkCD4;
@@ -330,14 +330,14 @@ void glide_actor_to_stored_point(ActorD *a) {
         a->unkCD8 /= a->unkCD4;
         if (a->unkCE2 != 0) {
             func_005E94F0(a, 2, 0);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
             func_005E94F0(a, 1, 0);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] += a->unkCD8;
         if (--a->unkCD4 <= 0) {
@@ -357,7 +357,7 @@ void glide_actor_to_stored_point(ActorD *a) {
 /* Action 2, attacking: shows it and runs the function of its current step.
    File 2 only. */
 void dispatch_step_5E5ED0(ActorD *a) {
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     jtbl_0071CCB0[a->act[1]](a);
 }
 
@@ -367,7 +367,7 @@ void dispatch_step_5E5ED0(ActorD *a) {
 void turn_to_target_then_play_motion(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
         if (a->timer0 != 0) {
@@ -380,10 +380,10 @@ void turn_to_target_then_play_motion(ActorD *a) {
         if (a->unk1E4 >= 6.0f) {
             if (a->unk1E4 <= 16.0f) {
                 if (Enemy_TurnYawLimited(&a->actor, a->timer2 - a->rot[1], 0xA00) != 0) {
-                    a->act[2]++;
+                    a->act[2]++; /* on to the next piece */
                 }
             } else {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
             }
         }
     case 2:
@@ -483,10 +483,10 @@ void dispatch_step_5E6640(ActorD *a) {
    File 2 only. */
 void Zombie_TurnAndRecoil(ActorD *a) {
     gEnemySets[a->set].dead &= 0xEF;
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Enemy_SwitchTargetToAttacker(a, a->unkC41);
         func_005E94F0(a, 0xA, 1);
         break;
@@ -520,7 +520,7 @@ void dispatch_step_5E68A0(ActorD *a) {
    enemy set is 1, else step 5.
    File 2 only. */
 void Zombie_DownedWait(ActorD *a) {
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     if (--a->timer1 <= 0) {
         if (gEnemySets[a->set].unk43[1] == 1) {
             Enemy45_SetStep(a, 4, 4);
@@ -533,17 +533,17 @@ void Zombie_DownedWait(ActorD *a) {
 /* Action 4, step 5: stays hidden.
    File 2 only. */
 void Enemy45_StayDownHidden(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
 }
 
 /* Action 5, steps 0 and 1: stays hidden and out of play.
    File 2 only. */
 void Enemy45_StayHidden(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->moveFlags = 0x1F;
-    a->noHitTimer = 0xFF;
-    a->noFloor = 1;
-    a->enemyFlags |= 0x201;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    a->noFloor = 1; /* it is not put on the floor */
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     a->enemyFlags |= 8;
 }
 
@@ -556,28 +556,28 @@ void Zombie_WaitToComeOutOfDoor(ActorD *a) {
 
     a->moveFlags = 5;
     a->unkBBC.byte[1] = 1;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x209;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkBB8.byte[3] = 0;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         slot = a->set;
         gEnemySets[slot].unk23[1] = gEnemySets[slot].unk43[0];
         func_005E94F0(a, 0, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (gEnemySets[a->set].released != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             slot = a->set;
             a->timer1 = (s16)gEnemySets[slot].startDelay * 0x1E;
             Enemy_ClearHiddenStep(a, 1, slot);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (--a->timer1 <= 0) {
             a->act[0] = ZOMBIE_ACT_USE_DOOR;
             a->act[1] = 2;
@@ -596,14 +596,14 @@ void Zombie_WaitThenAppearB(ActorD *a) {
 
     a->moveFlags = 5;
     a->unkBBC.byte[1] = 1;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x209;
     switch (a->act[2]) {
     case 0:
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->unk54F = 0;
         if (gEnemySets[a->set].released != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             slot = a->set;
             a->timer1 = (s16)gEnemySets[slot].startDelay * 0x1E;
             Enemy_ClearHiddenStep(a, 1, slot);
@@ -611,8 +611,8 @@ void Zombie_WaitThenAppearB(ActorD *a) {
         break;
     case 1:
         if (--a->timer1 <= 0) {
-            a->act[2]++;
-            a->visible = 1;
+            a->act[2]++; /* on to the next piece */
+            a->visible = 1; /* drawn */
             a->timer0 = 0;
             func_005E94F0(a, 0xD, 0);
             break;
@@ -645,11 +645,11 @@ void dispatch_step_5E77B0(ActorD *a) {
 /* Sub-step 0 of action 4 step 1 and of action 7 step 0: shows it and starts motion 1.
    File 2 only. */
 void advance_substep_and_start_tracks(ActorD *a) {
-    a->act[2]++;
-    a->visible = 1;
+    a->act[2]++; /* on to the next piece */
+    a->visible = 1; /* drawn */
     a->unkC9E = 1;
     func_005E94F0(a, 1, 0);
-    Actor_SetTrackRestartMarks(a);
+    Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
 }
 
 /* Sub-step 0xC of action 4 step 1 and of action 7 step 0: walks to the standing place for the door (0xABC), and goes on
@@ -670,23 +670,23 @@ void Enemy45_WalkToDoor(ActorD *a) {
    File 2 only. */
 void Enemy45_ComeOutOfDoor(ActorD *a) {
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x200;
     a->unkBBC.byte[1] = 0;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 1;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 1; /* drawn */
         Char_StartDoorOrPose(
             2, (gEnemySets[a->set].unk23[1] - 0x10) & 0xFF, a);
         a->rot[1] = a->standHeading;
         *(Vec3 *)a->pos = *(Vec3 *)a->standPos;
         a->timer1 = 0x28;
         func_005E94F0(a, 1, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (--a->timer1 <= 0) {
             Enemy45_SetStep(a, 1, 0);
         }
@@ -706,16 +706,16 @@ void dispatch_step_5E8AB0(ActorD *a) {
 void Zombie_ReturnThroughDoor(ActorD *a) {
     a->moveFlags = 5;
     a->unkBBC.byte[1] = 1;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x209;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkBB8.byte[3] = 0;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         gEnemySets[a->set].unk23[1] = gEnemySets[a->set].unk43[0];
         func_005E94F0(a, 0, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         a->unkC48 = 0;
         Nav_GetNodePos((u8 *)a->unkC60, flGetHierarchySI(a->pos, -1));
         Enemy_SendChangedMessage(a, 0x1E);
@@ -980,7 +980,7 @@ void func_005EA0C0(Thing *t) {
    File 2 only. */
 void Zombie_MoveKind7(Thing *t) {
     jtbl_006E4A10[t->act[1]](t);
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
 }
 
 /* Action 1, step 7: does nothing in File 2.
@@ -1089,7 +1089,7 @@ void Zombie_NoLungeStep(void) {
    File 2 only. */
 void func_0067B130(Thing *t) {
     t->moveFlags = 0xD;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->enemyFlags &= ~0x2000;
     jtbl_00726B58[t->act[2]](t);
 }
@@ -1133,8 +1133,8 @@ void Zombie_OpenDoor(Thing *t) {
    File 2 only. */
 void Zombie_ComeInByDoor(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     jtbl_00726D30[t->act[2]](t);
 }
 
@@ -1142,8 +1142,8 @@ void Zombie_ComeInByDoor(Thing *t) {
    File 2 only. */
 void Zombie_WalkOutOfDoor(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     jtbl_249DE8[t->act[2]](t);
 }
 

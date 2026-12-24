@@ -125,7 +125,7 @@ void GammaHunter_ChooseAction(Thing *t) {
         t->act[1] = 5;
     }
     GammaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts the given action at the given step and sets that step's timers.
@@ -138,7 +138,7 @@ void GammaHunter_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     GammaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts a motion, blending into it for a time that depends on the action and on the motion before it; a motion
@@ -168,14 +168,17 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
                 blend = -4.0f;
             } else if (motion == 0x11) {
                 blend = -14.0f;
+                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                 or_primary_motion_track_flags_82(t);
             } else if (motion == 0x12) {
                 blend = -16.0f;
+                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                 or_primary_motion_track_flags_82(t);
             }
         } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT && t->act[1] == 3) {
             if (motion == 0x2B) {
                 blend = -16.0f;
+                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                 or_primary_motion_track_flags_82(t);
             } else if (cur == 0x29 && motion == 0x33) {
                 blend = 10.0f;
@@ -187,7 +190,7 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
         Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -220,5 +223,5 @@ void GammaHunter_StartMoving(Thing *t) {
     t->act[0] = GAMMA_HUNTER_ACT_MOVE;
     t->act[1] = t->nextStep;
     GammaHunter_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

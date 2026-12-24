@@ -116,7 +116,7 @@ s32 route_actor_by_stick(ActorD *a) {
             a->act[1] = 0;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
             Char_RunAction(a);
             return 1;
         }
@@ -135,13 +135,13 @@ s32 check_virus_gauge_full(ActorD *a) {
     }
     if (a->unkBC4.word >= gVirusMax[a->set]) {
         a->unkBB8.word |= 0x140;
-        Char_DropHeldItems(a, 0);
-        a->motionKind = 0xA0;
+        Char_DropHeldItems(a, 0); /* drop what it holds */
+        a->motionKind = 0xA0; /* what others see it doing: "dying" */
         a->act[0] = 4;
         a->act[1] = 9;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0;
@@ -153,7 +153,7 @@ s32 check_virus_gauge_full(ActorD *a) {
         if (Player_ReduceMashCount(a) <= 0) {
             a->unkCE5 = 0x28;
             a->act[2] = 0xA;
-            Char_SendUpdate(a, 1);
+            Char_SendUpdate(a, 1); /* (online) tell the other players' machines (update kind 1) */
             return 1;
         }
     }
@@ -194,9 +194,11 @@ s32 steer_actor_yaw(ActorD *a) {
    D_0071DC78 (phase 0 sets the state up and falls into phase 1) and plays it from then on.
    File 2 only. */
 void func_00605820(ActorD *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.word |= 0x40;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unk54F = 0;
     a->unkBB8.word |= 0x800;
     if (Char_TakeMotionChange(a) != 0) {
@@ -204,22 +206,23 @@ void func_00605820(ActorD *a) {
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x2B;
+        a->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0;
         set_resource_instance_high_flag(a->unkC8C, 0);
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 0.0f, D_0071DC78);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         return;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -228,43 +231,47 @@ void func_00605820(ActorD *a) {
    animation and then returns to the base action with motion 0x2050.
    File 2 only. */
 void play_descriptor_2d6_with_task(ActorD *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.word |= 0x40;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x2B;
+        a->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC128);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Player_StartYawModelTask(a, a->doorModel, 3);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -273,14 +280,14 @@ void play_descriptor_2d6_with_task(ActorD *a) {
    to action 1 step 0x74 when the motion set changes.
    File 2 only. */
 void Char_SteerWhileTurningInPlace(ActorD *a) {
-    a->moveFlags |= 0x14;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) {
         a->act[0] = 1;
         a->act[1] = 0x74;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         return;
     }
     switch (a->act[1]) {
@@ -293,10 +300,10 @@ void Char_SteerWhileTurningInPlace(ActorD *a) {
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x2D;
+        a->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
         a->unkD14 = 1;
         Char_ClearStart(a);
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0.0f;
@@ -309,11 +316,11 @@ void Char_SteerWhileTurningInPlace(ActorD *a) {
                 Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC188);
                 break;
             }
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -322,14 +329,14 @@ void Char_SteerWhileTurningInPlace(ActorD *a) {
    speed; goes to action 1 step 0x74 when the motion set changes.
    File 2 only. */
 void steer_states77_78_79(ActorD *a) {
-    a->moveFlags |= 0x14;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) {
         a->act[0] = 1;
         a->act[1] = 0x74;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         return;
     }
     switch (a->act[1]) {
@@ -344,18 +351,18 @@ void steer_states77_78_79(ActorD *a) {
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
     case 1:
-        a->act[2]++;
-        a->motionKind = 0x2E;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0x2E; /* what others see it doing: number 0x2E (not named yet) */
         a->unkD14 = 1;
         Char_ClearStart(a);
         if (a->motion != 0x2DE) {
             Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC188);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -364,14 +371,14 @@ void steer_states77_78_79(ActorD *a) {
    speed; goes to action 1 step 0x74 when the motion set changes.
    File 2 only. */
 void steer_states7a_7b_7c(ActorD *a) {
-    a->moveFlags |= 0x14;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) {
         a->act[0] = 1;
         a->act[1] = 0x74;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         return;
     }
     switch (a->act[1]) {
@@ -386,18 +393,18 @@ void steer_states7a_7b_7c(ActorD *a) {
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
     case 1:
-        a->act[2]++;
-        a->motionKind = 0x2F;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0x2F; /* what others see it doing: number 0x2F (not named yet) */
         a->unkD14 = 1;
         Char_ClearStart(a);
         if (a->motion != 0x2DF) {
             Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC190);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -405,25 +412,26 @@ void steer_states7a_7b_7c(ActorD *a) {
 /* Plays the motion reference of descriptor 0x2DD, waits for the animation and switches to action 1 step 0x74.
    File 2 only. */
 void play_descriptor_2dd_then_step_74(ActorD *a) {
-    a->moveFlags |= 0x14;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x2D;
+        a->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC198);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
@@ -431,7 +439,7 @@ void play_descriptor_2dd_then_step_74(ActorD *a) {
             a->act[1] = 0x74;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
         }
         break;
     }
@@ -441,25 +449,26 @@ void play_descriptor_2dd_then_step_74(ActorD *a) {
    motion 0x2050.
    File 2 only. */
 void play_descriptor_2e1_then_return(ActorD *a) {
-    a->moveFlags |= 0x14;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x2D;
+        a->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1A0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
@@ -467,15 +476,16 @@ void play_descriptor_2e1_then_return(ActorD *a) {
         }
         break;
     case 0xFF:
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -484,25 +494,26 @@ void play_descriptor_2e1_then_return(ActorD *a) {
    0x74.
    File 2 only. */
 void play_descriptor2e3_turn_half_circle(ActorD *a) {
-    a->moveFlags |= 0x14;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 0x14; /* for this frame: nothing can hit it, flag 0x10 (not known yet) */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a) != 0) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x2D;
+        a->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1C8);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
@@ -516,7 +527,7 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
         a->act[1] = 0x74;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         break;
     }
 }
@@ -526,47 +537,50 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
    File 2 only. */
 void play_visual37_descriptorf6(ActorD *a) {
     if (Char_TakeMotionChange(a) != 0) {
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         return;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x37;
+        a->motionKind = 0x37; /* what others see it doing: number 0x37 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_006DC3C0);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, D_249228) == 1) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
     case 0xFF:
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -576,43 +590,45 @@ void play_visual37_descriptorf6(ActorD *a) {
    File 2 only. */
 void play_visual_42_then_return(ActorD *a) {
     if (Char_TakeMotionChange(a) != 0) {
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         return;
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->motionKind = 0x42;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0x42; /* what others see it doing: number 0x42 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkBC0 = 1.0f;
         Char_StartMotionRef(a, 0.0f, 10.0f, &D_0023AC58);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }

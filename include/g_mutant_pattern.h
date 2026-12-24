@@ -17,4 +17,6 @@ extern u16 D_0070BF30[64];
 
 s8 Nav_NeighbourToward(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s16 ang);
 
+
+
 #endif

@@ -323,7 +323,7 @@ s32 Npc_FollowThroughDoor(Npc *n) {
             if (Npc_IsRecordModelLoaded(n->slot, room) >= 0 &&
                 Room_NodeNamesNeighbour((s8)n->room, (s8)n->doorTarget) == 1) {
                 n->state = 6;
-                n->noHitTimer = 0xFF;
+                n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
                 Char_FindPosePlace(n->doorTarget, (Character *)n, n->walkGoal,
                     &angle1, 0);
@@ -357,7 +357,7 @@ s32 Npc_FollowThroughDoor(Npc *n) {
                 n->state = 6;
                 n->lookWait2 = 0;
                 n->status &= ~0x1000000;
-                n->noHitTimer = 0xFF;
+                n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 return 1;
             }
             if (n->way != 1) {
@@ -507,7 +507,7 @@ void Npc_StepScriptedJob(Npc *n) {
         NPC_WAKE(n);
         if (test_character_one_present_in_room(&n->actor)) {
             EvFlag_PutAsOurs(0x35, 1);
-            n->hp = 0;
+            n->hp = 0; /* no health left */
             Npc_SetAction(n, 4);
             Job_AdvanceNpcStep(n);
         }
@@ -582,7 +582,7 @@ void reset_command_steps_and_mark_record(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
     n->phase = 0;
 }
@@ -613,7 +613,7 @@ void reset_command_steps_to_two_and_send(Npc *n) {
             n->act[1] = 0;
             n->act[0] = 0;
             n->state = 2;
-            n->visible = 1;
+            n->visible = 1; /* drawn */
             Npc_SendActionToOthers(n, 0);
         }
     } else {
@@ -626,7 +626,7 @@ void reset_command_steps_to_two_and_send(Npc *n) {
         n->act[1] = 0;
         n->act[0] = 0;
         n->state = 2;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + VER(0x10A4, 0x10C0)));
 }
@@ -634,7 +634,7 @@ void reset_command_steps_to_two_and_send(Npc *n) {
 /* Sets the NPC's no-hit timer to 0xFF, then restores its saved pose step by step.
    File 1 only. */
 void set_no_hit_timer_and_restore_saved_pose(Npc *n) {
-    n->noHitTimer = 0xFF;
+    n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     Npc_StepRestoreSavedPose(n);
 }
 
@@ -675,7 +675,7 @@ void step_command_by_life_status(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);

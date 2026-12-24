@@ -25,6 +25,7 @@
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "game_items_room_items_decls.h"
 #include "enums/character.h"
+#include "world_state.h"
 
 #define CUR ((u8)gScript.cur)
 #define BIT_SET(a, n) ((a)[(u32)(n) >> 5] |= 1 << ((n) & 0x1F))
@@ -157,7 +158,6 @@ typedef struct {
 } PlacedView;
 
 
-extern u32 D_0048ACD0[];
 extern u32 gEventFlags[];        /* the event flags */
 extern u32 gGlobalFlags[];
 extern Unk3AEF50 gRoomCameras[];
@@ -347,9 +347,9 @@ s32 Scr_SetFlag(u32 *args) {
             gGlobalFlags[n >> 5] |= 1 << (n & 0x1F);
         }
     } else if (v == 0) {
-        D_0048ACD0[n >> 5] &= ~(1 << (n & 0x1F));
+        gWorldState.flagBanks[3][n >> 5] &= ~(1 << (n & 0x1F));
     } else {
-        D_0048ACD0[n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flagBanks[3][n >> 5] |= 1 << (n & 0x1F);
     }
     return 0;
 }

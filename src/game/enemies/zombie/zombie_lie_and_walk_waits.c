@@ -22,13 +22,13 @@ void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 void Zombie_LieForTenUpdates(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 0xA;
         Zombie_SetMotionBlend(t, VER(0x33, 0x13), 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Zombie_ChooseAfterGetUp(t);
         }
@@ -46,9 +46,9 @@ void Zombie_WalkRouteGoalUntilWait(Thing *t) {
         Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D);
         Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + VER(0xC44, 0xC60)), 0x40);
         if (t->enemyFlags & 0x800) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
 }

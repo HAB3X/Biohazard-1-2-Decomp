@@ -39,7 +39,7 @@ void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, f32 start) {
     for (gQueenLeechLoop = 0; gQueenLeechLoop < t->anims->per; gQueenLeechLoop++) {
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Picks the nearest player as its target and its next step (QueenLeech_ChooseStep), and sets its shadow and
@@ -68,7 +68,7 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
     if ((u8)mode == 1) {
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
     }
 }
 

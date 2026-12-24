@@ -1,6 +1,13 @@
 /* BOTH GAMES | game > player > hurt > hurt_step_dead.c */
-/* GAME.BIN: the players' action states that play set motions (at doors, at room objects, with the weapon in hand, when
-   hit), an enemy's motion variants, item slots and two game state steps. */
+/* Characters hurt and dying: step 4 of the "dead" action, and five steps of the "hurt" action in which a character
+   reacts to being hit by another person.
+
+   See hurt.c for how actions, steps and pieces work. In the hurt steps here, "whoever hit it" is looked up from the
+   character's hit record: hitterType and hitterIndex name who did it, hitterOwnerType and hitterOwnerIndex name a
+   second person tied to the hit.
+
+   Games: Both games.
+   Versions: Japanese. Where File 2 differs, the function says how. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,16 +34,26 @@
 #include "enums/actor_type.h"
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Sets up an actor whose health is gone, then ticks its animation with its root movement cleared.
-   Both games. */
+/* Dead action, step 4: the character is dead and its animation simply plays on.
+
+   What the player sees: the character stays in whatever animation it was in as it dies; it no longer moves from the
+   spot. The local player's character plays its sound 0, and the game notes that this player is out.
+   When the game runs it: once a frame while the character is in action 4, step 4.
+   In: o, the character. Out: nothing; the character itself is changed.
+
+   Games: Both games.
+   Versions: Japanese. The "down" status flags are 0x120 in File 1 and 0x140 in File 2. */
 void Char_StepDead(DrawObjFull *o) {
+    /* Every frame: all five movement flags (among them: walls do not stop it, nothing can hit it). */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0: mark it dead ("dying" for others to see, the "down" status flags, no health); its animation must not
+           move it. */
         o->act[2]++;
         o->motionKind = 0xA0;
         o->status |= VER(0x120, 0x140);
@@ -46,15 +63,19 @@ void Char_StepDead(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
+        /* A player's character: tell the other machines it has left its room. */
         if (o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
+        /* The character played on this machine: note that our character is out, and play its sound 0. */
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
             request_class0_actor_sound(o, 0);
         }
-        Actor_ClearTrackRestartMarks(&o->actor);
+        Actor_ClearTrackRestartMarks(&o->actor); /* the animation's loops will not restart */
     case 1:
+        /* No "break" above: straight on into piece 1, which runs every frame from now on: play the animation, and throw
+           away the movement it asks for. */
         Actor_AdvanceMotionTracks(o, 1.0f);
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
@@ -63,21 +84,35 @@ void Char_StepDead(DrawObjFull *o) {
     }
 }
 
-/* Cries out, plays motion D_006D5818 and goes on to step 0x81.
-   Both games. */
+/* A step in which the character cries out, plays one set animation and goes on to step 0x81 of the normal action. What
+   the animation shows is not known yet; its name is an older guess.
+
+   When the game runs it: once a frame while the character is in this step.
+   In: o, the character. Out: nothing; the character itself is changed.
+
+   The pieces, by the number in o->act[2]: 0 the cry, 1 get ready, 2 start the animation (0, 1 and 2 run straight on
+   into each other), 3 play it, 4 go on to action 1, step 0x81.
+
+   Games: Both games.
+   Versions: Japanese. File 2 keeps the status flag set here in another bit, and tells the other players' machines at
+   the end. */
 void tick_secondary_three_motion_30C(DrawObjFull *o) {
+    /* Every frame: all five movement flags, one status flag (0x800000 in File 1, 0x2000 in File 2; not known yet), flag
+       0x40 of its own flags (not known yet), and it cannot be hit. */
     o->moveFlags |= 0x1F;
-    o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
+    o->status |= VER(0x800000, 0x2000);
     o->flags |= 0x40;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        request_random_actor_sound_variant(o);
+        request_random_actor_sound_variant(o); /* one of two sounds, at random */
     case 1:
+        /* No "break": straight on into piece 1. What others see it doing is 0x27 (not named yet); its animation must
+           not move it. */
         o->act[2]++;
         o->motionKind = 0x27;
         o->unk_D10 = 1;
@@ -86,47 +121,63 @@ void tick_secondary_three_motion_30C(DrawObjFull *o) {
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 2:
+        /* No "break": straight on into piece 2. Start the animation listed at D_006D5818, blended in over 10 frames. */
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5818);
         Actor_SetTrackRestartMarks(o);
         break;
     case 3:
+        /* Piece 3: play it to its end. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2]++;
         }
         break;
     case 4:
+        /* Piece 4: action 1 (normal), step 0x81. */
         o->act[0] = 1;
         o->act[1] = 0x81;
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
 #ifdef VERSION_F2
-        Char_SendUpdate(o, 1);   /* File 2 also sends its new state */
+        Char_SendUpdate(o, 1); /* File 2 only: tell the other players' machines */
 #endif
         break;
     }
 }
 
-/* Hit by the character 0x148 and 0x149 name: turns its back to it and plays the reaction of its motion set, then
-   goes on to step 0x4A. Without such a character it stands.
-   File 1 only. */
+/* Hurt step: hit by another person, the character turns its back to them and flinches.
+
+   What the player sees: the character spins away from whoever hit it and staggers, with a sound and a hit effect. Then
+   it goes on to step 0x4A of the normal action. If the one who hit it is no longer there, it just stands.
+   When the game runs it: once a frame while the character is in this step of the hurt action.
+   In: o, the character. Out: nothing; the character itself is changed.
+
+   The pieces, by the number in o->act[2]:
+        0     find who did it, turn away, start the flinch
+        1     play it
+        0xFF  finished: one second of safety, then action 1, step 0x4A
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Actor_StepHitTurnAway(DrawObjFull *o) {
-    DrawObjFull *p;
+    DrawObjFull *p; /* whoever hit it */
 
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0. */
         o->act[2]++;
-        o->motionKind = 0x90;
+        o->motionKind = 0x90; /* what others see it doing: 0x90 is "being shoved or knocked over" */
         o->unk_D10 = 1;
         Char_SaveStart(o);
         p = Char_Get(o->hitterType, o->hitterIndex);
+        /* Nobody there any more: stand normally, action 1, with the standing animation. */
         if (p == NULL) {
             o->motionKind = 0;
             o->actionFlags &= ~1;
@@ -138,6 +189,9 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
             Actor_SetTrackRestartMarks(o);
         } else {
+            /* Face directly away from them (the direction to them plus half a turn), and start the flinch for this
+               character's animation set, from the table D_006D6E30. A sound, one of two at random, and a hit effect on
+               a random part of the body. */
             o->rot[1] = (s16)Geom_HeadingTo(o->pos, p->pos) + 0x8000;
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E30 + (u8)o->motionGroup * 8);
             request_random_actor_sound_variant(o);
@@ -145,12 +199,14 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
         }
         break;
     case 1:
+        /* Piece 1: play the flinch to its end. */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
-        o->noHitTimer = gOptions.halfRate ? 0x1EU : 0x3CU;
+        /* Finished: one second in which it cannot be hit (30 or 60 frames), then action 1, step 0x4A. */
+        o->noHitTimer = gOptions.halfRate ? 30U : 60U;
         o->act[0] = 1;
         o->act[1] = 0x4A;
         o->act[2] = 0;
@@ -161,29 +217,43 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
     }
 }
 
-/* Killed by the character 0x148 and 0x149 name: turns to face it or its back to it, whichever is nearer, plays that
-   reaction, drops what it holds and dies (action 4 step 4).
-   File 2 sets move flags 0x1F, status 0x140 and then 0x400000, and dies in action 4 step 8.
-   Both games. */
-/* match: the yaw index is computed before the yaw store in the near branch and after it in the far branch, as in the
-   original; the +0x8000 stays a plain add. */
+/* Hurt step: hit by another person, the character reels and dies.
+
+   What the player sees: the character turns to face whoever hit it (or turns its back, if they are behind it), reels,
+   drops what it holds and is dead.
+   When the game runs it: once a frame while the character is in this step of the hurt action.
+   In: o, the character. Out: nothing; at the end it is in the dead action.
+
+   The pieces, by the number in o->act[2]:
+        0  find who did it, turn, start the reeling animation
+        1  play it
+        2  die: no health, drop everything, dead action
+
+   Games: Both games.
+   Versions: Japanese. File 2 sets all five movement flags (File 1 only flag 8), uses other bits for the "down" status
+   flags, sets one more status flag (0x400000), and dies in step 8 of the dead action where File 1 uses step 4. */
+/* match: in the "in front" branch the table index is worked out before the heading is stored, and in the "behind"
+   branch after it. The original has them in this order; swapped, the compiler builds different code. The half turn
+   stays a plain "+ 0x8000". */
 void Actor_StepHitThenDie(DrawObjFull *o) {
-    DrawObjFull *p;
-    s16 yaw;
-    s16 idx;
+    DrawObjFull *p; /* whoever hit it */
+    s16 yaw; /* the direction to them */
+    s16 idx; /* which animation in the table */
 
     o->moveFlags |= VER(8, 0x1F);
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0. */
         o->act[2]++;
         o->motionKind = 0x90;
         o->unk_D10 = 1;
         Char_SaveStart(o);
         p = Char_Get(o->hitterType, o->hitterIndex);
+        /* Nobody there any more: stand normally. */
         if (p == NULL) {
             o->motionKind = 0;
             o->actionFlags &= ~1;
@@ -195,6 +265,9 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
             Actor_SetTrackRestartMarks(o);
         } else {
+            /* In front (within a quarter turn, 16384 of 65536): face them, first animation of the pair. Behind: turn
+               its back to them, second animation. The table D_006D6E40 has one pair for each of the two animation sets.
+               */
             yaw = Geom_HeadingTo(o->pos, p->pos);
             if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
@@ -209,11 +282,14 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
         }
         break;
     case 1:
+        /* Piece 1: play the reeling animation to its end. */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 2:
+        /* Piece 2: dead. The "down" status flags, no health, everything dropped, "dying" for others to see, and the
+           dead action at step 4 (File 2: step 8). Tell the other players' machines; the animation must not move it. */
         o->status |= VER(0x120, 0x140);
         o->hp = 0;
         Char_DropHeldItems(o, 0);
@@ -234,21 +310,31 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
     }
 }
 
-/* As Actor_StepHitThenDie for the character 0x14A and 0x14B name, with other motions, and o stands up
+/* Hurt step: the character reacts to the second person named in its hit record (the hitter's "owner"), then stands up
    again.
-   File 1 only. */
+
+   What the player sees: the character turns to face that person (or turns its back, if they are behind), reels, and is
+   back on its feet.
+   In: o, the character. Out: nothing; at the end it stands, in the normal action.
+
+   How it differs from Actor_StepHitThenDie above: it looks up hitterOwnerType and hitterOwnerIndex, uses the table
+   D_006D6E00 (three animations for each animation set; the second and third are used), and the character does not die.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Actor_StepHitByOwner(DrawObjFull *o) {
     DrawObjFull *p;
     s16 yaw;
     s16 idx;
 
     o->moveFlags |= 8;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0: find the person; with nobody there, stand normally. */
         o->act[2]++;
         o->motionKind = 0x90;
         o->unk_D10 = 1;
@@ -265,6 +351,7 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
             Actor_SetTrackRestartMarks(o);
         } else {
+            /* In front: face them, second animation of the three. Behind: turn its back, third animation. */
             yaw = Geom_HeadingTo(o->pos, p->pos);
             if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 3 + 1;
@@ -279,11 +366,13 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
         }
         break;
     case 1:
+        /* Piece 1: play it to its end. */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 2:
+        /* Piece 2: back to action 1 (normal), standing, with the standing animation. */
         o->motionKind = 0;
         o->actionFlags &= ~1;
         o->act[0] = 1;
@@ -297,20 +386,26 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
     }
 }
 
-/* As Actor_StepHitThenDie, with the motions of D_006D6EB0.
-   File 1 only. */
+/* Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table (D_006D6EB0). File 1's only,
+   so it sets movement flag 8 and dies in step 4 of the dead action.
+
+   In: o, the character. Out: nothing; at the end it is in the dead action.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Actor_StepHitThenDieB(DrawObjFull *o) {
     DrawObjFull *p;
     s16 yaw;
     s16 idx;
 
     o->moveFlags |= 8;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0: find who did it; with nobody there, stand normally. */
         o->act[2]++;
         o->motionKind = 0x90;
         o->unk_D10 = 1;
@@ -327,6 +422,7 @@ void Actor_StepHitThenDieB(DrawObjFull *o) {
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
             Actor_SetTrackRestartMarks(o);
         } else {
+            /* In front: face them, first animation. Behind: turn its back, second animation. */
             yaw = Geom_HeadingTo(o->pos, p->pos);
             if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
@@ -341,11 +437,13 @@ void Actor_StepHitThenDieB(DrawObjFull *o) {
         }
         break;
     case 1:
+        /* Piece 1: play it to its end. */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 2:
+        /* Piece 2: dead: status, no health, everything dropped, dead action at step 4, the others told. */
         o->status |= 0x120;
         o->hp = 0;
         Char_DropHeldItems(o, 0);

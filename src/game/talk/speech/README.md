@@ -12,9 +12,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `set_bit_in_719628` | Script flag n on |
-| `clear_bit_in_719628` | Script flag n off |
-| `lookup_scene_auxiliary_resource_index` | likely: Script_GetSceneVariant (high; the scene variant from script table 0x18; not applied: the main executable calls it) |
+| `set_bit_in_719628` | Switches flag n on |
+| `clear_bit_in_719628` | Switches flag n off |
+| `lookup_scene_auxiliary_resource_index` | Which variant of the scene the current room uses |
 
 ### [draw_text_bank_and_apply_flags.c](draw_text_bank_and_apply_flags.c)
 

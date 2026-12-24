@@ -34,23 +34,23 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
    Both games. */
 void AlphaHunter_AppearAtStoredPlace(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->noFloor = 0;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Char_StartDoorOrPose(
             2, (u8)(gEnemySets[t->set].unk23[1] - 0x10), (DrawObjFull *)t);
         t->rot[1] = t->standHeading;
         *(Vec3 *)t->pos = FIELD(t, Vec3, 0xABC);
         t->timer1 = 0x1E;
         AlphaHunter_ChangeMotionNoBlend(t, 1);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -68,7 +68,7 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->hitWhere != 0) {
             motion = 0xB;
             if (AlphaHunter_ProbeForWall((DrawObjFull *)t, normal, hit, 0, 150.0f)) {
@@ -116,7 +116,7 @@ void AlphaHunter_HopFromHit(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         *(ThingVec4 *)t->sphere = t->postureQuat;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         yaw = Enemy_BearingFromTarget(t, target);
         if (t->hitWhere != 0) {
             t->rot[1] = yaw ^ 0x8000;
@@ -138,12 +138,12 @@ void AlphaHunter_HopFromHit(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         *(ThingVec4 *)t->sphere = t->postureQuat;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (!(floorY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = floorY;
             *(s16 *)t->unk10 = 1;

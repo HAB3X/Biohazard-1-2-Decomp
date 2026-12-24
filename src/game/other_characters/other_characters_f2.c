@@ -86,7 +86,7 @@ s32 func_00601D80(ActorD *a) {
             a->act[1] = 0x6E;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
             return 1;
         }
         return 0;
@@ -102,7 +102,7 @@ s32 func_00601D80(ActorD *a) {
         a->act[1] = 0x6E;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -147,7 +147,7 @@ void func_006A07D0(Npc *n) {
    File 2 only. */
 void func_006A09A0(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
@@ -203,7 +203,7 @@ void func_00712EB0(Npc *n) {
             n->act[1] = 0;
             n->act[0] = 0;
             n->state = 2;
-            n->visible = 1;
+            n->visible = 1; /* drawn */
             Npc_SendActionToOthers((ActorF2 *)n, 0);
         }
     } else {
@@ -216,7 +216,7 @@ void func_00712EB0(Npc *n) {
         n->act[1] = 0;
         n->act[0] = 0;
         n->state = 2;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
@@ -224,7 +224,7 @@ void func_00712EB0(Npc *n) {
 /* Sets unk32 to 0xFF and steps its saved-position restore sequence.
    File 2 only. */
 void func_00712FA0(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     Npc_StepRestoreSavedPose(t);
 }
 
@@ -262,14 +262,14 @@ void func_00713260(ActorF2 *a) {
     RouteCopy r;
 
     r = D_00750E90;
-    a->moveFlags |= 1;
+    a->moveFlags |= 1; /* for this frame: walls do not stop it */
     a->unk113C[0] = r.v[0];
     a->unk113C[1] = r.v[1];
     a->unk113C[2] = r.v[2];
     Npc_WalkTo(a, a->unk113C);
     ActorF2_EnterState(a, 2);
     if (!(20.0f <= Char_GetDistance(a, a->unk113C))) {
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         ActorF2_EnterState(a, 0);
         func_007131A0(a);
     }
@@ -336,7 +336,7 @@ void Npc_EnterIdle(ActorF2 *n) {
    File 2 only. */
 void func_00713C90(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 

@@ -139,7 +139,7 @@ void Licker_ChaseWithMotion6(Thing *o) {
         } else if (o->targetDist < 130.0f) {
             Licker_ChooseNextAction(o);
         } else {
-            if (steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(o) == 0) {
+            if (Licker_SteerOffSurface(o) == 0) {
                 o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed);
                 Enemy_UpdateChaseGoal(o, 1);
             }
@@ -178,7 +178,7 @@ void Licker_ChaseWithMotion7(Thing *o) {
         } else if (o->targetDist < 130.0f) {
             Licker_ChooseNextAction(o);
         } else {
-            if (steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(o) == 0) {
+            if (Licker_SteerOffSurface(o) == 0) {
                 o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed2);
                 Enemy_UpdateChaseGoal(o, 1);
             }

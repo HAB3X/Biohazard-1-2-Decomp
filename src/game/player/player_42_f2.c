@@ -27,8 +27,8 @@ void Actor_ClearTrackRestartMarks(Actor *a);
    File 2 only. */
 void Actor_UpdateByTable(Thing *t) {
     t->moveFlags = 0x17;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     t->skipRootMotion = 0;
     D_00720090[t->act[0]](t);
     if (t->skipRootMotion == 0) {
@@ -41,10 +41,10 @@ void Actor_UpdateByTable(Thing *t) {
 void Actor_RestartMotion(Thing *t) {
     if (t->act[0] == 4 && t->act[1] == 4) {
         Enemy_StartMotionF2(t, 0x16, 350.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
         Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
@@ -66,7 +66,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 1;
         }
         break;
@@ -74,7 +74,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left < 4) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->rot[1] ^= -0x8000;
             func_00701F10(a, 9, 0, 4.0f, 0.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
@@ -82,7 +82,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 1;
         }
         break;
@@ -130,7 +130,7 @@ void Enemy_TurnToward(ActorF2 *a) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         a->rot[1] = a->rot[1] + a->unk9A;
         if (Enemy_IsInView(&a->actor, a->unkC60, 0x71C) != 0) {
             a->act[0] = 1;
@@ -163,7 +163,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 1;
         }
         break;
@@ -171,7 +171,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left < 4) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->rot[1] ^= -0x8000;
             func_00708360(a, 9, 0, 4.0f, 0.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
@@ -179,7 +179,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->timer0 = 0x3C / gFrameStep;
         }
         break;
@@ -220,7 +220,7 @@ void Enemy_TurnTowardB(ActorF2 *a) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         a->rot[1] = a->rot[1] + a->unk9A;
         if (Enemy_IsInView(&a->actor, a->unkC60, 0x71C) != 0) {
             a->act[0] = 1;

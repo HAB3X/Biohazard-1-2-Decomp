@@ -44,12 +44,12 @@ void PointToPoint(f32 *out, f32 *a, f32 *b);
 void Scissortail_PlayMotionLoops(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->unkC37 == 0) {
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
         Scissortail_StartMotion(t, t->act[3]);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->act[3] != 0) {
             t->timer1 = 1;
         }
@@ -77,7 +77,7 @@ void Scissortail_PlayMotionLoops(Thing *t) {
 void Scissortail_TurnInPlace(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->act[3] != 0) {
             t->turnStep = gFrameStep * 0xB6;
             Scissortail_StartMotion(t, 0x11);
@@ -85,7 +85,7 @@ void Scissortail_TurnInPlace(Thing *t) {
             t->turnStep = gFrameStep * -0xB6;
             Scissortail_StartMotion(t, 0x10);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0) {
@@ -97,7 +97,7 @@ void Scissortail_TurnInPlace(Thing *t) {
                 t->rot[1] += t->turnStep;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -112,9 +112,9 @@ void Scissortail_TurnInPlace(Thing *t) {
 void Scissortail_HoldThenReact(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, t->act[3]);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->act[3] != 0) {
             t->act[2] = 2;
         }
@@ -127,7 +127,7 @@ void Scissortail_HoldThenReact(Thing *t) {
                 Scissortail_ReactToTarget(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -147,13 +147,13 @@ void Scissortail_HoldThenReact(Thing *t) {
 void Scissortail_TurnToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->targetAngle < 0) {
             Scissortail_StartMotion(t, 0x10);
         } else {
             Scissortail_StartMotion(t, 0x11);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->turnStep = gFrameStep * 0xB6;
         break;
     case 1:
@@ -162,7 +162,7 @@ void Scissortail_TurnToTarget(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -175,11 +175,11 @@ void Scissortail_TurnToTarget(Thing *t) {
    6 and starts over.
    File 1 only. */
 void Scissortail_GoIntoHiding(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->moveFlags |= 0xC;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->unkC37 = 1;
         Scissortail_StartMotion(t, 0x2F);
         t->timer3 = 600 / gFrameStep;
@@ -191,7 +191,7 @@ void Scissortail_GoIntoHiding(Thing *t) {
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 6);
         break;
     case 3:
@@ -208,14 +208,14 @@ void Scissortail_GoIntoHiding(Thing *t) {
 /* Comes up from 150 below its floor height with full health and motion 0x2E, then picks the base state.
    File 1 only. */
 void Scissortail_ComeOutOfHiding(Thing *t) {
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
-    t->moveFlags |= 0xC;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->unkC37 = 0;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->pos[1] = FIELD(t, f32, VER(0xD28, 0xD40)) - 150.0f;
         t->hp = t->maxHp;
         Scissortail_StartMotion(t, 0x2E);
@@ -238,12 +238,12 @@ void Scissortail_ComeOutOfHiding(Thing *t) {
 void Scissortail_LandAfterFall(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->motion == 0x23 || t->motion == 0x24) {
             t->rot[1] += 0xE39;
         }
         Scissortail_StartMotion(t, 0x25);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->timer1 < 0) {
             t->act[2] = 2;
         }
@@ -256,7 +256,7 @@ void Scissortail_LandAfterFall(Thing *t) {
                 Scissortail_SetAction(t, 4, 1);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -271,7 +271,7 @@ void Scissortail_LandAfterFall(Thing *t) {
 void Scissortail_GetUp(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x28);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {
@@ -295,13 +295,13 @@ void Scissortail_GetUp(Thing *t) {
 /* Falls dead with motion 0x26, then goes on to step 4 or 3 of action 4 by its enemy set.
    File 1 only. */
 void Scissortail_FallDead(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         Scissortail_StartMotion(t, 0x26);
         break;
     case 1:
@@ -320,37 +320,37 @@ void Scissortail_FallDead(Thing *t) {
    0xFF. Both lead to action 4 step 1.
    File 1 only. */
 void Scissortail_LieUntilRespawn(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x27);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
             Enemy_StartReactionTimer(t);
             t->act[2] = 2;
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         break;
     case 1:
         if (--t->timer1 < 0) {
             Scissortail_SetAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             Scissortail_SetAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
         Scissortail_StartMotion(t, 0x27);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
 }
@@ -359,20 +359,20 @@ void Scissortail_LieUntilRespawn(Thing *t) {
    0x10.
    File 1 only. */
 void Scissortail_AppearWhenTargeted(Thing *t) {
-    t->noFloor = 1;
-    t->moveFlags |= 8;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (Scissortail_FindTarget(t)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         }
         break;
     case 1:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 0x2A);
         FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
         gEnemySets[t->set].hiddenStep = 0;
@@ -390,25 +390,25 @@ void Scissortail_AppearWhenTargeted(Thing *t) {
    picks the base state.
    File 1 only. */
 void Scissortail_GetUpWhenTargeted(Thing *t) {
-    t->noFloor = 1;
-    t->moveFlags |= 8;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     switch (t->act[2]) {
     case 0:
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 0x2B);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Scissortail_FindTarget(t)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
         gEnemySets[t->set].hiddenStep = 0;
         Enemy_SendChangedMessage(t, 0x32);
@@ -432,20 +432,20 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
    picks the base state.
    File 1 only. */
 void Scissortail_RiseWhenTargeted(Thing *t) {
-    t->noFloor = 1;
-    t->moveFlags |= 8;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (Scissortail_FindTarget(t)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         }
         break;
     case 1:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->pos[1] = FIELD(t, f32, VER(0xD28, 0xD40)) - 150.0f;
         Scissortail_StartMotion(t, 0x2D);
         FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
@@ -470,18 +470,18 @@ void Scissortail_RiseWhenTargeted(Thing *t) {
 void Scissortail_WaitHiddenThenHold(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (Scissortail_FindTarget(t)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         }
         break;
     case 1:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 8);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 300 / gFrameStep;
         FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
         gEnemySets[t->set].hiddenStep = 0;
@@ -495,7 +495,7 @@ void Scissortail_WaitHiddenThenHold(Thing *t) {
                 Scissortail_StartIdle(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -522,7 +522,7 @@ void Scissortail_StartMotionForAction(Thing *t) {
         /* match: the original sign-extends the byte before the call. */
         Enemy_StartMotion(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Returns the heading from the actor to a point: in the world in alignment mode 0, or in the frame turned by the

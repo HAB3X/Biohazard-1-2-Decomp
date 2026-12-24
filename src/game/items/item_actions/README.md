@@ -112,4 +112,12 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 |---|---|
 | `Job_StepStoryFlagQuestion` | Shows the question until the player answers: yes sets the story flag, no shows the "nothing happened" line; either way our player is released |
 
+### [report_item_transfer_f2.c](report_item_transfer_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_ReportTransferF2` | Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the item taken from it and the item given to the ... |
+
 Made by `tools/signs.py`.

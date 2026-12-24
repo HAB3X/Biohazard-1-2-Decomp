@@ -67,12 +67,12 @@ void Effect_UpdateDriftingFragment(DriftActor *t) {
         if (t->fade < 0.0f) {
             t->fade = 0.0f;
             t->step = 2;
-            t->visible = 0;
+            t->visible = 0; /* not drawn */
         }
     }
     if (Grid_FirstTriangleHit(t->prevPos, t->pos, hit, normal, 0, 0, kind) != 0) {
         t->step = 2;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     }
 }
 
@@ -117,10 +117,10 @@ void Effect_UpdateWithSound(EffectChild *e) {
 
     if (e->started == 0) {
         if (--e->delay >= 0) {
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             return;
         }
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->started = 1;
         e->sounded = 0;
     }

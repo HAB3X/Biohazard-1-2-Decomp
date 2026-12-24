@@ -91,7 +91,7 @@ void Actor_PlayOrContinueMotion(DrawObjFull *o, s32 motion) {
     if (o->unk1F2 != motion) {
         start_motion_on_all_tracks_set_two(o, motion, 0.0f, 10.0f);
     } else {
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -121,8 +121,8 @@ void Reaction23_EnterStepDA(ActorF2 *a) {
     a->act[1] = 0xDA;
     a->act[2] = 0;
     a->act[3] = 0;
-    Char_SaveStart(a);
-    Char_SendUpdate(a, 3);
+    Char_SaveStart(a); /* remember where it stands as this begins */
+    Char_SendUpdate(a, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Reaction 0x16: puts the character into step 0xDC of action 1, saves where it starts and sends its state to the
@@ -133,8 +133,8 @@ void Reaction16_EnterStepDC(ActorF2 *a) {
     a->act[1] = 0xDC;
     a->act[2] = 0;
     a->act[3] = 0;
-    Char_SaveStart(a);
-    Char_SendUpdate(a, 3);
+    Char_SaveStart(a); /* remember where it stands as this begins */
+    Char_SendUpdate(a, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Step 0xDF of action 1 never chooses a new action: it always returns 0.
@@ -312,7 +312,7 @@ void TentacleTip_StartBaseMotion(Thing *t) {
         Enemy_StartMotionF2(t, 0xB, 50.0f, 0.0f);
     } else {
         Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
@@ -406,10 +406,10 @@ void GiantSpider_EnterStep8(ActorF2 *a) {
 void Enemy_RunFrameByActionWithMessage(ActorF2 *a) {
     a->moveFlags = 0x17;
     a->unkC54 = 0;
-    a->enemyFlags |= 0x201;
-    a->noHitTimer = 0xFF;
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 2;
-    a->noFloor = 1;
+    a->noFloor = 1; /* it is not put on the floor */
     D_0073E780[a->act[0]](a);
     Enemy_SendChangedMessage(a, (s8)a->unkC54);
 }
@@ -418,7 +418,7 @@ void Enemy_RunFrameByActionWithMessage(ActorF2 *a) {
    File 2 only. */
 void Enemy_StartHiddenWithOneHealth(ActorF2 *a) {
     a->act[0] = 1;
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->hp = 1;
     a->timer0 = 1;
     a->hitShape = gSharedHitShapes[0];
@@ -473,7 +473,7 @@ void Enemy_RunStepFlagged(Thing *t) {
    File 2 only. */
 void Enemy_RunStepUnhittable(Thing *t) {
     t->enemyFlags |= 0x209;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     jtbl_24A3E8[t->act[1]](t);
 }
 
@@ -568,7 +568,7 @@ void Task_StartTableEffect(ActorF2 *a) {
 /* Hides the enemy.
    File 2 only. */
 void Enemy_Hide(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
 }
 
 /* Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder

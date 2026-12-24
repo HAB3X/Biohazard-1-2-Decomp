@@ -330,7 +330,7 @@ s32 Char_ChooseActionStopping(DrawObjFull *o) {
 }
 
 /* Step table entries 0xF, 0x10 and 0x34, for players only: the action button, zones and idle, then one more check
-   (transition_substates_0f_10_34_from_selector_gates_candidate). Returns 1 when one started an action.
+   (Char_StepLiftZones). Returns 1 when one started an action.
    Both games. */
 s32 Char_ChooseActionSteps0F1034(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
@@ -339,7 +339,7 @@ s32 Char_ChooseActionSteps0F1034(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == ACTOR_TYPE_PLAYER && transition_substates_0f_10_34_from_selector_gates_candidate(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_StepLiftZones(o)) {
         return 1;
     }
     return 0;

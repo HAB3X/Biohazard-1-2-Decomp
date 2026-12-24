@@ -123,7 +123,7 @@ void Zombie_FinishGrab(ActorF2 *a) {
 
     target = a->target;
     a->unkC9E = 0;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
         target->unkB36 = 2;
         Enemy_EnterAction(a, 5, 0x11);
@@ -139,7 +139,7 @@ void Zombie_FinishGrab(ActorF2 *a) {
    File 2 only. */
 void Zombie_DoorRecheck(ActorF2 *a) {
     a->moveFlags = 5;
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus(a->doorId)) {
     case 1:
     case 6:
@@ -160,9 +160,9 @@ void Zombie_DoorRecheck(ActorF2 *a) {
 /* Moves the enemy to its next step, starts motion 0 and sets unkC37.
    File 2 only. */
 void Zombie_OpenDoorStart(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     t->unkC37 = 1;
 }
 

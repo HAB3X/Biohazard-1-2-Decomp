@@ -36,20 +36,20 @@ void Nav_GetNodePos(f32 *route, u8 node);
    jump with the epilogue load in its delay slot). */
 void AlphaHunter_ResetStep(Thing *t) {
     t->moveFlags = 5;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     default:
         return;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         gEnemySets[t->set].unk23[1] = gEnemySets[t->set].unk43[0];
         D_0071A06E[t->set].v = gEnemySets[t->set].startDelay % 8;
         AlphaHunter_ChangeMotionNoBlend(t, 0);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
         Nav_GetNodePos(t->goalPos, flGetHierarchySI(t->pos, -1));
         Enemy_SendChangedMessage(t, 0x1E);

@@ -80,6 +80,17 @@ typedef struct {
     u8 unk10[0x20 - 0x10];
 } ThingLayer;
 /* The first sketch of an enemy (Licker_AlignAndMove still uses it). */
+/* The bits of an actor's moveFlags (actor_fields.h). They hold for one frame: an action that wants one sets it
+   again every frame. */
+#define MOVE_NO_WALLS 1    /* walls do not stop it */
+#define MOVE_KEEP_FLOOR 2  /* it stays on the floor it is on */
+#define MOVE_NO_HITS 4     /* nothing can hit it */
+#define MOVE_UNSCALED 8    /* its motion moves it by the motion's own distance, not scaled to its size */
+#define MOVE_CARRIED 0x20  /* it is moved along by carryMove */
+
+/* noHitTimer counts the frames until an actor can be hit again. This value never counts down: it cannot be hit. */
+#define NO_HIT_FOREVER 0xFF
+
 typedef struct ActorSketch {
     /* 0x000 */ u8 unk0[8];
     /* 0x008 */ u8 state;

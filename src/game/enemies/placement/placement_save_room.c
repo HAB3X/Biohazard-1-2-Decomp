@@ -54,7 +54,7 @@ Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
         return NULL;
     }
     t->active = 0;
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->type = ACTOR_TYPE_ENEMY;
     t->kind = kind;
     t->modelSlot = slot;

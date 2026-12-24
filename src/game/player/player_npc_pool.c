@@ -157,7 +157,7 @@ Npc *Npc_NewFromModel(u16 model) {
 #endif
     n->hp = info->hp;
     n->maxHp = n->hp;
-    Player_SetHealthClass(n);
+    Player_SetHealthClass(n); /* work out fine / caution / danger from its health */
     n->prevCondition = n->condition;
     n->gravity = info->unkC;
     n->damageScale = 1.0f;
@@ -293,7 +293,7 @@ s32 Npc_PlaceFromScenario(void) {
         n->rot[1] = r->heading;
         n->hp = r->hp;
         *(s8 *)&n->variant = r->variant;
-        Player_SetHealthClass(n);
+        Player_SetHealthClass(n); /* work out fine / caution / danger from its health */
         n->prevCondition = n->condition;
         n->way = 0x10;
         flMemcpy(n->items, r->unk4C, 4);
@@ -324,9 +324,9 @@ s32 Npc_PlaceFromScenario(void) {
         n->unk1020 = r->unk24;
         n->unk1154 = r->unk21;
         if (n->room == gOptions.room) {
-            n->visible = 1;
+            n->visible = 1; /* drawn */
         } else {
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
         }
         switch (n->npcModel) {
         case 0xC:
@@ -382,10 +382,10 @@ s32 Npc_PlaceFromScenario(void) {
         if (n->hp > 0) {
             if (r->state == 2) {
                 n->unk1154 = r->unk21;
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
                 n->state = 5;
             } else if (r->state == 1) {
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
                 n->scriptStep[0] = 0xA;
             }
         } else if (r->flags2 & 0x20) {
@@ -460,7 +460,7 @@ void Npcs_RunFrame(void) {
             continue;
         }
         if (n->room != gPlayers[gGame.playerNo].room) {
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
             n = n->next;
             continue;
         }
@@ -494,16 +494,16 @@ void Npcs_RunFrame(void) {
         }
         r = &gNpcRecords[n->slot];
         if (!(r->flags2 & 1)) {
-            n->moveFlags |= 1;
+            n->moveFlags |= 1; /* for this frame: walls do not stop it */
         }
         if (!(r->flags2 & 2)) {
-            n->moveFlags |= 4;
+            n->moveFlags |= 4; /* for this frame: nothing can hit it */
         }
         if (r->flags2 & 8) {
             n->status |= VER(0x400000, 0x10000000);
         }
         if (r->flags2 & 0x10) {
-            n->noHitTimer = 0xFF;
+            n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         }
         *(Vec3 *)n->prevPos = *(Vec3 *)n->pos;
         *(Angles *)n->prevRot = *(Angles *)&n->rot[0];
@@ -519,7 +519,7 @@ void Npcs_RunFrame(void) {
 #endif
         if (Npc_StepBeingPushed(n) != 0) {
             Char_UpdateMatrix(n);
-            n->moveFlags |= 4;
+            n->moveFlags |= 4; /* for this frame: nothing can hit it */
         } else {
             Char_RotatedDisplacement(n);
             Char_UpdateMatrix(n);
@@ -537,7 +537,7 @@ void Npcs_RunFrame(void) {
                 n->unkCB0 = area;
             }
             n->floorY += Grid_GetLift(n->unkCB0);
-            n->moveFlags |= 1;
+            n->moveFlags |= 1; /* for this frame: walls do not stop it */
         } else {
             if ((n->status & VER(0x4000, 0x1000000)) && !(n->moveFlags & 2)) {
                 NPC_MOVE_FLOOR(n, -1, n->unkCB0);
@@ -721,7 +721,7 @@ void Npc_DispatchCommandStep(Npc *n) {
                 n->wayStep[0] = 0;
             }
             n->way = 0;
-            n->visible = 1;
+            n->visible = 1; /* drawn */
         }
     case 1:
         n->scriptStep[3] = 0;
@@ -733,7 +733,7 @@ void Npc_DispatchCommandStep(Npc *n) {
         n->act[1] = 0;
         n->act[0] = 0;
         n->state = 2;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
         Npc_StepConversationTurn(n, (NpcCycle *)&n->unk_104C[0x58]);
         break;
     case 2:
@@ -747,7 +747,7 @@ void Npc_DispatchCommandStep(Npc *n) {
             n->state = 3;
         } else {
             n->state = 4;
-            n->hp = 0;
+            n->hp = 0; /* no health left */
             queue_actor_message_with_zero_payload(n->slot);
         }
         Npc_SendActionToOthers(n, 0);

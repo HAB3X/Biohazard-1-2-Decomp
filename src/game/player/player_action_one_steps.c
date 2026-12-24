@@ -41,6 +41,7 @@ void Actor_StartMotionOnAllTracks(DrawObjFull *o, MotionSet *ms, s32 motion,
 #include "enemy_message_send_f1_decls.h"
 #include "game_player_decls.h"
 #include "player_action_one_steps_decls.h"
+#include "world_state.h"
 
 void Effect_RecordHeight(Actor *o);
 
@@ -232,12 +233,12 @@ void actor_action_one_step1b_root_distance(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x204B, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o);
-        FIELD(o, f32, 0xC40) = o->rootMove[0];
+        o->moveSum[0] = o->rootMove[0];
         break;
     case 2:
         Actor_AdvanceMotionTracks(o, o->motionSpeed);
-        FIELD(o, f32, 0xC40) += o->rootMove[0];
-        if (!(flAbs(FIELD(o, f32, 0xC40)) < 120.0f)) {
+        o->moveSum[0] += o->rootMove[0];
+        if (!(flAbs(o->moveSum[0]) < 120.0f)) {
             o->act[2]++;
             or_primary_motion_track_flags_82(o);
             Char_StartMotion(o, 0x2024, 0.0f, 10.0f);
@@ -300,10 +301,10 @@ void Player_DoorPush(DrawObjFull *o) {
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->act[3] = 0;
-        FIELD(o, f32, 0xC34) = o->standPos[0];
-        FIELD(o, f32, 0xC3C) = o->standPos[2];
-        FIELD(o, f32, 0xC38) = o->pos[1];
-        FIELD(o, s16, 0xC4C) = o->standHeading;
+        o->moveStart[0] = o->standPos[0];
+        o->moveStart[2] = o->standPos[2];
+        o->moveStart[1] = o->pos[1];
+        o->moveHeading = o->standHeading;
         Char_StepToDoorSpot(o, 0);
         break;
     default:
@@ -655,13 +656,13 @@ void actor_action_one_states45_5c_consume(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, (s16)(o->act[1] == 0x45 ? 0x205D : 0x205E), 0.0f, 6.0f);
         Actor_SetTrackRestartMarks(o);
-        FIELD(o, f32, 0xC48) = o->walkOn;
+        o->moveSum[2] = o->walkOn;
         break;
     case 2:
         Actor_AdvanceMotionTracks(o, o->motionSpeed);
         /* match: the first read at 0xC48 as an integer address keeps the later store from sharing its base */
-        left = *(f32 *)((s32)o + 0xC48) - flAbs(o->rootMove[1]);
-        FIELD(o, f32, 0xC48) = left;
+        left = o->moveSum[2] - flAbs(o->rootMove[1]);
+        o->moveSum[2] = left;
         if (left <= 0.0f) {
             o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
             o->act[0] = 1;
@@ -783,14 +784,14 @@ void Player_LiftBoardOnline(DrawObjFull *o) {
         o->motionSpeed = 1.0f;
         /* match: the first stores at 0xABC and 0xAC4 as integer addresses, so the reads below do not share a base
            register */
-        *(f32 *)((s32)o + 0xABC) = o->pos[0];
-        *(f32 *)((s32)o + 0xAC4) = o->pos[2];
-        FIELD(o, u8, 0xC76) = o->act[3];
-        set_stand_position_beside_grid_slot(o, FIELD(o, u8, 0xCB0));
-        FIELD(o, f32, 0xC34) = o->standPos[0];
-        FIELD(o, f32, 0xC3C) = o->standPos[2];
-        FIELD(o, f32, 0xC38) = o->pos[1];
-        FIELD(o, s16, 0xC4C) = o->standHeading;
+        o->standPos[0] = o->pos[0];
+        o->standPos[2] = o->pos[2];
+        o->actionAskedArg = o->act[3];
+        set_stand_position_beside_grid_slot(o, o->pushObject);
+        o->moveStart[0] = o->standPos[0];
+        o->moveStart[2] = o->standPos[2];
+        o->moveStart[1] = o->pos[1];
+        o->moveHeading = o->standHeading;
         o->act[3] = 0;
         Char_StepToDoorSpot(o, 0);
         break;
@@ -817,9 +818,9 @@ void Player_LiftBoardOnline(DrawObjFull *o) {
         o->motionKind = 0xB;
         o->status |= 0x4000;
         if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode(o->kind)) {
-            Grid_IncrementCount(FIELD(o, u8, 0xCB0));
+            Grid_IncrementCount(o->pushObject);
         }
-        switch ((u32)Grid_GetLift(FIELD(o, u8, 0xCB0))) {
+        switch ((u32)Grid_GetLift(o->pushObject)) {
         case 100:
             o->motionSpeed = 1.0f;
             Char_StartMotion(o, 0x202B, 0.0f, 0.0f);
@@ -865,9 +866,9 @@ void Player_LiftLeaveOnline(DrawObjFull *o) {
         o->act[2]++;
         o->status &= ~0x4000;
         if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode(o->kind)) {
-            Grid_DecrementCount(FIELD(o, u8, 0xCB0));
+            Grid_DecrementCount(o->pushObject);
         }
-        switch ((u32)Grid_GetLift(FIELD(o, u8, 0xCB0))) {
+        switch ((u32)Grid_GetLift(o->pushObject)) {
         case 100:
             o->motionSpeed = 1.0f;
             Char_StartMotion(o, 0x202C, 0.0f, 0.0f);
@@ -881,7 +882,7 @@ void Player_LiftLeaveOnline(DrawObjFull *o) {
     case 3:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             o->act[2]++;
-            FIELD(o, u8, 0xCB0) = 0;
+            o->pushObject = 0;
         }
         break;
     case 4:
@@ -910,15 +911,15 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
         o->act[2]++;
         switch (o->act[1]) {
         case 0x48:
-            FIELD(o, u8, 0xCE0) = 0;
-            FIELD(o, u8, 0xCE1) = (u8)o->motionGroup != 0;
+            o->motionSource = 0;
+            o->motionSourceArg = (u8)o->motionGroup != 0;
             or_primary_motion_track_flags_82(o);
             Actor_StartMotionOnAllTracks(o, o->motions[1], FIELD(o, s16, 0x522),
                     0.0f, 0.0f);
             break;
         case 0x49:
-            FIELD(o, u8, 0xCE0) = 0;
-            FIELD(o, u8, 0xCE1) = 10;
+            o->motionSource = 0;
+            o->motionSourceArg = 10;
             or_primary_motion_track_flags_82(o);
             Actor_StartMotionOnAllTracks(o, o->motions[2], FIELD(o, s16, 0x522),
                     0.0f, 0.0f);
@@ -1172,7 +1173,7 @@ void actor_action_one_step58_vertical(DrawObjFull *o) {
         break;
     case 3:
         /* match: the first read at 0x170 as an integer address keeps the later read from sharing its base */
-        if (o->pos[1] + o->rootMove[1] <= *(f32 *)((s32)o + 0x170)) {
+        if (o->pos[1] + o->rootMove[1] <= o->floorY) {
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;
             o->rootMove[2] = 0;

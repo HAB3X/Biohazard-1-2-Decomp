@@ -28,7 +28,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
         case 0:
             break;
         case 1:
-            a->visible = 1;
+            a->visible = 1; /* drawn */
             a->scriptStep++;
         case 2:
             if (a->scriptFlags & 2) {
@@ -39,7 +39,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
                 a->act[2] = 0;
             }
             if (a->keepScaledMove == 0) {
-                a->moveFlags |= 8;
+                a->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
             }
             if (a->moveFrames != 0) {
                 flmatInit(mat);

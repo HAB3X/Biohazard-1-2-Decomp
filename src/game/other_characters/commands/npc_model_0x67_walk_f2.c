@@ -27,7 +27,7 @@ static void set_resting_mode(ActorSaved *a, u8 mode) {
         a->unkFD4 = 0;
     }
     a->unkFD3 = mode;
-    a->visible = 1;
+    a->visible = 1; /* drawn */
 }
 
 extern f32 D_006FD8E0[3];

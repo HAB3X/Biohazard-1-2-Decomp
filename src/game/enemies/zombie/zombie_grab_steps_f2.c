@@ -26,7 +26,7 @@ void Zombie_FirstGrabConnect(ActorF2 *a) {
     target = a->target;
     a->unkC9E = 1;
     if (target->motionKind == 0xB0) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend((Thing *)a, 0x1D, 0);
         off = D_00726A48;
         flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)a->rot[1] / 65536.0f);
@@ -63,11 +63,11 @@ void Zombie_FirstGrabPullIn(ActorF2 *a) {
         return;
     }
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer1 = 4;
         a->timer2 = 0;
         Zombie_SetMotionBlend((Thing *)a, 0x1F, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     }
 }
 
@@ -115,6 +115,6 @@ void Zombie_GrabHold(ActorF2 *a) {
         } else {
             Zombie_SetMotionBlend((Thing *)a, 0x2A, 0);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     }
 }

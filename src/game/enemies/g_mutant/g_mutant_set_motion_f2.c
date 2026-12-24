@@ -25,8 +25,8 @@ void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
             t->layers[gLoopIndex].unk10[0xB] = D_007213E0[set][gLoopIndex];
         }
         start_motion_on_unmarked_tracks(t, motion, blend, start);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }

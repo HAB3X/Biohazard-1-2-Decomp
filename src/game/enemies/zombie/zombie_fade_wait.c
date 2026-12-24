@@ -12,7 +12,7 @@
    Both games. */
 void Zombie_FadeWait(Thing *t) {
     if (--t->timer1 <= 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
     }
-    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
 }

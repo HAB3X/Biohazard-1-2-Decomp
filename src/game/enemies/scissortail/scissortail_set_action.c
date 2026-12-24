@@ -126,7 +126,7 @@ void Scissortail_StartMotion(Thing *t, s32 motion) {
         Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -135,7 +135,7 @@ void Scissortail_StartMotion(Thing *t, s32 motion) {
 void Scissortail_PlayMotion6(Thing *t) {
     switch (t->act[2]) {
     case 10:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 6);
         break;
     case 11:
@@ -256,5 +256,5 @@ void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
         Scissortail_StartMotion(t, 0);
         break;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }

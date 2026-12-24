@@ -40,13 +40,13 @@ void GMutant_DeathSequence(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             mot = *g->motionSeq++;
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             blend = *g->motionSeq++;
             GMutant_SetMotion(t, mot, 0, 0.0f, (f32)(u32)blend);
         }
         break;
     default:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

@@ -197,7 +197,7 @@ void Effect_WaitThenShow(DrawObjFull *o) {
     if (n < 0) {
         o->act[0] = 2;
         o->visible = 1;
-        func_005489B0(o);
+        Effect_UpdateRoomMotionTrack(o);
     }
 }
 

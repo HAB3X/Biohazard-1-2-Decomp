@@ -457,4 +457,13 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 |---|---|
 | `show_virus_meter` | Starts the stat notification for the local player or extends its time to 300 frames |
 
+### [window_text_f2.c](window_text_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `func_006BACD0` | Copies three blocks of inventory menu data from a record into their work areas |
+| `Window_SetSpeakerTextF2` | Puts the message text into the speaker line |
+
 Made by `tools/signs.py`.

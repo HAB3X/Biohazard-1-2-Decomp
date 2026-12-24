@@ -60,7 +60,7 @@ void Effect_NewPoisonEffect(DrawObjFull *player) {
     if ((p = Effect_AllocForId(7)) != NULL) {
         Effect_SelectVariant(p, 7, -1);
         p->active = 1;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         p->update = Effect_SpawnUnderOwnerPeriodically;
         p->draw = D_00341EB0;
         p->kind = 0x15;
@@ -182,7 +182,7 @@ void Actor_StartFollowEffect(Thing *t, s8 n) {
     p = Effect_Alloc(NULL, 0, 1);
     if (p != NULL) {
         p->active = 1;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         p->update = Effect_SpawnCharacterSplashes;
         p->draw = D_00341EB0;
         p->kind = 0x32;
@@ -254,7 +254,7 @@ void Effect_OffsetThenCountdown(Obj250L *e) {
 void Effect_StepOrangeLight(Obj250L *e) {
     if (e->act[0] == 0) {
         e->act[0] = 1;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         Effect_SpawnStandard(NULL, &e->pos.x, gEffectMasks[0x55],
                 0x55, 0, 0x1A193);
         e->timer3 = 0x4B;

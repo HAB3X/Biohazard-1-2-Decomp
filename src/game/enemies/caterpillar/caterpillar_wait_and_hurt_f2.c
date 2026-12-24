@@ -46,10 +46,11 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
     case 0xFF:
     case 0:
         if (gCaterpillarChaseMotion[0] != a->unk1F2) {
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 3, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks(a, 1.0f);
+            Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         }
         a->timer0 = 0x78 / gFrameStep;
         if (a->act[2] == 0xFF) {
@@ -58,11 +59,11 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
         a->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left <= 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->contactFlags |= 1;
             Caterpillar_SetMotion(a, 4, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
@@ -142,6 +143,7 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
     case 0:
         Enemy_RunHitReaction(a, a->kind);
     case 0xFF:
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         if (a->act[1] == 3) {
             Caterpillar_SetMotion(a, 0x1A, 0, 0.0f, 10.0f);
@@ -157,7 +159,7 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
         a->timer2 = Enemy_RollWaitByDifficulty(a, a->unkC47);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
             if (a->unkD85 != 0 && Caterpillar_SetGoalToNearestNode(a, a->unkD87) != 0) {
                 a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;

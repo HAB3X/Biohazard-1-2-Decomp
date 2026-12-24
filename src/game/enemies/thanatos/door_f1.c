@@ -11,9 +11,9 @@ void Thanatos_StepDoorBreakthrough(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->act[3] = 0;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->castsShadow = 1;
         t->doorPending = 0;
         t->doorAction = 0;
@@ -64,12 +64,12 @@ void Thanatos_StepDoorBreakthrough(Thing *t) {
         *(Vec3 *)t->pos = *(Vec3 *)t->standPos;
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Thanatos_SetMotion(t, 0x12, 0, 0.0f, 10.0f);
         }
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) != 0) {

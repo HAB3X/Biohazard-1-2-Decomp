@@ -36,9 +36,9 @@ void AlphaHunter_RunMoveAction(Thing *t) {
 void AlphaHunter_StandAndAim(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotion(t, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         AlphaHunter_AimBodyAtTarget(t, 0);
         break;
     case 1:
@@ -50,7 +50,7 @@ void AlphaHunter_StandAndAim(Thing *t) {
             AlphaHunter_AimBodyAtTarget(t, 0);
             break;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         AlphaHunter_AimBodyAtTarget(t, 1);
         if (--t->timer1 <= 0) {
             AlphaHunter_ChooseNextAction(t);

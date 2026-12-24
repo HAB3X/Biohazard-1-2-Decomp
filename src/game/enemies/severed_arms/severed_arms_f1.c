@@ -40,7 +40,7 @@ void SeveredArms_WaitForHold(Thing *t) {
         } else {
             SeveredArms_SetMotion(t, 7);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         target->unkB1C[2] = 0x62;
         return;
     }

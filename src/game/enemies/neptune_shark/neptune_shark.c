@@ -21,7 +21,7 @@ void Neptune_WaitForPlayerStep(Thing *t) {
         t->tellOthers = 0x1C;
     case 0:
         t->act[2] = 1;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->moveFlags = 7;
         break;
     case 1:

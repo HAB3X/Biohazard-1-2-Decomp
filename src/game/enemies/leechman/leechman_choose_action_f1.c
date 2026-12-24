@@ -53,11 +53,12 @@ void Leechman_PlayMotion(Thing *t, s32 motion,
             blend = 0.0f;
         }
         if ((cur == 2 || cur == 3) && (motion == 14 || motion == 0)) {
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(t);
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -107,7 +108,7 @@ void Leechman_ChooseIdleStep(Thing *t) {
     t->act[0] = 1;
     t->act[1] = t->nextStep;
     Leechman_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Picks the next action toward its target: an attack (action 2) when it may and the target is in reach, else going for
@@ -179,7 +180,7 @@ void Leechman_ChooseAction(Thing *t) {
         ((Leechman *)t)->unkD2E = 0;
     }
     Leechman_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts an action at a step.
@@ -192,7 +193,7 @@ void Leechman_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     Leechman_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 s32 test_actor_target_floor_bit_clear(Thing *t);

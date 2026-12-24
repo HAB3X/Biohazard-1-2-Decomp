@@ -105,6 +105,14 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_KeepHidden` | Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 0xD; in our own room it tries every 10 seconds, with one chance in two, to go to step 0xE |
 | `Scissortail_FindTarget` | Looks for a target for an enemy in our own room whose set is triggered; returns 1 when it has one |
 
+### [scissortail_choose_action_f2.c](scissortail_choose_action_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Scissortail_ChooseTargetActionF2` | Chooses floor or wall attack/approach step from target range and bearing |
+
 ### [scissortail_dispatch.c](scissortail_dispatch.c)
 
 | Function | What it does |
@@ -135,6 +143,22 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | Function | What it does |
 |---|---|
 | `start_surface_turn` | Remembers what the scissortail was doing and starts turning onto another surface, at the given sub-step |
+
+### [scissortail_init_hit_and_walls.c](scissortail_init_hit_and_walls.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_Init` | Action 0 of the scissortail: sets up its model matrix, collision spheres, wall or floor posture, and starting action (hidden in action 5, dead in action 4, or ... |
+| `Scissortail_TakeHit` | Answers a hit on the scissortail: notes the attacker, plays the hit effect and sound and applies the damage (a kill or a knockdown marks its enemy set) |
+| `Scissortail_PickStepVariantF2` | Picks act[3], the variant of the current action and step: at random for most, by which side its target is on for action 1 step 9, by the distance to its target ... |
+| `Scissortail_CanStepSideways` | Probes a sideways segment on the scissortail's surface; when the probe drops below its floor height or misses a supporting surface, starts a turn or retreat ... |
+
+### [scissortail_leap_and_grab.c](scissortail_leap_and_grab.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_LeapDownAttack` | Attack step 2, as func_00626050 from a wall or ceiling: waits out its crouch plus the motion's length, then springs off (motion 0x14) at 15.625 units a frame ... |
+| `Scissortail_GrabTarget` | Attack step 3: grabs its target |
 
 ### [scissortail_reactions.c](scissortail_reactions.c)
 

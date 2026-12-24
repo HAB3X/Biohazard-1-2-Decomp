@@ -39,7 +39,7 @@ void TentacleTip_RunMoveAction(Thing *t) {
         TentacleTip_PickTarget(t);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -58,15 +58,15 @@ void TentacleTip_RunMoveAction(Thing *t) {
 void TentacleTip_WaitStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0) {
             TentacleTip_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -78,7 +78,7 @@ void TentacleTip_RunAttackAction(Thing *t) {
     f32 s;
 
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -95,9 +95,9 @@ void TentacleTip_RunAttackAction(Thing *t) {
 void dispatch_variant_f_terminal_action_four(Thing *t) {
     f32 s;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -115,7 +115,7 @@ void dispatch_variant_f_terminal_action_four(Thing *t) {
 void dispatch_variant_f_persistent_hidden(Thing *t) {
     f32 s;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x100;
     if (t->act[2] == 0) {
         t->color[2] = 0xFF;
@@ -132,12 +132,12 @@ void dispatch_variant_f_persistent_hidden(Thing *t) {
 /* Stays hidden until its target is within 200, then starts action 5, step 7 and tells the others.
    File 1 only. */
 void TentacleTip_WaitHiddenForTarget(Thing *t) {
-    t->moveFlags |= 1;
-    t->noFloor = 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         break;
     case 1:
         if (t->target != NULL && t->targetDist < 200.0f) {
@@ -153,12 +153,14 @@ void TentacleTip_WaitHiddenForTarget(Thing *t) {
 /* Hides it and sets the flags that take it out of play.
    Both games. */
 void TentacleTip_Hide(Thing *t) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
-    t->visible = 0;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
+    t->visible = 0; /* not drawn */
     if (t->act[2] == 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
     }
 }
 

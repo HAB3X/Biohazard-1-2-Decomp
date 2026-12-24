@@ -45,9 +45,9 @@ void RustedRods_Update(Thing *t) {
             }
             t->enemyFlags |= 0x100;
             t->moveFlags = 0x17;
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             t->tellOthers = 0;
-            t->enemyFlags |= 0x201;
+            t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
             D_006D5B70[t->act[0]](t);
             RustedRods_SendActionOnline(t);
         }
@@ -60,20 +60,20 @@ void RustedRods_Update(Thing *t) {
 void RustedRods_SetUpFromParent(DrawObjFull *o) {
     if (o->unk4[0] == 0) {
         o->act[0] = 1;
-        o->visible = 1;
+        o->visible = 1; /* drawn */
         o->unk1D8 = gSharedHitShapes[0];
         start_motion_on_unmarked_tracks(o, 0, 0, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     } else {
         Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)o->unk50);
         o->act[0] = 3;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         o->unk90 = -0x2000;
         o->unk1D8 = gSharedHitShapes[0];
         ((VariantView *)o)->variantA = random_number(2) & 3;
         ((VariantView *)o)->variantB = random_number(0) & 7;
         start_motion_on_unmarked_tracks(o, 1, 0, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->unk554[0] = gRustedRodsOwner->unk554[0];
         o->unk31[2] = gRustedRodsOwner->unk31[2];
     }
@@ -87,7 +87,7 @@ void RustedRods_SetUpFromParent(DrawObjFull *o) {
 void RustedRods_RunFirstStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
     } else {
         D_0023A808[o->act[1]](o);
     }
@@ -108,47 +108,47 @@ void RustedRods_SyncMotion(DrawObjFull *o) {
     case 0:
         if (o->motionTracks[0].motion != 0x64) {
             start_motion_on_unmarked_tracks(o, 0, 10, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         break;
     case 2:
         if (o->motionTracks[0].motion != 0x71) {
             start_motion_on_unmarked_tracks(o, 2, 10, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         break;
     case 3:
         if (o->motionTracks[0].motion != 0x6F) {
             start_motion_on_unmarked_tracks(o, 3, 10, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         break;
     case 4:
         if (o->motionTracks[0].motion != 0x70) {
             start_motion_on_unmarked_tracks(o, 4, 0, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         break;
     case 5:
         if (o->motionTracks[0].motion != 0x72) {
             start_motion_on_unmarked_tracks(o, 5, 0, 0.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
         break;
     }
-    Actor_AdvanceMotionTracks(o, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(o, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
 /* Hides the rods.
    File 1 only. */
 void RustedRods_Hide(DrawObjFull *o) {
-    o->visible = 0;
+    o->visible = 0; /* not drawn */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
@@ -158,7 +158,7 @@ void RustedRods_Hide(DrawObjFull *o) {
 void RustedRods_RunSecondStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
     } else {
         D_0023A80C[o->act[1]](o);
     }
@@ -173,7 +173,7 @@ void RustedRods_FallAndStrike(DrawObjFull *o) {
 
     if (owner->step3Phase != 1 || gRustedRodsOwner->act[0] == 4) {
         o->act[0] = 3;
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         o->contactFlags |= 1;
         return;
     }
@@ -188,24 +188,24 @@ void RustedRods_FallAndStrike(DrawObjFull *o) {
         break;
     case 1:
         if (--o->timer0 <= 0) {
-            o->act[2]++;
-            o->visible = 1;
+            o->act[2]++; /* on to the next piece */
+            o->visible = 1; /* drawn */
             start_motion_on_unmarked_tracks(o, 1, 0, 0.0f);
             v->step = 1;
             v->timer = 10 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (set_flag_or_sound_on_frame_crossing(2, o, 0, 0x48, 1.0f) != 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         Enemy_PlayVariedSoundAtFrame(4, o, 0, 1, 1.0f);
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
             o->act[0] = 3;
-            o->visible = 0;
+            o->visible = 0; /* not drawn */
             o->contactFlags |= 1;
         }
         break;

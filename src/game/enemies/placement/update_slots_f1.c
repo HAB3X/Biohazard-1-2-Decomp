@@ -45,7 +45,7 @@ EnemyStep D_006D7110[30] = {
     /* Rat */                   Enemy_RunActionByParity,
     /* Crow */                  Crow_Update,
     /* Giant bee */             GiantBee_Update,
-    /* Giant spider */          update_actor_6cf0c0_alignment_contacts_state_and_root_motion_candidate,
+    /* Giant spider */          GiantSpider_Update,
     /* Giant moth */            Moth_Update,
     /* Caterpillar */           Caterpillar_Update,
     /* Crowd */                 Crowd_Update,

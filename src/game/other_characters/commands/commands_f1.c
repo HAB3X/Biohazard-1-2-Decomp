@@ -127,7 +127,7 @@ void Npc_InitRoomRouteCommandStep1(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
@@ -135,7 +135,7 @@ void Npc_InitRoomRouteCommandStep1(Npc *n) {
    File 1 only. */
 void NpcCE_Start(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
@@ -190,7 +190,7 @@ void dispatch_room_one_two_script(Npc *n) {
                     n->wayStep[0] = 0;
                 }
                 n->way = 0;
-                n->visible = 1;
+                n->visible = 1; /* drawn */
             }
             break;
         }
@@ -227,7 +227,7 @@ void wait_global400_then_advance(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
@@ -291,7 +291,7 @@ void initialize_room_route_command_reset(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
@@ -300,7 +300,7 @@ void initialize_room_route_command_reset(Npc *n) {
    File 1 only. */
 void NpcCB_Start(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
@@ -379,7 +379,7 @@ void Npc_RunScenario29Job(Thing *t) {
                     v->heldB = 0;
                 }
                 v->held = 8;
-                t->visible = 1;
+                t->visible = 1; /* drawn */
             }
             v->step++;
             break;
@@ -398,7 +398,7 @@ void Npc_RunScenario29Job(Thing *t) {
                         v->heldB = 0;
                     }
                     v->held = 8;
-                    t->visible = 1;
+                    t->visible = 1; /* drawn */
                 }
             }
             break;

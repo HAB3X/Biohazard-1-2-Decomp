@@ -48,7 +48,7 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
         } else {
             SeveredArms_SetMotion(a, 7);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         target->unkB36 = 0x62;
         return;
     }

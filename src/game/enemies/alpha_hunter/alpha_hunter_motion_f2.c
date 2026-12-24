@@ -15,6 +15,6 @@ void AlphaHunter_ChangeMotionNoBlendF2(DrawObjFull *o, s32 motion) {
     if (o->motion != motion) {
         Enemy_StartMotionLayers(o, motion, 0.0f, 0.0f);
     } else {
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
     }
 }

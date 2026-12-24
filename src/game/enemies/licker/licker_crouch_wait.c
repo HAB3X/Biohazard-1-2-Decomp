@@ -33,7 +33,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (o->motion == 0x21) {
             blend = 22.0f;
         }
@@ -46,7 +46,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
             Licker_SetMotion(o, 5, blend);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         frames = o->timer1 - 1;
@@ -54,7 +54,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
         if ((s16)frames < 0) {
             Licker_ChooseNextAction(o);
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         o->act[2] = 1;
@@ -67,7 +67,7 @@ void Licker_CrouchWaitStep(DrawObjFull *o) {
             Licker_SetMotion(o, 5, 22.0f);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 10:
         o->act[2] = 0;

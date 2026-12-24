@@ -20,7 +20,7 @@
    File 2 only. */
 s32 handle_zone_action_phase(ActorD *a) {
     if (Char_DoZoneAction(a, 0) != 0) {
-        Char_SendUpdate(a, 3);
+        Char_SendUpdate(a, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
     if (a->unkBB4 != 0) {
@@ -33,15 +33,16 @@ s32 handle_zone_action_phase(ActorD *a) {
         return 1;
     }
     if (a->unkF88 & 0x10) {
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         return 1;
     }
     if (a->unkF88 & 0x20) {

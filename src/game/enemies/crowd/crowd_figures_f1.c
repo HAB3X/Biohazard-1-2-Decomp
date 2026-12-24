@@ -15,7 +15,7 @@ typedef struct {
     s8 partCount;           /* 0xCD9 */
 } CrowdOwner;
 
-extern s8 D_0023BF40;               /* figures used */
+extern s8 gCrowdFigureCount;               /* figures used */
 
 f32 Angle_Sin16(s16 a);
 
@@ -46,12 +46,12 @@ void Crowd_SwayFigures(u8 *t) {
 CrowdPart *Crowd_TakeFigure(s8 type) {
     CrowdPart *part;
 
-    if (D_0023BF40 >= 32) {
+    if (gCrowdFigureCount >= 32) {
         return NULL;
     }
-    memset(&gCrowdFigures[D_0023BF40], 0, sizeof(CrowdPart));
-    part = &gCrowdFigures[D_0023BF40];
+    memset(&gCrowdFigures[gCrowdFigureCount], 0, sizeof(CrowdPart));
+    part = &gCrowdFigures[gCrowdFigureCount];
     part->type = type;
-    D_0023BF40++;
+    gCrowdFigureCount++;
     return part;
 }

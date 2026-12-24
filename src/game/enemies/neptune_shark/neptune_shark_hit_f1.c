@@ -130,7 +130,7 @@ s32 Neptune_TakeHit(Thing *t) {
     gEnemySets[t->set].hp = t->hp;
     Player_ClearFrameCounterD2C(D_0023BFA8);
     if (result == 1) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->act[0] = NEPTUNE_SHARK_ACT_DIE_AND_FLOAT;
         t->act[1] = 0;
         t->act[2] = 0xFF;
@@ -169,8 +169,8 @@ void Neptune_SendActionOnline(Thing *t) {
    frames.
    File 1 only. */
 void Neptune_DieAndFloat(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (t->act[2]) {
     case 0:
         Enemy_RunHitReaction(t, t->kind);
@@ -195,7 +195,7 @@ void Neptune_DieAndFloat(Thing *t) {
         }
         break;
     default:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
     switch (t->act[3]) {
@@ -210,7 +210,7 @@ void Neptune_DieAndFloat(Thing *t) {
         }
         break;
     case 2:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->pos[1] += t->accel[0];
         t->vel[1] += t->accel[1];
         if (t->accel[2] <= t->pos[1]) {
@@ -219,7 +219,7 @@ void Neptune_DieAndFloat(Thing *t) {
         }
         break;
     default:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         break;
     }
 }

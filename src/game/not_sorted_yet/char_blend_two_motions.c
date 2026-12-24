@@ -91,7 +91,7 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
             NULL, &D_006D7C60[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_RunStepByType);
         if (e != NULL) {
             u32 bones = (u32)((Slot1468 *)o->model)->blockTable;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->unk4 = idx;
             e->timer3 = dur;
             e->target = *(void **)(bones + bone * 4);
@@ -137,7 +137,7 @@ void Enemy_DripBlood(Thing *o, u8 *counter) {
         e = Effect_Spawn(NULL, &D_00719BA0[idx].x, 0xFFFE, 0x69, 0, 0x1A593, Effect_RunStepByType);
         if (e != NULL) {
             u32 bones = (u32)((Slot1468 *)o->model)->blockTable;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->unk4 = idx;
             e->timer3 = D_00719C80[kind].dur;
             e->target = *(void **)(bones + bone * 4);

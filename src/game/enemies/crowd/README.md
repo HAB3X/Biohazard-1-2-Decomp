@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Crowd_ClearFigures` | Empties the table of figures and the four work areas beside it, and their counters |
+| `Crowd_ClearFigures` | Empties both crowd tables |
 
 ### [crowd_figures_f1.c](crowd_figures_f1.c)
 

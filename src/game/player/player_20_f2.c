@@ -40,13 +40,13 @@ static inline u8 Pick_Step(u16 roll) {
 void func_005D7F70(ActorD *a) {
     s32 slot;
 
-    a->moveFlags |= 1;
+    a->moveFlags |= 1; /* for this frame: walls do not stop it */
     a->unkCB0 |= 0x301;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->motion = -1;
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         Enemy_SetSpawnSpot(a, 2, 1);
         if (!(D_0048FFF8[0] & 8)) {
             EvFlag_PutAsOurs(0x43, 1);
@@ -83,10 +83,10 @@ void func_0062D980(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 1;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 1; /* drawn */
         Scissortail_StartMotion(a, 8);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
@@ -113,7 +113,7 @@ void func_0062D980(ActorD *a) {
             gEnemySets[slot].hiddenStep = 0;
             Enemy_SendChangedMessage(a, 0x32, slot);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

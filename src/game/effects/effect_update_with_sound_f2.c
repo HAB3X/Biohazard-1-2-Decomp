@@ -26,10 +26,10 @@ void Effect_UpdateWithSound(EffectChild *e) {
 
     if (e->started == 0) {
         if (--e->delay >= 0) {
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             return;
         }
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->started = 1;
         e->sounded = 0;
     }

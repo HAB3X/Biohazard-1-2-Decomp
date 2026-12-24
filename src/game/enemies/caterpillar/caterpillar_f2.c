@@ -94,13 +94,13 @@ void Caterpillar_RunAction6(Thing *t) {
    File 2 only. */
 void Caterpillar_WaitThenAppear(ActorF2 *a) {
     a->moveFlags = 7;
-    a->enemyFlags |= 0x201;
-    a->noHitTimer = 0xFF;
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
     a->unkD89 = 1;
     switch (a->act[2]) {
     case 0xFF:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (gEnemySets[a->set].released != 0) {
             a->act[2] = 1;
             a->timer0 = 0x3C / gFrameStep * gEnemySets[a->set].startDelay;
@@ -111,22 +111,22 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
         }
         break;
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->timer0 = 0x3C / gFrameStep * gEnemySets[a->set].startDelay;
         gEnemySets[a->set].hiddenStep = 0;
         a->unkC48 = 0;
         break;
     case 1:
         if (--a->timer0 < 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0xA, 0, 0.0f, 10.0f);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0x10, 0, 0.0f, 0.0f);
         }
         break;
@@ -202,44 +202,45 @@ u8 Caterpillar_CanKeepTarget(ActorF2 *a) {
    File 2 only. */
 void Caterpillar_ClimbAway(ActorF2 *a) {
     a->moveFlags = 7;
-    a->enemyFlags |= 0x201;
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (a->act[2]) {
     case 0xFF:
         a->unkC54 = 0x40;
     case 0:
         a->unkC9E = 1;
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
             a->act[2] = 1;
             a->contactFlags |= 1;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 0xE, 0, 14.0f, 10.0f);
         }
         a->unkD87--;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (!(a->motionTracks < 20.0f)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 9, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->pos[1] = 400.0f;
             Caterpillar_SetMotion(a, 0x10, 0, 0.0f, 0.0f);
         }
         if (!(a->motionTracks < 26.0f)) {
-            a->noFloor = 1;
+            a->noFloor = 1; /* it is not put on the floor */
             a->moveFlags = 1;
-            a->noHitTimer = 0xFF;
+            a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         }
         break;
     case 3:
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
             a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
             a->act[1] = 8;
@@ -316,7 +317,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 56.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             if (Caterpillar_IsPlayerNearAfterFrame(a, 56.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
                 func_0069E9E0(a, 1);
@@ -327,7 +328,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
@@ -357,14 +358,14 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 50.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, a->act[1] == 6 ? 0xD : 0x12, 0, 12.0f, 10.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 54.0f) != 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             if (Caterpillar_IsPlayerNearAfterFrame(a, 54.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
                 func_0069E9E0(a, 1);
@@ -375,7 +376,7 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
@@ -393,7 +394,7 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
 void Caterpillar_LungeAttack(ActorF2 *a) {
     s16 left;
 
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0xFF:
     case 0:
@@ -407,18 +408,18 @@ void Caterpillar_LungeAttack(ActorF2 *a) {
         a->contactFlags |= 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left <= 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0xF, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
-        a->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
             if (a->unkD82 != 0) {
                 a->act[0] = CATERPILLAR_ACT_RUN_HURT_ACTION;
@@ -428,14 +429,14 @@ void Caterpillar_LungeAttack(ActorF2 *a) {
                 Enemy_SwitchTargetToAttacker(a, a->unkC41);
                 a->unkD82 = 0;
             } else {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
                 Caterpillar_SetMotion(a, 0x10, 0, 0.0f, 0.0f);
                 Actor_ClearTrackRestartMarks(&a->actor);
             }
         }
         break;
     case 3:
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
             a->act[0] = 5;
             a->act[1] = 0;
@@ -456,14 +457,15 @@ void Caterpillar_NoHurtStep(void) {
    gets up with motion 0x18 and picks the next move.
    File 2 only. */
 void Caterpillar_KnockedDown(ActorF2 *a) {
-    a->moveFlags |= 4;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
-    a->enemyFlags |= 0x201;
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (a->act[2]) {
     case 0:
         Enemy_RunHitReaction(a, a->kind);
     case 0xFF:
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Caterpillar_SetMotion(a, 0x1A, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(&a->actor);
@@ -475,21 +477,21 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
         a->unkD7E = 0;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (--a->timer2 <= 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0x18, 0, 0.0f, 10.0f);
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
             func_0069E9E0(a, 0);
         }
@@ -501,10 +503,10 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
    After a second the first variant raises event flag 0x3D.
    File 2 only. */
 void Caterpillar_Die(ActorF2 *a) {
-    a->moveFlags |= 4;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
-    a->enemyFlags |= 0x201;
+    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     D_24B1F0 = (ActorF2 *)a->unk11C;
     switch (a->act[2]) {
     case 0:
@@ -521,22 +523,22 @@ void Caterpillar_Die(ActorF2 *a) {
         Caterpillar_SetMotion(a, 0x16, 0, 0.0f, 10.0f);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (!(a->motionTracks < 44.0f)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0x1B, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Caterpillar_SetMotion(a, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     default:
-        a->moveFlags |= 1;
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        a->moveFlags |= 1; /* for this frame: walls do not stop it */
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
     if (--a->timer1 <= 0) {
@@ -550,9 +552,9 @@ void Caterpillar_Die(ActorF2 *a) {
 /* Action 8. Hides the enemy and takes it out of play.
    File 2 only. */
 void Caterpillar_Hide(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkC55 = 0;
 }
 
@@ -575,7 +577,7 @@ void Caterpillar_GlideToSentPose(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 20;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
@@ -588,7 +590,7 @@ void Caterpillar_GlideToSentPose(ActorF2 *a) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;
@@ -666,6 +668,7 @@ s32 Caterpillar_TryMoveAtTarget(ActorF2 *a) {
         a->act[1] = 2;
         a->act[2] = 0xFF;
         a->act[3] = 0;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         if (a->unk1F2 == 0x6E) {
             Caterpillar_SetMotion(a, 3, 0, 16.0f, 10.0f);
@@ -823,14 +826,14 @@ void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend)
             }
             start_motion_on_unmarked_tracks(a, (s16)motion, 0,
                                                                                                 start);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
             return;
         }
         start_motion_on_unmarked_tracks(a, (s16)motion, (s32)blend,
                                                                                             start);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     } else {
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     }
 }
 

@@ -167,6 +167,14 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 | `Effect_UpdateSimple` | Updates an effect that samples its parts until its time is below 0 and then frees it; the first call places it at its offset and, with the random-yaw flag, ... |
 | `Effect_UpdateThenFadeOnEventFlag` | Waits for an event flag, plays a sound, then fades the effect out at an accelerating rate and releases it |
 
+### [effect_update_fog_flash_f1.c](effect_update_fog_flash_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_UpdateFogFlash` | Flashes the room's ambient colour offset and pushes the fog planes outward over 10 frames, then eases both back to the room's light settings over 90 frames and ... |
+
 ### [effect_update_with_sound_f2.c](effect_update_with_sound_f2.c)
 
 **File 2 only.**

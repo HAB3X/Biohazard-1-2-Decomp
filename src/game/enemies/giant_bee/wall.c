@@ -84,7 +84,7 @@ static inline void turn_onto_wall(Enemy *t, const Vec3 *hit, const Vec3 *normal,
     } else {
         t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
     }
-    t->moveFlags |= 1;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
     t->pos[0] = hit->x + normal->x * radius;
     t->pos[1] = hit->y + normal->y * radius;
     t->pos[2] = hit->z + normal->z * radius;

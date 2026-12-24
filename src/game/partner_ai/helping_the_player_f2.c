@@ -241,21 +241,42 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     return r;
 }
 
-/* The partner's step bringing the lead his item (unk10AC): walks to him (and back to where he was), waits
-   within 200, and hands over; gives up when the lead is busy or gone or the item is.
-   File 2 only. */
-s32 run_partner_bring_item_step(DrawObjFull *o) {
-    s32 wait = 0;
-    DrawObjFull *lead = gPlayers;
-    f32 dist = gCharRelations[o->kind][lead->kind].dist;
-    Vec3 pos;
-    s32 place;
+/* A computer-run partner brings the lead player an item.
 
-    o->unk108A = 0;
-    o->f2_unk_10B2 = WAIT_FRAMES(0x1C20, 0x1C20);
+   What the player sees: the partner calls out, walks over to you, stops beside you and hands the item over. If you have
+   walked off it follows to where you were. It gives up if you are busy, in another room, or the item is gone.
+   When the game runs it: once a frame while "bring the item" is the partner's goal.
+   In: o, the partner. The item is the one noted in o->unk108C[0]. The "lead" is the human player (gPlayers[0]).
+   Out: 1 when the hand-over was done this frame, otherwise 0.
+
+   The pieces, by the number in o->thinkStep[0]:
+        0  call out (runs straight on into piece 1)
+        1  if the lead is within 200 units, go to the hand-over; if not, set off towards the lead
+        2  walk; on arriving, if the lead has moved away, set off to where the lead stood
+        3  walk there; if still not near, try again from piece 1 once, then give up
+        4  wait for the hand-over move to begin (runs straight on into 5 when it has)
+        5  wait up to 150 frames (runs straight on into 6)
+        6  when the move is over, hand the item over and end
+
+   Games: File 2 only.
+   Versions: Japanese. */
+s32 run_partner_bring_item_step(DrawObjFull *o) {
+    s32 wait = 0; /* 1 when something stops the partner from going on this frame */
+    DrawObjFull *lead = gPlayers; /* the lead player */
+    f32 dist = gCharRelations[o->kind][lead->kind].dist; /* how far the partner is from the lead */
+    Vec3 pos; /* a place to walk to */
+    s32 place; /* which of the room's standing places that is */
+
+    o->unk108A = 0; /* clear a counter of the partner's (what it counts is not known yet) */
+    /* Set a timer of the partner's to 7200 frames, half that at 30 frames a second (what it times is not known yet). */
+    o->f2_unk_10B2 = WAIT_FRAMES(7200, 7200);
+    /* Five things stop the partner. One: something in the list 0x986 has happened that should break off its thinking
+       (the list's bits are not all named yet). */
     if (test_single_actor_goal_interruption_mask(o, 0x986)) {
         wait = 1;
     }
+    /* Two: the partner itself is doing one of the things numbered 0x21 to 0x24 (what others see it doing; these four
+       are not named yet). */
     switch (o->motionKind) {
     case 0x21:
     case 0x22:
@@ -264,15 +285,21 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
         wait = 1;
         break;
     }
+    /* Three: the lead is busy. */
     if (Partner_OtherIsBusy(o, lead)) {
         wait = 1;
     }
+    /* Four: the lead is in another room. */
     if (lead->room != o->room) {
         wait = 1;
     }
+    /* Five: the partner no longer has the item (the look-up answers 0xFF for "not there"; the function has no name
+       yet). */
     if ((u8)func_005C5EC0(o, o->unk108C[0]) == 0xFF) {
         wait = 1;
     }
+    /* Stopped. If the hand-over move (0x15) is already under way, let it finish: jump to piece 5, and end the moving
+       step early if it is step 9. If not, drop the goal altogether. */
     if (wait) {
         if (o->motionKind == 0x15) {
             o->thinkStep[0] = 5;
@@ -287,13 +314,17 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
     }
     switch (o->thinkStep[0]) {
     case 0:
+        /* Piece 0: allow one retry (thinkTimer) and say the line for this situation (ad-lib 0xE, by chance). */
         o->thinkTimer[0] = 1;
         Partner_QueueAdLib(o, 0xE);
     case 1:
+        /* No "break" above: straight on into piece 1. Near enough (200 units): go to the hand-over, moving step 9. */
         if (dist <= 200.0f) {
             o->thinkStep[0] = 4;
             Partner_SetAction(o, 9);
         } else {
+            /* Too far: remember where the lead stands now, find the room's standing place nearest to the lead, and set
+               off for it (moving step 2). If there is no such place, or no way to it, give up the goal. */
             o->thinkStep[0]++;
             pos = *(Vec3 *)lead->pos;
             D_008055E0[o->kind] = pos;
@@ -311,17 +342,20 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
         }
         break;
     case 2:
+        /* Piece 2: walk one step. A negative answer is "cannot get there": give up. */
         o->navResult = advance_single_actor_navigation(o);
         if (o->navResult < 0) {
             Partner_SetAction(o, 0);
             Partner_SetGoal(o, 0);
             return 0;
         }
+        /* Near the lead and not busy: go to the hand-over. */
         if (dist <= 200.0f) {
             if (!Partner_IsBusy(o)) {
                 o->thinkStep[0] = 4;
                 Partner_SetAction(o, 9);
             }
+        /* Arrived (answer 1) but the lead is not near: set off for the spot where the lead stood. */
         } else if (o->navResult == 1 && o->aiStep == 0) {
             o->thinkStep[0]++;
             pos = D_008055E0[o->kind];
@@ -333,17 +367,21 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
         }
         break;
     case 3:
+        /* Piece 3: walk one step; give up if it cannot get there. */
         o->navResult = advance_single_actor_navigation(o);
         if (o->navResult < 0) {
             Partner_SetAction(o, 0);
             Partner_SetGoal(o, 0);
             return 0;
         }
+        /* Near the lead and not busy: go to the hand-over. */
         if (dist <= 200.0f) {
             if (!Partner_IsBusy(o)) {
                 o->thinkStep[0] = 4;
                 Partner_SetAction(o, 9);
             }
+        /* Arrived and the lead is still not near: with the retry left, start again from piece 1; without it, give up.
+           */
         } else if (o->navResult == 1 && o->aiStep == 0) {
             if (o->thinkTimer[0] == 0) {
                 Partner_SetGoal(o, 0);
@@ -354,12 +392,14 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
         }
         break;
     case 4:
+        /* Piece 4: wait until the hand-over move (0x15) has begun. */
         if (o->motionKind != 0x15) {
             break;
         }
-        o->thinkTimer[0] = 0x96;
+        o->thinkTimer[0] = 150; /* then allow it 150 frames */
         o->thinkStep[0]++;
     case 5:
+        /* No "break" above: straight on into piece 5. When the 150 frames are up, end the moving step. */
         if (o->thinkTimer[0] == 0) {
             o->thinkStep[0]++;
             o->moveSubStep[0] = 2;
@@ -367,6 +407,9 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
             o->thinkTimer[0]--;
         }
     case 6:
+        /* No "break" above: straight on into piece 6. Once the move is over and the moving step has ended, ask for
+           every kind of hand-over (the four bits of 0xF) and carry one out. If one was done, answer 1; if none, drop
+           the goal. */
         if (o->motionKind != 0x15 && o->aiStep == 0) {
             o->inventoryEvents = 0xF;
             if (Partner_ServiceInventoryEvents(o)) {

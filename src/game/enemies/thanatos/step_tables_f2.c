@@ -22,17 +22,17 @@ EnemyStep D_0074C830[12] = {
 EnemyStep jtbl_0074C860[5] = {
     func_006CF660,
     Thanatos_StepTurnAround,
-    func_006CFE00,
-    func_006CFE00,
-    func_006D01E0,
+    func_006BFE80,
+    func_006BFE80,
+    func_006C0220,
 };
 
 /* Attacks. */
 EnemyStep D_0074C890[4] = {
-    func_006D0E80,
-    func_006D0E80,
+    Thanatos_StrikeStepF2,
+    Thanatos_StrikeStepF2,
     Thanatos_TurnAndWatchTarget,
-    func_006D0E80,
+    Thanatos_StrikeStepF2,
 };
 
 /* After a hit. */
@@ -54,7 +54,7 @@ EnemyStep D_0074C878[3] = {
 
 /* Entering the room. */
 EnemyStep jtbl_0074C8B8[3] = {
-    func_006D38B0,
+    Thanatos_StepDoorBreakthroughF2,
     func_006D3D60,
     Thanatos_WaitThenChooseNext,
 };

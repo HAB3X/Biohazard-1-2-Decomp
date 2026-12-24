@@ -52,7 +52,7 @@ void Zombie_LieForAWhile(Thing *t) {
 /* Starts the zombie's grab: goes to the next sub-step and sets a one-second timer.
    File 2 only. */
 void Zombie_StartGrabPull(ActorF2 *a) {
-    a->act[2]++;
+    a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep;
     a->unkC9E = 1;
 }

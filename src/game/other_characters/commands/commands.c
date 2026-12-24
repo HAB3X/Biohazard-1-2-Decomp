@@ -43,7 +43,7 @@ void idle_then_advance_script_phase(Actor *t) {
                 FIELD(t, u8, VER(0xFB8, 0xFD4)) = 0;
             }
             *(u8 *)((s32)t + VER(0xFB7, 0xFD3)) = 0;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
         v->phase++;
     case 1:

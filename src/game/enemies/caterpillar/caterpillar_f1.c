@@ -63,20 +63,20 @@ void Caterpillar_Update(Thing *t) {
    File 1 only. */
 void Caterpillar_GlideToSentPose(Thing *t) {
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->slideTime = 20;
         t->slideStep[0] /= t->slideTime;
         t->slideStep[1] /= t->slideTime;
         t->slideStep[2] /= t->slideTime;
         t->slideTurn /= t->slideTime;
         Caterpillar_SetMotion(t, 0.0f, 10.0f, 4, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         if (--t->slideTime <= 0) {
@@ -104,8 +104,8 @@ void Caterpillar_Init(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0x63;
         t->act[3] = 0;
-        t->visible = 0;
-        t->noHitTimer = 0xFF;
+        t->visible = 0; /* not drawn */
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->hitShape = D_0023A840[1];
         return;
     }
@@ -129,20 +129,20 @@ void Caterpillar_Init(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->timer0 = (60 / gFrameStep) * gEnemySets[t->set].startDelay;
         t->floorY = Coll_GetFloorHeight(t->pos, &kind, 1);
         Caterpillar_SetMotion(t, 0.0f, 0.0f, 0xE, 0);
         break;
     }
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->castsShadow = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->skipRootMotion = 0;
     t->unkCE6 = 0;
     t->enemyFlags = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->nextNode = 0;
     t->node = 0;
     t->targetIndex = 0;

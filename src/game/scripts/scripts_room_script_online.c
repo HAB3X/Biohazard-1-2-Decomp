@@ -16,6 +16,7 @@
 #include "game_scripts_decls.h"
 #include "game_setup.h"
 #include "room_model_turn.h"
+#include "world_state.h"
 
 typedef s32 (*ScriptOp)(u32 *args);
 
@@ -281,7 +282,7 @@ void set_first_script_flag_in_selected(u32 n) {
     if (p == 0) {
         gWorldState.flags[n >> 5] |= 1 << (n & 0x1F);
         D_0048AC50[n >> 5] |= 1 << (n & 0x1F);
-        D_0048AC90[0][n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flagBanks[2][n >> 5] |= 1 << (n & 0x1F);
     } else {
         D_0048ABD0[p][n >> 5] |= 1 << (n & 0x1F);
     }
@@ -293,7 +294,7 @@ void set_second_script_flag_in_selected(u32 n) {
     s32 p = gScriptPlayerNo;
 
     if (p == 0) {
-        D_0048ACD0[n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flagBanks[3][n >> 5] |= 1 << (n & 0x1F);
         D_0048AD10[n >> 5] |= 1 << (n & 0x1F);
         D_0048AD50[n >> 5] |= 1 << (n & 0x1F);
     } else {
@@ -311,7 +312,7 @@ void clear_first_script_flag_in_selected(u32 n) {
         mask = ~(1 << (n & 0x1F));
         gWorldState.flags[n >> 5] &= mask;
         D_0048AC50[n >> 5] &= mask;
-        D_0048AC90[0][n >> 5] &= mask;
+        gWorldState.flagBanks[2][n >> 5] &= mask;
     } else {
         D_0048ABD0[p][n >> 5] &= ~(1 << (n & 0x1F));
     }
@@ -325,7 +326,7 @@ void clear_second_script_flag_in_selected(u32 n) {
 
     if (p == 0) {
         mask = ~(1 << (n & 0x1F));
-        D_0048ACD0[n >> 5] &= mask;
+        gWorldState.flagBanks[3][n >> 5] &= mask;
         D_0048AD10[n >> 5] &= mask;
         D_0048AD50[n >> 5] &= mask;
     } else {

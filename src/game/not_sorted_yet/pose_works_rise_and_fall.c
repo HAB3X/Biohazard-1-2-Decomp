@@ -77,7 +77,7 @@ void tick_rising_pose_work(RisingWork *w) {
     switch (w->state) {
     case 0:
         w->state++;
-        w->visible = 1;
+        w->visible = 1; /* drawn */
         w->speed = kMinusPointEight;
         w->accel = D_00239D58;
         w->timer = 0x3C / gFrameStep * 3;

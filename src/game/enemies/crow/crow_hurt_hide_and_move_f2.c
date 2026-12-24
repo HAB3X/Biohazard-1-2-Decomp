@@ -35,25 +35,25 @@ void Crow_StartActionF2(DrawObjFull *o, s32 act, s32 step);
 void Crow_HurtAndTakeOffStepF2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Crow_SetMotion(o, 0x18, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Crow_SetMotion(o, 0x14, 0.0f);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Crow_SetMotion(o, 0x16, 0.0f);
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Crow_SetMotion(o, 7, 20.0f);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             Crow_StartActionF2(o, 1, 8);
         }
         break;
@@ -66,18 +66,18 @@ void Crow_HurtAndTakeOffStepF2(DrawObjFull *o) {
 void func_005B8B20(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion((DrawObjFull *)t, 0x11, 0.0f);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion((DrawObjFull *)t, 0x14, 0.0f);
         }
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion((DrawObjFull *)t, 0x17, 0.0f);
         }
         break;
@@ -96,10 +96,10 @@ void func_005B8B20(Thing *t) {
 /* Action 5, step 3: hides the crow, takes it out of play and marks its set.
    File 2 only. */
 void Crow_HideStepF2(Thing *t) {
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->moveFlags = 0x1F;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x209;
     FIELD(t, u8, 0xC48) = 3;
     D_0071A05A[t->set * 96] = 3;
@@ -116,21 +116,21 @@ void func_005B96A0(Thing *t) {
    step 8).
    File 2 only. */
 void func_005B96C0(Thing *t) {
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->timer1 = t->params[8] * 10;
         t->unkD27 = 0;
         Crow_SetMotion((DrawObjFull *)t, 7, 20.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         Enemy_SetFullColour((ActorF2 *)t);
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Crow_StartActionF2((DrawObjFull *)t, 1, 8);
         }

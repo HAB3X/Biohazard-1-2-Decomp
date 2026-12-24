@@ -28,12 +28,9 @@
 #include "hit_shapes_decls.h"
 #include "enums/act_thanatos.h"
 #include "thanatos_f1_decls.h"
+#include "game_enemies_thanatos_types.h"
 
 /* The next point of its route. */
-typedef struct {
-    u8 pad0[0xC44];
-    Vec3 goal;              /* 0xC44 */
-} GoalView;
 
 /* The door it is heading for, and where to stand for it. */
 typedef struct {
@@ -87,7 +84,8 @@ void Thanatos_Roam(Thing *t) {
 }
 
 /* Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100.
-   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when func_006C4EE0
+   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when
+   Thanatos_ShouldLeaveForTarget
    says so. Sub-steps 2 and 3 turn it half round when the first node is behind it.
    File 1 only. */
 void Thanatos_WanderStep(Thing *t) {
@@ -180,7 +178,7 @@ void Thanatos_WanderStep(Thing *t) {
                 t->turnSpeed, 0x6AA4, t->unkC84);
         }
         Actor_AdvanceMotionTracks(t, 1.0f);
-        if (func_006C4EE0(t) != 0) {
+        if (Thanatos_ShouldLeaveForTarget(t) != 0) {
             t->act[0] = THANATOS_ACT_ROAM;
             t->act[1] = 4;
             t->act[2] = 0xFF;
@@ -455,9 +453,6 @@ void Thanatos_SlideToSavedSpot(Thing *t) {
     }
 }
 
-typedef struct {
-    s16 v[4];
-} ThanatosRot4;
 
 f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 void Actor_MoveByMotionStep(Thing *t);
@@ -466,7 +461,8 @@ void request_spatial_actor_sound_bank12(Thing *t, s32 se, s32 unused);
 void forward_actor_6f18a0_one(Thing *t);
 s32 Enemy_IsSetInOtherRoom(Thing *t);
 
-/* The Thanatos's update, once a frame. A Thanatos with a def entry runs func_006CFD10 instead. Otherwise it saves
+/* The Thanatos's update, once a frame. A Thanatos with a def entry runs Thanatos_UpdateScripted instead. Otherwise it
+   saves
    where it was, clears the frame's flags and motion move, measures how far its target is, watches for the players
    (not in actions 3, 4 and 10), answers a pending hit (not in actions 0 and 4) and runs the function of its action
    (D_00707AB0). Then it moves by its motion (by its motion's step when D_0023BFE0 is set), roars every 30 frames
@@ -475,7 +471,7 @@ s32 Enemy_IsSetInOtherRoom(Thing *t);
 /* match: the action tests are switches, with the cases in the original's compare order. */
 void Thanatos_Update(Thing *t) {
     if (t->def != 0) {
-        func_006CFD10(t);
+        Thanatos_UpdateScripted(t);
         return;
     }
     gThanatosTarget = t->target;

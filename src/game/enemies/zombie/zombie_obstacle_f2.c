@@ -121,7 +121,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
         v->node = Nav_NextPoint(v->route.v, v->dest.v, v->pos.v);
     }
     Zombie_SetMotionBlend(t, 3, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     v->flag = 1;
 }
 
@@ -158,9 +158,9 @@ void Zombie_StayBesideTargetB(Thing *t) {
 /* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1C.
    File 2 only. */
 void Zombie_TurnGrabSettle(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (!(t->layers[0].frame < 12.0f)) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x1C, 0);
     }
 }
@@ -168,9 +168,9 @@ void Zombie_TurnGrabSettle(Thing *t) {
 /* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1A.
    File 2 only. */
 void Zombie_TurnAttackSettle(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (!(t->layers[0].frame < 12.0f)) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x1A, 0);
     }
 }
@@ -178,9 +178,9 @@ void Zombie_TurnAttackSettle(Thing *t) {
 /* Steps the animation and turns the actor toward its saved facing, moving on when the turn is done.
    File 2 only. */
 void Zombie_TurnAttackFace(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(t->timer2 - t->rot[1]), 0x800) != 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
     }
 }
 
@@ -196,9 +196,9 @@ void Zombie_TurnAttackEnd(Thing *t) {
 /* Steps the animation at 1.5 speed and turns the actor toward its saved facing, moving on when the turn is done.
    File 2 only. */
 void Zombie_TurnToSavedFacingFast(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.5f);
+    Actor_AdvanceMotionTracks(t, 1.5f); /* move the animation on by one frame */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(t->timer2 - t->rot[1]), 0x800) != 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
     }
 }
 
@@ -219,10 +219,10 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
     t->moveFlags = 4;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotion(t, 0x14, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
@@ -243,8 +243,8 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
 void Zombie_RespawnAtRoomPoint(Thing *t) {
     RelocRecord *r;
 
-    t->moveFlags |= 1;
-    t->visible = 0;
+    t->moveFlags |= 1; /* for this frame: walls do not stop it */
+    t->visible = 0; /* not drawn */
     if (gEnemySetTimer[t->set] == 0xFF) {
         r = (RelocRecord *)Epp_LookUpRespawnPoint(t->room, gWorldState.roomVariant[t->room],
                 t->params[9]);
@@ -257,7 +257,7 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
             t->rot[1] = r->yaw;
             t->hp = t->maxHp;
             ((EnemyF2Tries *)t)->tries = 0;
-            t->noFloor = 1;
+            t->noFloor = 1; /* it is not put on the floor */
             Enemy_EnterAction(t, 0xA, r->state);
         }
     }
@@ -270,10 +270,10 @@ void Zombie_GetUpBlendF2(Thing *t) {
     t->moveFlags = 4;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotionBlend(t, 0x14, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
@@ -296,7 +296,7 @@ void Zombie_WaitInDoorway(Thing *t) {
     s16 left;
 
     actor->unkC82 = 1;
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     actor->unkAB8 = 0;
     actor->unkAB9 = 0;
     Char_StartDoorOrPose(1, *(u8 *)&D_0071A054[actor->slot], t);
@@ -314,7 +314,7 @@ void Zombie_WaitInDoorway(Thing *t) {
     status = Switch_GetStatus(
         *(u8 *)&D_0071A054[actor->slot]);
     if (status == 1 || status == 6 || status == 5) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         actor->unk115 |= 1;
         Zombie_SetMotionBlend(t, 0x34, 0);
         return;
@@ -322,7 +322,7 @@ void Zombie_WaitInDoorway(Thing *t) {
     if (actor->unkAB8 != 0) {
         switch (actor->unkAB9) {
         case 7:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             actor->unk115 |= 1;
             Zombie_SetMotionBlend(t, 0x34, 0);
             break;

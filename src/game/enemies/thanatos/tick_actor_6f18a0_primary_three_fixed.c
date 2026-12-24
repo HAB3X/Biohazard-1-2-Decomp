@@ -15,7 +15,7 @@ void Thanatos_ChooseNext(Thing *t);
    event bit 0x40.
    Both games. */
 void Thanatos_FlinchMotion10(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
     case 0xFF:
@@ -32,7 +32,7 @@ void Thanatos_FlinchMotion10(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             if (t->enemyFlags & 0x20) {
                 t->tellOthers = 0x58;

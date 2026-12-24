@@ -114,6 +114,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
         a->unkBB8 &= 0xFDFFFFFF;
         a->unkD36 = 0;
         clear_motion_links_over_node_tree(*(void **)((u8 *)a->model + 0x820));
+        /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;
@@ -159,23 +160,26 @@ void Char_ResetForRoomChange(ActorF2 *a) {
    Zone_CheckLiftFloor with 0: on 1 it plays on from step 2, otherwise it goes to action 1 step 0x34.
    File 2 only. */
 void Player_LiftEnterUp(ActorF2 *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
     a->moveFlags |= 0xF;
     a->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->motionKind = 0x1A;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x205D, 0.0f, a->motion == 0x205C ? 0.0f : 6.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, a->unkBC0) > 0) {
@@ -189,10 +193,10 @@ void Player_LiftEnterUp(ActorF2 *a) {
             a->act[1] = 0x34;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
             break;
         case 1:
-            Actor_AdvanceMotionTracks(a, a->unkBC0);
+            Actor_AdvanceMotionTracks(a, a->unkBC0); /* move the animation on by one frame */
             a->act[2] = 2;
             break;
         default:
@@ -200,7 +204,7 @@ void Player_LiftEnterUp(ActorF2 *a) {
             a->act[1] = 0x34;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
             break;
         }
         break;
@@ -210,23 +214,26 @@ void Player_LiftEnterUp(ActorF2 *a) {
 /* The same steps as Player_LiftEnterUp with motion 0x205E, asking Zone_CheckLiftFloor with 1.
    File 2 only. */
 void Player_LiftEnterDown(ActorF2 *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
     a->moveFlags |= 0xF;
     a->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->motionKind = 0x1A;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x205E, 0.0f, a->motion == 0x205C ? 0.0f : 6.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, a->unkBC0) > 0) {
@@ -240,10 +247,10 @@ void Player_LiftEnterDown(ActorF2 *a) {
             a->act[1] = 0x34;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
             break;
         case 1:
-            Actor_AdvanceMotionTracks(a, a->unkBC0);
+            Actor_AdvanceMotionTracks(a, a->unkBC0); /* move the animation on by one frame */
             a->act[2] = 2;
             break;
         default:
@@ -251,7 +258,7 @@ void Player_LiftEnterDown(ActorF2 *a) {
             a->act[1] = 0x34;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
             break;
         }
         break;
@@ -264,34 +271,37 @@ void Player_LiftEnterDown(ActorF2 *a) {
    drops the stick direction kept over a camera cut).
    File 2 only. */
 void Player_DoorSlideOut(ActorF2 *a) {
-    a->moveFlags |= 0xD;
+    a->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
     ((ActorFlagsF2 *)a)->unkBBC |= 0x40;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkBB8 |= 0x800;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->motionKind = 0xD;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
         a->unkD14 = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
         a->unkBB8 |= 0x04000000;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkBC0 = 1.0f;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x204B, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         ((DrawObjFull *)a)->moveSum[0] = a->rootMove[0];
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, a->unkBC0);
+        Actor_AdvanceMotionTracks(a, a->unkBC0); /* move the animation on by one frame */
         ((DrawObjFull *)a)->moveSum[0] += a->rootMove[0];
         if (!(flAbs(((DrawObjFull *)a)->moveSum[0]) < 120.0f)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(a);
             Char_StartMotion(a, 0x2024, 0.0f, 10.0f);
         }
@@ -307,15 +317,16 @@ void Player_DoorSlideOut(ActorF2 *a) {
             ((DrawObjFull *)a)->keepDirection = 0;
             ((DrawObjFull *)a)->cutStick = 0;
         }
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -326,20 +337,23 @@ void Player_DoorSlideOut(ActorF2 *a) {
    restarts the action (type 1) or runs the admitted cross-room action.
    File 2 only. */
 void Player_DoorExit(ActorF2 *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     ((ActorFlagsF2 *)a)->unkBBC |= 0x10000;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0xB;
+        a->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
         if (a->atDoor != 0 && a->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(a->kind);
+            announce_own_player_left_room(a->kind); /* tell the other players' machines it has left its room */
         }
         a->unkBB8 |= 0x02000000;
         ((DrawObjFull *)a)->moveStart[0] = a->standPos[0];
@@ -354,8 +368,8 @@ void Player_DoorExit(ActorF2 *a) {
         }
         break;
     case 2:
-        a->act[2]++;
-        a->motionKind = 0xB;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
         a->unkBC0 = 1.0f;
         Char_StartMotion(a, 0x2053, 0.0f, a->unkBB2 == 2 ? -16.0f : -8.0f);
         break;
@@ -364,21 +378,22 @@ void Player_DoorExit(ActorF2 *a) {
             Char_SetStopStatus(a);
         }
         if ((s8)Actor_AdvanceMotionTracks(a, a->unkBC0) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Char_StartColorFade(a, 0xFF, gOptions.halfRate != 0 ? 0xF : 0x1E);
         }
         break;
     case 4:
         if (a->type == ACTOR_TYPE_NPC) {
-            a->motionKind = 0;
+            a->motionKind = 0; /* what others see it doing: nothing special */
             a->unk544 &= ~1;
+            /* Back to action 1 (moving about normally), standing. */
             a->act[0] = 1;
             a->act[1] = 0;
             a->act[2] = 1;
             a->act[3] = 0;
-            Char_SaveStart(a);
-            Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
+            Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else if (a->unkCF8 == 0) {
             Npc_TakePartnerThroughDoor(a);
         }
@@ -394,25 +409,29 @@ void Player_LiftArrive(ActorF2 *a) {
     s32 motion;
     f32 left;
 
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     ((ActorFlagsF2 *)a)->unkBBC |= 0x10000;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        Player_SetHealthClass(a);
-        a->motionKind = 0x1A;
+        Player_SetHealthClass(a); /* work out fine / caution / danger from its health */
+        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
         a->unkD14 = 1;
         *(Vec3 *)a->pos = *(Vec3 *)a->standPos;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         start_actor_ce8_highbyte_increase(a, 0, gOptionsHalfRate != 0 ? 0xF : 0x1E);
         a->unkBC0 = 1.0f;
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         if (a->act[1] == 0x45) {
             motion = 0x205D;
@@ -420,11 +439,11 @@ void Player_LiftArrive(ActorF2 *a) {
             motion = 0x205E;
         }
         Char_StartMotion(a, (s16)motion, 0.0f, 6.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         a->unkC58 = a->walkOn;
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, a->unkBC0);
+        Actor_AdvanceMotionTracks(a, a->unkBC0); /* move the animation on by one frame */
         left = a->unkC58 - flAbs(a->rootMove[1]);
         a->unkC58 = left;
         if (left <= 0.0f) {
@@ -433,8 +452,8 @@ void Player_LiftArrive(ActorF2 *a) {
             a->act[1] = 0x34;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
-            Char_SendUpdate(a, 1);
+            Char_SaveStart(a); /* remember where it stands as this begins */
+            Char_SendUpdate(a, 1); /* (online) tell the other players' machines (update kind 1) */
         }
         break;
     }
@@ -444,25 +463,28 @@ void Player_LiftArrive(ActorF2 *a) {
    plays it at the speed at 0xBC0.
    File 2 only. */
 void Player_LiftWait(ActorF2 *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
     a->moveFlags |= 0xF;
     a->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->motionKind = 0x1A;
+        a->act[2]++; /* on to the next piece */
+        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkBC0 = 1.0f;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x205F, 0.0f, a->motion == 0x205C ? 0.0f : 6.0f);
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, a->unkBC0);
+        Actor_AdvanceMotionTracks(a, a->unkBC0); /* move the animation on by one frame */
         break;
     }
 }
@@ -474,23 +496,25 @@ void Player_LiftWait(ActorF2 *a) {
 void Char_PlayScriptedMotion(ActorF2 *a) {
     s32 motion;
 
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x20;
+        a->motionKind = 0x20; /* what others see it doing: number 0x20 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         motion = a->unkFF0;
         switch (a->act[1]) {
         case 0x48:
             a->unkCE8 = 0;
             a->unkCE9 = a->unkBB1 != 0;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(a);
             Actor_StartMotionOnAllTracks(a, a->unk518, motion, 0.0f, 0.0f);
             break;
@@ -501,6 +525,7 @@ void Char_PlayScriptedMotion(ActorF2 *a) {
             }
             a->unkCE8 = 0;
             a->unkCE9 = 0xA;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(a);
             Actor_StartMotionOnAllTracks(a, (s32)a->anims, motion, 0.0f, 0.0f);
             break;
@@ -527,17 +552,20 @@ void Char_PlayScriptedMotion(ActorF2 *a) {
    follows.
    File 2 only. */
 void Player_DoorEnter(ActorF2 *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     a->moveFlags |= 0x17;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x21;
+        a->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
+        /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;
@@ -553,14 +581,15 @@ void Player_DoorEnter(ActorF2 *a) {
         }
         break;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1016, 0.0f, a->unkBB2 == 2 ? -16.0f : -8.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
@@ -568,7 +597,7 @@ void Player_DoorEnter(ActorF2 *a) {
         a->act[1] = 0x4A;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         break;
     }
 }
@@ -578,22 +607,24 @@ void Player_DoorEnter(ActorF2 *a) {
    wait for it, and step 0xFF restarts the action with motion 0x2050.
    File 2 only. */
 void Player_DoorEnterQuick(ActorF2 *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     a->moveFlags |= 0x17;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(a)) {
         a->act[0] = 1;
         a->act[1] = 0x4A;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         return;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x21;
+        a->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
+        /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;
@@ -609,10 +640,11 @@ void Player_DoorEnterQuick(ActorF2 *a) {
         }
         break;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1017, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, a->unkBC0)) {
@@ -620,15 +652,16 @@ void Player_DoorEnterQuick(ActorF2 *a) {
         }
         break;
     case 0xFF:
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 16.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 16.0f); /* the standing animation, blended in over 16 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -638,17 +671,20 @@ void Player_DoorEnterQuick(ActorF2 *a) {
    before restarting the actor at action 1 step 0x4A.
    File 2 only. */
 void Player_DropIntoWater(ActorF2 *a) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     a->moveFlags |= 0x17;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x21;
+        a->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
+        /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;
@@ -664,32 +700,35 @@ void Player_DropIntoWater(ActorF2 *a) {
         }
         break;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Effect_RecordHeight(&a->actor);
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1018, 0.0f, a->unkBB2 == 2 ? -16.0f : -8.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, a->unkBC0) == 1) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         if (a->pos[1] + a->rootMove[1] <= a->floorY) {
+            /* The animation must not move it this frame. */
             a->rootMove[0] = 0.0f;
             a->rootMove[1] = 0.0f;
             a->rootMove[2] = 0.0f;
             a->pos[1] = a->floorY;
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Actor_PlayKindSound(a, 2, 0);
         }
         break;
     case 4:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x1019, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Eff_SpawnWaterSplash((DrawObjFull *)a, 1);
         break;
     case 5:
@@ -702,7 +741,7 @@ void Player_DropIntoWater(ActorF2 *a) {
         a->act[1] = 0x4A;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         break;
     }
 }
@@ -719,53 +758,58 @@ void Char_PlayConditionMotion(ActorF2 *a) {
     if (a->unkBB8 & 8) {
         row = 3;
     }
-    a->moveFlags |= 0x18;
+    a->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
     a->unkBB8 |= 0x8000;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(a)) {
         a->act[2] = 0;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x29;
+        a->motionKind = 0x29; /* what others see it doing: number 0x29 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         motion = D_00728F40[a->unkBB3][row];
         if (motion == 0x2050) {
-            a->motionKind = 0;
+            a->motionKind = 0; /* what others see it doing: nothing special */
             a->unk544 &= ~1;
+            /* Back to action 1 (moving about normally), standing. */
             a->act[0] = 1;
             a->act[1] = 0;
             a->act[2] = 1;
             a->act[3] = 0;
-            Char_SaveStart(a);
-            Char_StartMotion(a, 0x2050, 0.0f, 16.0f);
-            Actor_SetTrackRestartMarks(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
+            Char_StartMotion(a, 0x2050, 0.0f, 16.0f); /* the standing animation, blended in over 16 frames */
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
             Char_StartMotion(a, (s16)motion, 0.0f, 20.0f);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 16.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 16.0f); /* the standing animation, blended in over 16 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -776,32 +820,35 @@ void Char_PlayConditionMotion(ActorF2 *a) {
    File 2 only. */
 void Player_DuckOrCrouchReact(ActorF2 *a) {
     if (Char_TakeMotionChange(a)) {
-        a->motionKind = 0;
+        a->motionKind = 0; /* what others see it doing: nothing special */
         a->unk544 &= ~1;
+        /* Back to action 1 (moving about normally), standing. */
         a->act[0] = 1;
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         return;
     }
     switch (a->act[2]) {
     case 0:
-        a->motionKind = 0x80;
+        a->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
         a->unkD14 = 1;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
         a->unkD36 = 1;
-        Char_SaveStart(a);
-        a->act[2]++;
+        Char_SaveStart(a); /* remember where it stands as this begins */
+        a->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;
         a->unkBE0 = 0;
     case 1:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_0071E018);
         break;
@@ -812,33 +859,36 @@ void Player_DuckOrCrouchReact(ActorF2 *a) {
             a->act[2] = 3;
         }
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-            a->motionKind = 0;
+            a->motionKind = 0; /* what others see it doing: nothing special */
             a->unk544 &= ~1;
+            /* Back to action 1 (moving about normally), standing. */
             a->act[0] = 1;
             a->act[1] = 0;
             a->act[2] = 1;
             a->act[3] = 0;
-            Char_SaveStart(a);
-            Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
+            Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 3:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotion(a, 0x307B, 0.0f, 10.0f);
         break;
     case 4:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-            a->motionKind = 0;
+            a->motionKind = 0; /* what others see it doing: nothing special */
             a->unk544 &= ~1;
+            /* Back to action 1 (moving about normally), standing. */
             a->act[0] = 1;
             a->act[1] = 0;
             a->act[2] = 1;
             a->act[3] = 0;
-            Char_SaveStart(a);
-            Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(a);
+            Char_SaveStart(a); /* remember where it stands as this begins */
+            Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     }
@@ -857,7 +907,7 @@ void Enemy_InitFollower(ActorF2 *a) {
     found = NULL;
     Mtx_SetAngles(a->rot[0], a->rot[1], a->rot[2], (Mat44 *)a->mtx);
     a->enemyFlags |= 0x309;
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->castsShadow = 1;
     a->shadowDef = (s32)D_007200A0;
     a->moveScale = 1.0f;
@@ -944,17 +994,17 @@ void Enemy_SlideToSavedPos10(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 10;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
         Actor_ChangeMotion(a, 2, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;
@@ -980,7 +1030,7 @@ void Enemy_UpdateClassA(ActorF2 *a) {
     f32 size;
 
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->castsShadow = 1;
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2) {
@@ -1009,11 +1059,11 @@ void Enemy_UpdateClassB(ActorF2 *a) {
     f32 size;
 
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->castsShadow = 1;
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2) {
@@ -1042,10 +1092,10 @@ void Enemy_UpdateClassC(ActorF2 *a) {
     f32 size;
 
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->castsShadow = 1;
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2 && a->act[1] < 4) {
@@ -1074,25 +1124,25 @@ void Enemy_UpdateClassC(ActorF2 *a) {
 void Enemy_DeathCollapse(ActorF2 *a) {
     s16 left;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 0x301;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->hp = 0;
+        a->act[2]++; /* on to the next piece */
+        a->hp = 0; /* no health left */
         if (a->motion == 0x18) {
             a->rot[1] += -0x8000;
         }
         Actor_ChangeMotion(a, 0x13, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 2) {
             left = a->timer1 - 1;
             a->timer1 = left;
             if (left < 0) {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
                 if (a->unk5 == 0) {
                     Actor_ChangeMotion(a, 0x14, 0.0f);
                     return;
@@ -1116,12 +1166,12 @@ void Enemy_DeathCollapse(ActorF2 *a) {
    frame 350.
    File 2 only. */
 void Boss_DeathUnderbelly(ActorF2 *a) {
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 0x301;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->hp = 0;
+        a->act[2]++; /* on to the next piece */
+        a->hp = 0; /* no health left */
         a->castsShadow = 0;
         gEnemySets[a->set].dead = 1;
         if (gOptions.scenario == SCENARIO_UNDERBELLY && gOptions.room == 0x20) {
@@ -1137,11 +1187,11 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
             a->rot[1] = -0x4000;
         }
         Actor_ChangeMotion(a, 0x16, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             if (gGamePlayerNo[0] == get_first_room_owner(((ActorFlagsF2 *)a)->unk1E2)
                 && !(gWorldState.flagBanks[6][1] & 0x8000)) {
                 EvFlag_PutAsOurs(0x2F, 1);
@@ -1149,7 +1199,7 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         a->act[2] = 1;
@@ -1163,7 +1213,7 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
             }
         }
         Actor_ChangeMotion(a, 0x16, 350.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -1176,12 +1226,12 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
    File 2 only. */
 void Enemy_Revive(ActorF2 *a) {
 
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     a->enemyFlags |= 4;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 1;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 1; /* drawn */
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);
         func_0065A670(a, 0);
@@ -1199,18 +1249,18 @@ void Enemy_Revive(ActorF2 *a) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->pos[1] += -150.0f * a->unkBC;
             Actor_ChangeMotion(a, 2, 10.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 2:
         if (a->pos[1] < a->floorY + 116.0f * a->unkBC) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Actor_ChangeMotion(a, 0xB, 0.0f);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
@@ -1306,9 +1356,11 @@ void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start) {
         } else if (current == 0x18 || current == 0xA || current == 0xB) {
             blend = 0.0f;
         } else if (motion >= 6 && motion < 0xA) {
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(a);
             blend = 10.0f;
         } else if (motion == 0x1C) {
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(a);
             blend = 10.0f;
         } else if (a->act[0] == 1) {
@@ -1317,7 +1369,7 @@ void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start) {
         Enemy_StartMotionF2(a, (s16)motion, start, blend);
         return;
     }
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
 }
 
 /* Finds which of the three z positions in D_007201F8 is nearest to the actor, within 1000. When there is one and `out`
@@ -1397,10 +1449,10 @@ void Enemy_HideIfRoomDone(ActorF2 *a) {
             id = gOptions.room;
             word = gWorldState.flagBanks[6][id >> 5];
             if (word & (1 << (id & 0x1F))) {
-                a->visible = 0;
+                a->visible = 0; /* not drawn */
             }
         } else if (scenario == 0xA && gOptions.room == 0x20 && gRoomCamerasCurrent == 3) {
-            a->visible = 0;
+            a->visible = 0; /* not drawn */
         }
     }
 }
@@ -1452,7 +1504,7 @@ void Session_ReleaseGoneSlots(void) {
    File 2 only. */
 void Enemy_WalkToGoal(ActorF2 *a) {
     *(Vec3 *)a->unkC60 = *(Vec3 *)((ActorGoalF2 *)a)->goal;
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
     if (f2_func_00687AD0(a) == 0 && Enemy_IsPointWithinRange(a->unkC60, a->pos, 50.0f) != 0) {
         Enemy_SaveOldActionAndEnd(a);
@@ -1466,6 +1518,7 @@ void Enemy_WalkToGoal(ActorF2 *a) {
 void Enemy_ChaseTarget(ActorF2 *a) {
     s16 left;
 
+    /* move the animation on by one frame */
     Actor_AdvanceMotionTracks(a, gEnemySpeedsColumn1[((ActorAltF2 *)a)->unkBB9].speed);
     Enemy_UpdateChaseGoal(a, 1);
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6 / 4);
@@ -1502,7 +1555,7 @@ void Enemy_SlideToSavedPos20(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 20;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
@@ -1510,14 +1563,14 @@ void Enemy_SlideToSavedPos20(ActorF2 *a) {
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
         if (a->unkCE2 != 0) {
             Zombie_SetMotionBlend(a, 3, 0);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
             Zombie_SetMotionBlend(a, 2, 0);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;
@@ -1556,7 +1609,7 @@ void Enemy_HoldTarget(ActorF2 *a) {
         a->timer2 = 0x8A;
         a->timer1 = 0;
     } else if (a->unkB36 == 3) {
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(a, 0x28, 0);
         a->rot[1] = a->rot[1] + (s16)Enemy_GetTargetAngle(a, target);
     } else if (a->unkB36 == 4 || a->unkB36 == 6) {
@@ -1575,7 +1628,7 @@ void Enemy_HoldTarget(ActorF2 *a) {
             } else {
                 Zombie_SetMotionBlend(a, 0x1F, 0);
             }
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
     }
 }
@@ -1589,17 +1642,17 @@ void Enemy_SlideToSavedPos20B(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 20;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
         func_006F7500(a, 7, 20.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;
@@ -1624,18 +1677,18 @@ void Enemy_SlideToSavedPos20B(ActorF2 *a) {
 void Enemy_ThreePartMotion(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         func_006F7500(a, 0x11, 0.0f);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             func_006F7500(a, 0x14, 0.0f);
         }
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             func_006F7500(a, 0x17, 0.0f);
         }
         break;
@@ -1697,7 +1750,7 @@ void Enemy_SlideToSavedPos10B(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 10;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
@@ -1706,7 +1759,7 @@ void Enemy_SlideToSavedPos10B(ActorF2 *a) {
         func_00701F10(a, 5, 0, 0.0f, 10.0f);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;
@@ -1735,7 +1788,7 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 10;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
@@ -1744,7 +1797,7 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
         switch (a->unk1F2) {
         case 0x6E:
         case 0x6F:
-            Actor_AdvanceMotionTracks(a, 1.0f);
+            Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
             break;
         default:
             if (a->unkCE2 != 0) {
@@ -1755,7 +1808,7 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;
@@ -1783,7 +1836,7 @@ void Enemy_SlideToSavedPos20C(ActorF2 *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkCD4 = 20;
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;

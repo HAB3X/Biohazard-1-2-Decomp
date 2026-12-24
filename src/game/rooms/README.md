@@ -29,7 +29,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `start_door_slot_program_from_zone` | Chooses a room door slot's program sequence from its door zone, binds its pose, and primes step 1 |
+| `start_door_slot_program_from_zone` | Starts a door slot's program |
 
 ### [door_slot_motion_f1.c](door_slot_motion_f1.c)
 

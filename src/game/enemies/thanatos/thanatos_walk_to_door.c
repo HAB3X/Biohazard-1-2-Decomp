@@ -76,7 +76,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
             if (notice_if_run_by_this_machine(t, &gPlayers[gSharedLoopCounter],
                     0x4718, VER(0, 0x14),
@@ -91,13 +91,13 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 4 / gFrameStep;
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 1;
             t->rot[1] ^= 0x8000;

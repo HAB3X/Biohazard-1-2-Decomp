@@ -1040,13 +1040,13 @@ void Task_RunCodeEntry(CodeEntryTask *task) {
     case 3:
         D_0048C019[0] = 3;
         sel = 0;
-        if (D_0048AC14[0] & 2) {
+        if (gWorldState.flags[1] & 2) {
             sel = 1;
         }
-        if (D_0048AC14[0] & 4) {
+        if (gWorldState.flags[1] & 4) {
             sel = 2;
         }
-        if (D_0048AC14[0] & 8) {
+        if (gWorldState.flags[1] & 8) {
             sel = 3;
         }
         if (Job_DigitsMatchCode(task, D_006D5CC0[sel]) == 1) {

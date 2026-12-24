@@ -51,7 +51,7 @@ s32 Player_HeldUntilMashedOrHelped20(DrawObjFull *o) {
             o->act[1] = 0xC4;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
@@ -68,7 +68,7 @@ s32 Player_HeldUntilMashedOrHelped20(DrawObjFull *o) {
             o->act[1] = 0xC6;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else if ((s8)o->struggle != old) {
             o->act[2] = 1;
         }
@@ -92,7 +92,7 @@ s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
             o->act[1] = 0xC4;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
@@ -110,7 +110,7 @@ s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
             o->act[1] = 0xC6;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             break;
         }
         if ((s8)o->struggle != old) {
@@ -121,7 +121,7 @@ s32 Player_HeldUntilMashedOrHelped60(DrawObjFull *o) {
             o->act[1] = 0xCA;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
@@ -144,8 +144,8 @@ s32 Player_WaitForHelpers(DrawObjFull *o) {
         if (p->act[0] == 1) {
             switch (p->act[1]) {
             case 0xC4:
-                o->act[2]++;
-                Char_SendUpdate(o, 1);
+                o->act[2]++; /* on to the next piece */
+                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 return 1;
             case 0xC5:
             case 0xC8:
@@ -179,7 +179,7 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
         o->act[1] = 0xD0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     if (f & 4) {
@@ -187,7 +187,7 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
         o->act[1] = 0xD1;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     if (o->ctrl.pressed & CTRL_AIM_ANY) {
@@ -195,7 +195,7 @@ s32 Player_ReadControlsWhileWaiting(DrawObjFull *o) {
         o->act[1] = 0x14;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
     return 0;
 }
@@ -240,7 +240,7 @@ void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
         o->unkBD0 = 0;
         func_00829830(o, 1);
         if (o->room != gOptions.room) {
-            o->visible = 0;
+            o->visible = 0; /* not drawn */
             o->flags &= ~0xC000;
             o->fadeStep = 0;
             o->fadeTime = 0;
@@ -251,7 +251,7 @@ void Npc_TakePartnerThroughDoor(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
 }
 
@@ -446,7 +446,7 @@ void Eff_StepParentDelayedUvGrid(Obj250L *p) {
         e->colG = 1.0f;
         e->colR = 1.0f;
         e->colA = 0.75f;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->step++;
         e->stepU = 0.5f;
         e->stepV = 0.25f;
@@ -482,7 +482,7 @@ void Eff_StepParentDelayedUvGrid(Obj250L *p) {
         break;
     case 2:
         e->step++;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
         break;
     case 3:
     default:

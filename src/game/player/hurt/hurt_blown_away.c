@@ -32,29 +32,31 @@ void Char_StepStruck(DrawObjFull *o) {
     u8 condition;
     s16 motion;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     if (o->hitStrength) {
-        o->noHitTimer = 0xFF;
+        o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     if (o->hitFlags & 1) {
         o->noHitTimer = 0;
     }
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         if (o->hitStrength == 0) {
             o->noHitTimer = gOptions.halfRate ? 5 : 10;
         }
         if (o->hitFlags & 1) {
             request_class0_actor_sound(o, random_number(1) % 2 + 8);
         } else {
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
+            /* the hit effect on a random part of the body */
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         switch (o->hitterType) {
@@ -62,7 +64,7 @@ void Char_StepStruck(DrawObjFull *o) {
             by = o->partner;
             break;
         default:
-            by = Char_Get(o->hitterType, o->hitterIndex);
+            by = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
             break;
         }
         if (by == NULL) {
@@ -128,29 +130,30 @@ void Char_StepStruck(DrawObjFull *o) {
             Char_StartMotion(o, motion, 0.0f, 10.0f);
             if (o->hitStrength == 2) {
                 o->act[2] = 3;
-                Actor_SetTrackRestartMarks(o);
+                Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             }
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->motionTracks[1].event & 0x40) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 20.0f); /* the standing animation, blended in over 20 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 3:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         d = &gFlightDefs[o->act[3]];
         frames = o->motionTracks[0].unk8;
         if (frames == 0.0f) {
@@ -163,8 +166,8 @@ void Char_StepStruck(DrawObjFull *o) {
         o->accel[2] = d->brake / FRAME_STEPS;
     case 4:
         d = &gFlightDefs[o->act[3]];
-        o->moveFlags |= 0xA;
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, its animation moves it unscaled */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 4.0f)) {
             *(Vec3 *)o->pushLocal = *(Vec3 *)o->vel;
             o->pushLocal[2] *= o->act[3] ? 1.0f : -1.0f;
@@ -179,7 +182,7 @@ void Char_StepStruck(DrawObjFull *o) {
         if (o->pos[1] + o->vel[1] < floor) {
             o->moveFlags &= ~2;
             if (!(o->motionTracks[0].frame < o->motionTracks[0].unk8)) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 break;
             }
         }
@@ -196,7 +199,7 @@ void Char_StepStruck(DrawObjFull *o) {
         }
         break;
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         d = &gFlightDefs[o->act[3]];
         Char_StartMotion(o, o->act[3] ? 0x1040 : 0x1042, 0.0f, 10.0f);
         o->timer0 = FRAMES(d->slideFrames);
@@ -247,19 +250,21 @@ void Char_StepBlownAway(DrawObjFull *o) {
     s32 blocked;
     s32 back;
 
-    o->moveFlags |= 8;
-    o->noHitTimer = 0xFF;
+    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->hitStrength = 2;
-        request_random_actor_sound_variant(o);
+        request_random_actor_sound_variant(o); /* one of two sounds, at random */
+        /* the hit effect on a random part of the body */
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         switch (o->hitterType) {
         case 9:
@@ -278,7 +283,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
 #endif
             break;
         default:
-            by = Char_Get(o->hitterType, o->hitterIndex);
+            by = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
             break;
         }
         if (by == NULL) {
@@ -307,11 +312,11 @@ void Char_StepBlownAway(DrawObjFull *o) {
         }
         o->unk_C32 = select_hit_response_motion(o, (facing < 0.0f) ^ 1);
         Char_StartMotion(o, o->unk_C32, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->act[3] = (facing < 0.0f) ^ 1;
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         d = &gFlightDefs[o->act[3] + 2];
         frames = o->motionTracks[0].unk8;
         if (frames == 0.0f) {
@@ -325,8 +330,8 @@ void Char_StepBlownAway(DrawObjFull *o) {
         o->accel[2] = d->brake / FRAME_STEPS;
     case 2:
         d = &gFlightDefs[o->act[3] + 2];
-        o->moveFlags |= 0xA;
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, its animation moves it unscaled */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (!(o->motionTracks[0].frame < 4.0f)) {
             *(Vec3 *)o->pushLocal = *(Vec3 *)o->vel;
             o->pushLocal[2] *= o->act[3] ? 1.0f : -1.0f;
@@ -341,7 +346,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         if (o->pos[1] + o->vel[1] < floor) {
             o->moveFlags &= ~2;
             if (!(o->motionTracks[0].frame < o->motionTracks[0].unk8)) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 return;
             }
         }
@@ -358,7 +363,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         }
         return;
     case 3:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         d = &gFlightDefs[o->act[3] + 2];
         Char_StartMotion(o, o->act[3] ? 0x1040 : 0x1042, 0.0f, 10.0f);
         o->timer0 = FRAMES(d->slideFrames);
@@ -373,7 +378,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         if (o->timer0 != 0) {
             o->vel[2] -= --o->timer0 != 0 ? o->accel[2] : o->vel[2];

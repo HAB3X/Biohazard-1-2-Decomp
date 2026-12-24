@@ -8,7 +8,7 @@ u32 D_00715B90[4] = {
 };
 
 u32 D_00715C50[4] = {
-    (u32)func_005488D0, (u32)Effect_WaitThenShow, (u32)func_005489B0, (u32)Effect_FreePartsAndSlotCF2,
+    (u32)func_005488D0, (u32)Effect_WaitThenShow, (u32)Effect_UpdateRoomMotionTrack, (u32)Effect_FreePartsAndSlotCF2,
 };
 
 u32 D_00717870[16] = {

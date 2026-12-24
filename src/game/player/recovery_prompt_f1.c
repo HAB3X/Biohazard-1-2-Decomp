@@ -10,6 +10,7 @@
 #include "gamedecl.h"
 #include "game_player_f1_decls.h"
 #include "recovery_prompt_f1_decls.h"
+#include "world_state.h"
 
 /* The room pair table (see Room_StartPairCurveOnce); the fourth byte says how a new game seeds the pair's flag:
    0 not at all, 1 as a player flag, 2 in player flag blocks 6 and 7, 3 rolled to 0 or 1 first. */
@@ -56,7 +57,7 @@ loop: {
     i++;
 test:
     if (i < 0x22) goto loop;
-    D_0048ACD8[0] |= 0x4000;
+    gWorldState.flagBanks[3][2] |= 0x4000;
     if (is_session_offline() == 1) {
         D_0048AD18[0] |= 0x4000;
         D_0048AD58[0] |= 0x4000;

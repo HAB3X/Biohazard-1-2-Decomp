@@ -85,7 +85,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_IdleThenChooseStep` | Action 1, step 8 |
 | `Licker_SideStepOppositeStep` | Action 1, step 9 |
 | `Licker_IdleStep` | Action 1, step 0 |
-| `Licker_SideStepTurnStep` | Action 1, step 7 |
+| `Licker_SideStepTurnStep` | Step 7 of the Licker's "moving about" action (action 1): it side-steps while turning to face its target |
 | `Licker_TurnToFaceTargetStep` | Action 1, step 4 |
 
 ### [licker_fall_from_surface.c](licker_fall_from_surface.c)
@@ -122,6 +122,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_HiddenSignalStep` | Action 5, step 4 |
 | `Licker_PickIdleStep` | Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), then sets the step's timers and tells the others |
 | `Licker_ReactToTarget` | The licker picks its next action toward its target, idling when the target interests it too little and turning to face it first when it is well to the side |
+
+### [licker_hit_and_wall_step_f1.c](licker_hit_and_wall_step_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Licker_TakeHit` | Takes a hit, as Dog_TakeHit: frees a player it holds, applies the damage and marks its set dead, then picks the reaction |
+| `Licker_StepOntoWallAhead` | Probes ahead along the licker's velocity vector; when a climbable wall blocks the segment, aligns its heading and position to the wall normal and enters ... |
 
 ### [licker_jump_down.c](licker_jump_down.c)
 
@@ -297,10 +306,10 @@ Drafts that do not match the game yet: `Licker_KnockedOffSurfaceStep`.
 
 | Function | What it does |
 |---|---|
-| `Licker_TurnToSurface` | Turns toward the nearest cardinal wall or the saved reference vector before advancing to wall climb |
-| `Licker_RecoilAndFall` | Pushes the licker horizontally away from its attacker in motion 0x28 and drops it to the floor |
-| `Licker_StepHeadTrack` | Interpolates clamped head-track angles toward target and updates bone 15 and 21 transforms |
-| `Licker_StepRandomHeadTrack` | Steps the licker's random two-axis head-look cycle (cmd 1 starts a look, cmd 2 returns to neutral, cmd 0 holds) |
+| `Licker_TurnToSurface` | The Licker turns on the spot until it is square to a wall, then goes on to climb it |
+| `Licker_RecoilAndFall` | The Licker is knocked off a wall or ceiling: it is pushed away from whoever hit it and drops to the floor |
+| `Licker_StepHeadTrack` | The Licker's head turns a little further towards where it wants to look |
+| `Licker_StepRandomHeadTrack` | The Licker looks about at random |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

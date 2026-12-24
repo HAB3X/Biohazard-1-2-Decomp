@@ -382,3 +382,5 @@ gGameOwnCharOut = 0x0048C007;
 gGamePlayFrames = 0x0048BF78;
 // src: BEHAVIOUR the extra motion stores: the scenario's and NPCs' motion tables decode into them; zero_motion_stores_reset_id_map clears and release_extra_motion_stores frees each (read-names2)
 gMotionStores = 0x004948D0;
+// src: BEHAVIOUR the 32 records (LowZombieRec) of the low-detail zombies: low_detail_zombie_f1.c fills one per zombie, Crowd_ClearFigures empties them
+gLowZombies = 0x00386BD0;

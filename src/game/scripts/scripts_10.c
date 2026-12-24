@@ -32,9 +32,9 @@ void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend)
             t->layers[D_0023C034].unk10[0xB] = D_007092A0[set][D_0023C034];
         }
         Enemy_StartMotionsFromTable(t, motion, blend, start);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 #else
     func_006D3800(t, motion, set, start, blend);
@@ -42,6 +42,6 @@ void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend)
         t->layers[D_0023C034].unk10[0xB] = D_007092A0[set][D_0023C034];
     }
     Enemy_StartMotionsFromTable(t, motion, blend, start);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 #endif
 }

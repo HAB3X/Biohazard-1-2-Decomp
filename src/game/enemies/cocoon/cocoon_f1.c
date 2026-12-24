@@ -45,9 +45,9 @@ void Cocoon_Update(DrawObjFull *o) {
    File 1 only. */
 void Cocoon_Init(Thing *t) {
     t->act[0] = 1;
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->moveFlags = 0x13;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x1301;
     t->hitShape = NULL;
     *(s16 *)t->unkC = 0x1E;
@@ -57,7 +57,7 @@ void Cocoon_Init(Thing *t) {
         gEnemySets[t->set].posture = 1;
     }
     if (gEnemySets[t->set].posture == 1) {
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->act[0] = 4;
     }
 }
@@ -98,7 +98,7 @@ void Cocoon_PlayAndFade(DrawObjFull *o) {
     if (o->unk1E4 > (f32)o->timer1) {
         step = 0xFF / ((D_0023A7EC - D_0023A7E8) / 2);
         if (o->color[3] < step) {
-            o->visible = 0;
+            o->visible = 0; /* not drawn */
             return;
         }
         o->color[3] -= step;
@@ -116,7 +116,7 @@ void Cocoon_FadeOut(DrawObjFull *o) {
     s32 v = 0xFF / step;
 
     if (o->color[3] < v) {
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         o->act[0] = 4;
     } else {
         o->color[3] = o->color[3] - (u8)v;
@@ -127,7 +127,7 @@ void Cocoon_FadeOut(DrawObjFull *o) {
 /* Hides the actor.
    File 1 only. */
 void Cocoon_Hide(DrawObjFull *o) {
-    o->visible = 0;
+    o->visible = 0; /* not drawn */
 }
 
 /* Starts a motion on all layers without a blend.

@@ -94,7 +94,7 @@ void Scissortail_Update(Thing *t) {
     }
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        r = func_006295B0(t) & 0xFF;
+        r = Scissortail_TakeHit(t) & 0xFF;
         if (r != 0) {
             if (r == 1) {
                 Scissortail_SetStepTimers(t);

@@ -22,7 +22,7 @@ void GammaHunter_TurnInPlaceStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (((GammaHunter *)t)->unk188 != 0) {
             if (t->act[3] != 0) {
                 t->turnStep = gFrameStep * -0xB6;
@@ -38,7 +38,7 @@ void GammaHunter_TurnInPlaceStep(Thing *t) {
             t->turnStep = gFrameStep * 0xA3;
             GammaHunter_PlayMotion(t, 8, 0.0f);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         t->rot[1] += t->turnStep;
@@ -49,7 +49,7 @@ void GammaHunter_TurnInPlaceStep(Thing *t) {
         } else if (Enemy_PickTarget(t, 250) != 0) {
             GammaHunter_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

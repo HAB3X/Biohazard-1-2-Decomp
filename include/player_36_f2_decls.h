@@ -19,7 +19,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void func_0065A670(ActorF2 *a, s32 x);
 extern NpcRecord gNpcRecords[];
 extern ActorFlagsF2 *gNpcList;
-void func_00708780(ActorF2 *a);
+void Thanatos_PickAttackSecondCopy(ActorF2 *a);
 void func_0070DE40(ActorF2 *a, u8 x, u8 y);
 s32 func_0070FC40(ActorF2 *a, s32 x, s32 y);
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);

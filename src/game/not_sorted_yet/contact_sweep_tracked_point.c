@@ -73,7 +73,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         return 0;
     }
     if (p->bone == 0xFFFF) {
-        flvecApplyMat33(&cur.x, p->v, (f32 *)((u8 *)a + 0x50));
+        flvecApplyMat33(&cur.x, p->v, a->mtx);
         cur.x += Identity_F32(a->pos[0]);
         cur.y += a->pos[1];
         cur.z += a->pos[2];

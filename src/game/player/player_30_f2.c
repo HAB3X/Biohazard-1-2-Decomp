@@ -102,7 +102,7 @@ void Char_RotatedDisplacement(ActorD *a);
 void func_0062E560(ActorD *a);
 s32 is_locally_controlled_actor(ActorD *a);
 s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(ActorD *t, s32 range, s32 a, f32 far);
-void send_local_player_actor_full_or_auxiliary_state_event_candidate(ActorD *a, s32 kind);
+void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
 s32 Char_ItemActionBlocked(ActorD *a, u8 what);
 void start_motion_on_all_tracks_set_two(ActorD *a, s32 motion, f32 start, f32 blend);
 void Char_StartMotion(ActorD *a, s16 id, f32 start, f32 blend);
@@ -799,8 +799,10 @@ void reroll_actor_step(ActorD *a) {
 }
 
 /* Picks the actor's next action from the interaction response code for its target: code 1 gives action 1 step 6 or 7 by
-   chance; code 3 runs func_0062DDA0 when the target can be hit and a roll succeeds, else action 1 step 5 (close) or 4;
-   code 4 always runs func_0062DDA0; anything else gives action 1 step 4. Returns the code, or 0 without a target.
+   chance; code 3 runs Scissortail_ChooseTargetActionF2 when the target can be hit and a roll succeeds, else action 1
+   step 5 (close) or 4;
+   code 4 always runs Scissortail_ChooseTargetActionF2; anything else gives action 1 step 4. Returns the code, or 0
+   without a target.
    File 2 only. */
 s32 choose_response_action(ActorD *a) {
     ActorD *t = a->target;
@@ -823,7 +825,7 @@ s32 choose_response_action(ActorD *a) {
         break;
     case 3:
         if ((random_number(1) & 0xF) < 0xA && !(t->unkBB8.word & 0x8DC8) && a->unkBFC != 2) {
-            func_0062DDA0(a);
+            Scissortail_ChooseTargetActionF2(a);
         } else if (a->unkBEC <= a->unkBD4) {
             a->act[0] = 1;
             a->act[1] = 5;
@@ -833,7 +835,7 @@ s32 choose_response_action(ActorD *a) {
         }
         break;
     case 4:
-        func_0062DDA0(a);
+        Scissortail_ChooseTargetActionF2(a);
         break;
     default:
         a->act[0] = 1;
@@ -1070,9 +1072,9 @@ void kill_player_actor(s32 restore) {
     p->act[3] = 0;
     Char_SaveStart(p);
     p->unkBB8.word |= 0x400000;
-    send_local_player_actor_full_or_auxiliary_state_event_candidate(p, 1);
+    Char_SendOwnUpdate((DrawObjFull *)p, 1);
     if (p->unkD96 != 0) {
-        send_local_player_actor_full_or_auxiliary_state_event_candidate(p, 7);
+        Char_SendOwnUpdate((DrawObjFull *)p, 7);
         p->unkD96 = 0;
     }
     if (restore == 1) {
@@ -1176,11 +1178,11 @@ void Player_LeaveRoomTemporarily(ActorD *a) {
         a->act[2] = 0;
         a->act[3] = 0;
         Char_SaveStart(a);
-        send_local_player_actor_full_or_auxiliary_state_event_candidate(a, 1);
+        Char_SendOwnUpdate((DrawObjFull *)a, 1);
         a->unkD96 = 0;
         Char_DropHeldItems(a, 0);
         if (a->unkD96 != 0) {
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(a, 7);
+            Char_SendOwnUpdate((DrawObjFull *)a, 7);
             a->unkD96 = 0;
         }
         a->unkBB8.word = savedFlags;

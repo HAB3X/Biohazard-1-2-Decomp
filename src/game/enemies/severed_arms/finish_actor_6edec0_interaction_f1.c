@@ -9,7 +9,7 @@
 /* Steps the interaction animation and, when it ends, puts the actor in action 3.
    File 1 only. */
 void SeveredArms_FinishGrab(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         SeveredArms_StartAction(t, 3, 0);
     }

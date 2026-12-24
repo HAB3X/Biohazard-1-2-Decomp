@@ -16,7 +16,7 @@ void SeveredArms_SetStepTimers(Thing *t);
 /* Sets the actor's byte 0x32 to 0xFF and, when the animation ends, puts it in action 3 and clears flag 0x2000.
    File 2 only. */
 void SeveredArms_LetGoStep(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         SeveredArms_StartAction(t, 3, 0);
         t->enemyFlags &= ~0x2000;
@@ -33,5 +33,5 @@ void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
     SeveredArms_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }

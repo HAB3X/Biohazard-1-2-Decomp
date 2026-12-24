@@ -34,8 +34,10 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
     Enemy *who;
     u8 step = o->act[2];
 
+    /* for this frame: walls do not stop it, it keeps its floor, its animation moves it unscaled, flag 0x10 (not
+       known yet) */
     o->moveFlags |= 0x1B;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -68,14 +70,14 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0xB0;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
@@ -93,9 +95,11 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         who->found = o;
         o->rot[1] = who->rot[1] + 0x8000;
         o->timer0 = FRAMES_60(60);
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldAndTakenMotions[(u8)o->motionGroup * 4]);
         from.x = ((Vec3 *)o->pos)->x - ((Vec3 *)who->pos)->x;
@@ -121,48 +125,52 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         if (o->grabSignal == GRAB_READY) {
             o->act[2] = 3;
             o->grabSignal = 0;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndTakenMotions[EITHER_HURT_MOTION(o)]);
-            Actor_SetTrackRestartMarks(o);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             Char_TakeHitByKind(o, 0x30);
         } else {
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
+            /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
             o->rootMove[2] = 0.0f;
         }
         break;
     case 2:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndTakenMotions[EITHER_HURT_MOTION(o)]);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     case 3:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Char_TakeHitByKind(o, 0x31);
-            request_random_actor_sound_variant(o);
+            request_random_actor_sound_variant(o); /* one of two sounds, at random */
             o->act[2] = 2;
         }
         if (o->grabSignal == GRAB_KILL) {
             o->grabSignal = 0;
             if (o->kind == gGame.playerNo) {
                 o->act[2] = 20;
-                Char_SendUpdate(o, 1);
+                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             }
         }
         return;
     case 10:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
         o->timer3 = FRAMES_60(16);
     case 11:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (--o->timer3 <= 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 12:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldAndTakenMotions[(u8)o->motionGroup * 4 + 3]);
         return;
@@ -172,18 +180,18 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         }
         break;
     case 20:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->timer3 = FRAMES_60(10);
         by->grabAnswer = GRAB_READY;
         o->hp = 1;
     case 21:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (--o->timer3 <= 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 22:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         request_class0_actor_sound(o, 5);
         to = gTakenAwaySpot;
         flvecApplyMat33_2(&to, by->mtx);
@@ -195,25 +203,26 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         o->timer3 = FRAMES_60(30);
     case 23:
         request_class0_actor_sound(o, (u16)random_number(1) & 1 ? 12 : 13);
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         Vec3_BlendSpeedingUp(o->pos, o->moveSum, o->moveStart, FRAMES_60(30) - o->timer3, FRAMES_60(30));
         if (--o->timer3 <= 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 24:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->timer3 = FRAMES_60(46);
     case 25:
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         if (--o->timer3 <= 0) {
             o->act[2] = 30;
         }
         break;
     case 30:
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         start_step(o, 1, 186);
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;

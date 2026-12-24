@@ -33,34 +33,34 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
     a->unkCB0 |= 0x209;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 1;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 1; /* drawn */
         AlphaHunter_ChangeMotionNoBlendF2(a, 0);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (gEnemySets[a->unkBB0].released != 0) {
             a->unkE = (s16)gEnemySets[a->unkBB0].startDelay * 60 / gFrameStep;
             sbit = a->unkBC9;
             if (sbit == 0 || IsBitSet(gWorldState.flagBanks[6][(u8)sbit >> 5], (u8)sbit & 0x1F)) {
                 a->act[2] = 3;
             } else {
-                a->act[2]++;
+                a->act[2]++; /* on to the next piece */
             }
             a->unkC48 = 0;
             Enemy_SendChangedMessage(a, 0x32);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         bit = a->unkBC9;
         if (IsBitSet(gWorldState.flagBanks[6][bit >> 5], bit & 0x1F)) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (--a->unkE <= 0) {
             AlphaHunter_StartIdleOrRoam(a);
         }
@@ -81,12 +81,12 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
     t->unk54A = 5;
     t->unk32 = 0xFF;
     t->enemyFlags |= 0x209;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].unk2E != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkE = (s16)gEnemySets[t->set].unk41 * 60 / gFrameStep;
             t->unkC2B = 0;
             Enemy_SendChangedMessage((ActorM *)t, 0x32);
@@ -94,20 +94,20 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         break;
     case 1:
 #ifdef VERSION_F2
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
 #endif
         if (--t->unkE <= 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             t->unkE = t->params[5] * 10;
             AlphaHunter_ChangeMotionNoBlendF2(t, 4);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += 16.0f;
         if (--t->unkE <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             flvecRotY(&step, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
             *(Vec3 *)&t->unkCC = step;
             t->unkD0 = 16.0f;
@@ -115,7 +115,7 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         probe[0] = 0.0f;
@@ -125,13 +125,13 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         if (Coll_IsLineBlocked(t->pos, probe, 0xFF, 0x81) == 1) {
             floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
             if (!(floorY < t->pos[1])) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->noFloor = 0;
                 t->pos[1] = floorY;
                 AlphaHunter_ChangeMotionNoBlendF2(t, 5);
             }
         } else if (!(gHunterWork->startY < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             AlphaHunter_ChangeMotionNoBlendF2(t, 5);
         }

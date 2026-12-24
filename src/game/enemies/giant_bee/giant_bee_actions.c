@@ -48,7 +48,7 @@ void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start) {
         Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -166,7 +166,7 @@ void GiantBee_PickAttackNearPoint(Thing *t) {
         break;
     }
     GiantBee_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts the given action at the given step and sets that step's timers.
@@ -182,7 +182,7 @@ void GiantBee_StartAction(Thing *t, s32 act, s32 step) {
     if ((u8)act == 10) {
         t->tellOthers = 0x20;
     } else {
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
