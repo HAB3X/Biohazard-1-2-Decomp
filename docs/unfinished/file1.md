@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-379 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+377 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -435,9 +435,8 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Camera_SetDefaults` | `submain` 00345480 | 103 | [draft](../../src/engine/drawing/ingame.c#L175) | The camera's defaults |
-| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1547) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1787) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1534) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1786) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: models and animation
 
@@ -541,7 +540,6 @@ Telling the other players of an online game what happens here, and acting on wha
 | `memmove` | `main` 00107C00 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L23) | Copies n bytes between areas that may overlap and returns dst |
 | `Sofdec_latch_first_picture_offset` | `main` 0016EF70 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L300) | Records the start offset of the video: the time code of the current picture less the stream's start time |
 | `_SearchEntry` | `main` 00183E20 | 160 | [draft](../../libraries/sony/not_identified/func_002B8260_f1.c#L26) | Looks for a name among the n entries of a directory that starts at cluster cl; \*out gets the entry, \*pos its place |
-| `basic_thread` | `main` 00181768 | 192 | [draft](../../libraries/sony/not_identified/func_002B5BA8_f1.c#L94) | Its name says: basic thread |
 
 ## Libraries: secure web library
 

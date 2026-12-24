@@ -10120,7 +10120,9 @@ D_0025BA00 = 0x0025BA00;
 // src: SYPHON
 D_0025BA04 = 0x0025BA04;
 // src: SYPHON
-D_0025BF20 = 0x0025BF20;
+// the libmc2 worker thread, its id and two semaphore ids. match: our name (Sony's is in no symbol list we have).
+// basic_thread's registers depend on this name's hash in ee-gcc 2.96, so check basic_thread again after any rename
+Mc2ThreadInfo = 0x0025BF20;
 // src: SYPHON
 D_0025BF28 = 0x0025BF28;
 // src: SYPHON

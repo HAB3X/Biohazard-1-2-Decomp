@@ -13844,7 +13844,7 @@ submain	003483A0	81	draw_object_shadow	C	1B7A70
 submain	003484F0	40	draw_enemy_shadow	C	
 submain	00348590	94	draw_character_and_held_item	C	1AEFD0 1B7A70 347190
 submain	00348710	57	draw_online_players_and_shadows	C	3483A0 3484F0 34AD50 348590
-submain	00348800	103	Camera_SetDefaults	left	18F4C0 1AEFD0 3489A0
+submain	00348800	103	Camera_SetDefaults	C	18F4C0 1AEFD0 3489A0
 submain	003489A0	45	Camera_SendToRenderer	C	18F4C0 1AEFD0 348AD0
 submain	00348A60	25	Camera_SetFixedView	C	18F4C0 190E20 1AEFD0
 submain	00348AD0	58	build_view_matrix	C	18FBA0 343210 1915D0 191030 190FD0
@@ -13953,7 +13953,7 @@ submain	00351260	26	does_object_match_char_id	C
 submain	003512D0	545	func_003512D0	left	
 submain	00351B60	228	unlock_collection_entry	C	
 submain	00351EF0	5	SuspendedGame_Clear	C	107C70
-submain	00351F10	549	capture_game_state	left	107C70 107AB8
+submain	00351F10	549	capture_game_state	C	107C70 107AB8
 submain	003527B0	121	restore_saved_players	C	107AB8
 submain	003529A0	299	restore_saved_world	C	107AB8
 submain	00352E50	234	SuspendedGame_Restore	C	107AB8
