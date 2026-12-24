@@ -2,7 +2,7 @@
 /* Chase motion numbers. Each row has eight choices, with the numbers changing between games. */
 #include "zombie_home.h"
 
-s8 D_006E5230[8 * 8] = {
+s8 gZombieChaseMotions[8 * 8] = {
 #ifdef VERSION_F2
     3, 3, 3, 4, 3, 3, 3, 5,
     4, 4, 4, 3, 4, 4, 4, 5,

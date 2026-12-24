@@ -48,9 +48,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `Select_ListClick` | A click while drop-down list i is open |
-| `Link_Follow` | Follows the link of object i (its s1) |
-| `Form_Submit` | Sends the form that holds the button, object number button |
-| `Portal_HandleData` | Acts on a data page's reply by its kind (BrowserState.pageMode) once its result is "OK". A session reply (1, 2) posts the connection id and the user id to the ... |
+| `Link_Follow` | Follows the link the player clicked (page object i; its address is in s1) |
+| `Form_Submit` | Sends the form that holds the button the player pressed (page object number button) |
+| `Portal_HandleData` | Acts on the answer of a portal data page, by its kind (BrowserState.pageMode), once its result is "OK": - a session answer (1, 2) sends the connection id and ... |
 
 ### [list_cursor_and_entries.c](list_cursor_and_entries.c)
 

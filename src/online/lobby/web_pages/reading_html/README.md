@@ -25,14 +25,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Html_ReadQuotedText` | The next quoted item into dst (at most max characters, CR and LF dropped), moving the parse position past its closing quote; 0 when read, 1 at a tag, -1 at the ... |
-| `lookup_keyword` | The value of the keyword at text (upper-cased, up to '>') in tbl (size bytes); 0 when none |
-| `Html_GameStyle` | Reads a &lt;GAME-STYLE> list, "KEYWORD=ON" ... (enum GameStyleKeyword): what the page lets the player do (HtmlState.pageStyle, a PAGE_STYLE_\* bit per keyword), ... |
-| `Html_ParseTag` | At a '&lt;' or '&' (or inside a tag), looks the upper-cased text up in the tag set: moves \*cur past the tag's name, sets the mode (or the comment flag) and calls ... |
-| `Html_Comment` | Reads a comment of the page |
-| `start_parse_pass` | Sets the parser and the layout up for a pass over the page (HTML_PASS_\*), with black text and blue links on white |
-| `Html_ParseSome` | Runs the parser from cur until the page's end (returns 0) or until maxTags tags were handled (1); -1 on an error |
-| `Html_Parse` | Lays out and draws the page in steps (gHtmlParseStep: 0 start, 1 the measuring pass, 2 the second pass, 3 the page's frame, 4 the drawing pass), at most ... |
+| `Html_ReadQuotedText` | Reads the next text in double quotes ("...") from the page into dst (at most max letters, line breaks dropped) and moves the reading place past the closing ... |
+| `lookup_keyword` | Looks up the word at text (in capitals, up to '>' or 30 letters) in the keyword table tbl (size bytes long) |
+| `Html_GameStyle` | Reads a &lt;GAME-STYLE> list: entries like "MOUSE=ON" that say what the page lets the player do (use the pointer, scroll, go back or forward, cancel, reload), ... |
+| `Html_ParseTag` | At a '&lt;' or '&' (or inside a tag), looks the text up in the current tag set, in capitals |
+| `Html_Comment` | Reads a comment in the page |
+| `start_parse_pass` | Sets the reader and the layout up for one pass over the page (HTML_PASS_\*): everything back to the start, with black text and blue links on white |
+| `Html_ParseSome` | Reads the page from where it is until the page's end (returns 0) or until maxTags tags have been handled (returns 1, so a big page is read over several ... |
+| `Html_Parse` | Lays out and draws a page in steps (gHtmlParseStep), at most maxTags tags a call |
 | `restart_html_parse` | Sends Html_Parse back to its first step for the next page |
 
 ### [starting_and_running.c](starting_and_running.c)

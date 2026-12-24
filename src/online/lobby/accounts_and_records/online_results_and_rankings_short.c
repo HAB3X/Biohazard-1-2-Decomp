@@ -225,13 +225,13 @@ void RoomList_DrawWidgets(NetWidget *o) {
             o->fadeSpeed = 1;
             /* fallthrough */
         case 1:
-            o->y = D_005E97C8[o->unk3];
+            o->y = D_005E97C8[o->index];
             break;
         }
         /* fallthrough */
     case 1:
         o->drawn = 0;
-        if (o->unk3 < *(u16 *)gLobbyCount) {
+        if (o->index < *(u16 *)gLobbyCount) {
             o->drawn = 1;
             if (o->channel == 0) {
                 line = D_005DDFC4[0];

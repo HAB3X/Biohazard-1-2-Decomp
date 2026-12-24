@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Saves the state of an ADX decoder's unpacker.
+/* Puts an ADX sound decoder back to the state it saved earlier (a snapshot), by asking its unpacker (ADXB) to
+   go back. In: `sjd`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28 (the same bytes as this function, under the donor's name)

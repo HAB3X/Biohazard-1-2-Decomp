@@ -1,6 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > cft.c */
-/* CRI CFT: changing the colour format of movie frames. Several conversions are empty in this build.
+/* CRI CFT: changing the colour format of movie frames. Several conversions are empty in this version of the library.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cft.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
@@ -463,39 +463,55 @@ int CFT_GetMaxAlpha(void) {
     return *CFT_GetVersionStr();
 }
 
-/* One of the colour converter's picture conversions that this game does not use; empty in this build.
+/* Going by its name, in CRI's full colour-conversion library (CFT) CFT_InitYcc420plnToArgb8888 gets ready to turn movie
+   pictures stored as planes (one of brightness, two of colour at a quarter of the size: Ycc420pln) into 32-bit colour
+   dots (ARGB8888: see-through, red, green and blue, 8 bits each). It is empty in this version of the library, so a call
+   to it does nothing: sfx_InitLibWork calls it once when the picture converter starts up, and nothing changes. The name
+   comes from Monster Hunter's symbol list (MH1), which has the same functions in the same order.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/cft.c CFT_Ycc420rgbToArgb8888
+// src: MH1-SYM 0x001BDC00 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420rgbToArgb8888)
+void CFT_InitYcc420plnToArgb8888(void) {
+}
+
+/* Going by its name, in CRI's full colour-conversion library (CFT) CFT_Ycc420plnToArgb8888 turns a movie picture stored
+   as planes (Ycc420pln) into 32-bit colour dots (ARGB8888). It is empty in this version of the library, so a call to it
+   does nothing: sfxcnv_CallYcc420plnToArgb8888 calls it when no colour table is given, and nothing changes. The name
+   comes from Monster Hunter's symbol list (MH1), which has the same functions in the same order.
+   Games: Both games.
+   Versions: Japanese. */
+// src: MH1-SYM 0x001BDC08 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420plnToYcc422pix2)
+void CFT_Ycc420plnToArgb8888(void) {
+}
+
+/* Going by its name, in CRI's full colour-conversion library (CFT) CFT_Ycc420plnToArgb8888UserTable does the same as
+   CFT_Ycc420plnToArgb8888 through a colour table the caller gives. It is empty in this version of the library, so a
+   call to it does nothing: sfxcnv_CallYcc420plnToArgb8888 calls it when a colour table is given, and nothing changes.
+   The name comes from Monster Hunter's symbol list (MH1), which has the same functions in the same order.
+   Games: Both games.
+   Versions: Japanese. */
+// src: MH1-SYM 0x001BDC10 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420plnToY84C44)
+void CFT_Ycc420plnToArgb8888UserTable(void) {
+}
+
+/* Going by its name, in CRI's full colour-conversion library (CFT) CFT_Ycc420rgbToArgb8888 turns a movie picture stored
+   as red, green and blue planes into 32-bit colour dots (ARGB8888). It is empty in this version of the library, so a
+   call to it does nothing. The name comes from Monster Hunter's symbol list (MH1), which has the same functions in the
+   same order.
+   Games: Both games.
+   Versions: Japanese. */
+// src: MH1-SYM 0x001BDC18 (DW4 src/cri/cft.c has the same empty body as CFT_InitYcc420mbToArgb8888)
 void CFT_Ycc420rgbToArgb8888(void) {
 }
 
-/* One of the colour converter's picture conversions that this game does not use; empty in this build.
+/* Going by its name, in CRI's full colour-conversion library (CFT) CFT_Ycc420plnToA256UserTable does the same as
+   CFT_Ycc420plnToA256V through a table the caller gives. It is empty in this version of the library, so a call to it
+   does nothing: sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it when a table is given, and nothing changes. The name
+   comes from Monster Hunter's symbol list (MH1), which has the same functions in the same order.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/cft.c CFT_Ycc420plnToYcc422pix2
-void CFT_Ycc420plnToYcc422pix2(void) {
-}
-
-/* One of the colour converter's picture conversions that this game does not use; empty in this build.
-   Games: Both games.
-   Versions: Japanese. */
-// src: DW4 src/cri/cft.c CFT_Ycc420plnToY84C44
-void CFT_Ycc420plnToY84C44(void) {
-}
-
-/* One of the colour converter's picture conversions that this game does not use; empty in this build.
-   Games: Both games.
-   Versions: Japanese. */
-// src: DW4 src/cri/cft.c CFT_InitYcc420mbToArgb8888
-void CFT_InitYcc420mbToArgb8888(void) {
-}
-
-/* One of the colour converter's picture conversions that this game does not use; empty in this build.
-   Games: Both games.
-   Versions: Japanese. */
-// src: DW4 src/cri/cft.c CFT_Ycc420plnToA256V
-void CFT_Ycc420plnToA256V(void) {
+// src: MH1-SYM 0x001BDC58 (DW4 src/cri/cft.c has the same empty body as CFT_Ycc420plnToA256V)
+void CFT_Ycc420plnToA256UserTable(void) {
 }
 
 /* One of the colour converter's picture conversions that this game does not use; empty in this build.

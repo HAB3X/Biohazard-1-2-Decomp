@@ -33,7 +33,7 @@ void draw_header_label(NetWidget *w) {
     case 0:
         w->step++;
         w->drawn = 1;
-        id = f2_D_005DE0B0[w->unk3];
+        id = f2_D_005DE0B0[w->index];
         w->pic = id;
         if (id == 0) {
             release_overlay_callback_record(w);

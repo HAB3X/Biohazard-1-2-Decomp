@@ -12,32 +12,32 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `ItemSlot_RemoveActor` | Removes item slot i's thing and pick-up area |
-| `ItemSlot_PutAway` | Takes item slot i out of play: ItemSlot_RemoveActor, and flag 0x20000 cleared |
-| `Combine_TopUp` | Combine kind: b's count tops up a's stack; 1, or 3 when b is used up (0: a is full already) |
-| `ItemCombine_AddEight` | Combine kind (File 2 only): b adds 8 to a's stack, up to a full one, and is used up (3); 0 when a is full already |
-| `RoomItem_RemoveSingleUse` | Takes the item in slot i out of the room when it is one of the three single-use ids (0x2CF7, 0x2B01, 0xA1) |
-| `Combine_ChangeUseUp` | Combine kind: a becomes item arg, b is used up (3) |
-| `Combine_ChangeKeep` | Combine kind: a becomes item arg, b stays (1) |
-| `Item_FindCombine` | How items a and b combine (and its arg): character 4 carrying both has her own ways for some (Item_ClassifyBank199Recipe); else a's entries in gItemCombos |
-| `ItemCombine_UseVinylTape` | Spends one charge of the vinyl tape (item 0x199, ITEM_VINYL_TAPE) the owner carries, turns a into item arg and uses b up; 3 when it did |
-| `Item_GetCombineKind` | How item slots ia and ib combine (Item_FindCombine); 0 when either is empty |
+| `ItemSlot_RemoveActor` | Takes item slot i's model out of the room, and the area around it where a player can pick it up |
+| `ItemSlot_PutAway` | Puts a held item away: its model leaves the hand, and flag 0x20000 ("shown in the hand") goes off |
+| `Combine_TopUp` | Combination kind 1 (and 2, 22, 23 the other way round): b tops up a's stack, for example loose bullets into a gun |
+| `ItemCombine_AddEight` | A File 2 combination kind: b adds 8 to a's count (never past a full stack), and b is used up |
+| `RoomItem_RemoveSingleUse` | Takes the item in slot i out of the game when it is one of three single-use items (0x2CF7, 0x2B01, 0xA1; not named yet) |
+| `Combine_ChangeUseUp` | Combination kinds 4, 5 (and 6 the other way round): a turns into another item, and b is used up |
+| `Combine_ChangeKeep` | Combination kinds 9 and 10: a turns into another item, and b stays as it is |
+| `Item_FindCombine` | Says whether two items can be combined, and how |
+| `ItemCombine_UseVinylTape` | Combination kind 17, David's tape: one length of the vinyl tape he carries is spent, a turns into a new item (a home-made weapon) and b is used up |
+| `Item_GetCombineKind` | Says how the items in two slots combine (Item_FindCombine), without combining them |
 | `Item_Combine` | File 2 still lacks names for three of the functions it calls |
-| `ItemSlot_UseUp` | Uses up the carried item in slot i (ItemSlot_RemoveActor, and its thing) |
-| `ItemSlot_ShowInHand` | Shows the carried item in slot i in its holder's hand (its thing, flag 0x20000); the thing |
-| `ItemSlot_PickUp` | Player who picks up the item in slot i: 2 if Item_CanTake says no; else it's carried (its thing and collision go), 1 |
-| `ItemSlot_Remove` | Removes item slot i: an owned one through ItemSlot_UseUp; else frees its room object and unk20 and clears the slot |
-| `Combine_MergeStacks` | Combine kind: two stacks of one item become one (a filled first, the rest left in b); 1, or 2 when b is emptied and removed |
-| `Combine_ChangeRemove` | Combine kind: a becomes item arg and b is removed (2) |
-| `ItemSlot_TypeInfo` | Slot e's item type (the empty one, gItemInfo[0x80], for none) |
-| `Char_UseItemById` | Uses one of the item the actor holds in its four hand slots when the item can be used up, and tells the others |
-| `Char_ConsumeItemById` | Takes the first copy of an item out of an actor's inventory, tells the others and frees its slot |
-| `transform_resource_to_template_half` | Turns an item slot into the item named in its type when its type allows it; returns 1 if it did |
-| `replace_depleted_owned_resource` | Turns a used-up item into its replacement item with a full count, plays a sound and returns 1 |
-| `ClearBytes` | Fills size bytes at p with zero; nothing when p is null |
-| `Item_RemoveFromBankList` | Takes id out of bank's list of 8 resource ids and regroups the rest by kind (4 kinds, at most 12 kept) |
-| `Item_RegroupBankList` | Regroups bank's 8 resource ids by kind (kinds 3 down to 0, at most 12) and returns how many there are |
-| `Item_AppendOwnedToBank` | Appends eligible owned item ids from extra into bank's 8-slot list and regroups them by category |
+| `ItemSlot_UseUp` | Uses up a carried item for good: its model goes and its slot is freed |
+| `ItemSlot_ShowInHand` | Puts a carried item's model in its holder's hand |
+| `ItemSlot_PickUp` | A player picks up an item lying in the room |
+| `ItemSlot_Remove` | Takes an item out of the game, carried or not |
+| `Combine_MergeStacks` | Joins two stacks of the same item: a is filled first, whatever does not fit stays in b |
+| `Combine_ChangeRemove` | A combination where a turns into another item and b is removed, carried or not |
+| `ItemSlot_TypeInfo` | Finds the row of facts (gItemInfo) for the kind of item in slot e |
+| `Char_UseItemById` | Uses one of an item the character holds, when a door or thing asks for it (a key, for example) |
+| `Char_ConsumeItemById` | Takes the first copy of an item out of a character's items, when a script takes it (a key handed over, for example) |
+| `ItemSlot_TurnIntoNextItem` | Turns a carried item into the item its row of facts names as "becomes", when the row allows it (flag 0x80000) |
+| `ItemSlot_SwapEmptyWeapon` | Swaps an empty weapon for the item it turns into, with a full count |
+| `ClearBytes` | Sets size bytes from p to zero (nothing when p is NULL) |
+| `Item_RemoveFromBankList` | Takes one item out of a player's item list in the world state (gWorldState.bankIds: eight item slots per player; what the game shows it as is not known yet), ... |
+| `Item_RegroupBankList` | Sorts a player's item list in the world state (see Item_RemoveFromBankList) by kind again, kind 3 first |
+| `Item_AppendOwnedToBank` | Adds items to a player's item list in the world state (see Item_RemoveFromBankList) and sorts it by kind |
 
 ### [char_has_item_of_sort.c](char_has_item_of_sort.c)
 
@@ -49,32 +49,32 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `recreate_resource_instance` | Rebuilds the item object of a slot: removes the old one, creates a new one and copies the slot's flags; returns it or NULL |
-| `Item_DeployType3201IfRoom` | Deploys a type 0x3201 item when fewer than 11 type 0x3200 items are live; returns 4, or 0 when it did not |
-| `ItemSlot_CanUseByTypeFlag` | Whether the held item in a slot may be used, by the test for its type's flag (4, 1, 8, 0x40, the first one set) |
-| `Item_CanDeployType3201` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `ItemSlot_MergePair` | Puts b's count onto a when both hold the same item and neither is full |
-| `swap_pair_quantities` | Swaps the counts of two item slots when b is not full and a is not empty; always 1 |
-| `fill_first_quantity` | Moves as much of the second slot's quantity as fits into the first; returns 0 if nothing moved, 1 if some moved and 3 if the second slot was used up |
-| `replace_target_content` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `ItemSlot_ChangeWithFollowUp` | Turns item a into id; when b combined with it then gives result 0x14, b turns into what that names |
-| `ItemSlot_CombinePair` | Tries to combine two active item slots by their recipe: merges the stacks or changes and removes one; returns the result |
-| `transfer_resource_quantity` | Moves up to amount of src's count to dst, as far as dst has room; returns 0 when nothing moved, 1 when some did and 3 when that used src up |
-| `swap_positive_resource_quantity` | Swaps the counts of two item slots when a is not full and b is not empty; returns 1 when it did |
-| `transfer_resource_quantity_to_capacity` | The same as transfer_resource_quantity |
-| `use_resource_instance` | Uses up one of an item slot's quantity (unless free use is on) and sets up its use vectors; returns 0, 1 when used up, or 2 |
-| `configure_resource_instance_use_vectors` | Sets the flags and two vectors of an item object that is being used |
-| `start_item_action_nine` | Puts a room item where its holder stands, 90 units up, sets its byte 0x2C to 9 and makes its area |
-| `Item_LookUpCombination` | Looks up a combination for the item and the given partner id; returns its result type and writes its extra value |
-| `ItemType_GetScale` | The same for the unsigned property at 0, over 100; 0.5 for ids out of range |
-| `get_content_property_unsigned_half_two` | Returns the halfword at 2 of the property record of an item type, found from the item id (ids of 10000 and up map to 500 plus the last two digits) |
-| `get_content_property_unsigned_half_four` | Returns the halfword at 4 of the property record of an item type, found from the item id (ids of 10000 and up map to 500 plus the last two digits) |
-| `get_content_property_signed_half_six` | Returns a content's signed property at 6 in gItemTypeProps, over 100 (ids from 10000 up map to 500 + id % 100); 0 for ids out of range |
-| `Item_SendOperationWithPosition` | In an online session, sends a type 9 message with an item slot, two operation bytes and a position |
-| `dispatch_routed_resource_operation` | In an online session, runs the item operation (use, transform, remove, convert) for the player the message names |
-| `ItemSlot_FreeType3200AndSendOp4` | Frees an item slot if it holds a type 0x3200 item and passes operation 4 on for it |
-| `release_and_destroy_resource` | Takes the object of an item slot out and frees the slot when it holds a type 0x3200 item |
-| `ItemSlot_FindUnownedFlagged` | Returns the first active, unowned, flagged item slot of the given group and content, or 0 when there is none |
+| `ItemSlot_RemakeHandModel` | Makes a carried item's hand model again: the old model goes and a new one is made, marked "shown in the hand" (flag 0x20000) |
+| `Item_DeployType3201IfRoom` | Places item 0x3201 (not named yet) in the room where the character stands: it becomes item 0x3200 there |
+| `ItemSlot_CanUseByTypeFlag` | Says whether a carried item can be used now: the test depends on the first of these flags its row has: 4 (healing), 1 (weapon), 8 (placed in the room: ... |
+| `Item_CanDeployType3201` | Says whether an item can be placed in the room: item 0x3201 not while 11 of item 0x3200 are placed; any other item always |
+| `ItemSlot_MergePair` | Combination kind 3: two stacks of the same item join, a filled first, the rest left in b |
+| `Combine_SwapCounts` | Combination kinds 11 and 12: the two items swap counts, when b is not full and a is not empty |
+| `Combine_FillFirst` | Combination kinds 13 and 14: as much of src's count as fits goes into dst |
+| `Combine_UseMedicalSet` | Combination kinds 15 and 16, George's medical set: used on a herb or medicine, it turns that into another medicine |
+| `ItemSlot_ChangeWithFollowUp` | Combination kind 20: a becomes item id; then, when b combined with the new a is of kind 0x14 as well, b changes too, into the item that combination names |
+| `ItemSlot_CombinePair` | Combines two items, carried or lying in the room, for the two kinds that need no holder: kind 3 joins stacks, kind 4 changes the first and removes the second |
+| `ItemSlot_MoveCount` | Moves up to amount from src's count to dst, as much as dst has room for |
+| `ItemSlot_SwapCounts` | The two items swap counts, when a is not full and b is not empty |
+| `ItemSlot_MoveCountCopy` | A copy of ItemSlot_MoveCount: moves up to amount from src's count to dst |
+| `ItemSlot_SpendAndLetGo` | Spends one of an item as it leaves the hand, and starts its model moving off on its own (ItemSlot_LetGoOfModel) |
+| `ItemSlot_LetGoOfModel` | Lets an item's model leave the hand: it is no longer "shown in the hand", and takes flags 0x80000 and 0x100000 and two sets of numbers that steer it from now ... |
+| `ItemSlot_PlaceAboveHolder` | Puts a carried item where its holder stands, 90 units up, marks it with 9 (byte 0x2C) and makes its pick-up area |
+| `Item_FindComboByKind` | Finds, among an item's rows of the combination list, the first of combination kind id: the item it combines with that way |
+| `ItemType_GetScale` | Gives how large the item screen draws an item's model (its kind's first number over 100); 0.5 for an item number out of range |
+| `ItemType_GetMenuTurnX` | Gives the item screen's first turn angle for an item's model (its kind's second number; the screen calls it rx); 0 for an item number out of range |
+| `ItemType_GetMenuTurnZ` | Gives the item screen's second turn angle for an item's model (its kind's third number; the screen calls it rz); 0 for an item number out of range |
+| `ItemType_GetMenuRaise` | Gives how far up or down the item screen moves an item's model (its kind's fourth number, which can be below zero, over 100); 0 for an item number out of range |
+| `Item_SendOperationWithPosition` | Online: tells the other players' machines that an item operation happened at a place (message 9) |
+| `Item_DoRemoteOperation` | Online: does on this machine an item operation another player's machine reported |
+| `ItemSlot_FreeType3200AndSendOp4` | Removes a placed item 0x3200 and tells the other players' machines (operation 4) |
+| `ItemSlot_RemoveIfType3200` | Removes the item in a slot, model and all, when it is a placed item 0x3200; any other item is left alone |
+| `ItemSlot_FindUnownedFlagged` | Finds an item of one number lying in one room (nobody carries it, flag 1 on) |
 
 ### [inventory_f1.c](inventory_f1.c)
 
@@ -82,10 +82,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `ClassifyUse` | The use result of an item from its type flags: 1 for the usable kinds, 2 otherwise |
-| `ItemSlot_TakeUseCost` | Takes the use cost off an item's count (more for some characters) and classifies the result: 3 when it ran out, 1 when its type is used up, else 2 |
-| `ItemSlot_ReplaceAndSplitCount` | Gives a the item and as much of b's count as a full stack holds; a's old count goes to b as the item matching a's old id (0x17-0x1B), or the overflow stays in ... |
-| `ItemSlot_MovePairQuantity` | Moves quantity between two owned items according to how they combine; returns what the transfer returned |
+| `ClassifyUse` | Sorts a used item by its row's flags: 1 for the kinds with flag 0x01000000 or any of 0x700000, 2 for the others (ItemSlot_TakeUseCost's answer) |
+| `ItemSlot_TakeUseCost` | Takes the cost of one use off a carried weapon's count |
+| `ItemSlot_ReplaceAndSplitCount` | Combination kinds 7 and 8: loads other rounds into a grenade launcher |
+| `ItemSlot_MovePairQuantity` | Moves some of one carried item's count to another, the way the two combine: kind 13 or 1 moves up to n, kinds 11 and 12 swap the two counts |
 
 Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
@@ -128,12 +128,12 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `Item_UseOne` | Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers |
-| `Item_UseOnCharacter` | Uses a carried item on a character: healing items (type flag 4) through Item_ApplyHealing, those of flag 8 through func_00586DD0, taking one off the count |
-| `Item_ApplyHealing` | Uses a healing item's effect on a character (File 2 only): heals (300, or the item's own amount by table; three quarters of it in the mode gRuleBits bit 3 ... |
-| `Item_CanUse` | Whether a carried item can be used by the character, as the check for its type answers (type flag 4, 1, 8 or 0x40); 0 for an empty or used-up slot |
-| `Item_RunRemoteOperation` | In an online session, runs the item operation for the player the message names (File 1's dispatch_routed_resource_operation, with two more operations) |
-| `Item_LogUseEventF2` | Logs the use of our player's item (File 1's Item_LogUseEvent) |
+| `Item_UseOne` | File 2's copy of Item_UseOne: uses one of a carried weapon (an item with flag 1 in its row) |
+| `Item_UseOnCharacter` | File 2's copy of Item_UseOnCharacter: uses an item on a character (a herb or medicine heals, an item with flag 8 is used in the room) |
+| `Item_ApplyHealing` | File 2's copy of Item_ApplyHealthEffects: heals and cures a player's character with a herb or medicine |
+| `Item_CanUse` | File 2's copy of ItemSlot_CanUseByTypeFlag: says whether a character can use a carried item now, by the test for the first of these flags its row has: 4 ... |
+| `Item_RunRemoteOperation` | Online: does on this machine an item operation another player's machine reported (File 2's copy of File 1's Item_DoRemoteOperation, with two more operations) |
+| `Item_LogUseEventF2` | Records an item use in the player's file (File 2's copy of File 1's Item_LogUseEvent) |
 
 ### [inventory_11_f2.c](inventory_11_f2.c)
 
@@ -232,25 +232,25 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `Item_SwapHeldWithRoomItem` | Puts the carried item `held` where the room item `item` lies and gives `item` to held's owner |
-| `Item_ApplyHealthEffects` | Applies the type's effect bits (ItemInfo.unkA[0]) to user: 1 heals (300 under status 8, else D_006D62B8[item id]), 2/4/8 set a status flag, 0x10 and 0x20 act ... |
-| `remap_active_resource_content_zero_one_b` | Changes item 0, 1 or 0xB in an active slot to item 0x1C5, 0x1C8 or 0x1C6; returns 1 when it did, else 0 |
-| `Item_TypeOfId` | By item id (ids from 10000 are id % 100 + 500) |
-| `ItemSlot_GetInfo` | The type info of the item in slot i |
-| `ItemSlot_TestFlags` | The flags of item slot i's type that are in mask; 0 for an empty slot |
-| `ItemSlot_UseOne` | Uses one of item slot's count for o; at 0 the item leaves o's inventory and its slot |
-| `ItemSlot_FindOwned` | The first item slot in use with flag 1 that holds item id and has an owner; out gets the owner's number |
-| `ItemSlot_ChangeItem` | Turns the carried item in slot i into item id (with its count, ItemSlot_GetFullCount); 1 if done |
-| `ItemSlot_SetItem` | Slot e now holds item id: its type, and its thing in the room's look |
-| `func_00584790` | The weapon kind of item slot i's type; -1 for an empty slot |
-| `ItemSlot_GetWeapon` | Byte 0xF of item slot i's type; 0 for an empty slot |
-| `get_resource_template_signed_byte` | The byte at 0xA of item slot i's type when the type has flag 0x10; -1 otherwise |
-| `ItemSlot_GetFullCount` | A full stack of the item in slot i (item 0x3717: 1200, or 600 with option unkC) |
-| `ItemSlot_GetClass` | The class of item slot i by its type's flags: 1 (flag 4), 2 (flag 1), 3 (flag 2), else 4; 0 for an empty slot |
-| `set_resource_instance_high_flag` | Sets (on 0) or clears the top flag of item slot i's room object |
-| `ItemActor_FindNearestToPos` | The nearest pickup (kind 0x3200, active, its item present) to pos within 100 in height: its place into out and its item slot returned; 0 when none |
-| `Char_TickTimedItems` |  |
+| `Item_SwapHeldWithRoomItem` | Swaps a carried item for one lying in the room: the room item is now carried, and the carried item lies where the room item was |
+| `Item_ApplyHealthEffects` | Heals and cures a character with a herb or medicine |
+| `ItemSlot_BreakGun` | Breaks a gun: the handgun, the handgun SG or the shotgun turns into its broken copy |
+| `Item_TypeOfId` | Finds an item's kind (its row in gItemInfo) from its item number |
+| `ItemSlot_GetInfo` | Gives the row of facts for the item in slot i; the blank row D_00717580 for an empty slot or one with no kind |
+| `ItemSlot_TestFlags` | Asks whether the item in slot i has the given flags in its row: the answer is those of the flags in mask it has; 0 for an empty slot |
+| `ItemSlot_UseOne` | Takes one off a carried item's count; the last one used, the character lets go of it, its other items close up and the item is used up |
+| `ItemSlot_FindOwned` | Finds who carries a given item: the first item slot in use, with flag 1, holding item id and carried by someone |
+| `ItemSlot_ChangeItem` | Turns a carried item into another item, with a full count |
+| `ItemSlot_SetItem` | Makes slot e hold item id: its kind is looked up, and its model, if it has one, changes to the new item's look |
+| `func_00584790` | Gives the sound bank (set of sounds) of the weapon in slot i; -1 for an empty slot or an item with none |
+| `ItemSlot_GetWeapon` | Gives the weapon number of the item in slot i (its row in the weapon table gWeapons, kept in byte 0xF of the item's row); 0 for an empty slot or an item that ... |
+| `get_resource_template_signed_byte` | Gives byte 0xA of the item's row (for an item with flag 0x10); -1 for an empty slot or an item without the flag |
+| `ItemSlot_GetFullCount` | Gives a full count of the item in slot i (a full gun, a full spray); 0 for an empty slot |
+| `ItemSlot_GetClass` | Sorts the item in slot i into one of four classes by its row's flags: 1 (flag 4, a healing item), 2 (flag 1, a weapon), 3 (flag 2), 4 anything else; 0 for an ... |
+| `ItemSlot_SetModelShown` | Hides or shows the model of the item in slot i (a held item during an animation, for example) |
+| `ItemActor_FindNearestToPos` | Finds the nearest item model of one kind (0x3200; File 2 0x2B01) to a point, for enemies that go for it |
+| `Char_TickTimedItems` | File 2 has no timed items: it keeps this function, which does nothing and answers 0 |
 
-Drafts that do not match the game yet: `record_local_actor_resource_recipe`.
+Drafts that do not match the game yet: `Item_RecordCombineInFile`.
 
 Made by `tools/signs.py`.

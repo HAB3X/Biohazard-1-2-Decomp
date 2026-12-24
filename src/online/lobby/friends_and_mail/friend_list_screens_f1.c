@@ -48,7 +48,7 @@ void MailList_DrawTexts(NetWidget *o) {
     s32 n;
     s32 i;
 
-    switch (o->unk3) {
+    switch (o->index) {
     case 0:
         ui_draw_set_size(0x12);
         ui_draw_set_color(0);
@@ -243,7 +243,7 @@ void FriendList_DrawSaved(void) {
    File 1 JP/US only. */
 void func_005B9290(NetWidget *w) {
     if (*(s8 *)D_0062EB05 != 0) {
-        switch (w->unk3) {
+        switch (w->index) {
         case 0:
             w->y = D_005E9C20[D_0062EB06[0]];
             w->drawn = 1;
@@ -263,13 +263,13 @@ void func_005B9290(NetWidget *w) {
             w->drawn = 1;
             break;
         default:
-            w->y = D_005E9C1C[w->unk3];
-            if (w->unk3 - 2 == D_0062EB06[0]) {
+            w->y = D_005E9C1C[w->index];
+            if (w->index - 2 == D_0062EB06[0]) {
                 w->drawn = 0;
             } else {
                 w->drawn = 1;
             }
-            if (w->unk3 - 2 >= *(s8 *)D_0062EB05) {
+            if (w->index - 2 >= *(s8 *)D_0062EB05) {
                 w->drawn = 0;
             }
             break;

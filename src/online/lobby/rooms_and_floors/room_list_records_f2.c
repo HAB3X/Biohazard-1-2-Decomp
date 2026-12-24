@@ -122,7 +122,7 @@ void Panel_StartRow(s8 unk3, s8 unk38, s32 unk10) {
     if (widget != NULL) {
         widget->drawn = 0;
         widget->task = RoomScreen_DrawCaption;
-        widget->unk3 = unk3;
+        widget->index = unk3;
         widget->unk38 = unk38;
         widget->unk10 = (void *)unk10;
     }
@@ -137,7 +137,7 @@ void RoomScreen_DrawCaption(NetWidget *w) {
     if (gNetFront[0] == 0xE && gNetFrontStep[0] == 3 && gNetFrontStep2[0] == 1) {
         draw_caption_text(w->unk38, 5, f2_D_0062E234[0]);
     } else {
-        table = w->unk3;
+        table = w->index;
         if (row == 0) {
             idx = 0;
         } else {

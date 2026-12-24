@@ -79,15 +79,16 @@ int sj_hexstr_to_val(signed char *text) {
     return value;
 }
 
-/* Turns a stretch of memory into one "tag": a labelled block with a 4-letter name, its content's length as text, and
-   then the content. The memory is cleared first. In: `tag`, the stretch; `id`, the name.
+/* Turns a stretch of memory into one "tag": a labelled block of a stream. Its 16-byte header holds a name of up to 7
+   letters (bytes 0-6) and, from byte 8, the content's length written as hexadecimal text (base-16 digits); the
+   content follows the header. In: `tag`, the stretch; `id`, the name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_MakeTag
 void SJ_MakeTag(SfdSjChunk *tag, const char *id) {
-    memset(tag->data, 0, tag->len);
-    strncpy(tag->data, id, SJ_TAG_ID_LEN);
-    sj_val_to_hexstr(tag->len - SJ_TAG_HDR_LEN, tag->data + SJ_TAG_LEN_OFS);
+    memset(tag->data, 0, tag->len);                              /* clear the whole stretch */
+    strncpy(tag->data, id, SJ_TAG_ID_LEN);                       /* the name: up to 7 letters */
+    sj_val_to_hexstr(tag->len - SJ_TAG_HDR_LEN, tag->data + SJ_TAG_LEN_OFS); /* the content's length, from byte 8 */
 }
 
 /* Gives the content of a tag: where it starts (after the header) and its length (read from the header). In: `tag`;

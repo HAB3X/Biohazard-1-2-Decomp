@@ -10,9 +10,9 @@
 void sfxcnv_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *out);
 void sfxcnv_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *out);
 void CFT_Ycc420plnToYcc422pix2UserTable(void *src, void *dst, void *tbl);
-void empty_original_three_plane_auxiliary_output_hook_candidate(void *src, void *dst);
-void CFT_Ycc420plnToY84C44(void *src, void *dst, void *tbl);
 void CFT_Ycc420plnToYcc422pix2(void *src, void *dst);
+void CFT_Ycc420plnToArgb8888UserTable(void *src, void *dst, void *tbl);
+void CFT_Ycc420plnToArgb8888(void *src, void *dst);
 
 /* Converts a decoded picture into 32-bit colour.
    Games: Both games.
@@ -45,13 +45,13 @@ void sfxcnv_CallYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *src, void *dst
         if (tbl != 0) {
             CFT_Ycc420plnToYcc422pix2UserTable(src, dst, tbl);
         } else {
-            empty_original_three_plane_auxiliary_output_hook_candidate(src, dst);
+            CFT_Ycc420plnToYcc422pix2(src, dst);
         }
     } else {
         if (tbl != 0) {
             CFT_Ycc420plnToYcc422pix2UserTable(src, dst, tbl);
         } else {
-            empty_original_three_plane_auxiliary_output_hook_candidate(src, dst);
+            CFT_Ycc420plnToYcc422pix2(src, dst);
         }
     }
 }
@@ -63,15 +63,15 @@ void sfxcnv_CallYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *src, void *dst
 void sfxcnv_CallYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *src, void *dst, void *tbl) {
     if (frm->fmt.chromaPosH == 1) {
         if (tbl != 0) {
-            CFT_Ycc420plnToY84C44(src, dst, tbl);
+            CFT_Ycc420plnToArgb8888UserTable(src, dst, tbl);
         } else {
-            CFT_Ycc420plnToYcc422pix2(src, dst);
+            CFT_Ycc420plnToArgb8888(src, dst);
         }
     } else {
         if (tbl != 0) {
-            CFT_Ycc420plnToY84C44(src, dst, tbl);
+            CFT_Ycc420plnToArgb8888UserTable(src, dst, tbl);
         } else {
-            CFT_Ycc420plnToYcc422pix2(src, dst);
+            CFT_Ycc420plnToArgb8888(src, dst);
         }
     }
 }

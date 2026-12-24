@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > ps2_rna.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/ps2_rna.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
    channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts
    of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).

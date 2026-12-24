@@ -105,7 +105,7 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
 
     if (w->step == 0) {
         w->step++;
-        if (w->unk3 != 0 && d->sel != 3) {
+        if (w->index != 0 && d->sel != 3) {
             w->flags |= 0x400;
             w->colour = 0xFF804000;
             w->fadeSpeed = 1;
@@ -128,7 +128,7 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
         break;
     }
     w->y = f2_D_005EBF00[d->sel];
-    if (w->unk3 != 0) {
+    if (w->index != 0) {
         if (d->sel != 3) {
             w->pic = (u16)w->pic + 1;
             w->unk42 = 0;
@@ -256,7 +256,7 @@ void func_005CDE80(NetWidget *o) {
     s32 i;
     s32 line;
 
-    switch (o->unk3) {
+    switch (o->index) {
     case 0:
         ui_draw_set_size(0x12);
         ui_draw_set_color(0);
@@ -353,7 +353,7 @@ void func_005CDE80(NetWidget *o) {
                 draw_lobby_text(D_005EBDD8[1][0] + 0x28, D_005EBDD8[1][1] + k * 0x20, 0, w->target[k].name);
             }
         }
-        if (o->unk3 == 2) {
+        if (o->index == 2) {
             ui_draw_set_size(0x14);
             ui_draw_set_color(0);
             len = strlen(w->unkF6C);

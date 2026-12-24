@@ -22,7 +22,8 @@
 /* Step 1: walks to within 10 units of the route point while turning to the heading in unk9A, and starts motion 0x32
    once it faces that way. Hands the zombie on to another action when the target is gone or no longer has flag 0x800
    (guessed: waiting).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
     ActorF2 *target;
 
@@ -46,7 +47,8 @@ void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
 /* Step 2: plays motion 0x32 out and then starts motion 0x33 (keeping only bit 0 of contactFlags, which step 3 sets
    again), keeping within 10 units of the route point. Hands the zombie on to another action when the target is gone or
    no longer has flag 0x800 (guessed: waiting).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GoToTargetPlayTurn(ActorF2 *a) {
     ActorF2 *target;
 
@@ -72,7 +74,8 @@ void Zombie_GoToTargetPlayTurn(ActorF2 *a) {
    in collision.c). While the probe answers 2 the zombie keeps walking to the route point; as soon as it does not, the
    zombie starts motion 0x34. Guess: the probe tests for a door-like surface and 2 is its locked state. Hands the zombie
    on to another action when the target is gone or no longer has flag 0x800 (guessed to mean waiting).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GoToTargetProbeAhead(ActorF2 *a) {
     Vec3 hit;
     Vec3 normal;

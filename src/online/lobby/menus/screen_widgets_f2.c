@@ -109,8 +109,8 @@ void draw_yes_no_cursor(NetWidget *w) {
         w->step++;
         w->drawn = 1;
     case 2:
-        w->x = D_005DE070[w->unk3][page[0]];
-        w->y = D_005DE090[w->unk3][page[0]];
+        w->x = D_005DE070[w->index][page[0]];
+        w->y = D_005DE090[w->index][page[0]];
         if ((u8)w->unk38 != 0) {
             w->unk42 = 0;
             w->unk44 = 0x40;
@@ -209,7 +209,7 @@ void Widget_SetOffset(NetWidget *widget) {
 /* Draws the picture of the widget's number.
    File 2 only. */
 void Widget_DrawDisplayList(NetWidget *w) {
-    draw_text_items(D_005DC3AC[w->unk3]);
+    draw_text_items(D_005DC3AC[w->index]);
 }
 
 /* Starts a widget that draws a picture for the target on the given channel.
@@ -221,7 +221,7 @@ void ui_alloc_render_record(s32 target, s8 channel) {
     if (widget != NULL) {
         widget->inUse = 1;
         widget->drawn = 0;
-        widget->unk3 = channel;
+        widget->index = channel;
         widget->task = func_005CDE80;
         widget->unk10 = (void *)target;
     }
@@ -257,7 +257,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
         }
         k = kind;
         w->channel = kind;
-        w->unk3 = owner;
+        w->index = owner;
         w->unk10 = (void *)obj;
         w->task = draw_yes_no_cursor;
         w = allocate_first_free_overlay_callback();
@@ -271,7 +271,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
                 w->pic = 0x7C;
             }
             w->channel = k;
-            w->unk3 = owner;
+            w->index = owner;
             w->unk38 = 1;
             w->unk10 = (void *)obj;
             w->task = draw_yes_no_cursor;

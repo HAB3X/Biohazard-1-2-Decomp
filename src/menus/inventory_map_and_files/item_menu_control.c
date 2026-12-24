@@ -3,12 +3,13 @@
 /* GAME.BIN: the buttons of the item page of the in-game menu: moving over the items a character carries and over their
    bag (the extra items some characters hold, such as Cindy's and Yoko's), and the box of actions that opens on an item
    (use, combine, hand over, swap, store and the rest). Words: a "cell" is one square of the item grid; a "part" is the
-   half of the page the cursor is in (the carried items or the bag); the buttons are read from gMenu (0x20 confirm, 0x10
-   cancel, 0x1 and 0x2 up and down, 0x400 and 0x800 the page buttons).
+   half of the page the cursor is in (the carried items or the bag); the buttons are read from gMenu and named in
+   ctrl_bits.h (CTRL_CONFIRM, CTRL_MENU_CANCEL, the CTRL_MENU_ directions and page buttons, CTRL_MENU_CLOSE).
    Games: Both games.
    Versions: Japanese. */
 
 #include "common.h"
+#include "ctrl_bits.h"
 #include "ver.h"
 #include "options.h"
 #include "object.h"
@@ -166,7 +167,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         ran = 0;
         /* Confirm: refuse an empty cell (except swap and store); David's combine moves the item instead; else run the
            action and go to its step. */
-        if (menu->pressed & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             gItemCursor.unk5 = 0;
             if (cell->present == 0 && what != 8 && what != 10) {
                 request_bank_zero_sound_event_three();
@@ -264,7 +265,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             }
         }
         /* Cancel: back to the item cells, the box closes. */
-        if (menu->pressed & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             clear_item_message();
             gUiScreen->unk3046 = 0;
             if (gMenu.listKind == 14) {
@@ -289,13 +290,13 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         } else {
             gItemCellB[0] = &gUiScreen->items[gUiScreen->sel][gUiScreen->slot];
         }
-        if (menu->pressed & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             gUiScreen->step = BOXSTEP_ACTION;
             gItemMessageShown[0] = 0;
             request_bank_zero_sound_event_one();
             break;
         }
-        if (cell->present != 0 && (menu->pressed & 0x20)) {
+        if (cell->present != 0 && (menu->pressed & CTRL_CONFIRM)) {
             gItemCursor.unk5 = 0;
             if (c->character == CHARACTER_CINDY) {
                 gItemCursor.target = BAG_ROW(gUiScreen->slot);
@@ -356,7 +357,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         break;
     case BOXSTEP_MESSAGE:
         /* MESSAGE: a message shows until cancel. */
-        if (menu->pressed & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             gUiScreen->step = BOXSTEP_ACTION;
             request_bank_zero_sound_event_one();
         }
@@ -375,7 +376,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 return 1;
             }
         }
-        if (menu->pressed & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             if (gUiScreen->unk303F == 11) {
                 gItemCursor.unk5 = 0;
                 gItemCursor.target = gUiScreen->questionCursor;
@@ -389,7 +390,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 gUiScreen->step++;
             }
             gItemCursor.depth = 1;
-        } else if (menu->pressed & 0x10) {
+        } else if (menu->pressed & CTRL_MENU_CANCEL) {
             request_bank_zero_sound_event_one();
             gUiScreen->step++;
             gItemCursor.depth = 1;
@@ -407,7 +408,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         place_inventory_cursor(menu->boxItem, &menu->boxItem, gUiScreen->sel, 0, 0);
         gItemCellA[0] = &gUiScreen->items[gUiScreen->sel][menu->boxItem];
         gItemCellB[0] = &gUiScreen->storage[menu->boxRow + 1];
-        if (menu->pressed & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             mine = c->items[menu->boxItem];
             other = c->extraItems[menu->boxRow + 1];
             if (mine != 0 && mine == c->handItem) {
@@ -432,7 +433,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             gUiScreen->unk306E = 0;
             return 1;
         }
-        if (menu->pressed & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             request_bank_zero_sound_event_one();
         back:
             start_item_selection();
@@ -449,7 +450,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         end_item_selection();
         move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &menu->boxItem);
         place_inventory_cursor(menu->boxItem, &menu->boxItem, gUiScreen->sel, 0, 0);
-        if (menu->pressed & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             mine = c->items[menu->boxItem];
             if (mine == 0) {
                 other = c->extraItems[BAG_ROW(menu->boxRow)];
@@ -514,7 +515,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 return 1;
             }
         }
-        if (menu->pressed & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             BACK_TO_ROWS(menu);
             request_bank_zero_sound_event_one();
         }
@@ -529,7 +530,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         place_inventory_cursor(gUiScreen->slot, &gUiScreen->slot, gUiScreen->sel, 0, 1);
         gItemCellA[0] = &gUiScreen->items[gUiScreen->sel][gUiScreen->slot];
         gItemCellB[0] = &gUiScreen->storage[menu->boxRow + 1];
-        if (menu->pressed & 0x20) {
+        if (menu->pressed & CTRL_CONFIRM) {
             gItemCursor.target = gUiScreen->slot;
             run_item_action_handler(4, c, &c->extraItems[menu->boxRow + 1]);
             gItemMessageShown[0] = 0;
@@ -538,7 +539,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             gItemCellA[0] = &gUiScreen->storage[0];
             goto done;
         }
-        if (menu->pressed & 0x10) {
+        if (menu->pressed & CTRL_MENU_CANCEL) {
             request_bank_zero_sound_event_one();
             gItemMessageShown[0] = 0;
             gBoxTargetRow[0] = 0;
@@ -589,14 +590,14 @@ enum {
 
 /* Goes to the page before or after when one of the shoulder buttons asks for it; leaves the function.
    Both games. */
-#define CHANGE_PAGE()          \
-    if (menu->pressed & 0x400) {   \
-        menu->changePage = 1;  \
-        return;                \
-    }                          \
-    if (menu->pressed & 0x800) {   \
-        menu->changePage = 2;  \
-        return;                \
+#define CHANGE_PAGE()                            \
+    if (menu->pressed & CTRL_MENU_NEXT_PAGE) {   \
+        menu->changePage = 1;                    \
+        return;                                  \
+    }                                            \
+    if (menu->pressed & CTRL_MENU_PREV_PAGE) {   \
+        menu->changePage = 2;                    \
+        return;                                  \
     }
 
 /* Opens the list of actions of the chosen item.
@@ -750,14 +751,14 @@ void ItemMenu_Run(void) {
         switch (menu->partStep) {
         case PARTSTEP_CURSOR:
             /* The cursor moves over the items; confirm opens the box; across the edge goes to the bag. */
-            if (menu->pressed & 0x8010) {
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;
             }
             CHANGE_PAGE();
             before = gItemCursor.item;
             move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.item);
-            if ((menu->pressed & 2) && before == gItemCursor.item && gUiScreen->sel == gGamePlayerNo[0]) {
+            if ((menu->pressed & CTRL_MENU_DOWN) && before == gItemCursor.item && gUiScreen->sel == gGamePlayerNo[0]) {
                 menu->part = PART_BAG;
                 menu->partStep = PARTSTEP_CURSOR;
                 menu->boxRow = 0;
@@ -765,7 +766,7 @@ void ItemMenu_Run(void) {
                 request_bank_zero_sound_event_two();
                 return;
             }
-            if ((menu->pressed & 0xC) && before == gItemCursor.item) {
+            if ((menu->pressed & (CTRL_MENU_LEFT | CTRL_MENU_RIGHT)) && before == gItemCursor.item) {
                 next = find_next_listed_player(menu->pressed);
                 if (next != -1 && next != gUiScreen->sel) {
                     gUiScreen->sel = next;
@@ -776,7 +777,7 @@ void ItemMenu_Run(void) {
             place_inventory_cursor(gItemCursor.item, &menu->itemRow, gUiScreen->sel, 0, 0);
             CHOOSE_CARRIED();
             SHOW_CHOSEN_MODEL();
-            if (menu->pressed & 0x20) {
+            if (menu->pressed & CTRL_CONFIRM) {
                 if (gUiScreen->sel != gGamePlayerNo[0]) {
                     if (gItemCellA[0]->present != 0) {
                         if (get_session_mode_byte() == 0) {
@@ -862,13 +863,13 @@ void ItemMenu_Run(void) {
                 last = gItemCursor.item;
                 if (last != 4) {
                     move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.item);
-                    if ((menu->pressed & 2) && c->character >= CHARACTER_YOKO && gItemCursor.item >= 2 &&
+                    if ((menu->pressed & CTRL_MENU_DOWN) && c->character >= CHARACTER_YOKO && gItemCursor.item >= 2 &&
                         last == gItemCursor.item) {
                         gItemCursor.item = 4;
                         request_bank_zero_sound_event_two();
                         return;
                     }
-                } else if (menu->pressed & 1) {
+                } else if (menu->pressed & CTRL_MENU_UP) {
                     gItemCursor.item = last - 1;
                     request_bank_zero_sound_event_two();
                     return;
@@ -930,10 +931,10 @@ void ItemMenu_Run(void) {
                     }
                 }
             } else if (gUiScreen->canTake != 0 && D_00723F96[0] != 0) {
-                if ((menu->pressed & 4) && menu->answer == 0) {
+                if ((menu->pressed & CTRL_MENU_LEFT) && menu->answer == 0) {
                     menu->answer = 1;
                     play_bank_sound_default(11, 0);
-                } else if ((menu->pressed & 8) && menu->answer == 1) {
+                } else if ((menu->pressed & CTRL_MENU_RIGHT) && menu->answer == 1) {
                     menu->answer = 0;
                     play_bank_sound_default(11, 0);
                 }
@@ -955,11 +956,11 @@ void ItemMenu_Run(void) {
             place_inventory_cursor(menu->boxRow, &menu->boxRow, gUiScreen->sel, 1, 0);
             gItemCellA[0] = &gUiScreen->storage[gItemRequestRow[0]];
             gUiScreen->unk306B = gItemRequestRow[0];
-            if (menu->pressed & 0x8010) {
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;
             }
-            if (menu->pressed & 0x20) {
+            if (menu->pressed & CTRL_CONFIRM) {
                 if ((list = ItemMenu_GetCellListKind(menu->boxRow, (u8 *)1)) != 0) {
                     if (owner->character >= CHARACTER_DAVID) {
                         menu->partStep = PARTSTEP_ROWS;
@@ -981,7 +982,7 @@ void ItemMenu_Run(void) {
                     request_bank_zero_sound_event_three();
                 }
                 return;
-            } else if (menu->pressed & 1) {
+            } else if (menu->pressed & CTRL_MENU_UP) {
                 menu->part = PART_ITEMS;
                 menu->partStep = PARTSTEP_CURSOR;
                 request_bank_zero_sound_event_two();
@@ -1014,7 +1015,7 @@ void ItemMenu_Run(void) {
             if (owner->character >= CHARACTER_YOKO && gItemCellA[0] != NULL) {
                 gItemModelShown[0] = 1;
             }
-            if (menu->pressed & 0x10) {
+            if (menu->pressed & CTRL_MENU_CANCEL) {
                 menu->partStep = PARTSTEP_CURSOR;
                 menu->boxRow = 0;
                 gItemModelShown[0] = 0;
@@ -1022,7 +1023,7 @@ void ItemMenu_Run(void) {
                 gUiScreen->unk306E = 0;
                 request_bank_zero_sound_event_one();
                 return;
-            } else if (menu->pressed & 0x20) {
+            } else if (menu->pressed & CTRL_CONFIRM) {
                 switch (owner->character) {
                 case CHARACTER_YOKO:
                     list = 10;

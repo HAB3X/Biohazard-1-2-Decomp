@@ -248,7 +248,7 @@ void List_BuildSearchRows(u8 *owner, s8 kind) {
         o->drawn = 1;
         o->pic = d->kind;
         o->task = d->fn;
-        o->unk3 = d->chan;
+        o->index = d->chan;
         o->unk10 = owner;
         o->x = f2_D_005EBF80[d->pos].x;
         o->y = f2_D_005EBF80[d->pos].y;

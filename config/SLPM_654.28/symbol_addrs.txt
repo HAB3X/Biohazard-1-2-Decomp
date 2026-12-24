@@ -4698,27 +4698,24 @@ CFT_GetVersionStr = 0x00148F48; // type:func
 CFT_SetMaxAlpha = 0x00148F58; // type:func
 // src: MH1-SYM 0x001BDBE0
 CFT_GetMaxAlpha = 0x00148F80; // type:func
-// MH1's table has CFT_InitYcc420plnToArgb8888 at the paired place (0x001BDC00); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_Ycc420rgbToArgb8888 = 0x00148FA0; // type:func guess
-// MH1's table has CFT_Ycc420plnToArgb8888 at the paired place (0x001BDC08); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_Ycc420plnToYcc422pix2 = 0x00148FA8; // type:func guess
-// MH1's table has CFT_Ycc420plnToArgb8888UserTable at the paired place (0x001BDC10); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_Ycc420plnToY84C44 = 0x00148FB0; // type:func guess
-// MH1's table has CFT_Ycc420rgbToArgb8888 at the paired place (0x001BDC18); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-CFT_InitYcc420mbToArgb8888 = 0x00148FB8; // type:func guess
-// MH1's table has CFT_Ycc420plnToYcc422pix2 at the paired place (0x001BDC20); not shown to be ours: its code was not compared with ours.
-// MH1's table has CFT_Ycc420plnToY84C44 at the paired place (0x001BDC28); not shown to be ours: its code was not compared with ours.
-// MH1's table has CFT_InitYcc420mbToArgb8888 at the paired place (0x001BDC30); not shown to be ours: its code was not compared with ours.
-func_00148FD0 = 0x00148FD0; // type:func
+// src: MH1-SYM 0x001BDC00 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfx_InitLibWork calls it once at start-up)
+CFT_InitYcc420plnToArgb8888 = 0x00148FA0; // type:func
+// src: MH1-SYM 0x001BDC08 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToArgb8888 = 0x00148FA8; // type:func
+// src: MH1-SYM 0x001BDC10 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToArgb8888UserTable = 0x00148FB0; // type:func
+// src: MH1-SYM 0x001BDC18 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_Ycc420rgbToArgb8888 = 0x00148FB8; // type:func
+// src: MH1-SYM 0x001BDC30 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_InitYcc420mbToArgb8888 = 0x00148FD0; // type:func
 // src: MH1-SYM 0x001BDC38
 CFT_Ycc420mbToYcc422pix2 = 0x00148FD8; // type:func
 // src: MH1-SYM 0x001BDC40
 CFT_Argb420ToArgb8 = 0x00148FE0; // type:func
 // src: MH1-SYM 0x001BDC48
 CFT_Ycc420plnToA3V = 0x00148FE8; // type:func
-// MH1's table has CFT_Ycc420plnToA256UserTable at the paired place (0x001BDC58); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
-// src: MH1-SYM 0x001BDC50
-CFT_Ycc420plnToA256V = 0x00148FF8; // type:func guess
+// src: MH1-SYM 0x001BDC58 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToA256UserTable = 0x00148FF8; // type:func
 // src: MH1-SYM 0x001BDC60
 CFT_Ycc420plnToZ16 = 0x00149000; // type:func
 // src: MH1-SYM 0x001BDC68
@@ -10888,12 +10885,12 @@ get_PS2RNA_sampling_frequency = 0x0013EE20; // type:func
 get_PS2RNA_volume = 0x0013EE28; // type:func
 // src: COMMUNITY unverified community label (probable)
 get_PS2RNA_channel_pan = 0x0013EE30; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-empty_original_three_plane_auxiliary_output_hook_candidate = 0x00148FC0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-empty_original_split_plane_auxiliary_output_hook_candidate = 0x00148FC8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-empty_original_second_partition_conversion_hook_candidate = 0x00148FF0; // type:func
+// src: MH1-SYM 0x001BDC20 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToYuv422 calls it when there is no table, the UserTable one otherwise)
+CFT_Ycc420plnToYcc422pix2 = 0x00148FC0; // type:func
+// src: MH1-SYM 0x001BDC28 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvOpeqYcc420plnToY84C44 calls it)
+CFT_Ycc420plnToY84C44 = 0x00148FC8; // type:func
+// src: MH1-SYM 0x001BDC50 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToA256V = 0x00148FF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 mpvhook_Init = 0x0014FFB0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -13810,3 +13807,16 @@ gHttpTypeHeader = 0x0023C24C; // guess
 gHttpLengthHeader = 0x0023C250; // guess
 gHttpCacheControlHeader = 0x0023C254; // guess
 gHttpPragmaHeader = 0x0023C258; // guess
+gZombieScriptStages = 0x0023AD60; // guess
+gZombieChaseSlopePlusPieces = 0x0023AD80; // guess
+gZombieChaseSlopeMinusPieces = 0x0023AD88; // guess
+gZombieGoSlopePlusPieces = 0x0023ADA0; // guess
+gZombieGoSlopeMinusPieces = 0x0023ADA8; // guess
+gZombieWalkToMarkPieces = 0x0023ADC0; // guess
+gZombieLieAfterGrabPieces = 0x0023ADE0; // guess
+gZombieLieForAWhilePieces = 0x0023ADF8; // guess
+gZombieLungePieces = 0x0023AE00; // guess
+gZombieClearDoorwayPieces = 0x0023AE28; // guess
+gZombieWalkOutOfDoorPieces = 0x0023AE30; // guess
+gZombieScriptPatterns = 0x0023AD58; // guess
+gZombieMarks = 0x0023AD68; // guess

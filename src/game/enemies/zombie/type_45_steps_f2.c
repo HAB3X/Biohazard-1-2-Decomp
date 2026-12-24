@@ -59,7 +59,7 @@ ActorDStep jtbl_0071CCE0[6] = {
 };
 
 /* Hidden. */
-EnemyStep D_006E4B60[4] = {
+EnemyStep gZombieHiddenSteps[4] = {
     (EnemyStep)Enemy45_StayHidden,
     (EnemyStep)Enemy45_StayHidden,
     (EnemyStep)Zombie_WaitToComeOutOfDoor,

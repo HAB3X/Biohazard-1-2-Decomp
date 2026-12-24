@@ -7,7 +7,9 @@
 
 void SFLIB_SetErr(int sfd, int err);
 
-/* Does nothing. Out: 0.
+/* The standby step of the picture-output part (SFVOM). The movie decoder (Sofdec) gives each of its parts a table of
+   14 steps (cri_sdk_tables_f1.c) and runs the matching step of every part when a movie is made ready to play. This part
+   has no work to do then, so its step is empty. Out: 0 (no error).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BA8 (the same bytes as this function, under the donor's name)
@@ -15,7 +17,9 @@ int SFVOM_Standby() {
     return 0;
 }
 
-/* Does nothing. Out: 0.
+/* The start step of the picture-output part (SFVOM). The movie decoder (Sofdec) gives each of its parts a table of
+   14 steps (cri_sdk_tables_f1.c) and runs the matching step of every part when a movie starts playing. This part has no
+   work to do then, so its step is empty. Out: 0 (no error).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BB0 (the same bytes as this function, under the donor's name)
@@ -23,7 +27,9 @@ int SFVOM_Start() {
     return 0;
 }
 
-/* Does nothing. Out: 0.
+/* The stop step of the picture-output part (SFVOM). The movie decoder (Sofdec) gives each of its parts a table of 14
+   steps (cri_sdk_tables_f1.c) and runs the matching step of every part when a movie is stopped. This part has no work
+   to do then, so its step is empty. Out: 0 (no error).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BB8 (the same bytes as this function, under the donor's name)

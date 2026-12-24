@@ -9,7 +9,8 @@ void Sofdec_latch_component_eight_word_four_from_input_flag114C_candidate(void *
 void Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate(void *sfd);
 int sfuo_OutputServer(void *sfd);
 
-/* Does nothing. Out: 0.
+/* The start-up step of the movie's user-data output (SFUO: data a movie carries besides its pictures and sound).
+   It has nothing to set up, so it is empty. Out: 0 (no error).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001905C0.gcc.c func_001906D0 (the same bytes as this function, under the donor's name)

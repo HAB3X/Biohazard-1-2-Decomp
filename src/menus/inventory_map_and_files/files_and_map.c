@@ -23,6 +23,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "ctrl_bits.h"
 #include "capcom/render_state.h"
 #include "options.h"
 #include "game.h"
@@ -850,8 +851,8 @@ s32 Menu_IsOptionsPageOpen(void) {
 }
 
 /* Runs the in-game menu for one frame during play: reads the pad, updates the virus meter, then acts on the open page
-   (see the file's top). While closed it opens the item page with the menu button (0x8000), and with button 0x200 the
-   same page at its second part (func_006AE420 1); online, button 0x4000 opens the options page.
+   (see the file's top). While closed it opens the item page with the menu button (CTRL_MENU_CLOSE), and with button
+   0x200 the same page at its second part (func_006AE420 1); online, button 0x4000 opens the options page.
 
    Not matching yet: 6 extra instructions. The original fills the branch delay slots (lui of the pointer table, the
    first argument of Player_CanOpenMap, the reload of 1 before the session-mode test) that ours leaves as nops or moves
@@ -901,8 +902,8 @@ void gameplay_ui_update_dispatch(void) {
             gGame.unk1E[0] = p->kind + 1;
             memset(gItemCursor, 0, sizeof(gItemCursor));
             func_006AE420(1, p->kind);
-        } else if (m->pressed & 0x8000) {
-            /* The menu button: the item page, items tidied. */
+        } else if (m->pressed & CTRL_MENU_CLOSE) {
+            /* The menu button (it also shuts the menu): the item page, items tidied. */
             m->pressed &= 0x7FFF;
             gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
@@ -919,11 +920,11 @@ void gameplay_ui_update_dispatch(void) {
         switch (D_00723F9E) {
         default:
             /* A page with no code: cancel closes, the page buttons turn the page. */
-            if (m->pressed & 0x10) {
+            if (m->pressed & CTRL_MENU_CANCEL) {
                 close_status_menu();
-            } else if (gMenu.pressed & 0x400) {
+            } else if (gMenu.pressed & CTRL_MENU_NEXT_PAGE) {
                 m->changePage = 1;
-            } else if (m->pressed & 0x800) {
+            } else if (m->pressed & CTRL_MENU_PREV_PAGE) {
                 m->changePage = 2;
             }
             break;

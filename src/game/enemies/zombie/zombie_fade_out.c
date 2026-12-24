@@ -14,7 +14,8 @@ void Enemy_ResetColour(Thing *t);
 
 /* Fades the zombie out: lowers its colour by 8 a frame while its motion stands still; at zero it hides the zombie,
    puts its colour back to opaque white and goes on to the next sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_FadeOut(Thing *t) {
     u8 level = t->color[0];
 

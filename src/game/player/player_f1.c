@@ -680,7 +680,7 @@ void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_0023B3E8);
-        set_resource_instance_high_flag(o->handItem, 0);
+        ItemSlot_SetModelShown(o->handItem, 0);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
@@ -688,7 +688,7 @@ void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
         }
         break;
     case 3:
-        set_resource_instance_high_flag(o->handItem, 1);
+        ItemSlot_SetModelShown(o->handItem, 1);
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
         /* Back to action 1 (moving about normally), standing. */

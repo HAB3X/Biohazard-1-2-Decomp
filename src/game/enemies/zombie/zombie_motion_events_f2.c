@@ -22,7 +22,8 @@
 
 /* Plays the zombie's sounds (steps and the like) on the frames of its motions, and starts its shots there; standing in
    water picks the other set.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     s32 snd;
     s32 snd2;
@@ -601,7 +602,8 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
 }
 
 /* When the motion passes frame, a zombie of variant 0x1F or 0x20 sends out a shot of item 9 from its model's bone 21.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_FireVariantShotAtFrame(s32 frame, Thing *t, f32 speed) {
     if ((t->def == 0x1F || t->def == 0x20) && Motion_PassesFrame((DrawObjFull *)t, 0, frame, speed)) {
         Shot_Create((DrawObjFull *)t, (f32 *)&t->mtx, BONE_POS(t, 21), (s16 *)t->rot, 9, 0);

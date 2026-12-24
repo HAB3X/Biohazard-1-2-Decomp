@@ -1469,7 +1469,7 @@ void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col) {
 /* A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark
    taken or given back (the server's word on it when we're it, is_session_up), 4 several flag
    words' values, 5 invalidate_registry_owner, 6 a room entry's byte, 7 Door_SetLockedAndBindPose, 9
-   dispatch_routed_resource_operation,
+   Item_DoRemoteOperation,
    10 a player's tables.
    File 1 only. */
 #ifdef NON_MATCHING /* not matching: 105 instructions differ (original: 258) */
@@ -1550,7 +1550,7 @@ void Net_RecvFlagMsg(u8 *m) {
         Door_SetLockedAndBindPose(m[4], m[5], m[6]);
         break;
     case 9:
-        dispatch_routed_resource_operation(*(u16 *)&m[4], m[6], m[7], (f32 *)(m + 8));
+        Item_DoRemoteOperation(*(u16 *)&m[4], m[6], m[7], (f32 *)(m + 8));
         break;
     case 10:
         D_0048BE24[m[2]][m[5]] = m[4];

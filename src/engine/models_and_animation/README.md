@@ -70,10 +70,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `set_model_load_render_state` | The render state models are loaded under |
-| `select_actor_texture_list` | The character's textures |
-| `reserve_held_item_model_slot` | The held item's model (only for characters whose kind has one) |
-| `load_character_model` | The character's model |
+| `set_model_load_render_state` | Sets the drawing settings that models are loaded under |
+| `select_actor_texture_list` | Picks which textures a character uses, by kind and costume |
+| `reserve_held_item_model_slot` | Makes room for the model of what a character holds (only for kinds that have one) |
+| `load_character_model` | Loads a character's model, by kind and costume, from loose files; the high detail model also gets room for the held item's model |
 | `load_model_by_file_name` | Loads a model by its file name (build_texture_file_name; id -1: the current texture id base): the .AMO file sets the model up (1), the .AHI file its motion (2) |
 | `build_model_from_raw_sections` | Sets a model up from its data (and its motion, when there is one) |
 | `load_character_motion_set_if_empty` | Loads kind's motion set file into its place unless it is already filled |
@@ -83,11 +83,11 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `load_room_object_model` | The room's object model (objS%02d, textures 0x2A00) |
 | `load_room_texture_list` | Loads the room's texture list from loose files into buffer a or b; load_room_objects loads the rest |
 | `load_room_objects` | Loads the models and textures of a room's objects, or the saved ones when the session flag is set |
-| `load_room_effects` | Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is too big (File 1: more than 0x8000 bytes, ... |
+| `load_room_effects` | Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is too big |
 | `load_held_item_model` | Load the model of what a character holds into that character's slot |
 | `load_room_collision_files` | Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer at D_003065FC[0], and sets each up; returns 1 ... |
 | `room_collision_load_adapter` | Loads a room's paired data files (collision data) |
-| `load_held_item_model_file` |  |
+| `load_held_item_model_file` | Loads the model of a held item, model, from its file, with the textures already loaded for it (texture sets 1 for keys 0x1200 to 0x13FF, 2 for 0x1400 to 0x17FF) |
 | `load_file_list_screen_model` | Sets up the screen that lists the files: its model and picture in the work area after the frame's buffers |
 | `load_object_model_with_pictures` | Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file |
 

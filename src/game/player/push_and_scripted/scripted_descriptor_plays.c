@@ -278,7 +278,7 @@ void initialize_resource_flag(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        set_resource_instance_high_flag(o->handItem, 0);
+        ItemSlot_SetModelShown(o->handItem, 0);
     case 1:
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */

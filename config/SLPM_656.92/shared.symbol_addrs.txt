@@ -1549,11 +1549,15 @@ CFT_Finish = 0x00148EC0; // type:func
 CFT_GetVersionStr = 0x00148EC8; // type:func
 CFT_SetMaxAlpha = 0x00148ED8; // type:func
 CFT_GetMaxAlpha = 0x00148F00; // type:func
-CFT_Ycc420rgbToArgb8888 = 0x00148F20; // type:func
-empty_original_split_plane_auxiliary_output_hook_candidate = 0x00148F48; // type:func
+// src: MH1-SYM 0x001BDC00 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfx_InitLibWork calls it once at start-up)
+CFT_InitYcc420plnToArgb8888 = 0x00148F20; // type:func
+// src: MH1-SYM 0x001BDC28 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvOpeqYcc420plnToY84C44 calls it)
+CFT_Ycc420plnToY84C44 = 0x00148F48; // type:func
 CFT_Argb420ToArgb8 = 0x00148F60; // type:func
-empty_original_second_partition_conversion_hook_candidate = 0x00148F70; // type:func
-CFT_Ycc420plnToA256V = 0x00148F78; // type:func
+// src: MH1-SYM 0x001BDC50 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToA256V = 0x00148F70; // type:func
+// src: MH1-SYM 0x001BDC58 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToA256UserTable = 0x00148F78; // type:func
 CFT_Ycc420plnToZ16 = 0x00148F80; // type:func
 CFT_Ycc420plnToZ32 = 0x00148F88; // type:func
 CFT_Argb8888mbToZ32 = 0x00148F98; // type:func
@@ -9591,11 +9595,16 @@ _sequenceScalableExtension = 0x00148DF8; // type:func
 _unknownExtension = 0x00148E08; // type:func
 _pictureSpatialScalableExtension = 0x00148E18; // type:func
 _pictureTemporalScalableExtension = 0x00148E28; // type:func
-CFT_Ycc420plnToYcc422pix2 = 0x00148F28; // type:func
-CFT_Ycc420plnToY84C44 = 0x00148F30; // type:func
-CFT_InitYcc420mbToArgb8888 = 0x00148F38; // type:func
-empty_original_three_plane_auxiliary_output_hook_candidate = 0x00148F40; // type:func
-func_00148FD0 = 0x00148F50; // type:func
+// src: MH1-SYM 0x001BDC08 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it when there is no table)
+CFT_Ycc420plnToArgb8888 = 0x00148F28; // type:func
+// src: MH1-SYM 0x001BDC10 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToArgb8888 calls it with a table)
+CFT_Ycc420plnToArgb8888UserTable = 0x00148F30; // type:func
+// src: MH1-SYM 0x001BDC18 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_Ycc420rgbToArgb8888 = 0x00148F38; // type:func
+// src: MH1-SYM 0x001BDC20 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToYuv422 calls it when there is no table, the UserTable one otherwise)
+CFT_Ycc420plnToYcc422pix2 = 0x00148F40; // type:func
+// src: MH1-SYM 0x001BDC30 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show)
+CFT_InitYcc420mbToArgb8888 = 0x00148F50; // type:func
 CFT_Ycc420mbToYcc422pix2 = 0x00148F58; // type:func
 CFT_Ycc420plnToA3V = 0x00148F68; // type:func
 CFT_Ycc420mbToZ32 = 0x00148F90; // type:func

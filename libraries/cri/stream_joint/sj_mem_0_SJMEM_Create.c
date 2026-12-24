@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > stream joint > sj_mem_0_SJMEM_Create.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_mem.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -18,8 +17,8 @@ typedef struct {
     SJ_OBJ sj;
     Sint32 used;
     UUID* uuid;
-    Sint32 unkC;
-    Sint32 unk10;
+    Sint32 data_len;  /* bytes of data still waiting to be read */
+    Sint32 read_pos;  /* how far into the memory the reading has got, in bytes */
     Sint8* buf_ptr;
     Sint32 bsize;
     void (*err_func)(void* obj, Sint32 ecode);

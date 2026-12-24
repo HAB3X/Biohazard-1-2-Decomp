@@ -18,7 +18,8 @@
 
 /* NOT USED BY FILE 2: its own is in game/enemies/zombie/zombie_door_f2.c. */
 /* Picks one of the idle motions at random from a short list (those that suit this zombie), or none.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Enemy_PickIdleMotion(Thing *t) {
     IdList4 list = D_0023AE38;
     s32 r = pick_random_available_motion(t, list.v);

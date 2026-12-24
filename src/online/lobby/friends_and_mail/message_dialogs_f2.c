@@ -288,7 +288,7 @@ void MsgDialog_DrawList(NetWidget *w) {
     NetF2Dialog *d = w->unk10;
 
     if (d->count != 0) {
-        switch (w->unk3) {
+        switch (w->index) {
         case 0:
             w->y = D_005EBAF0[d->sel];
             w->drawn = 1;
@@ -308,13 +308,13 @@ void MsgDialog_DrawList(NetWidget *w) {
             w->drawn = 1;
             break;
         default:
-            w->y = D_005EBAEC[w->unk3];
-            if (w->unk3 - 2 == d->sel) {
+            w->y = D_005EBAEC[w->index];
+            if (w->index - 2 == d->sel) {
                 w->drawn = 0;
             } else {
                 w->drawn = 1;
             }
-            if (w->unk3 - 2 >= d->count) {
+            if (w->index - 2 >= d->count) {
                 w->drawn = 0;
             }
             break;

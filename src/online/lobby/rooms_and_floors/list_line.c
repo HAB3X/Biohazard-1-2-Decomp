@@ -30,9 +30,9 @@ void UserList_DrawLine(NetWidget *w) {
     s16 len;
 
     w->unk30 = 0;
-    n = (s16)(D_0062EB07[0] + w->unk3);
+    n = (s16)(D_0062EB07[0] + w->index);
     w->x = 0x28;
-    w->y = D_005E9C30[w->unk3];
+    w->y = D_005E9C30[w->index];
     mark = &D_006A72F0[n];
     if (*mark == 0) {
         w->drawn = 0;
@@ -60,7 +60,7 @@ void UserList_DrawLine(NetWidget *w) {
         draw_lobby_text(w->x + 0xD8, w->y + 7, 0, buf);
         len = (s16)strlen(buf); /* match: the length is its own local */
         x = w->x + 0xDE + len * 9;
-        if (D_0062EB06[0] == w->unk3) {
+        if (D_0062EB06[0] == w->index) {
             ui_draw_set_color(0xF);
         } else {
             ui_draw_set_color(0);

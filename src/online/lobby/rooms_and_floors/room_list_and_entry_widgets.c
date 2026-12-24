@@ -49,7 +49,7 @@ void alloc_room_browser_rows(void) {
         o->drawn = 0;
         o->pic = BY_GAME(0x45, 0x49);
         o->task = (void *)RoomList_DrawRow;
-        o->unk3 = i;
+        o->index = i;
         o->channel = 2;
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
@@ -59,7 +59,7 @@ void alloc_room_browser_rows(void) {
         o->drawn = 0;
         o->pic = BY_GAME(0x43, 0x47);
         o->task = (void *)RoomList_DrawRow;
-        o->unk3 = i;
+        o->index = i;
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
@@ -68,7 +68,7 @@ void alloc_room_browser_rows(void) {
         o->drawn = 0;
         o->pic = BY_GAME(0x44, 0x48);
         o->task = (void *)RoomList_DrawRow;
-        o->unk3 = i;
+        o->index = i;
         o->channel = 1;
         o->colour = 0xFF804000;
         o->fadeSpeed = 1;
@@ -81,7 +81,7 @@ void alloc_room_browser_rows(void) {
         o->drawn = 1;
         o->pic = BY_GAME(0x5F, 0x63);
         o->task = (void *)RoomList_RowMarkerWidgetCb;
-        o->unk3 = i;
+        o->index = i;
         o->unk30 = 1;
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
@@ -91,7 +91,7 @@ void alloc_room_browser_rows(void) {
         o->drawn = 1;
         o->pic = BY_GAME(0x60, 0x64);
         o->task = (void *)update_room_scenario_icon;
-        o->unk3 = i;
+        o->index = i;
         o->unk30 = 1;
     }
     /* The page's other pieces and its heading. */
@@ -129,19 +129,19 @@ void RoomList_DrawRow(NetWidget *w) {
         /* Step 0: place the row on screen. */
         w->step++;
         w->x = 0x28;
-        w->y = BY_GAME(D_005E97E8, D_005E8238)[w->unk3];
+        w->y = BY_GAME(D_005E97E8, D_005E8238)[w->index];
         break;
     case 1:
         /* Step 1: show the widget on the cursor's row only (channel 2: the others). */
         f = (NetFrontWork *)gNetFront;
         if (w->channel != 2) {
-            if (f->unk445 == w->unk3) {
+            if (f->unk445 == w->index) {
                 w->drawn = 1;
             } else {
                 w->drawn = 0;
             }
         } else if (w->channel == 2) {
-            if (f->unk445 == w->unk3) {
+            if (f->unk445 == w->index) {
                 w->drawn = 0;
             } else {
                 w->drawn = 1;
@@ -152,12 +152,12 @@ void RoomList_DrawRow(NetWidget *w) {
         channel = w->channel;
         /* The texts: the area's state, players, number, mark, name and profile name. */
         if (channel == 0) {
-            k = (s8)(f->unk444 + w->unk3);
+            k = (s8)(f->unk444 + w->index);
             page = BY_GAME(D_005DDFC8, D_005DC708)[0];
             line = &page[PlazaInfo[k].status];
             ui_draw_set_size(line->size);
             ui_draw_set_color((s8)line->unk2);
-            draw_lobby_text(line->x, line->y + w->unk3 * 0x38, line->align, line->text);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, line->text);
             line = &page[14];
             if (PlazaInfo[k].status >= 3) {
                 sprintf(buf, BY_GAME(D_005FA4A0, f2_D_005F8F40), PlazaInfo[k].joined,
@@ -165,22 +165,22 @@ void RoomList_DrawRow(NetWidget *w) {
             } else {
                 sprintf(buf, BY_GAME(D_005FA4A8, f2_D_005F8F48), line->text);
             }
-            draw_lobby_text(line->x, line->y + w->unk3 * 0x38, line->align, buf);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
             line = &page[10];
             ui_draw_set_size(line->size);
             ui_draw_set_color((s8)line->unk2);
             sprintf(buf, BY_GAME(D_005FA4B0, f2_D_005F8F50), PlazaInfo[k].number);
-            draw_lobby_text(line->x, line->y + w->unk3 * 0x38, line->align, buf);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
             line = &page[11];
             ui_draw_set_size(line->size);
             if (PlazaInfo[k].prop & 0x10000) {
                 ui_draw_set_color(0x16);
-                draw_lobby_text(line->x, line->y + w->unk3 * 0x38, line->align, BY_GAME(D_005DE2F0, D_005DCE90)[0][0]);
+                draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, BY_GAME(D_005DE2F0, D_005DCE90)[0][0]);
             } else if (PlazaInfo[k].prop & 0x20000) {
                 ui_draw_set_color(0x15);
-                draw_lobby_text(line->x, line->y + w->unk3 * 0x38, line->align, BY_GAME(D_005DE2F4, D_005DCE94)[0][0]);
+                draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, BY_GAME(D_005DE2F4, D_005DCE94)[0][0]);
             }
-            if (f->unk445 == w->unk3) {
+            if (f->unk445 == w->index) {
                 ui_draw_set_color(0xF);
             } else {
                 ui_draw_set_color(0);
@@ -188,17 +188,17 @@ void RoomList_DrawRow(NetWidget *w) {
             line = &page[13];
             ui_draw_set_size(line->size);
             sprintf(buf, D_005FA4B8, PlazaInfo[k].name);
-            draw_lobby_text(line->x, line->y + w->unk3 * 0x38, line->align, buf);
+            draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
             if (BY_GAME(PlazaInfo[k].status == 3, PlazaInfo[k].status >= 3)) {
                 line = &page[12];
                 if ((PlazaInfo[k].prop & 0x10000) || (PlazaInfo[k].prop & 0x20000)) {
                     ui_draw_set_size(line->size);
                     sprintf(buf, D_005FA4B8, resolve_profile_record_name((s8)PlazaInfo[k].prop));
-                    draw_lobby_text(line->x, line->y + w->unk3 * 0x38, line->align, buf);
+                    draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
                 }
             }
             /* Row 0 also draws the heading lines (File 1 adds the area number). */
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 for (line = &page[15];; line++) {
                     ui_draw_set_size(line->size);
                     ui_draw_set_color((s8)line->unk2);
@@ -251,7 +251,7 @@ void update_room_scenario_icon(NetWidget *w) {
         w->unk30 = 0;
     case 1:
         /* Each frame: show or hide it, and place it after the profile name. */
-        k = (s8)(f->unk444 + w->unk3);
+        k = (s8)(f->unk444 + w->index);
         if (BY_GAME(D_0062960E[k].unk0 == 3, D_0062960E[k].unk0 >= 3)) {
             if (read_profile_signed_mode_byte() != 0) {
                 w->drawn = 1;
@@ -263,7 +263,7 @@ void update_room_scenario_icon(NetWidget *w) {
         }
         attr = &D_00629614[k].attr;
         w->x = strlen(resolve_profile_record_name(*(s8 *)attr)) * 0xA + 0x70;
-        w->y = w->unk3 * 0x38 + 0x77;
+        w->y = w->index * 0x38 + 0x77;
         w->pic = ((u32)(*attr & 0xF00000) >> 20) + BY_GAME(0x60, 0x64);
         break;
     }
@@ -273,17 +273,17 @@ void update_room_scenario_icon(NetWidget *w) {
    Shows a row's marker when that row of the area list has its flag set, at the row's place.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomList_RowMarkerWidgetCb(s8 *w) {
-    switch (w[4]) {
+void RoomList_RowMarkerWidgetCb(NetWidget *w) {
+    switch (w->step) {
     case 0:
-        w[4]++;
-        *(s16 *)(w + 0x26) = D_005E9800[w[3]].x;
-        *(s16 *)(w + 0x28) = D_005E9800[w[3]].y;
+        w->step++;
+        w->x = D_005E9800[w->index].x;
+        w->y = D_005E9800[w->index].y;
     case 1:
-        if (D_0062960F[D_0062E674[0] + w[3]].unk0 != 0) {
-            w[1] = 1;
+        if (D_0062960F[D_0062E674[0] + w->index].unk0 != 0) {
+            w->drawn = 1;
         } else {
-            w[1] = 0;
+            w->drawn = 0;
         }
         break;
     case 2:
@@ -384,13 +384,13 @@ void spawn_room_entry_widgets(s32 kind) {
         o->pic = BY_GAME(0x4D, 0x51);
         o->task = (void *)place_room_config_field_frames;
         o->channel = 2;
-        o->unk3 = 1;
+        o->index = 1;
         for (j = 0; j < 2; j++) {
             o = (NetWidget *)allocate_first_free_overlay_callback();
             o->inUse = 1;
             o->drawn = 1;
             o->channel = j;
-            o->unk3 = 1;
+            o->index = 1;
             o->pic = j + BY_GAME(0xC4, 0xD9);
             o->task = (void *)RoomEntry_PulseArrows;
         }
@@ -407,13 +407,13 @@ void spawn_room_entry_widgets(s32 kind) {
         o->drawn = 1;
         o->pic = BY_GAME(0x4D, 0x51);
         o->task = (void *)place_room_config_field_frames;
-        o->unk3 = 1;
+        o->index = 1;
         for (j = 0; j < 2; j++) {
             o = (NetWidget *)allocate_first_free_overlay_callback();
             o->inUse = 1;
             o->drawn = 1;
             o->channel = j;
-            o->unk3 = 0;
+            o->index = 0;
             o->pic = j + BY_GAME(0xC4, 0xD9);
             o->task = (void *)RoomEntry_PulseArrows;
         }
@@ -475,26 +475,26 @@ void show_widget_and_reset_slide(u8 *o) {
 /* Places a small picture after the chosen name on the room settings page; hidden when no name is chosen.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void place_scenario_icon_in_config(s8 *w) {
+void place_scenario_icon_in_config(NetWidget *w) {
     char *s;
 
-    switch (w[4]) {
+    switch (w->step) {
     case 0:
-        w[4]++;
-        w[1] = 1;
+        w->step++;
+        w->drawn = 1;
     case 1:
         if (read_profile_signed_mode_byte() != 0) {
-            w[1] = 1;
+            w->drawn = 1;
         } else {
-            w[1] = 0;
+            w->drawn = 0;
         }
         if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != 0) {
-            *(s16 *)(w + 0x26) = strlen(s) * 10 + 0x84;
-            *(s16 *)(w + 0x28) = 0x6C;
-            *(s16 *)(w + 0x22) = (s8)read_profile_record_byte_one_when_valid(*(s8 *)gLobbyDialogGrow)
+            w->x = strlen(s) * 10 + 0x84;
+            w->y = 0x6C;
+            w->pic = (s8)read_profile_record_byte_one_when_valid(*(s8 *)gLobbyDialogGrow)
                     + BY_GAME(0x5F, 0x63);
         } else {
-            w[1] = 0;
+            w->drawn = 0;
         }
         break;
     }
@@ -505,7 +505,7 @@ void place_scenario_icon_in_config(s8 *w) {
    on.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void draw_room_entry_page(s8 *w) {
+void draw_room_entry_page(NetWidget *w) {
     char buf[128];
     char *s;
     char *name;
@@ -519,15 +519,15 @@ void draw_room_entry_page(s8 *w) {
     s32 k;
 
     /* Step 0: a row widget past the areas listed frees itself. */
-    if (w[4] == 0) {
-        if ((s8)w[3] >= 2 && (s8)w[3] - 2 >= gNetAreaCount[0]) {
+    if (w->step == 0) {
+        if (w->index >= 2 && w->index - 2 >= gNetAreaCount[0]) {
             release_overlay_callback_record();
             return;
         }
-        w[4]++;
-        w[1] = 1;
+        w->step++;
+        w->drawn = 1;
     }
-    if ((s8)w[3] >= 0) {
+    if (w->index >= 0) {
         return;
     }
     ui_draw_set_size(0x10);
@@ -675,7 +675,7 @@ void place_room_config_field_frames(NetWidget *w) {
         w->x = D_005E9A50[*(s8 *)D_0062EB07].x;
         w->y = D_005E9A50[*(s8 *)D_0062EB07].y;
         w->pic = D_005E9A50[*(s8 *)D_0062EB07].frame;
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             w->pic = D_005E9A50[*(s8 *)D_0062EB07].lit;
             if (w->step == 0) {
                 w->step++;
@@ -705,7 +705,7 @@ void place_room_config_field_frames(NetWidget *w) {
         w->x = D_005E9A98[*(s8 *)D_0062EB08].x;
         w->y = D_005E9A98[*(s8 *)D_0062EB08].y;
         w->pic = D_005E9A98[*(s8 *)D_0062EB08].frame;
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             w->pic = D_005E9A98[*(s8 *)D_0062EB08].lit;
             if (w->step == 0) {
                 w->step++;
@@ -826,7 +826,7 @@ void MemberIcon_Show(u8 *o) {
    listed, and the list's ends when it has no room to show.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomSummary_DrawTexts(s8 *w) {
+void RoomSummary_DrawTexts(NetWidget *w) {
     char buf[128];
     char *s;
     char *name;
@@ -847,31 +847,31 @@ void RoomSummary_DrawTexts(s8 *w) {
     NetListedView *rec;
     NetMiniData *d;
 
-    if (w[4] == 0) {
-        switch ((u8)w[2]) {
+    if (w->step == 0) {
+        switch (w->channel) {
         case 1:
             break;
         case 0:
-            if (w[3] >= 2 && w[3] - 2 >= gNetAreaCount[0]) {
+            if (w->index >= 2 && w->index - 2 >= gNetAreaCount[0]) {
                 release_overlay_callback_record();
                 return;
             }
             break;
         }
-        w[4]++;
-        w[1] = 1;
+        w->step++;
+        w->drawn = 1;
     }
-    if ((u8)w[2] == 1 && w[3] >= 0 && w[3] < 8) {
-        if (D_00630E54[w[3] * 0x3A8] == 0) {
-            w[1] = 0;
+    if (w->channel == 1 && w->index >= 0 && w->index < 8) {
+        if (D_00630E54[w->index * 0x3A8] == 0) {
+            w->drawn = 0;
         } else {
-            w[1] = 1;
+            w->drawn = 1;
         }
     }
-    if (w[3] >= 0) {
+    if (w->index >= 0) {
         return;
     }
-    if ((u8)w[2] == 3) {
+    if (w->channel == 3) {
         if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != NULL) {
             ui_draw_set_size(0x14);
             ui_draw_set_color(0);
@@ -892,7 +892,7 @@ void RoomSummary_DrawTexts(s8 *w) {
 #endif
         return;
     }
-    if ((u8)w[2] == 0) {
+    if (w->channel == 0) {
         ui_draw_set_size(0x10);
         ui_draw_set_color(0x15);
         draw_lobby_text(0x48, 0x3C, 0, D_005DE254[0][0]);
@@ -915,7 +915,7 @@ void RoomSummary_DrawTexts(s8 *w) {
             draw_lobby_text(0x48, y, 0, r->name);
             draw_lobby_text(0x130, y, 0, r->member[r->cur]);
         }
-    } else if ((u8)w[2] == 1) {
+    } else if (w->channel == 1) {
         ui_draw_set_size(0x10);
         ui_draw_set_color(0x15);
         draw_lobby_text(0x48, 0x3C, 0, D_005DE258[0][0]);

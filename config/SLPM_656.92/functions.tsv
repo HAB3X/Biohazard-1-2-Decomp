@@ -762,7 +762,7 @@ game	00585CE0	18	ItemSlot_ClearReservations	C
 game	00585D30	60	ItemSlot_PickUp	C	567130 588C60 564B20 5974F0
 game	00585E20	29	ItemSlot_RemoveActor	C	564B20 5974F0
 game	00585EA0	62	ItemSlot_ShowInHand	C	585E20 564FA0 588C60
-game	00585FA0	46	recreate_resource_instance	C	585E20 564FA0
+game	00585FA0	46	ItemSlot_RemakeHandModel	C	585E20 564FA0
 game	00586060	24	ItemSlot_PutAway	C	585E20
 game	005860C0	24	ItemSlot_UseUp	C	585E20 5659C0
 game	00586120	38	ItemSlot_Remove	C	5860C0 564B20 5974F0 5659C0
@@ -787,7 +787,7 @@ game	00587790	18	Combine_ChangeUseUp	C	5894D0 5860C0
 game	005877E0	23	ItemSlot_ConvertTo	C	5894D0
 game	00587840	131	ItemSlot_ReplaceAndSplitCountF2	C	589570 588C60 5860C0
 game	00587A50	6	func_00587A50	C	
-game	00587A70	47	fill_first_quantity	C	588C60 5860C0
+game	00587A70	47	Combine_FillFirst	C	588C60 5860C0
 game	00587B30	58	ItemCombine_ReplaceTarget	C	589570
 game	00587C20	101	ItemCombine_UseVinylTapeF2	C	5C5D70 5860C0 5894D0
 game	00587DC0	57	func_00587DC0	C	589570 5860C0
@@ -799,13 +799,13 @@ game	00588170	17	Combine_ChangeRemove	C	589570 586120
 game	005881C0	96	ItemSlot_MovePairQuantity	C	588C60 588790 587A70 587A50 588340
 game	00588340	61	ItemSlot_TransferCount	C	588C60 5860C0
 game	00588440	36	use_up_item_charge	C	5884D0
-game	005884D0	57	configure_resource_instance_use_vectors	C	
-game	005885C0	36	remap_active_resource_content_zero_one_b	C	589570
+game	005884D0	57	ItemSlot_LetGoOfModel	C	
+game	005885C0	36	ItemSlot_BreakGun	C	589570
 game	00588650	49	RoomItem_PlaceOnOwner	C	662190 565630
 game	00588720	26	Item_GetCombineKind	C	588790
 game	00588790	115	Item_FindCombine	C	588960 588C60
 game	00588960	110	func_00588960	C	
-game	00588B20	51	Item_LookUpCombination	C	588C60
+game	00588B20	51	Item_FindComboByKind	C	588C60
 game	00588BF0	27	Item_TypeOfId	C	
 game	00588C60	22	ItemSlot_TypeInfo	C	
 game	00588CC0	25	ItemSlot_GetInfo	C	
@@ -816,7 +816,7 @@ game	00588F20	27	send_item_operation_if_held	C	5C5E00 588F90 58A180
 game	00588F90	85	Item_UseOnce	C	588C60 589570 5C5D70 5C5F40 5860C0
 game	005890F0	24	Char_ConsumeItemById	C	5C5E00 58A180 589150
 game	00589150	50	ItemSlot_UseUpAndCloseGapF2	C	5C5D70 5C5F40 5860C0
-game	00589220	47	transform_resource_to_template_half	C	588C60 589570
+game	00589220	47	ItemSlot_TurnIntoNextItem	C	588C60 589570
 game	005892E0	30	ItemSlot_FindOwned	C	
 game	00589360	89	func_00589360	C	588C60 5B1700 589570 585E20 589750
 game	005894D0	38	ItemSlot_ChangeItem	C	589570 589750
@@ -828,11 +828,11 @@ game	00589750	27	ItemSlot_GetFullCount	C
 game	005897C0	50	ItemType_GetScale	C	
 game	00589890	33	func_00589890	C	
 game	00589920	33	func_00589920	C	
-game	005899B0	39	get_content_property_signed_half_six	C	
+game	005899B0	39	ItemType_GetMenuRaise	C	
 game	00589A50	41	ItemSlot_GetClass	C	
 game	00589B00	67	collect_unowned_flagged_item_positions	C	6C9570
 game	00589C10	320	Char_HasItemOfSort	C	588D30 588CC0
-game	0058A110	27	set_resource_instance_high_flag	C	
+game	0058A110	27	ItemSlot_SetModelShown	C	
 game	0058A180	29	Item_SendOperation	C	
 game	0058A200	74	Item_RunRemoteOperation	C	662190 588E90 588F90 589150 58A5D0 58A890 589220 58A9A0 58AB30
 game	0058A330	76	ItemActor_FindNearestToPos	C	
@@ -7210,18 +7210,18 @@ main	00148EC0	2	CFT_Finish	C
 main	00148EC8	3	CFT_GetVersionStr	C	
 main	00148ED8	10	CFT_SetMaxAlpha	C	148EC8
 main	00148F00	8	CFT_GetMaxAlpha	C	148EC8
-main	00148F20	2	CFT_Ycc420rgbToArgb8888	C	
-main	00148F28	2	CFT_Ycc420plnToYcc422pix2	C	
-main	00148F30	2	CFT_Ycc420plnToY84C44	C	
-main	00148F38	2	CFT_InitYcc420mbToArgb8888	C	
-main	00148F40	2	empty_original_three_plane_auxiliary_output_hook_candidate	C	
-main	00148F48	2	empty_original_split_plane_auxiliary_output_hook_candidate	C	
-main	00148F50	2	func_00148FD0	C	
+main	00148F20	2	CFT_InitYcc420plnToArgb8888	C	
+main	00148F28	2	CFT_Ycc420plnToArgb8888	C	
+main	00148F30	2	CFT_Ycc420plnToArgb8888UserTable	C	
+main	00148F38	2	CFT_Ycc420rgbToArgb8888	C	
+main	00148F40	2	CFT_Ycc420plnToYcc422pix2	C	
+main	00148F48	2	CFT_Ycc420plnToY84C44	C	
+main	00148F50	2	CFT_InitYcc420mbToArgb8888	C	
 main	00148F58	2	CFT_Ycc420mbToYcc422pix2	C	
 main	00148F60	2	CFT_Argb420ToArgb8	C	
 main	00148F68	2	CFT_Ycc420plnToA3V	C	
-main	00148F70	2	empty_original_second_partition_conversion_hook_candidate	C	
-main	00148F78	2	CFT_Ycc420plnToA256V	C	
+main	00148F70	2	CFT_Ycc420plnToA256V	C	
+main	00148F78	2	CFT_Ycc420plnToA256UserTable	C	
 main	00148F80	2	CFT_Ycc420plnToZ16	C	
 main	00148F88	2	CFT_Ycc420plnToZ32	C	
 main	00148F90	2	CFT_Ycc420mbToZ32	C	
@@ -7826,7 +7826,7 @@ main	001642B0	22	MWSTM_SetFname	C	1301E0 130138 130468
 main	00164308	29	MWSTM_SetFileRange	C	1301E0 130138 130468
 main	00164380	5	MWSTM_ReqStart	C	130318
 main	00164398	10	MWSTM_ReqStop	C	1303A0 1301E0
-main	001643C0	10	func_001643C0	C	130408 130220
+main	001643C0	10	MWSTM_Stop	C	130408 130220
 main	001643E8	5	MWSTM_GetStat	C	130278
 main	00164400	24	SFADXT_IsHeader	C	10B0E8
 main	00164460	15	SFADXT_IsEndcode	C	

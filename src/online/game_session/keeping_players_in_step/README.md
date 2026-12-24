@@ -62,38 +62,38 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_IsPointWithinRange` | Tells whether a point is within the given range of another on the ground plane (x and z) |
-| `Enemy_ApplyKillCreditMsg4` | Message 4, apply: counts a kill for the player the message names |
+| `Enemy_IsPointWithinRange` | Answers 1 when point a is within range of point b across the floor (x and z; height is not counted), else 0 |
+| `Enemy_ApplyKillCreditMsg4` | Message 4, apply: counts a kill for the player the message names (for the results screen) |
 | `Enemy_WritePlaceScoreMsg14` | Message 14, write: puts the enemy's position and heading in its set and the message, with its interest values, timer, step and four state bytes |
 | `Enemy_WritePlaceScoreStepMsg19` | Message 19, write: puts the enemy's position and heading in its set and the message, with its interest values, step and target |
 | `Enemy_WriteTargetMsg24` | Message 24, write: puts the enemy's action numbers, interest values and timers in the message, then its target (with bit 7 set for an NPC) in the message and ... |
-| `Enemy_ApplyTargetMsg24` | Message 24, apply: takes a free enemy for the set, gives it the action numbers, interest values and timers of the message and makes it follow the target the ... |
+| `Enemy_ApplyTargetMsg24` | Message 24, apply: finds the set's enemy in this room, gives it the message's action numbers, interest values and timers and makes it go for the target the ... |
 | `Enemy_WriteInterestMsg25` | Message 25, write: puts the enemy's action numbers and two timers in the message, then packs two rows of its interest table after them |
-| `Enemy_ApplyInterestMsg25` | Message 25, apply: takes a free enemy for the set, gives it the action numbers and timers of the message and unpacks two rows of its interest table |
+| `Enemy_ApplyInterestMsg25` | Message 25, apply: finds the set's enemy in this room, gives it the message's action numbers and timers and unpacks two rows of its interest table |
 | `Enemy_WriteGoalMsg30` | Message 30, write: puts the enemy's goal position and hidden step in its set and the message |
 | `Enemy_WriteHealthActionMsg33` | Message 33, write: puts the enemy's heading and health in its set, and with its action numbers, two timers and one set byte in the message |
-| `Enemy_ApplyHealthActionMsg33` | Message 33, apply: takes a free enemy for the set, gives it the heading, health, action numbers and two timers of the message and returns it (NULL when none is ... |
-| `Enemy_ApplyActionPlaceMsg34` | Message 34, apply: takes a free enemy for the set and gives it the action numbers, heading and position of the message; for a set of type 1 it also keeps the ... |
+| `Enemy_ApplyHealthActionMsg33` | Message 33, apply: puts the message's heading and health in the set, then gives them, the action numbers and two timers to the set's enemy |
+| `Enemy_ApplyActionPlaceMsg34` | Message 34, apply: gives the set's enemy the message's action numbers, heading and position; for a set of type 1 it also keeps the position as its place to go ... |
 | `Enemy_ApplyPlaceExtraMsg35` | Message 35, apply: as Enemy_ApplyPlaceValueMsg58, for a message that also carries one more byte, which the set keeps |
 | `Enemy_WriteActionTargetMsg47` | Message 47, write: puts the enemy's two action numbers, two timers and heading in the message, then its packed position and target (with bit 7 set for an NPC), ... |
-| `Enemy_ApplyPlaceRoomMsg51` | Message 51, apply: reads a position from the message into the set, takes a free enemy, puts it at that position in the room variant the message names and ... |
+| `Enemy_ApplyPlaceRoomMsg51` | Message 51, apply: reads a position from the message into the set, then puts the set's enemy at that position in the room the message names and starts it from ... |
 | `Enemy_ApplyPlaceValueMsg58` | Message 58, apply: as Enemy_ApplyPlaceRoomMsg51, for a message that carries one more value, which the set keeps |
 | `Enemy_WriteRouteMsg59` | Message 59, write: puts the enemy's position, heading, goal, timer, action numbers and route node in its set and the message |
 | `Enemy_WritePlaceActionMsg60` | Message 60, write: puts the enemy's position and heading in its set and the message, with its two action numbers and the interest table; enemy type 43 adds one ... |
-| `Enemy_ApplyPlaceActionMsg60` | Message 60, apply: takes a free enemy for the message's position and heading, starts it from the two action numbers, restores its interest table and, for enemy ... |
+| `Enemy_ApplyPlaceActionMsg60` | Message 60, apply: puts the message's position and heading in the set, then starts the set's enemy from the two action numbers and restores its interest table; ... |
 | `Enemy_WriteHurtMsg62` | Message 62, write: puts the enemy's position, heading, health, step and hit bytes in its set and the message |
-| `Enemy_ApplyHurtMsg62` | Message 62, apply: takes a free enemy for a message that starts action 3, gives it the position, heading, health and hit bytes of the message and puts it in ... |
+| `Enemy_ApplyHurtMsg62` | Message 62, apply (the enemy is hurt): gives the set's enemy the message's position, heading, health and hit bytes (who hit it) and puts it in action 3 |
 | `Enemy_WriteHitBytesMsg63` | Message 63, write: puts the enemy's position, heading and health in its set, and its health and hit bytes in the message |
 | `Enemy_WriteRouteStepMsg65` | Message 65, write: puts the enemy's position and heading in its set and the message, with its timer, two action numbers and route node; enemy type 43 adds one ... |
-| `Enemy_ApplyRouteStepMsg65` | Message 65, apply: takes a free enemy for the message's position and heading, gives it the timer and route node, takes the node's position as its goal and ... |
+| `Enemy_ApplyRouteStepMsg65` | Message 65, apply: gives the set's enemy the message's position, heading, timer and route node (a point on the paths enemies walk), takes the node's position ... |
 | `Enemy_WritePlaceHealthActionMsg67` | Message 67, write: puts the enemy's position, heading and health in its set and the message, with its four action numbers |
 | `Enemy_WriteHitBytesSameAsMsg63` | Does what Enemy_WriteHitBytesMsg63 does, for another enemy type |
 | `Enemy_WriteDeadStartBytes` | Puts the enemy's position and heading in its set, sets the health of both to -1 and writes the enemy's step and hit bytes in the message; ... |
-| `Enemy_ApplyTargetActionMsg87` | Message 87, apply: takes a free enemy for a message that starts an enemy bound to a player, gives it the position, heading and action numbers, binds it to the ... |
+| `Enemy_ApplyTargetActionMsg87` | Message 87, apply: gives the set's enemy the message's position, heading and action numbers, makes the player the message names its target and restores its ... |
 | `Enemy_WriteFollowMsg88` | Message 88, write: puts one set byte and the enemy's target number in the message, then clears the set's follow flag |
-| `Enemy_ApplyDeadStartMsg89` | Message 89, apply: takes a free enemy for the set unless it is already in action 4, and starts it in action 4 with the step and hit bytes of the message |
+| `Enemy_ApplyDeadStartMsg89` | Message 89, apply (the enemy dies): unless the set's enemy is dying already (action 4), starts action 4 with the message's step and hit bytes |
 | `Enemy_WriteGoalStepMsg90` | Message 90, write: as Enemy_WriteGoalMsg30, and also puts the enemy's step in the message |
-| `Enemy_SetTargetByIdF2` | File 2's copy of Enemy_SetTargetById |
+| `Enemy_SetTargetByIdF2` | Makes the enemy go for target slot (bit 7 set: an NPC, else a player) |
 
 ### [init_sixteen_model_work_records.c](init_sixteen_model_work_records.c)
 

@@ -275,23 +275,23 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flPS2psAddQueue` | Closes a GS packet built in scratchpad (a flush and a direct-mode header), copies it to temporary memory and queues it on the VIF1 DMA channel, which sends it ... |
-| `test_offset_xy_in_gs_range` | Whether (x, y, z), after the screen offset, is on the 4096x4096 drawing area and in depth |
-| `Sprite2D_DrawRectGame` | Queues a flat rectangle between two corners (x0,y0) and (x1,y1) in game pixels |
-| `Sprite2D_DrawTexRectGame` | Queues a textured rectangle in game pixels from a sprite descriptor: texture corners (u0,v0) and (u1,v1) over the box at x, y of size w by h |
-| `emit_flat_screen_triangle` | Queues a single-colour triangle from three points in game pixels |
-| `Sprite2D_DrawTexTriGame` | Queues a triangle of the current texture from three points in game pixels, each with its texture coordinates clamped to the texture (flPS2CheckUV) |
-| `emit_float_screen_sprite` | Queues a flat sprite between two corners given as floats in game pixels, with a depth each |
-| `emit_float_textured_sprite` | Queues a textured sprite between two corners given as floats in game pixels, with a depth each, moved to GS coordinates here instead of by the convert helpers |
-| `project_and_emit_gouraud_line` | A 3D line through the world, view and projection matrices, dropped when an end is clipped |
-| `project_and_emit_flat_sprite` | A 3D sprite through the matrices |
-| `project_and_emit_textured_sprite` | A textured 3D sprite through the matrices |
-| `project_textured_triangle_packet` | A Gouraud-shaded, textured 3D triangle through the matrices |
-| `convert_color_to_half_intensity` | Turns a 0xAARRGGBB colour's 0-255 channels into the GS's 0-128 (255 becomes 128, others are halved, a non-zero one stays at least 1): the alpha only when ... |
-| `Sprite2D_DrawRectScreen` | Queues a flat rectangle given in 640x448 screen units, its x scaled to the display's width |
-| `Sprite2D_FillScreenRect` | Queues a screen-sized rectangle of colour c with its own TEST setting, then restores the saved one |
-| `Sprite2D_DrawTexRectScreen` | Queues a rectangle of the current texture in 640x448 screen units; the texture coordinates are not clamped |
-| `Sprite2D_DrawTexTriScreen` | Queues a triangle of the current texture in 640x448 screen units; the texture coordinates are not clamped |
-| `Sprite2D_DrawGradientRect` | Queues a screen rectangle shaded between four corner colours |
+| `flPS2psAddQueue` | Sends a packet built in the scratchpad to the GS: closes it (a flush and a header), copies it to the frame's temporary memory and queues it for the DMA copy ... |
+| `test_offset_xy_in_gs_range` | Answers 1 when a point (x, y, z), after the screen's offset, is inside the GS's 4096 by 4096 drawing area and its depth range, else 0 (the point would wrap ... |
+| `Sprite2D_DrawRectGame` | Draws a flat rectangle between two corners (x0,y0) and (x1,y1) in game pixels |
+| `Sprite2D_DrawTexRectGame` | Draws a textured rectangle in game pixels from a sprite descriptor: texture corners (u0,v0) and (u1,v1) over the box at x, y of size w by h |
+| `emit_flat_screen_triangle` | Draws a single-colour triangle from three points in game pixels |
+| `Sprite2D_DrawTexTriGame` | Draws a triangle of the current texture from three points in game pixels, each with its texture coordinates clamped to the texture (flPS2CheckUV) |
+| `emit_float_screen_sprite` | Draws a flat sprite between two corners given as floats in game pixels, with a depth each |
+| `emit_float_textured_sprite` | Draws a textured sprite between two corners given as floats in game pixels, with a depth each, moved to GS coordinates here instead of by the convert helpers |
+| `project_and_emit_gouraud_line` | Draws a line between two points of the 3D world, its colour blending from one end's to the other's |
+| `project_and_emit_flat_sprite` | Draws a sprite of one colour at a point of the 3D world (through the matrices) |
+| `project_and_emit_textured_sprite` | Draws a textured sprite at a point of the 3D world (through the matrices) |
+| `project_textured_triangle_packet` | Draws a textured triangle of the 3D world, its colours blending between its corners (Gouraud shading) |
+| `convert_color_to_half_intensity` | Turns a colour (0xAARRGGBB, each part 0 to 255) into the GS's 0 to 128: 255 becomes 128, others are halved and a part that is not 0 stays at least 1 |
+| `Sprite2D_DrawRectScreen` | Draws a flat rectangle given in 640x448 screen units, its x scaled to the display's width |
+| `Sprite2D_FillScreenRect` | Fills the whole screen with a rectangle of colour c, with its own depth test setting (TEST), then puts back the one saved |
+| `Sprite2D_DrawTexRectScreen` | Draws a rectangle of the current texture in 640x448 screen units; the texture coordinates are not clamped |
+| `Sprite2D_DrawTexTriScreen` | Draws a triangle of the current texture in 640x448 screen units; the texture coordinates are not clamped |
+| `Sprite2D_DrawGradientRect` | Draws a screen rectangle shaded between four corner colours |
 
 Made by `tools/signs.py`.

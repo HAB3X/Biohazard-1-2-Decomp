@@ -18,7 +18,8 @@ void MPV_GetDctCnt(MpvHn *mpv, int *width, int *height) {
     *height = seq->height;
 }
 
-/* Does nothing.
+/* Going by its name, the MPEG picture decoder's start-up step that sets aside a working area. This version of the
+   library needs none, so it is empty.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00170320.gcc.c func_00170540 (the same bytes as this function, under the donor's name)

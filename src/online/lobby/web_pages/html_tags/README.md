@@ -178,44 +178,44 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `start_table_with_attributes_tag` | &lt;TABLE ...> |
-| `start_table_tag` | &lt;TABLE> |
-| `finish_table_tag` | &lt;TABLE ...>'s ">": sets the new table up from the attributes read and places it |
-| `read_table_border_attribute` | &lt;TABLE BORDER=...>, read on the measuring pass: one dot wider than given, unless it is 0 |
-| `read_table_bordercolor_attribute` | &lt;TABLE BORDERCOLOR=...>, read on the measuring pass |
-| `Html_TagEndTable` | &lt;/TABLE> |
-| `start_row_with_attributes_tag` | &lt;TR ...>: opens a row |
-| `start_row_tag` | &lt;TR>: the same without attributes |
-| `finish_row_tag` | &lt;TR ...>'s ">": sets the new row up from its table and places it; while measuring, also keeps where its cells start in the page |
-| `read_row_bgcolor_attribute` | &lt;TR BGCOLOR=...> |
-| `Html_TagEndTr` | &lt;/TR> |
-| `tagAct_052` | &lt;TH ...>: opens a heading cell, in bold |
-| `start_heading_cell_tag` | &lt;TH>: the same without attributes |
-| `tagAct_053` | &lt;TD ...>: opens a cell |
-| `start_cell_tag` | &lt;TD>: the same without attributes |
-| `finish_cell_tag` | &lt;TD ...>/&lt;TH ...>'s ">": lays the new cell out in its row (pushing its BACKGROUND image on the drawing pass), continues the ROWSPAN cells from above, then ... |
-| `read_cell_nowrap_attribute` | &lt;TD NOWRAP>, &lt;TH NOWRAP>, read on the measuring pass |
-| `Html_TagEndTd` | &lt;/TD>, &lt;/TH> |
-| `init_table_data` | Clears &lt;TABLE>'s attributes: no colours, 2 dots between cells |
-| `init_tr_data` | Clears &lt;TR>'s attributes: no alignment, no colour |
-| `init_td_data` | Clears &lt;TD>'s and &lt;TH>'s attributes: no colour, wrapping on |
-| `set_cell_valign_offset` | Sets the y offset of the cell's text: 0 for VALIGN=TOP (2) and in a &lt;PRE> cell, at the bottom for BOTTOM (3), else in the middle (1) |
-| `read_table_cellpadding_attribute` | &lt;TABLE CELLPADDING=...>, read on the measuring pass: the space inside each cell |
-| `read_table_cellspacing_attribute` | &lt;TABLE CELLSPACING=...>, read on the measuring pass: the space between cells |
-| `read_table_width_attribute` | &lt;TABLE WIDTH=...>, read on the measuring pass: a number of dots, or a percentage of the enclosing cell's width |
-| `read_table_height_attribute` | &lt;TABLE HEIGHT=...>, read on the measuring pass |
-| `read_table_bgcolor_attribute` | &lt;TABLE BGCOLOR=...>, read on the measuring pass; an empty value keeps the colour as it was |
-| `tagAct_321` | &lt;TR ALIGN=...>: looks the horizontal alignment up in the table of alignments |
-| `tagAct_322` | &lt;TR VALIGN=...>: looks the vertical alignment up in the table of alignments |
-| `read_cell_width_attribute` | &lt;TD WIDTH=...>, read on the measuring pass: a number of dots, or a percentage of the enclosing table's width |
-| `read_cell_height_attribute` | &lt;TD HEIGHT=...>, read on the measuring pass |
-| `read_cell_rowspan_attribute` | &lt;TD ROWSPAN=...>, read on the measuring pass: 1 counts as no span |
-| `read_cell_bgcolor_attribute` | &lt;TD BGCOLOR=...>, read on the measuring pass; an empty value keeps the colour as it was |
-| `tagAct_319` | &lt;TABLE BACKGROUND=...>: keeps the name of the table's background picture |
-| `read_cell_colspan_attribute` | &lt;TD COLSPAN=...>, read on the measuring pass: 1 counts as no span |
-| `tagAct_3401` | &lt;TD BACKGROUND=...>: keeps the name of the cell's background picture |
-| `read_cell_align_attribute` | &lt;TD ALIGN=...> and &lt;TH ALIGN=...>, read on the measuring pass |
-| `read_cell_valign_attribute` | &lt;TD VALIGN=...> and &lt;TH VALIGN=...>, read on the measuring pass |
+| `start_table_with_attributes_tag` | Handles &lt;TABLE ...> (a table with attributes): starts a new table; its attributes follow |
+| `start_table_tag` | Handles &lt;TABLE> with no attributes: starts a new table at once |
+| `finish_table_tag` | Handles the ">" that ends a &lt;TABLE ...> tag: sets the new table up from the attributes read and places it |
+| `read_table_border_attribute` | Reads &lt;TABLE BORDER=n> (measuring pass): the frame round the table, one dot wider than given unless it is 0 |
+| `read_table_bordercolor_attribute` | Reads &lt;TABLE BORDERCOLOR=...> (measuring pass): the colour of the table's frame |
+| `Html_TagEndTable` | Handles &lt;/TABLE>: closes the table |
+| `start_row_with_attributes_tag` | Handles &lt;TR ...>: starts a row |
+| `start_row_tag` | Handles &lt;TR> with no attributes: the same as start_row_with_attributes_tag |
+| `finish_row_tag` | Handles the ">" that ends a &lt;TR ...> tag: sets the new row up from its table and places it; on the measuring pass it also keeps where its cells start in the ... |
+| `read_row_bgcolor_attribute` | Reads &lt;TR BGCOLOR=...>: the row's background colour |
+| `Html_TagEndTr` | Handles &lt;/TR>: closes the row |
+| `tagAct_052` | Handles &lt;TH ...>: starts a heading cell, in bold |
+| `start_heading_cell_tag` | Handles &lt;TH> with no attributes: the same as tagAct_052 |
+| `tagAct_053` | Handles &lt;TD ...>: starts a cell |
+| `start_cell_tag` | Handles &lt;TD> with no attributes: the same as tagAct_053 |
+| `finish_cell_tag` | Handles the ">" that ends a &lt;TD ...> or &lt;TH ...> tag: lays the new cell out in its row (with its BACKGROUND picture on the drawing pass), carries on the cells ... |
+| `read_cell_nowrap_attribute` | Reads &lt;TD NOWRAP> or &lt;TH NOWRAP> (measuring pass): the cell's words stay on one line |
+| `Html_TagEndTd` | Handles &lt;/TD> and &lt;/TH>: closes the cell |
+| `init_table_data` | Clears &lt;TABLE>'s attributes for the next table: no colours, 2 dots between cells |
+| `init_tr_data` | Clears &lt;TR>'s attributes for the next row: no alignment, no colour |
+| `init_td_data` | Clears &lt;TD>'s and &lt;TH>'s attributes for the next cell: no colour, words wrap onto new lines |
+| `set_cell_valign_offset` | Sets how far down the cell its words start: at the top for VALIGN=TOP (2) and in a &lt;PRE> cell, at the bottom for BOTTOM (3), else in the middle (1) |
+| `read_table_cellpadding_attribute` | Reads &lt;TABLE CELLPADDING=n> (measuring pass): the space inside each cell, round its words |
+| `read_table_cellspacing_attribute` | Reads &lt;TABLE CELLSPACING=n> (measuring pass): the space between cells |
+| `read_table_width_attribute` | Reads &lt;TABLE WIDTH=...> (measuring pass): dots, or a percentage of the width of the cell the table is in |
+| `read_table_height_attribute` | Reads &lt;TABLE HEIGHT=...> (measuring pass): the table's height |
+| `read_table_bgcolor_attribute` | Reads &lt;TABLE BGCOLOR=...> (measuring pass): the table's background colour; an empty value keeps the one before |
+| `tagAct_321` | Reads &lt;TR ALIGN=...>: how the row's words line up across (left, centre, right), from the table of alignments |
+| `tagAct_322` | Reads &lt;TR VALIGN=...>: how the row's words line up from top to bottom, from the table of alignments |
+| `read_cell_width_attribute` | Reads &lt;TD WIDTH=...> (measuring pass): dots, or a percentage of the table's width |
+| `read_cell_height_attribute` | Reads &lt;TD HEIGHT=...> (measuring pass): the cell's height |
+| `read_cell_rowspan_attribute` | Reads &lt;TD ROWSPAN=n> (measuring pass): how many rows the cell reaches down over; 1 counts as none |
+| `read_cell_bgcolor_attribute` | Reads &lt;TD BGCOLOR=...> (measuring pass): the cell's background colour; an empty value keeps the one before |
+| `tagAct_319` | Reads &lt;TABLE BACKGROUND=...>: keeps the name of the table's background picture |
+| `read_cell_colspan_attribute` | Reads &lt;TD COLSPAN=n> (measuring pass): how many columns the cell reaches across; 1 counts as none |
+| `tagAct_3401` | Reads &lt;TD BACKGROUND=...>: keeps the name of the cell's background picture |
+| `read_cell_align_attribute` | Reads &lt;TD ALIGN=...> or &lt;TH ALIGN=...> (measuring pass): how the cell's words line up across |
+| `read_cell_valign_attribute` | Reads &lt;TD VALIGN=...> or &lt;TH VALIGN=...> (measuring pass): how the cell's words line up from top to bottom |
 
 ### [text_tags.c](text_tags.c)
 

@@ -38,7 +38,7 @@ void func_00546CA0(NetWidget *w) {
 
     switch (w->step) {
     case 0:
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             w->flags |= 0x400;
             w->fadeSpeed = 2;
             w->colour = 0x1EC86400;
@@ -46,7 +46,7 @@ void func_00546CA0(NetWidget *w) {
         }
         w->step++;
     case 1:
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;
@@ -77,15 +77,15 @@ void Widget_CbRowHighlight(NetWidget *w) {
         w->step++;
         w->unk5[1] = 0;
         w->flags |= 0x80;
-        if (w->unk3 == gLobbySelection.m.unk7) {
+        if (w->index == gLobbySelection.m.unk7) {
             w->colour = -1;
             w->unk5[0] = 0;
         } else {
             w->colour = 0xFFFFFF;
             w->unk5[0] = 1;
         }
-        w->x = at.pos[w->unk3][0];
-        w->y = at.pos[w->unk3][1];
+        w->x = at.pos[w->index][0];
+        w->y = at.pos[w->index][1];
         break;
     case 1:
         if (((s8 *)w->unk5)[0] == 0) {
@@ -176,11 +176,11 @@ void Backdrop_Scroll(NetWidget *w) {
    File 2 only. */
 void Menu_SetUpBackdropWidgets(void) {
     memset(D_006357F0, 0, sizeof(D_006357F0));
-    D_006357F0[0].w.unk3 = 0;
+    D_006357F0[0].w.index = 0;
     D_006357F0[0].w.unk34 = -0x4A;
     D_006357F0[1].w.unk34 = -0x4A;
     D_006357F0[0].w.colour = -1;
-    D_006357F0[1].w.unk3 = 1;
+    D_006357F0[1].w.index = 1;
     D_006357F0[1].w.colour = -1;
     D_006357F0[0].w.pic = 0;
     D_006357F0[1].w.pic = 0;
@@ -193,7 +193,7 @@ void Widget_ScrollTexture(NetWidget *w) {
 
     switch (w->step) {
     case 0:
-        f->step = D_0024A630[w->unk3];
+        f->step = D_0024A630[w->index];
         w->step++;
         f->alpha = w->fade = 0;
         w->unk42 = 0;

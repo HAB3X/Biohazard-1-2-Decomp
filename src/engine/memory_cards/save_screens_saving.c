@@ -1,5 +1,11 @@
 /* BOTH GAMES | engine > memory cards > save_screens_saving.c */
-/* The saving screens: save, save after asking, and the automatic save. */
+/* The memory card screens that save the game, one frame at a time: File 1's "save your game" screen
+   (SaveScreen_Saving), its save after the player says yes (SaveScreen_ConfirmedSave) and its automatic save
+   (SaveScreen_AutomaticSave), and File 2's saving screen (SaveScreen_CheckedSave). Card work takes many frames, so each
+   piece is started as a job (the McAct...Set calls) and the frames after it ask McActResult whether it has finished
+   (MC_BUSY: not yet). SaveScreen_Saving's opening explains the steps in full; the others follow the same plan.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "ctrl_bits.h"
 #include "options.h"
@@ -11,14 +17,24 @@
 
 #ifdef VERSION_F2
 
-/* File 2's screen 5 (its screen runner is SaveScreen_RunF2): saving: checks the card, asks before
-   writing or formatting, then writes the save.
-   File 2 only. */
+/* File 2's saving screen (screen 5; its runner is SaveScreen_RunF2): checks the memory card, asks before making a new
+   save or formatting the card, then writes the save. Runs once a frame while the screen is up. In: w, the save screens'
+   notes (which message is up, where the cursor is, the buttons pressed this frame...). Returns 1 while the screen is
+   still up, 0 once it has closed.
+
+   Steps (w->step), as File 1's SaveScreen_Saving: 0 starts the check; 1 waits for it, then asks (2), writes at once (5)
+   or shows an error; 2 the Yes / No question; 4 formats; 5 writes; 6 and SAVE_STEP_ERROR show the last message until a
+   button is pressed. Step 3 does nothing. File 2's message numbers are written as numbers here.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
     case 0:
+        /* Step 0: nothing loaded to save is an error; else start the check and fill in a part of the save
+           (write_and_sign_save_part). */
         if (w->loaded == 0) {
             w->step = SAVE_STEP_ERROR;
             w->error = CARD_ERR_NOTHING_LOADED;
@@ -30,8 +46,10 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         write_and_sign_save_part(w);
         break;
     case 1:
+        /* Step 1: what did the check find? */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
+            /* No save on the card: fill in the whole save and ask "create it?" (cursor on No). */
             fill_and_sign_save_image(w);
             w->msg = 0xA;
             w->step = 2;
@@ -44,11 +62,13 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             w->cardRemoved = 0;
             break;
         case MC_BROKEN:
+            /* The card could not be read: message 9, wait for a button. */
             w->msg = 9;
             w->step = 6;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
+            /* An unformatted card: fill in the whole save and ask "format it?". */
             fill_and_sign_save_image(w);
             w->msg = 0xE;
             w->step = 2;
@@ -60,6 +80,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             McActCheckSet();
             w->cardRemoved = 0;
             break;
+        /* A save there already: write over it at once (no question in File 2). */
         case MC_BAD_SAVE:
         case 0:
             w->step = 5;
@@ -68,8 +89,10 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             start_save_of_file_n(2, 0);
             break;
         case MC_BUSY:
+            /* Still checking: look again next frame. */
             break;
         default:
+            /* Any other answer is a card problem: show its message (no card, not formatted, no save, no room). */
         /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
         fail:
             w->step = SAVE_STEP_ERROR;
@@ -92,6 +115,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         }
         break;
     case 2:
+        /* Step 2: the Yes / No question. Part 0 starts the job that watches for the card being pulled out. */
         switch (w->subStep) {
         case 0:
             McActCheckSet();
@@ -99,6 +123,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             w->subStep++;
             break;
         case 1:
+            /* Card pulled out: take the question away, say "no memory card", wait for a button. */
             if (McActConChk(0) == 0) {
                 unregister_render_callback(draw_save_summary_panel);
                 MemcardWork.result = MC_BROKEN;
@@ -109,6 +134,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
                 w->yesNo = 0;
                 break;
             }
+            /* Confirm pressed: Yes formats (4) or writes (5); No closes the screen. */
             if (decide_button_pressed(w)) {
                 unregister_render_callback(draw_save_summary_panel);
                 request_card_confirm_sound();
@@ -137,6 +163,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
                 MemcardWork.result = MC_BROKEN;
                 return 0;
             }
+            /* Left and right move the cursor between Yes and No (5 frames apart). */
             if (w->wait != 0) {
                 w->wait--;
             } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
@@ -150,6 +177,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
     case 3:
         break;
     case 4:
+        /* Step 4: the format. Done: write the save (5); failed: message 0x10. */
         switch (r = McActResult()) {
         case 0:
             w->step = 5;
@@ -170,6 +198,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case 5:
+        /* Step 5: the write. Done: "saved" (0x15); failed: message 0x16; card unformatted: ask "format it?". */
         switch (r = McActResult()) {
         case 0:
             w->msg = 0x15;
@@ -198,6 +227,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case 6:
+        /* Steps 6 and SAVE_STEP_ERROR: the last message stays until any button (0xFFF0) is pressed. */
         if (w->pressed & 0xFFF0) {
             request_card_confirm_sound();
             return 0;
@@ -563,14 +593,22 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
 }
 #endif
 
-/* File 1's screen 5: saving with the player's confirmation: checks the card, asks one of three questions, then formats
-   and writes. A failure toggles the automatic save back.
-   File 1 only. */
+/* File 1's screen 5: the save the game makes when the player turns the automatic save on. It checks the memory card,
+   asks one of three questions (create, format or overwrite), then formats and writes. When it fails or the player says
+   No, the automatic save setting is flipped back. In: w, the save screens' notes. Returns 1 while the screen is still
+   up, 0 once it has closed.
+
+   Steps (w->step): 0 starts the check (-> 2); 1 the Yes / No question; 2 waits for the check and asks; 3 formats; 4
+   writes; 5 and SAVE_STEP_ERROR show the last message until a button is pressed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
     case 0:
+        /* Step 0: nothing loaded to save is an error; else start the check (-> 2). */
         if (w->loaded == 0) {
             w->step = SAVE_STEP_ERROR;
             w->error = CARD_ERR_NOTHING_LOADED;
@@ -582,6 +620,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         w->step = 2;
         break;
     case 1:
+        /* Step 1: the Yes / No question. Part 0 starts the job that watches for the card being pulled out. */
         switch (w->subStep) {
         case 0:
             McActCheckSet();
@@ -589,6 +628,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
             w->subStep++;
             break;
         case 1:
+            /* Card pulled out: flip the setting back, say "no memory card", wait for a button. */
             if (McActConChk(0) == 0) {
                 w->cardRemoved = 1;
                 gAutosaveOn[0] ^= 1;
@@ -598,6 +638,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
                 w->yesNo = 0;
                 break;
             }
+            /* Confirm (0x20) pressed: Yes writes (a new save also drops a suspended game) or formats. */
             if (w->pressed & 0x20) {
                 request_card_confirm_sound();
                 w->yesNo = 0;
@@ -625,9 +666,11 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
                     w->wait = w->lastPoll = ps2_v_counter;
                     break;
                 }
+                /* No: flip the setting back and close. */
                 gAutosaveOn[0] ^= 1;
                 return 0;
             }
+            /* Left and right move the cursor between Yes and No (5 frames apart). */
             if (w->wait != 0) {
                 w->wait--;
             } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
@@ -639,6 +682,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         }
         break;
     case 2:
+        /* Step 2: what did the check find? Each answer asks its question (cursor on No) or fails. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
             w->msg = CARD_MSG_ASK_CREATE;
@@ -683,6 +727,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         case MC_BUSY:
             break;
         default:
+            /* A card problem: flip the setting back and show its message. */
         /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
         fail:
             gAutosaveOn[0] ^= 1;
@@ -706,6 +751,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         }
         break;
     case 3:
+        /* Step 3: the format. Done: drop any suspended game and write the save (4). */
         switch (r = McActResult()) {
         case 0:
             w->step = 4;
@@ -728,6 +774,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case 4:
+        /* Step 4: the write. Done: "saved", and nothing is left unsaved; card unformatted: ask "format it?". */
         switch (r = McActResult()) {
         case 0:
             w->msg = CARD_MSG_SAVED;
@@ -759,6 +806,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case 5:
+        /* Steps 5 and SAVE_STEP_ERROR: the last message stays until any button (0xFFF0) is pressed. */
         if (w->pressed & 0xFFF0) {
             request_card_confirm_sound();
             return 0;
@@ -771,18 +819,27 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         }
         break;
     }
+    /* Still up: draw the message box and, if a question is up, its Yes / No. */
     draw_card_message(w);
     draw_yes_no_choice(w);
     return 1;
 }
 
-/* File 1's screen 4: the automatic save: reads the save first, then writes it back; failures turn it off.
-   File 1 only. */
+/* File 1's screen 4: the automatic save, made without asking when it is on. It checks the save on the memory card, then
+   writes the new save over it. When the card was changed or anything fails, it turns the automatic save off and says
+   so. In: w, the save screens' notes. Returns 1 while the screen is still up, 0 once it has closed.
+
+   Steps (w->step): 0 starts the check; 1 waits for it; 2 writes; SAVE_STEP_FAILED shows "saved" for 60 frames (despite
+   its name, the step after a good save); SAVE_STEP_ERROR shows the failure until a button is pressed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
     case 0:
+        /* Step 0: nothing to do when the automatic save is off; nothing loaded is an error; else start the check. */
         if (gAutosaveOn[0] == 0) {
             return 0;
         }
@@ -797,7 +854,9 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
         w->step++;
         break;
     case 1:
+        /* Step 1: what did the check find? */
         switch (r = McActResult()) {
+        /* A save is there: a different card turns the automatic save off; else write over it. */
         case MC_BAD_SAVE:
         case 0:
             if (McActNewChk(0)) {
@@ -816,6 +875,7 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
             }
             break;
         case MC_NO_SAVE:
+            /* No save, or a card that cannot be read or is unformatted: turn the automatic save off. */
             w->msg = CARD_MSG_CARD_CHANGED_AUTOSAVE_OFF;
             w->error = 0;
             goto fail;
@@ -828,6 +888,7 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
             w->error = 0;
             /* falls through */
         default:
+            /* Any card problem: turn the automatic save off and show its message. */
         /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
         fail:
             gAutosaveOn[0] = 0;
@@ -854,6 +915,7 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
         }
         break;
     case 2:
+        /* Step 2: the write. Done: "saved" for 60 frames, nothing left unsaved; failed: turn it off. */
         switch (r = McActResult()) {
         case 0:
             w->msg = CARD_MSG_AUTOSAVED;
@@ -884,17 +946,20 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case SAVE_STEP_FAILED:
+        /* After a good save: close once the 60 frames are up. */
         if (--w->wait == 0) {
             return 0;
         }
         break;
     case SAVE_STEP_ERROR:
+        /* A failure: the message stays until any button (0xFFF0) is pressed. */
         if (w->pressed & 0xFFF0) {
             request_card_confirm_sound();
             return 0;
         }
         break;
     }
+    /* Still up: draw the message box. */
     draw_card_message(w);
     draw_yes_no_choice(w);
     return 1;

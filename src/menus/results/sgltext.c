@@ -1,12 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | menus > results > sgltext.c */
-/* SINGLE.BIN: the offline mode's text screen (a chapter list, the chapter's pages of text and what has been
-   collected), drawn with 2D sprites. Its work (0x320 bytes) is gSglText. Start with init_single_text_screen, which
-   sets the work up; run_results_screen (results_f1.c, results_f2.c) then calls the draw_* functions page by page:
-   draw_single_item_list_page is the item list page, draw_results_note a note found. get_results_chapter_line and
-   get_results_note_text decode the text; draw_single_sprites and draw_single_sprites_one_picture are the sprite
-   routines every page uses, and draw_animated_cursor draws the animated cursor. In this folder "facts" are the
-   lines of the message table that the list page shows, and "notes" are the entries of newfact.dat. */
+/* SINGLE.BIN (the offline mode's program): the text screens of the results: the list of what was found in each chapter
+   (scenario), the share of it found, the notes (newfact.dat's entries) and the files picked up, drawn with 2D sprites
+   (flat pictures). Its work (0x320 bytes) is gSglText. Start with init_single_text_screen, which sets the work up;
+   run_results_screen (results_f1.c, results_f2.c) then calls the draw_* functions page by page:
+   draw_single_item_list_page is the list page, draw_results_note a note. get_results_chapter_line and
+   get_results_note_text decode the text; draw_single_sprites and draw_single_sprites_one_picture draw the sprites every
+   page uses, and draw_animated_cursor the moving cursor. "Facts" are the lines of the message table the list page
+   shows; "notes" are the entries of newfact.dat.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "world_state.h"
@@ -418,8 +421,9 @@ void draw_animated_cursor(void);
 char *SpecialItem_CopyName(u16 id);
 char *get_results_chapter_line(s32 chapter, s32 line);
 
-/* Loads the screen's six pictures (result.tex).
-   File 1 only. */
+/* Loads the screen's six pictures from result.tex.
+   Games: File 1 only.
+   Versions: Japanese. */
 void load_result_texture_six_views(void) {
     u8 *buf;
     u8 *unpacked;
@@ -444,8 +448,9 @@ void load_result_texture_six_views(void) {
     }
 }
 
-/* Sets the screen up: its work, pictures and the three message files.
-   File 1 only. */
+/* Sets the text screen up: clears its work, loads its pictures and the three message files.
+   Games: File 1 only.
+   Versions: Japanese. */
 void init_single_text_screen(void) {
     s32 n;
 
@@ -462,9 +467,10 @@ void init_single_text_screen(void) {
     Results_AddToSystemSave(1);
 }
 
-/* Draws the results screen: its pictures, the share of items found, the five items from the top one
-   with the arrows, and the new facts.
-   File 1 only. */
+/* Draws the list page: the backdrop and its pictures, the share of the chapter's events found, five lines of the list
+   from the top one shown (with arrows when there are more above or below), and the names of the files picked up.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_single_item_list_page(void) {
     s32 i;
     s32 place;           /* in D_0083AEC0 */
@@ -478,6 +484,7 @@ void draw_single_item_list_page(void) {
     s32 chapter;
 
     /* match: this declaration order. */
+    /* The backdrop, frame and pictures (the chapter's own title picture among them). */
     flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
@@ -493,12 +500,14 @@ void draw_single_item_list_page(void) {
     set_active_font_packed_rgba(0x80808080);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
+    /* The share found, as a percentage. */
     sprintf(buf, D_0083B760, Score_GetEventsFoundPercent());
     set_active_font_cursor_xy(D_0083AEC0[0].x, D_0083AEC0[0].y);
     draw_text_at_cursor(buf);
     set_font_square_size(0x12);
     i = gSglText->top;
     chapter = gSglText->chapter;
+    /* Five lines of the list, from the top one shown. */
     for (place = 1, end = i + 5; i < end; place++, i++) {
         k = gSglText->items[i];
         if (k == -1) {
@@ -510,6 +519,7 @@ void draw_single_item_list_page(void) {
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(line);
     }
+    /* The arrows: up when lines are above, down when more are below. */
     if (gSglText->top != 0) {
         draw_single_sprites(D_0083AEA0, 1, 0xFFFFFFFF, 0);
     }
@@ -517,6 +527,7 @@ void draw_single_item_list_page(void) {
         draw_single_sprites(D_0083AEAC, 1, 0xFFFFFFFF, 0);
     }
     set_font_square_size(0x10);
+    /* The files picked up. */
     for (factPlace = 6, k = 0; k < gWorldState.fileCount; factPlace++, k++) {
         set_active_font_cursor_xy(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
         draw_text_at_cursor(SpecialItem_CopyName(gWorldState.files[k]));
@@ -524,8 +535,9 @@ void draw_single_item_list_page(void) {
     flSetRenderState(RS_ZWRITE, 1);
 }
 
-/* Line of chapter, decoded into the work's line buffer.
-   Both games. */
+/* Answers line `line` of chapter `chapter`'s list, decoded into the work's line buffer.
+   Games: Both games.
+   Versions: Japanese. */
 char *get_results_chapter_line(s32 chapter, s32 line) {
     /* match: the offsets taken first and added to the pointer in turn give the original's registers. */
     s32 off = line * 0x40;
@@ -545,14 +557,16 @@ char *get_results_chapter_line(s32 chapter, s32 line) {
     return gSglText->line;
 }
 
-/* The x that centres n characters (10 wide) on the 0x280 wide screen.
-   Both games. */
+/* Answers the x that centres n letters (10 dots wide each) on the 640-dot-wide screen.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 Centred(s32 n) {
     return (0x280 - n * 10) / 2;
 }
 
-/* Draws the note shown, centred line by line.
-   Both games. */
+/* Draws the note shown, each line centred.
+   Games: Both games.
+   Versions: Japanese. */
 void draw_results_note(void) {
     char line[256];
     s32 y;
@@ -585,8 +599,9 @@ void draw_results_note(void) {
     }
 }
 
-/* Note k (below NOTES), decoded into the work's buffer.
-   Both games. */
+/* Answers note k (below NOTES), decoded into the work's buffer.
+   Games: Both games.
+   Versions: Japanese. */
 char *get_results_note_text(s32 k) {
     /* match: as in get_results_chapter_line. */
     s32 off;
@@ -610,9 +625,11 @@ char *get_results_note_text(s32 k) {
     return gSglText->buf;
 }
 
-/* Draws n sprites with their pictures (D_0083A2A0), tinted color (opaque: the other blend); as GAME.BIN's
-   ScreenSprites_Draw.
-   Both games. */
+/* Draws n sprites. A sprite of kind 0 shows part of one of the screen's pictures (D_0083A2A0 says which part), tinted
+   color, mirrored when flip is set; any other kind is a plain rectangle of color. opaque picks the other way of
+   blending with what is behind. As GAME.BIN's ScreenSprites_Draw.
+   Games: Both games.
+   Versions: Japanese. */
 void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
     u32 tex;
     SglBox b;
@@ -622,6 +639,7 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
     s32 i;
 
     for (i = 0; i < n; i++, s++) {
+        /* A picture: pick its texture and part, then draw it. */
         if (s->kind == 0) {
             d = &D_0083A2A0[s->id];
             tex = gSglText->tex[d->tex];
@@ -630,6 +648,7 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
                 if (opaque == 0) {
                     set_blend_mode(4, 5);
                 } else {
+                    /* A plain rectangle. */
                     set_blend_mode(4, 1);
                 }
                 flSetRenderState(RS_TEX_FILTER, 0x10000);
@@ -666,8 +685,9 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
     }
 }
 
-/* The same with one picture for all of them.
-   Both games. */
+/* Draws n sprites as draw_single_sprites does, all with the one picture part d.
+   Games: Both games.
+   Versions: Japanese. */
 void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 color, s32 opaque) {
     u32 tex;
     SglBox b;
@@ -719,8 +739,9 @@ void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 col
     }
 }
 
-/* The index of id in gNpcIdRecords; 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex).
-   Both games. */
+/* Answers the place of id in gNpcIdRecords, or 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex).
+   Games: Both games.
+   Versions: Japanese. */
 u16 find_single_picture_index(u16 id) {
     u16 r = 999;
     u16 i;
@@ -735,8 +756,9 @@ u16 find_single_picture_index(u16 id) {
     return r;
 }
 
-/* The animated cursor: the next 32-pixel frame of picture 5.
-   Both games. */
+/* Draws the moving cursor: the next 32-dot frame of picture 5 each time.
+   Games: Both games.
+   Versions: Japanese. */
 void draw_animated_cursor(void) {
     SglPicture pic;
 

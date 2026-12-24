@@ -213,8 +213,8 @@ void srd_wait_dvd(SrdObj *srd) {
 
 /* Waits until a read from a file on the developer's computer has ended. (Development consoles could read files from a
    connected computer in place of the disc.) In: `srd`, the reader. It asks the file system again and again; an error
-   is stored in the reader, and after 36,864 rounds it gives up with a message.
-   Games: Both games; File 2 also has its own copy in cri_srd_f2.c.
+   is stored in the reader, and after 36,865 rounds it gives up with a message.
+   Games: Both games; File 2 also builds its own copy, in srd_wait_hst_f2.c (cri_srd_f2.c holds the same code too).
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait_hst
 void srd_wait_hst(SrdObj *f) {

@@ -90,7 +90,8 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 
 /* File 2 only. */
 /* Plays motion 3, turns the actor half a turn and plays motion 4, then moves it to action 1, substate 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PlayHalfTurn(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -116,7 +117,8 @@ void Zombie_PlayHalfTurn(Thing *t) {
 
 /* Plays motion 7 with bit 0 of the byte at 0x115 cleared, then sets it again and moves the actor to action 1,
    substate 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PlayShortMotion7(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -135,7 +137,8 @@ void Zombie_PlayShortMotion7(Thing *t) {
 
 /* Shows the actor and binds its cached target, plays one of two motions, then routes the actor by its health when
    the animation ends.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_Hurt(Thing *t) {
     t->visible = 1; /* drawn */
     switch (t->act[2]) {
@@ -164,7 +167,8 @@ void Enemy45_Hurt(Thing *t) {
 
 /* Runs the handler for the actor's current phase, then sets its flags (unk54A to 0xF, 0x200 in
    unkC94) and its byte 0x32 to 0xFF.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_RunUnhittablePhase(Thing *t) {
     D_0071CDE0[t->act[2]](t);
     t->moveFlags = 0xF;
@@ -174,7 +178,8 @@ void Zombie_RunUnhittablePhase(Thing *t) {
 }
 
 /* Turns the actor to its door heading (next phase when done) and moves it toward the door's standing place.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_TurnToDoor(Thing *t) {
     t->moveFlags = 4;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -187,7 +192,8 @@ void Enemy45_TurnToDoor(Thing *t) {
 
 /* Sets the actor's flags (unk54A to 0xF, 0x201 in unkC94) and its byte 0x32 to 0xFF, moves to the next phase and
    starts motion 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_DoorWaitStart(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -198,7 +204,8 @@ void Enemy45_DoorWaitStart(Thing *t) {
 }
 
 /* Sets the actor's flags, ticks its animation and moves it to its next step by the state of its door (0xAD0).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitForDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -218,7 +225,8 @@ void Zombie_WaitForDoor(Thing *t) {
 }
 
 /* Sets the actor's flags, steps the animation and, when a countdown ends, jumps to phase 3.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_CountdownToPhase3(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -231,7 +239,8 @@ void Zombie_CountdownToPhase3(Thing *t) {
 
 /* Sets the actor's flags (unk54A to 0xF, 0x201 in unkC94) and its byte 0x32 to 0xFF, moves to the next phase and
    starts motion 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005E7E20(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -242,7 +251,8 @@ void func_005E7E20(Thing *t) {
 }
 
 /* Sets the actor's flags, ticks its animation and moves it to its next step by the state of its door (0xAD0).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_DoorRecheck(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -264,7 +274,8 @@ void Enemy45_DoorRecheck(Thing *t) {
 
 /* Shows the actor, starts motion 1 and a 40-frame wait and sends its route from the nearest node, then moves it on when
    the wait ends.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_ReturnWalking(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -292,7 +303,8 @@ void Enemy45_ReturnWalking(Thing *t) {
 
 /* Shows the actor, plays motion 0xD and sends its route from the nearest node, then moves it on when the motion
    ends.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_AppearAndRoute(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
@@ -317,7 +329,8 @@ void Zombie_AppearAndRoute(Thing *t) {
 }
 
 /* Saves the actor's action and moves it to action 1, substate 0 or 3, by whether its room owner is this player.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_GoWatchTarget(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -337,7 +350,8 @@ void Enemy45_GoWatchTarget(Thing *t) {
 
 /* Saves the actor's action and substate, enters a new action and substate and sets its control value (0x20 in
    action 10, 1 otherwise).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_SetStep(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -354,7 +368,8 @@ void Enemy45_SetStep(Thing *t, s32 act, s32 step) {
 }
 
 /* Applies t's two pushes; they last only one frame unless 0xD3D is set.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_ApplyPushes(EnemyPushes *t) {
     if (t->pushA.v != 0) {
         Model_SetPartRotation(t, t->pushA.arg, &t->pushA);
@@ -370,7 +385,8 @@ void Enemy45_ApplyPushes(EnemyPushes *t) {
 
 /* Starts the actor's approach: heads for the target, or for a route point when something blocks the line to it, and
    plays motion 2 for a turn of a quarter or more, motion 3 otherwise.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ChaseAroundStart(Thing *t) {
     Vec3 from;
     Vec3 to;
@@ -411,12 +427,13 @@ void Zombie_ChaseAroundStart(Thing *t) {
     }
     col = (t->timer1 >> 8) & 7;
     row = t->unkBA7;
-    t->timer0 = D_006E5230[col + row * 8];
+    t->timer0 = gZombieChaseMotions[col + row * 8];
     t->timer1 = (u8)t->timer1;
 }
 
 /* When the actor's animation reaches its end, hands the actor on to its next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_EndWhenMotionDone(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
         Enemy_EndAction(t);
@@ -424,7 +441,8 @@ void Zombie_EndWhenMotionDone(Thing *t) {
 }
 
 /* Moves the actor to its next sub-step and sets its timer at 0x10 to a second.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_SecondGrabStart(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep;
@@ -432,7 +450,8 @@ void Zombie_SecondGrabStart(ActorF2 *a) {
 }
 
 /* When the animation reaches its end, moves to the next phase and starts motion 0x29 with a count of 4.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_NextPhaseMotion29(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -443,14 +462,16 @@ void Zombie_NextPhaseMotion29(Thing *t) {
 }
 
 /* Moves the actor to its next sub-step and sets its timer at 0x10 to a second.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ThirdGrabStart(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep;
 }
 
 /* When the animation reaches its end, moves to the next phase and starts motion 0x25 with a count of 4.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_NextPhaseMotion25(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -461,7 +482,8 @@ void Zombie_NextPhaseMotion25(Thing *t) {
 }
 
 /* When the animation reaches its end, moves to the next phase, turns the actor half a turn and starts motion 0x41.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnGrabHalfTurn(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -471,14 +493,16 @@ void Zombie_TurnGrabHalfTurn(Thing *t) {
 }
 
 /* Moves the actor to its next sub-step and sets its timer at 0x10 to a second.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PlacedGrabStart(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep;
 }
 
 /* Starts one of two turning motions by whether the target lies behind the actor.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnAttackStart(Thing *t) {
     s16 yaw;
 
@@ -496,7 +520,8 @@ void Zombie_TurnAttackStart(Thing *t) {
 }
 
 /* When the animation reaches its end, moves to the next phase, turns the actor half a turn and starts motion 0x41.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnAttackHalfTurn(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -506,7 +531,8 @@ void Zombie_TurnAttackHalfTurn(Thing *t) {
 }
 
 /* When the animation (run at 1.5 speed) reaches its end, sets the actor's stop bit and restores its start state.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0067C150(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.5f) > 0) {
         t->parts[33] |= 1;
@@ -516,14 +542,16 @@ void func_0067C150(Thing *t) {
 
 /* Runs the step from jtbl_00726BE0: func_0067C1C0, func_0067C260, f2_func_0067C2D0, Zombie_TurnToSavedFacingFast and
    Zombie_FinishMotionFast.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_0067C1A0(Thing *t) {
     jtbl_00726BE0[t->act[2]](t);
 }
 
 /* Zombie_TurnAttackStart with motion 0x1B for the near turn: saves the heading to turn to, then starts motion 0x40
    (far turn, next step) or 0x1B (three steps on).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0067C1C0(Thing *t) {
     s16 yaw;
 
@@ -541,7 +569,8 @@ void func_0067C1C0(Thing *t) {
 }
 
 /* When the animation reaches its end, moves to the next phase, turns the actor half a turn and starts motion 0x41.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0067C260(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
@@ -551,7 +580,8 @@ void func_0067C260(Thing *t) {
 }
 
 /* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1B.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_0067C2D0(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (t->layers[0].frame >= 12.0f) {
@@ -561,7 +591,8 @@ void f2_func_0067C2D0(Thing *t) {
 }
 
 /* Starts motion 0x3F, then routes the actor to its authority handler when the animation ends.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PlayMotion3FThenEnd(Thing *t) {
     t->moveFlags = 0xD;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -580,7 +611,8 @@ void Zombie_PlayMotion3FThenEnd(Thing *t) {
 }
 
 /* Runs the actor's handler for its current substate and marks it with flag 0x100.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitToAppear(Thing *t) {
     D_007266B0[t->act[1]](t);
     t->enemyFlags |= 0x100;
@@ -588,7 +620,8 @@ void Zombie_WaitToAppear(Thing *t) {
 
 /* Hides the actor: its flags at 0x546 become 0x1F, its bytes 0x32 and 0xBBD 0xFF and 1, and bits 0, 3 and 9 of 0xCB0
    are set.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StayHidden(ActorF2 *a) {
     a->visible = 0; /* not drawn */
     a->moveFlags = 0x1F;
@@ -600,7 +633,8 @@ void Zombie_StayHidden(ActorF2 *a) {
 
 /* Hidden wait: after the row's seconds it shows the actor on motion 0x2F at a random frame (0 to 69); when its
    timer ends it enters state 1/0xC.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitHiddenThenLieStill(Thing *t) {
     s16 secs;
 
@@ -639,7 +673,8 @@ void Zombie_WaitHiddenThenLieStill(Thing *t) {
 
 /* Shows the actor in motion 0x13 until its enemy set is triggered, then counts down the set's wait and moves it to
    action 1, substate 0x22.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_LieThenStart(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -671,7 +706,8 @@ void Zombie_LieThenStart(Thing *t) {
 
 /* Shows the actor in motion 0x12 until its enemy set is triggered, then counts down the set's wait and moves it to
    action 1, substate 0x23.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_LieThenStartOtherPose(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -703,7 +739,8 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
 
 /* Plays motion 0 and switches func_00688440's per-frame work on and off with pad button 0x100; switching it off runs
    func_00688410 and starts motion 2, then 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006829C0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -729,7 +766,8 @@ void func_006829C0(Thing *t) {
 }
 
 /* Turns the actor to the heading at 0xAC8 (next phase when done) and moves it toward the point at 0xD60.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WalkToDoorSpot(Thing *t) {
     t->moveFlags = 4;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -741,7 +779,8 @@ void Zombie_WalkToDoorSpot(Thing *t) {
 }
 
 /* Sets the actor's control value to 14, moves to the next phase and starts motion 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_DoorWaitStart(Thing *t) {
     t->moveFlags = 0xE;
     t->act[2]++; /* on to the next piece */
@@ -750,7 +789,8 @@ void Zombie_DoorWaitStart(Thing *t) {
 }
 
 /* Ticks the actor's animation and moves it to its next step by the state of its door (0xAD0).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitForDoorB(Thing *t) {
     t->moveFlags = 0xE;
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
@@ -768,7 +808,8 @@ void Zombie_WaitForDoorB(Thing *t) {
 }
 
 /* Sets the actor's flags, steps the animation and, when a countdown ends, jumps to phase 3.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_CountdownToPhase3B(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -780,14 +821,16 @@ void Zombie_CountdownToPhase3B(Thing *t) {
 }
 
 /* Moves to the next phase and starts motion 0x32.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006830A0(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x32, 0);
 }
 
 /* Moves to the next phase and starts motion 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_DoorStandStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0, 0);
@@ -795,7 +838,8 @@ void Zombie_DoorStandStart(Thing *t) {
 }
 
 /* Moves the enemy to its next step by the state of the door its enemy set names (D_0071A054).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_EntryDoorCheck(Thing *t) {
     switch (Switch_GetStatus(D_0071A054[t->set * 0x60])) {
     case 1:
@@ -811,7 +855,8 @@ void Zombie_EntryDoorCheck(Thing *t) {
 }
 
 /* Moves to the next phase, sets a 30-frame countdown, selects the scene matrix program and starts motion 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00683DB0(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->f2_unkD92 = 1;
@@ -822,7 +867,8 @@ void func_00683DB0(Thing *t) {
 }
 
 /* Steps the animation and, when a countdown runs out, jumps to phase 11.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_CountdownToPhase11(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
@@ -831,14 +877,16 @@ void Zombie_CountdownToPhase11(Thing *t) {
 }
 
 /* Moves to the next phase and starts motion 0x32.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00683E60(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x32, 0);
 }
 
 /* Steps the animation and, when a countdown ends, enters state 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_AppearAtDoorWait(Thing *t) {
     t->moveFlags = 0xC;
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
@@ -848,20 +896,23 @@ void Zombie_AppearAtDoorWait(Thing *t) {
 }
 
 /* Puts the actor in action 1, step 0x17.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ChooseFollowRoute(ActorF2 *a) {
     a->act[0] = ZOMBIE_ACT_MOVE;
     a->act[1] = 0x17;
 }
 
 /* Saves the actor's previous state and enters state 1 with parameter 4.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ChooseChase(Thing *t) {
     Enemy_EnterAction(t, 1, 4);
 }
 
 /* Picks the actor's next substate at random from one of two lists and plays a sound.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PickStagger(Thing *t) {
     List2 a;
     List2 b;
@@ -901,7 +952,8 @@ void Zombie_PickStagger(Thing *t) {
 /* Starts the hit reaction (action 3) after a hit, at the step that suits its kind and how hard it was hit; returns
    1 for a hit on a kind 2 zombie, which also sets its mode.
    File 2 starts step 6 or 8 for kinds 6 and 9, and its flinch motions are 2 to 5.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Zombie_EnterHitReactionByKind(Thing *t) {
     s32 handled = 0;
 
@@ -941,7 +993,8 @@ s32 Zombie_EnterHitReactionByKind(Thing *t) {
 }
 
 /* Whether the actor is in action 3 at step 2, 3, 4, 5, 7 or 9 (File 2 numbers its steps one higher from step 5 on).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 Zombie_IsInHitStep(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
@@ -966,7 +1019,8 @@ static s32 Zombie_IsInHitStep(Thing *t) {
 
 /* 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a
    respawn point instead of lying where it fell. A second copy of Zombie_IsDeadToRespawnF2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Zombie_IsDeadToRespawnB(Thing *t) {
     if (t->hp > 0) {
         return 0;
@@ -975,7 +1029,8 @@ s32 Zombie_IsDeadToRespawnB(Thing *t) {
 }
 
 /* Sets the actor's four bytes at 0xCE4 to 0xFF.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void reset_four_target_bytes_to_ff(ActorF2 *a) {
     a->unkCE6 = 0xFF;
     a->unkCE5 = 0xFF;
@@ -984,7 +1039,8 @@ void reset_four_target_bytes_to_ff(ActorF2 *a) {
 }
 
 /* Whether the actor is neither in one of those action 3 steps nor in action 4 at step 0, 2 or 7 to 11.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Zombie_IsNotInHitOrDownStep(Thing *t) {
     if (Zombie_IsInHitStep(t)) {
         return 0;
@@ -1016,7 +1072,8 @@ s32 Zombie_IsNotInHitOrDownStep(Thing *t) {
 }
 
 /* Puts the actor in action 1, step 0x25.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartStep25(ActorF2 *a) {
     a->act[0] = ZOMBIE_ACT_MOVE;
     a->act[1] = 0x25;

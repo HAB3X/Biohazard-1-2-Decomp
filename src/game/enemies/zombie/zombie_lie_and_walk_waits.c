@@ -18,7 +18,8 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 
 /* Plays its lying motion for ten updates, then picks what to do next.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieForTenUpdates(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -38,7 +39,8 @@ void Zombie_LieForTenUpdates(Thing *t) {
 
 /* Walks the zombie toward its route goal until its wait ends, then picks what to do next; when it has a target it
    goes on to the next sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WalkRouteGoalUntilWait(Thing *t) {
     if (--t->timer1 <= 0) {
         Enemy_SaveOldActionAndEnd(t);

@@ -41,14 +41,14 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
     case 0:
         w->step++;
         n = gNetFrontVars.playerCount;
-        if (w->unk3 >= n) {
+        if (w->index >= n) {
             w->drawn = 0;
             release_overlay_callback_record(w);
             return;
         }
-        w->x = D_005ECBE0[w->unk3 * 8 + (n - 1) * 2];
+        w->x = D_005ECBE0[w->index * 8 + (n - 1) * 2];
         w->x = 1.25f * w->x;
-        w->y = D_005ECBE2[w->unk3 * 8 + (gNetFrontVars.playerCount - 1) * 2];
+        w->y = D_005ECBE2[w->index * 8 + (gNetFrontVars.playerCount - 1) * 2];
     case 1:
         switch (gNetFrontVars.playerCount) {
         case 1:
@@ -57,22 +57,22 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
             break;
         case 2:
             p = D_005ECC40;
-            centred = w->unk3 == 0;
+            centred = w->index == 0;
             break;
         case 3:
             p = D_005ECC70;
-            centred = w->unk3 == 2;
+            centred = w->index == 2;
             break;
         case 4:
             p = D_005ECCB0;
-            centred = !(w->unk3 & 1);
+            centred = !(w->index & 1);
             break;
         default:
             release_overlay_callback_record(w);
             break;
         }
-        p += w->unk3;
-        m = (NetMiniData *)v->match[w->unk3].info;
+        p += w->index;
+        m = (NetMiniData *)v->match[w->index].info;
         ui_draw_set_size(0x1C);
         ui_draw_set_color(0);
         if (m->kind == 0) {
@@ -94,9 +94,9 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
         }
         draw_big_text(buf, p->pos[0], p->pos[1], centred, 0x1C);
         ui_draw_set_size(0x10);
-        sprintf(buf, v->match[w->unk3].name);
+        sprintf(buf, v->match[w->index].name);
         draw_big_text(buf, p->pos[2], p->pos[3], centred, 0x10);
-        Text_WidenToDoubleByte(v->match[w->unk3].unk288, buf);
+        Text_WidenToDoubleByte(v->match[w->index].unk288, buf);
         draw_big_text(buf, p->pos[4], p->pos[5], centred, 0x10);
         sprintf(buf, D_005FE690);
         draw_big_text(buf, p->pos[6], p->pos[7], centred, 0x10);

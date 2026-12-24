@@ -42,22 +42,22 @@ void Lobby_RunRankingLine(NetWidget *w) {
     case 0:
         w->step++;
         w->flags |= 0x200;
-        w->unk3C = D_23B818[w->unk3];
+        w->unk3C = D_23B818[w->index];
         w->unk3E = 8;
         w->x = 32;
-        w->y = gRankLineY[(u8)w->unk38][w->unk3];
+        w->y = gRankLineY[(u8)w->unk38][w->index];
         w->unk39 = v->choice;
         w->unk44 = v->scale;
     case 1:
         if (w->unk39 != v->choice) {
-            w->y = gRankLineY[(u8)w->unk38][w->unk3];
+            w->y = gRankLineY[(u8)w->unk38][w->index];
             w->unk39 = v->choice;
         }
         if (w->unk44 != v->scale) {
-            w->y = (s16)(RANK_SCALE_SHIFT * ((f32)v->scale / 100.0f)) + gRankLineY[(u8)w->unk38][w->unk3];
+            w->y = (s16)(RANK_SCALE_SHIFT * ((f32)v->scale / 100.0f)) + gRankLineY[(u8)w->unk38][w->index];
             w->unk44 = v->scale;
         }
-        t = w->unk3;
+        t = w->index;
         if (t != RANK_PART_DRAWS) {
             return;
         }
@@ -96,7 +96,7 @@ void Lobby_RunRankingLine(NetWidget *w) {
         if (nm != NULL) {
             draw_lobby_text(x, y, 0, nm);
         } else {
-            func_005C0490(&v->row[i], w, i, w->unk3);
+            func_005C0490(&v->row[i], w, i, w->index);
             return;
         }
         if (w->channel == RANK_VIEW_POINTS) {
@@ -213,22 +213,22 @@ void func_005C04F0(NetWidget *w) {
     case 0:
         w->step++;
         w->flags |= 0x200;
-        w->unk3C = D_23B820[w->unk3];
+        w->unk3C = D_23B820[w->index];
         w->unk3E = 8;
-        w->x = D_23B828[w->unk3];
-        w->y = D_005E9FB0[(u8)w->unk38][w->unk3];
+        w->x = D_23B828[w->index];
+        w->y = D_005E9FB0[(u8)w->unk38][w->index];
         w->unk39 = v->choice;
         w->unk44 = v->scale;
     case 1:
         if (w->unk39 != v->choice) {
-            w->y = D_005E9FB0[(u8)w->unk38][w->unk3];
+            w->y = D_005E9FB0[(u8)w->unk38][w->index];
             w->unk39 = v->choice;
         }
         if (w->unk44 != v->scale) {
-            w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E9FB0[(u8)w->unk38][w->unk3];
+            w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E9FB0[(u8)w->unk38][w->index];
             w->unk44 = v->scale;
         }
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             break;
         }
         if ((u8)w->unk38 == 5) {

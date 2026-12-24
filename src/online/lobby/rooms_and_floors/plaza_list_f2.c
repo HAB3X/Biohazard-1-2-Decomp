@@ -118,7 +118,7 @@ void PlazaList_Build(void) {
         t->inUse = 1;
         t->drawn = 1;
         t->task = PlazaList_DrawCursorLine;
-        t->unk3 = i;
+        t->index = i;
     }
     for (i = 0; i < D_0062D87A[0]; i++) {
         t = allocate_first_free_overlay_callback();
@@ -128,7 +128,7 @@ void PlazaList_Build(void) {
         t->inUse = 1;
         t->drawn = 1;
         t->task = Widget_CbRowHighlight;
-        t->unk3 = i;
+        t->index = i;
         t->pic = 0x135;
     }
     t = allocate_first_free_overlay_callback();
@@ -146,7 +146,7 @@ void PlazaList_Build(void) {
         t->inUse = 1;
         t->drawn = 1;
         t->task = PlazaList_DrawRow;
-        t->unk3 = i;
+        t->index = i;
         t->unk38 = 0;
         if (i < 5) {
             t->pic = 0x131;
@@ -167,7 +167,7 @@ void PlazaList_Build(void) {
     }
     t->inUse = 1;
     t->drawn = 1;
-    t->unk3 = 1;
+    t->index = 1;
     t->task = func_00546CA0;
     t = allocate_first_free_overlay_callback();
     if (t == NULL) {
@@ -192,27 +192,27 @@ void PlazaList_DrawRow(NetWidget *w) {
 
     switch (w->step) {
     case 0:
-        w->x = at.pos[w->unk3][0];
-        w->y = at.pos[w->unk3][1];
+        w->x = at.pos[w->index][0];
+        w->y = at.pos[w->index][1];
         w->step++;
     case 1:
-        if (f2_D_0062CAE0[w->unk3].status != 3) {
+        if (f2_D_0062CAE0[w->index].status != 3) {
             ui_draw_set_color(0xB);
         } else {
             ui_draw_set_color(0);
         }
         ui_draw_set_size(0xE);
-        draw_lobby_text(names.pos[w->unk3][0], names.pos[w->unk3][1], 0,
-                      (char *)f2_D_0062CAE0[w->unk3].name);
-        draw_lobby_text(names.pos[w->unk3][0], names.pos[w->unk3][1] + 0xE, 0, PlazaTable_GetName(w->unk3));
+        draw_lobby_text(names.pos[w->index][0], names.pos[w->index][1], 0,
+                      (char *)f2_D_0062CAE0[w->index].name);
+        draw_lobby_text(names.pos[w->index][0], names.pos[w->index][1] + 0xE, 0, PlazaTable_GetName(w->index));
         ui_draw_set_size(0xE);
-        PlazaList_ReadPlayerCounts(w->unk3 + 1, n);
+        PlazaList_ReadPlayerCounts(w->index + 1, n);
         total = n[0] + n[1];
         if (total > 9999) {
             total = 9999;
         }
         sprintf(buf, f2_D_005EC1E0, total);
-        draw_lobby_text(counts.pos[w->unk3][0], counts.pos[w->unk3][1], 0, buf);
+        draw_lobby_text(counts.pos[w->index][0], counts.pos[w->index][1], 0, buf);
         ui_draw_set_color(0);
         break;
     }

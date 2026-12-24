@@ -90,7 +90,8 @@ s32 read_zone_link_endpoint(u8 id, u8 *kind, u8 *room, u8 *bit);
 s32 Char_FindPosePlace(s32 id, Thing *t, Vec3 *pos, s32 *yaw, s32 z);
 
 /* Action 1, step 0xF: steps its motion and turns toward its destination until it faces it.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_GoSlopePlusLoop(Thing *t) {
     SlopeDestView *v = (SlopeDestView *)t;
     f32 dx;
@@ -108,7 +109,8 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
 }
 
 /* Action 1, step 0x10: steps its motion and turns toward its destination the other way until it faces it.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_GoSlopeMinusLoop(Thing *t) {
     SlopeDestView *v = (SlopeDestView *)t;
     f32 dx;
@@ -127,7 +129,8 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
 
 /* Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it
    picks the next point on the way round, then starts walking.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_GoAroundObstacleStart(Thing *t) {
     SlopeRouteView *v = (SlopeRouteView *)t;
     s32 blocked;
@@ -165,7 +168,8 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
 
 /* Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner
    allows it) and, at step 3, refills its health and goes back to its saved state.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_LieDowned(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags = 4;
@@ -251,7 +255,8 @@ void Zombie_LieDowned(Thing *t) {
 
 /* Action 7: places the zombie at its saved place (plus a random sideways offset), then picks its step from the door
    request waiting for it.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ComeInDoorStart(Thing *t) {
     SavedView *v = (SavedView *)t;
     Vec3 off;
@@ -339,7 +344,8 @@ void Zombie_ComeInDoorStart(Thing *t) {
 
 /* Action 7: like Zombie_ComeInDoorStart for a linked door: first resolves where the door leads and, for the first
    kind of link, tests a zone 60 units ahead of the door pose.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ComeInLinkedDoorStart(Thing *t) {
     SavedView *v = (SavedView *)t;
     u8 bank;

@@ -90,7 +90,8 @@ s32 Switch_GetStatus(s32 id);
 /* File 2 only. */
 /* Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it
    picks the next point on the way round, then starts walking.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GoAroundObstacleStart(Thing *t) {
     ObstacleRouteView *v = (ObstacleRouteView *)t;
     s32 blocked;
@@ -127,7 +128,8 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
 }
 
 /* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StayBesideTarget(Thing *t) {
     Thing *other = t->target;
     Vec3 off = D_00726A90;
@@ -142,7 +144,8 @@ void Zombie_StayBesideTarget(Thing *t) {
 }
 
 /* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StayBesideTargetB(Thing *t) {
     Thing *other = t->target;
     Vec3 off = D_00726AE0;
@@ -157,7 +160,8 @@ void Zombie_StayBesideTargetB(Thing *t) {
 }
 
 /* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1C.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnGrabSettle(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (!(t->layers[0].frame < 12.0f)) {
@@ -167,7 +171,8 @@ void Zombie_TurnGrabSettle(Thing *t) {
 }
 
 /* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1A.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnAttackSettle(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (!(t->layers[0].frame < 12.0f)) {
@@ -177,7 +182,8 @@ void Zombie_TurnAttackSettle(Thing *t) {
 }
 
 /* Steps the animation and turns the actor toward its saved facing, moving on when the turn is done.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnAttackFace(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(t->timer2 - t->rot[1]), 0x800) != 0) {
@@ -186,7 +192,8 @@ void Zombie_TurnAttackFace(Thing *t) {
 }
 
 /* When the animation reaches its end, sets the actor's stop bit and picks its next action for the session mode.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnAttackEnd(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->parts[33] |= 1;
@@ -195,7 +202,8 @@ void Zombie_TurnAttackEnd(Thing *t) {
 }
 
 /* Steps the animation at 1.5 speed and turns the actor toward its saved facing, moving on when the turn is done.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_TurnToSavedFacingFast(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.5f); /* move the animation on by one frame */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(t->timer2 - t->rot[1]), 0x800) != 0) {
@@ -205,7 +213,8 @@ void Zombie_TurnToSavedFacingFast(Thing *t) {
 
 /* When the animation (run at 1.5 speed) reaches its end, sets the actor's stop bit and picks its next action for
    the session mode.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_FinishMotionFast(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.5f) > 0) {
         t->parts[33] |= 1;
@@ -215,7 +224,8 @@ void Zombie_FinishMotionFast(Thing *t) {
 
 /* File 2's Zombie_GetUpNoBlend: gets up in motion 0x14 without blending (its set's timer entry cleared to 0xFF) and
    goes back to idling (action 1, step 0); on a slope the pushes on it fade from frame 90.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GetUpNoBlendF2(Thing *t) {
     t->moveFlags = 4;
     switch (t->act[2]) {
@@ -240,7 +250,8 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
 
 /* Flags the actor as relocating and hides it; when its roster row has no owner (0xFF) it looks up the room
    relocation record, restores position, heading and health from it and enters action 0xA with the record's state.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_RespawnAtRoomPoint(Thing *t) {
     RelocRecord *r;
 
@@ -266,7 +277,8 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
 
 /* File 2's Zombie_GetUpBlend: gets up in motion 0x14 with blending (its set's timer entry cleared to 0xFF) and goes
    back to idling (action 1, step 0); on a slope the pushes on it fade from frame 90.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GetUpBlendF2(Thing *t) {
     t->moveFlags = 4;
     switch (t->act[2]) {
@@ -290,7 +302,8 @@ void Zombie_GetUpBlendF2(Thing *t) {
 }
 
 /* Holds the interaction pose, republishes the record every 60 frames and moves on when the interaction ends.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitInDoorway(Thing *t) {
     ObstaclePoseActor *actor = (ObstaclePoseActor *)t;
     s32 status;

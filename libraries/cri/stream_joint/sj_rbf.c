@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > stream joint > sj_rbf.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_rbf.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
+   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
+   their code).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -18,17 +17,17 @@ typedef struct {
     SJ_OBJ sj;                                 // 0x00
     Sint32 used;                               // 0x04
     UUID* uuid;                                // 0x08
-    Sint32 unkC;                               // 0x0C
-    Sint32 unk10;                              // 0x10
-    Sint32 unk14;                              // 0x14
-    Sint32 unk18;                              // 0x18
+    Sint32 data_len;                           // 0x0C: bytes of data waiting (line 1)
+    Sint32 free_len;                           // 0x10: bytes of free room (line 0)
+    Sint32 free_pos;                           // 0x14: where the free room starts in the ring
+    Sint32 data_pos;                           // 0x18: where the waiting data starts in the ring
     Sint8* buf;                                // 0x1C
     Sint32 bsize;                              // 0x20
     Sint32 xsize;                              // 0x24
-    Sint32 unk28;                              // 0x28
-    Sint32 unk2C;                              // 0x2C
-    Sint32 unk30;                              // 0x30
-    Sint32 unk34;                              // 0x34
+    Sint32 free_taken;                         // 0x28: running byte counts, for checking: free room taken,
+    Sint32 free_put;                           // 0x2C: free room given back,
+    Sint32 data_taken;                         // 0x30: data taken,
+    Sint32 data_put;                           // 0x34: data put in
     void (*err_func)(void* obj, Sint32 ecode); // 0x38
     void* err_obj;                             // 0x3C
 } SJRBF_OBJ;
@@ -193,20 +192,21 @@ void SJRBF_EntryErrFunc(SJRBF sjrbf, void (*func)(void* obj, Sint32 ecode), void
     sjrbf->err_obj = obj;
 }
 
-/* Empties a ring pipe: no data waiting, all of it free room, and the counts back to 0.
+/* Empties a ring pipe: no data waiting, all of it free room, both lines starting at the ring's start, and the four
+   running counts back to 0.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Reset
 void SJRBF_Reset(SJRBF sjrbf)  {
     SJCRS_Lock();
-    sjrbf->unk34 = 0;
-    sjrbf->unkC = 0;
-    sjrbf->unk14 = 0;
-    sjrbf->unk18 = 0;
-    sjrbf->unk28 = 0;
-    sjrbf->unk2C = 0;
-    sjrbf->unk30 = 0;
-    sjrbf->unk10 = sjrbf->bsize;
+    sjrbf->data_put = 0;
+    sjrbf->data_len = 0;
+    sjrbf->free_pos = 0;
+    sjrbf->data_pos = 0;
+    sjrbf->free_taken = 0;
+    sjrbf->free_put = 0;
+    sjrbf->data_taken = 0;
+    sjrbf->free_len = sjrbf->bsize;
     SJCRS_Unlock();
 }
 
@@ -217,9 +217,9 @@ void SJRBF_Reset(SJRBF sjrbf)  {
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetNumData
 Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id)  {
     if (id == 1) {
-        return sjrbf->unkC;
+        return sjrbf->data_len;
     } else if (id == 0) {
-        return sjrbf->unk10;
+        return sjrbf->free_len;
     } else {
         if (sjrbf->err_func != NULL) {
             sjrbf->err_func(sjrbf->err_obj, SJ_ERR_PRM);
@@ -241,18 +241,18 @@ void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     /* Free room: as much as is free, fits before the end of the tail, and was asked for. Move the write point round
        the ring. */
     if (id == 0) {
-        ck->len = MIN(MIN(sjrbf->unk10, sjrbf->bsize - sjrbf->unk14 + sjrbf->xsize), nbyte);
-        ck->data = sjrbf->buf + sjrbf->unk14;
-        sjrbf->unk14 = (sjrbf->unk14 + ck->len) % sjrbf->bsize;
-        sjrbf->unk10 -= ck->len;
-        sjrbf->unk28 += ck->len;
+        ck->len = MIN(MIN(sjrbf->free_len, sjrbf->bsize - sjrbf->free_pos + sjrbf->xsize), nbyte);
+        ck->data = sjrbf->buf + sjrbf->free_pos;
+        sjrbf->free_pos = (sjrbf->free_pos + ck->len) % sjrbf->bsize;
+        sjrbf->free_len -= ck->len;
+        sjrbf->free_taken += ck->len;
     /* Waiting data: the same from the read point. */
     } else if (id == 1) {
-        ck->len = MIN(MIN(sjrbf->unkC, sjrbf->bsize - sjrbf->unk18 + sjrbf->xsize), nbyte);
-        ck->data = sjrbf->buf + sjrbf->unk18;
-        sjrbf->unk18 = (sjrbf->unk18 + ck->len) % sjrbf->bsize;
-        sjrbf->unkC -= ck->len;
-        sjrbf->unk30 += ck->len;
+        ck->len = MIN(MIN(sjrbf->data_len, sjrbf->bsize - sjrbf->data_pos + sjrbf->xsize), nbyte);
+        ck->data = sjrbf->buf + sjrbf->data_pos;
+        sjrbf->data_pos = (sjrbf->data_pos + ck->len) % sjrbf->bsize;
+        sjrbf->data_len -= ck->len;
+        sjrbf->data_taken += ck->len;
     } else {
         ck->len = 0;
         ck->data = NULL;
@@ -284,7 +284,7 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
        start is copied into the tail, and data written into the tail is copied to the ring's start. */
     if (id == 1) {
         temp_a3 = ck->data - sjrbf->buf;
-        sjrbf->unkC += ck->len;
+        sjrbf->data_len += ck->len;
 
         if (temp_a3 < sjrbf->xsize) {
             memcpy(sjrbf->buf + (sjrbf->bsize + temp_a3), ck->data, MIN(ck->len, sjrbf->xsize - temp_a3));
@@ -297,11 +297,11 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
             memcpy(sjrbf->buf, sjrbf->buf + (temp_a3 - temp_a2_4), temp_a2_4);
         }
 
-        sjrbf->unk34 += ck->len;
+        sjrbf->data_put += ck->len;
     /* Used data becomes free room. */
     } else if (id == 0) {
-        sjrbf->unk10 += ck->len;
-        sjrbf->unk2C += ck->len;
+        sjrbf->free_len += ck->len;
+        sjrbf->free_put += ck->len;
     } else {
         ck->len = 0;
         ck->data = NULL;
@@ -315,7 +315,8 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
 }
 
 /* Puts back a stretch just taken from a ring pipe, onto the line it came from, as if it had not been taken. Only the
-   stretch taken last can go back; anything else is reported as an error. In: `id`, the line; `ck`, the stretch.
+   stretch taken last can go back; anything else is reported as an error. Either way the line's "taken" count goes down
+   by the stretch's length, even when the stretch is refused. In: `id`, the line; `ck`, the stretch.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_UngetChunk
@@ -330,33 +331,36 @@ void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     SJCRS_Lock();
 
     if (id == 0) {
-        a = (sjrbf->unk14 + sjrbf->bsize - ck->len) % sjrbf->bsize;
+        /* Free room: `a` is where the free room would start if the stretch went back, `b` where the stretch starts
+           (both as places in the ring). They agree only for the stretch taken last. */
+        a = (sjrbf->free_pos + sjrbf->bsize - ck->len) % sjrbf->bsize;
         b = (Sint32)(ck->data - sjrbf->buf) % sjrbf->bsize;
 
         if (a == b) {
-            sjrbf->unk14 = a;
-            sjrbf->unk10 += ck->len;
+            sjrbf->free_pos = a;
+            sjrbf->free_len += ck->len;
         } else {
             if (sjrbf->err_func != NULL) {
                 sjrbf->err_func(sjrbf->err_obj, SJ_ERR_PRM);
             }
         }
 
-        sjrbf->unk28 -= ck->len;
+        sjrbf->free_taken -= ck->len;
     } else if (id == 1) {
-        a = (sjrbf->unk18 + sjrbf->bsize - ck->len) % sjrbf->bsize;
+        /* Waiting data: the same check on the data line. */
+        a = (sjrbf->data_pos + sjrbf->bsize - ck->len) % sjrbf->bsize;
         b = (Sint32)(ck->data - sjrbf->buf) % sjrbf->bsize;
 
         if (a == b) {
-            sjrbf->unk18 = a;
-            sjrbf->unkC += ck->len;
+            sjrbf->data_pos = a;
+            sjrbf->data_len += ck->len;
         } else {
             if (sjrbf->err_func != NULL) {
                 sjrbf->err_func(sjrbf->err_obj, SJ_ERR_PRM);
             }
         }
 
-        sjrbf->unk30 -= ck->len;
+        sjrbf->data_taken -= ck->len;
     } else {
         ck->len = 0;
         ck->data = NULL;
@@ -381,10 +385,10 @@ Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte)  {
     SJCRS_Lock();
 
     if (id == 0) {
-        unk = MIN(sjrbf->unk10, sjrbf->bsize - sjrbf->unk14 + sjrbf->xsize);
+        unk = MIN(sjrbf->free_len, sjrbf->bsize - sjrbf->free_pos + sjrbf->xsize);
         unk = MIN(unk, nbyte);
     } else if (id == 1) {
-        unk = MIN(sjrbf->unkC, sjrbf->bsize - sjrbf->unk18 + sjrbf->xsize);
+        unk = MIN(sjrbf->data_len, sjrbf->bsize - sjrbf->data_pos + sjrbf->xsize);
         unk = MIN(unk, nbyte);
     } else {
         unk = 0;

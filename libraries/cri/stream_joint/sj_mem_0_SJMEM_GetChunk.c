@@ -1,10 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > stream joint > sj_mem_0_SJMEM_GetChunk.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/sj_mem.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -18,8 +16,8 @@ typedef struct {
     SJ_OBJ sj;
     Sint32 used;
     UUID* uuid;
-    Sint32 unkC;
-    Sint32 unk10;
+    Sint32 data_len;  /* bytes of data still waiting to be read */
+    Sint32 read_pos;  /* how far into the memory the reading has got, in bytes */
     Sint8* buf_ptr;
     Sint32 bsize;
     void (*err_func)(void* obj, Sint32 ecode);
@@ -41,18 +39,20 @@ void SJMEM_GetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, SJCK* ck);
 void SJMEM_GetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     Sint32 len;
 
-    SJCRS_Lock();
+    SJCRS_Lock(); /* the lock: stops another part of the game using a pipe at the same moment */
 
     if (id == 0) {
         ck->len = 0;
         ck->data = NULL;
     } else if (id == 1) {
-        len = sjmem->unkC;
+        /* Give out as much as is waiting, up to the amount asked for, from where the reading has got to; then move
+           the reading on past it. */
+        len = sjmem->data_len;
         len = MIN(len, nbyte);
         ck->len = len;
-        ck->data = sjmem->buf_ptr + sjmem->unk10;
-        sjmem->unk10 += len;
-        sjmem->unkC -= ck->len;
+        ck->data = sjmem->buf_ptr + sjmem->read_pos;
+        sjmem->read_pos += len;
+        sjmem->data_len -= ck->len;
     } else {
         ck->len = 0;
         ck->data = NULL;

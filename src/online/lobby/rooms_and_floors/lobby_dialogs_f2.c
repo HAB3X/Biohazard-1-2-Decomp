@@ -235,7 +235,7 @@ void MsgDialog_PlaceFrame(NetWidget *w) {
 
     if (w->step == 0) {
         w->step++;
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             w->flags |= 0x400;
             w->colour = 0xFF804000;
             w->fadeSpeed = 1;
@@ -255,7 +255,7 @@ void MsgDialog_PlaceFrame(NetWidget *w) {
         break;
     }
     w->y = D_0024AB10[d->sel];
-    if (w->unk3 != 0) {
+    if (w->index != 0) {
         w->pic = (u16)w->pic + 1;
         w->unk42 = 0;
         w->unk44 = 0x40;

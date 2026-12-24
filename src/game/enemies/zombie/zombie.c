@@ -4,17 +4,17 @@
  * t->act[0] is its action, t->act[1] the step of that action and t->act[2] the sub-step, where in the step it is. File
  * 1's tables of their functions, which the comments go by:
  *
- *   D_006E49E0      the actions: 0 setting up, 1 moving, 2 grabbing, 3 hurt, 4 down or getting up, 5 waiting for
+ *   gZombieActions      the actions: 0 setting up, 1 moving, 2 grabbing, 3 hurt, 4 down or getting up, 5 waiting for
  *                   its enemy set to start, 7 at doors, 10 coming back into the room (6, 8, 9 and 11 only play
  *                   motion 0x64)
- *   D_006E4CF0      action 1, by the kind of zombie (t->unk4); most then use jtbl_006E4A10
- *   jtbl_006E4A10   the steps of action 1
- *   D_006E4AB0      the steps of action 2
- *   jtbl_006E4AF0   the steps of action 3
- *   jtbl_006E4B20   the steps of action 4
- *   D_006E4B60      the steps of action 5
- *   jtbl_006E4C40   the steps of action 7
- *   jtbl_006E4C60   the steps of action 10 */
+ *   gZombieMoveByKind      action 1, by the kind of zombie (t->unk4); most then use gZombieMoveSteps
+ *   gZombieMoveSteps   the steps of action 1
+ *   gZombieGrabSteps      the steps of action 2
+ *   gZombieHurtSteps   the steps of action 3
+ *   gZombieDownSteps   the steps of action 4
+ *   gZombieHiddenSteps      the steps of action 5
+ *   gZombieDoorSteps   the steps of action 7
+ *   gZombieReenterSteps   the steps of action 10 */
 
 #include "common.h"
 #include "world_state.h"
@@ -46,7 +46,7 @@ typedef struct {
     u8 unk4[8];
 } ActorSpeed;
 
-extern void (*D_006E49E0[])(Thing *t);
+extern void (*gZombieActions[])(Thing *t);
 extern s8 *D_0023AD30[2];
 extern f32 D_00239E7C;          /* -9.8 */
 extern void *D_006E0450[6];
@@ -54,31 +54,31 @@ extern void *D_006DFD48[3];
 extern Vec4f **D_006F4C84[];
 extern u8 D_006E4CA0[];
 extern u8 D_006E4CC0[];
-extern void (*D_006E4B60[])(Thing *t);
+extern void (*gZombieHiddenSteps[])(Thing *t);
 extern Vec3f D_006E5670;        /* a step forward */
-extern void (*jtbl_006E4A10[])(Thing *);
+extern void (*gZombieMoveSteps[])(Thing *);
 extern ActorSpeed gEnemySpeeds[];
-extern void (*jtbl_006E5200[])(Thing *t);
-extern void (*jtbl_006E5310[])(Thing *t);
-extern void (*jtbl_006E5340[])(Thing *t);
-extern void (*jtbl_006E5360[])(Thing *t);
-extern void (*jtbl_006E53E8[])(Thing *t);
-extern void (*jtbl_006E53F8[])(Thing *t);
-extern void (*jtbl_006E5518[])(Thing *t);
-extern void (*jtbl_006E5530[])(Thing *t);
-extern void (*jtbl_006E55C8[])(Thing *t);
-extern void (*jtbl_006E4C40[])(Thing *t);
+extern void (*gZombieWalkRoutePieces[])(Thing *t);
+extern void (*gZombieHoldPosePieces[])(Thing *t);
+extern void (*gZombieChaseAroundPieces[])(Thing *t);
+extern void (*gZombieApproachObstaclePieces[])(Thing *t);
+extern void (*gZombieLieWaitPieces[])(Thing *t);
+extern void (*gZombieSlowRouteWalkPieces[])(Thing *t);
+extern void (*gZombieTurnGrabPieces[])(Thing *t);
+extern void (*gZombieHalfTurnGrabPieces[])(Thing *t);
+extern void (*gZombieDropPieces[])(Thing *t);
+extern void (*gZombieDoorSteps[])(Thing *t);
 extern void (*D_0023AD70[2])(Thing *t);
 extern void (*D_0023AD78[2])(Thing *t);
 extern void (*D_0023AD90[2])(Thing *t);
-extern void (*jtbl_006E5320[])(Thing *t);
+extern void (*gZombieLieStillPieces[])(Thing *t);
 extern void (*D_0023AD98[2])(Thing *t);
 extern void (*D_0023ADB0[2])(Thing *t);
 extern void (*D_0023ADB8[2])(Thing *t);
 extern void (*D_0023ADC8[2])(Thing *t);
 extern void (*D_0023ADD0[2])(Thing *t);
 extern void (*D_0023ADD8[2])(Thing *t);
-extern void (*jtbl_006E5410[])(Thing *t);
+extern void (*gZombieGoToTargetNodePieces[])(Thing *t);
 extern void (*D_0023ADE8[2])(Thing *t);
 extern void (*D_0023ADF0[2])(Thing *t);
 extern void (*D_0023AE08[2])(Thing *t);
@@ -122,7 +122,8 @@ void Zombie_ApplyPushes(Thing *t);
 s32 Zombie_HasAltBody(Thing *t);
 
 /* Picks a point on its route between two route nodes, with no next node asked for.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_PickRoutePoint(void *pos, s32 a, s32 c) {
     Route_PickPointNearby(pos, a, -1, c, 0);
 }
@@ -132,7 +133,8 @@ void Enemy_PickRoutePoint(void *pos, s32 a, s32 c) {
    in another room goes to its out-of-room action.
    File 2 only counts water over floor kind 2, runs func_00688440 after the action (with 1 while moving) and uses its
    own tables.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_Update(Thing *t) {
     f32 p[3];
     u8 kind;
@@ -178,7 +180,7 @@ void Zombie_Update(Thing *t) {
         t->enemyFlags |= 0x10;
     }
 #ifdef VERSION_F2
-    D_00726530[t->act[0]](t);
+    gZombieActions[t->act[0]](t);
     if (t->visible == 1) {
         Zone_CheckFloorSwitches(t);
     }
@@ -188,7 +190,7 @@ void Zombie_Update(Thing *t) {
         func_00688440(t, 0);
     }
 #else
-    D_006E49E0[t->act[0]](t);
+    gZombieActions[t->act[0]](t);
     if (t->visible == 1) {
         Zone_CheckFloorSwitches(t);
     }
@@ -210,7 +212,8 @@ void Zombie_Update(Thing *t) {
 }
 
 /* Tells the other players about the zombie once, with a message number that depends on its kind and the room.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_SendEventOnce(Thing *t) {
     if ((t->unk4 == 0 || t->unk4 == 8) && t->unkBA7 != 0) {
         Enemy_SendScenarioMessageOnce(t, 2);
@@ -228,7 +231,8 @@ void Zombie_SendEventOnce(Thing *t) {
 /* Sets the zombie up when it appears: its gravity, shadow and collision sphere by its variant, then its first action.
    That is lying down or waiting as its enemy set says, hidden when its room isn't the one we see, and otherwise
    idling.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_Init(Thing *t) {
     u8 k;
 
@@ -376,23 +380,26 @@ done:
 }
 
 /* Action 1 (calm), kinds 6 and others in File 2: runs the function of its current step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_RunMoveStep(Thing *t) {
-    jtbl_006E4A10[t->act[1]](t);
+    gZombieMoveSteps[t->act[1]](t);
 }
 
 /* Action 1 (calm), kind 7 (kinds 3 and 4 in File 2): runs the function of its current step and marks the zombie as
    not standing on a floor.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_MoveStepOffFloor(Thing *t) {
-    jtbl_006E4A10[t->act[1]](t);
+    gZombieMoveSteps[t->act[1]](t);
     t->noFloor = 1; /* it is not put on the floor */
 }
 
 /* Action 1, step 0, sub-step 1 (File 2: also steps 0x15 and 0x16): plays its idle motion and goes back to idling
    when its wait, counted in loops of the motion, runs out; when it has a target it goes on to sub-step 2 with a
    short wait.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_IdleLoop(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
         if (--t->timer1 < 0) {
@@ -406,7 +413,8 @@ void Zombie_IdleLoop(Thing *t) {
 
 /* Action 1, step 0, sub-step 2 (File 2: also steps 0x15 and 0x16): waits a little; then it goes for its target when
    it still has one, else back to sub-step 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WaitThenReact(Thing *t) {
     if (--*(s16 *)t->unkC < 0) {
         if (t->enemyFlags & 0x800) {
@@ -419,14 +427,16 @@ void Zombie_WaitThenReact(Thing *t) {
 }
 
 /* Action 1, step 1 (walking its route): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WalkRoute(Thing *t) {
-    jtbl_006E5200[t->act[2]](t);
+    gZombieWalkRoutePieces[t->act[2]](t);
 }
 
 /* Action 1, step 1, sub-step 0: starts walking to the next point of its route and, when its wait is longer than 600
    frames, works out when this motion ends.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WalkRouteStart(Thing *t) {
     s32 rate;
     s16 timer;
@@ -447,7 +457,8 @@ void Zombie_WalkRouteStart(Thing *t) {
 
 /* Turns the zombie toward its route goal while it walks; when its wait ends it picks what to do next and may start
    another motion.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WalkRouteTurnTimer(Thing *t) {
     s32 r;
 
@@ -482,7 +493,8 @@ void Zombie_WalkRouteTurnTimer(Thing *t) {
 
 /* Action 1, step 1, sub-step 3: walks along its route, turning to the next point, until this motion ends; then the
    next walking motion starts and it goes back to sub-step 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WalkRouteLoop(Thing *t) {
     t->timer1--;
     Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D);
@@ -495,13 +507,15 @@ void Zombie_WalkRouteLoop(Thing *t) {
 }
 
 /* Action 1, step 5 (a short fast dash): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_Rush(Thing *t) {
     D_0023AD70[t->act[2]](t);
 }
 
 /* Action 1, step 5, sub-step 0: starts the walk motion at triple speed, three times over.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_RushStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->unkC40 = 3.0f;
@@ -511,19 +525,22 @@ void Zombie_RushStart(Thing *t) {
 }
 
 /* Action 1, step 6 (a short pause): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_Pause(Thing *t) {
     D_0023AD78[t->act[2]](t);
 }
 
 /* Action 1, step 9 (reaching for its target): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReachForTarget(Thing *t) {
     D_0023AD90[t->act[2]](t);
 }
 
 /* Action 1, step 9, sub-step 0: starts the reaching motion and sets its posture to 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReachForTargetStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, VER(0x46, 0x22), 0);
@@ -532,14 +549,16 @@ void Zombie_ReachForTargetStart(Thing *t) {
 }
 
 /* Action 1, step 0xB (holding a pose for a while): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_HoldPose(Thing *t) {
-    jtbl_006E5310[t->act[2]](t);
+    gZombieHoldPosePieces[t->act[2]](t);
 }
 
 /* Action 1, step 0xB, sub-step 2: waits a little; then it goes for its target when it has one, else back to sub-
    step 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_HoldPoseRecheck(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--*(s16 *)t->unkC <= 0) {
@@ -553,18 +572,20 @@ void Zombie_HoldPoseRecheck(Thing *t) {
 
 /* Action 1, step 0xC (lying still): makes the zombie unhittable while it lies in its motion, and runs the function
    of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieStill(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    jtbl_006E5320[t->act[2]](t);
+    gZombieLieStillPieces[t->act[2]](t);
 }
 
 /* Action 1, step 0xC, sub-step 1: lies there until its wait runs out, then gets up (action 4, step 4); when it has
    a target it goes on to the next sub-step with a short wait.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieStillThenGetUp(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
@@ -577,7 +598,8 @@ void Zombie_LieStillThenGetUp(Thing *t) {
 
 /* Action 1, step 0xC, sub-step 2: after a short wait it gets up (action 4, step 4) when it still has a target, else
    goes back to sub-step 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieStillRecheck(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--*(s16 *)t->unkC < 0) {
@@ -590,13 +612,15 @@ void Zombie_LieStillRecheck(Thing *t) {
 }
 
 /* Action 1, step 0xD (chasing its target, around a wall if needed): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ChaseAround(Thing *t) {
-    jtbl_006E5340[t->act[2]](t);
+    gZombieChaseAroundPieces[t->act[2]](t);
 }
 
 /* Action 1, step 0xD, sub-step 3: starts the walk motion at triple speed, three times over.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ChaseRushStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->unkC40 = 3.0f;
@@ -606,25 +630,29 @@ void Zombie_ChaseRushStart(Thing *t) {
 }
 
 /* Action 1, step 0xE (going to a point): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_GoToPoint(Thing *t) {
     D_0023AD98[t->act[2]](t);
 }
 
 /* Action 1, step 0x11 (going to its destination around an obstacle): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_GoAroundObstacle(Thing *t) {
     D_0023ADB0[t->act[2]](t);
 }
 
 /* Action 1, step 0x12 (walking up to something solid ahead): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ApproachObstacle(Thing *t) {
-    jtbl_006E5360[t->act[2]](t);
+    gZombieApproachObstaclePieces[t->act[2]](t);
 }
 
 /* Action 1, step 0x12, sub-step 1: turns to the heading it has stored, then starts its approach motion.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ApproachObstacleTurn(Thing *t) {
     if (Enemy_TurnYawLimited(&t->actor, t->turnStep - t->rot[1], 0x80) != 0) {
         t->act[2]++; /* on to the next piece */
@@ -636,7 +664,8 @@ void Zombie_ApproachObstacleTurn(Thing *t) {
 
 /* Action 1, step 0x12, sub-step 2: when its approach motion ends, clears one of its part flags and starts the next
    motion.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ApproachObstacleNext(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
         t->act[2]++; /* on to the next piece */
@@ -647,19 +676,22 @@ void Zombie_ApproachObstacleNext(Thing *t) {
 }
 
 /* Action 1, step 0x14 (going back to where it started): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReturnHome(Thing *t) {
     D_0023ADB8[t->act[2]](t);
 }
 
 /* Action 1, step 0x17 (following its route without stopping): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_FollowRoute(Thing *t) {
     D_0023ADC8[t->act[2]](t);
 }
 
 /* Action 1, step 0x17, sub-step 0: heads for the next point of its route and starts walking.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_FollowRouteStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Enemy_UpdateRouteGoal(t, 0, (s8)t->unkB9D);
@@ -669,7 +701,8 @@ void Zombie_FollowRouteStart(Thing *t) {
 
 /* Action 1, step 0x18 (standing where its enemy set placed it): makes the zombie unhittable and runs the function
    of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_StandAtPlacement(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -678,25 +711,29 @@ void Zombie_StandAtPlacement(Thing *t) {
 }
 
 /* Action 1, step 0x19 (lying and waiting): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieWait(Thing *t) {
-    jtbl_006E53E8[t->act[2]](t);
+    gZombieLieWaitPieces[t->act[2]](t);
 }
 
 /* Action 1, step 0x1A (walking its route slowly): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_SlowRouteWalk(Thing *t) {
-    jtbl_006E53F8[t->act[2]](t);
+    gZombieSlowRouteWalkPieces[t->act[2]](t);
 }
 
 /* Action 1, step 0x1B (chasing its target with arms out): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReachChase(Thing *t) {
     D_0023ADD8[t->act[2]](t);
 }
 
 /* Action 1, step 0x1B, sub-step 0: starts the reaching walk after its target.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReachChaseStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, VER(0x46, 0x22), 0);
@@ -706,7 +743,8 @@ void Zombie_ReachChaseStart(Thing *t) {
 
 /* Action 1, step 0x1B, sub-step 1: goes after its target, turning to it; picks what to do next when it faces the
    target within 100 units, and starts step 0x19 when it has lost it.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReachChaseLoop(Thing *t) {
     s16 err;
     s16 lim;
@@ -727,15 +765,17 @@ void Zombie_ReachChaseLoop(Thing *t) {
 
 /* Action 1, step 0x1D (going to the route node nearest its target): sets its movement flags and runs the function
    of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_GoToTargetNode(Thing *t) {
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
-    jtbl_006E5410[t->act[2]](t);
+    gZombieGoToTargetNodePieces[t->act[2]](t);
 }
 
 /* Action 1, step 0x1E (lying in wait for a target): makes the zombie unhittable and runs the function of its
    current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieInWait(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -744,7 +784,8 @@ void Zombie_LieInWait(Thing *t) {
 }
 
 /* Action 1, step 0x1E, sub-step 0: starts the lying-in-wait motion and sets its posture to 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieInWaitStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->posture = 1;
@@ -754,7 +795,8 @@ void Zombie_LieInWaitStart(Thing *t) {
 
 /* Action 1, step 0x1E, sub-step 1: stays still until a target is within 150 units straight ahead, then grabs at it
    (action 2, step 5).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_LieInWaitForTarget(Thing *t) {
     s16 yaw;
 
@@ -769,13 +811,15 @@ void Zombie_LieInWaitForTarget(Thing *t) {
 }
 
 /* Action 1, step 0x1F (walking after its target): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WalkAfterTarget(Thing *t) {
     D_0023ADF0[t->act[2]](t);
 }
 
 /* Action 1, step 0x1F, sub-step 0: starts walking after its target.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WalkAfterTargetStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Enemy_UpdateChaseGoal(t, 0);
@@ -785,19 +829,22 @@ void Zombie_WalkAfterTargetStart(Thing *t) {
 }
 
 /* Action 2 (grab), step 3 (turning toward its target): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_TurnGrab(Thing *t) {
-    jtbl_006E5518[t->act[2]](t);
+    gZombieTurnGrabPieces[t->act[2]](t);
 }
 
 /* Action 2 (grab), step 5 (reaching for its target): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReachGrab(Thing *t) {
     D_0023AE08[t->act[2]](t);
 }
 
 /* Action 2, step 5, sub-step 0: starts the reaching motion, ready to grab whoever it touches.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ReachGrabStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->posture = 1;
@@ -808,24 +855,27 @@ void Zombie_ReachGrabStart(Thing *t) {
 }
 
 /* Action 2 (grab), step 6 (turning half round to its target): runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_HalfTurnGrab(Thing *t) {
-    jtbl_006E5530[t->act[2]](t);
+    gZombieHalfTurnGrabPieces[t->act[2]](t);
 }
 
 /* Action 2, step 0xA (dropping to the floor): sets its movement flags, marks it as off the floor, makes it
    unhittable and runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_Drop(Thing *t) {
     t->moveFlags = 0x2C;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    jtbl_006E55C8[t->act[2]](t);
+    gZombieDropPieces[t->act[2]](t);
 }
 
 /* Action 2, step 0xB (a swipe): sets its movement flags, makes it unhittable and runs the function of its current
    sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_Swipe(Thing *t) {
     t->moveFlags = 0xD;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -833,7 +883,8 @@ void Zombie_Swipe(Thing *t) {
 }
 
 /* Action 2, step 0xB, sub-step 0: starts the swipe motion without blending and clears one of its part flags.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_SwipeStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotion(t, VER(0x73, 0x1B), 0);
@@ -841,15 +892,17 @@ void Zombie_SwipeStart(Thing *t) {
 }
 
 /* Action 5 (special: waiting out of play): runs the function of its current step, then sets one flag.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_RunSpecialStep(Thing *t) {
-    D_006E4B60[t->act[1]](t);
+    gZombieHiddenSteps[t->act[1]](t);
     t->enemyFlags |= 0x100;
 }
 
 /* Action 5, step 6: stays still in its waiting motion until its enemy set may start, then, after that set's delay
    in seconds, starts action 4, step 5.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WaitForSetThenStand(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
@@ -881,7 +934,8 @@ void Zombie_WaitForSetThenStand(Thing *t) {
 
 /* Action 5, step 9: hidden until its enemy set may start; then it lies in its lying motion, from a random frame,
    for that set's delay and gets up (action 4, step 4).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_WaitLyingThenRise(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */
@@ -914,7 +968,8 @@ void Zombie_WaitLyingThenRise(Thing *t) {
 }
 
 /* Action 5, step 0x11: stays hidden and out of play.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_HideInPlace(Thing *t) {
     t->visible = 0; /* not drawn */
     t->moveFlags = 0x1F;
@@ -930,7 +985,8 @@ void Zombie_HideInPlace(Thing *t) {
 #ifdef NON_MATCHING   /* the event flag tests (the original masks the flag number first) */
 /* Action 5, step 0x18: stands in its waiting motion, from a random frame and at its own speed, until the event flag
    of its enemy set is set; then it walks off and hides. The original masks the flag number first.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_WaitForEventThenLeave(Thing *t) {
     Vec3f d;
 
@@ -984,13 +1040,15 @@ void Zombie_WaitForEventThenLeave(Thing *t) {
 #endif
 
 /* Action 7 (door): runs the function of its current step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_UseDoor(Thing *t) {
-    jtbl_006E4C40[t->act[1]](t);
+    gZombieDoorSteps[t->act[1]](t);
 }
 
 /* Action 7, step 2 (waiting by a door): makes the zombie unhittable and runs the function of its current sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_DoorDelay(Thing *t) {
     t->moveFlags = 0x1F;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -999,7 +1057,8 @@ void Zombie_DoorDelay(Thing *t) {
 }
 
 /* Action 7, step 2, sub-step 0: starts its idle motion and a wait of two seconds.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_DoorDelayStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->timer1 = 0x78 / gFrameStep;
@@ -1009,13 +1068,15 @@ void Zombie_DoorDelayStart(Thing *t) {
 
 /* Tells whether this zombie's definition marks it as the alternative body type (the one with other bones and hit
    shape).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 Zombie_HasAltBody(Thing *t) {
     return gThingKinds[t->kind].defs[t->def].unk5 == 1;
 }
 
 /* Applies the zombie's two pushes (body rotations); they last only one frame unless it is on a slope.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ApplyPushes(Thing *t) {
     if (t->pushA.v != 0) {
         Model_SetPartRotation(t, t->pushA.arg, &t->pushA);

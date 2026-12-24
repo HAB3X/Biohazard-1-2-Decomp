@@ -51,16 +51,16 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `load_result_texture_six_views` | Loads the screen's six pictures (result.tex) |
-| `init_single_text_screen` | Sets the screen up: its work, pictures and the three message files |
-| `draw_single_item_list_page` | Draws the results screen: its pictures, the share of items found, the five items from the top one with the arrows, and the new facts |
-| `get_results_chapter_line` | Line of chapter, decoded into the work's line buffer |
-| `Centred` | The x that centres n characters (10 wide) on the 0x280 wide screen |
-| `draw_results_note` | Draws the note shown, centred line by line |
-| `get_results_note_text` | Note k (below NOTES), decoded into the work's buffer |
-| `draw_single_sprites` | Draws n sprites with their pictures (D_0083A2A0), tinted color (opaque: the other blend); as GAME.BIN's ScreenSprites_Draw |
-| `draw_single_sprites_one_picture` | The same with one picture for all of them |
-| `find_single_picture_index` | The index of id in gNpcIdRecords; 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex) |
-| `draw_animated_cursor` | The animated cursor: the next 32-pixel frame of picture 5 |
+| `load_result_texture_six_views` | Loads the screen's six pictures from result.tex |
+| `init_single_text_screen` | Sets the text screen up: clears its work, loads its pictures and the three message files |
+| `draw_single_item_list_page` | Draws the list page: the backdrop and its pictures, the share of the chapter's events found, five lines of the list from the top one shown (with arrows when ... |
+| `get_results_chapter_line` | Answers line `line` of chapter `chapter`'s list, decoded into the work's line buffer |
+| `Centred` | Answers the x that centres n letters (10 dots wide each) on the 640-dot-wide screen |
+| `draw_results_note` | Draws the note shown, each line centred |
+| `get_results_note_text` | Answers note k (below NOTES), decoded into the work's buffer |
+| `draw_single_sprites` | Draws n sprites |
+| `draw_single_sprites_one_picture` | Draws n sprites as draw_single_sprites does, all with the one picture part d |
+| `find_single_picture_index` | Answers the place of id in gNpcIdRecords, or 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex) |
+| `draw_animated_cursor` | Draws the moving cursor: the next 32-dot frame of picture 5 each time |
 
 Made by `tools/signs.py`.

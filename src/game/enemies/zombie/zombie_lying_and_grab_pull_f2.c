@@ -38,19 +38,22 @@ extern void (*jtbl_249DA8[2])(Thing *t);
 extern void (*jtbl_249DC0[2])(Thing *t);
 
 /* Action 1, step 0x1C (lying after a grab): runs the function of its current sub-step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_LieAfterGrab(Thing *t) {
     jtbl_249DA8[t->act[2]](t);
 }
 
 /* Action 1, step 0x24 (lying for a while): runs the function of its current sub-step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_LieForAWhile(Thing *t) {
     jtbl_249DC0[t->act[2]](t);
 }
 
 /* Starts the zombie's grab: goes to the next sub-step and sets a one-second timer.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartGrabPull(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->timer2 = 60 / gFrameStep;

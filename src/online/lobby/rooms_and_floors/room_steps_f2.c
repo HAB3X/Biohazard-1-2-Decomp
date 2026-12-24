@@ -37,7 +37,7 @@ void LobbyList_DrawCursor(NetWidget *w) {
         w->unk8 = 0;
         w->unk9 = 0;
         w->unkA = 0;
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             w->flags |= 0x400;
             w->colour = 0x1EC86400;
             w->fadeSpeed = 1;
@@ -46,11 +46,11 @@ void LobbyList_DrawCursor(NetWidget *w) {
         w->x = D_005E81A0[area[7]][0];
         w->y = D_005E81A2[area[7]][0];
         if (area[7] < 6) {
-            w->pic = D_0024AA00[w->unk3];
+            w->pic = D_0024AA00[w->index];
         } else {
-            w->pic = D_0024AA04[w->unk3];
+            w->pic = D_0024AA04[w->index];
         }
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             w->unk42 = 0;
             w->unk44 = 0x40;
             w->unk46 = 0x40;

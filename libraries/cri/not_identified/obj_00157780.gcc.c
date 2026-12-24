@@ -17,7 +17,9 @@ void dvCiSetOutputDebugLevel(int level) {
     dvg_ci_dbg_out_lv = level;
 }
 
-/* Does nothing. Out: 0.
+/* The create step of the part that takes a movie straight from memory (SFMEM). The movie decoder (Sofdec) gives each
+   of its parts a table of 14 steps (cri_sdk_tables_f1.c) and runs the matching step of every part when a movie handle
+   is made. This part has no work to do then, so its step is empty. Out: 0 (no error).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_00157A10 (the same bytes as this function, under the donor's name)

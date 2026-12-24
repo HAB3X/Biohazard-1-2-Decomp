@@ -1,54 +1,83 @@
 /* FILE 1 ONLY | game > enemies > zombie > substeps_f1.c */
-/* Each action uses its own list of steps. The final three tables pick
-   the next action by zombie kind instead of by step number. */
+/* The pieces of the zombie's steps, File 1. A step runs the function of its piece (act[2]) from its own table here;
+   each table's comment names the step function that uses it. Some tables hold the steps of actions 2, 3, 4, 7 and 10
+   (act[1]) instead; their names end in "Steps".
+
+   The last three tables pick the zombie's next move by its kind (unk4, rows 0 to 10), not by a step number:
+   gZombieChoosersAfterMove when a move ends normally (Enemy_SaveOldActionAndEnd), gZombieChoosersOnWander when it
+   starts wandering (Zombie_StartWander), gZombieChoosersAfterAction when an action ends (Enemy_EndAction).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "zombie_substeps_f1.h"
 
 /* Movement and route following. */
 
-/* Zombie_Idle */
-ZombieStep jtbl_006E51E8[3] = {
+/* The pieces of Zombie_Idle.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieIdlePieces[3] = {
     Zombie_IdleStart,
     Zombie_IdleLoop,
     Zombie_WaitThenReact,
 };
 
-/* Zombie_WalkSlopePlus */
-ZombieStep jtbl_006E5210[3] = {
+/* The pieces of Zombie_WalkSlopePlus.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieWalkSlopePlusPieces[3] = {
     Zombie_WalkSlopePlusStart,
     Zombie_WalkSlopePlusLoop,
     Zombie_WalkSlopePlusRecheck,
 };
 
-/* Zombie_WalkSlopeMinus */
-ZombieStep jtbl_006E5220[3] = {
+/* The pieces of Zombie_WalkSlopeMinus.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieWalkSlopeMinusPieces[3] = {
     Zombie_WalkSlopeMinusStart,
     Zombie_WalkSlopeMinusLoop,
     Zombie_WalkSlopeMinusRecheck,
 };
 
-/* Zombie_Chase */
-ZombieStep jtbl_006E5270[3] = {
+/* The pieces of Zombie_Chase.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieChasePieces[3] = {
     Zombie_ChaseStart,
     Zombie_ChaseEntryLoop,
     Zombie_ChaseLoopTimeout,
 };
 
-/* Zombie_ChaseDirect */
-ZombieStep jtbl_006E53C0[3] = {
+/* The pieces of Zombie_ChaseDirect.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieChaseDirectPieces[3] = {
     Zombie_ChaseDirectStart,
     Zombie_ChaseDirectLoop,
     Zombie_ChaseInHomeCircle,
 };
 
-/* Zombie_SlowRouteWalk */
-ZombieStep jtbl_006E53F8[3] = {
+/* The pieces of Zombie_SlowRouteWalk.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieSlowRouteWalkPieces[3] = {
     Zombie_SlowRouteWalkStart,
     Zombie_WalkRouteGoalUntilWait,
     Zombie_SlowRouteWalkLoop,
 };
 
-/* Zombie_Move */
-ZombieStep D_006E4CF0[11] = {
+/* How each kind moves in action 1 (Zombie_Move, by unk4).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieMoveByKind[11] = {
     Zombie_MoveKind0,
     Zombie_MoveScripted,
     Zombie_MoveKind2,
@@ -62,24 +91,33 @@ ZombieStep D_006E4CF0[11] = {
     Zombie_MoveKind10,
 };
 
-/* Zombie_WalkRoute */
-ZombieStep jtbl_006E5200[4] = {
+/* The pieces of Zombie_WalkRoute.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieWalkRoutePieces[4] = {
     Zombie_WalkRouteStart,
     Zombie_WalkRouteTurnTimer,
     Zombie_WalkRouteRecheck,
     Zombie_WalkRouteLoop,
 };
 
-/* Zombie_Patrol */
-ZombieStep jtbl_006E5300[4] = {
+/* The pieces of Zombie_Patrol.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombiePatrolPieces[4] = {
     Zombie_PatrolStart,
     Zombie_PatrolEntry,
     Zombie_PatrolLoop,
     Zombie_PatrolRecheck,
 };
 
-/* Zombie_ChaseAround */
-ZombieStep jtbl_006E5340[6] = {
+/* The pieces of Zombie_ChaseAround.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieChaseAroundPieces[6] = {
     Zombie_ChaseAroundStart,
     Zombie_ChaseAroundTurn,
     Zombie_ApproachDetourGoal,
@@ -88,8 +126,11 @@ ZombieStep jtbl_006E5340[6] = {
     Zombie_GoToPointFinish,
 };
 
-/* Zombie_ApproachObstacle */
-ZombieStep jtbl_006E5360[5] = {
+/* The pieces of Zombie_ApproachObstacle.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieApproachObstaclePieces[5] = {
     Zombie_ApproachObstacleStart,
     Zombie_ApproachObstacleTurn,
     Zombie_ApproachObstacleNext,
@@ -97,8 +138,11 @@ ZombieStep jtbl_006E5360[5] = {
     Zombie_ApproachObstacleFinish,
 };
 
-/* Zombie_ActAtMark */
-ZombieStep jtbl_006E53D0[5] = {
+/* The pieces of Zombie_ActAtMark.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieActAtMarkPieces[5] = {
     Zombie_ActAtMarkStart,
     Zombie_ActAtMarkTurn,
     Zombie_ActAtMarkNext,
@@ -106,8 +150,11 @@ ZombieStep jtbl_006E53D0[5] = {
     Zombie_ActAtMarkDone,
 };
 
-/* Zombie_GoToTargetNode */
-ZombieStep jtbl_006E5410[5] = {
+/* The pieces of Zombie_GoToTargetNode.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieGoToTargetNodePieces[5] = {
     Zombie_GoToTargetNodeStart,
     Zombie_GoToTargetNodeTurn,
     Zombie_GoToTargetNodeLoop,
@@ -117,15 +164,21 @@ ZombieStep jtbl_006E5410[5] = {
 
 /* Grabs and turning attacks. */
 
-/* Zombie_TurnGrab */
-ZombieStep jtbl_006E5518[3] = {
+/* The pieces of Zombie_TurnGrab.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieTurnGrabPieces[3] = {
     Zombie_TurnGrabStart,
     Zombie_TurnGrabTurn,
     Zombie_TurnGrabEnd,
 };
 
-/* Zombie_RunGrab */
-ZombieStep D_006E4AB0[13] = {
+/* The steps of action 2 (grabbing or attacking): Zombie_RunGrab runs them.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieGrabSteps[13] = {
     Zombie_GrabA,
     Zombie_GrabB,
     Zombie_GrabC,
@@ -141,8 +194,11 @@ ZombieStep D_006E4AB0[13] = {
     Zombie_TurnSwipe,
 };
 
-/* Zombie_GrabA */
-ZombieGrabStep D_006E5440[8] = {
+/* The pieces of Zombie_GrabA.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieGrabStep gZombieGrabAPieces[8] = {
     (ZombieGrabStep)Zombie_GrabAStart,
     (ZombieGrabStep)Zombie_GrabAWaitForHold,
     (ZombieGrabStep)Zombie_GrabASnapToTarget,
@@ -153,8 +209,11 @@ ZombieGrabStep D_006E5440[8] = {
     (ZombieGrabStep)Zombie_GrabAFollowTarget,
 };
 
-/* Zombie_GrabB */
-ZombieGrabStep D_006E54A0[8] = {
+/* The pieces of Zombie_GrabB.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieGrabStep gZombieGrabBPieces[8] = {
     (ZombieGrabStep)Zombie_GrabBStart,
     (ZombieGrabStep)Zombie_GrabBWaitForHold,
     (ZombieGrabStep)Zombie_GrabBSnapToTarget,
@@ -165,8 +224,11 @@ ZombieGrabStep D_006E54A0[8] = {
     (ZombieGrabStep)Zombie_GrabBFollowTarget,
 };
 
-/* Zombie_GrabC */
-ZombieStep D_006E54F0[6] = {
+/* The pieces of Zombie_GrabC.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieGrabCPieces[6] = {
     Zombie_GrabCStart,
     Zombie_GrabCWaitForHold,
     Zombie_GrabCStartBites,
@@ -175,8 +237,11 @@ ZombieStep D_006E54F0[6] = {
     Zombie_GrabCFinish,
 };
 
-/* Zombie_HalfTurnGrab */
-ZombieStep jtbl_006E5530[5] = {
+/* The pieces of Zombie_HalfTurnGrab.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieHalfTurnGrabPieces[5] = {
     Zombie_HalfTurnGrabStart,
     Zombie_HalfTurnGrabTurn,
     Zombie_HalfTurnGrabLunge,
@@ -184,8 +249,11 @@ ZombieStep jtbl_006E5530[5] = {
     Zombie_HalfTurnGrabCatch,
 };
 
-/* Zombie_PlacedGrab */
-ZombieStep D_006E5580[6] = {
+/* The pieces of Zombie_PlacedGrab.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombiePlacedGrabPieces[6] = {
     Zombie_PlacedGrabStart,
     Zombie_PlacedGrabWait,
     Zombie_PlacedGrabHold,
@@ -194,8 +262,11 @@ ZombieStep D_006E5580[6] = {
     Zombie_StepBackAndDie,
 };
 
-/* Zombie_TurnAttack */
-ZombieStep jtbl_006E55B0[5] = {
+/* The pieces of Zombie_TurnAttack.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieTurnAttackPieces[5] = {
     Zombie_TurnAttackStart,
     Zombie_TurnAttackTurn,
     Zombie_TurnAttackStrike,
@@ -203,8 +274,11 @@ ZombieStep jtbl_006E55B0[5] = {
     Zombie_TurnAttackFinish,
 };
 
-/* Zombie_TurnSwipe */
-ZombieStep jtbl_006E55E0[5] = {
+/* The pieces of Zombie_TurnSwipe.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieTurnSwipePieces[5] = {
     Zombie_TurnSwipeStart,
     Zombie_TurnSwipeTurn,
     Zombie_TurnSwipeStrike,
@@ -214,43 +288,61 @@ ZombieStep jtbl_006E55E0[5] = {
 
 /* Taking damage, getting up and waiting. */
 
-/* Zombie_HoldPose */
-ZombieStep jtbl_006E5310[3] = {
+/* The pieces of Zombie_HoldPose.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieHoldPosePieces[3] = {
     Zombie_HoldPoseStart,
     Zombie_HoldPoseLoop,
     Zombie_HoldPoseRecheck,
 };
 
-/* Zombie_LieStill */
-ZombieStep jtbl_006E5320[3] = {
+/* The pieces of Zombie_LieStill.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieLieStillPieces[3] = {
     Zombie_LieStillStart,
     Zombie_LieStillThenGetUp,
     Zombie_LieStillRecheck,
 };
 
-/* Zombie_LieWait */
-ZombieStep jtbl_006E53E8[3] = {
+/* The pieces of Zombie_LieWait.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieLieWaitPieces[3] = {
     Zombie_LieWaitStart,
     Zombie_LieWaitLoop,
     Zombie_LieWaitRecheck,
 };
 
-/* Zombie_HopToSetPlace */
-ZombieStep jtbl_006E5558[3] = {
+/* The pieces of Zombie_HopToSetPlace.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieHopToSetPlacePieces[3] = {
     Zombie_HopToSetPlaceStart,
     Zombie_HopToSetPlaceLoop,
     Zombie_HoldSetOffset,
 };
 
-/* Zombie_Drop */
-ZombieStep jtbl_006E55C8[3] = {
+/* The pieces of Zombie_Drop.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieDropPieces[3] = {
     Zombie_DropStart,
     Zombie_FallToFloor,
     Zombie_LandThenGetUp,
 };
 
-/* Zombie_MarkSetAndRunStep */
-ZombieStep jtbl_006E4AF0[9] = {
+/* The steps of action 3 (reacting to a hit): Zombie_MarkSetAndRunStep runs them.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieHurtSteps[9] = {
     Zombie_Flinch,
     Zombie_PlayFallBySide,
     Zombie_RecoverFromHit,
@@ -262,8 +354,11 @@ ZombieStep jtbl_006E4AF0[9] = {
     Zombie_StartDownMotionLate,
 };
 
-/* Zombie_Downed */
-ZombieStep jtbl_006E4B20[13] = {
+/* The steps of action 4 (down): Zombie_Downed runs them.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieDownSteps[13] = {
     Zombie_LieDowned,
     Zombie_GetUpPoseA,
     Zombie_LieThenGetUp,
@@ -279,8 +374,11 @@ ZombieStep jtbl_006E4B20[13] = {
     Zombie_GetUpBlend,
 };
 
-/* Zombie_Relocate */
-ZombieStep jtbl_006E5600[6] = {
+/* The pieces of Zombie_Relocate.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieRelocatePieces[6] = {
     Zombie_RelocateStart,
     Zombie_FadeWait,
     Zombie_FadeOut,
@@ -289,8 +387,11 @@ ZombieStep jtbl_006E5600[6] = {
     Zombie_HideAndPlayWaitMotion,
 };
 
-/* Zombie_RelocateOtherPose */
-ZombieStep jtbl_006E5620[6] = {
+/* The pieces of Zombie_RelocateOtherPose.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieRelocateOtherPosePieces[6] = {
     Zombie_RelocateStartOtherPose,
     Zombie_FadeWait,
     Zombie_FadeOut,
@@ -301,8 +402,11 @@ ZombieStep jtbl_006E5620[6] = {
 
 /* Opening doors, crossing and coming back into the room. */
 
-/* Zombie_UseDoor */
-ZombieStep jtbl_006E4C40[7] = {
+/* The steps of action 7 (doors): Zombie_UseDoor runs them.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieDoorSteps[7] = {
     Zombie_GoThroughDoor,
     Zombie_OpenDoor,
     Zombie_DoorDelay,
@@ -312,8 +416,11 @@ ZombieStep jtbl_006E4C40[7] = {
     Zombie_ComeInLinkedDoor,
 };
 
-/* Zombie_ReenterRoom */
-ZombieStep jtbl_006E4C60[5] = {
+/* The steps of action 10 (coming back into the room): Zombie_ReenterRoom runs them.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieReenterSteps[5] = {
     Zombie_ReturnToRoomStart,
     Zombie_WaitInitialIncline,
     Zombie_AppearSequence,
@@ -321,8 +428,11 @@ ZombieStep jtbl_006E4C60[5] = {
     Zombie_ComeInFourCycles,
 };
 
-/* Zombie_GoThroughDoor */
-ZombieStep jtbl_006E5690[10] = {
+/* The pieces of Zombie_GoThroughDoor.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieGoThroughDoorPieces[10] = {
     Zombie_GoThroughDoorStart,
     Zombie_WalkToDoorSpot,
     Zombie_ChooseDoorStep,
@@ -335,16 +445,22 @@ ZombieStep jtbl_006E5690[10] = {
     Zombie_WaitAtDoorByStatus,
 };
 
-/* Zombie_OpenDoor */
-ZombieStep jtbl_006E56D0[4] = {
+/* The pieces of Zombie_OpenDoor.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieOpenDoorPieces[4] = {
     Zombie_OpenDoorStart,
     Zombie_TurnToDoorFacing,
     Zombie_ProbeZoneAhead,
     Zombie_WaitSlopeAndCrossDoor,
 };
 
-/* Zombie_ComeInDoor */
-ZombieStep jtbl_006E5700[8] = {
+/* The pieces of Zombie_ComeInDoor.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieComeInDoorPieces[8] = {
     Zombie_ComeInDoorStart,
     Zombie_WaitThenFollowRoute,
     Zombie_EnterDoorStepByStatus,
@@ -355,8 +471,11 @@ ZombieStep jtbl_006E5700[8] = {
     Zombie_WaitForDoorSwitch,
 };
 
-/* Zombie_ComeInLinkedDoor */
-ZombieStep jtbl_006E5720[8] = {
+/* The pieces of Zombie_ComeInLinkedDoor.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieComeInLinkedDoorPieces[8] = {
     Zombie_ComeInLinkedDoorStart,
     Zombie_WaitThenFollowRoute,
     Zombie_EnterDoorStepByStatus,
@@ -369,8 +488,11 @@ ZombieStep jtbl_006E5720[8] = {
 
 /* Choosing the next action by zombie kind. */
 
-/* Enemy_SaveOldActionAndEnd */
-ZombieStep D_006E5740[11] = {
+/* The next move by kind when a move ends (Enemy_SaveOldActionAndEnd).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieChoosersAfterMove[11] = {
     Zombie_ChooseWalkStepBySlope,
     Zombie_ChooseNextAction,
     Zombie_ChooseMarkStep,
@@ -384,8 +506,11 @@ ZombieStep D_006E5740[11] = {
     Zombie_ChooseStartStep,
 };
 
-/* Zombie_StartWander */
-ZombieStep D_006E5770[11] = {
+/* The next move by kind when it starts wandering (Zombie_StartWander).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieChoosersOnWander[11] = {
     Zombie_ChooseBaseAction,
     Zombie_ChooseNextAction,
     Zombie_ChooseMarkStep,
@@ -399,8 +524,11 @@ ZombieStep D_006E5770[11] = {
     Zombie_ChooseBaseAction,
 };
 
-/* Enemy_EndAction */
-ZombieStep D_006E57A0[11] = {
+/* The next move by kind when an action ends (Enemy_EndAction).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+ZombieStep gZombieChoosersAfterAction[11] = {
     Zombie_ChooseBaseAction,
     Zombie_ChooseNextAction,
     Zombie_ChooseMarkStep,

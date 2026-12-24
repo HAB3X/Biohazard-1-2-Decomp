@@ -60,7 +60,8 @@ void Zombie_ResetHeadLook(Actor *t) {
 
 /* Slows the actor's motion by D_249310 a frame down to normal speed; when the timer at 0xE has counted enough passes of
    it, saves the state and starts the next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_SlowToStop(ActorF2 *a) {
     f32 speed;
     s16 left;
@@ -81,7 +82,8 @@ void Zombie_SlowToStop(ActorF2 *a) {
 
 /* Counts two timers down. The end of the second picks the next action; until then, each pass of the motion after the
    first has ended lets f2_func_00687AD0 look for a target.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PauseTick(ActorF2 *a) {
     s16 left;
 
@@ -102,7 +104,8 @@ void Zombie_PauseTick(ActorF2 *a) {
 }
 
 /* The same as SeveredArms_HoldStep for another enemy kind, which enters state 2 step 7 instead of running the handler.
-   File 2 only.
+   Games: File 2 only.
+   Versions: Japanese.
    */
 void Zombie_PlacedGrab(ActorF2 *a) {
     ActorF2 *target = a->target;
@@ -114,13 +117,14 @@ void Zombie_PlacedGrab(ActorF2 *a) {
         Enemy_EnterAction(a, 2, 7);
         a->enemyFlags &= ~0x2000;
     } else {
-        D_00726B80[a->act[2]](a);
+        gZombiePlacedGrabPieces[a->act[2]](a);
     }
 }
 
 /* Plays the motion out, then answers the target with 2 (byte 0xB36), enters state 5 step 0x11, sets byte 0xC48 to match
    and sends the action record.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_FinishGrab(ActorF2 *a) {
     ActorF2 *target;
     u32 flags;
@@ -140,7 +144,8 @@ void Zombie_FinishGrab(ActorF2 *a) {
 
 /* Plays the motion and picks the next step by the state of the door at 0xAD0: 3 for states 1 and 6, 6 for states 2 to
    4.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_DoorRecheck(ActorF2 *a) {
     a->moveFlags = 5;
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
@@ -162,7 +167,8 @@ void Zombie_DoorRecheck(ActorF2 *a) {
 }
 
 /* Moves the enemy to its next step, starts motion 0 and sets unkC37.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_OpenDoorStart(Thing *t) {
     t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0, 0);
@@ -172,7 +178,8 @@ void Zombie_OpenDoorStart(Thing *t) {
 
 /* Takes the first route point of a node for the actor, advances its set's route, stores the arrival with a random one
    of eight offsets and enters state 7 step 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec) {
     void *seq;
     Vec3 pt;

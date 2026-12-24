@@ -104,57 +104,57 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `release_all_motion_resources` | Releases the extra, paired and scene motion stores and the resources tied to them |
-| `reset_update_patch_pointers` | Points the three update patch pointers at their default areas |
-| `verify_and_restore_save_sections` | Verifies a save block and, when it is valid, restores two sections of it; returns -1 when the check fails |
-| `set_bit_in_array` | Sets bit n of a bit array |
-| `get_save_screen_text` | Returns text n of the save screens, in the current language |
-| `draw_text_list_fixed_lines` | Draws the list D_0021F0A0 (ends at a NULL) as 20-pixel lines from y = 180 at x = 30 |
-| `set_alpha_render_state_two` | Sets the alpha render state to mode 2 |
-| `restore_flag_sets_from_save` | Restores the flag sets from the save block's flag area |
-| `clear_extra_save_block` | Clears the 0x140-byte extra save block |
-| `func_001CCAF0` | Starts the online session play status: copies a timer value, clears a flag and sets status 5 |
-| `reset_data_check_state` | Clears four front-end counters and loads overlay 6 |
-| `step_dnas_data_check` | Runs one step of the DNAS data check on the block at src (copied into work) described by info, and applies the patches that pass it: returns 1 nothing to ... |
-| `test_bit_in_array` | Tells whether bit n is set in a bit array |
-| `set_bits_from_byte_list` | Sets the bits whose numbers are the n bytes at src, in a bit set of 32-bit words |
-| `save_block_has_extra_text` | Tells whether the text at the extra block of a save block is not empty |
-| `clear_four_option_pairs` | Clears four pairs of option values |
-| `clear_slots_over_limit` | Clears every one of the 32 slots in use whose value at offset 0xB is above limit |
-| `load_save_sections_from_block` | Copies two sections of a save block (0x7800 and 0x140 bytes) into the work areas |
-| `load_scenario_sound_bank` | Loads the current scenario's sound bank into slot 13 |
-| `load_overlay_4_or_6` | Loads overlay 4 when a is 0 and overlay 6 otherwise, and records which is loaded |
-| `release_list_channels_and_flush` | Releases the list screen's asset keys 1 to 4 and 10 and compacts memory |
-| `register_lobby_texture_slots` | Releases the assets under the lobby's texture keys and compacts memory |
-| `count_pending_send_bytes` | Returns the unread bytes in the two send queues, or 0 when the session is in its final status (7) |
-| `func_001B87B0` | Returns a value from one of two tables, chosen by the object's variant and kind fields |
-| `Actor_PlayKindSound` | Plays the actor's sound of one kind at the actor or at one of its bones, on a second channel too when the place asks for one |
-| `store_save_sections_to_block` | Clears two sections of a save block and fills them from the work areas (0x7800 and 0x140 bytes) |
-| `store_update_patches_to_block` | Copies the update patches (0x8000 and 0x40 bytes) into a save block, setting the default buffer pointers first when unset |
-| `start_timed_text` | Sets up the menu list entry for item n and loads it |
-| `merge_save_flags_into_game_state` | Adds the flags of the save block at obj to the game state (the other way round from fill_save_flag_sets), and marks each group whose items the state now all has |
-| `fill_save_flag_sets` | Fills the flag sets of the save block at obj from the table at gSystemSave: the bit lists, the masked words at obj + 4 and obj + 0xC, and the bits at obj + ... |
-| `set_default_flag_bits` | Sets, in each of five flag sets, the first bits given by a table of counts |
-| `set_new_game_flags` | Gives a new game state its opening flags: the extra flag sets, the eight bytes at +8, the words at +0x10 and the fixed values |
-| `request_voice_member` | Requests voice archive member n for voice slot id (0 to 4) and records n plus 1, or 0 when the request fails |
-| `start_voice_member_5_stream` | Makes sure voice member 5 is loaded for slot 0 and starts stream channel 1 when it is not already running |
-| `fill_and_sign_save_image` | Fills the save image of the object at base+0xE8 (three parts: 0x2030 bytes, 0x84D0 and 0x10050) and signs each |
-| `load_update_patches_from_block` | Allocates and clears the update patches and fills them from a save block |
-| `verify_and_restore_save_block` | Verifies a save block, copies it to the work buffer, restores the flag sets and re-encodes the profile; returns -1 when the check fails |
-| `write_and_sign_save_part` | Writes one part of the save image (the one the object's mode at +0xF8 names) and signs it |
-| `start_new_game_state` | Clears the game state and sets the starting flags of a new game (File 2's version) |
-| `build_save_summary_text` | Builds the summary text of a save (area and character names) in the extra save block |
-| `check_first_pad_ready` | Checks the first pad's state and returns a negative code for each reason it cannot continue |
-| `draw_fullscreen_fade_rect` | Draws the full-screen fade rectangle (640 by 448) when the fade overlay is enabled |
-| `start_card_job_two` | Starts memory card job 2 for the current layout with two parameters |
-| `WeaponSound_QueueBank` | Builds the sound bank name of the item in the character's hand (byte 0xC8C, "weapon%02d") and queues it for loading into slot obj[3] plus 8 |
-| `Actor_InViewRoomGroup` | 1 when the actor's kind (byte 2) groups rooms and its room (byte 0x22) is in the same group as the room in view |
-| `WeaponSound_LoadBank` | Loads the sound bank of the item in the character's hand (byte 0xC8C, "weapon%02d") straight into slot obj[3] plus 8 |
-| `load_character_voice_bank` | Loads the sound bank named for the object's variant into its slot |
-| `blend_layer_motion` | Blends one layer's motion with weight t and 1 minus t |
-| `blend_layer_pose` | Blends every bone of layer id from n on toward the pose save_layer_pose kept: its scale, its local matrix's first two rows (made into a basis again) and its ... |
+| `release_all_motion_resources` | Frees every loaded set of character motions (the stored animations): the characters' own, the extra and paired stores, and the event scenes' motions |
+| `reset_update_patch_pointers` | Points the current update patch, its work copy and its record at the game's own three areas for them |
+| `verify_and_restore_save_sections` | Checks part 0 of a save just read from the memory card and, when it is sound, puts its options and its system save back into the game |
+| `set_bit_in_array` | Turns on switch n of a bit array |
+| `get_save_screen_text` | Returns text n of the save screens in the language the options choose |
+| `draw_text_list_fixed_lines` | Draws the notice the game shows at start-up when no DualShock 2 is in the first controller port: the lines of the list D_0021F0A0, one under the other (20 ... |
+| `set_alpha_render_state_two` | Sets the drawing's see-through setting (alpha) to mode 2 |
+| `restore_flag_sets_from_save` | Adds what a save just read has unlocked to the game's system save |
+| `clear_extra_save_block` | Empties the extra save block (the 0x140 bytes with the save's summary text) |
+| `func_001CCAF0` | Starts the online game itself once every player is ready: sets how full the send queue may get before the connection counts as stuck (D_00249564 bytes left ... |
+| `reset_data_check_state` | Gets ready to check the update patch again: clears step_dnas_data_check's step, its two counters and its answer, then loads the INSDNAS program part (overlay ... |
+| `step_dnas_data_check` | Runs one step of checking the update patch with DNAS (File 2's twin of File 1's UpdatePatch_LoadStep) |
+| `test_bit_in_array` | Answers 1 when switch n of a bit array is on, 0 when it is off |
+| `set_bits_from_byte_list` | Turns on the switches of a bit array whose numbers are listed in n bytes at src |
+| `save_block_has_extra_text` | Answers 1 when part 1 of a save has summary text (its extra block, at +0x8390, is not empty), 0 when it does not |
+| `clear_four_option_pairs` | Clears four pairs of option values (the bytes at +0xE0 and the halfwords at +0xE4 of gOptions) when the game starts up |
+| `clear_slots_over_limit` | Empties each of the 32 entries of D_002F7450 in use (first halfword not 0) whose number at +0xB is above limit |
+| `load_save_sections_from_block` | Copies part 1 of a save just read into the game: the suspended game (0x7800 bytes) and the extra block |
+| `load_scenario_sound_bank` | Loads the sound set (bank) of the scenario being played into sound slot 13 |
+| `load_overlay_4_or_6` | Loads one program part (overlay) for the online check: NETDNAS (4) when a is 0, INSDNAS (6) otherwise |
+| `release_list_channels_and_flush` | Frees the list screen's pictures and sounds (asset keys 1 to 4 and 10) and packs the free memory together |
+| `register_lobby_texture_slots` | Frees the lobby's pictures (asset keys 0x4000 to 0x401C and 0x4100) and packs the free memory together |
+| `count_pending_send_bytes` | Answers how many bytes are still waiting to be sent in the online game's two send queues, or 0 when D_003181D6 is 7 (what 7 is not known yet) |
+| `func_001B87B0` | Answers a sound number offset for a character: from table D_73DED1 when it wears another model (+0xBC8 not 0), else from table D_73E000 by its character ... |
+| `Actor_PlayKindSound` | Plays one of a character's motion sounds (footstep-like sounds for kinds 0 and 1, picked at random from two; one sound for kinds 2 and 3; two at random for ... |
+| `store_save_sections_to_block` | Fills part 1 of a save about to be written: the suspended game (0x7800 bytes at +0x10) and the extra block (0x140 bytes at +0x8390), each cleared first |
+| `store_update_patches_to_block` | Fills part 2 of a save about to be written: the update patch (0x8000 bytes at +0x10) and its record (0x40 bytes at +0x10010) |
+| `start_timed_text` | Starts the lines of speech for Collection movie n that time their text without a file (see collection_subtitles_f2.c): clears the text work and loads the ... |
+| `merge_save_flags_into_game_state` | Adds what a save just read has unlocked to the game's system save (fill_save_flag_sets does the opposite), then marks each group of items the player now has in ... |
+| `fill_save_flag_sets` | Fills a save's unlock lists from the game's system save before it is written (merge_save_flags_into_game_state does the opposite) |
+| `set_default_flag_bits` | Turns on the first switches of each of the five unlock lists at +0x13A8 of the system save: how many comes from the table D_002493F8 |
+| `set_new_game_flags` | Gives a new system save what the player has from the start: the first switches of both sets of five unlock lists, the starting unlock bytes and words, and some ... |
+| `request_voice_member` | Loads voice n from the voice archive into voice slot id (0 to 4) and records which one is there (n plus 1), or 0 when loading fails |
+| `start_voice_member_5_stream` | Plays voice 5 on sound stream 1 unless the stream is already playing |
+| `fill_and_sign_save_image` | Fills all three parts of a save about to be written and encodes each (see the top of this file) |
+| `load_update_patches_from_block` | Puts the update patch of a save just read in place: lays out the patch (0x8000 bytes), its record (0x100) and its work area in the memory at D_0031383C[0], ... |
+| `verify_and_restore_save_block` | Checks a whole save just read and, when it is sound, keeps a copy, fills its unlock lists from the system save and encodes the copy again |
+| `write_and_sign_save_part` | Fills one part of a save about to be written and encodes it: the part the card screen's mode (+0xF8) names (0, 1 or 2; see the top of this file) |
+| `start_new_game_state` | Empties the system save and sets what a brand-new one starts with (File 2's version) |
+| `build_save_summary_text` | Writes the summary a save shows on the card screen into the extra block: the scenario's name, the room's name and the player's character (or the other model ... |
+| `check_first_pad_ready` | Checks the controller in the first port at start-up |
+| `draw_fullscreen_fade_rect` | Draws the full-screen fade (a 640 by 448 cover of one colour that black-outs use) when it is on, in its colour and see-through amount |
+| `start_card_job_two` | Starts memory card job 2 for the current save file: sets the job's two values, the file's path and its size from the card's file table |
+| `WeaponSound_QueueBank` | Queues the sounds (sound bank "weapon%02d") of the item in the character's hand to load into the character's weapon sound slot (its number plus 8), and tells ... |
+| `Actor_InViewRoomGroup` | Answers 1 when the actor is of one of the world's three grouped kinds and its room is in the same group (by that kind's room table) as the room in view, 0 ... |
+| `WeaponSound_LoadBank` | Loads the sounds (sound bank "weapon%02d") of the item in the character's hand into the character's weapon sound slot (its number plus 8) at once |
+| `load_character_voice_bank` | Loads a character's voice sounds into its voice slot (its number plus 4): the file is named by the character, or by the other model it wears (one fixed name ... |
+| `blend_layer_motion` | Blends one animation layer of a model's bones between its current pose (weight t) and the pose kept before (1 minus t) |
+| `blend_layer_pose` | Blends every bone of layer id, from bone n on, between its current pose (weight t) and the pose save_layer_pose kept (weight inv): its size, its turn (the ... |
 | `f2_func_001B29F0` | Forgets the player motion set loaded |
-| `CollectionSlot_Clear` | Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF |
+| `CollectionSlot_Clear` | Empties one 0x820-byte Collection slot and marks it unused (0xFFFF at +0x810) |
 
 ### [own3_f2.c](own3_f2.c)
 

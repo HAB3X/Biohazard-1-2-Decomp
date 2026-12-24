@@ -12,45 +12,45 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Html_NewPage` | Starts a new page |
-| `stockMetaRefresh` | &lt;META>'s refresh: goes to url after secs seconds, counted in 30 frames each; 0 waits one second |
-| `stockBgColor` | The page's background colour; black on a page shown plain |
-| `stockBaseURL` | &lt;BASE HREF>'s address: keeps it and has relative links read against it |
-| `Draw_Cmd` | Makes a page object of kind `kind` (enum PageObjKind) from one of the HTML layout's draw commands: the first free slot of gBrowserWork->obj (none free: the ... |
-| `Draw_Title` | The page's title, at the bottom left, cut to PAGE_TITLE_MAX characters (its end replaced by " ...") |
-| `Draw_Text` | A run of text in the given colour and size (nothing for a lone space, single- or double-byte) |
-| `Draw_LinkText` | A link: its text, and href, where it goes |
-| `Draw_Submit` | A form's submit button, with its label |
-| `Draw_Reset` | A form's reset button, with its label |
-| `Draw_InputImage` | A form's image button (name, image src, alt text); nothing for an empty box or a hidden page |
-| `Draw_PageButton` | A page button, with its label |
-| `Draw_TextInput` | A text box: name, value and maxlen |
-| `Draw_PasswordInput` | A password box, as the text box above |
-| `Draw_SelectBegin` | A drop-down list's start (its name) |
-| `Draw_Option` | One option of the list: its text, its value and whether it is selected |
-| `Draw_SelectEnd` | The list's end: its box on the page |
-| `Draw_Rule` | A horizontal rule |
-| `Draw_Radio` | A radio button, 20 by 20 pixels: checked, name, value, access key |
-| `Draw_Checkbox` | A check box, 20 by 20 pixels: checked, name, value, access key |
-| `stockBgImage` | The page's background image; none for an empty name, and nothing at all on a hidden page |
-| `Draw_Image` | An image (src, alt text); nothing for an empty box or a hidden page |
-| `Draw_ImageMap` | An image map, or one area of it (src, href, alt text; key is the access key code, with the bit 0x80 for a map's area) |
-| `Draw_Anchor` | A named place in the page, kept as "#name" |
-| `Draw_Cell` | A table cell: its background image, then its fill inside the border and the border itself (bcolor) |
-| `Draw_Table` | A table: its background image, then the table itself |
-| `Draw_StruckText` | Struck-out text (with href when it is a link) |
-| `Draw_UnderlinedText` | Underlined text (with href when it is a link) |
-| `Draw_FormBegin` | A form's start: its action and whether it posts |
-| `Draw_Hidden` | A form's hidden value (name, value) |
-| `set_csv_block_kind` | Sets the kind of the page's &lt;CSV> block, keeping the one before; kinds 1, 2, 4 and 5 show the page plain |
-| `Page_SetStyle` | Sets the page's style flags (PAGE_STYLE_\*), its message and its mode, then its margins; no reload for 30 frames |
-| `Disp_Start_PullDown` | Starts a &lt;SELECT>'s list, with no option measured yet; drawn on the drawing pass outside a frame |
-| `IsSpace` | Tells whether c is white space, by the character class table: bit 1 of a character's class |
-| `add_dropdown_option_text` | Skips the white space at the start of an option's text and cuts it off at the end, remembers the longest text of the list and, when this is the drawing pass ... |
-| `Disp_Title` | &lt;/TITLE>: the text read so far is the page's title; shown on the drawing pass outside a frame |
-| `pushTableImage` | Puts a background on the stack of the open tables and cells, on the drawing pass; the 16th and later ones share the last entry |
-| `pullTableImage` | Takes a background off the stack of the open tables and cells |
-| `Disp_TABLE_Line` | Draws the box of a table or cell with the background on top of the stack; only on the drawing pass and outside a frame |
+| `Html_NewPage` | Starts a new, empty page |
+| `stockMetaRefresh` | A page that moves on by itself (HTML's &lt;META> refresh): keeps the address url and opens it after secs seconds (30 frames each; 0 waits one second) |
+| `stockBgColor` | Sets the page's background colour; a page shown plain always gets black |
+| `stockBaseURL` | Keeps the page's base address (HTML's &lt;BASE HREF>): links that give only part of an address are read from it |
+| `Draw_Cmd` | Adds one object to the page: a text, link, box, button, list, picture, table or form part (kind, one of PageObjKind) |
+| `Draw_Title` | Adds the page's title at the bottom left of the screen, cut to PAGE_TITLE_MAX letters (the end becomes " ...") |
+| `Draw_Text` | Adds a run of text in the given colour and size |
+| `Draw_LinkText` | Adds a link: its text, and href, the address it opens |
+| `Draw_Submit` | Adds a form's send button, with its label |
+| `Draw_Reset` | Adds a form's clear button, with its label |
+| `Draw_InputImage` | Adds a form's picture button (name, picture address, caption) |
+| `Draw_PageButton` | Adds a page button, with its label |
+| `Draw_TextInput` | Adds a text box: its name, what it shows and its longest length (maxlen, at most 255) |
+| `Draw_PasswordInput` | Adds a password box, as Draw_TextInput does a text box |
+| `Draw_SelectBegin` | Starts a drop-down list (its name) |
+| `Draw_Option` | Adds one option of the open list: its text, its value and whether it is chosen |
+| `Draw_SelectEnd` | Ends the open list and gives it its box on the page |
+| `Draw_Rule` | Adds a straight line across the page |
+| `Draw_Radio` | Adds an option button (only one of a group can be on), 20 by 20 pixels: on or off, name, value, access key |
+| `Draw_Checkbox` | Adds a tick box, 20 by 20 pixels: ticked or not, name, value, access key |
+| `stockBgImage` | Sets the page's background picture; an empty name gives none |
+| `Draw_Image` | Adds a picture (its address and caption) |
+| `Draw_ImageMap` | Adds a picture with links on it, or one linked area of it (picture address, link, caption; key is the access key number, with the bit 0x80 for an area) |
+| `Draw_Anchor` | Adds a named place on the page (kept as "#name") that links can scroll to |
+| `Draw_Cell` | Adds a table cell: its background picture, then its fill inside the border, then the border (colour bcolor) |
+| `Draw_Table` | Adds a table: its background picture, then the table itself |
+| `Draw_StruckText` | Adds crossed-out text (with href when it is a link) |
+| `Draw_UnderlinedText` | Adds underlined text (with href when it is a link) |
+| `Draw_FormBegin` | Starts a form: the address it sends to (action) and whether it sends by POST |
+| `Draw_Hidden` | Adds a form's hidden value (a name and value the form sends without showing) |
+| `set_csv_block_kind` | Sets the kind of the page's data block (HTML's &lt;CSV>: the data a portal page hands the game) and keeps the kind before it |
+| `Page_SetStyle` | Sets the page's look: its style marks (PAGE_STYLE_\*), its message and its mode, then its margins |
+| `Disp_Start_PullDown` | Starts a drop-down list (HTML's &lt;SELECT>), with no option measured yet |
+| `IsSpace` | Answers whether letter c is white space (bit 1 of its entry in the letter kind table) |
+| `add_dropdown_option_text` | Adds one option of a drop-down list: skips the white space at the start of its text, notes the longest text of the list and, on the drawing pass outside a ... |
+| `Disp_Title` | The end of the page's title (HTML's &lt;/TITLE>): the text read so far becomes the title, added on the drawing pass outside a frame |
+| `pushTableImage` | Puts a table's or cell's background picture on the stack (the list of the tables and cells open now, newest on top), on the drawing pass |
+| `pullTableImage` | Takes the newest background picture off the stack of open tables and cells |
+| `Disp_TABLE_Line` | Adds the box of a table or cell as the page reader closes it, taking its background picture off the stack |
 
 ### [bars_menu_and_pointer.c](bars_menu_and_pointer.c)
 
@@ -76,10 +76,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `BsCursorTrans` | Draws layer 8's objects: the pointer |
 | `DlgPointer_Create` | Makes the pointer (mode 1): 20 by 20 at 150, 100 |
 | `DlgPointer_Update` | The pointer's step: its look follows the state dlgPointerState |
-| `DlgPointer_Draw` | Draws the pointer, or the focus |
+| `DlgPointer_Draw` | Draws the pointer, or the focus (the frame round the link or box the player will pick) |
 | `BsDialogTrans` | Draws the dialog box's layer of page objects |
 | `DlgBox_Create` | Makes the dialog box (mode 1): 213 by 128 at 213, 128 |
-| `DlgInput_Draw` | Draws the text box of the keyboard dialog and, when the keyboard closes, takes what was typed: into the page's text or password box, or, for a registration ... |
+| `DlgInput_Draw` | Draws the soft keyboard's text box and, when the keyboard closes, takes what was typed: into the page's text or password box, or, for a sign-up field, into the ... |
 
 ### [border_and_fade.c](border_and_fade.c)
 

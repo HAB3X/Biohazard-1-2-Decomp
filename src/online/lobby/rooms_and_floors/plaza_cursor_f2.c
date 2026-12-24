@@ -104,9 +104,9 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
 
     switch (w->step) {
     case 0:
-        w->pic = w->unk3 + 0x138;
+        w->pic = w->index + 0x138;
         w->step++;
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             w->x = 0;
             w->y = rows.pos[gLobbySelection.m.unk7][1];
         } else {
@@ -121,7 +121,7 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->step++;
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 w->unk8 = 5;
                 w->unk9 = 8;
                 f->at = w->y;
@@ -136,7 +136,7 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
         break;
     case 2:
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 w->y = rows.pos[gLobbySelection.m.unk7][1];
             } else {
                 w->x = rows.pos[gLobbySelection.m.unk7][0];
@@ -150,7 +150,7 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
         } else if (w->unk8 != 0) {
             w->unk8--;
         } else if (--w->unk9 <= 0) {
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 w->y = rows.pos[(u8)w->unk38][1];
             } else {
                 w->x = rows.pos[(u8)w->unk38][0];
@@ -158,7 +158,7 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
             w->step = 1;
         } else {
             f->at += f->step;
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 w->y = f->at;
             } else {
                 w->x = f->at;

@@ -37,7 +37,8 @@ void Enemy_TurnTowardPoint(ActorF2 *a, f32 *pos, s16 step);
 extern IdList3 D_249DF0;
 
 /* Sets the actor's flags and a 90-frame wait, starts its motion and picks its scene program.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_OpenDoorStart(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -51,7 +52,8 @@ void Enemy45_OpenDoorStart(Thing *t) {
 
 /* Waits unkE frames at a door (0xAD0), then sends the enemy on by what is behind it: another action when the door leads
    nowhere, its usual choice for bank 0, otherwise through the door.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_LeaveByDoor(ActorF2 *t) {
     s16 n;
     u8 bank;
@@ -78,7 +80,8 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
 }
 
 /* Sets the actor's flags and a 30-frame wait, starts its scene program and motion.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartDoorScript(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -92,7 +95,8 @@ void Zombie_StartDoorScript(Thing *t) {
 
 /* Starts motion 5 and moves the enemy toward the point at 0xABC by the offset D_0071CD50, unless it is within 5 units
    of it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy45_WalkToDoorStart(Thing *t) {
     t->moveFlags = 5;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -105,7 +109,8 @@ void Enemy45_WalkToDoorStart(Thing *t) {
 
 /* Ticks the actor's animation and, unless f2_func_00687AD0 takes over, turns it toward the point at 0xC60 and routes it
    to its handler once it is within 50 units of that point.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GoToPointWalk(ActorF2 *a) {
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     if (f2_func_00687AD0(a) == 0) {
@@ -118,7 +123,8 @@ void Zombie_GoToPointWalk(ActorF2 *a) {
 
 /* Waits unkE frames at a door (0xAD0), then sends the enemy on by what is behind it: another action when the door leads
    nowhere, its usual choice for bank 0, otherwise through the door.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_LeaveByDoor(ActorF2 *t) {
     s16 n;
     u8 bank;
@@ -145,7 +151,8 @@ void Zombie_LeaveByDoor(ActorF2 *t) {
 }
 
 /* Picks a random variant, puts the actor in action 1 with its saved substate and publishes the change.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ChooseIdleOrWalk(Thing *t) {
     if (random_number(1) & 1) {
         t->nextStep = 0;
@@ -159,7 +166,8 @@ void Zombie_ChooseIdleOrWalk(Thing *t) {
 }
 
 /* Picks a random id from a fixed list for the actor; a pick is returned 100 lower, 0 is none.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_PickIdleMotion(Thing *t) {
     IdList3 list = D_249DF0;
     s32 r = pick_random_available_motion(t, list.v);

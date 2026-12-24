@@ -43,7 +43,8 @@ void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
 }
 
 /* Asks the second processor to make a fixed-memory pipe over a block of data in its own memory, and gives its name for
-   it. In: `data`, `dtsize`, the block.
+   it. In: `buf`, where the block starts there; `bsize`, its size in bytes. The request sends these 2 numbers and gets
+   1 back: the pipe.
    Games: Both games; File 2 also has its own copy in func_00140808_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJMEM_CreateRmt

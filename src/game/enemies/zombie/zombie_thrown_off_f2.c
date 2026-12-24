@@ -35,7 +35,8 @@ void Enemy_SaveOldActionAndEnd(ActorF2 *a);
 s32 Zombie_IsDeadToRespawnB(ActorF2 *a);
 
 /* Tells whether event flag id is set in the global event-flag table (a bit array of 32 flags per word).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 EvFlagIsSet(s32 id) {
     u8 b = id;
     u32 word = gWorldState.flagBanks[6][b >> 5];
@@ -50,7 +51,8 @@ void Zone_Trigger(f32 radius, f32 *pos, ActorF2 *o, s32 kind);
    animation and, when it ends, enters action 4 step 1 (health left), 0xA (Zombie_IsDeadToRespawnB true) or 0; when
    the motion
    reaches the frame in 0x10 the actor loses 500 health, down to 1, and the effect starts.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ThrownOff(ActorF2 *a) {
     s16 value;
 
@@ -98,7 +100,8 @@ void Zombie_ThrownOff(ActorF2 *a) {
 /* Action handler: step 0 starts motion 0x18, step 1 waits for the flag of the actor's enemy set and takes its delay
    from the set, step 2 counts the delay down, and step 3 waits for the animation, turns the actor half a circle, starts
    motion 0 and saves its prior state.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitThenTurnAround(ActorF2 *a) {
     s16 delay;
 
@@ -141,7 +144,8 @@ void Zombie_WaitThenTurnAround(ActorF2 *a) {
 /* Action handler: step 0 hides the actor and starts motion 0x2F at a random frame below 70; step 1 waits for the flag
    of the actor's enemy set, then shows the actor, starts the attached effect and takes its delay from the set; step 2
    counts the delay down and enters action 4 step 4.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_AppearWithEffect(ActorF2 *a) {
     s16 delay;
 
@@ -180,7 +184,8 @@ void Zombie_AppearWithEffect(ActorF2 *a) {
 /* Action handler: step 0 starts motion 0x42 and puts the actor at z 9410; step 1 waits for the flag of the actor's
    enemy set and takes its delay from the set; step 2 counts the delay down; step 3 clears flag 8, runs the animation
    and saves the actor's prior state when it ends.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitAtFixedSpot(ActorF2 *a) {
     s16 delay;
 
@@ -224,7 +229,8 @@ void Zombie_WaitAtFixedSpot(ActorF2 *a) {
    shows the actor, starts the attached effect and takes its delay in seconds from the set; step 2 counts the delay down
    and starts motion 3 for a time set by the byte at 0xBC9; step 3 runs the animation and counts down before handing
    over to the category control handler.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitThenWalkIn(ActorF2 *a) {
     s16 delay;
 
@@ -269,7 +275,8 @@ void Zombie_WaitThenWalkIn(ActorF2 *a) {
 /* Action handler: like Zombie_WaitThenWalkIn with the hiding step starting motion 0 and the effect started at the end
    of the
    delay; step 3 saves the actor's prior state when its time is up.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitStandingThenWalkIn(ActorF2 *a) {
     s16 delay;
 
@@ -316,7 +323,8 @@ void Zombie_WaitStandingThenWalkIn(ActorF2 *a) {
 /* Action handler: step 0 hides the actor and, once the flag of its enemy set is raised, takes the delay from the set
    and publishes the action record; step 1 counts the delay down, then sets a time from the byte at 0xBC9, shows the
    actor and starts the attached effect and motion 6; step 2 saves the actor's prior state when its time is up.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_WaitThenSlowWalkIn(ActorF2 *a) {
     s16 delay;
 
@@ -356,7 +364,8 @@ void Zombie_WaitThenSlowWalkIn(ActorF2 *a) {
    and publishes the action record; step 1 counts the delay down, then shows the actor and either jumps to step 3 (room
    1, variant 1 with unk1E 1) or starts motion 3 with a time from the byte at 0xBC9; steps 2 to 5 run the animation and
    chain motion 3, motion 0x37 and the return to action 4 step 0xC.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_HideThenWalkAndGetUp(ActorF2 *a) {
     s16 delay;
 
@@ -419,7 +428,8 @@ void Zombie_HideThenWalkAndGetUp(ActorF2 *a) {
    0x33 at a random frame; step 1 waits for the flag of its enemy set, then sets the timer from the set; step 2 counts
    the timer down, raises the event flag and starts motion 0x34; step 3 waits for the animation, then enters action 1
    step 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StandThenRaiseFlag(ActorF2 *a) {
     s32 id;
 
@@ -477,7 +487,8 @@ void Zombie_StandThenRaiseFlag(ActorF2 *a) {
    the action to motion 0x34 or checks the probe result, hands over to the category control handler when nothing is hit,
    and finishes with a second probe from the actor's speed. Draft, 55 words off: the probe vectors sit at other stack
    slots (REG-ONLY, 4 attempts); next: array locals for the two vectors.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ProbeAhead(ActorF2 *a) {
     Vec3 probe;
     Vec3 hit;
@@ -523,7 +534,8 @@ void Zombie_ProbeAhead(ActorF2 *a) {
    ahead to step 2 (in room 1, variant 1 with unk1E 1) or starts motion 3 with a timer of 0xB4 over the frame divisor;
    step 1 counts the timer down and saves the prior state, step 2 starts motion 0x37 and step 3 enters action 4 step
    0xC.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ReturnWalking(ActorF2 *a) {
 
     a->moveFlags = 5;
@@ -570,7 +582,8 @@ void Zombie_ReturnWalking(ActorF2 *a) {
 
 /* Sets the actor's action 3: step 7 for kind 6 (rank 2), step 9 for kind 9 (rank 1), otherwise a step by the byte at
    0x140 (rank 1 or 2); the rank is stored at 0xBBB.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartHurtStep(ActorF2 *a) {
     a->act[0] = 3;
     a->act[2] = 0;

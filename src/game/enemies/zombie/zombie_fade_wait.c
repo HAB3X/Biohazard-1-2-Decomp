@@ -9,7 +9,8 @@
 #include "alpha_hunter_actions.h"
 
 /* Holds its motion still while the zombie's timer runs, then goes on to the next sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_FadeWait(Thing *t) {
     if (--t->timer1 <= 0) {
         t->act[2]++; /* on to the next piece */
