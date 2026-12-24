@@ -25,8 +25,8 @@ EnemyStep D_0071CEB0[12] = {
     AlphaHunter_ChaseTarget,
     AlphaHunter_ApproachTarget,
     AlphaHunter_RunAfterTargetF2,
-    func_005EAFE0,
-    func_005EB2D0,
+    AlphaHunter_HopForward,
+    AlphaHunter_BackHop,
     AlphaHunter_BackAwayStep,
     AlphaHunter_PlayMotion6ThenChoose,
     AlphaHunter_WaitAndWatch,
@@ -39,7 +39,7 @@ ActorDStep jtbl_0071CEE0[6] = {
     AlphaHunter_AttackStep1,
     AlphaHunter_AttackStep2F2,
     AlphaHunter_AttackStep3,
-    func_005EBF50,
+    (ActorDStep)AlphaHunter_TurnAndPounce,
     AlphaHunter_AttackStep5,
 };
 

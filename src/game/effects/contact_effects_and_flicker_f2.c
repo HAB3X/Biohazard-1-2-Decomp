@@ -66,7 +66,7 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
         }
         break;
     case 7:
-        func_005B06E0(o);
+        Effect_SpawnBurst72To75(o);
         break;
     case 8:
         e = (SizedEffect *)Effect_Spawn(m, pos, 0, 0x73, 0, 0x1A193, Effect_UpdateSimple);

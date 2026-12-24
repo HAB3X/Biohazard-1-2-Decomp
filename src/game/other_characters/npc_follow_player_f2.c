@@ -55,7 +55,7 @@ void Npc_StepFollowPlayer(Npc *n) {
         n->followWait = 0;
         return;
     }
-    if ((p->status & 0x02000000) && func_006F99C0(n) != 0) {
+    if ((p->status & 0x02000000) && Npc_FollowThroughDoor(n) != 0) {
         return;
     }
     if (d > 100.0f) {

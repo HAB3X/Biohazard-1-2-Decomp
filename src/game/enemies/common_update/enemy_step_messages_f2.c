@@ -258,6 +258,43 @@ ActorF2 *Enemy_ApplySlideMsg71(NetRecord *rec, SlideMsg *m) {
     return e;
 }
 
+/* Applies a message that gives an enemy its action, its step and a wait: it slides to the place in the message when it
+   can, else it is put there.
+   File 2 only. */
+ActorF2 *Enemy_ApplySlideStepMsg(NetRecord *rec, SlideStepMsg *m) {
+    ActorF2 *e;
+    u16 i;
+
+    rec->posX = m->pos[0];
+    rec->posY = m->pos[1];
+    rec->posZ = m->pos[2];
+    rec->heading = m->yaw;
+    if ((e = (ActorF2 *)Enemy_FindActiveOfSet(rec)) == NULL) {
+        return NULL;
+    }
+    e->timer1 = m->wait;
+    e->act[0] = m->action;
+    e->act[1] = m->step;
+    e->act[2] = 0;
+    e->act[3] = 0;
+    for (i = 0; i < 4; i++) {
+        e->unkCDA[i] = e->act[i];
+    }
+    e->unkCDE = 0;
+    e->unkCE0 = m->wait;
+    e->unkCD6 = m->yaw;
+    e->unkCBC[0] = m->pos[0];
+    e->unkCBC[1] = m->pos[1];
+    e->unkCBC[2] = m->pos[2];
+    if (Enemy_CanSlideToSavedPose(e)) {
+        Enemy_StartSlideToSavedPose(e);
+    } else {
+        e->rot[1] = e->unkCD6;
+        *(Vec3 *)e->pos = *(Vec3 *)e->unkCBC;
+    }
+    return e;
+}
+
 /* Writes the enemy's place, heading, health, actions, target and goal into the message and its set.
    File 2 only. */
 void Enemy_WriteGoalStepMsg(ActorF2 *o, NetRecord *rec) {

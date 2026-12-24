@@ -28,6 +28,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Actor_FindPlayerBehind` | Returns the index of the first of the four players behind the actor, within 500 units, that the actor may act on, or -1 (it turns the actor half round for the ... |
 
+### [motion_step_floor_effects.c](motion_step_floor_effects.c)
+
+| Function | What it does |
+|---|---|
+| `Scr_MotionStepSpawningFloorEffects` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts effect 0x81 on the floor under two bones of ... |
+
 ### [room_model_turn.c](room_model_turn.c)
 
 | Function | What it does |
@@ -271,6 +277,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Script_SetRoomBit` | Script op: sets bit args[0] in the 12-byte row of D_0048AFB2 for the current area |
 | `script_op_restart_kind5_zone` | Room script command, restart type five byte parameter |
 | `Script_KillPlayer` | Script command: kills the given player |
+| `Script_SetPlayerRow` | Script op: for each player whose byte at 0xBB0 equals the op's byte at +0, records the op's bytes at +4 and +8 in that player's row and, when the player's kind ... |
 | `Scr_PlaySound` | Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4 means our own) or at the position from +8 on (mode 2) |
 | `Scr_NewModelCallbackTask` | Creates a callback task bound to the room script model named by args[0] (through the script's byte table at 0x8004), with the task's fields filled from the ... |
 | `func_0066FC30` | Script command: runs a scene routine |
@@ -311,7 +318,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `func_006DE5A0` | Whether this player owns the actor's room, where the session asks for an owner |
 | `func_006DEF60` | Returns 0 |
 
-Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `Script_RemoveNpc`, `func_00671450`.
+Drafts that do not match the game yet: `func_0066B860`, `Script_RemoveNpc`, `func_00671450`.
 
 ### [scripts_2.c](scripts_2.c)
 
@@ -504,8 +511,6 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `script_op_set_item_count_capped` | script_op_set_item_count_capped: room script command, set resource quantity with cap |
 | `Scr_SetFlagIfHasItem` | Script op: sets or clears a bit of the session flag words according to Char_FindItemSlot on the local player |
 | `func_006D1360` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the current frame and act[1], waits for the animation and the view check, then hands over to ... |
-| `Scr_MotionStepSpawningFloorEffects` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts effect 0x81 on the floor under two bones of ... |
-| `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like func_006D2C90 it crouches, leaps up and comes down, but each time it comes down on the next waypoint of its route ... |
 | `func_006D0150` | Sets up an enemy of the kind Enemy_RecoverFromHit finishes: targets the first player in play (D_0023C028), builds its matrix, shows it, starts motion 0, sets ... |
 
 ### [scripts_12_f2.c](scripts_12_f2.c)
@@ -728,6 +733,12 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 | Function | What it does |
 |---|---|
 | `Zone_StartInteractionForCharacter` | Starts what a zone of a given kind asks of the character that steps into it: kinds 3 and 4 start a timed job; kinds 2, 13, 14, 26, 27, 31, 33 and 34 aim the ... |
+
+### [thanatos_leap_along_route.c](thanatos_leap_along_route.c)
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like func_006D2C90 it crouches, leaps up and comes down, but each time it comes down on the next waypoint of its route ... |
 
 ### [tick_actor_follow_target_f2.c](tick_actor_follow_target_f2.c)
 

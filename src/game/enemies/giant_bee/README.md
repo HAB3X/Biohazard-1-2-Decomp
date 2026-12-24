@@ -179,6 +179,12 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 | `GiantBee_SteerTowardPoint` | Flies on level in its flight heading and turns that heading toward the given point, unless the point is near or almost straight ahead |
 | `GiantBee_Bob` | Bobs up and down: mode 0 starts it from the given row of its bob tables, any other mode moves it one frame on; it never sinks through the floor and reverses ... |
 
+### [giant_bee_update.c](giant_bee_update.c)
+
+| Function | What it does |
+|---|---|
+| `GiantBee_Update` | Runs one frame of the giant bee: updates target tracking, answers pending hits, dispatches the current action, clamps wall and ceiling height limits, commits ... |
+
 ### [giant_bee_wall_falls_f2.c](giant_bee_wall_falls_f2.c)
 
 **File 2 only.**
@@ -216,7 +222,6 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 
 | Function | What it does |
 |---|---|
-| `GiantBee_Update` | Runs one frame of the giant bee: updates target tracking, answers pending hits, dispatches the current action, clamps wall and ceiling height limits, commits ... |
 | `GiantBee_Init` | Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or ceilings, or dead/hidden state from its ... |
 
 ### [wall.c](wall.c)

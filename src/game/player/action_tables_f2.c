@@ -77,7 +77,7 @@ CharStep jtbl_006DED10[226] = {
     Char_HideAtAction1Step30,
     actor_action_one_step31_motion2017,
     Char_StepStand,
-    func_00647EA0,
+    Char_StepDoorAlign,
     (CharStep)Player_LiftWait,
     f2_func_006482D0,
     func_006487D0,
@@ -121,7 +121,7 @@ CharStep jtbl_006DED10[226] = {
     actor_action_one_step5a_halfturn,
     Char_GoThroughDoor,
     (CharStep)Player_LiftArrive,
-    func_00647EA0,
+    Char_StepDoorAlign,
     f2_func_006482D0,
     actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate,
     /* 0x60 to 0x6F */
@@ -210,7 +210,7 @@ CharStep jtbl_006DED10[226] = {
     Char_HoldAtGrid,
     Char_StepTakeHoldToPush,
     /* 0xB0 to 0xBF */
-    func_0060A650,
+    Char_PushGridWithSound,
     Char_StepLetGoOfRoomModel,
     func_0060ABC0,
     Char_StepHitByOwnDoor,
@@ -259,7 +259,7 @@ CharStep jtbl_006DED10[226] = {
     Char_WalkToDoorSpotThenPlayMotionF2,
     Char_StepReleasePair,
     play_descriptor2e3_turn_half_circle,
-    func_0054E290,
+    Char_WalkToSpotThenHoldMotionWithFlag,
     /* 0xE0 to 0xE1 */
     delay_resource_release,
     Char_StepPlayAtSpot,

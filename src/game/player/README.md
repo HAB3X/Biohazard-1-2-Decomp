@@ -717,7 +717,6 @@ Drafts that do not match the game yet: `Pick_Step`, `func_0070D990`.
 | `override_hit_reaction` | Replaces the pending hit reaction of some hit classes with a fixed action (a fall, a recoil or a stagger), returning 1 when it did; class 0x28 just clears the ... |
 | `ready_held_item_use` | While in action 5, presses the 0x440 buttons for a computer-controlled partner, and when the held item's row allows it sets the 0x80 bit of unkCDD and returns 1 |
 | `prepare_contact_alignment` | Prepares an alignment target at the given radius from the contact point, facing the contact normal's direction; with a tolerance it refuses (returning 0) when ... |
-| `Player_BecomeZombie` | Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dropping its held items), and announces the state ... |
 | `reset_player_frame_and_step` | Clears the transient per-frame fields of a player (draw flags, held item slot, item action, hit counters), gives it a shadow unless the room has none, wipes a ... |
 | `Players_AfterUpdate` | Once a frame, after the players' update: their motions, and the play record |
 | `advance_item_use_phase_a` | Uses the held item when the use animation reaches its event frame, then ends the action early once the item stack is full or its use is done |
@@ -1336,6 +1335,12 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `classify_timed_claim_slot_against_local` | Mark i's state for us: 0 ours (online, only when its value is up to date), else 2 when gClaimTimes has it, 1 when not |
 
 Drafts that do not match the game yet: `Net_RecvFlagMsg`.
+
+### [player_become_zombie.c](player_become_zombie.c)
+
+| Function | What it does |
+|---|---|
+| `Player_BecomeZombie` | Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dropping its held items), and announces the state ... |
 
 ### [player_following_effects.c](player_following_effects.c)
 

@@ -50,7 +50,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 
 #ifdef VERSION_F2
 /* File 2's hit check, as AlphaHunter_TakeHit is File 1's (still assembly). */
-s32 func_005EFDC0(Thing *t);
+s32 AlphaHunter_TakeHit(Thing *t);
 #include "actord.h"
 void AlphaHunter_ApplyAimTurns(ActorD *a);
 #endif

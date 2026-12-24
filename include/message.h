@@ -153,8 +153,8 @@ typedef struct {
     u8 unk10[0x18 - 0x10];
     s16 rot[3];         /* 0x18 */
     u8 unk1E[2];
-    s32 x;              /* 0x20: (floats, copied as words) */
-    s32 y;              /* 0x24 */
+    f32 x;              /* 0x20 */
+    f32 y;              /* 0x24 */
     f32 z;              /* 0x28 */
     u8 unk2C[0x70 - 0x2C];
     u8 model[0x878 - 0x70];     /* 0x70: its model (released with release_model_and_node_ownership) */
@@ -177,8 +177,14 @@ typedef struct {
     u8 unk0;
     u8 op;              /* 0x01: 0 place, 1 show/hide, 2 unk117C, 3 attach */
     u16 time;           /* 0x02 */
-    s32 a;              /* 0x04 */
-    s32 b;              /* 0x08 */
+    union {
+        s32 a;          /* 0x04 */
+        f32 x;          /* (op 0) where it is put */
+    };
+    union {
+        s32 b;          /* 0x08 */
+        f32 y;
+    };
     f32 z;              /* 0x0C */
     s16 ang[3];         /* 0x10: degrees */
     u8 unk16[0x20 - 0x16];

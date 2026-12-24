@@ -30,8 +30,7 @@ void publish_base_lighting_block(void);
 s16 RoomModel_LoadBlockSet(ItemObj *o, s16 id);
 void Actor_DrawByKind(void *o);
 void ItemActor_WaitToShow(Obj250L *o);
-void func_005B1910(ItemObj *o, void *x);
-
+void Item_SpawnPickUpEffect();
 
 /* One entry of the 0x81-entry table at gItemTypeProps (8 bytes). */
 typedef struct {
@@ -82,7 +81,8 @@ void RoomItem_DrawLit(RenderQueueEntry *q) {
 }
 
 /* Makes the thing of an item that starts later: model id, update activate_delayed_item_at_zero, its animation at
-   `frame` (half of it at 30 frames a second), and x for func_005B1910. Returns NULL when there is no thing free.
+   `frame` (half of it at 30 frames a second), and x for Item_SpawnPickUpEffect. Returns NULL
+   when there is no thing free.
    File 2 only. */
 ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
     ItemObj *o;
@@ -111,12 +111,13 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
     o->scale[1] = 1.0f;
     o->scale[0] = 1.0f;
     flmatInit(o->mat);
-    func_005B1910(o, x);
+    Item_SpawnPickUpEffect(o, x);
     return o;
 }
 
 /* Makes the thing of an item in a room: model id, update ItemActor_WaitToShow, its animation at `frame` (half of it
-   at 30 frames a second), and x for func_005B1910. Returns NULL when there is no thing free.
+   at 30 frames a second), and x for Item_SpawnPickUpEffect. Returns NULL
+   when there is no thing free.
    File 2 only. */
 ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     ItemObj *o;
@@ -145,7 +146,7 @@ ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     o->scale[1] = 1.0f;
     o->scale[0] = 1.0f;
     flmatInit(o->mat);
-    func_005B1910(o, x);
+    Item_SpawnPickUpEffect(o, x);
     return o;
 }
 

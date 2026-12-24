@@ -178,8 +178,8 @@ game	0054F940	98	Eff_SpawnBoneFollow65	C	620B70 621600 560400 620C50
 game	0054FAD0	72	Eff_StepBoneFollow65Children	C	620DA0 5E5BC0
 game	0054FBF0	312	update_child_resource65_delay_follow_and_detach_work_candidate	left	621540 620530 560080 560430 54FAD0 6214C0
 game	005500D0	82	update_camera_adjusted_effect	C	621540 620530 620ED0 6214C0
-game	00550220	416	func_00550220	C	540700 590B40
-game	005508A0	276	func_005508A0	left	540CC0
+game	00550220	416	Char_StartThroughDoor	C	540700 590B40
+game	005508A0	276	Actor_PlaceAtSwitch	C	540CC0
 game	00550CF0	103	Zone_PlaceActorAtLift	C	
 game	00550E90	32	Zone_GetKind6Value	C	
 game	00550F10	105	Zone_CheckLiftFloor	C	550E90
@@ -1443,9 +1443,9 @@ game	005BDC20	21	Msg_StartCuePlayback	C	5BCEA0
 game	005BDC80	29	Msg_RunFrame	C	5BF080 5BF2A0 5BF200 5BF480
 game	005BDD00	2	Msg_RunEmptySlot	C	
 game	005BDD10	98	Msg_RunSectionMoves	C	67FEB0 5903E0
-game	005BDEA0	84	Msg_RunSetMoves	left	5BDFF0
+game	005BDEA0	84	Msg_RunSetMoves	C	5BDFF0
 game	005BDFF0	305	Msg_ApplyActorCommand	C	5A5FC0 64A980
-game	005BE4C0	248	Msg_RunActorMoves	left	5417C0
+game	005BE4C0	248	Msg_RunActorMoves	C	5417C0
 game	005BE8A0	79	Msg_RunEffects	C	5479C0 650200 5BF410
 game	005BE9E0	61	Msg_RunLightChanges	C	681570
 game	005BEAE0	91	MsgPlay_RunDueActions	C	

@@ -73,9 +73,8 @@ void GiantBee_WanderInAir(Thing *t) {
     }
 }
 
-#ifdef VERSION_F1
 /* Action 3, step 10. Falls from the air to the floor, plays death motions, and enters action 4.
-   File 1 only. */
+   Both games. */
 void GiantBee_DieInAir(Thing *t) {
     GiantBeeWork *bee = (GiantBeeWork *)t;
 
@@ -99,6 +98,9 @@ void GiantBee_DieInAir(Thing *t) {
             } else {
                 t->act[2]++;
             }
+#ifdef VERSION_F2
+            GiantBee_NoteWaterBelow(t);
+#endif
         }
         break;
     case 2:
@@ -114,6 +116,9 @@ void GiantBee_DieInAir(Thing *t) {
         if (!(bee->floorY < t->pos[1])) {
             t->pos[1] = bee->floorY;
         }
+#ifdef VERSION_F2
+        GiantBee_PlaySplashSound(t);
+#endif
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
@@ -134,16 +139,34 @@ void GiantBee_DieInAir(Thing *t) {
         break;
     case 5:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+#ifdef VERSION_F2
+        if (t->timer1 > 0) {
+            t->timer1--;
+            break;
+        }
+        if (t->color[0] < 8) {
+            t->color[0] = 0;
+            t->visible = 0;
+            t->noFloor = 0;
+            if (gEnemySets[t->set].staysDead == 1) {
+                GiantBee_StartAction(t, 4, 2);
+            } else {
+                GiantBee_StartAction(t, 4, 0);
+            }
+        } else {
+            t->color[0] -= 8;
+        }
+        t->color[3] = t->color[1] = t->color[2] = t->color[0];
+#else
         if (--t->timer1 <= 0) {
             t->act[2] = 3;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
+#endif
         break;
     }
 }
-
-#endif
 
 /* Answers a hit, starts the hurt or death reaction, and marks its enemy set dead when killed.
    When it is hit in action 3, File 2 also runs the death check.

@@ -64,7 +64,7 @@ void Licker_GlideToSentPose(Thing *t);
 /* Attacks. */
 void Licker_MeleeAttackStep(Thing *t);
 void Licker_PounceStep(Thing *t);
-void Licker_HoldTargetStep(Thing *t);
+void Licker_HoldTargetStep();
 
 /* After a hit. */
 void Licker_Flinch(Thing *t);
@@ -105,7 +105,7 @@ void Licker_GlideToSavedPointStep(ActorD *a);
 /* Attacks. */
 void Licker_MeleeAttackStep(ActorD *a);
 void Licker_PounceStep(Thing *t);
-void func_005FA7B0(ActorD *a);
+void Licker_HoldTargetStep();
 
 /* After a hit. */
 void Licker_Flinch(ActorD *a);

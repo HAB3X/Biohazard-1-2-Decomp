@@ -36,6 +36,7 @@
 #include "crow_attack_steps_f2_decls.h"
 #include "trigger_zones_decls.h"
 #include "game_enemies_crow_decls.h"
+#include "crow_attack_steps_f2_names.h"
 
 /* Attack step 0 of the crow: runs the function of its current sub-step (there are six).
    File 2 only. */
@@ -198,6 +199,73 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             Crow_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Crow_StartActionF2(t, 1, 8);
+            CROW_PECK_DONE(t);
+        }
+        break;
+    }
+}
+
+/* The second copy of the crow holds on to the player it caught and pecks: three pecks (motions 14 and 9) kept at the
+   player's head by Enemy_StayAtTargetHead, then it lets go in motion 15 and goes back to action 1, step 8.
+   File 2 only. */
+void Crow_PeckGrabbedPlayer2(Thing *t) {
+    Thing *target = t->target;
+
+    t->enemyFlags |= 0x2000; /* File 2 marks the peck while it runs, and has no empty-target test */
+    if (target->motionKind != 0xB0 && t->act[2] > 1 && t->act[2] < 4) {
+        Enemy_EnterActionStep(t, 1, 8);
+        CROW_PECK_DONE(t);
+    }
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->timer2 = 60 / gFrameStep;
+        break;
+    case 1:
+        if (target->motionKind == 0xB0) {
+            t->act[2]++;
+            t->timer0 = 3;
+            Enemy_StayAtTargetHead(t);
+            t->rot[0] = 0;
+            t->timer1 = 2;
+            Crow_SetMotionCopyF2(t, 14, 0.0f);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Effect_SpawnFallingSpinners(t, 1);
+        } else if (--t->timer2 <= 0) {
+            Enemy_EnterActionStep(t, 1, 8);
+        }
+        break;
+    case 2:
+        Enemy_StayAtTargetHead(t);
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1 && --t->timer1 <= 0) {
+            t->timer0--;
+            if (t->timer0 <= 0 || (t->timer0 < 2 && t->grabAnswer == 4)) {
+                t->act[2] += 2;
+                target->grabAnswer = 0x63;
+                Crow_SetMotionCopyF2(t, 15, 0.0f);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            } else {
+                t->act[2]++;
+                Crow_SetMotionCopyF2(t, 9, 0.0f);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Effect_SpawnFallingSpinners(t, 1);
+            }
+        }
+        break;
+    case 3:
+        Enemy_StayAtTargetHead(t);
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+            t->act[2] = 2;
+            t->timer1 = 2;
+            Crow_SetMotionCopyF2(t, 14, 0.0f);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        }
+        break;
+    case 4:
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+            Crow_SetMotionCopyF2(t, 7, 20.0f);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Enemy_EnterActionStep(t, 1, 8);
             CROW_PECK_DONE(t);
         }
         break;

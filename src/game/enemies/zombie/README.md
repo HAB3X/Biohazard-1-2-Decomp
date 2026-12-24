@@ -263,6 +263,8 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 | `glide_actor_to_stored_point` | Action 1, step 8: slides to a saved place over 20 frames (position and heading in equal parts), in motion 1, or 2 when it is far, then goes back to the saved ... |
 | `dispatch_step_5E5ED0` | Action 2, attacking: shows it and runs the function of its current step |
 | `turn_to_target_then_play_motion` | Action 2, step 0: attacks in motion 0xF, or 6 by its random variant (0xC), turning to its target between frames 6 and 16; then starts action 1, step 7 |
+| `Enemy45_AttackFirst` | Action 2, step 1: attacks in motion 5, turning to its target between frames 6 and 16; then starts action 1, step 7 |
+| `Enemy45_AttackSecond` | Action 2, step 4: attacks in motion 8, turning to its target between frames 6 and 16; then starts action 1, step 2 |
 | `dispatch_step_5E6640` | Action 3, hurt: sets flag 0x10 of its enemy set and runs the function of its current step |
 | `Zombie_TurnAndRecoil` | Action 3, step 0: turns to whoever hit it and plays motion 0xA; then it dies (action 4, step 0) when it has no health left, goes for a target it can reach, or ... |
 | `Enemy45_HurtSecondSlot` | Action 3, step 2: the same as step 1 |
@@ -312,7 +314,7 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 | `Zombie_WalkOutOfDoor` | Action 7, step 5: takes it out of play (flags, byte 0x32 at 0xFF) and runs the function of its current sub-step |
 | `Zombie_ReturnToRoom` | Action 10, coming back into the room: runs the function of its current step |
 
-Drafts that do not match the game yet: `Enemy45_AttackFirst`, `Enemy45_AttackSecond`, `Enemy45_IsStrongerHit`.
+Drafts that do not match the game yet: `Enemy45_IsStrongerHit`.
 
 ### [zombie_chase_f2.c](zombie_chase_f2.c)
 
@@ -384,7 +386,6 @@ Drafts that do not match the game yet: `Enemy45_AttackFirst`, `Enemy45_AttackSec
 | `Zombie_GrabCWaitForHold` | Action 2, step 2, sub-step 1: waits for its target to be held, then starts its grab motion and moves to a spot beside it; gives up after its wait |
 | `Zombie_PlacedGrabWait` | Action 2, step 8, sub-step 1: waits for its target to be held, then starts its grab motion at a spot beside it; gives up after its wait and goes to step 7 |
 | `Zombie_StepBackAndDie` | Moves the zombie four units back along its facing while its motion plays; when it ends the zombie dies: its enemy set is marked dead and it goes to the down ... |
-| `Zombie_LieThenGetUp` | Action 4 (down): lies in its waiting motion; when its enemy set's timer runs out it gets up (action 4, step 3) |
 | `Zombie_WalkToDoorSpot` | Action 7 (door): turns toward the stored heading and moves five units a frame toward the stored point until it is within five units, then steps its motion |
 | `Zombie_WaitInDoorway` | Action 7 (door): holds its pose, tells the other players where it is every 60 frames and moves on when the door interaction ends |
 | `Zombie_AppearSequence` | Shows the zombie and plays three motions in turn (get up, walk, and the last one), then goes to action 4, step 0xC |
@@ -567,6 +568,18 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 |---|---|
 | `Zombie_LieForTenUpdates` | Plays its lying motion for ten updates, then picks what to do next |
 | `Zombie_WalkRouteGoalUntilWait` | Walks the zombie toward its route goal until its wait ends, then picks what to do next; when it has a target it goes on to the next sub-step |
+
+### [zombie_lie_downed.c](zombie_lie_downed.c)
+
+| Function | What it does |
+|---|---|
+| `Zombie_LieDowned` | Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner allows it) and, at step 3, refills its health ... |
+
+### [zombie_lie_then_get_up.c](zombie_lie_then_get_up.c)
+
+| Function | What it does |
+|---|---|
+| `Zombie_LieThenGetUp` | Action 4 (down): lies in its waiting motion; when its enemy set's timer runs out it gets up (action 4, step 3) |
 
 ### [zombie_lying_and_grab_pull_f2.c](zombie_lying_and_grab_pull_f2.c)
 
@@ -774,7 +787,6 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_GoSlopePlusLoop` | Action 1, step 0xF: steps its motion and turns toward its destination until it faces it |
 | `Zombie_GoSlopeMinusLoop` | Action 1, step 0x10: steps its motion and turns toward its destination the other way until it faces it |
 | `Zombie_GoAroundObstacleStart` | Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it picks the next point on the way round, then starts ... |
-| `Zombie_LieDowned` | Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner allows it) and, at step 3, refills its health ... |
 | `Zombie_ComeInDoorStart` | Action 7: places the zombie at its saved place (plus a random sideways offset), then picks its step from the door request waiting for it |
 | `Zombie_ComeInLinkedDoorStart` | Action 7: like Zombie_ComeInDoorStart for a linked door: first resolves where the door leads and, for the first kind of link, tests a zone 60 units ahead of ... |
 

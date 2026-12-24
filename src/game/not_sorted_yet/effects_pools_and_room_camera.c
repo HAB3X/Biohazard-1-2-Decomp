@@ -50,6 +50,9 @@
 #include "effects_pools_and_room_camera_decls.h"
 #include "enums/condition.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "effects_pools_and_room_camera_f2_names.h"
+#endif
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
@@ -332,17 +335,19 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
     }
 }
 
-#ifdef VERSION_F1
 /* Motion kind 0x10 at a spot: walks to it (unless within 40), slides into place on motion D_006D54D0, plays D_006D54E0
    and holds it for 434 frames (217 at double speed), putting on player flag unkAD6 (below 0x200) for our player,
    then plays D_006D54F0 and stands. A motion change makes it stand.
-   File 1 only. */
+   Both games. */
 void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
     o->moveFlags |= 0x1D;
     o->unk31[1] = 0xFF;
+#ifdef VERSION_F2
+    o->status |= 0x800;
+#endif
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
         o->actionFlags &= ~1;
@@ -378,22 +383,34 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
             o->act[2] = 2;
         }
         break;
+#ifdef VERSION_F2
     case 2:
+        o->act[2]++;
+        Char_StartMotion(o, 0x2051, 0.0f, ((ActorF2 *)o)->unkBB2 == 2 ? -16.0f : -8.0f);
+        break;
+    case 3:
+        if (((ActorAltF2 *)o)->unk1F1 & 0x10) {
+            o->act[2]++;
+        }
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        break;
+#endif
+    case VER(2, 4):
         o->act[2]++;
         o->motionKind = 0x10;
         o->motionSpeed = 1.0f;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54D0);
+        Char_StartMotionRef(o, 0.0f, VER(10.0f, -8.0f), D_006D54D0);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->unk_C4E = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
-        flvecRotY(v, D_00239D30 * (f32)(s32)(u16)o->moveHeading / 65536.0f);
+        flvecRotY(v, VER(D_00239D30, kGpTwoPi) * (f32)(s32)(u16)o->moveHeading / 65536.0f);
         ((Vec3 *)o->moveStart)->x += ((Vec3 *)v)->x;
         ((Vec3 *)o->moveStart)->y += ((Vec3 *)v)->y;
         ((Vec3 *)o->moveStart)->z += ((Vec3 *)v)->z;
         break;
-    case 3:
+    case VER(3, 5):
         if (o->timer3 != 0) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
@@ -411,38 +428,38 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
             o->act[2]++;
         }
         break;
-    case 4:
+    case VER(4, 6):
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54E0);
+        Char_StartMotionRef(o, 0.0f, 4.0f, VER(D_006D54E0, D_006D54D0 + (o->act[3] != 0 ? 2 : 1) * 8));
         Actor_SetTrackRestartMarks(o);
         if (*(u16 *)o->unkAD6 < 0x200 && o->kind == gGamePlayerNo[0]) {
             PlayerFlag_Put(*(u16 *)o->unkAD6, 1, o->kind);
         }
         o->timer0 = gOptions.halfRate ? 0xD9 : 0x1B2;
         break;
-    case 5:
+    case VER(5, 7):
         Actor_AdvanceMotionTracks(o, 1.0f);
         if (o->timer0-- == 0) {
             o->act[2]++;
         }
         break;
-    case 6:
+    case VER(6, 8):
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
-    case 7:
+    case VER(7, 9):
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54F0);
         break;
-    case 8:
+    case VER(8, 10):
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 0xFF;
         }
         break;
-    case 9:
+    case VER(9, 11):
     case 0xFF:
         o->motionKind = 0;
         o->actionFlags &= ~1;
@@ -451,12 +468,11 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Char_StartMotion(o, 0x2050, 0.0f, VER(10.0f, -8.0f));
         Actor_SetTrackRestartMarks(o);
         break;
     }
 }
-#endif
 
 /* Returns the room model number for entry id (below 16) of the room data's first table; 0 for a higher id.
    File 1 only. */

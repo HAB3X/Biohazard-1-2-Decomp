@@ -16,6 +16,9 @@
 #include "enums/character.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "player_4_f2_names.h"
+#endif
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
@@ -1268,7 +1271,7 @@ void Npc_SendActionToOthers(Npc *o, u8 kind) {
 }
 
 /* Receives an NPC's state message (Npc_SendActionToOthers's kinds) into its gNpcRecords record and the NPC.
-   File 1 only. */
+   Both games. */
 void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     u8 kind = msg->kind;
     s32 from = msg->from;
@@ -1279,15 +1282,24 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     ActorRec *t = NULL;
 
     for (i = 0; i < 64; i++) {
-        if (b->model == ((ActorRec *)gNpcRecords)[i].model) {
+        if (VER(b->model == ((ActorRec *)gNpcRecords)[i].model,
+                b->model == ((ActorRec *)gNpcRecords)[i].model && ((ActorRec *)gNpcRecords)[i].unk2[1] == 0)) {
             t = &((ActorRec *)gNpcRecords)[i];
+#ifdef VERSION_F2
+            break;
+#endif
         }
     }
+#ifdef VERSION_F2
+    if (t == NULL) {
+        return;
+    }
+#endif
     n = gNpcList;
     found = NULL;
     if (gGame.msgPlaying == 0) {
         while (n != NULL) {
-            if (n->active && n->npcModel == b->model) {
+            if (VER(n->active && n->npcModel == b->model, n->active && n->npcModel == b->model && i == n->slot)) {
                 found = n;
                 break;
             }
@@ -1295,7 +1307,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
         }
     }
     n = found;
-    if (t != NULL && t->unk30 != 4 && t->unk30 != 7) {
+    if (VER(t != NULL && t->unk30 != 4 && t->unk30 != 7, t->unk30 != 4 && t->unk30 != 7)) {
         switch (kind) {
         case 0:
             if (from == gGame.playerNo) {
@@ -1318,7 +1330,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->hp = t->unk16;
             n->condition = b->b7;
             if (n->state == 5 && t->unk30 != 5) {
-                n->status &= ~0x01000000;
+                n->status &= ~VER(0x1000000, 0x4000);
             }
             n->phase = t->unk28;
             n->state = t->unk30;
@@ -1350,23 +1362,23 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                     n->pos[1] = t->pos.y;
                     n->pos[2] = t->pos.z;
                     n->rot[1] = t->unk14;
-                } else if (!(n->status & 0x80000)) {
+                } else if (!(n->status & VER(0x80000, 0x8000000))) {
                     if (kind == 5) {
                         n->pos[0] = t->pos.x;
                         n->pos[1] = t->pos.y;
                         n->pos[2] = t->pos.z;
                         n->rot[1] = t->unk14;
                     } else {
-                        Char_StartPush(&n->person, &t->pos, 15);
+                        VER(Char_StartPush, Char_SetPushTo)(&n->person, &t->pos, 15);
                         n->pushEndHeading = t->unk14;
                         n->rot[1] = t->unk14;
                     }
                 }
                 if (n->state == 5 && t->unk30 != 5) {
-                    n->status &= ~0x01000000;
+                    n->status &= ~VER(0x1000000, 0x4000);
                 }
-                n->unk1020 = t->unk24;
-                n->unk101F = t->unk25;
+                VER(n->unk1020, n->unk1022) = t->unk24;
+                VER(n->unk101F, n->unk1021[0]) = t->unk25;
                 if (n->phase != t->unk28) {
                     n->phase = t->unk28;
                     n->state = t->unk30;
@@ -1391,7 +1403,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 break;
             }
             n->state = 5;
-            n->unk1154 = t->unk21;
+            VER(n->unk1154, n->f2_doorTarget) = t->unk21;
             n->room = t->room;
             n->visible = 0;
             n->scriptStep[0] = 0;
@@ -1399,7 +1411,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->scriptStep[2] = 0;
             n->scriptStep[3] = 0;
             n->way = 0x10;
-            n->status &= ~0x80000;
+            n->status &= ~VER(0x80000, 0x8000000);
             break;
         case 3:
             if (from == gGame.playerNo) {
@@ -1418,7 +1430,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 n->visible = 1;
             }
             if (n->state == 5 && t->unk30 != 5) {
-                n->status &= ~0x01000000;
+                n->status &= ~VER(0x1000000, 0x4000);
                 n->state = t->unk30;
                 n->scriptStep[0] = 0;
                 n->scriptStep[1] = 0;
@@ -1426,8 +1438,8 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 n->scriptStep[3] = 0;
             }
             n->room = t->room;
-            n->unk1020 = t->unk24;
-            n->unk101F = t->unk25;
+            VER(n->unk1020, n->unk1022) = t->unk24;
+            VER(n->unk101F, n->unk1021[0]) = t->unk25;
             break;
         case 4:
             t->unk30 = b->u.k1.state;
@@ -1459,7 +1471,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             t->pos.z = b->u.k7.pos[2];
             t->model = b->model;
             if (n != NULL) {
-                Char_StartPush(&n->person, &t->pos, 15);
+                VER(Char_StartPush, Char_SetPushTo)(&n->person, &t->pos, 15);
             }
             t->unk1E = 0;
             break;
@@ -1487,8 +1499,8 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 n->pos[1] = t->pos.y;
                 n->pos[2] = t->pos.z;
                 n->rot[1] = t->unk14;
-            } else if (!(n->status & 0x80000)) {
-                Char_StartPush(&n->person, &t->pos, 15);
+            } else if (!(n->status & VER(0x80000, 0x8000000))) {
+                VER(Char_StartPush, Char_SetPushTo)(&n->person, &t->pos, 15);
                 n->pushEndHeading = t->unk14;
                 n->rot[1] = t->unk14;
             }
@@ -1497,7 +1509,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->condition = b->b7;
             n->unk113C = b->u.k6.b;
             if (n->state == 5 && t->unk30 != 5) {
-                n->status &= ~0x01000000;
+                n->status &= ~VER(0x1000000, 0x4000);
             }
             if (n->phase != t->unk28) {
                 n->phase = t->unk28;

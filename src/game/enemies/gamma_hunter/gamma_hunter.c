@@ -34,7 +34,9 @@
 #include "regis_licker.h"
 #include "enums/act_gamma_hunter.h"
 #include "gamma_hunter_decls.h"
-
+#ifdef VERSION_F2
+#include "gamma_hunter_f2_names.h"
+#endif
 
 /* Action 1, step 3: idles (with the treading-water motion when it is in water) and, when the motion ends, chooses
    its next action toward its target.
@@ -97,14 +99,13 @@ void GammaHunter_BehindAttackStep(Thing *t) {
     }
 }
 
-#ifndef VERSION_F2
 /* Action 2, step 1: lunges out of the water at its target. When something lies between them it comes up 50 units
    off that surface, 170 below the floor above the target, facing that surface, and lunges (motion 0x11), hitting with
    bank 0x4E from frame 16 for a few frames more (D_0023A838, by gOptionsHalfRate) and grabbing a target it can take
    (action 2, step 2). Then it springs back down under the water over 16 game frames (motion 0x12) and goes back to
    action 1, step 3; with nothing in the way it goes straight back.
    File 2 hits with bank 0x4F and also sets status bit 0x2000 when it grabs.
-   File 1 only. */
+   Both games. */
 void GammaHunter_LungeFromWaterStep(Thing *t) {
     GammaAmbushView *v = (GammaAmbushView *)t;
     GammaReach reach = D_0023A838;
@@ -152,7 +153,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
             Sound_StartFromBank(t, VER(0x4E, 0x4F), 1);
             break;
         }
-        if (v->canGrab == 1 && Enemy_TakeCandidateTarget(t)) {
+        if (v->canGrab == 1 && VER(Enemy_TakeCandidateTarget, Enemy_TakeCachedTarget)(t)) {
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
 #endif
@@ -182,7 +183,6 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         break;
     }
 }
-#endif
 
 #ifdef VERSION_F2
 /* Action 2, step 2. Traces wall clearance behind its target, pulls into alignment over 5 ticks in motion 0x11, then

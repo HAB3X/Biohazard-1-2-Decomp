@@ -469,12 +469,8 @@ s32 Script_KillPlayer(u32 *args) {
     kill_player_actor(args[0]);
     return 0;
 }
-#ifdef NON_MATCHING
-
 /* Script op: for each player whose byte at 0xBB0 equals the op's byte at +0, records the op's bytes at +4 and +8 in
    that player's row and, when the player's kind equals the local player, sets a flag.
-   Draft, 3 registers rotated: the original keeps the key in t0, the kind in a3 and the player in a2 (REG-ONLY, 7
-   attempts, hill climb on the declaration order; the row written as WorldState.players members, the same).
    File 2 only. */
 s32 Script_SetPlayerRow(PlayerRowOp *op) {
     s32 i;
@@ -482,26 +478,23 @@ s32 Script_SetPlayerRow(PlayerRowOp *op) {
     u8 key;
     u8 zone;
     u8 second;
-    ActorF2 *player;
 
     key = op->key;
     first = op->unk4;
     second = op->unk8;
     zone = gGamePlayerNo[0];
     for (i = 0; i < 4; i++) {
-        player = (ActorF2 *)(gPlayers + i * 0x1100);
-        if (key == player->set) {
+        if (key == ((ActorF2 *)(gPlayers + i * 0x1100))->set) {
             gWorldState.players[i].placed = 0;
             gWorldState.players[i].room = first;
             gWorldState.players[i].point = second;
-            if (zone == player->kind) {
+            if (zone == ((ActorF2 *)(gPlayers + i * 0x1100))->kind) {
                 D_00491290[0] = 1;
             }
         }
     }
     return 0;
 }
-#endif
 
 /* Scr_PlaySound: room script command play sound.
    Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4 means our own) or at the position from

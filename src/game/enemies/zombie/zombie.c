@@ -227,7 +227,7 @@ void Zombie_SendEventOnce(Thing *t) {
 /* Sets the zombie up when it appears: its gravity, shadow and collision sphere by its variant, then its first action.
    That is lying down or waiting as its enemy set says, hidden when its room isn't the one we see, and otherwise
    idling.
-   File 1 only. */
+   Both games. */
 void Zombie_Init(Thing *t) {
     u8 k;
 
@@ -329,14 +329,17 @@ void Zombie_Init(Thing *t) {
         t->act[3] = 0;
         goto done;
     }
-    if (t->unk4 == 0x63) {
+    if (VER(t->unk4 == 0x63, 0)) {
         t->unk4 = 0;
         t->act[0] = ZOMBIE_ACT_DOWNED;
         t->act[1] = 1;
         t->act[2] = 0;
         t->act[3] = 0;
-    } else if ((k = t->unkC2B) != 0) {
-        Zombie_SetMotionBlend(t, D_006E4CC0[k], 0);
+    } else if (VER(k = t->unkC2B, t->unkC2B) != 0) {
+#ifdef VERSION_F2
+        t->moveFlags = 5;
+#endif
+        Zombie_SetMotionBlend(t, D_006E4CC0[VER(k, t->unkC2B)], 0);
         t->act[0] = 5;
         t->act[1] = t->unkC2B;
         t->act[2] = 0;
@@ -356,7 +359,7 @@ void Zombie_Init(Thing *t) {
             return;
         }
         if (t->unk4 == 9) {
-            Zombie_SetMotionBlend(t, 0x33, 0);
+            Zombie_SetMotionBlend(t, VER(0x33, 0x13), 0);
             t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x19;
             t->act[2] = 0;

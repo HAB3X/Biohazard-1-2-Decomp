@@ -27,7 +27,7 @@ void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Char_FindPosePlace(s32 id, ActorF2 *a, void *pos, void *yaw, s32 z);
 s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
-u8 func_00708B20(ActorF2 *a, f32 range);
+s32 Enemy_IsWayToPointBlockedB(ActorF2 *a, f32 range);
 void func_00707740(ActorF2 *a, s32 node, s32 slot);
 void Crow_SetMotionCopyF2(ActorF2 *a, s32 motion, f32 start);
 void Sound_StartFromBank(ActorF2 *a, s32 id, s32 kind);
@@ -767,7 +767,7 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
             } else {
                 base = 0;
             }
-            if (func_00708B20(a, 40.0f) == 0) {
+            if ((u8)Enemy_IsWayToPointBlockedB(a, 40.0f) == 0) {
                 a->act[1] = base + 2;
             } else {
                 a->act[1] = base + 1;

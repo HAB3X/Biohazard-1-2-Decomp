@@ -59,7 +59,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_IsBlockedByUnclimbableWall` | Scenario 0x29 only: tells whether a spider on the ceiling with no route point meets, within 130 units, a surface it cannot climb |
 | `GiantSpider_SetRestingMotion` | Starts the motion of a spider that has just been set up, by its action and step |
 | `GiantSpider_SetFallTimer` | Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come down the given height |
-| `Spider_TiltToFloor` | Probes floor height at two points along the spider's heading while on the floor and sets its pitch from the slope |
 | `Identity_F32` | Returns v unchanged |
 | `GiantSpider_MoveByMotion` | Moves the giant spider by the movement its motion gives this frame, tilted to the wall or ceiling it holds on to |
 | `GiantSpider_ApplyMovement` | The giant spider turns its matrix to the surface it clings to and moves by this frame's movement, its own and from outside |
@@ -135,6 +134,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GiantSpider_CheckSavedPose` | On the floor, save the distance vector and turn for slides in action 1 |
+
+### [spider_tilt_to_floor.c](spider_tilt_to_floor.c)
+
+| Function | What it does |
+|---|---|
+| `Spider_TiltToFloor` | Probes floor height at two points along the spider's heading while on the floor and sets its pitch from the slope |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

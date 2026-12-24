@@ -375,15 +375,42 @@ u32 D_0071FFB0[20] = {
 };
 
 u32 f2_D_00720000[36] = {
-    (u32)func_006516C0, (u32)func_00652080, 0x006408A0U, 0x006408A0U, 0x006408A0U, 0x006408A0U, 0x006408A0U,
-    0x006408A0U, 0x006408A0U, 0x006408A0U, (u32)Char_PlayBlowAndFollowUp,
-    (u32)Char_PlayMotionAndHoldGunLevel, (u32)Char_StepTilt, (u32)func_0060D7E0,
-    (u32)Char_PlayMotionAndUseUpItem, (u32)Char_LevelGunAndPlayShort, (u32)f2_func_0060DD80,
-    (u32)Char_LevelGunAndPlay, 0x006408A0U, 0x006408A0U, (u32)Char_PlayBlowAndFollowUp,
-    (u32)Char_PlayMotionAndHoldGunLevel, (u32)Char_StepTilt, (u32)func_0060D7E0,
-    (u32)Char_PlayMotionAndUseUpItem, (u32)Char_LevelGunAndPlayShort, (u32)func_0060E340,
-    (u32)Char_LevelGunAndPlay, 0x006408A0U, 0x006408A0U, (u32)func_00651A50, 0x006408A0U, 0x006408A0U,
-    0x006408A0U, 0x006408A0U, 0x00000000U,
+    (u32)func_006516C0,
+    (u32)func_00652080,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    (u32)Char_PlayBlowAndFollowUp,
+    (u32)Char_PlayMotionAndHoldGunLevel,
+    (u32)Char_StepTilt,
+    (u32)func_0060D7E0,
+    (u32)Char_PlayMotionAndUseUpItem,
+    (u32)Char_LevelGunAndPlayShort,
+    (u32)Char_StepTiltTurn,
+    (u32)Char_LevelGunAndPlay,
+    0x006408A0U,
+    0x006408A0U,
+    (u32)Char_PlayBlowAndFollowUp,
+    (u32)Char_PlayMotionAndHoldGunLevel,
+    (u32)Char_StepTilt,
+    (u32)func_0060D7E0,
+    (u32)Char_PlayMotionAndUseUpItem,
+    (u32)Char_LevelGunAndPlayShort,
+    (u32)func_0060E340,
+    (u32)Char_LevelGunAndPlay,
+    0x006408A0U,
+    0x006408A0U,
+    (u32)func_00651A50,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    0x006408A0U,
+    0x00000000U,
 };
 
 void (*D_00720090[4])() = {
@@ -1396,8 +1423,14 @@ void (*D_0074DAA0[4])() = {
 };
 
 void (*D_00709250[8])() = {
-    func_006D1360, func_006D1360, func_006D1530, func_006DD160, func_006D1880,
-    NULL, NULL, NULL,
+    func_006D1360,
+    func_006D1360,
+    Scr_MotionStepSpawningFloorEffects,
+    func_006DD160,
+    Thanatos_ScriptedLeapAlongRoute,
+    NULL,
+    NULL,
+    NULL,
 };
 
 void (*D_0074DAD0[4])() = {
@@ -1422,13 +1455,30 @@ u32 D_0074E570[4] = {
 };
 
 u32 D_0074EC50[24] = {
-    (u32)Enemy_IdleLookout, (u32)Enemy_IdleLookout2, (u32)Crow_IdleLookout, (u32)Crow_IdleLookout3,
+    (u32)Enemy_IdleLookout,
+    (u32)Enemy_IdleLookout2,
+    (u32)Crow_IdleLookout,
+    (u32)Crow_IdleLookout3,
     (u32)Crow_IdleLookout4,
-    (u32)Enemy_IdleRandomMotion, (u32)Enemy_IdleLookout3, (u32)func_006F3A70, (u32)func_006F3B10,
+    (u32)Enemy_IdleRandomMotion,
+    (u32)Enemy_IdleLookout3,
+    (u32)func_006F3A70,
+    (u32)func_006F3B10,
     (u32)Crow_DescendAndLand2,
-    (u32)Enemy_FloatUp, (u32)Enemy_RunFallAction, (u32)func_006F45C0, (u32)Enemy_SlideToSavedPos20B, (u32)func_006F4D40,
-    (u32)func_006F5500, (u32)func_006F55A0, 0x00000000U, 0x00000000U, 0x00000000U, 0xC2400000U, 0x00000000U,
-    0x00000000U, 0x00000000U,
+    (u32)Enemy_FloatUp,
+    (u32)Enemy_RunFallAction,
+    (u32)func_006F45C0,
+    (u32)Enemy_SlideToSavedPos20B,
+    (u32)func_006F4D40,
+    (u32)func_006F5500,
+    (u32)Crow_PeckGrabbedPlayer2,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
+    0xC2400000U,
+    0x00000000U,
+    0x00000000U,
+    0x00000000U,
 };
 
 void (*D_0074ECB0[8])() = {
@@ -1724,10 +1774,6 @@ void (*D_007510B0[8])() = {
     Job_DoNothing, NULL, NULL,
 };
 
-u32 D_00751280[8] = {
-    0x0054F9D0U, 0x0054FA44U, 0x0054FAC8U, 0x0054FB70U, 0x0054FAC8U, 0x0054FB70U, 0x0054FC18U, 0x0054F9D0U,
-};
-
 u32 D_007512C0[56] = {
     0x00554CECU, 0x00554CFCU, 0x00554D14U, 0x00554D24U, 0x00554D34U, 0x00554D44U, 0x00554D5CU, 0x00554D74U,
     0x00554D8CU, 0x00554DA4U, 0x00554DBCU, 0x00554DCCU, 0x00554DDCU, 0x00554DECU, 0x00554DFCU, 0x00554E0CU,
@@ -1835,11 +1881,6 @@ u32 D_00752610[12] = {
     0x005D296CU, 0x005D2978U, 0x005D2984U, 0x005D2990U,
 };
 
-u32 D_007526B0[12] = {
-    0x005D3A5CU, 0x005D3AE8U, 0x005D3B00U, 0x005D3B24U, 0x005D3B2CU, 0x005D3B4CU, 0x005D3B98U, 0x005D3BE8U,
-    0x005D3C2CU, 0x005D3C88U, 0x00000000U, 0x00000000U,
-};
-
 u32 D_00752740[12] = {
     0x005D3DC0U, 0x005D3DF4U, 0x005D3E64U, 0x005D3E98U, 0x005D3EC4U, 0x005D3FC4U, 0x005D3FF8U, 0x005D4078U,
     0x005D40D0U, 0x005D4258U, 0x00000000U, 0x00000000U,
@@ -1852,10 +1893,6 @@ u32 D_00752790[8] = {
 u32 D_00752800[12] = {
     0x005DBF70U, 0x005DBFACU, 0x005DC26CU, 0x005DC278U, 0x005DC2B0U, 0x005DC2D4U, 0x005DC38CU, 0x005DC38CU,
     0x005DC38CU, 0x005DC38CU, 0x005DC31CU, 0x005DC338U,
-};
-
-u32 D_00752830[8] = {
-    0x005DD104U, 0x005DD1E0U, 0x005DD24CU, 0x005DD2F8U, 0x005DD2F8U, 0x005DD37CU, 0x00000000U, 0x00000000U,
 };
 
 u32 D_00752870[16] = {
@@ -1971,19 +2008,6 @@ u32 D_007536C0[12] = {
     0x0065D04CU, 0x0065D038U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_007538B0[12] = {
-    0x006644F0U, 0x006645BCU, 0x00664728U, 0x006647B0U, 0x00664860U, 0x006645BCU, 0x00664920U, 0x006648D4U,
-    0x00664728U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_007539A0[8] = {
-    0x0067D0A4U, 0x0067D10CU, 0x0067D1A8U, 0x0067D26CU, 0x0067D3DCU, 0x0067D324U, 0x0067D360U, 0x00000000U,
-};
-
-u32 D_007539C0[8] = {
-    0x0067D564U, 0x0067D5CCU, 0x0067D668U, 0x0067D738U, 0x0067D8A0U, 0x0067D7F0U, 0x0067D828U, 0x00000000U,
-};
-
 u32 D_00753AE0[28] = {
     0x00688378U, 0x00688378U, 0x006883E0U, 0x006883E0U, 0x00688378U, 0x00688378U, 0x00688378U, 0x006883E0U,
     0x006883E0U, 0x006883E0U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x006883E0U,
@@ -1993,10 +2017,6 @@ u32 D_00753AE0[28] = {
 
 u32 D_00753BD0[8] = {
     0x00695350U, 0x00695398U, 0x00695398U, 0x00695350U, 0x00695350U, 0x00695398U, 0x00695398U, 0x00000000U,
-};
-
-u32 D_00753DA0[8] = {
-    0x006A9098U, 0x006A90C4U, 0x006A9130U, 0x006A91C0U, 0x006A9210U, 0x006A9288U, 0x00000000U, 0x00000000U,
 };
 
 u32 D_00753E20[8] = {

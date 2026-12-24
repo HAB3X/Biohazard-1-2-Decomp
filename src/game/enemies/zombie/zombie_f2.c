@@ -395,32 +395,25 @@ void turn_to_target_then_play_motion(ActorD *a) {
     }
 }
 
-#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next sub-step is in v1 (v0 in the original) */
 /* Action 2, step 1: attacks in motion 5, turning to its target between frames 6 and 16; then starts action 1, step
    7.
    File 2 only. */
 void Enemy45_AttackFirst(ActorD *a) {
-    f32 dist;
-    u8 step = a->act[2];
-    s32 next;
-
-    switch (step) {
+    switch (a->act[2]) {
     case 0:
-        a->act[2] = step + 1;
+        a->act[2]++;
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
         Enemy45_GoOnWithMotion(a, 5, 0);
-        return;
+        break;
     case 1:
-        dist = a->unk1E4;
-        if (!(dist < 6.0f)) {
-            next = step + 1;
-            if (dist <= 16.0f) {
+        if (a->unk1E4 >= 6.0f) {
+            if (a->unk1E4 <= 16.0f) {
                 if (Enemy_TurnYawLimited(&a->actor, a->timer2 - a->rot[1], 0xA00) != 0) {
-                    a->act[2] = a->act[2] + 1;
+                    a->act[2]++;
                 }
             } else {
-                a->act[2] = next;
+                a->act[2]++;
             }
         }
     case 2:
@@ -428,37 +421,29 @@ void Enemy45_AttackFirst(ActorD *a) {
             a->contactFlags |= 1;
             Enemy45_SetStep(a, 1, 7);
         }
-        return;
+        break;
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next sub-step is in v1 (v0 in the original) */
 /* Action 2, step 4: attacks in motion 8, turning to its target between frames 6 and 16; then starts action 1, step
    2.
    File 2 only. */
 void Enemy45_AttackSecond(ActorD *a) {
-    f32 dist;
-    u8 step = a->act[2];
-    s32 next;
-
-    switch (step) {
+    switch (a->act[2]) {
     case 0:
-        a->act[2] = step + 1;
+        a->act[2]++;
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
         Enemy45_GoOnWithMotion(a, 8, 0);
-        return;
+        break;
     case 1:
-        dist = a->unk1E4;
-        if (!(dist < 6.0f)) {
-            next = step + 1;
-            if (dist <= 16.0f) {
+        if (a->unk1E4 >= 6.0f) {
+            if (a->unk1E4 <= 16.0f) {
                 if (Enemy_TurnYawLimited(&a->actor, a->timer2 - a->rot[1], 0xA00) != 0) {
-                    a->act[2] = a->act[2] + 1;
+                    a->act[2]++;
                 }
             } else {
-                a->act[2] = next;
+                a->act[2]++;
             }
         }
     case 2:
@@ -466,10 +451,9 @@ void Enemy45_AttackSecond(ActorD *a) {
             a->contactFlags |= 1;
             Enemy45_SetStep(a, 1, 2);
         }
-        return;
+        break;
     }
 }
-#endif
 
 /* Action 3, hurt: sets flag 0x10 of its enemy set and runs the function of its current step.
    File 2 only. */

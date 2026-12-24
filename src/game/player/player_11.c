@@ -24,6 +24,9 @@
 #include "game_player_decls.h"
 #endif
 #include "player_11_decls.h"
+#ifdef VERSION_F2
+#include "player_11_f2_names.h"
+#endif
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 f32 Player_GetVirusPercent(void);
@@ -301,7 +304,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
 }
 
 /* Walks to the door spot, then eases the character onto it, facing it, before going on to the next state.
-   File 1 only. */
+   Both games. */
 void Char_StepDoorAlign(DrawObjFull *o) {
     AlignFramesView *v = (AlignFramesView *)o;
     f32 n;
@@ -341,18 +344,22 @@ void Char_StepDoorAlign(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x33:
-            Char_StartMotion(o, 0x205B, 0.0f, 6.0f);
+            Char_StartMotion(o, 0x205B, 0.0f, VER(6.0f, ((ActorF2 *)o)->unkBB2 == 2 ? -16.0f : -8.0f));
             *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
             *(s16 *)o->unkC4E = o->rot[1];
             v->alignFrames = gOptions.halfRate ? 0xA : 0x14;
             break;
         case 0x5D:
+#ifdef VERSION_F2
+            Char_StartMotion(o, 0x205C, 0.0f, ((ActorF2 *)o)->unkBB2 == 2 ? -16.0f : -8.0f);
+#else
             o->rot[1] += -0x8000;
             Char_StartMotion(o, 0x205C, 0.0f, 0.0f);
             break;
         case 0x64:
             Char_StartMotion(o, 0x205C, 0.0f, 0.0f);
             o->rot[1] += -0x8000;
+#endif
             break;
         }
         break;
@@ -384,6 +391,15 @@ void Char_StepDoorAlign(DrawObjFull *o) {
         }
         break;
     case 3:
+#ifdef VERSION_F2
+        switch (o->act[1]) {
+        case 0x5D:
+            o->rot[1] += -0x8000;
+            or_primary_motion_track_flags_82(o);
+            Char_StartMotion(o, 0x205F, 0.0f, 0.0f);
+            break;
+        }
+#endif
         o->act[0] = 1;
         o->act[1] = 0x34;
         o->act[2] = 0;

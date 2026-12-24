@@ -50,7 +50,7 @@ EnemyStep jtbl_006FC180[11] = {
     GiantBee_FallFromWallStep,
     GiantBee_FallFromCeilingStep,
     GiantBee_DieOnFloorStep,
-    func_006A9040,
+    GiantBee_DieInAir,
 };
 
 /* Hidden. */

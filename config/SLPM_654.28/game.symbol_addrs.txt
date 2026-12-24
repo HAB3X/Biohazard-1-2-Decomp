@@ -9537,3 +9537,7 @@ Char_StepUseHandItem = 0x0063E8D0; // type:func
 Char_PlaceAtDoor = 0x006C5950; // type:func
 // src: TWIN File 2's Effect_SpawnFallingSpinners (the same calls and callers)
 Effect_SpawnFallingSpinners = 0x005AD5B0; // type:func
+// src: BEHAVIOUR puts a character at the zone a switch opens: Switch_PlaceById calls it for ids from 0x10
+Actor_PlaceAtSwitch = 0x005508A0; // type:func
+// src: BEHAVIOUR starts a character through the door with this id: motion, reach and start offset by the door state and shape
+Char_StartThroughDoor = 0x00550220; // type:func

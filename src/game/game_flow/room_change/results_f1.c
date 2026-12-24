@@ -33,96 +33,8 @@
 #include "menus_character_select_decls.h"
 #include "shared_decls.h"
 #include "game_game_flow_room_change_f1_decls.h"
-extern ResultWork *gResultWork;
-
-void GamePhase_ShowResultsOnline(void);
-void SaveNotice_Draw(void);
-void SaveNotice_ReleasePicture(void);
-void ResultScreen_DrawFrame(void);
-
-/* match: `p` is the step byte's address, taken before the switch (the original keeps it in a3) and used by case
-   three's increment. */
-/* Phase 13, after a scenario: in session mode 1 it hands over to GamePhase_ShowResultsOnline; otherwise it only
-   fades the save picture in and out and goes to phase 15.
-   File 1 only. */
-void GamePhase_ShowResults(void) {
-    GameState *g;
-    s8 *p;
-
-    if (get_session_mode_byte() == 1) {
-        GamePhase_ShowResultsOnline();
-        return;
-    }
-    g = D_0023AAD4;
-    p = &g->step;
-    switch (*p) {
-    case 0:
-        LevelFade_Stop();
-        Fade_ResetAll();
-        Backdrop_Init(0);
-        Letterbox_Start(1, 1);
-        func_1CFC50();
-        D_0023AAD4->step++;
-        break;
-    case 1:
-        func_836F70();
-        D_0023AAD4->step++;
-    case 2:
-        if (func_837040() != 0) {
-            D_0023AAD4->step++;
-        }
-        break;
-    case 3:
-        (*p)++;
-    case 4:
-        D_0023AAD4->step++;
-        D_0023AAD4->step2 = 1;
-        break;
-    case 5:
-        if (--g->step2 == 0) {
-            SaveNotice_LoadPicture();
-            AreaFade_Start(0xA);
-            D_0023AAD4->step2 = 0xA;
-            D_0023AAD4->step++;
-        }
-        break;
-    case 6:
-        if (--g->step2 == 0) {
-            Fade_ResetAll();
-            func_1C0940(2, 1);
-            D_0023AAD4->step++;
-        }
-        SaveNotice_Draw();
-        break;
-    case 7:
-        if (func_1C0C20() == 0) {
-            D_0023AAD4->step++;
-            AreaFade_Start(9);
-            D_0023AAD4->step2 = 0xA;
-        }
-        SaveNotice_Draw();
-        break;
-    case 8:
-        if (--g->step2 == 0) {
-            Fade_ResetAll();
-            SaveNotice_ReleasePicture();
-            D_0023AAD4->step2 = 0xA;
-            D_0023AAD4->step++;
-        } else {
-            SaveNotice_Draw();
-        }
-        break;
-    case 9:
-        if (func_34CA70() == 0) {
-            D_00306659[0] = 0;
-            D_0030665B[0] = func_34B0C0(0);
-        } else {
-            D_0030665B[0] = gOptions.scenario;
-        }
-        GamePhase_Enter(GAME_PHASE_LEAVE_GAME);
-        break;
-    }
-}
+#include "result_screen_draw_event_list_decls.h"
+#include "game_phase_show_results_decls.h"
 
 /* Releases the error picture (resource 0x4000).
    File 1 only. */
@@ -432,60 +344,6 @@ void ResultScreen_DrawStatsPage(void) {
         p += 2;
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(SpecialItem_CopyName(gWorldState.files[k]));
-    }
-    flSetRenderState(0x6C, 1);
-}
-
-/* Draws a page of the events list: its panels, a heading with the completion rate, and up to eight event names from
-   the first one shown.
-   File 1 only. */
-void ResultScreen_DrawEventList(void) {
-    char text[64];
-    s32 item;
-    s32 i;
-    s32 x;
-    s32 y;
-    s32 end;
-    u8 *name;
-    s16 *pos;
-    s32 page;
-
-    ResultScreen_DrawFrame();
-    ScreenSprites_Draw(D_006DA0B0, 1, 0xFFB712FF, 0);
-    ScreenSprites_Draw(D_006DA0BC, 8, 0xFF2006C0, 0);
-    ScreenSprites_Draw(D_006DA11C, 0x20, -1, 0);
-    if (gResultWork->first > 0) {
-        ScreenSprites_Draw(D_006DA29C, 1, -1, 0);
-    }
-    if (gResultWork->first + 8 < gResultWork->count) {
-        ScreenSprites_Draw(D_006DA2A8, 1, -1, 0);
-    }
-    ResultScreen_DrawCursor();
-    set_active_font_draw_order(-2);
-    set_active_font_palette_index(0);
-    set_font_square_size(0x14);
-    set_active_font_packed_rgba(gResultTextColor[0]);
-    pos = D_006DA2C0;
-    sprintf(text, D_0070ABD0, Score_GetEventsFoundPercent() & 0xFF);
-    pos += 2;
-    set_active_font_cursor_xy(D_006DA2C0[0], D_006DA2C2[0]);
-    draw_text_at_cursor(text);
-    set_font_square_size(0x12);
-    i = gResultWork->first;
-    page = gResultWork->page;
-    end = i + 8;
-    while (i < end) {
-        item = gResultWork->items[i];
-        if (item == -1) {
-            break;
-        }
-        x = pos[0];
-        y = pos[1];
-        pos += 2;
-        name = ResultScreen_DecodeLine(page, item);
-        set_active_font_cursor_xy(x, y);
-        draw_text_at_cursor((char *)name);
-        i++;
     }
     flSetRenderState(0x6C, 1);
 }

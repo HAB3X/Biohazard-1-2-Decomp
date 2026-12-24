@@ -15,6 +15,9 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "thing.h"
+#ifdef VERSION_F2
+#include "scripted_jobs_f2_names.h"
+#endif
 #ifndef VERSION_F2
 #include "npc_door_f1.h"
 #include "actor_step.h"
@@ -303,8 +306,8 @@ void Npc_WalkTo(Npc *n, f32 *to) {
 }
 
 /* Follows the tracked player into a door or room transition, or walks to the nearer side of the doorway.
-   File 1 only. */
-#ifndef VERSION_F2
+   Games: Both games.
+   Versions: Japanese. */
 s32 Npc_FollowThroughDoor(Npc *n) {
     u8 kind;
     u8 room;
@@ -316,39 +319,38 @@ s32 Npc_FollowThroughDoor(Npc *n) {
     Character *p;
 
     kind = 0;
-    p = &gPlayers[n->followedPlayer - 1];
-    n->doorTarget = *(u8 *)&p->doorId;
-    if (read_zone_link_endpoint(n->doorTarget, &kind, &room, &bit) == 1) {
+    p = &gPlayers[VER(n->followedPlayer, n->unk1022) - 1];
+    VER(n->doorTarget, n->f2_doorTarget) = *(u8 *)&p->doorId;
+    if (read_zone_link_endpoint(VER(n->doorTarget, n->f2_doorTarget), &kind, &room, &bit) == 1) {
         if (kind != 0) {
             if (Npc_IsRecordModelLoaded(n->slot, room) >= 0 &&
-                Room_NodeNamesNeighbour((s8)n->room, (s8)n->doorTarget) == 1) {
+                Room_NodeNamesNeighbour((s8)n->room, (s8)VER(n->doorTarget, n->f2_doorTarget)) == 1) {
                 n->state = 6;
                 n->noHitTimer = 0xFF;
                 *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
-                Char_FindPosePlace(n->doorTarget, (Character *)n, n->walkGoal,
-                    &angle1, 0);
+                Char_FindPosePlace(VER(n->doorTarget, n->f2_doorTarget), (Character *)n, n->walkGoal, &angle1, 0);
                 n->walkHeading = angle1;
                 if (kind != 0) {
                     queue_pair_actor_message((s32)n->slot, room, 0);
                 }
                 if (n->way != 1) {
-                    NPC_MODE(n, 1);
+                    NPC_MODE_HELD(n, 1, VER(0x80000, 0x8000000));
                     Npc_QueueTransitionMessage(n, 1);
                 }
-                n->status &= ~0x80000;
+                n->status &= ~VER(0x80000, 0x8000000);
                 return 1;
             }
         } else {
             /* match: integer field address keeps doorSide in a saved register across the two pose lookups. */
             *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
-            Char_FindPosePlace((s32)n->doorTarget, (Character *)n, n->walkGoal,
-                &angle2, *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
+            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (Character *)n, n->walkGoal, &angle2,
+                               *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
             n->walkHeading = angle2;
             p1 = *(Vec3 *)p->pos;
-            Char_FindPosePlace((s32)n->doorTarget, (Character *)n, &p1.x, &angle2,
-                *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
+            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (Character *)n, &p1.x, &angle2,
+                               *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
             p2 = p1;
-            func_00347240(160.0f, &p2.x, n->walkHeading);
+            VER(func_00347240, func_0034A530)(160.0f, &p2.x, n->walkHeading);
             if (Char_GetDistance(n, &p1.x) < Char_GetDistance(n, &p2.x)) {
                 *(Vec3 *)n->walkGoal = p1;
                 n->walkHeading = angle2;
@@ -356,21 +358,20 @@ s32 Npc_FollowThroughDoor(Npc *n) {
                 Npc_QueueTransitionMessage(n, 1);
                 n->state = 6;
                 n->lookWait2 = 0;
-                n->status &= ~0x1000000;
+                n->status &= ~VER(0x1000000, 0x4000);
                 n->noHitTimer = 0xFF;
                 return 1;
             }
             if (n->way != 1) {
-                NPC_MODE(n, 1);
+                NPC_MODE_HELD(n, 1, VER(0x80000, 0x8000000));
                 Npc_QueueTransitionMessage(n, 1);
             }
-            n->status &= ~0x80000;
+            n->status &= ~VER(0x80000, 0x8000000);
             return 1;
         }
     }
     return 0;
 }
-#endif
 
 /* Following its player (0x1020): stays put near (100), walks up (Npc_WalkToPlayer) further away,
    and gives up past 300.

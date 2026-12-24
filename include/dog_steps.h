@@ -90,7 +90,7 @@ void Dog_StepThrownBack();
 
 /* Down. */
 void Dog_PlayHurtMotionF2(ActorD *a);
-void func_005DD0B0(ActorD *a);
+void Dog_LieDownAndTwitch();
 void Dog_GetUpStepF2(ActorD *a);
 void Dog_PlayFallMotion(ActorD *a);
 void Dog_LieDownStepF2(Thing *t);

@@ -29,7 +29,7 @@ typedef struct {
 
 extern s32 D_0075FB84[];    /* by slot: the line to say, plus 1 */
 
-s8 func_005CAB40();
+s16 TalkCond_CheckF2();
 TalkRef *func_00692990();
 s32 Talk_GetReplyLimit();
 

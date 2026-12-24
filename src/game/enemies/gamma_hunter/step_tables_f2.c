@@ -25,14 +25,9 @@ EnemyStep D_00718460[8] = {
 
 /* Attacks. */
 EnemyStep jtbl_006D6280[8] = {
-    GammaHunter_BehindAttackStep,
-    func_0057FC50,
-    GammaHunter_StepSwallowPull,
-    GammaHunter_GrabAttackStep,
-    GammaHunter_GrabSwallowFront,
-    GammaHunter_GrabAttackOtherStep,
-    GammaHunter_GrabSwallowJump,
-    GammaHunter_SwipeStep,
+    GammaHunter_BehindAttackStep, GammaHunter_LungeFromWaterStep, GammaHunter_StepSwallowPull,
+    GammaHunter_GrabAttackStep,   GammaHunter_GrabSwallowFront,   GammaHunter_GrabAttackOtherStep,
+    GammaHunter_GrabSwallowJump,  GammaHunter_SwipeStep,
 };
 
 /* After a hit. */

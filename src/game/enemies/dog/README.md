@@ -18,7 +18,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Dog_BiteHeldTarget` | Action 2, step 2 |
 | `Dog_StepBallisticRecoil` | Action 3, step 4 |
-| `Dog_LieDownAndTwitch` | Action 4, step 1 |
 | `Dog_ChooseTargetAction` | Chooses the dog's next chase, circle, or leap-attack step from target status, distance, relative facing, and RNG |
 | `Dog_TakeHit` | Applies incoming hit damage, sound, and enemy-set death state to the dog and selects its recoil, knockdown, or knockback slot response |
 
@@ -168,6 +167,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Dog_IdleWaitStepF2` | File 2: waits in place in one of two idle motions (2 or 3; 2 for kind 0x41) |
 | `Dog_SearchIdleStepF2` | File 2: idles looking for a target |
+
+### [dog_lie_down_and_twitch.c](dog_lie_down_and_twitch.c)
+
+| Function | What it does |
+|---|---|
+| `Dog_LieDownAndTwitch` | Action 4, step 1 |
 
 ### [dog_motion_and_actions.c](dog_motion_and_actions.c)
 

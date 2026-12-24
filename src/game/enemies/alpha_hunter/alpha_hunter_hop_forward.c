@@ -1,0 +1,73 @@
+/* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_hop_forward.c */
+/* Action 1, step 6. */
+
+#include "alpha_hunter_hop_forward_decls.h"
+
+/* Action 1, step 6. A hop: plays the take-off, leaves the ground on frame 18 at 20 a frame along its heading and 32
+   up, falls until it lands, plays the landing and chooses what to do next.
+   Both games. */
+void AlphaHunter_HopForward(Thing *t) {
+    f32 floorY;
+    u8 kind;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        VER(AlphaHunter_ChangeMotion, AlphaHunter_ChangeMotionF2)(t, 4);
+        t->noHitTimer = 0xFF;
+        break;
+    case 1:
+        t->noHitTimer = 0xFF;
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        if (!(t->layers[0].frame < 18.0f)) {
+            t->act[2]++;
+            t->unkCC = 20.0f * Angle_Sin16(t->rot[1]);
+            t->unkD0 = 32.0f;
+            t->unkD4 = 20.0f * Angle_Cos16(t->rot[1]);
+            t->noFloor = 1;
+        }
+        break;
+    case 2:
+#ifdef VERSION_F2
+        t->noFloor = 1;
+#endif
+        t->postureQuat = *gHunterPoseSources[0]->pose;
+        t->quat = t->postureQuat;
+        t->prevQuat = t->quat;
+        Actor_AdvanceMotionTracks(t, 1.0f);
+#ifdef VERSION_F2
+        if (t->layers[0].frame < 30.0f) {
+            t->noHitTimer = 0xFF;
+        }
+#endif
+        Vec3_Add(t->pos, t->pos, &t->unkCC);
+        t->unkD0 += D_00239E3C;
+        if (t->unkD0 <= 0.0f) {
+            t->act[2]++;
+        }
+        break;
+    case 3:
+#ifdef VERSION_F2
+        t->noFloor = 1;
+#endif
+        t->postureQuat = *gHunterPoseSources[0]->pose;
+        t->quat = t->postureQuat;
+        t->prevQuat = t->quat;
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Vec3_Add(t->pos, t->pos, &t->unkCC);
+        t->unkD0 += D_00239E3C;
+        floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
+        if (!(floorY < t->pos[1])) {
+            t->act[2]++;
+            t->pos[1] = floorY;
+            t->noFloor = 0;
+            VER(AlphaHunter_ChangeMotion, AlphaHunter_ChangeMotionNoBlendF2)(t, 5);
+        }
+        break;
+    case 4:
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            AlphaHunter_ChooseNextAction(t);
+        }
+        break;
+    }
+}

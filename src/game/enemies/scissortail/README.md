@@ -81,7 +81,6 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 
 | Function | What it does |
 |---|---|
-| `Scissortail_Update` | The scissortail's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves it and keeps it ... |
 | `Scissortail_FadeOut` | Fades it out over a second, with sound 0x11; then starts action 5, step 6, notes 7 in its enemy set and tells the others |
 | `Scissortail_Respawn` | Hides it with full health, then, once gEnemySetTimer has no entry for its set, puts it at its respawn point (number 0xBB5) and starts the step of action 5 that ... |
 | `Scissortail_ChooseActionFromResponse` | Picks the next action from what it can do to its target: come closer, wait near it or attack, at random for some of the answers |
@@ -176,6 +175,12 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | Function | What it does |
 |---|---|
 | `Scissortail_SnapToSurfaceAndPlayMotion8` | Moves it onto the surface found next to it, plays motion 8 for two seconds and then goes for a target or idles |
+
+### [scissortail_update.c](scissortail_update.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_Update` | The scissortail's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves it and keeps it ... |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

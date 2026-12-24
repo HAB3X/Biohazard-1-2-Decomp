@@ -21,6 +21,9 @@
 #include "game_weapons_decls.h"
 #include "game_not_sorted_yet_decls.h"
 #include "item_and_owner_effects_decls.h"
+#ifdef VERSION_F2
+#include "item_and_owner_effects_f2_names.h"
+#endif
 
 #ifdef VERSION_F2   /* File 2 names the things' draw function by its code address */
 void Actor_DrawByKind(void *obj);
@@ -71,7 +74,7 @@ void Effect_NewPoisonEffect(DrawObjFull *player) {
 }
 
 /* The effects some items carry (a glow and the like), started on their thing o.
-   File 1 only. */
+   Both games. */
 void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
     Mat44 m;
     f32 ofs[3];
@@ -96,19 +99,25 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         return;
     }
     flmatInit(&m);
+#ifndef VERSION_F2
     flmatCopy33(&m, (Mat44 *)o->mat);
+#endif
     switch (o->id) {
     case 0x72:
         ofs[1] = D_00239CE8;
-        e = Effect_Spawn(&m, ofs, 0, 0x27, 0, 0x1A193,
-                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        e = Effect_Spawn(
+            &m, ofs, 0, 0x27, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
         kind = 0;
         n = 1;
         break;
-    case 0x3200:
+    case VER(0x3200, 0x2B01):
         ofs[1] = -1.0f;
-        e = Effect_Spawn(&m, ofs, 0xFFFF, 0x7F, 0, 0x1A193,
-                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        e = Effect_Spawn(
+            &m, ofs, 0xFFFF, 0x7F, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
         kind = 6;
         n = 1;
         if (quiet == 0) {
@@ -119,16 +128,20 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
     case 0x1C:
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
-        e = Effect_Spawn(&m, ofs, 0, 0x44, 0, 0x1A193,
-                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        e = Effect_Spawn(
+            &m, ofs, 0, 0x44, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
         kind = 3;
         n = 0xE;
         break;
     case 0x1D:
         ofs[1] = D_00239D08;
         ofs[2] = 3.5f;
-        e2 = Effect_Spawn(&m, ofs, 0, 0x40, 0, 0x1A193,
-                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        e2 = Effect_Spawn(
+            &m, ofs, 0, 0x40, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
         if (e2 != NULL) {
             e2->target = o;
             e2->unk1FF = 4;
@@ -137,30 +150,71 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         }
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
-        e = Effect_Spawn(&m, ofs, 0x20, 0x3F, 0, 0x1A193,
-                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        e = Effect_Spawn(
+            &m, ofs, 0x20, 0x3F, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
         kind = 3;
         n = 0x4E;
         break;
     case 0x135:
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
-        e = Effect_Spawn(&m, ofs, 0, 0x43, 0, 0x1A193,
-                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        e = Effect_Spawn(
+            &m, ofs, 0, 0x43, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
         kind = 3;
         n = 0xE;
         break;
     case 0x75:
         ofs[0] = D_00239D0C;
         ofs[1] = D_00239D10;
-        e = Effect_Spawn(&m, ofs, 0, 0x91, 0, 0x1A193,
-                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        e = Effect_Spawn(
+            &m, ofs, 0, 0x91, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
         kind = 5;
         if (e != NULL) {
             e->unkEC = 10.0f;
         }
         n = 0xA5;
         break;
+#ifdef VERSION_F2
+    case 0x1E:
+        ofs[0] = -8.0f;
+        e = Effect_Spawn(
+            &m, ofs, 0, 0x91, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
+        kind = 7;
+        if (e != NULL) {
+            e->unkEC = 10.0f;
+        }
+        n = 0xED;
+        break;
+    case 0xA1:
+        e = Effect_Spawn(
+            &m, ofs, D_0071F599[0], 0x59, 0, 0x1A193,
+            VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                func_00628FB0));
+        kind = 1;
+        n = 1;
+        break;
+    case 0x2CF7:
+        if (quiet == 1) {
+            e = Effect_Spawn(
+                &m, ofs, D_0071F5A0[0], 0x60, 0, 0x1A193,
+                VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
+                    func_00628FB0));
+            if (e != NULL) {
+                e->pos.y = 5.0f;
+            }
+            kind = 1;
+            n = 1;
+        }
+        break;
+#endif
     }
     if (e != NULL) {
         e->kind = 0x1C;

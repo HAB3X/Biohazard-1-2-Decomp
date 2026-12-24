@@ -40,6 +40,9 @@
 #include "game_talk_speech_decls.h"
 #include "and_scripted_play_motion_f1_decls.h"
 #include "character_steps_and_update_lists_decls.h"
+#ifdef VERSION_F2
+#include "actor_bursts_and_glints_f2_names.h"
+#endif
 
 typedef struct {
     s8 active;          /* 0x00 */
@@ -207,11 +210,10 @@ void Effect_Spawn41AtActor(u8 *t) {
 }
 #endif
 
-#ifdef VERSION_F1
 /* Bursts effects from a bone of an enemy (type 1: bone 14 or 20 by its variant, others bone 2): effects 0x72 and
    0x73 on the bone, a fading effect 0x74 3 units above its feet turned a random way, then 8 to 11 pieces of 0x75
    from the bone, and sound 10.
-   File 1 only. */
+   Both games. */
 void Effect_SpawnBurst72To75(DrawObjFull *t) {
     f32 at[3] = {0};
     Mat44 m;
@@ -221,11 +223,14 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
     FlBone **bones;
     s32 idx;
     FlBone **bone;
+#ifdef VERSION_F2
+    u8 floorKind;
+#endif
 
     bones = (FlBone **)(FIELD(t, u8 *, 0x34) + 0x820);
     defs = gThingKinds[t->kind].defs;
     if (t->kind == 1) {
-        idx = (defs[FIELD(t, u16, 0xBBA)].unk5 != 1) ? 20 : 14;
+        idx = (defs[FIELD(t, u16, VER(0xBBA, 0xBD2))].unk5 != 1) ? 20 : 14;
     } else {
         idx = 2;
     }
@@ -238,6 +243,22 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
         e->unk4 = 1;
         Effect_SetTint(e, D_00239CF0, 0.0f, 0.0f);
     }
+#ifdef VERSION_F2
+    *(Vec3 *)at = *(Vec3 *)t->pos;
+    at[1] += 200.0f;
+    at[1] = Coll_GetFloorHeight(at, &floorKind, 0x81);
+    if (floorKind != 0x81 || !(t->pos[1] < at[1])) {
+        flmatInit(m.m[0]);
+        Mtx_SetAngles(0x4000, random_number(1), 0, &m);
+        at[1] = 3.0f + t->pos[1];
+        if ((e = Effect_Spawn(&m, at, -1, 0x74, 0, 0x1A193, Effect_UpdateThenFadeOut)) != NULL) {
+            e->unk4 = 2;
+            e->timer3 = 150;
+            e->unkF0 = D_00239CCC;
+            Effect_SetTint(e, D_00239D7C, 0.0f, 0.0f);
+        }
+    }
+#else
     flmatInit(m.m[0]);
     Mtx_SetAngles(0x4000, random_number(1), 0, &m);
     *(Vec3 *)at = *(Vec3 *)t->pos;
@@ -248,6 +269,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
         e->unkF0 = D_00239CCC;
         Effect_SetTint(e, kPointTwo, 0.0f, 0.0f);
     }
+#endif
     n = (random_number(1) & 3) + 8;
     do {
         if ((e = Effect_AllocForId(0x75)) != NULL) {
@@ -255,7 +277,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
             e->active = 1;
             e->visible = 0;
             e->update = func_00547F30;
-            e->draw = D_00341EB0;
+            e->draw = VER(D_00341EB0, Actor_DrawByKind);
             e->kind = 0x13;
             *(Vec3 *)e->ofs = *(Vec3 *)(*bone)->world[3];
             e->timer0 = random_number(1) & 3;
@@ -267,7 +289,6 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
     } while (--n != 0 && e != NULL);
     request_spatial_actor_sound_bank12(t, 10, 0);
 }
-#endif
 
 /* Makes a hidden effect of kind 0x1A that starts at o's matrix and follows o, adding effect 0x10 as it goes.
    Both games. */

@@ -96,15 +96,15 @@ void AlphaHunter_StandAndAimF2(ActorD *a);
 void AlphaHunter_ChaseTarget(Thing *t);
 void AlphaHunter_ApproachTarget(Thing *t);
 void AlphaHunter_RunAfterTargetF2(Thing *t);
-void func_005EAFE0(Thing *t);
-void func_005EB2D0(Thing *t);
+void AlphaHunter_HopForward(Thing *t);
+void AlphaHunter_BackHop(Thing *t);
 
 /* Turning. */
 void AlphaHunter_AttackStep0F2(ActorD *a);
 void AlphaHunter_AttackStep1(ActorD *a);
 void AlphaHunter_AttackStep2F2(ActorD *a);
 void AlphaHunter_AttackStep3(ActorD *a);
-void func_005EBF50(ActorD *a);
+void AlphaHunter_TurnAndPounce(Thing *t);
 void AlphaHunter_AttackStep5(ActorD *a);
 
 /* After a hit. */

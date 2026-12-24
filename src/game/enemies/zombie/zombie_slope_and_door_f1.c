@@ -18,6 +18,7 @@
 #include "regis_licker.h"
 #include "avatar_scene_f1_decls.h"
 #include "enums/act_zombie.h"
+#include "zombie_lie_downed_decls.h"
 
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 s32 Zombie_CanChaseTarget(Thing *t);
@@ -40,9 +41,6 @@ typedef struct {
 s32 probe_rotated_offset_against_grid(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
-void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
-
-
 typedef struct {
     u8 pad0[0xA];
     u8 step;
@@ -63,13 +61,6 @@ typedef struct {
    the next navigation point. */
 void Zombie_GoAroundObstacleStart(Thing *t);
 
-extern Row60S D_0071A04E[];
-void Enemy_ForgetTargets(Thing *t);
-void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
-void Zombie_SetWait();
-void Enemy_SetEventCode(Thing *t, s32 a);
-void Enemy_EnterAction(Thing *t, s32 act, s32 step);
-s32 Enemy_IsRunByThisMachine(Thing *t);
 extern u8 D_0071A054[];
 extern Row60S D_0071A06E[];
 void create_three_model_works();
@@ -161,92 +152,6 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
     Zombie_SetMotionBlend(t, 8, 0);
     Actor_SetTrackRestartMarks(t);
     v->flag = 1;
-}
-
-/* Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner
-   allows it) and, at step 3, refills its health and goes back to its saved state.
-   File 1 only. */
-void Zombie_LieDowned(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags = 4;
-    if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
-    }
-    gEnemySets[t->set].dead &= 0xF7;
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++;
-        t->posture = 2;
-        Enemy_ForgetTargets(t);
-        if (t->act[3] != 0) {
-            Zombie_SetMotionBlend(t, 0x32, 0);
-        } else {
-            Zombie_SetMotion(t, 0x32, 0);
-        }
-        Actor_SetTrackRestartMarks(t);
-        if (t->hp <= 0) {
-            t->act[2] = 3;
-        }
-        break;
-    case 1:
-        if (t->timer1 >= 0) {
-            t->timer1--;
-        }
-        if (Enemy_IsRunByThisMachine(t) && t->timer1 < 0) {
-            gEnemySets[t->set].dead = 0;
-            Enemy_EnterAction(t, 4, 1);
-        } else {
-            if (--t->timer0 < 0) {
-                t->act[2] = 2;
-            }
-        }
-        Actor_AdvanceMotionTracks(t, 0.0f);
-        return;
-    case 2:
-        if (t->timer1 >= 0) {
-            t->timer1--;
-        }
-        if (Enemy_IsRunByThisMachine(t)) {
-            if (t->timer1 < 0) {
-                gEnemySets[t->set].dead = 0;
-                Enemy_EnterAction(t, 4, 1);
-                break;
-            }
-        }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
-            t->act[2] = 1;
-            t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
-        }
-        break;
-    case 3:
-        if (Enemy_IsRunByThisMachine(t)) {
-            if (gEnemySetTimer[t->set] == 0xFF) {
-                gEnemySets[t->set].dead = 0;
-                t->hp = D_0071A04E[t->set].v;
-                t->prevAct[0] = t->act[0];
-                t->prevAct[1] = t->act[1];
-                t->act[0] = ZOMBIE_ACT_DOWNED;
-                t->act[1] = 1;
-                t->act[2] = 0;
-                Zombie_SetWait(t);
-                Enemy_SetEventCode(t, 3);
-            }
-        }
-        Actor_AdvanceMotionTracks(t, 0.0f);
-        break;
-    case 5:
-        t->act[2] = 3;
-        Zombie_SetMotionBlend(t, 0x32, 0);
-        t->posture = 2;
-        break;
-    case 6:
-        t->act[2] = 1;
-        t->timer1 = Enemy_RollWaitByDifficulty(t, t->unkC2A);
-        t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
-        Zombie_SetMotionBlend(t, 0x32, 0);
-        t->posture = 2;
-        break;
-    }
 }
 
 /* Action 7: places the zombie at its saved place (plus a random sideways offset), then picks its step from the door

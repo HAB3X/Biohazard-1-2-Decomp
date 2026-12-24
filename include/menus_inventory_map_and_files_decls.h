@@ -284,7 +284,7 @@ extern SpritePic gMenuIcons[];
 s32 Sprite2D_DrawTexRectScreen();
 
 #ifdef VERSION_F2
-void func_0063DA40(void *player);
+void Player_BecomeZombie();
 s32 func_1B3820(s32 a);
 #endif
 

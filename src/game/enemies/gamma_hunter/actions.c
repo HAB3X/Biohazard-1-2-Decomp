@@ -47,9 +47,9 @@ void GammaHunter_CheckWaterEdge(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
-   File 1 only. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (water/floor probe)
 void GammaHunter_UpdateWaterFloor(Thing *t) {
     GammaHunterView *gh = (GammaHunterView *)t;
@@ -64,7 +64,8 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
         if (waterKind == 0x81 && t->floorKind == 3) {
             t->noFloor = 1;
             t->inWater = 1;
-            if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && (t->act[1] == 6 || t->act[1] == 7)) {
+            if (VER(t->act[0] == GAMMA_HUNTER_ACT_MOVE && (t->act[1] == 6 || t->act[1] == 7),
+                    t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 6)) {
                 return;
             }
             if (t->act[0] == GAMMA_HUNTER_ACT_HURT && t->act[1] == 3) {

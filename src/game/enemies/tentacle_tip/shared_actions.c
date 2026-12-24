@@ -6,6 +6,9 @@
 #include "caterpillar_init_f1.h"
 #include "enums/act_tentacle_tip.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "shared_actions_f2_names.h"
+#endif
 
 /* Plays windup motion 5, launches in motion 6, claims an attachment node on contact, and lands.
    Both games. */
@@ -322,9 +325,9 @@ void TentacleTip_DropAndEnterRoom(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Picks the nearest unoccupied gTentacleAttachNodes attachment node on t->target and claims it.
-   File 1 only. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (attachment node selection)
 s8 TentacleTip_PickAttachNode(Thing *t) {
     s8 found = 0;
@@ -383,7 +386,7 @@ s8 TentacleTip_PickAttachNode(Thing *t) {
             TentacleAttachNode *node = &gTentacleAttachNodes[i];
 
             worldPos = node->offset;
-            flvecRotY(&worldPos.x, kTwoPi * (s32)(u16)target->rot[1] / 65536.0f);
+            flvecRotY(&worldPos.x, VER(kTwoPi, D_00239D30) * (s32)(u16)target->rot[1] / 65536.0f);
             Vec3_Add(&worldPos.x, &worldPos.x, ((TentacleModelView *)target->model)->bones[node->bone]->world[3]);
             dist = flvecCalcDistance(t->pos, &worldPos.x);
             if (bestDist > dist) {

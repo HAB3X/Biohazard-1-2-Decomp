@@ -1304,7 +1304,7 @@ f1	game	Zone_OnDoorTouched	974	Capcom	2	CVX recvx-decomp/src/ps2/veronica/prog/p
 f1	game	Zone_OnDoorTouched	974	Capcom	3	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2AddPrim	0.10	shape -; consts 1.00
 f1	game	Zone_OnDoorTouched	974	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2AddPrim3D	0.10	shape -; consts 1.00
 f1	game	Zone_OnDoorTouched	974	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2AddPrim3DEx	0.10	shape -; consts 1.00
-f1	game	Zone_OnDoorTouched	974	twin	1	f1:game:func_00550220	0.22	shape 0.33 (416 instructions); calls 0.24
+f1	game	Zone_OnDoorTouched	974	twin	1	f1:game:Char_StartThroughDoor	0.22	shape 0.33 (416 instructions); calls 0.24
 f1	game	Zone_OnDoorTouched	974	twin	2	f1:demo:step_pad_settings_screen	0.16	shape 0.12 (415 instructions); consts 1.00
 f1	game	Zone_OnDoorTouched	974	twin	3	f1:game:Char_HandleJointRequest	0.16	shape 0.08 (240 instructions); calls 0.09; consts 1.00
 f1	game	Zone_OnDoorTouched	974	other game	1	f2:game:func_00599220 (not C)	0.76	shape 0.95 (966 instructions); calls 0.92; consts 1.00
@@ -1388,7 +1388,7 @@ f1	game	Zone_StepDoor	1041	Capcom	2	CVX recvx-decomp/src/ps2/veronica/prog/ps2_N
 f1	game	Zone_StepDoor	1041	Capcom	3	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2AddPrim	0.10	shape -; consts 1.00
 f1	game	Zone_StepDoor	1041	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2AddPrim3D	0.10	shape -; consts 1.00
 f1	game	Zone_StepDoor	1041	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2AddPrim3DEx	0.10	shape -; consts 1.00
-f1	game	Zone_StepDoor	1041	twin	1	f1:game:func_00550220	0.20	shape 0.30 (416 instructions); calls 0.24
+f1	game	Zone_StepDoor	1041	twin	1	f1:game:Char_StartThroughDoor	0.20	shape 0.30 (416 instructions); calls 0.24
 f1	game	Zone_StepDoor	1041	twin	2	f1:game:Char_HandleJointRequest	0.16	shape 0.08 (240 instructions); calls 0.09; consts 1.00
 f1	game	Zone_StepDoor	1041	twin	3	f1:demo:step_pad_settings_screen	0.15	shape 0.11 (415 instructions); consts 1.00
 f1	game	Zone_StepDoor	1041	other game	1	f2:game:func_00599220 (not C)	0.71	shape 0.84 (966 instructions); calls 0.92; consts 1.00
@@ -2369,20 +2369,20 @@ f1	game	func_0054B5C0	619	twin	1	f1:game:draw_options_screen	0.16	shape 0.02 (57
 f1	game	func_0054B5C0	619	twin	2	f1:game:Hit_ComputeDamage	0.13	shape 0.05 (172 instructions); strings 0.34; calls 0.05; consts 0.44
 f1	game	func_0054B5C0	619	twin	3	f1:game:Hit_ComputeDamageFromFlatTable	0.13	shape 0.05 (154 instructions); strings 0.34; calls 0.05; consts 0.44
 f1	game	func_0054B5C0	619	other game	1	f2:game:func_0054ADF0 (not C)	0.42	shape 0.51 (301 instructions); calls 0.57; consts 0.54
-f1	game	func_005508A0	276	MH	1	MH2 mh2-decomp/src/sub_main/sprite_queue.c:Sprite_Queue	0.08	shape 0.16 (493/520 instructions)
-f1	game	func_005508A0	276	MH	2	MH2 mh2-decomp/src/lobby/town_player_states.c:TownPc_StateRest	0.08	shape 0.16 (270/282 instructions)
-f1	game	func_005508A0	276	MH	3	MH2 mh2-decomp/src/game/stage_objects.c:EmTail_Draw	0.07	shape 0.15 (324/339 instructions)
-f1	game	func_005508A0	276	MH	4	MH2 mh2-decomp/src/sub_main/player_draw.c:Player_DrawPartLit	0.07	shape 0.14 (326/332 instructions)
-f1	game	func_005508A0	276	MH	5	MH1 mh1-xbox/src/game/em/em21_nm.c:em21_init	0.07	shape 0.14 (207/211 instructions)
-f1	game	func_005508A0	276	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00277610	0.09	shape 0.18 (209/246 instructions)
-f1	game	func_005508A0	276	Capcom	2	DMC3 dmc3-decomp/src/game/stage/StageSetSe.c:func_003E03E0	0.08	shape 0.16 (120/127 instructions)
-f1	game	func_005508A0	276	Capcom	3	DMC3 dmc3-decomp/src/game/stage/StageSetCollision.c:func_0038AA80	0.08	shape 0.16 (133/139 instructions)
-f1	game	func_005508A0	276	Capcom	4	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.c:func_00246030	0.07	shape 0.15 (106 instructions)
-f1	game	func_005508A0	276	Capcom	5	GH god-hand-decomp/src/cod/00302f68.c:func_00302F68	0.07	shape 0.15 (269 instructions)
-f1	game	func_005508A0	276	twin	1	f1:game:Actor_PlaceFromScenarioRecord	0.61	shape 0.83 (227 instructions); calls 1.00
-f1	game	func_005508A0	276	twin	2	f2:game:Actor_PlaceFromScenarioRecord	0.61	shape 0.83 (227 instructions); calls 1.00
-f1	game	func_005508A0	276	twin	3	f1:game:Zone_PlaceActorAtLift	0.26	shape 0.24 (103 instructions); calls 0.70
-f1	game	func_005508A0	276	other game	1	f2:game:func_005508A0 (not C)	0.70	shape 1.00 (276 instructions); calls 1.00
+f1	game	Actor_PlaceAtSwitch	276	MH	1	MH2 mh2-decomp/src/sub_main/sprite_queue.c:Sprite_Queue	0.08	shape 0.16 (493/520 instructions)
+f1	game	Actor_PlaceAtSwitch	276	MH	2	MH2 mh2-decomp/src/lobby/town_player_states.c:TownPc_StateRest	0.08	shape 0.16 (270/282 instructions)
+f1	game	Actor_PlaceAtSwitch	276	MH	3	MH2 mh2-decomp/src/game/stage_objects.c:EmTail_Draw	0.07	shape 0.15 (324/339 instructions)
+f1	game	Actor_PlaceAtSwitch	276	MH	4	MH2 mh2-decomp/src/sub_main/player_draw.c:Player_DrawPartLit	0.07	shape 0.14 (326/332 instructions)
+f1	game	Actor_PlaceAtSwitch	276	MH	5	MH1 mh1-xbox/src/game/em/em21_nm.c:em21_init	0.07	shape 0.14 (207/211 instructions)
+f1	game	Actor_PlaceAtSwitch	276	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00277610	0.09	shape 0.18 (209/246 instructions)
+f1	game	Actor_PlaceAtSwitch	276	Capcom	2	DMC3 dmc3-decomp/src/game/stage/StageSetSe.c:func_003E03E0	0.08	shape 0.16 (120/127 instructions)
+f1	game	Actor_PlaceAtSwitch	276	Capcom	3	DMC3 dmc3-decomp/src/game/stage/StageSetCollision.c:func_0038AA80	0.08	shape 0.16 (133/139 instructions)
+f1	game	Actor_PlaceAtSwitch	276	Capcom	4	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.c:func_00246030	0.07	shape 0.15 (106 instructions)
+f1	game	Actor_PlaceAtSwitch	276	Capcom	5	GH god-hand-decomp/src/cod/00302f68.c:func_00302F68	0.07	shape 0.15 (269 instructions)
+f1	game	Actor_PlaceAtSwitch	276	twin	1	f1:game:Actor_PlaceFromScenarioRecord	0.61	shape 0.83 (227 instructions); calls 1.00
+f1	game	Actor_PlaceAtSwitch	276	twin	2	f2:game:Actor_PlaceFromScenarioRecord	0.61	shape 0.83 (227 instructions); calls 1.00
+f1	game	Actor_PlaceAtSwitch	276	twin	3	f1:game:Zone_PlaceActorAtLift	0.26	shape 0.24 (103 instructions); calls 0.70
+f1	game	Actor_PlaceAtSwitch	276	other game	1	f2:game:Actor_PlaceAtSwitch (not C)	0.70	shape 1.00 (276 instructions); calls 1.00
 f1	game	func_005510C0	228	MH	1	MH1 mh1-xbox/src/main/weapon/weapon3_nm.c:weapon_trans	0.12	shape 0.03 (1220/1350 instructions); calls 0.54
 f1	game	func_005510C0	228	MH	2	MH1 mh1-xbox/src/main/eft/eft01.c:eft01_t	0.08	shape 0.06 (333/344 instructions); calls 0.27
 f1	game	func_005510C0	228	MH	3	MH1 mh1-xbox/src/main/eft/eft20_nm.c:eft20_pos_set	0.08	shape 0.05 (811/863 instructions); calls 0.27
@@ -2393,7 +2393,7 @@ f1	game	func_005510C0	228	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE
 f1	game	func_005510C0	228	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0022F840.c:func_0022FA40	0.06	shape 0.12 (318/330 instructions)
 f1	game	func_005510C0	228	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.06	shape 0.12 (194/227 instructions)
 f1	game	func_005510C0	228	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_002490F0.c:func_00249A00	0.06	shape 0.12 (206/212 instructions)
-f1	game	func_005510C0	228	twin	1	f1:game:func_00550220	0.37	shape 0.35 (416 instructions); calls 1.00
+f1	game	func_005510C0	228	twin	1	f1:game:Char_StartThroughDoor	0.37	shape 0.35 (416 instructions); calls 1.00
 f1	game	func_005510C0	228	twin	2	f2:game:RoomCamera_RunItemOrDoorView	0.26	shape 0.12 (305 instructions); calls 1.00
 f1	game	func_005510C0	228	twin	3	f1:game:RoomCamera_RunItemOrDoorView	0.25	shape 0.10 (280 instructions); calls 1.00
 f1	game	func_005510C0	228	other game	1	f2:game:func_005510C0 (not C)	0.66	shape 0.91 (272 instructions); calls 1.00
@@ -3652,7 +3652,7 @@ f1	game	Char_PlaceAtDoor	180	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00
 f1	game	Char_PlaceAtDoor	180	Capcom	3	DMC3 dmc3-decomp/src/game/stage/StageSetMirror.c:func_00450CD0	0.05	shape 0.10 (57/58 instructions)
 f1	game	Char_PlaceAtDoor	180	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_0024BEE0_2.c:func_0024C320	0.05	shape 0.09 (154/163 instructions)
 f1	game	Char_PlaceAtDoor	180	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00228620_2.c:func_00229990	0.05	shape 0.09 (82/85 instructions)
-f1	game	Char_PlaceAtDoor	180	twin	1	f1:game:func_00550220	0.44	shape 0.48 (416 instructions); calls 1.00
+f1	game	Char_PlaceAtDoor	180	twin	1	f1:game:Char_StartThroughDoor	0.44	shape 0.48 (416 instructions); calls 1.00
 f1	game	Char_PlaceAtDoor	180	twin	2	f1:game:Zone_PlaceActorAtLift	0.32	shape 0.23 (103 instructions); calls 1.00
 f1	game	Char_PlaceAtDoor	180	twin	3	f2:game:Zone_PlaceActorAtLift	0.32	shape 0.23 (103 instructions); calls 1.00
 f1	game	Char_PlaceAtDoor	180	other game	1	f2:game:Char_PlaceAtDoor (not C)	0.70	shape 1.00 (180 instructions); calls 1.00

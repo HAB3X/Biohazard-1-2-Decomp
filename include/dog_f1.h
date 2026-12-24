@@ -63,7 +63,7 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 void Dog_BiteHeldTarget(Thing *t);
 void Dog_StepBallisticRecoil(Thing *t);
-void Dog_LieDownAndTwitch(Thing *t);
+void Dog_LieDownAndTwitch();
 void Dog_ChooseTargetAction(Thing *t);
 s32 Dog_TakeHit(Thing *t);
 

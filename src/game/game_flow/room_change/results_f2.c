@@ -31,7 +31,7 @@
 extern ResultSceneWork *gResultWork;
 
 void ResultScreen_LoadPictures(void);
-void func_005D2B60(void);
+void ResultScreen_DrawEventList(void);
 void ResultScreen_DrawNote(void);
 char *ResultScreen_DecodeNote(s32 n);
 s32 get_first_screen_pack(void);
@@ -103,7 +103,7 @@ void ResultScreen_Update(void) {
                 func_005D2710();
                 return;
             case 2:
-                func_005D2B60();
+                ResultScreen_DrawEventList();
                 return;
             default:
                 return;

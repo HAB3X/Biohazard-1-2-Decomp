@@ -30,7 +30,7 @@
 #include "motionm.h"
 #include "game_enemies_alpha_hunter_decls.h"
 #include "game_enemies_alpha_hunter_file_types.h"
-
+#include "alpha_hunter_hop_forward_decls.h"
 
 /* Where an enemy comes back after it died. */
 typedef struct {
@@ -40,7 +40,6 @@ typedef struct {
     s32 pos[3];
 } RelocRecord;
 
-extern f32 D_00239E3C;          /* the pull of gravity on a hop */
 extern AlphaSpeedRow gEnemySpeeds[];
 
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -52,13 +51,9 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 s16 Enemy_RollWaitFrames(u8 row);
-void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 s32 Enemy_PickTarget(Thing *t, s32 range);
 s32 Enemy_TurnBy(Actor *t, s16 diff, s16 step);
 u8 Actor_TurnTowardPoint(Thing *t, f32 *to, s16 step);
-
-f32 Angle_Sin16(s32 angle);
-f32 Angle_Cos16(s32 angle);
 
 /* Whether flag `bit` of a word is set. match: passing the table word through a parameter keeps the compiler's operand
    order of the bit test.
@@ -176,64 +171,6 @@ void AlphaHunter_ChaseTarget(Thing *t) {
         t->timer1 = frames;
         if ((s16)frames <= 0) {
             AlphaHunter_ChangeAction(t, 1, 4);
-        }
-        break;
-    }
-}
-
-/* Action 1, step 6. A hop: plays the take-off, leaves the ground on frame 18 at 20 a frame along its heading and 32
-   up, falls until it lands, plays the landing and chooses what to do next.
-   File 1 only. */
-void AlphaHunter_HopForward(Thing *t) {
-    f32 floorY;
-    u8 kind;
-
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++;
-        AlphaHunter_ChangeMotion(t, 4);
-        t->noHitTimer = 0xFF;
-        break;
-    case 1:
-        t->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        if (!(t->layers[0].frame < 18.0f)) {
-            t->act[2]++;
-            t->unkCC = 20.0f * Angle_Sin16(t->rot[1]);
-            t->unkD0 = 32.0f;
-            t->unkD4 = 20.0f * Angle_Cos16(t->rot[1]);
-            t->noFloor = 1;
-        }
-        break;
-    case 2:
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
-        if (t->unkD0 <= 0.0f) {
-            t->act[2]++;
-        }
-        break;
-    case 3:
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
-        floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
-        if (!(floorY < t->pos[1])) {
-            t->act[2]++;
-            t->pos[1] = floorY;
-            t->noFloor = 0;
-            AlphaHunter_ChangeMotion(t, 5);
-        }
-        break;
-    case 4:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            AlphaHunter_ChooseNextAction(t);
         }
         break;
     }

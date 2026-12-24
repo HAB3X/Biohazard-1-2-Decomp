@@ -16,7 +16,7 @@ void Talk_CheckEntryConditions(DrawObjFull *o, TalkConditions *c) {
     s8 join;
 
     for (i = 0; i < 6; i++) {
-        c->ok[i] = func_005CAB40(c->cond[i], o);
+        c->ok[i] = TalkCond_CheckF2(c->cond[i], o);
     }
     ok = c->ok[0];
     for (i = 0; i < 5; i++) {

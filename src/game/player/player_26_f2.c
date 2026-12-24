@@ -77,7 +77,7 @@ extern void (*jtbl_24A5B8[2])(Thing *t);
 extern void (*jtbl_24A578[2])(Thing *t);
 extern void (*jtbl_24A5B0[2])(Thing *t);
 s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
-s32 func_00708B20(Thing *t, f32 range);
+s32 Enemy_IsWayToPointBlockedB(ActorF2 *a, f32 range);
 typedef struct {
     u8 pad[0xB54];
     s32 flags;
@@ -1720,5 +1720,5 @@ void func_00708010(Thing *t) {
 /* Tells whether the check of the way 40 units ahead of the actor succeeds.
    File 2 only. */
 s32 func_00708AF0(Thing *t) {
-    return func_00708B20(t, 40.0f) != 0;
+    return Enemy_IsWayToPointBlockedB((ActorF2 *)t, 40.0f) != 0;
 }

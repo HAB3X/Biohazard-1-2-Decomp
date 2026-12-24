@@ -101,9 +101,9 @@ void Char_AddItem(DrawObjFull *obj, u8 slot);
 #ifdef VERSION_F2
 s16 RoomModel_LoadBlockSet(ItemObj *o, s16 id);
 #endif
-void Item_SpawnPickUpEffect(ItemObj *o, s32 a);
+void Item_SpawnPickUpEffect();
 #ifdef VERSION_F2
-void func_005B1910(ItemObj *o, s32 a);
+void Item_SpawnPickUpEffect();
 #endif
 void *ItemSlot_MakeActor(ItemSlot *e);
 ItemInfo *ItemSlot_GetInfo(u8 i);
@@ -511,7 +511,7 @@ ItemObj *ItemActor_New(s32 id, s32 a) {
     o->scale[0] = 1.0f;
     flmatInit(o->mat);
 #ifdef VERSION_F2
-    func_005B1910(o, a);
+    Item_SpawnPickUpEffect(o, a);
 #else
     Item_SpawnPickUpEffect(o, a);
 #endif

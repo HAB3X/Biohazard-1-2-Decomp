@@ -65,6 +65,12 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `IsMarkInGame` | Whether Mark is one of the players (online it reads the roster of four) |
 | `ScenarioIntro_StartMusic` | Starts an opening tune on stream channel 1: Outbreak has one set of tunes by our character when Mark is not playing and another when he is; The Hive, Below ... |
 
+### [game_phase_show_results.c](game_phase_show_results.c)
+
+| Function | What it does |
+|---|---|
+| `GamePhase_ShowResults` | Phase 13, after a scenario: in session mode 1 it hands over to GamePhase_ShowResultsOnline; otherwise it only fades the save picture in and out and goes to ... |
+
 ### [game_phases.c](game_phases.c)
 
 | Function | What it does |
@@ -126,6 +132,12 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `GameTask_Init` | Starts the game task: clears the two scene blocks, marks the game as in play, enters phase 0, sets up the model part arena and registers the cleanup function |
 | `GameTask_Cleanup` | The game task's cleanup function; it does nothing in File 2 |
 
+### [result_screen_draw_event_list.c](result_screen_draw_event_list.c)
+
+| Function | What it does |
+|---|---|
+| `ResultScreen_DrawEventList` | Draws a page of the events list: its panels, a heading with the completion rate, and up to eight event names from the first one shown |
+
 ### [results.c](results.c)
 
 | Function | What it does |
@@ -138,7 +150,6 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GamePhase_ShowResults` | Phase 13, after a scenario: in session mode 1 it hands over to GamePhase_ShowResultsOnline; otherwise it only fades the save picture in and out and goes to ... |
 | `ErrorPicture_Release` | Releases the error picture (resource 0x4000) |
 | `ResultScreen_LoadPictures` | Loads the results screen's six pictures (result.tex) as resources 0x2600 to 0x2605 and clears the bytes that say what is loaded |
 | `ResultScreen_Init` | Sets up the results screen's work: its pictures, then the event list, the special items and the new facts files one after the other |
@@ -147,7 +158,6 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `SaveNotice_Draw` | Draws the picture in resource 0x2600 (probably the save picture, or in session mode 1 results picture 0, as the results pictures are loaded first) and, in ... |
 | `GamePhase_ShowResultsOnline` | Phase 13 in session mode 1: loads the results files and pictures, shows the results screen and the save notice, fades and goes on to phase 15 |
 | `ResultScreen_DrawStatsPage` | Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve values (five counts func_34CE90 fills in, the ... |
-| `ResultScreen_DrawEventList` | Draws a page of the events list: its panels, a heading with the completion rate, and up to eight event names from the first one shown |
 
 ### [results_f2.c](results_f2.c)
 

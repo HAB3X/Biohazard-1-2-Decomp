@@ -77,7 +77,6 @@ Zone_ResetPool  # try.py: 16 of 31 instructions differ (33 here)
 Characters_StepMoveAll  # try.py: 29 of 30 instructions differ (32 here)
 TentacleTip_WaitStep  # link: uses a discarded function
 TentacleTip_SetStepTimers  # try.py: 47 of 117 instructions differ (132 here)
-TentacleTip_PickAttachNode  # full build: File 2's code differs (try.py hides relocations); File 2's stays assembly
 Scenario_LoadAllResources  # try.py: 99 of 121 instructions differ (104 here)
 search_room_route  # try.py: 54 of 80 instructions differ (76 here)
 Licker_WalkOntoCeilingStep  # link: uses a discarded function
@@ -208,7 +207,6 @@ Licker_SetStepTimers  # full build: File 2's jump table differs in its last entr
 Enemy_FindFirstPlayerInPlay  # File 2 has its own copy in common_update_f2.c
 Variant_KeepOrPickMotion  # File 2 has its own copy in fall_stand_and_motion_steps_f2.c
 Player_IsBusyOrFlagged  # File 2's own copy (other status bits) is in enter_steps_and_enemy_frames_f2.c
-GammaHunter_UpdateWaterFloor  # File 2 builds its own copy, in gamma_hunter_resume_and_turn.c
 GammaHunter_GrabSwallowFront  # File 2 builds its own copy, in grab_attack_steps.c
 GammaHunter_GrabSwallowJump  # File 2 builds its own copy, in grab_attack_steps.c
 Char_UpdateHeadLook  # File 2 builds its own copy, in player_head_look_f2.c

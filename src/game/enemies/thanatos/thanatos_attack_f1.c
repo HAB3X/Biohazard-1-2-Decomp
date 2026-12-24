@@ -11,18 +11,13 @@
 #include "game_enemies_thanatos_decls.h"
 #include "enums/act_thanatos.h"
 #include "thanatos_attack_f1_decls.h"
-
-s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
+#include "thanatos_strike_step_decls.h"
 
 typedef struct {
     u8 pad0[0xD50];
     s16 timer; /* 0xD50 */
 } V6C0A30;
 
-void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void Thanatos_ChooseNext(Thing *t);
-
-extern u8 *gThanatosTarget;
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* Plays the actor's current motion, waits out its timer and the end of the animation, then branches on the result of
@@ -84,73 +79,6 @@ void Thanatos_WaitStep(Thing *t) {
 void Thanatos_Attack(Thing *t) {
     D_00707B10[t->act[1]](t);
     PlayerFlag_Put(0x50, 1, 0);
-}
-
-/* Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0023B2C0), turned toward it first when
-   it is out of view, setting its two strike sizes (0xC78, 0xC68) from D_0023B2C8. It stops (Thanatos_ChooseNext) on the
-   motion's event bit 0x40. Past the step's frame (D_0023B2A8) it turns after a target that has left its view, as
-   Thanatos_TurnAndWatchTarget does.
-   File 2 clears its motion tracks from step 0xFF too, and in step 1 waits until the target is out of view.
-   File 1 only. */
-void Thanatos_StrikeStep(Thing *t) {
-    switch (t->act[2]) {
-    case 0xFF:
-        t->act[2] = 1;
-        Thanatos_SetMotion(t, D_0023B2C0[t->act[1]], 0, 0.0f, 10.0f);
-        if (Enemy_IsInView(&t->actor, ((Thing *)gThanatosTarget)->pos, 0x1554) == 0) {
-            Thanatos_SetTurnToPoint(t, (Vec3 *)((Thing *)gThanatosTarget)->pos, 0xB6);
-        }
-        t->unkC80 = 1;
-        t->unkC81 = 1;
-        t->postureQuat.v[2] = D_0023B2C8[t->act[1]][0];
-        t->unkC68 = D_0023B2C8[t->act[1]][1];
-        t->tellOthers = 0x3C;
-        break;
-    case 0:
-        t->act[2] = 1;
-        if (Enemy_IsInView(&t->actor, ((Thing *)gThanatosTarget)->pos, 0x1554) == 0) {
-            Thanatos_SetTurnToPoint(t, (Vec3 *)((Thing *)gThanatosTarget)->pos, 0xB6);
-        }
-        t->unkC80 = 1;
-        t->unkC81 = 1;
-        t->postureQuat.v[2] = D_0023B2C8[t->act[1]][0];
-        t->unkC68 = D_0023B2C8[t->act[1]][1];
-        Thanatos_SetMotion(t, D_0023B2C0[t->act[1]], 0, 0.0f, 10.0f);
-        Actor_ClearTrackRestartMarks(&t->actor);
-        break;
-    case 1:
-        /* File 2 waits until the target is out of view. */
-        if (Enemy_IsInView(&t->actor, ((Thing *)gThanatosTarget)->pos, 0x1554) != 0) {
-            t->act[2] = 2;
-            t->timer0 = -1;
-        }
-        /* fall through */
-    case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        if (((MotionTrack *)&t->layers[0])->event & 0x40) {
-            Thanatos_ChooseNext(t);
-        }
-        break;
-    }
-    switch (t->act[3]) {
-    case 0:
-        if (!(t->layers[0].frame < (f32)D_0023B2A8[t->act[1]])) {
-            if (Enemy_IsInView(&t->actor, ((Thing *)gThanatosTarget)->pos, 0x1554) == 0) {
-                t->act[3] = 1;
-                Thanatos_SetTurnToPoint(t, (Vec3 *)((Thing *)gThanatosTarget)->pos, D_0023B2B8[t->act[1]]);
-            } else {
-                t->act[3] = 99;
-            }
-        }
-        break;
-    case 1:
-        if (Enemy_IsInView(&t->actor, ((Thing *)gThanatosTarget)->pos, D_0023B2B0[t->act[1]]) != 0) {
-            t->act[3]++;
-        } else if (Thanatos_IsInStrikeFrames(t) != 0) {
-            t->rot[1] += t->turnStep;
-        }
-        break;
-    }
 }
 
 /* Tells whether something blocks the line from the actor to its current target (gThanatosTarget).

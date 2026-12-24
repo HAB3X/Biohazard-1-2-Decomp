@@ -781,7 +781,6 @@ extern void (*D_00709250[])();
 extern void (*D_00709270[])();
 extern u32 D_00709600[];
 extern u32 D_00709650[];
-extern u32 D_00709680[];
 extern u32 D_007097E0[];
 extern u32 D_00709980[];
 extern u32 D_00709A90[];

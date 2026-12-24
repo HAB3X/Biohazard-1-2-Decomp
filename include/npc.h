@@ -92,7 +92,12 @@ typedef struct Npc {
     union {
         struct {
             u8 demoQueued;           /* 0x1155 / 0x116D */
-            u8 unk1156[VER(6, 3)];
+#ifdef VERSION_F2
+            u8 unk1156[2];
+            u8 f2_doorTarget; /* 0x1170: the door it follows its player through */
+#else
+            u8 unk1156[6];
+#endif
             u8 nextRoom;             /* 0x115C / 0x1171: the room behind the door it goes through */
             u8 unk_115D[VER(5, 8)];
         };

@@ -39,6 +39,9 @@
 #include "enums/condition.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "push_and_scripted_f2_names.h"
+#endif
 
 /* Two status bits the release routines set: File 1 bits 29 and 17, which File 2 moved to bits 11 and 26. */
 #define STATUS_BIT29 VER(0x20000000, 0x800)
@@ -1463,7 +1466,7 @@ void Char_PlayMotionAtGrid(DrawObjFull *o) {
 }
 
 /* Plays the room grid object's sound and motion D_006DC370, sends request 4 about the object, then stands.
-   File 1 only. */
+   Both games. */
 void Char_PushGridWithSound(DrawObjFull *o) {
     u8 slot;
     s32 param;
@@ -1471,7 +1474,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
     o->moveFlags |= 0xC;
     o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
-        o->status &= ~0x4000000;
+        o->status &= ~VER(0x4000000, 0x20000000);
         o->motionKind = 0;
         o->actionFlags &= ~1;
         o->act[0] = 1;
@@ -1485,7 +1488,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
     }
     slot = o->unkCB0;
     if (gRoomObjects[slot].active == 0 || !(gRoomObjects[slot].flags & 1) || gRoomObjects[slot].unk28 == 0) {
-        o->status &= ~0x4000000;
+        o->status &= ~VER(0x4000000, 0x20000000);
         o->motionKind = 0;
         o->actionFlags &= ~1;
         o->act[0] = 1;
@@ -1506,10 +1509,13 @@ void Char_PushGridWithSound(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        param = Grid_GetParameter5(o->unkCB0);
+        param = VER(Grid_GetParameter5, func_0068C420)(o->unkCB0);
         request_bank2_sound_unremapped(gRoomObjects[o->unkCB0].pos, 0x1C, (u8)param);
     case 1:
         o->act[2]++;
+#ifdef VERSION_F2
+        printf(D_00752E00, gGame.playFrames, o->kind, o->status & 0x20000000 ? D_00752B48 : D_00752B58);
+#endif
         clear_answer_and_send_item_message(o, 4, o->unkCB0);
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC370);
@@ -1520,7 +1526,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
         }
         break;
     case 3:
-        o->status &= ~0x4000000;
+        o->status &= ~VER(0x4000000, 0x20000000);
         o->motionKind = 0;
         o->actionFlags &= ~1;
         o->act[0] = 1;

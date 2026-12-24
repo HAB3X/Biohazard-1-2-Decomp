@@ -62,45 +62,6 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
     Actor_SetTrackRestartMarks(o);
 }
 
-#ifdef VERSION_F2
-/* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
-   File 2 only. */
-void GammaHunter_UpdateWaterFloor(Thing *t) {
-    GammaHunterView *gh = (GammaHunterView *)t;
-    Vec3 probe;
-    u8 waterKind;
-
-    if (t->act[0] != 0 && (t->act[0] != GAMMA_HUNTER_ACT_ATTACK || t->act[2] == 0)) {
-        t->floorY = Coll_GetFloorHeight(t->pos, &t->floorKind, 0xFF);
-        probe = *(Vec3 *)t->pos;
-        probe.y += 500.0f;
-        t->waterY = Coll_GetFloorHeight(&probe.x, &waterKind, 0x81);
-        if (waterKind == 0x81 && t->floorKind == 3) {
-            t->noFloor = 1;
-            t->inWater = 1;
-            if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 6) { /* File 2 has no swim step 7 */
-                return;
-            }
-            if (t->act[0] == GAMMA_HUNTER_ACT_HURT && t->act[1] == 3) {
-                return;
-            }
-            t->pos[1] = t->waterY - 135.0f;
-            t->castsShadow = 0;
-            t->pickup = 0x81;
-        } else if ((waterKind != 0x81 && t->floorKind == 3) || t->floorKind == FLOOR_KIND_NONE) {
-            t->noFloor = 1;
-            t->pos[1] = gh->savedFloorY;
-        } else {
-            t->inWater = 0;
-            t->castsShadow = 1;
-            t->pickup = 0;
-        }
-        t->postureQuat = *(ThingVec4 *)D_0023AB70[t->inWater];
-        *(ThingVec4 *)t->sphere = t->postureQuat;
-        *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-    }
-}
-#endif
 
 /* Action 1, step 5: turns toward its target with a side-step motion (which one depends on water and on the side the
    target is on) until its wait ends or the target is nearly ahead, then returns to the step saved in act[3].

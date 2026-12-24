@@ -51,8 +51,8 @@
 
 extern u8 D_00386650[0x100];
 
-void func_00550220(u8 opener, s32 doorId, DrawObjFull *o);
-void func_005508A0(s32 id, DrawObjFull *o);
+void Char_StartThroughDoor(u8 opener, s32 doorId, DrawObjFull *o);
+void Actor_PlaceAtSwitch();
 s32 find_fixed_interaction_pose(u8 id, DrawObjFull *o, f32 *pos, s32 *angle);
 #ifdef VERSION_F2
 void clear_push_walls(void);
@@ -338,10 +338,10 @@ void Char_StartDoorOrPose(u8 mode, s32 id, DrawObjFull *o) {
         break;
     case 1:
     case 5:
-        func_00550220(mode, id, o);
+        Char_StartThroughDoor(mode, id, o);
         break;
     case 2:
-        func_005508A0(id, o);
+        Actor_PlaceAtSwitch(id, o);
         break;
     case 4:
         Zone_PlaceActorAtLift(id, o);

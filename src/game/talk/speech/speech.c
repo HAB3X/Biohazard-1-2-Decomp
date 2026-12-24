@@ -22,6 +22,9 @@
 #include "shared_decls.h"
 #include "game_talk_speech_decls.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "speech_f2_names.h"
+#endif
 
 /* The character's talk entries (Talk_GetEntry: id, then kind); gTalkWork seen from here. */
 typedef struct {
@@ -567,7 +570,7 @@ s32 Talk_ChooseSpeech(DrawObjFull *p) {
 
 /* p answers o when o's last talk was to p (or to everyone): with one of the kind-4 entries
    o's talk lists as its replies.
-   File 1 only. */
+   Both games. */
 s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     s32 r;
     u8 match;
@@ -575,6 +578,9 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     s32 i;
     TalkEntry *e;
     s32 id;
+#ifdef VERSION_F2
+    u8 kind;
+#endif
 
     if (o == NULL) {
         return 0;
@@ -582,7 +588,10 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     if (o->active == 0) {
         return 0;
     }
-    if (o->kind == p->kind) {
+#ifdef VERSION_F2
+    kind = o->kind;
+#endif
+    if (VER(o->kind, kind) == p->kind) {
         return 0;
     }
     match = 0;
@@ -590,7 +599,7 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
         match = 1;
     } else if (p->type == ACTOR_TYPE_PLAYER) {
         if (o->listenerPlayer < 0) {
-            if (o->listener == p->character) {
+            if (VER(o->listener == p->character, gPlayers[o->listener].character == p->character)) {
                 match = 1;
             }
         } else {
@@ -610,13 +619,21 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
         }
         if (p->type == ACTOR_TYPE_PLAYER) {
             if (o->type == ACTOR_TYPE_PLAYER) {
-                f = Talk_GetEntry(o->character, r - 1, 1);
+#ifdef VERSION_F2
+                f = VER(Talk_GetEntry, func_00692990)(kind, r - 1, 1);
+#else
+                f = VER(Talk_GetEntry, func_00692990)(o->character, r - 1, 1);
+#endif
             } else {
-                f = Talk_GetEntry(8, r - 1, 1);
+                f = VER(Talk_GetEntry, func_00692990)(8, r - 1, 1);
             }
         } else {
             if (o->type == ACTOR_TYPE_PLAYER) {
-                f = Talk_GetEntry(o->character, r - 1, 1);
+#ifdef VERSION_F2
+                f = VER(Talk_GetEntry, func_00692990)(kind, r - 1, 1);
+#else
+                f = VER(Talk_GetEntry, func_00692990)(o->character, r - 1, 1);
+#endif
             } else {
                 return 0;
             }
@@ -630,12 +647,16 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
                 continue;
             }
             if (p->type == ACTOR_TYPE_PLAYER) {
-                e = Talk_GetEntry(p->character, id & 0xFFFF, 0);
+#ifdef VERSION_F2
+                e = VER(Talk_GetEntry, func_00692990)(p->kind, id & 0xFFFF, 0);
+#else
+                e = VER(Talk_GetEntry, func_00692990)(p->character, id & 0xFFFF, 0);
+#endif
             } else {
-                e = Talk_GetEntry(8, id & 0xFFFF, 0);
+                e = VER(Talk_GetEntry, func_00692990)(8, id & 0xFFFF, 0);
             }
             if (e != NULL && e->id >= 0 && e->kind == 4 && gTalkWork.pickedByKind[e->kind] == 0) {
-                Talk_CheckEntry(p, e);
+                VER(Talk_CheckEntry, Talk_CheckEntryConditions)(p, e);
             }
         }
         if (gTalkWork.pickedByKind[4] != 0) {
@@ -650,7 +671,7 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
                 o->talkEntry = 0;
             }
         }
-        Talk_ChooseSpeech(p);
+        VER(Talk_ChooseSpeech, func_00693D40)(p);
         if (p->talkPicked) {
             p->talkPicked = 2;
         }
@@ -661,8 +682,8 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
 
 /* File 2's Talk_AnswerLast calls its own copy of Talk_Answer. */
 #ifdef VERSION_F2
-s32 func_00694270(DrawObjFull *p, DrawObjFull *o);
-#define TALK_ANSWER func_00694270
+s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o);
+#define TALK_ANSWER Talk_Answer
 #else
 #define TALK_ANSWER Talk_Answer
 #endif

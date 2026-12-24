@@ -232,18 +232,9 @@ ZombieStep jtbl_006E4AF0[10] = {
 
 /* Zombie_Downed */
 ZombieStep jtbl_00726670[13] = {
-    func_0067D020,
-    Zombie_GetUpPoseA,
-    func_0067D4E0,
-    Zombie_GetUpNoBlendF2,
-    Zombie_GetUpPoseB,
-    Zombie_GetUpPoseC,
-    Zombie_GetUpPoseD,
-    (ZombieStep)Zombie_RespawnAtRandomSpot,
-    Zombie_Reappear,
-    Zombie_FadeOutBody,
-    Zombie_RunWaitStepA,
-    Zombie_RunWaitStepB,
+    Zombie_LieDowned,    Zombie_GetUpPoseA,  Zombie_LieThenGetUp, Zombie_GetUpNoBlendF2,
+    Zombie_GetUpPoseB,   Zombie_GetUpPoseC,  Zombie_GetUpPoseD,   (ZombieStep)Zombie_RespawnAtRandomSpot,
+    Zombie_Reappear,     Zombie_FadeOutBody, Zombie_RunWaitStepA, Zombie_RunWaitStepB,
     Zombie_GetUpBlendF2,
 };
 

@@ -21,7 +21,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Npc_StopFollowing` | Stops following (telling the others if it's ours) and isn't held any more |
 | `Npc_WalkToPlayer` | Walking up to player p: aims at where they stand (or, past a wall or with the 0x78th part flag, Nav_NextPoint's way round), and stops within 100 or blocked |
 | `Npc_WalkTo` | Walking to `to`: as Npc_WalkToPlayer, stopping within 50 |
-| `Npc_FollowThroughDoor` |  |
+| `Npc_FollowThroughDoor` | Follows the tracked player into a door or room transition, or walks to the nearer side of the doorway |
 | `Npc_FollowPlayer` | Following its player (0x1020): stays put near (100), walks up (Npc_WalkToPlayer) further away, and gives up past 300 |
 | `Npc_StepScriptedJob` | An NPC's scripted job (0x1150): each step calls Job_AdvanceNpcStep once it's done |
 | `ScriptedNpc_Update` | The per-frame update of a scripted NPC: the step of its current state (0 to 7), then its reduced player step, its queued message and what it tells the other ... |

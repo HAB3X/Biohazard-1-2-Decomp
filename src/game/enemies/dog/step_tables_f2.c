@@ -36,12 +36,8 @@ ActorDStep jtbl_0071C5D0[5] = {
 
 /* Down. */
 ActorDStep jtbl_0071C5F0[6] = {
-    Dog_PlayHurtMotionF2,
-    func_005DD0B0,
-    Dog_GetUpStepF2,
-    Dog_PlayFallMotion,
-    (ActorDStep)Dog_LieDownStepF2,
-    Dog_FadeAwayStepF2,
+    Dog_PlayHurtMotionF2, Dog_LieDownAndTwitch,          Dog_GetUpStepF2,
+    Dog_PlayFallMotion,   (ActorDStep)Dog_LieDownStepF2, Dog_FadeAwayStepF2,
 };
 
 /* Hidden. */

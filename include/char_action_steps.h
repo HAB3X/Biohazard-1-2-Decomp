@@ -93,7 +93,7 @@ void actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate(DrawObjFul
 void Char_StepTakeInHand(DrawObjFull *o);
 void Char_HideAtAction1Step30(DrawObjFull *o);
 void actor_action_one_step31_motion2017(DrawObjFull *o);
-void func_00647EA0(DrawObjFull *o);
+void Char_StepDoorAlign(DrawObjFull *o);
 void Player_LiftWait(ActorF2 *a);
 void f2_func_006482D0(DrawObjFull *o);
 void func_006487D0(DrawObjFull *o);
@@ -159,7 +159,7 @@ void func_006098B0(DrawObjFull *o);
 void func_00609F20(DrawObjFull *o);
 void Char_HoldAtGrid(DrawObjFull *o);
 void Char_StepTakeHoldToPush(DrawObjFull *o);
-void func_0060A650(DrawObjFull *o);
+void Char_PushGridWithSound(DrawObjFull *o);
 void Char_StepLetGoOfRoomModel(DrawObjFull *o);
 void func_0060ABC0(DrawObjFull *o);
 void Char_StepHitByOwnDoor(DrawObjFull *o);
@@ -197,7 +197,7 @@ void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o);
 void Char_PlayShortMotionThenStandF2(DrawObjFull *o);
 void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o);
 void play_descriptor2e3_turn_half_circle(DrawObjFull *o);
-void func_0054E290(DrawObjFull *o);
+void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o);
 void delay_resource_release(DrawObjFull *o);
 void Char_StepPlayAtSpot(DrawObjFull *o);
 

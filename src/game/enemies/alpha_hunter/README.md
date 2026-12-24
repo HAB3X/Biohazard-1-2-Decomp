@@ -48,7 +48,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `IsBitSet` | Whether flag `bit` of a word is set |
 | `AlphaHunter_Roam` | Action 1, step 1 |
 | `AlphaHunter_ChaseTarget` | Action 1, step 3 |
-| `AlphaHunter_HopForward` | Action 1, step 6 |
 | `AlphaHunter_AttackStep1` | Action 2 (attack), step 1, one of the 150-range attacks AlphaHunter_TryStartAttack picks: turns to its target, with a half turn (motion 0x1C) first when the ... |
 | `AlphaHunter_AttackStep3` | Action 2 (attack), step 3: the 150-range attack at a target with nothing in its hands (or picked at random) |
 | `AlphaHunter_AttackStep5` | Action 2 (attack), step 5: the close attack (target within 100, above a quarter health) |
@@ -143,6 +142,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `IsBitSet` | Whether flag `bit` of a word is set |
 | `AlphaHunter_WaitForEventFlag` | Action 10, step 3 |
 | `AlphaHunter_RiseAndDropIn` | Waits for its enemy set to trigger and its start delay to expire, rises upward while playing motion 4, leaps forward along its facing direction, and lands with ... |
+
+### [alpha_hunter_hop_forward.c](alpha_hunter_hop_forward.c)
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_HopForward` | Action 1, step 6 |
 
 ### [alpha_hunter_motion_f2.c](alpha_hunter_motion_f2.c)
 

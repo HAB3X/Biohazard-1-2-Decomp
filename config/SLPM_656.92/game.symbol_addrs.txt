@@ -73,7 +73,6 @@ Zombie_PatrolStart = 0x00676430; // type:func
 Zombie_ChaseDirectStart = 0x00677710; // type:func guess
 // src: BEHAVIOUR function: Starts an attack that turns the zombie toward its target, with its own motion when the target is behind. (C name func_0066D150; table 6E55B0[0]; src/file1_only/game/enemies/zombie/zombie.c:5
 Zombie_TurnAttackStart = 0x0067BD00; // type:func
-func_0067D020 = 0x0067D020; // type:func
 // src: BEHAVIOUR action 4 step 0xA: waits out of play for a new place and runs the function of its sub-step
 Zombie_RunWaitStepA = 0x0067E090; // type:func
 // src: BEHAVIOUR action 4 step 0xA sub-steps 0 and 4: forgets everyone and lies in motion 0x12 for 20 frames
@@ -3136,3 +3135,139 @@ Char_PlaceAtDoor = 0x006D5F80; // type:func
 Msg_BeginNext = 0x005C0A40; // type:func
 // src: TWIN File 1 gGameTimeS (the seconds of the play time, just before gGameTimeF)
 gGameTimeS = 0x004912D2;
+// src: TWIN File 1's Thanatos_StrikeStep: the same instructions but for the parts marked VERSION_F2 in the shared C
+Thanatos_StrikeStep = 0x006D0E80; // type:func
+// src: TWIN File 1's RegisLicker_TongueSnare: the same instructions but for the parts marked VERSION_F2 in the shared C
+RegisLicker_TongueSnare = 0x00584340; // type:func
+// src: TWIN File 1's evaluate_curve_matrix: the same instructions but for the parts marked VERSION_F2 in the shared C
+evaluate_curve_matrix = 0x0055FB50; // type:func
+// src: TWIN File 1's AlphaHunter_TakeHit: the same instructions but for the parts marked VERSION_F2 in the shared C
+AlphaHunter_TakeHit = 0x005EFDC0; // type:func
+// src: TWIN File 1's Char_StepTiltTurn: the same instructions but for the parts marked VERSION_F2 in the shared C
+Char_StepTiltTurn = 0x0060DD80; // type:func
+// src: TWIN File 1's Zombie_Init: the same instructions but for the parts marked VERSION_F2 in the shared C
+Zombie_Init = 0x00674FC0; // type:func
+// src: TWIN File 1's Char_PushGridWithSound: the same instructions but for the parts marked VERSION_F2 in the shared C
+Char_PushGridWithSound = 0x0060A650; // type:func
+// src: TWIN File 1's AlphaHunter_BackHop: the same instructions but for the parts marked VERSION_F2 in the shared C
+AlphaHunter_BackHop = 0x005EB2D0; // type:func
+// src: TWIN File 1's AlphaHunter_HopForward: the same instructions but for the parts marked VERSION_F2 in the shared C
+AlphaHunter_HopForward = 0x005EAFE0; // type:func
+// src: TWIN File 1's Thanatos_JumpInRoomStep: the same instructions but for the parts marked VERSION_F2 in the shared C
+Thanatos_JumpInRoomStep = 0x006D2B90; // type:func
+// src: TWIN File 1's RegisLicker_PullHeldVictim: the same instructions but for the parts marked VERSION_F2 in the shared C
+RegisLicker_PullHeldVictim = 0x00584740; // type:func
+// src: TWIN File 1's Talk_Answer: the same instructions but for the parts marked VERSION_F2 in the shared C
+Talk_Answer = 0x00694270; // type:func
+// src: TWIN File 1's Char_StartThroughDoor: the same instructions but for the parts marked VERSION_F2 in the shared C
+Char_StartThroughDoor = 0x0054F210; // type:func
+// src: TWIN File 1's Thanatos_ScriptedLeapAlongRoute: the same instructions but for the parts marked VERSION_F2 in the shared C
+Thanatos_ScriptedLeapAlongRoute = 0x006DBC80; // type:func
+// src: TWIN File 1's AlphaHunter_TurnAndPounce: the same instructions but for the parts marked VERSION_F2 in the shared C
+AlphaHunter_TurnAndPounce = 0x005EBF50; // type:func
+// src: TWIN File 1's Licker_HoldTargetStep: the same instructions but for the parts marked VERSION_F2 in the shared C
+Licker_HoldTargetStep = 0x005FA7B0; // type:func
+// src: TWIN File 1's ResultScreen_DrawEventList: the same instructions but for the parts marked VERSION_F2 in the shared C
+ResultScreen_DrawEventList = 0x005D2B60; // type:func
+// src: TWIN File 1's Msg_Play: the same instructions but for the parts marked VERSION_F2 in the shared C
+Msg_Play = 0x005C1F60; // type:func
+// src: TWIN File 1's Dog_LieDownAndTwitch: the same instructions but for the parts marked VERSION_F2 in the shared C
+Dog_LieDownAndTwitch = 0x005DD0B0; // type:func
+// src: TWIN File 1's Scr_MotionStepSpawningFloorEffects: the same instructions but for the parts marked VERSION_F2 in the shared C
+Scr_MotionStepSpawningFloorEffects = 0x006DB930; // type:func
+// src: TWIN File 1's Zombie_LieThenGetUp: the same instructions but for the parts marked VERSION_F2 in the shared C
+Zombie_LieThenGetUp = 0x0067D4E0; // type:func
+// src: TWIN File 1's Zombie_LieDowned: the same instructions but for the parts marked VERSION_F2 in the shared C
+Zombie_LieDowned = 0x0067D020; // type:func
+// src: TWIN File 1's GamePhase_ShowResults: the same instructions but for the parts marked VERSION_F2 in the shared C
+GamePhase_ShowResults = 0x005D3A00; // type:func
+// src: TWIN File 1's Scissortail_Update: the same instructions but for the parts marked VERSION_F2 in the shared C
+Scissortail_Update = 0x00629A80; // type:func
+// src: TWIN File 1's GiantBee_DieInAir: the same instructions but for the parts marked VERSION_F2 in the shared C
+GiantBee_DieInAir = 0x006A9040; // type:func
+// src: TWIN File 1's Npc_FollowThroughDoor: the same instructions but for the parts marked VERSION_F2 in the shared C
+Npc_FollowThroughDoor = 0x006F99C0; // type:func
+// src: TWIN File 1's Char_StepDoorAlign: the same instructions but for the parts marked VERSION_F2 in the shared C
+Char_StepDoorAlign = 0x00647EA0; // type:func
+// src: TWIN File 1's GiantBee_Update: the same instructions but for the parts marked VERSION_F2 in the shared C
+GiantBee_Update = 0x006A58C0; // type:func
+// src: TWIN File 1's Player_BecomeZombie: the same instructions but for the parts marked VERSION_F2 in the shared C
+Player_BecomeZombie = 0x0063DA40; // type:func
+// src: TWIN File 1's Effect_SpawnBurst72To75: the same instructions but for the parts marked VERSION_F2 in the shared C
+Effect_SpawnBurst72To75 = 0x005B06E0; // type:func
+// src: TWIN File 1's Spider_TiltToFloor: the same instructions but for the parts marked VERSION_F2 in the shared C
+Spider_TiltToFloor = 0x006B0F80; // type:func
+// src: TWIN File 1's apply_auxiliary_actor_descriptor: the same instructions but for the parts marked VERSION_F2 in the shared C
+apply_auxiliary_actor_descriptor = 0x006643E0; // type:func
+// src: TWIN File 1's Item_SpawnPickUpEffect: the same instructions but for the parts marked VERSION_F2 in the shared C
+Item_SpawnPickUpEffect = 0x005B1910; // type:func
+// src: TWIN File 1's Char_WalkToSpotThenHoldMotionWithFlag: the same instructions but for the parts marked VERSION_F2 in the shared C
+Char_WalkToSpotThenHoldMotionWithFlag = 0x0054E290; // type:func
+// src: TWIN File 1's Contact_SweepSegmentWithMargin: the same instructions but for the parts marked VERSION_F2 in the shared C
+Contact_SweepSegmentWithMargin = 0x005AD410; // type:func
+// src: TWIN File 1's GammaHunter_LungeFromWaterStep: the same instructions but for the parts marked VERSION_F2 in the shared C
+GammaHunter_LungeFromWaterStep = 0x0057FC50; // type:func
+// src: TWIN A second copy of Enemy_IsWayToPointBlockedA, which the player code calls for another enemy.
+Enemy_IsWayToPointBlockedB = 0x00708B20; // type:func
+// src: TWIN The second copy of the crow holds on to the player it caught and pecks: three pecks (motions 14 and 9) kept at the player's head by Enemy_StayAtTargetHead, then it lets go in motion 15 and goes back to action 1, step 8.
+Crow_PeckGrabbedPlayer2 = 0x006F55A0; // type:func
+// src: TWIN Applies a message that gives an enemy its action, its step and a wait: it slides to the place in the message when it can, else it is put there.
+Enemy_ApplySlideStepMsg = 0x006EE0E0; // type:func
+// src: TWIN As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a frame, and it holds its pose as it lands.
+Thanatos_JumpHigherInRoomStep = 0x006D27E0; // type:func
+// src: TWIN The caterpillar's Thanatos_SlideToSpot: goes to `to` over `frames` frames and turns to `yaw`; the root motion a frame is worked out from a quarter of the time
+Caterpillar_SlideToSpot = 0x0069C390; // type:func
+// src: TWIN Whether condition c of a line of talk holds for p: by its kind (c[0]), with five kinds File 1 does not have (0x31 to 0x35: an enemy kind in the room, the open file's group and page, a global value).
+TalkCond_CheckF2 = 0x005CAB40; // type:func
+// src: TWIN File 1's Msg_RunActorMoves, without the move that attaches a thing
+Msg_RunActorMoves = 0x005C2DA0; // type:func
+// src: BEHAVIOUR puts a character at the zone a switch opens: Switch_PlaceById calls it for ids from 0x10
+Actor_PlaceAtSwitch = 0x0054F8F0; // type:func
+D_0023AB40 = 0x00249B30; // File 1 name of the same data
+D_0023B2C0 = 0x0024A2C8; // File 1 name of the same data
+D_0023B2C8 = 0x0024A2D0; // File 1 name of the same data
+D_00395744 = 0x00396E30; // File 1 name of the same data
+D_00477A80 = 0x0047C9F0; // File 1 name of the same data
+D_006D54D0 = 0x007173B0; // File 1 name of the same data
+D_006D54F0 = 0x007173C8; // File 1 name of the same data
+D_006D76C0 = 0x007195E0; // File 1 name of the same data
+D_006D8A70 = 0x0071AC20; // File 1 name of the same data
+D_006DA0B0 = 0x0071C040; // File 1 name of the same data
+D_006DA0BC = 0x0071C04C; // File 1 name of the same data
+D_006DA11C = 0x0071C0AC; // File 1 name of the same data
+D_006DA29C = 0x0071C22C; // File 1 name of the same data
+D_006DA2A8 = 0x0071C238; // File 1 name of the same data
+D_006DA2C0 = 0x0071C250; // File 1 name of the same data
+D_006DC370 = 0x0071DEA0; // File 1 name of the same data
+D_006DC4E0 = 0x0071E070; // File 1 name of the same data
+D_006DC4E8 = 0x0071E078; // File 1 name of the same data
+D_006DC4F0 = 0x0071E080; // File 1 name of the same data
+D_006DE5C0 = 0x0071F660; // File 1 name of the same data
+D_006DE6A8 = 0x0071F718; // File 1 name of the same data
+D_006DFD48 = 0x00720CE8; // File 1 name of the same data
+D_006DFD50 = 0x00720CF0; // File 1 name of the same data
+D_006E0450 = 0x007211B0; // File 1 name of the same data
+D_006E0460 = 0x007211C0; // File 1 name of the same data
+D_006E4CA0 = 0x007267D8; // File 1 name of the same data
+D_006F4C84 = 0x00735044; // File 1 name of the same data
+D_006FC1D8 = 0x0073CCA8; // File 1 name of the same data
+D_006FC210 = 0x0073CCE0; // File 1 name of the same data
+D_00707EE8 = 0x0074CC68; // File 1 name of the same data
+D_0070ABD0 = 0x00752640; // File 1 name of the same data
+D_0071A04E = 0x0076064E; // File 1 name of the same data
+D_0023AAD4 = 0x00249AC4; // File 1 name of the same data
+D_00239E34 = 0x0024925C; // File 1 name of the same data
+D_00239E5C = 0x002492F8; // File 1 name of the same data
+D_00389742 = 0x0038AE32; // File 1 name of the same data
+D_00239D00 = 0x00249168; // File 1 name of the same data
+D_00239D04 = 0x0024916C; // File 1 name of the same data
+D_00239D0C = 0x00249174; // File 1 name of the same data
+D_00239D10 = 0x00249178; // File 1 name of the same data
+D_4747C1 = 0x00479721; // File 1 name of the same data
+D_00239E7C = 0x00249314; // File 1 name of the same data
+D_006E4CC0 = 0x007267F0; // File 1 name of the same data
+D_0048BFC4 = 0x00491304; // File 1 name of the same data
+D_00239CE8 = 0x0024914C; // File 1 name of the same data
+D_00239D08 = 0x00249170; // File 1 name of the same data
+gCaterpillarIsSliding = 0x0024B1E0; // File 1 name of the same data
+func_0034A530 = 0x0034A530; // type:func

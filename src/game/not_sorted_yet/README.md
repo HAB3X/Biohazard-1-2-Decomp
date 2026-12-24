@@ -50,6 +50,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Shot_CreateFromItem` | Creates a shot of weapon `item` for an owner at a position, with the matrix it flies by and no end of life: its kind, one byte at 0x30 and the contact ... |
 | `create_shot` | Creates a shot of the given kind and weapon item for an owner, with the optional position and matrix to start from and a life in frames, and attaches its ... |
 
+### [alpha_hunter_take_hit.c](alpha_hunter_take_hit.c)
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_TakeHit` | Answers a hit on the alpha hunter: notes the attacker and the side the hit came from (turning round first when it was in motion 0x1C and high enough), plays ... |
+
 ### [bone_follow_effects_f2.c](bone_follow_effects_f2.c)
 
 **File 2 only.**
@@ -120,6 +126,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_ShowHeldItem` | Shows the item a character holds in its hand |
 | `Char_RunActionOneChecks` | Runs the step check of the character's action 1 step, unless a status bit that blocks it is set |
 | `Char_IsAvailableToEnemy` | Tells whether a character is still in play for the enemy that asks: not in status 8 or 0x400, not out of the game and not in one special state |
+
+### [char_start_through_door.c](char_start_through_door.c)
+
+| Function | What it does |
+|---|---|
+| `Char_StartThroughDoor` | Starts character `a` walking through the door whose switch is `doorId`: picks its motion and the offset it starts from by the door's state and shape, and ... |
 
 ### [character_common_work.c](character_common_work.c)
 
@@ -557,10 +569,6 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 **File 1 only.**
 
-| Function | What it does |
-|---|---|
-| `AlphaHunter_TakeHit` | Answers a hit on the alpha hunter: notes the attacker and the side the hit came from (turning round first when it was in motion 0x1C and high enough), plays ... |
-
 ### [hide_actor.c](hide_actor.c)
 
 | Function | What it does |
@@ -824,7 +832,6 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 
 | Function | What it does |
 |---|---|
-| `func_00550220` | Starts character `a` walking through the door whose switch is `doorId`: picks its motion and the offset it starts from by the door's state and shape, and ... |
 | `Hit_ComputeDamage` | Works out the damage of a hit `rec` from `attacker` on `victim` (scaled by `scale`) and the class of reaction it asks for (0 to 2, written to `reactionOut`) |
 | `Hit_ComputeDamageFromFlatTable` | As Hit_ComputeDamage, for the attackers whose table is the flat D_007074B0 (by hit code and distance band, no per-kind table) |
 | `DoorZone_TouchPrompt` | Hands the character standing in a door's trigger zone the door's motion and facing; this machine's own character also marks the door as seen and notes the room ... |
@@ -960,6 +967,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `GiantSpider_AlignAndMove` | Rebuilds the giant spider's up-direction alignment and applies its movement; in action 1, step 7 it first copies its position into its matrix |
 | `GiantSpider_StartAction1Step8` | Puts the giant spider in action 1, step 8 |
 | `Actor_PlaceFromScenarioRecord` | Places a character where the last kind-1 zone of a category says (position, facing, action and timer by the zone's own kind) and sets the zone's event flag; ... |
+| `Actor_PlaceAtSwitch` | As Actor_PlaceFromScenarioRecord, for a switch: a player takes its stand and motion by the kind of the zone; NPCs and enemies are put on the spot of a zone of ... |
 | `Zone_StartKind1ForPlayer` | Starts the link between this actor and the player: closes the status menu, plays sound 184, stores the actor and the player in the zone of kind 1 with id 0, ... |
 | `Job_SpawnEffectTripleList` | Spawns the three-part effect at a table spot for each of the job's five numbers that is set (1 based), then ends the job |
 | `CodeEntry_DigitsMatch` | Tells whether four code digits match the four digits entered in the task |
@@ -1071,7 +1079,7 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 |---|---|
 | `Route_StepKind0Record` | Runs the route of a record of kind 0: y 0 starts it, y 1 moves it on |
 | `read_zone_link_endpoint` | Switch id's zone (ids from 0x10 are pooled objects, Zone_FindKind1ById): \*kind, \*room and \*bit as the switch flags take them; 0 when there is none |
-| `Switch_PlaceById` | func_00550220 for a below 0x10, func_005508A0 for the rest (from 0) |
+| `Switch_PlaceById` | Char_StartThroughDoor for a below 0x10, Actor_PlaceAtSwitch for the rest (from 0) |
 | `Route_Word3BitSet` | Whether bit of row's word 3 is set |
 | `Route_Word0BitSet` | Whether bit of row's word 0 is set |
 | `Switch_GetStatus` | The state of the room's switch id: 1 / 2 / 3 by its flags (columns 2, 0, 3 of the room's row); else by its kind (4-6), 0 if the room has no such switch |

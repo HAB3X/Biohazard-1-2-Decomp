@@ -14,12 +14,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 146 |
-| [crow/](crow) | Crow (type 5) | 83 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 147 |
+| [crow/](crow) | Crow (type 5) | 84 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 99 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 61 |
+| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 60 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 89 |
@@ -34,11 +34,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 49 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 59 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 61 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 642 |
+| [zombie/](zombie) | Zombie (type 1) | 644 |
 
 ## Files here
 
@@ -109,6 +109,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ResetShapesAndDecide` | Gives the enemy the shadow, hit shape and body sphere of its shape again and has it choose: action 7 when func_00708890 says so, else Enemy_ChaseOrPickStepB |
 | `Enemy_RecoverFromHit` | Gives the enemy its shadow, hit shape and body sphere again after a hit, then has it choose |
 | `Enemy_IsWayToPointBlockedA` | Whether something stands between the enemy and its saved point (0xD20): tested from `side` and from 40 to the other side of it, 100 up |
+| `Enemy_IsWayToPointBlockedB` | A second copy of Enemy_IsWayToPointBlockedA, which the player code calls for another enemy |
 | `Enemy_WalkToSavedPoint` | Walks an enemy to its saved point (0xD20) along the room's route, taking the next node when it is within 40 of this one or its time is up, and turns it that way |
 
 ### [enemy_death_and_door_steps_f2.c](enemy_death_and_door_steps_f2.c)

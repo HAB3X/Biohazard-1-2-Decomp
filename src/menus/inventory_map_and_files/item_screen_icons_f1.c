@@ -93,8 +93,6 @@ extern u8 *D_0023BFB4;
 
 void decode_message_text_range(void *a, u8 *src, s32 from, s32 to);
 s32 disabled_feature_query_zero(s32 slot);
-extern volatile u8 D_00389742[];
-void mark_own_items_changed(DrawObjFull *o);
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
 extern u8 gItemSelecting[];
 extern u8 D_0070DDC8[];
@@ -352,68 +350,6 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
         len = strlen(D_00720790) - 8;
         x = (0x280 - len * 10) / 2;
         create_text_message_unless_suppressed(7, x, 0x17C, 0x5A, 0x14, D_00720790);
-    }
-}
-
-/* Combines the item in hand (slot) with the selected inventory item and applies the result: refusal
-   sound, the two items merged into one, or one of them consumed.
-   File 1 only. */
-/* match: D_00389742 (the selected slot) is volatile: the original reads it again for each use instead of
-   keeping the first read. */
-void combine_selected_items(DrawObjFull *o, u8 *slot) {
-    o->itemA = *slot;
-    o->itemB = o->extraItems[D_00389742[0]];
-    switch (Item_Combine(*slot, o->extraItems[D_00389742[0]])) {
-    case 0:
-        request_bank_zero_sound_event_three();
-        break;
-    case 1:
-        play_bank_sound_default(5, 0);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    case 2:
-        play_bank_sound_default(5, 0);
-        if (*slot == o->handItem) {
-            ItemSlot_PutAway(*slot);
-            o->handItem = 0;
-            o->weaponKind = 0;
-        }
-        *slot = 0;
-        o->extraItems[0x1C] = o->extraItems[D_00389742[0]];
-        o->extraItems[D_00389742[0]] = 0;
-        Char_TidyItems(o);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    case 3:
-        play_bank_sound_default(5, 0);
-        if (o->extraItems[D_00389742[0]] == o->handItem) {
-            ItemSlot_PutAway(o->handItem);
-            o->handItem = 0;
-            o->weaponKind = 0;
-        }
-        o->extraItems[D_00389742[0]] = 0;
-        if (slot != &o->extraItems[0x1C]) {
-            o->extraItems[0x1C] = *slot;
-            *slot = 0;
-        }
-        Char_TidyItems(o);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
     }
 }
 

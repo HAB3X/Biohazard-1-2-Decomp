@@ -155,8 +155,6 @@ Eff_SpawnBoneFollow65 = 0x0054E930; // type:func
 Eff_StepBoneFollow65Children = 0x0054EAC0; // type:func
 update_child_resource65_delay_follow_and_detach_work_candidate = 0x0054EBE0; // type:func
 update_camera_adjusted_effect = 0x0054F0C0; // type:func guess
-func_00550220 = 0x0054F210; // type:func
-func_005508A0 = 0x0054F8F0; // type:func
 Zone_PlaceActorAtLift = 0x0054FD40; // type:func
 // src: BEHAVIOUR the value (2 or 6) of the first kind-6 zone with this id; -1 when none
 Zone_GetKind6Value = 0x0054FEE0; // type:func
@@ -546,7 +544,6 @@ RegisLicker_TurnToFaceTargetStep = 0x00584030; // type:func
 RegisLicker_WaitInvulnerableStep = 0x00584120; // type:func
 // src: BEHAVIOUR Action 2 (attacking): runs the step in act[1].
 RegisLicker_RunAttackAction = 0x005841C0; // type:func
-f2_func_00584740 = 0x00584740; // type:func
 // src: BEHAVIOUR Regis Licker motions 8-10 combo attack
 RegisLicker_TripleSlash = 0x00584A40; // type:func
 // src: BEHAVIOUR Action 3 (hurt): marks its enemy set as hurt and runs the step in act[1].
@@ -1455,7 +1452,6 @@ hold_visual1e_secondary_descriptor = 0x0060CCE0; // type:func guess
 Char_PlayMotionAndHoldGunLevel = 0x0060D1B0; // type:func guess
 Char_PlayMotionAndUseUpItem = 0x0060D9D0; // type:func guess
 Char_LevelGunAndPlayShort = 0x0060DBB0; // type:func guess
-f2_func_0060DD80 = 0x0060DD80; // type:func
 Char_LevelGunAndPlay = 0x0060E180; // type:func guess
 compose_related_actor_pair_node0d_pose_correction_from_timer_candidate = 0x0060F090; // type:func
 Route_ResetPointRecords = 0x00610030; // type:func
@@ -3153,8 +3149,6 @@ Enemy_StepTurnToPoint = 0x006DADC0; // type:func
 // src: BEHAVIOUR Runs the handler for the actor's current substate and counts down the timer at 0xD56; byte 0x32 stays 0xFF unt (blind reading round 4)
 Enemy_RunActionWithTimer = 0x006DB6F0; // type:func
 func_006D1360 = 0x006DB760; // type:func
-func_006D1530 = 0x006DB930; // type:func
-func_006D1880 = 0x006DBC80; // type:func
 // src: BEHAVIOUR Moves the actor to the next waypoint of its route, or to its target when it has none, and wraps the step count (blind reading round 4)
 Enemy_StepToWaypoint = 0x006DC3C0; // type:func
 func_006D2B30 = 0x006DD000; // type:func

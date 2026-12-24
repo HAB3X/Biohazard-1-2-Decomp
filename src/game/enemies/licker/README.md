@@ -131,6 +131,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_PickIdleStep` | Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), then sets the step's timers and tells the others |
 | `Licker_ReactToTarget` | The licker picks its next action toward its target, idling when the target interests it too little and turning to face it first when it is well to the side |
 
+### [licker_hold_target_step.c](licker_hold_target_step.c)
+
+| Function | What it does |
+|---|---|
+| `Licker_HoldTargetStep` | Action 2, step 3 |
+
 ### [licker_jump_down.c](licker_jump_down.c)
 
 | Function | What it does |
@@ -242,7 +248,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_ChangeSurfaceStep` | Action 1, step 15 (File 2: step 12) |
 | `Licker_WalkToGoalStep` | Action 1, step 18 |
 | `Licker_RestWhileFlagStep` | Action 1, step 19 |
-| `Licker_HoldTargetStep` | Action 2, step 3 |
 | `Licker_ReturnFromHidingStep` | Action 5, step 1 |
 | `Licker_DropInStep` | Action 5, step 2 |
 | `Licker_BuildMatrixAndMove` | Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own movement and the outside push stored for this ... |

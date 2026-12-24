@@ -103,7 +103,7 @@ void Effect_UpdateSimple();
 Obj250L *Effect_SpawnStandard();
 void create_delayed_sample_effect();
 void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate();
-void func_005B06E0();
+void Effect_SpawnBurst72To75();
 void func_005B22E0();
 void Effect_UpdateWithRandomPartAngle();
 f32 func_343080(s8 a);

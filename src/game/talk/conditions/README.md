@@ -115,6 +115,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TalkCond_ActorWithin` | Kind 0x12: whether a (shown, test_actor_c94_bit8_clear) thing is within (op c->not) arg of p across the floor, as val says |
 | `TalkCond_TalkCommand` | Kind 0x2E: p's talk command (0xDA9) is val (or not); none, or 0x80 ones, never |
 | `TalkCond_Check` | A talk (or event) condition (8 bytes: its kind first) for p: each kind's check; 0xFF is always true |
+| `TalkCond_CheckF2` | Whether condition c of a line of talk holds for p: by its kind (c[0]), with five kinds File 1 does not have (0x31 to 0x35: an enemy kind in the room, the open ... |
 
 ### [pack_actor_health_bands.c](pack_actor_health_bands.c)
 

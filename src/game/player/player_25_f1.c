@@ -89,9 +89,6 @@ typedef struct {
     s32 unk194;
 } PlayerFrameView;
 
-s32 Grid_FindUnder(u8 *area, f32 *pos);
-void send_local_player_actor_full_or_auxiliary_state_event_candidate(DrawObjFull *o, s32 what);
-
 /* The play record: distance moved and frames spent in each condition. */
 
 /* The members of an actor's motion state that object.h does not name yet. */
@@ -359,129 +356,6 @@ void initialize_custom_actor(DrawObjFull *o) {
     }
 }
 #endif
-
-/* Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dropping
-   its held items), and announces the state when the player is local.
-   File 1 only. */
-void Player_BecomeZombie(DrawObjFull *o) {
-    u8 area;
-
-    if (is_locally_controlled_actor(o) == 0) {
-        announce_player_left_room(o->kind);
-        ItemSlot_ClearReservations(o->kind);
-        if (o->motionKind == 8) {
-            s32 held = o->unkCB0;
-            if (held != 0) {
-                u8 me = gGamePlayerNo[0];
-                u8 *slot = D_00477A80[me];
-                if ((u8)held == *slot) {
-                    *slot = 0;
-                }
-                Grid_ResetRequest(o->unkCB0);
-                o->unkCB0 = 0;
-                o->status &= ~0x04000000;
-            }
-        }
-        if (o->status & 0x4000) {
-            o->status &= ~0x4000;
-            o->unkCB0 = 0;
-            if (o->room == gOptions.room) {
-                if (Grid_FindUnder(&area, o->pos) != 0) {
-                    Grid_DecrementCount(area);
-                }
-            }
-        }
-    }
-    if (!(o->status & 4)) {
-        o->status &= ~0x18;
-        Char_Recover(o, 5);
-        o->status &= ~0x80;
-        o->status |= 0x40000020;
-        o->status |= 4;
-        o->virus = gVirusMax[o->character];
-        if (is_locally_controlled_actor(o) == 0) {
-            Char_DropHeldItems(o, 1);
-        }
-        if (o->room == gOptions.room) {
-            if (o->flags & 0x100) {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
-                o->act[0] = 4;
-                o->act[1] = 0;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                Char_SaveStart(o);
-            } else {
-                o->status |= 0x1000;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
-                o->act[0] = 4;
-                o->act[1] = 8;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                Char_SaveStart(o);
-                o->status |= 0x1000;
-            }
-        } else {
-            switch (o->act[0]) {
-            case 1:
-                switch (o->act[1]) {
-                case 0:
-                case 1:
-                case 2:
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                case 7:
-                case 8:
-                case 9:
-                case 10:
-                case 11:
-                case 21:
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
-                    o->act[0] = 4;
-                    o->act[1] = 0;
-                    o->act[2] = 0;
-                    o->act[3] = 0;
-                    Char_SaveStart(o);
-                    break;
-                default:
-                    o->status |= 0x1000;
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
-                    o->act[0] = 4;
-                    o->act[1] = 8;
-                    o->act[2] = 0;
-                    o->act[3] = 0;
-                    Char_SaveStart(o);
-                    o->status |= 0x1000;
-                    break;
-                }
-                break;
-            case 4:
-                break;
-            default:
-                o->status |= 0x1000;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
-                o->act[0] = 4;
-                o->act[1] = 8;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                Char_SaveStart(o);
-                o->status |= 0x1000;
-                break;
-            }
-        }
-        if (is_locally_controlled_actor(o) == 1) {
-            announce_own_player_left_room(o->kind);
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 1);
-            send_local_player_actor_full_or_auxiliary_state_event_candidate(o, 7);
-        }
-    }
-}
 
 /* Clears the transient per-frame fields of a player (draw flags, held item slot, item action, hit counters), gives it a
    shadow unless the room has none, wipes a remote player's controls, then runs its step, displacement and matrix

@@ -30,7 +30,7 @@ void GamePhase_RunPlay(void);
 void GamePhase_PlayMessage(void);
 void func_005CEB70(void);
 void func_005CFFF0(void);
-void func_005D3A00(void);
+void GamePhase_ShowResults(void);
 void func_005D3D80(void);
 #endif
 
@@ -97,7 +97,7 @@ void GameTask_RunPhase(void) {
         break;
     case GAME_PHASE_SHOW_RESULTS:
 #ifdef VERSION_F2
-            func_005D3A00();
+        GamePhase_ShowResults();
 #else
         GamePhase_ShowResults();
 #endif

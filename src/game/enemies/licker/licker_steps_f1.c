@@ -22,29 +22,7 @@
 #include "avatar_scene_f1_decls.h"
 #include "enums/act_licker.h"
 #include "enums/scenario.h"
-
-/* The licker's own fields, which thing.h does not have yet. */
-typedef struct {
-    u8 thing[0xA8];
-    f32 fall[3];             /* 0xA8: its speed while it falls */
-    u8 padB4[0xD8 - 0xB4];
-    f32 move[3];             /* 0xD8: how far to move it this frame, as it is turned */
-    f32 push[3];             /* 0xE4: the same, in the room's directions */
-    u8 padF0[0x115 - 0xF0];
-    u8 unk115;               /* 0x115 (flags) */
-    u8 pad116[0x1E8 - 0x116];
-    f32 unk1E8;              /* 0x1E8: the length of its motion */
-    u8 pad1EC[0xB99 - 0x1EC];
-    u8 unkB99;               /* 0xB99: part of the key of the place it comes back at */
-    u8 padB9A[0xD00 - 0xB9A];
-    f32 normal[3];           /* 0xD00: the normal of the surface it holds on to */
-    u8 padD0C[0xD18 - 0xD0C];
-    f32 tilt[4];             /* 0xD18: the quaternion that turns it to that surface */
-    u8 padD28[0xD2C - 0xD28];
-    f32 floorY;              /* 0xD2C: the height of the floor below it */
-    s16 unkD30;              /* 0xD30: the motion it had when it started to change surface */
-    s8 unkD32;               /* 0xD32: 0 from frame 18 of its hold on its target until it lets go */
-} Licker;
+#include "licker_hold_target_step_decls.h"
 
 typedef struct {
     f32 speed;
@@ -59,16 +37,6 @@ typedef struct {
     u16 yaw;
     s32 pos[3];
 } RelocRecord;
-
-/* The bones of a model that object.h and model.h do not name yet. */
-typedef struct {
-    u8 unk0[0x860];
-    Mat44 *unk860;
-    u8 unk864[0x870 - 0x864];
-    Mat44 *unk870;
-    u8 unk874[0x890 - 0x874];
-    Mat44 *unk890;
-} ModelBones;
 
 extern f32 D_00239E14;
 extern u8 gFrameStep; /* frames per game frame */
@@ -85,17 +53,11 @@ void Licker_StartFall(Thing *t, f32 height, f32 speed);
 void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
 s32 get_first_room_owner(s32 room);
-s16 Licker_GetFacingAngle(Thing *t);
 s32 Licker_PickResponseAction(Thing *t);
 void flQuatMul(f32 *a, f32 *b, f32 *out);
-void Licker_SetMotion(Thing *t, s32 motion,
-                                                                                     f32 start);
 s16 S16_ClampAbs(s16 v, s16 limit);
 void Licker_PickIdleStep(Thing *t);
-void Task_CopyMatricesScaledByFrame();
 void Licker_LeaveRestingPoseStep(Thing *t);
-void Licker_ChangeAction(Thing *t, s32 act, s32 step);
-
 /* Whether bit `bit` of a word is set (it only tests the bit). match: passing the table word through a parameter keeps
    the compiler's operand order of the bit test.
    File 1 only. */
@@ -337,75 +299,6 @@ void Licker_RestWhileFlagStep(Thing *t) {
 #pragma optimization_level 4
 #pragma optimize_for_size on
 
-/* Action 2, step 3. Holds its target: plays motion 0x1D four times at most, stretched to the height between the
-   two, until the target is free. Then it lets go with motion 0x1E and rests, or falls (action 3, step 4) when it
-   has no health.
-   File 1 only. */
-void Licker_HoldTargetStep(Thing *t) {
-    Licker *licker = (Licker *)t;
-    DrawObjFull *target = t->target;
-    Vec3 off = D_006DBCD8;
-    void *task;
-    f32 factor;
-
-    if (target == NULL) {
-        return;
-    }
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++;
-        Licker_SetMotion(t, 0x1D, 0.0f);
-        Actor_SetTrackRestartMarks(t);
-        t->timer1 = 4;
-        flvecRotY(&off.x, kTwoPi * (f32)(Licker_GetFacingAngle(t) & 0xFFFF) / 65536.0f);
-        t->pos[0] = target->pos[0] + off.x;
-        t->pos[2] = target->pos[2] + off.z;
-        licker->unkD32 = 1;
-        break;
-    case 1:
-        if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
-            t->act[2]++;
-            Licker_SetMotion(t, 0x1E, 0.0f);
-        } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
-            if (--t->timer1 <= 0) {
-                t->act[2]++;
-                target->unkB1C[2] = 0x63;
-                Licker_SetMotion(t, 0x1E, 0.0f);
-            }
-        }
-        if (t->layers[0].frame == 18.0f) {
-            task = create_callback_task(t, Task_CopyMatricesScaledByFrame);
-            if (task != NULL) {
-                licker->unkD32 = 0;
-                ((u8 *)task)[3] = 0x24;
-            }
-        }
-        t->unkC40 =
-            (((ModelBones *)t->model)->unk860->m[3][1] - ((ModelBones *)target->model)->unk870->m[3][1]) / 50.0f /
-            t->scale[1];
-        flmatScaleFactor33(((ModelBones *)t->model)->unk890 + 1, 1.0f, 1.0f, t->unkC40);
-        break;
-    case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            if (t->hp > 0) {
-                Licker_ChangeAction(t, 1, 0xD);
-                t->act[2] = 2;
-            } else {
-                Licker_ChangeAction(t, 3, 4);
-            }
-        }
-        if (10.0f == t->layers[0].frame) {
-            licker->unkD32 = 1;
-        }
-        factor = t->unkC40 - (t->unkC40 - 1.0f) / licker->unk1E8 * t->layers[0].frame;
-        factor /= t->scale[2];
-        flmatScaleFactor33(((ModelBones *)t->model)->unk890 + 1, 1.0f, 1.0f, factor);
-        break;
-    case 12:
-        t->act[2] = 0;
-        break;
-    }
-}
 #pragma pop
 
 /* Action 3, step 3. Is knocked off the wall or ceiling it holds on to: plays motion 0x24, is pushed away from the

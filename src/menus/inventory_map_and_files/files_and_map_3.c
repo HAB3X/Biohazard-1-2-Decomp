@@ -106,7 +106,7 @@ extern Ctrl gMenuPad;
 
 #ifdef VERSION_F2
 #else
-void Player_BecomeZombie(DrawObjFull *player);
+void Player_BecomeZombie();
 #endif
 void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
 
@@ -1171,7 +1171,7 @@ void update_options_screen(void) {
         case 11:
             if (--menu->phase == 0) {
 #ifdef VERSION_F2
-                func_0063DA40(&gPlayers[gGame.playerNo]);
+                Player_BecomeZombie(&gPlayers[gGame.playerNo]);
 #else
                 Player_BecomeZombie(&gPlayers[gGame.playerNo]);
 #endif

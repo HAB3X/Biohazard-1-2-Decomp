@@ -122,7 +122,7 @@ typedef struct {
 } MotionLengthView;
 
 /* Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion.
-   File 1 only. */
+   Both games. */
 void Char_StepTiltTurn(DrawObjFull *o) {
     MotionLengthView *v = (MotionLengthView *)o;
 
@@ -151,7 +151,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4E0);
+        Char_StartMotionRef(o, VER(0.0f, o->act[3] != 0 ? 12.0f : 0.0f), 10.0f, D_006DC4E0);
         Actor_SetTrackRestartMarks(o);
         o->actionFlags |= 1;
         o->tilt = 0.0f;
@@ -182,7 +182,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     case 0xFF:
         o->act[2] = 5;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4F0);
+        Char_StartMotionRef(o, 0.0f, VER(10.0f, o->kind == gGame.playerNo ? 10.0f : 0.0f), D_006DC4F0);
         Actor_SetTrackRestartMarks(o);
         o->noHitTimer = gOptions.halfRate ? 0xF : 0x1E;
         o->actionFlags |= 1;

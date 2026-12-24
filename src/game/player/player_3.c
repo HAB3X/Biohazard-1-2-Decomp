@@ -811,7 +811,7 @@ s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 x) {
 
 /* Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve
    has run out of keys.
-   File 1 only. */
+   Both games. */
 u8 evaluate_curve_matrix(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
     f32 v[6];
     s32 i;
@@ -820,6 +820,11 @@ u8 evaluate_curve_matrix(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
     s32 end;
 
     end = 0;
+#ifdef VERSION_F2
+    if (owner == NULL) {
+        return 1;
+    }
+#endif
     flmatInit(owner->matrix);
     frame = time;
     for (i = 0; i < 6; i++) {
