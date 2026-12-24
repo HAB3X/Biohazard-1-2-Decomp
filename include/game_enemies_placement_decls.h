@@ -18,7 +18,7 @@ extern Thing *D_0023BDF0; /* the list's last */
 extern s8 D_0023BF80;
 extern s16 D_006D7040[]; /* per type: its update table */
 extern void *D_006D7110[];
-extern u32 D_006D6150[]; /* types whose models are shared */
+extern s32 D_006D6150[]; /* types whose models are shared */
 extern u8 D_0048C030[]; /* per type: its motion buffer */
 extern u8 D_0048E620[][0x3EC];
 extern EnemyMotions D_0048FDB0[];

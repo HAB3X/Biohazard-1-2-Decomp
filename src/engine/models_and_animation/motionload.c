@@ -613,37 +613,13 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
    bone, a number from the first unnumbered bone's scale, its position, and the world and pose
    matrices of its numbered bones (unk174) into world/pose.
    Both games. */
-#ifdef NON_MATCHING /* 22 aligned differences (202 of 203 instructions; was 35). One thing is left: &first[r] is
-   worked out once before the first bone loop and kept (in $s0, which moves k to $s6 and r's masked copy to $s1); the
-   original works it out again after flCalcTransSI (its `sll r, 1` there is shared with the r * 12 of pos).
-   2026-12-24 (fb-main), each step checked by its registers and slots:
-   - worldOut/poseOut assigned after flmatInit, not at their declarations: the original's three spills are 16-byte
-     slots at 0xC0/0xB0/0xA0 (world, pose, pos); a parameter used directly, or copied at its declaration, keeps its
-     4-byte home (35 -> 29).
-   - no `end` local: the bound is written out in both loops, as load_body_part_bone_ids does (29, cleaner).
-   - the first bone loop has its own pointer c (b in $s1 as the original: 27).
-   - the first loop counts with k, not r (r's second loop then takes $s2 and k, in the second bone loop, the
-     lowest register: 31, then 22 after a declaration climb: buf before r).
-   Tried for the last step, all still hoisted: the start address as first + r, (u8 *) sums, end - 1, s16/u8 pointer
-   types with casts, an s32 or u16 copy of r for the indexes, k = r as that copy, start set in the for's init, the
-   start pointer dropped (first[r] in the loop), level 3.
-   Earlier: level 4 (the original keeps r's masked copy in a saved register across the calls); world/pose used
-   directly 53; the sibling load_object_model_skeletons' loop forms 47; pos not a local 84.
-   fb-main3 (2026-12-24), what the one difference is: the compiler finds &first[r] inside the first bone loop's read
-   of first[r] and makes `start` there. Shown by taking that read away (j from another table): the rest then comes out
-   as the original (start in $s6 made after flCalcTransSI, its r * 2 shared with pos's r * 3, count in $s7, k in $s0).
-   So the original's first loop read first[r] in a form the compiler does not see as start's address. Not found:
-   - 14 spellings of the read and of start (pointer sums, casts of first, &first[0], number sums, (s32)/(u32) index):
-     all joined (22) or longer. `(u16 *)first` on one side stops the join but keeps r * 2 in a saved register (69).
-   - `&first[(u16)r]` for start: the registers are the original's, but r is masked again and r * 2 is not shared (15).
-   - no start pointer (first[r] in the second loop): 17, the compiler's own address takes $s7 and count $s6; with
-     `count = &D_00470090.count[(u16)r]` in the for's first part 9, with the same extra mask. A declared end pointer
-     18-25. The second loop's count pointer set inside the loop, or count through the table each time: 20-27.
-   - the first loop as an inline helper taking values or the table: still joined (32-88). A first[N][1] table or a
-     one-member struct: the bound becomes start + 2 (45-47). The nine optimiser pragmas at level 4: 22 or 26.
-   On the permuter farm from the 17 form as door_f1_fbmain3. */
+/* match: (1) level 4, where the optimiser's passes run twice: r's index copy is then kept across the calls.
+   (2) The second bone loop starts from `first[r]` and tests against `*start`. With &first[r] worked out twice in
+   that block, the compiler works the address out again after flCalcTransSI; with `k = *start` it reuses the address
+   from the first bone loop's read of first[r] and keeps it in a saved register across the call (22 words differ).
+   (3) The order count, zero, b, start, pos before the loop. (4) Both upper bounds are addressed from first[1] by a
+   byte offset, as in load_body_part_bone_ids; worldOut and poseOut are set after flmatInit (their 16-byte slots). */
 #pragma push
-/* match: level 4 is this draft's closest */
 #pragma optimization_level 4
 /* The room's door models: per skeleton root its first bone, scale number, position and matrices.
    Both games. */
@@ -686,11 +662,12 @@ void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 
             }
         }
         flCalcTransSI(buf, (f32 *)ident);
-        start = &first[r];
         count = &D_00470090.count[r];
-        pos = (f32 *)D_00470090.pos[r];
         *count = 0;
-        for (k = *start, b = buf; k < *(u16 *)((u8 *)&first[1] + (r << 1)); k++, b++) {
+        b = buf;
+        start = &first[r];
+        pos = (f32 *)D_00470090.pos[r];
+        for (k = first[r]; k < *(u16 *)((u8 *)&first[1] + (r << 1)); k++, b++) {
             if (k == *start) {
                 flmatGetTrans(pos, b);
             }
@@ -707,7 +684,6 @@ void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 
     }
 }
 #pragma pop
-#endif
 
 /* Models 0x2100-0x23FF: the world matrices of root 0's numbered bones (unk174) into
    Options.unk68.
