@@ -20,7 +20,7 @@ s32 actor_gauge_threshold(DrawObjFull *o, f32 pct);
 f32 Player_GetVirusPercent(void);
 extern f32 gCameraTarget[3];
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
-Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
+Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
 void dispatch_first_proxy_outside_polygon(f32 *p, void *o, u8 area);
 void Char_MoveCollSphere(DrawObjFull *o);
 u16 RoomSound_FindAtPoint(f32 *p);

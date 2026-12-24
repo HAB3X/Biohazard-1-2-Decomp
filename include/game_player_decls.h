@@ -13,7 +13,7 @@ void Npcs_Draw(void);
 void *Char_Get(u8 type, u8 n);
 extern u32 D_0023ACC0; /* how long it keeps looking at someone: the random part */
 extern u32 D_0023ACC4; /* and the fixed part */
-extern f32 D_00477EE8[3]; /* a point in the room (mode 2 looks 170 above it) */
+extern f32 gRoomLookPoint[3]; /* a point in the room (mode 2 looks 170 above it) */
 extern u16 D_00389692[];
 extern u8 D_003065A8[];
 /* The character's expression (its face's motion table, by kind or NPC model). */

@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,110 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,109 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -412,7 +412,7 @@ Code whose place nobody has worked out yet.
 | `func_00547680` | `game` 00547040 | 207 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Calls Effect\_StepKeyedChannel |
 | `func_00547AA0` | `game` 00547460 | 208 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Called by Effect\_StartWithNoMotion. Calls Effect\_SampleTrackPose, Eff\_SamplePieceChannels, Effect\_StartSplashOnFloorHit |
 | `Enemy_RunKnockbacks` | `game` 0057C370 | 212 | [draft](../../src/game/not_sorted_yet/enemy_messages_knockback_and_motions.c#L245) | Runs an enemy's two knockbacks (a push that fades out), with their strengths in defs |
-| `func_006328D0` | `game` 006328D0 | 216 | [character_common_work.c](../../src/game/not_sorted_yet/character_common_work.c) | Called by Char\_UpdateHeadLook, Player\_SetStickButtons |
+| `Char_FindEnemyInView` | `game` 006328D0 | 216 | [draft](../../src/game/not_sorted_yet/character_common_work.c#L78) | The nth enemy in o's view, nearest first, or NULL. It has to be up and about (0xC94 bit 0 clear), within range, at most 300 above and 100 below, in sight, and within half of fov of o's heading: by ... |
 | `func_005AB730` | `game` 005AB730 | 220 | [effect_drops_and_sound_tasks_f2.c](../../src/game/not_sorted_yet/effect_drops_and_sound_tasks_f2.c) | Calls Effect\_FindByKind, Task\_Free |
 | `spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate` | `game` 005AF680 | 221 | [not_sorted_yet.c](../../src/game/not_sorted_yet/not_sorted_yet.c) | Its name says: spawn contact style effect group with special resources and mutable position |
 | `CollisionProxy_LoadRoomRecords` | `game` 005975C0 | 224 | [draft](../../src/game/not_sorted_yet/collision_proxies_f2.c#L67) | Builds one collision proxy for each record in the room's proxy list |
@@ -627,7 +627,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_005D95D0` | `game` 005D95D0 | 117 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_005D8C20, func\_005D8CF0. Calls Actor\_SetAction |
 | `func_0063D2F0` | `game` 0063D2F0 | 117 | [player_26_f2.c](../../src/game/player/player_26_f2.c) | Calls Char\_IsBusyForItem, Char\_SaveStart |
 | `func_005563B0` | `game` 005563B0 | 118 | [player_f2.c](../../src/game/player/player_f2.c) | Called by func\_00554C20. Calls Char\_CheckZonesAndIdle, Char\_StepReadyWeapon |
-| `Char_GetStepTo` | `game` 00637970 | 118 | [draft](../../src/game/player/player.c#L1418) | Gives the per-frame step from the actor's position to a target over a number of frames; a target more than 500 away is jumped to first |
+| `Char_GetStepTo` | `game` 00637970 | 118 | [draft](../../src/game/player/player.c#L1419) | Gives the per-frame step from the actor's position to a target over a number of frames; a target more than 500 away is jumped to first |
 | `func_0070DE90` | `game` 0070DE90 | 118 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_0070B4E0, func\_0070B660, func\_0070D990. Calls Enemy\_RollWaitByDifficulty |
 | `f2_func_005D6060` | `game` 005D6060 | 119 | [player_37_f2.c](../../src/game/player/player_37_f2.c) | Calls Actor\_ChangeMotionSlow, Actor\_SetTrackRestartMarks, Enemy\_SendChangedMessage |
 | `func_0063D860` | `game` 0063D860 | 120 | [player.c](../../src/game/player/player.c) | Called by initialize\_or\_restore\_actor\_slot\_models |
@@ -682,7 +682,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_006E8E90` | `game` 006E8E90 | 143 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by Enemy\_ApplyMessage. Calls decode\_int\_xyz, read\_low\_order\_integer\_bits, Enemy\_FindActiveOfSet |
 | `func_006FB7B0` | `game` 006FB7B0 | 143 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Calls Player\_IsBusyOrFlagged, Actor\_QueueReaction, Camera\_ForceRoomCamera |
 | `func_0063A470` | `game` 0063A470 | 144 | [player_start_action_steps.c](../../src/game/player/player_start_action_steps.c) | Called by func\_0063A6B0, func\_0063A750. Calls Char\_IsInFrontOf |
-| `Char_GuardBlockFrontHit` | `game` 0063CA10 | 146 | [the other game's C](../../src/game/player/player.c#L2032) | Mark (character 1) guarding, in motion kind 0x41 or motion 0x1049, blocks a hit from in front unless it is of strength 2: the hit comes along the line from the hitter to Mark (along the hitter's ... |
+| `Char_GuardBlockFrontHit` | `game` 0063CA10 | 146 | [the other game's C](../../src/game/player/player.c#L2033) | Mark (character 1) guarding, in motion kind 0x41 or motion 0x1049, blocks a hit from in front unless it is of strength 2: the hit comes along the line from the hitter to Mark (along the hitter's ... |
 | `func_00702940` | `game` 00702940 | 146 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Called by func\_006FDE40. Calls Enemy\_RollWaitByDifficulty, Enemy\_FindAttacker, Enemy\_ApplyHitDamage |
 | `f2_func_005DA220` | `game` 005DA220 | 147 | [player_26_f2.c](../../src/game/player/player_26_f2.c) | Called by func\_005D5340. Calls Nav\_NextPoint, Enemy\_SendChangedMessage, Coll\_IsBlockedOnGrid0 |
 | `func_006039C0` | `game` 006039C0 | 147 | [pair_steering.c](../../src/game/player/commands/pair_steering.c) | Calls Char\_GetLinked, Char\_SaveStart, Char\_FindItemSlot |
@@ -737,13 +737,13 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_005D6450` | `game` 005D6450 | 180 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Calls Actor\_ChangeMotionSlow, Actor\_SetTrackRestartMarks, Actor\_AdvanceMotionTracks |
 | `func_0058CCC0` | `game` 0058CCC0 | 184 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Calls Char\_StartMotionIfNew, Actor\_SetTrackRestartMarks, test\_actor\_target\_floor\_bit\_clear |
 | `func_00655A30` | `game` 00655A30 | 186 | [player_9_f2.c](../../src/game/player/player_9_f2.c) | Calls ItemActor\_FindNearestToPos, hand\_actor\_over\_to\_target, Actor\_ChangeMotion |
-| `Char_UpdateFace` | `game` 005F64A0 | 188 | [draft](../../src/game/player/player.c#L1267) | Picks the face set for the character's look (costume, form or partner model), moves its hanging bones, then updates its eyes and links the face bones |
+| `Char_UpdateFace` | `game` 005F64A0 | 188 | [draft](../../src/game/player/player.c#L1268) | Picks the face set for the character's look (costume, form or partner model), moves its hanging bones, then updates its eyes and links the face bones |
 | `func_00705080` | `game` 00705080 | 188 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_IsInView, Enemy\_AttackIsActive |
 | `func_0055DA90` | `game` 0055DA90 | 189 | [player_action_30_descriptors.c](../../src/game/player/player_action_30_descriptors.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, or\_primary\_motion\_track\_flags\_82 |
 | `func_0058BF60` | `game` 0058BF60 | 189 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Calls Char\_StartMotionIfNew, Actor\_SetTrackRestartMarks, Actor\_AdvanceMotionTracks |
 | `func_006541C0` | `game` 006541C0 | 189 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Enemy\_UpdateTargetRelation, Enemy\_OnHit, Enemy\_SendChangedMessage |
 | `func_00659990` | `game` 00659990 | 189 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Enemy\_ApplyHitDamage, Knockback\_StartRandomPair |
-| `func_00634F40` | `game` 00634F40 | 190 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by Char\_UpdateHeadLook |
+| `Char_TurnHead` | `game` 00634F40 | 190 | [the other game's C](../../src/game/player/player.c#L278) | Turns the head toward ang (x, y; limited to +-0x17FF and +-0x1FFF) over the frames left in unkBD2, a step a call, and poses the head bone (its matrix kept at 0xBF0) |
 | `func_006F61C0` | `game` 006F61C0 | 190 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Crow\_SetMotionCopyF2, Actor\_SetTrackRestartMarks, Actor\_AdvanceMotionTracks |
 | `func_006F55A0` | `game` 006F55A0 | 191 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Enemy\_EnterActionStep, Crow\_SetMotionCopyF2, Actor\_SetTrackRestartMarks |
 | `func_0070D230` | `game` 0070D230 | 193 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Calls Enemy\_SendChangedMessage, spawn\_scaled\_effect\_by\_table, func\_0070E6D0 |
@@ -767,7 +767,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_006F23F0` | `game` 006F23F0 | 209 | [player_37_f2.c](../../src/game/player/player_37_f2.c) | Called by func\_006F2740. Calls build\_previous\_current\_next\_route\_node, sample\_route\_point\_with\_random\_xz\_jitter\_and\_endpoint\_result\_candidate, EnemySet\_MoveAndTell |
 | `func_00639F40` | `game` 00639F40 | 212 | [player.c](../../src/game/player/player.c) | Called by Players\_AfterUpdate, Actors\_UpdateInOurRoom. Calls Coll\_GetFloorHeight, Char\_SaveStart |
 | `func_00647EA0` | `game` 00647EA0 | 212 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StepToDoorSpot |
-| `Char_TakeHitByKind` | `game` 0063BEF0 | 213 | [the other game's C](../../src/game/player/player.c#L1870) | Character o is hit by kind: our own player (or, online, a character we run) takes damage from the kind's sets, picked at random by difficulty, and staggers by its chance (in %) |
+| `Char_TakeHitByKind` | `game` 0063BEF0 | 213 | [the other game's C](../../src/game/player/player.c#L1871) | Character o is hit by kind: our own player (or, online, a character we run) takes damage from the kind's sets, picked at random by difficulty, and staggers by its chance (in %) |
 | `func_0070CA10` | `game` 0070CA10 | 213 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls test\_actor\_target\_floor\_bit\_clear, Enemy\_CheckDeathOrHit, func\_0070DA60 |
 | `func_00603ED0` | `game` 00603ED0 | 216 | [pair_steering.c](../../src/game/player/commands/pair_steering.c) | Calls Char\_SaveStart, Char\_StartMotion, Actor\_SetTrackRestartMarks |
 | `blend_six_face_matrix_banks_and_rebuild_basis_candidate` | `game` 006533C0 | 217 | [player_3.c](../../src/game/player/player_3.c) | Its name says: blend six face matrix banks and rebuild basis |
@@ -837,14 +837,14 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_00706A10` | `game` 00706A10 | 297 | [player_9_f2.c](../../src/game/player/player_9_f2.c) | Calls Switch\_GetStatus, Actor\_ClearTrackRestartMarks, Switch\_SetUpFromZone |
 | `func_00629DC0` | `game` 00629DC0 | 298 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Calls Scissortail\_ProbeNearestWall, Quat\_AlignToAxis, Coll\_GetFloorHeight |
 | `func_0062BDD0` | `game` 0062BDD0 | 298 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Calls Scissortail\_StartMotion, Actor\_SetTrackRestartMarks, Actor\_AdvanceMotionTracks |
-| `Char_UpdateBleedPoison` | `game` 00633C30 | 298 | [the other game's C](../../src/game/player/player.c#L1501) | Bleeding (0xBA0 & 1: 1 damage every 20 frames) and poison (& 2: 5 every 60, for a random 40-150 seconds, then it wears off), while above 1 health; 0x18 cleared while alive |
+| `Char_UpdateBleedPoison` | `game` 00633C30 | 298 | [the other game's C](../../src/game/player/player.c#L1502) | Bleeding (0xBA0 & 1: 1 damage every 20 frames) and poison (& 2: 5 every 60, for a random 40-150 seconds, then it wears off), while above 1 health; 0x18 cleared while alive |
 | `Enemy_ApplyMessage` | `game` 006E84A0 | 300 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | As in the other game: Takes over a message of another player's machine about an enemy: what it says of place, health and target goes to the enemy's set, and, when that enemy is out in this room, to ... |
 | `func_00561240` | `game` 00561240 | 301 | [player_3.c](../../src/game/player/player_3.c) | Calls Grid\_ShortenSegment, Grid\_FirstTriangleHit, Effect\_Free |
 | `func_0070F340` | `game` 0070F340 | 302 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_0070B4E0. Calls advance\_track\_and\_extract\_motion, Enemy\_SendChangedMessage, func\_0070E4B0 |
 | `func_00556720` | `game` 00556720 | 303 | [player_f2.c](../../src/game/player/player_f2.c) | Called by Char\_StepReadyWeapon, func\_00554C20, func\_00555740. Calls Char\_CheckZonesAndIdle, Char\_TakeOutItem, Char\_GetHeldWeaponKind |
 | `func_006441B0` | `game` 006441B0 | 305 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StepToDoorSpot |
 | `func_00604250` | `game` 00604250 | 307 | [push_and_scripted_f2.c](../../src/game/player/push_and_scripted/push_and_scripted_f2.c) | Calls Char\_SaveStart, Char\_StartMotion, Actor\_SetTrackRestartMarks |
-| `Char_TiltToGround` | `game` 00639500 | 309 | [draft](../../src/game/player/player.c#L2155) | Tilts o to the ground under it (when 0x548 bit 0 is on; players and NPCs start it when 0xBA0 bit 3 is set): three floor heights around it give the slope, and the matrix is blended toward it by unkB90 ... |
+| `Char_TiltToGround` | `game` 00639500 | 309 | [draft](../../src/game/player/player.c#L2156) | Tilts o to the ground under it (when 0x548 bit 0 is on; players and NPCs start it when 0xBA0 bit 3 is set): three floor heights around it give the slope, and the matrix is blended toward it by unkB90 ... |
 | `func_00703EF0` | `game` 00703EF0 | 310 | [player_26_f2.c](../../src/game/player/player_26_f2.c) | Calls Enemy\_FindFirstPlayerInPlay, Actor\_ClearTrackRestartMarks, func\_00708360 |
 | `func_00600A70` | `game` 00600A70 | 313 | [commands_f2.c](../../src/game/player/commands/commands_f2.c) | Called by Npc67\_EndRoute, Npc65\_EndRoute, func\_006A09D0. Calls Char\_FindPosePlace, Npc\_QueueTransitionMessage, Npc\_SetAction |
 | `func_0055CD70` | `game` 0055CD70 | 314 | [player_39_f2.c](../../src/game/player/player_39_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
@@ -854,11 +854,11 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_006A3FA0` | `game` 006A3FA0 | 320 | [player_f2.c](../../src/game/player/player_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_0060C370` | `game` 0060C370 | 325 | [push_and_scripted_f2.c](../../src/game/player/push_and_scripted/push_and_scripted_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Player\_SetHealthClass |
 | `func_00662DC0` | `game` 00662DC0 | 325 | [player_3.c](../../src/game/player/player_3.c) | Called by Room\_FinishLoading. Calls Npc\_IsRecordModelLoaded, Npc\_NewFromModel, Room\_RegisterActor |
-| `Char_GetTurnSpeed` | `game` 00632DA0 | 326 | [draft](../../src/game/player/player.c#L3726) | How fast the character turns this frame (0x10000 a turn): by its action, condition and weapon, doubled at 30 fps; while aiming (0xBA0 & 0x2000) scaled by how far it has to turn |
+| `Char_GetTurnSpeed` | `game` 00632DA0 | 326 | [draft](../../src/game/player/player.c#L3728) | How fast the character turns this frame (0x10000 a turn): by its action, condition and weapon, doubled at 30 fps; while aiming (0xBA0 & 0x2000) scaled by how far it has to turn |
 | `Char_CheckObstacle` | `game` 00623720 | 327 | [draft](../../src/game/player/movement/action_checks.c#L276) | Looks at what is ahead with Char\_ProbeAhead (55 ahead, 75 when the condition is danger, behind when backing away) |
 | `func_0061B760` | `game` 0061B760 | 328 | [held_and_dragged_f2.c](../../src/game/player/held_and_dragged_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Enemy\_HasActionTwoFlag |
 | `func_0062B8A0` | `game` 0062B8A0 | 332 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Calls Scissortail\_StartMotion, Actor\_SetTrackRestartMarks, Sound\_StartFromBank |
-| `Char_SlideToDoorSpot` | `game` 006427B0 | 333 | [draft](../../src/game/player/player.c#L4896) | (Char\_StepToDoorSpot's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's frames ... |
+| `Char_SlideToDoorSpot` | `game` 006427B0 | 333 | [draft](../../src/game/player/player.c#L4898) | (Char\_StepToDoorSpot's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's frames ... |
 | `func_0064CC50` | `game` 0064CC50 | 340 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StepToDoorSpot |
 | `func_00653900` | `game` 00653900 | 342 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls or\_primary\_motion\_track\_flags\_82, start\_motion\_on\_all\_tracks\_set\_two, Actor\_SetTrackRestartMarks |
 | `func_0060BE10` | `game` 0060BE10 | 344 | [push_and_scripted_f2.c](../../src/game/player/push_and_scripted/push_and_scripted_f2.c) | Calls Char\_TakeMotionChange, Char\_IsAheadClear, Char\_SaveStart |
@@ -866,13 +866,13 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_0063F060` | `game` 00645860 | 347 | [player_start_action_steps.c](../../src/game/player/player_start_action_steps.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_SetStopStatus |
 | `func_005A23B0` | `game` 005A23B0 | 349 | [shove_copies_f2.c](../../src/game/player/hurt/shove_copies_f2.c) | Called by func\_0059D250. Calls Char\_TakeMotionChange, Char\_SaveStart, set\_head\_node\_height\_by\_mode |
 | `func_0064D5C0` | `game` 0064D5C0 | 351 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Char\_GetHeldWeaponKind, Char\_TakeMotionChange, Char\_SaveStart |
-| `Coll_SphereCapsule` | `game` 005F7070 | 353 | [draft](../../src/game/player/player.c#L1052) | Whether a sphere at center of radius sphereRadius touches capsule cap; if so out is where the center is pushed out to (the capsule's radius from its axis, or from the end it is past) |
+| `Coll_SphereCapsule` | `game` 005F7070 | 353 | [draft](../../src/game/player/player.c#L1053) | Whether a sphere at center of radius sphereRadius touches capsule cap; if so out is where the center is pushed out to (the capsule's radius from its axis, or from the end it is past) |
 | `func_0060B880` | `game` 0060B880 | 353 | [push_and_scripted_f2.c](../../src/game/player/push_and_scripted/push_and_scripted_f2.c) | Calls Char\_TakeMotionChange, Grid\_AddStander, Char\_SaveStart |
 | `Npc_SendActionToOthers` | `game` 00663D10 | 356 | [the other game's C](../../src/game/player/player_4.c#L1155) | Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date |
 | `func_005D4860` | `game` 005D4860 | 372 | [action_step_starts.c](../../src/game/player/commands/action_step_starts.c) | Calls EvFlag\_PutAsOurs, Enemy\_SendChangedMessage, Enemy\_RollStepTimer |
 | `func_00702C10` | `game` 00702C10 | 373 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_00701BF0. Calls Char\_FindFloor, Actor\_RotateVector |
 | `func_00618BA0` | `game` 00618BA0 | 374 | [held_by_zombie.c](../../src/game/player/held_by_zombie.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
-| `Char_StepDoor` | `game` 006434F0 | 376 | [draft](../../src/game/player/player.c#L4789) | Going through a door (Zone\_StepDoor set it up): (0) stands where it should, (1-3) Char\_StepToDoorSpot until (4) the door motion (D\_006E78F0 by unkAB9), (5) its root moves start, (6) until the door ... |
+| `Char_StepDoor` | `game` 006434F0 | 376 | [draft](../../src/game/player/player.c#L4791) | Going through a door (Zone\_StepDoor set it up): (0) stands where it should, (1-3) Char\_StepToDoorSpot until (4) the door motion (D\_006E78F0 by unkAB9), (5) its root moves start, (6) until the door ... |
 | `Char_CheckTurn` | `game` 00622BE0 | 389 | [the other game's C](../../src/game/player/movement/action_checks.c#L542) | Starts a turn from the turn buttons (8 turns left, 4 right) with the entries of step set `set`. Standing: turns while a button is held |
 | `func_0055BF00` | `game` 0055BF00 | 390 | [player_f2.c](../../src/game/player/player_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_006F3B10` | `game` 006F3B10 | 391 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_PickTarget, Crow\_SetMotionCopyF2 |
@@ -886,7 +886,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_0061F8B0` | `game` 0061F8B0 | 418 | [held_and_taken_away_f2.c](../../src/game/player/held_and_taken_away_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_00619C50` | `game` 00619C50 | 421 | [held_by_leechman.c](../../src/game/player/held_by_leechman.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_006643E0` | `game` 006643E0 | 428 | [player_4.c](../../src/game/player/player_4.c) | Calls Char\_SetPushTo |
-| `Face_UpdateEyes` | `game` 005F6790 | 444 | [draft](../../src/game/player/player.c#L869) | Turns face n's eyes: each bone of each eye toward a point ahead of the head, pulled by its motion and drifting (0xE58), within its limits |
+| `Face_UpdateEyes` | `game` 005F6790 | 444 | [draft](../../src/game/player/player.c#L870) | Turns face n's eyes: each bone of each eye toward a point ahead of the head, pulled by its motion and drifting (0xE58), within its limits |
 | `func_00628FB0` | `game` 00628FB0 | 446 | [player_37_f2.c](../../src/game/player/player_37_f2.c) | Calls Light\_SpawnActionFlash, create\_orange\_light\_task, Eff\_SampleChildTrack |
 | `func_0059EB90` | `game` 0059EB90 | 458 | [hurt_step_dead.c](../../src/game/player/hurt/hurt_step_dead.c) | Called by func\_0059CC00. Calls Char\_TakeMotionChange, Char\_SaveStart, Coll\_GetFloorHeight |
 | `func_007062D0` | `game` 007062D0 | 463 | [player_9_f2.c](../../src/game/player/player_9_f2.c) | Calls Npc\_IsInSpecialMotion2, Enemy\_IsInView, Actor\_AdvanceMotionTracks |
@@ -896,7 +896,6 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_00700D00` | `game` 00700D00 | 466 | [player_9_f2.c](../../src/game/player/player_9_f2.c) | Calls Npc\_IsInSpecialMotion, Enemy\_IsInView, Actor\_AdvanceMotionTracks |
 | `func_00608D70` | `game` 00608D70 | 489 | [shoulder_partner.c](../../src/game/player/shoulder_partner.c) | Calls Char\_GetLinked, Char\_TakeMotionChange, Char\_SaveStart |
 | `func_0061BC80` | `game` 0061BC80 | 493 | [held_and_dragged_f2.c](../../src/game/player/held_and_dragged_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
-| `Char_UpdateHeadLook` | `game` 00635270 | 883 | [the other game's C](../../src/game/player/player.c#L342) | Where the head looks (mode, from the caller; forced to 0 while hurt (0xBA0 0x8038), and on motions with 0x211 bits 0x18 it is taken as already done): 0 back to the motion's own turn, 1 at the nearest ... |
 
 ## Game: rooms
 

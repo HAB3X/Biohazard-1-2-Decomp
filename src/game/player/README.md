@@ -1148,6 +1148,14 @@ Drafts that do not match the game yet: `Net_RecvFlagMsg`.
 | `Effect_NewFollowing` | A new effect in list 1 for target, updated by Effect_StepFollowing, with b |
 | `Effect_SpawnRoom14Followers` | In room 0x14 of scenario 1, with at least 8 effects free: makes the seven effects 1 to 7 of Effect_NewFollowing (stopping when one can't be made) |
 
+### [player_head_look_f2.c](player_head_look_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_UpdateHeadLook` | Turns the head for a frame, by mode: 0 back to the motion's own turn, 1 at the nearest enemy in view within 1000, another one after a while, 2 at the room's ... |
+
 ### [player_held_until_mashed.c](player_held_until_mashed.c)
 
 | Function | What it does |

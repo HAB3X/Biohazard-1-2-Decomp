@@ -2259,3 +2259,9 @@ PlayerSet_SumCounters = 0x0058B600; // type:func
 Enemy_WriteMessage = 0x006E7E20; // type:func
 // src: TWIN f1 Enemy_ApplyMessage
 Enemy_ApplyMessage = 0x006E84A0; // type:func
+// src: BEHAVIOUR the point of the room that a head looks at in mode 2 (Char_UpdateHeadLook), 170 above it
+gRoomLookPoint = 0x0047CE68;
+// src: TWIN f1 Char_TurnHead
+Char_TurnHead = 0x00634F40; // type:func
+// src: TWIN f1 Char_FindEnemyInView
+Char_FindEnemyInView = 0x006328D0; // type:func

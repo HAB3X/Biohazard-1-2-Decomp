@@ -269,6 +269,7 @@ void Char_GetBonePos(DrawObjFull *o, u8 b, f32 *out) {
 
 #pragma push
 #pragma opt_common_subs off
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Turns the head toward ang (x, y; limited to +-0x17FF and +-0x1FFF) over the frames left in
    unkBD2, a step a call, and poses the head bone (its matrix kept at 0xBF0).
    match: without opt_common_subs the head bone is read again after the angles are stored, as the original does;
@@ -332,11 +333,11 @@ void Char_ReadHeadTurn(DrawObjFull *o) {
 #define TWO_PI 6.2831855f
 #define ANG_LITERAL(r) ((s16)(0.5f + 65536.0f * (r) / TWO_PI) & 0xFFFF)
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/player_head_look_f2.c. */
 /* Where the head looks (mode, from the caller; forced to 0 while hurt (0xBA0 0x8038), and on
    motions with 0x211 bits 0x18 it is taken as already done): 0 back to the motion's own turn,
    1 at the nearest character in view within 1000 (0xBE0; another one after unkC30 frames), 2
-   along the room's point D_00477EE8 (170 up), 4 at 0xB48's target for 0xB60 frames, 5 by the
+   along the room's point gRoomLookPoint (170 up), 4 at 0xB48's target for 0xB60 frames, 5 by the
    left stick, 6 at the room's origin (170 up).
    File 1 only. */
 void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
@@ -504,7 +505,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
             Model_SetBoneAngles(&o->actor, 0x15, ang);
             break;
         }
-        tgt = *(Vec3 *)D_00477EE8;
+        tgt = *(Vec3 *)gRoomLookPoint;
         tgt.y += 170.0f;
         Char_GetBonePos(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
@@ -2975,7 +2976,7 @@ void Char_StartReaction(DrawObjFull *o) {
 
 #define WALK_NPC(o) ((o)->prevCondition)
 
-#define WALK_NEAR func_006328D0
+#define WALK_NEAR Char_FindEnemyInView
 
 #else
 #define WALK_ST_STICK 0x2000
@@ -2991,8 +2992,9 @@ void Char_StartReaction(DrawObjFull *o) {
 /* File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function). Its File 2
    branch reads the computer-partner flag through unkB9C, a different byte from the one File 2 reads (isNpc, 0xBB4), so
    the shared function stays out of File 2. File 2's stick-out status is bit 0x800000 and its free turn on a held back
-   button is bit 0x20; the nearest-target search is File 2's own (func_006328D0); the function also waits out a floor of
-   kind 3, keeps the stick's heading (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32.
+   button is bit 0x20; the nearest-target search is File 2's own (Char_FindEnemyInView); the function also waits
+   out a floor of kind 3, keeps the stick's heading (unkBCE) turning with it across a camera cut, and leaves it
+   in action 2, 0x32.
    File 1 only. */
 void Player_SetStickButtons(DrawObjFull *o) {
     s32 dir;

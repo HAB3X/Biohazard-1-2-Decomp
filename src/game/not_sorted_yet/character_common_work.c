@@ -69,6 +69,7 @@ void Actor_QueueTagged(Actor *o) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 #ifdef NON_MATCHING   /* 202 instructions against 209, 170 differ: registers, and where the loop is set up */
 /* The nth enemy in o's view, nearest first, or NULL. It has to be up and about (0xC94 bit 0 clear), within range, at
    most 300 above and 100 below, in sight, and within half of fov of o's heading: by the direction kept in the

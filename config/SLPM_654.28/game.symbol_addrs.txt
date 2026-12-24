@@ -9495,3 +9495,5 @@ Enemy_WriteMessage = 0x00606500; // type:func
 Enemy_ApplyMessage = 0x00609590; // type:func
 // src: BEHAVIOUR packs an enemy's four highest interest values into halfwords; Enemy_UnpackInterestRows is its opposite
 Enemy_PackInterestRows = 0x0060EB40; // type:func
+// src: BEHAVIOUR the point of the room that a head looks at in mode 2 (Char_UpdateHeadLook), 170 above it
+gRoomLookPoint = 0x00477EE8;
