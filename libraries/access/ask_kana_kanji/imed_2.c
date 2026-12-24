@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imed.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define cinpc_buf D_0023C1A4
@@ -31,13 +32,17 @@ extern KANA *ekana_buf, *pkana_buf;
 extern u8 *e_ustr, *p_ustr;
 extern int kana_len;
 
-/* Returns the width of the edit window. */
+/* Returns the width of the edit window.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F1B0
 int nwin_length() {
     return 0x48;
 }
 
-/* Empties the typing buffers: every pointer into them goes back to the start. */
+/* Empties the typing buffers: every pointer into them goes back to the start.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F1C0
 void init_roman(void) {
     kana_len = 0;

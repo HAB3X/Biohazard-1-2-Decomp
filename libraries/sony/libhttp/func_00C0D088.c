@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C0D088.c */
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C.
    sceHTTPSSend: sends over TLS; a failure records error -2002.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0D088.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0D088.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/client_state.h"
 
@@ -14,7 +15,9 @@ extern int scePrintf(const char *format, ...);
 
 extern const char D_0071AC70[];
 
-/* SSL_write() failed. err = 0x%x\n */
+/* SSL_write() failed. err = 0x%x\n
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0D088.c func_00C0D088
 s32 sceHTTPSSend(HttpClient *client, char *buffer, s32 length) {
     s32 result = SSL_write(client->ssl, buffer, length);

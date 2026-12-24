@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl/eekernel_gp.h"
@@ -39,7 +40,9 @@ void _initSpr(_sceMpegDecoder *dec);
 
 void _clearEach(_sceMpegDecoder *dec);
 
-/* Stops the IPU's two DMA channels with the DMA controller suspended, then sets up libipu. */
+/* Stops the IPU's two DMA channels with the DMA controller suspended, then sets up libipu.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegInit
 int sceMpegInit(void)  {
     int intr = DIntr();
@@ -60,6 +63,11 @@ int sceMpegInit(void)  {
 /* Lays the decoder out at the start of the work area and gives the rest to its allocator. */
 extern char D_0021FC90[];
 
+/* Sets up a movie decoder in memory the game provides. The game calls it once before playing a movie. It clears the
+   memory, checks it is big enough, and sets every decoder value to its start. In: `mp`, the game's movie record;
+   `work_area` and `work_area_size`, the memory. Out: 1 when ready, 0 when the memory is too small.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegCreate
 int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     _sceMpegDecoder *dec;
@@ -148,19 +156,26 @@ int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     return 1;
 }
 
+/* Ends a movie decoder. It has nothing to free, because the game owns the memory. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDelete
 int sceMpegDelete(sceMpeg *mp)  {
     return 1;
 }
 
-/* The IPU reads whole quadwords: the size is rounded up to them. */
+/* The IPU reads whole quadwords: the size is rounded up to them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddBs
 int sceMpegAddBs(sceMpeg *mp, unsigned char *bs, int size)  {
     _sendDataToIPU(mp->sys, bs, (size + 19) / 16 * 16);
     return 1;
 }
 
-/* Decodes the next picture into the buffer as RGB32. */
+/* Decodes the next picture into the buffer as RGB32.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPicture
 int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -174,7 +189,9 @@ int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size)  {
     return _getpic(mp);
 }
 
-/* Decodes the next picture into the buffer as raw 8-bit macroblocks. */
+/* Decodes the next picture into the buffer as raw 8-bit macroblocks.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureRAW8
 int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -188,7 +205,9 @@ int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size)  {
     return _getpic(mp);
 }
 
-/* As sceMpegGetPictureRAW8, into a buffer of the given size in macroblocks. */
+/* As sceMpegGetPictureRAW8, into a buffer of the given size in macroblocks.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureRAW8xy
 int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int image, int mb_width, int mb_height)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -202,12 +221,18 @@ int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int image, int mb_width, int m
     return _getpic(mp);
 }
 
-/* _getpic and the IPU waits stop at the flag; the stream must be set up again after it. */
+/* _getpic and the IPU waits stop at the flag; the stream must be set up again after it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetPictureAbort
 void sceMpegGetPictureAbort(sceMpeg *mp)  {
     mp->sys->abort = 1;
 }
 
+/* Sets how many pictures of each kind (I, P and B) to decode in a run; the game can lower these to skip pictures
+   when it is falling behind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegSetDecodeMode
 void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -217,6 +242,9 @@ void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb)  {
     dec->nb = nb;
 }
 
+/* Gives back the three values sceMpegSetDecodeMode set.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegGetDecodeMode
 void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -226,16 +254,25 @@ void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb)  {
     *nb = dec->nb;
 }
 
+/* Says whether the movie has reached its end. Out: 1 at the end, 0 otherwise.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegIsEnd
 int sceMpegIsEnd(sceMpeg *mp)  {
     return mp->sys->is_end;
 }
 
+/* Says whether the decoder holds no reference pictures, as at the very start or after a reset. Out: 1 when empty.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegIsRefBuffEmpty
 int sceMpegIsRefBuffEmpty(sceMpeg *mp)  {
     return mp->sys->ref_count == 0;
 }
 
+/* Puts the decoder back to the start, ready for a new movie or a jump to another place in this one. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegReset
 int sceMpegReset(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -253,7 +290,9 @@ int sceMpegReset(sceMpeg *mp)  {
     return 1;
 }
 
-/* Marks the reference pictures of every picture structure as not decoded. */
+/* Marks the reference pictures of every picture structure as not decoded.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegClearRefBuff
 int sceMpegClearRefBuff(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -279,7 +318,9 @@ int sceMpegClearRefBuff(sceMpeg *mp)  {
     return 1;
 }
 
-/* Registers the callback with the caller's $gp, which the dispatch restores around the call. */
+/* Registers the callback with the caller's $gp, which the dispatch restores around the call.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddCallback
 sceMpegCallback sceMpegAddCallback(sceMpeg *mp, sceMpegCbType type, sceMpegCallback callback, void *anyData)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -293,6 +334,9 @@ sceMpegCallback sceMpegAddCallback(sceMpeg *mp, sceMpegCbType type, sceMpegCallb
 
 int _sceMpegDispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cbdata);
 
+/* Tells the game the decoder has run out of movie data, so the game can supply more. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegDispatchMpegCbNodata
 int _sceMpegDispatchMpegCbNodata(sceMpeg *mp)  {
     sceMpegCbData cbdata;
@@ -302,7 +346,9 @@ int _sceMpegDispatchMpegCbNodata(sceMpeg *mp)  {
     return 1;
 }
 
-/* The pts gap added for each displayed field when the stream gives no pts. */
+/* The pts gap added for each displayed field when the stream gives no pts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegSetDefaultPtsGap
 int sceMpegSetDefaultPtsGap(sceMpeg *mp, long pts_gap)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -312,6 +358,9 @@ int sceMpegSetDefaultPtsGap(sceMpeg *mp, long pts_gap)  {
     return 1;
 }
 
+/* Forgets the time between pictures that the decoder had worked out, so it measures it afresh. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegResetDefaultPtsGap
 int sceMpegResetDefaultPtsGap(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -321,32 +370,51 @@ int sceMpegResetDefaultPtsGap(sceMpeg *mp)  {
     return 1;
 }
 
+/* Tells the decoder where to put finished pictures. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegSetImageBuff
 int sceMpegSetImageBuff(sceMpeg *mp, void *image_buff)  {
     mp->sys->image_buff = (unsigned int)image_buff;
     return 1;
 }
 
+/* Gives the width at which the current picture should be shown.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispWidth
 int sceMpegDispWidth(sceMpeg *mp)  {
     return mp->sys->disp_width;
 }
 
+/* Gives the height at which the current picture should be shown.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispHeight
 int sceMpegDispHeight(sceMpeg *mp)  {
     return mp->sys->disp_height;
 }
 
+/* Gives the list of screen shifts read for the current picture (see _pictureDisplayExtension).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispCenterOffX
 int *sceMpegDispCenterOffX(sceMpeg *mp)  {
     return mp->sys->center_offsets;
 }
 
+/* Gives the list of screen shifts read for the current picture. It returns the same list as sceMpegDispCenterOffX.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegDispCenterOffY
 int *sceMpegDispCenterOffY(sceMpeg *mp)  {
     return mp->sys->center_offsets;
 }
 
+/* Sets whether the next group of pictures should be treated as cut off from the one before (as after a jump). Out:
+   the old setting.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegSetBrokenLink
 int _sceMpegSetBrokenLink(sceMpeg *mp, int set_broken_link)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -356,6 +424,9 @@ int _sceMpegSetBrokenLink(sceMpeg *mp, int set_broken_link)  {
     return old;
 }
 
+/* Gives the decoder a time stamp to use for the next picture. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegSetPtm
 int _sceMpegSetPtm(sceMpeg *mp, long ptm)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -365,6 +436,10 @@ int _sceMpegSetPtm(sceMpeg *mp, long ptm)  {
     return 1;
 }
 
+/* Sets up the decoder's simple memory hand-out over a block of memory: nothing handed out yet. In: `alalc`, its
+   record; `start`, `size`, the block.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcInit
 void _sceMpegAlalcInit(_sceMpegAlalc *alalc, char *start, int size)  {
     alalc->size = size;
@@ -373,12 +448,17 @@ void _sceMpegAlalcInit(_sceMpegAlalc *alalc, char *start, int size)  {
     alalc->dynamic = start;
 }
 
-/* Allocations made after this are the stream's own, released by _sceMpegAlalcFree. */
+/* Allocations made after this are the stream's own, released by _sceMpegAlalcFree.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcSetDynamic
 void _sceMpegAlalcSetDynamic(_sceMpegAlalc *alalc)  {
     alalc->dynamic = alalc->cur;
 }
 
+/* Takes back everything handed out since the fixed part was set, so the memory can be reused for the next movie.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcFree
 void _sceMpegAlalcFree(_sceMpegAlalc *alalc)  {
     alalc->cur = alalc->dynamic;
@@ -386,6 +466,10 @@ void _sceMpegAlalcFree(_sceMpegAlalc *alalc)  {
 
 extern char D_0021FCB8[];
 
+/* Hands out the next `size` bytes of the decoder's memory, starting on a multiple of `align`. Out: the memory, or 0
+   with an error message when there is not enough left.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcAlloc
 char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, unsigned int align)  {
     char *p = (char *)(((unsigned int)alalc->cur + align - 1) / align * align);
@@ -399,7 +483,9 @@ char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, u
     return 0;
 }
 
-/* The bytes left to allocate. */
+/* The bytes left to allocate.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcReset
 int _sceMpegAlalcReset(_sceMpegAlalc *alalc)  {
     return alalc->start + alalc->size - alalc->cur;
@@ -408,7 +494,9 @@ int _sceMpegAlalcReset(_sceMpegAlalc *alalc)  {
 int _getpic(sceMpeg *mp);
 
 /* A frame picture: decoded while fewer than limit of its type have been, else only its reference
-   pictures move on. */
+   pictures move on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkipFrame
 int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -442,6 +530,10 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
     return result;
 }
 
+/* Decodes or skips the next picture, choosing the routine for a whole-frame picture or for one stored as two
+   interlaced halves.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkip
 int _decodeOrSkip(sceMpeg *mp, int count, int limit)  {
     if (mp->sys->picture_structure != MPEG_FRAME_PICTURE) {
@@ -450,7 +542,9 @@ int _decodeOrSkip(sceMpeg *mp, int count, int limit)  {
     return _decodeOrSkipFrame(mp, count, limit);
 }
 
-/* A field picture: decodes it and the field that must follow it as one frame. */
+/* A field picture: decodes it and the field that must follow it as one frame.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkipField
 int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -508,7 +602,9 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
     return result;
 }
 
-/* At the end of the stream, outputs the picture still held. */
+/* At the end of the stream, outputs the picture still held.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegFlush
 int _sceMpegFlush(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -523,6 +619,9 @@ int _sceMpegFlush(sceMpeg *mp)  {
     return flushed;
 }
 
+/* Sets the decoder and the IPU to MPEG-1, the starting assumption until an MPEG-2 header is seen.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _setMpeg1
 void _setMpeg1(_sceMpegDecoder *dec)  {
     dec->mpeg2 = 0;
@@ -531,6 +630,10 @@ void _setMpeg1(_sceMpegDecoder *dec)  {
 
 extern char D_0021FD98[];
 
+/* At the end of the movie, hands out the last picture, which was being held back in case a later picture referred to
+   it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _flushLastPicture
 void _flushLastPicture(_sceMpegDecoder *dec)  {
     int frame_no = dec->frame_no;
@@ -545,7 +648,9 @@ void _flushLastPicture(_sceMpegDecoder *dec)  {
     dec->second_field = 0;
 }
 
-/* The two scratchpad halves macroblocks are decoded through. */
+/* The two scratchpad halves macroblocks are decoded through.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _initSpr
 void _initSpr(_sceMpegDecoder *dec)  {
     unsigned int spr = SPR;
@@ -558,7 +663,9 @@ void _initSpr(_sceMpegDecoder *dec)  {
     dec->mb_buffer = 0;
 }
 
-/* Stops the IPU's DMA channels and the scratchpad channel, then resets the IPU. */
+/* Stops the IPU's DMA channels and the scratchpad channel, then resets the IPU.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _clearEach
 void _clearEach(_sceMpegDecoder *dec)  {
     int intr;

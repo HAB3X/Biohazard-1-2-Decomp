@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imee.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define im_state D_0023C0F0
@@ -21,7 +22,9 @@ void init_edit0();
 int nwin_length();
 
 /* Clears the input method's work for a new text; mode 1 also starts typing, with room for the characters that fit the
-   edit window. */
+   edit window.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F6C0
 void into_editing(int mode) {
     int n;

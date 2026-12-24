@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_encdec.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_encdec.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_encdec.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_encdec.c
 /*
@@ -8,7 +9,10 @@
  */
 #include "rcom/bsafe.h"
 
-/* Checks the objects and starts an encryption with the key. */
+/* Checks the objects and starts an encryption with the key.
+   Games: File 2 only.
+   Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0/bsafe_encdec.c
 int B_EncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
 {
     int status = AlgorithmWrapCheck(obj);
@@ -20,7 +24,9 @@ int B_EncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, Bsafe
     return B_AlgorithmEncryptInit(obj, key, chooser, surrender);
 }
 
-/* Checks the objects and encrypts more input. */
+/* Checks the objects and encrypts more input.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_EncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                      void *input, unsigned int inputLen, BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -33,7 +39,9 @@ int B_EncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, 
     return B_AlgorithmEncryptUpdate(obj, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Checks the objects and ends an encryption. */
+/* Checks the objects and ends an encryption.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_EncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                     BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -46,7 +54,9 @@ int B_EncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, u
     return B_AlgorithmEncryptFinal(obj, output, outLen, maxOutLen, randomAlg, surrender);
 }
 
-/* Checks the objects and starts a decryption with the key. */
+/* Checks the objects and starts a decryption with the key.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_DecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
 {
     int status = AlgorithmWrapCheck(obj);
@@ -58,7 +68,9 @@ int B_DecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, Bsafe
     return B_AlgorithmDecryptInit(obj, key, chooser, surrender);
 }
 
-/* Checks the objects and decrypts more input. */
+/* Checks the objects and decrypts more input.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_DecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                      void *input, unsigned int inputLen, BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -71,7 +83,9 @@ int B_DecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, 
     return B_AlgorithmDecryptUpdate(obj, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Checks the objects and ends a decryption. */
+/* Checks the objects and ends a decryption.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_DecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                     BsafeAlgorithmObj *randomAlg, void *surrender)
 {

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define kCopy D_0011D478
 #define setup SetSyscall_kernel_wrapper_candidate_0011D638
@@ -27,7 +28,9 @@ int *FindAddress(int *p, int *end, void *value);
 
 void setup(int number, void *handler);
 
-/* Finds the system call table: the one place where kFindAddress and kCopy sit at their own slots. */
+/* Finds the system call table: the one place where kFindAddress and kCopy sit at their own slots.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c InitSystemCallTableAddress
 void InitSystemCallTableAddress(void)  {
     int *find;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > sslc > sslc_extra_tables_f2.c */
-/* NETHTTP.BIN: remaining RSA SSL-C, RCOM, and libhttp method and parameter tables. */
+/* NETHTTP.BIN: remaining RSA SSL-C, RCOM, and libhttp method and parameter tables.
+   Games: File 2 only. Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0 SSL-C / RCOM / libhttp tables
 
 extern unsigned char D_007081B0[];

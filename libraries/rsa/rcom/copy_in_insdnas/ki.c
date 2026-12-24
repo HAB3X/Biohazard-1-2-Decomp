@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ki.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ki.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ki.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ki.c
 /* This overlay's C already defines these under their address names. */
@@ -14,7 +15,9 @@
 
 extern B_KeyInfoType KITItem;
 
-/* Hands out the key info type. */
+/* Hands out the key info type.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KI_Item(void **info)
 {
     *info = &KITItem;
@@ -23,7 +26,9 @@ int KI_Item(void **info)
 
 /* Fills the KITItem key info: a generic {data, len} header that is copied and
  * whose size is recorded, with no B_InfoCacheAddInfo registration (unlike the
- * other KIT_*AddInfo). */
+ * other KIT_*AddInfo).
+   Games: File 2 only.
+   Versions: Japanese. */
 int KITItemAddInfo(void *ctx, unsigned int *header)
 {
     void *entry;

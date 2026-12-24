@@ -5,7 +5,9 @@
 
 typedef int Sint32;
 
-/* The picture rate of a code 1 to 8, in thousandths of a picture per second; 0 for any other code. */
+/* The picture rate of a code 1 to 8, in thousandths of a picture per second; 0 for any other code.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 3LhVc.c getPicRate
 Sint32 getPicRate(Sint32 pic_rate_type) {
     switch (pic_rate_type) {

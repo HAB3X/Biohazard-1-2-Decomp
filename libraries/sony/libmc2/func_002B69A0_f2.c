@@ -12,7 +12,9 @@ extern MC2Cache69A0 D_00512C88[];
 extern void* memcpy(void*, const void*, unsigned int);
 extern char D_004AC1C8[2];
 
-/* Resets both cards' state: no cached FAT clusters, card check due, "/" as the current directory. */
+/* Resets both cards' state: no cached FAT clusters, card check due, "/" as the current directory.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B69A0.c _sceMcFatInit
 int _sceMcFatInit(void) {
     int i;

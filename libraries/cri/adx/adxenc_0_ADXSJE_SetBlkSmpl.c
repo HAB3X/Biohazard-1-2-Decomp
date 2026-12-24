@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_SetBlkSmpl.c */
 /* CRI ADX encoder (ADXSJE): the samples per block.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 
 typedef struct PredictFilt PredictFilt;
@@ -64,7 +65,9 @@ struct AdxEnc {
 PredictFilt *pflt_create(int nsmpl);
 void pflt_destroy(PredictFilt *entry);
 
-/* Sets the number of samples in a block and makes the two filters anew for it. */
+/* Sets the number of samples in a block and makes the two filters anew for it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetBlkSmpl
 void ADXSJE_SetBlkSmpl(AdxEnc *e, int nsmpl) {
     e->nsmpl_blk = nsmpl;

@@ -8,12 +8,16 @@
 
 void func_0015D820(void *rna, int vol);
 
-/* Does nothing: this version has no output balance. */
+/* Does nothing: this version has no output balance.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0() {
 }
 
-/* Sets the renderer's output volume. */
+/* Sets the renderer's output volume.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A8
 void func_001493A8(void *rna, int vol) {
     func_0015D820(rna, vol);

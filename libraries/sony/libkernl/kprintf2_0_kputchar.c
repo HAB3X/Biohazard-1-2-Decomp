@@ -4,13 +4,17 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 #define SIO_ISR (*(volatile int *)0x1000F130)
 #define SIO_TXFIFO (*(volatile char *)0x1000F180)
 #define SIO_ISR_TX_FULL 0x8000
 
+/* Sends one character out of the console's serial port, waiting while the port is full.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kputchar
 int kputchar(int c)  {
     while (SIO_ISR & SIO_ISR_TX_FULL)

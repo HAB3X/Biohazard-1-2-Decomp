@@ -4,12 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 #include "libc/newlib_mallocr.h"
 
 
+/* Makes more room for characters pushed back onto a file with ungetc, doubling the space each time.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/ungetc.c __submore
 int __submore(register FILE *fp) {
   register int i;
@@ -38,6 +42,9 @@ int __submore(register FILE *fp) {
 }
 
 
+/* Pushes one character back onto a file so the next read returns it again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/ungetc.c ungetc
 int ungetc(int c, register FILE *fp) {
   if (c == EOF)

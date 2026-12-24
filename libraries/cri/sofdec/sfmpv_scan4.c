@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan4.c */
 /* CRI Sofdec video: seeking.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok);
 
 /* After a seek, decodes the kept sequence header again and sets where decoding may start: at a sequence header, or
-   also at a group of pictures when the header was there and condition 48 allows it. */
+   also at a group of pictures when the header was there and condition 48 allows it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Seek
 int SFMPV_Seek(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sjx_0_sjx_sndcbf.c */
 /* CRI joint exchange between the EE and the IOP (SJX): what goes to the other side.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
+   Games: Both games. Versions: Japanese. */
 #define SJX_MAX_OBJ 32
 #define SJX_MAX_SEND 128
 #include "cri/sj.h"
@@ -31,7 +32,9 @@ typedef struct SjxList {
 
 extern SjxObj sjx_obj[SJX_MAX_OBJ];
 
-/* Fills the list to send with the waiting chunks of all links, up to 128. */
+/* Fills the list to send with the waiting chunks of all links, up to 128.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjx.c sjx_sndcbf
 void sjx_sndcbf(void *obj, void *buf, int size) {
     SjxList *list = buf;

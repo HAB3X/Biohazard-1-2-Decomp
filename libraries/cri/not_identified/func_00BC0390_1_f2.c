@@ -4,7 +4,9 @@
 
 extern int D_002021BC;
 
-/* The word D_002021BC. */
+/* The word D_002021BC.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390
 int func_00137B40(void) {
     return D_002021BC;

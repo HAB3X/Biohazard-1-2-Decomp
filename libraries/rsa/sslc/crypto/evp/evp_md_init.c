@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_md_init.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md_init.c).
-   EVP_MD_CTX_init: sizes and clears a digest context's state. */
+   EVP_MD_CTX_init: sizes and clears a digest context's state.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

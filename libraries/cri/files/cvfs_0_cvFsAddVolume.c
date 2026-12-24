@@ -3,7 +3,9 @@
 /* CRI file system (CVFS): adding a volume.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
 
-/* Does nothing in this build and returns 0. */
+/* Does nothing in this build and returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsAddVolume
 int cvFsAddVolume(void) {
     return 0;

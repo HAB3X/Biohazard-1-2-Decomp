@@ -34,7 +34,9 @@ extern Sint32 sjrmt_sbuf[4];
 
 Sint32 DTX_CallUrpc(Sint32 fno, Sint32 *in, Sint32 nin, Sint32 *out, Sint32 nout);
 
-/* Has the IOP add chunk ck at the end of line id of its joint sj. */
+/* Has the IOP add chunk ck at the end of line id of its joint sj.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME Qf4M3.c SJRMT_PutChunk
 void SJRMT_PutChunk(SJ sj, Sint32 id, SJCK *ck) {
     sjrmt_sbuf[0] = (Sint32)sj;

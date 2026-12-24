@@ -9,7 +9,9 @@
 
 extern int *__errno(void);
 
-/* unlink in Outbreak: deleting a file through the C library always fails; sets errno to 5 (EIO) and returns -1. */
+/* unlink in Outbreak: deleting a file through the C library always fails; sets errno to 5 (EIO) and returns -1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/glue.c open
 int open(const char *name, int flags, int mode)  {
 	*__errno() = 5;

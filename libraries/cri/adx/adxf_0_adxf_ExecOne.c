@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_ExecOne.c */
 /* CRI ADXF: the server step of one file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 
@@ -31,7 +32,9 @@ struct AdxfHandle {
 void adxf_CloseSjStm(AdxfHandle *adxf);
 
 /* One server step of a file: takes over the state of its stream, counts the sectors read, and tidies up when the
-   read ends or a requested stop has happened. */
+   read ends or a requested stop has happened.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ExecOne
 void adxf_ExecOne(AdxfHandle *adxf) {
     int req;

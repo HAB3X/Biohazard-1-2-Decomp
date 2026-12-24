@@ -6,8 +6,8 @@
 #include "netwk_yn.h"
 
 s32 Yn_NetcnfMenuMove(void);
-extern s32 D_0023C228;
-extern s32 D_0023C22C;
+extern s32 gKeyboardShown;
+extern s32 gNetSettingsStartMode;
 extern u8 D_0035EF00[];
 extern s16 gNetCommonTimer[];
 extern s16 gNetCommonCursor[];

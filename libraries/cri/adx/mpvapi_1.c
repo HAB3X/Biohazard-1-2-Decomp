@@ -1,20 +1,25 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > mpvapi_1.c */
 /* CRI MPV movie decoder: going to the next picture in a stream joint; and a call of PS2RNA, the CRI sound output.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
 extern char D_0021F630[]; /* "PS2RNA_SetTotalNumSmpl: not implemented\n" */
 void scePrintf(const char *fmt, ...);
 int MPVERR_SetCode(MpvHn *mpv, int code);
 
-/* Only prints that it is not implemented. DW4's mpv_InitLibErr has the same code. */
+/* Only prints that it is not implemented. DW4's mpv_InitLibErr has the same code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_InitLibErr
 void PS2RNA_SetTotalNumSmpl(void) {
     scePrintf(D_0021F630);
 }
 
-/* Skips data in a stream joint up to the next picture, group, sequence header or sequence end. */
+/* Skips data in a stream joint up to the next picture, group, sequence header or sequence end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrmSj
 int MPV_SkipFrmSj(MpvHn *mpv, SfdSj *sj) {
     int code;

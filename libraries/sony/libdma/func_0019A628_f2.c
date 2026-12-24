@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libdma > func_0019A628_f2.c */
 /* Sony's DMA library (libdma): sceDmaReset.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c. */
+   src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "sdk/libdma_2.h"
 #define D_CTRL (*(volatile int *)0x1000E000)
 #define D_STAT (*(volatile int *)0x1000E010)
@@ -14,7 +15,9 @@ void memclr(void *p, int n);
 int sceDmaPutEnv(sceDmaEnv *env);
 
 /* Clears the registers of every channel that isclr marks, the interrupt flags and the settings. Mode 1 switches the
-   controller on again. Returns whether it was on. */
+   controller on again. Returns whether it was on.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c func_0019A628
 int sceDmaReset(int mode) {
     sceDmaEnv env;

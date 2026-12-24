@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > sha > sha1dgst.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (sha1dgst.c).
-   SHA-1 set-up: choosing the block function, starting a context and hashing one block. */
+   SHA-1 set-up: choosing the block function, starting a context and hashing one block.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* crypto/sha/sha1dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -132,7 +133,9 @@ void SHA1_Init(c) SHA_CTX *c;
 }
 
 /* Adds len bytes of data to the hash: fills the partial block first, hashes each whole 64-byte block through
-   c->block, and keeps the rest for later. */
+   c->block, and keeps the rest for later.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c SHA1_Update (its plain C path only)
 void SHA1_Update(c, data, len)
 SHA_CTX *c;
@@ -280,7 +283,9 @@ void sha1_block();
 
 /* Hashes num bytes (whole 64-byte blocks) of big-endian words at W into c->h0..h4. This is SSL-C's small form:
    one loop for each group of 20 rounds in place of SSLeay's 80 unrolled ones. The message schedule reads W
-   until each of its four terms reaches the copies in X, as SSLeay's BODY_* arguments say. */
+   until each of its four terms reaches the copies in X, as SSLeay's BODY_* arguments say.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/sha/sha1dgst.c sha1_block, rolled into loops (the game's code; SSLeay's macros)
 void sha1_block(c, W, num)
 SHA_CTX *c;

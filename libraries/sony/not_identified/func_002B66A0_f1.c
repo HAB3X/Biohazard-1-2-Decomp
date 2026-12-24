@@ -11,7 +11,9 @@ extern char *D_00267F40;
 extern char D_00223440[];
 char *strchr(const char *s, int c);
 
-/* The library's own strtok: returns the next part of a path; a part in double quotes keeps its separators. */
+/* The library's own strtok: returns the next part of a path; a part in double quotes keeps its separators.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B66A0.c _strtok
 char *_strtok(char *str, char *delim) {
     /* match: the gotos put the scan test at the loop's bottom; while and for (;;) loops change order and registers. */

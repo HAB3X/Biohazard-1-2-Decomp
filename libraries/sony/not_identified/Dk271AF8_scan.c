@@ -2,13 +2,16 @@
 /* BOTH GAMES | libraries > sony > not identified > Dk271AF8_scan.c */
 /* Sony's device library (libdev): the error masks of the two VIFs.
    From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission):
-   src/Dk271AF8.cpp. */
+   src/Dk271AF8.cpp.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/common_2.h"
 
 #define HWREG(a) (*(volatile u32 *)(a))
 
 /* Sets which error reports VIF0 masks (ERR bits 0 to 2: the interrupt bit, tag mismatch, bad code); returns the
-   value. */
+   value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272728
 u32 write_VIF0_ERR(u32 mii, u32 me0, u32 me1) {
     u32 v = mii | (me0 << 1) | (me1 << 2);
@@ -18,7 +21,9 @@ u32 write_VIF0_ERR(u32 mii, u32 me0, u32 me1) {
 }
 
 /* Sets which error reports VIF1 masks (ERR bits 0 to 2: the interrupt bit, tag mismatch, bad code); returns the
-   value. */
+   value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A58
 u32 write_VIF1_ERR(u32 mii, u32 me0, u32 me1) {
     u32 v = mii | (me0 << 1) | (me1 << 2);

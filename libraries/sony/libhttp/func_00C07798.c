@@ -2,13 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C07798.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPFreeURI: frees a parsed address and its strings.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07798.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07798.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C07798 sceHTTPFreeURI
 #define func_00C0B7D0 xfree
 #include "http/client_state.h"
 
+/* Frees a split-up web address and each of its parts. In: `address`. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C07798.c func_00C07798
 s32 sceHTTPFreeURI(HttpAddress *address) {
     if (!address) {

@@ -19,7 +19,9 @@ typedef struct {
 extern Rec2BB358 D_0048BD90[];
 extern int func_002BB300(int, int);
 
-/* Returns whether a cluster lies in a bad block. */
+/* Returns whether a cluster lies in a bad block.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB358.c func_002BB358
 int func_002BB358(int i, int x) {
     Rec2BB358* r = &D_0048BD90[i];

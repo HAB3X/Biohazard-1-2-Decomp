@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_connect.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): asking a proxy for a tunnel (CONNECT), and opening a client's
    connection on a thread of its own while this one waits, with a kernel alarm for the connect timeout. Written from
-   the original code: open-bn's Linux build does this with threads and signals. */
+   the original code: open-bn's Linux build does this with threads and signals.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include <stdio.h>
 #include <string.h>
 #include <netinet/in.h>
@@ -39,7 +40,9 @@ extern char D_0071A4A0[]; /* "libhttp c_wait1" */
 
 /* Sends the proxy a CONNECT for the client's host and reads its answer. Returns 0 when it says 200, else -1 with the
    error set and the socket closed.
-   @bug: also returns 0 when reading the headers after the status line fails. */
+   @bug: also returns 0 when reading the headers after the status line fails.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int connect_proxy(struct sceHTTPClient *conn) {
     char port[16];
     int len;
@@ -118,7 +121,9 @@ extern char D_0071A478[]; /* "HTTPS" */
 
 /* Opens the client's connection: resolves the host (of the proxy when there is one), makes the socket and connects,
    trying again up to five times while the server refuses, then asks the proxy for a tunnel and starts SSL for
-   https. Returns 0, or -1 with the error set and the socket closed. */
+   https. Returns 0, or -1 with the error set and the socket closed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpio.c http_do_open, moved onto the net glue (the game's code)
 int open_connection(struct sceHTTPClient *conn) {
     struct sockaddr_in sin;
@@ -231,7 +236,9 @@ out:
 }
 
 /* Runs open_connection on the client's request thread and waits for it, at most connect_timeout seconds. Returns
-   what it returned, or -1 with the error set; an asynchronous open also hands the result to open_cb. */
+   what it returned, or -1 with the error set; an asynchronous open also hands the result to open_cb.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int http_open(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     struct SemaParam sema;

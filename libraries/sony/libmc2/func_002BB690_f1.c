@@ -12,7 +12,9 @@ extern int D_0026DDC0[];
 extern E2BB690 D_0026DDC8[];
 extern int CreateSema(P2BB690 *);
 
-/* Creates the core layer's two semaphores and gives both sockets the default card geometry. */
+/* Creates the core layer's two semaphores and gives both sockets the default card geometry.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB690.c _sceMcCoreInit
 int _sceMcCoreInit(void) {
     P2BB690 p;

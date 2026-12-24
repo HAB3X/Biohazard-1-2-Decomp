@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxac3.c */
 /* CRI ADX decoder: the AC-3 part.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c.
+   Games: Both games. Versions: Japanese. */
 #define adxb_ac3_execfn ac3execfunc
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
@@ -9,7 +10,9 @@
 
 extern void (*adxb_ac3_execfn)(AdxbObj *adxb);
 
-/* One decode step of an AC-3 stream, through the registered decoder. */
+/* One decode step of an AC-3 stream, through the registered decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_ExecOneAc3
 void ADXB_ExecOneAc3(AdxbObj *adxb) {
     if (adxb->ac3 != 0) {
@@ -17,7 +20,9 @@ void ADXB_ExecOneAc3(AdxbObj *adxb) {
     }
 }
 
-/* AC-3 carries no header ADXB can read: the stream is taken as mono 16-bit 48 kHz in 1536-sample frames. */
+/* AC-3 carries no header ADXB can read: the stream is taken as mono 16-bit 48 kHz in 1536-sample frames.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_DecodeHeaderAc3
 int ADXB_DecodeHeaderAc3(AdxbObj *adxb, unsigned char *hdr, int size) {
     if (adxb->ac3 == 0) {

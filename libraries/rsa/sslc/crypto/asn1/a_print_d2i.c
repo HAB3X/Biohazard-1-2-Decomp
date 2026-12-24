@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > a_print_d2i.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_print_d2i.c).
-   d2i_ASN1_PRINTABLE: decodes any of the printable string types. */
+   d2i_ASN1_PRINTABLE: decodes any of the printable string types.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

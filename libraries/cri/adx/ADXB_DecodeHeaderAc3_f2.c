@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/vJ0yf): vJ0yf.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef char Sint8;
 
@@ -123,7 +124,9 @@ typedef struct {
 typedef ADXB_OBJ* ADXB;
 
 /* Prepares the decoder for an AC-3 stream: one block of 0x600 samples a time, 16 bits, 48 kHz. Returns 1, or 0
-   without an AC-3 decoder. */
+   without an AC-3 decoder.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_DecodeHeaderAc3
 Sint32 ADXB_DecodeHeaderAc3(ADXB adxb, void* arg1, Sint32 arg2)  {
     if (adxb->unkBC == 0) {

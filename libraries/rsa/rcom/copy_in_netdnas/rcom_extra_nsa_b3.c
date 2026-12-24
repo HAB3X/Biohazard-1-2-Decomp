@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_nsa_b3.c */
 /* netdnas: adding two big numbers, and recording a block in a memory pool, from the RSA RCOM library (the bodies are
-   the library's own). */
+   the library's own).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #define CMP_Add func_0071C840
 #define CMP_realloc func_0071E3F8
@@ -20,7 +21,9 @@
 // src: OPENBN ref/rcom-1.1.0 CMP_Add
 /* dst = a + b: adds the longer operand and the shorter one word by word with the carry; a final
  * carry becomes a new word 1. The first reallocation does not keep the contents, the second one
- * (for the carry word) does. */
+ * (for the carry word) does.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int bigLen;
@@ -91,7 +94,9 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAdoptHelper (the same code; this copy takes the size before the block)
 /* Records the block `data` of `size` bytes, with its destructor, in the pool; grows the table of entries by ten when it
-   is full. 600 when the table cannot grow. */
+   is full. 600 when the table cannot grow.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int func_00724048(BsafeMemoryPool *pool, unsigned int size, void *data, BsafeDestructorFn destructor)
 {
     if (pool->capacity < pool->count + 1) {

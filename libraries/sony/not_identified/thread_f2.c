@@ -29,7 +29,9 @@ extern int topSema;
 extern struct topArg topArg;
 
 /* Rotates the ready queue of a priority from an interrupt handler, by leaving a request to the library's top
-   thread; returns the priority, or -1 when it is out of range or there is no such thread. */
+   thread; returns the priority, or -1 when it is out of range or there is no such thread.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/thread.c iRotateThreadReadyQueue
 int iRotateThreadReadyQueue(int prio)  {
 	int i;

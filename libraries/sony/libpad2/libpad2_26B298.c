@@ -16,6 +16,12 @@ extern int scePrintf(const char* fmt, ...);
 extern void scePad2InitDmaDBuff(int i);
 
 extern char D_00223220[];
+
+/* Opens a connection to the controller in one port. The game does this once per port; afterwards it reads the
+   buttons through the connection. In: `p`, which port and kind of controller (0 for the defaults); `buf`, memory for
+   the controller's data, which must start on a 64-byte boundary. Out: the connection's number, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B298.c scePad2CreateSocket
 int scePad2CreateSocket(P26B298* p, void* buf) {
     S26B298 s;

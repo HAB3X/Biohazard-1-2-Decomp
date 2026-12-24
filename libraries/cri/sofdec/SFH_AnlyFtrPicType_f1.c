@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyFtrPicType_f1.c */
 /* CRI Sofdec movies: the picture type of one video stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/f9yFH). */
+   From a matched decomp.me scratch (decomp.me/scratch/f9yFH).
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -59,7 +60,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the picture type of a video stream's feature data. 0 when the header has no such stream or no feature data. */
+/* Reads the picture type of a video stream's feature data. 0 when the header has no such stream or no feature data.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME f9yFH.c SFH_AnlyFtrPicType
 Bool SFH_AnlyFtrPicType(Sfh sfh, Uint8 stream_id, Sint32* ftr_pic_type) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

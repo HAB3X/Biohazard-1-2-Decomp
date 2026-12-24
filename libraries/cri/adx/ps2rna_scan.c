@@ -3,7 +3,9 @@
 /* CRI ADX renderer (PS2RNA): an empty call.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/ps2rna.c. */
 
-/* Does nothing. */
+/* Does nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c PS2RNA_Flush
 void PS2RNA_Flush(void) {
 }

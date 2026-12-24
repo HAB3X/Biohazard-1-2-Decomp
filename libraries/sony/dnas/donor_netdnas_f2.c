@@ -6,10 +6,18 @@
 int func_006B3250(int a0);
 int func_006B3338(int a0, int a1);
 
+/* Passes its one value straight on to func_006B3250 and returns that function's answer. What it stands for is not
+   known.
+   Games: File 2 only.
+   Versions: Japanese. */
 int func_006B4CB8(int a0) {
     return func_006B3250(a0);
 }
 
+/* Passes its two values straight on to func_006B3338 and returns that function's answer. What it stands for is not
+   known.
+   Games: File 2 only.
+   Versions: Japanese. */
 int func_006B4CD8(int a0, int a1) {
     return func_006B3338(a0, a1);
 }

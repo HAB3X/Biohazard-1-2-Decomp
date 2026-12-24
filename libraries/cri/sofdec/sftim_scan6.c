@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sftim_scan6.c */
 /* CRI Sofdec clock: the kept time.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit);
 
-/* The time kept at the last server call, or the clock's when none is kept yet. */
+/* The time kept at the last server call, or the clock's when none is kept yet.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_GetTime
 int SFTIM_GetTime(void *sfd, int *time, int *unit) {
     SfdPly *hn = sfd;

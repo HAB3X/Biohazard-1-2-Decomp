@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define __clz_tab __clz_tab_moddi3
 #include "libgcc/libgcc_longlong.h"
 #include "libgcc/softfloat.h"
@@ -29,6 +30,10 @@ const unsigned char __clz_tab[256] = {
 };
 
 
+/* Gives the remainder when one signed 64-bit whole number is divided by another; the remainder takes the sign of the
+   first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/moddi3.c __moddi3
 long long __moddi3(long long u, long long v) {
     word_type c = 0;

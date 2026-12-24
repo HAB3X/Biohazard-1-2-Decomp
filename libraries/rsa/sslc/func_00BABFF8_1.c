@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_PKEY_reference_inc: calls provider slot 55 (SSL_EVP_PKEY_reference_inc, as SSLCERT_set_field's jump table
    places it); without one it reports a missing callback.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BABFF8.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BABFF8.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error

@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > m2vget.c */
 /* CRI M2V movie decoder: values from a stream's headers.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vget.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vget.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 
-/* The stream's bit rate. */
+/* The stream's bit rate.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vget.c M2V_GetBitRate
 void m2v_GetBitRate(M2vObj *hn, int *bit_rate) {
     Mpeg2Ext *h = &hn->ext;
@@ -17,7 +20,9 @@ void m2v_GetBitRate(M2vObj *hn, int *bit_rate) {
 }
 
 /* The size the stream asks for its input buffer (the header counts 2048s) and its delay; the third value is always
-   -1. */
+   -1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vget.c M2V_GetVbvBufSiz
 void m2v_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved) {
     Mpeg2Ext *h = &hn->ext;
@@ -31,7 +36,9 @@ void m2v_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved) 
     *reserved = -1;
 }
 
-/* The group-of-pictures flags "closed" and "broken link". */
+/* The group-of-pictures flags "closed" and "broken link".
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vget.c M2V_GetLinkFlg
 void m2v_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link) {
     Mpeg2Ext *h = &hn->ext;
@@ -44,7 +51,9 @@ void m2v_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link) {
     *broken_link = h->broken_link;
 }
 
-/* Copies the stream's picture attributes (84 bytes) to the caller. */
+/* Copies the stream's picture attributes (84 bytes) to the caller.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vget.c M2V_GetPicAtr
 void copy_M2V_pic_attributes_checked(M2vObj *hn, M2vPicAtr *picatr) {
     if (M2VLIB_CheckHn(hn) != 0) {

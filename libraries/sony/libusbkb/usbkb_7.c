@@ -12,6 +12,10 @@ typedef struct { int f0; int f4; int f8; int fc; Q223C00 q; } E223C00;
 
 extern E223C00* D_00322784;
 
+/* Takes the oldest key out of a keyboard's queue of keys waiting to repeat. In: `i`, which keyboard; `out`, where to
+   put the key. Out: 0 when a key was taken, -1 when the queue is empty.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_7.c pop_repbuf
 int pop_repbuf(int i, unsigned short* out)  {
     Q223C00* q = &D_00322784[i].q;
@@ -33,6 +37,11 @@ extern Map3C68 *D_00322784;
 
 extern unsigned short sceUsbKbCnvRawCode(int,unsigned char,unsigned char,unsigned short);
 
+/* Copies a list of keys, turning each raw key number into its character when the keyboard is set to give characters.
+   In: `map`, which keyboard; `a`, `b`, the held modifier keys and the lock lights; `count`, the most keys to copy;
+   `src`, the keys; `dst`, where to put them. Out: how many were copied.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_7.c cnv_keycode
 int cnv_keycode(int map,unsigned char a,unsigned char b,int count,unsigned short *src,unsigned short *dst)
 {

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_nsa_f2.c */
 /* netdnas, File 2 only: functions of the RSA RCOM library that the library list does not link and that need
-   -fno-strict-aliasing. The bodies are the library's own; the #define below stands for this overlay's name. */
+   -fno-strict-aliasing. The bodies are the library's own; the #define below stands for this overlay's name.
+   Games: File 2 only. Versions: Japanese. */
 
 #define BERDecodeBitString f2_func_00706D70
 

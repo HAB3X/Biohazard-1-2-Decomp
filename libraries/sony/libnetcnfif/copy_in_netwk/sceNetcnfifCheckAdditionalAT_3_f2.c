@@ -15,7 +15,9 @@ extern McArg D_005040C0;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Checks an additional AT command file (RPC 9). */
+/* Checks an additional AT command file (RPC 9).
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT
 int sceNetcnfifCheckAdditionalAT(const char *name) {
     McArg *p;

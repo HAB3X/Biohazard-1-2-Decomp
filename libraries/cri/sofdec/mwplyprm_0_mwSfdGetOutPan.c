@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwSfdGetOutPan.c */
 /* CRI Sofdec player: the sound's pan.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
 extern char D_002213C8[];
 
-/* The pan of one sound channel; 0 for a bad handle. */
+/* The pan of one sound channel; 0 for a bad handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetOutPan
 int mwSfdGetOutPan(MwsfdPly *ply, int channel) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

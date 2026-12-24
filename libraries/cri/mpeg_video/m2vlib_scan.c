@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > m2vlib_scan.c */
 /* CRI M2V movie decoder: its table of handles.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 
 extern M2vLibWork m2vlib_libwork;
 
-/* Marks every handle as free. */
+/* Marks every handle as free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_InitObjTbl
 void m2vlib_InitObjTbl(void) {
     int i;
@@ -19,7 +22,9 @@ void m2vlib_InitObjTbl(void) {
     }
 }
 
-/* A free handle, 0 when all are taken. */
+/* A free handle, 0 when all are taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SearchFreeHn
 M2vObj *m2vlib_SearchFreeHn(void) {
     M2vObj *hn = m2vlib_libwork.obj;
@@ -33,7 +38,9 @@ M2vObj *m2vlib_SearchFreeHn(void) {
     return 0;
 }
 
-/* Sets condition no in every handle in use. */
+/* Sets condition no in every handle in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SetCondAll
 void m2vlib_SetCondAll(int no, M2vCondFn fn) {
     M2vObj *hn;

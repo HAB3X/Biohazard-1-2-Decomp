@@ -17,7 +17,9 @@ typedef ADXB_OBJ *ADXB;
 
 extern void (*ac3execfunc)();
 
-/* Runs the AC-3 decoder once, when the stream has one. */
+/* Runs the AC-3 decoder once, when the stream has one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_ExecOneAc3
 void ADXB_ExecOneAc3(ADXB adxb)  {
     if (adxb->unkBC != 0) {

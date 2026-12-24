@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_003EE338 sfx_libwork
 #define StageBuf_init sfx_InitHn
 #define func_0035F970 SFX_Create
@@ -21,7 +22,9 @@ extern int D_003EE338[];
 /* [0] open handle count, [1] number of records */
 
 /* Open an SFX handle: take a free record, check the work size, set the record
- * up over the work buffer and create its Z and A handles. */
+ * up over the work buffer and create its Z and A handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/0035f970.c func_0035F970
 StageBuf *func_0035F970(int work, int size, int a2, int a3) {
     StageBuf *hn;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpuri.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpuri.c). URI parsing, rebuilding, cloning and resolution of a
-   relative URI. */
+   relative URI.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -20,7 +21,8 @@ const char D_0071A308[] = "/";
  * Parses "<scheme>://[user[:password]@]host[:port]" followed by the query
  * (if flags & 0x40) and the path (if flags & 0x20, "/" when absent). The
  * port defaults to 80, or 443 for "https". Returns 0 on error.
- */
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPParseURI
 struct sceHTTPParsedURI *sceHTTPParseURI(const char *uri, int flags) {
     struct sceHTTPParsedURI *out;
@@ -151,6 +153,10 @@ const char D_0071A328[] = "%d";
 
 const char D_0071A330[] = "?";
 
+/* Joins the parts of a web address (scheme, user, host, port, path, query) back into one text. Out: the text in
+   newly given memory, or 0 when there is no memory.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPUnparseURI
 char *sceHTTPUnparseURI(struct sceHTTPParsedURI *uri) {
     char *result = 0;
@@ -247,6 +253,10 @@ fail:
  */
 const char D_0071A338[] = "http";
 
+/* Turns a link found on a page into a full address. A link that is already full is copied; otherwise it is combined
+   with the address of the page it was on. Out: the full address in newly given memory, or 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPFindAbsoluteURI
 char *sceHTTPFindAbsoluteURI(char *uri, char *base) {
     struct sceHTTPParsedURI u;

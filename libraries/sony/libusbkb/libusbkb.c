@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libusbkb.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define data_001CE5D8 semaid_rpc
 #define data_001E41C0 USBKB
@@ -108,6 +109,10 @@ const char D_00238D98[] = "libusbkb.a : RemoveIntcHandler() --> error\n";
 
 const char D_00238DC8[] = "libusbkb.a : DeleteSema() --> error\n";
 
+/* Shuts the USB keyboard library down: removes its interrupt handler and deletes its lock. Out: 0 when all went
+   well, otherwise how many steps failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbEnd
 int sceUsbKbEnd(void)  {
 	int err = 0;
@@ -137,6 +142,11 @@ int sceUsbKbEnd(void)  {
 
 const char D_00238DF0[] = "sceUsbKbGetInfo: sceSifCallRpc -> %d\n";
 
+/* Starts asking the IOP (the second processor, which the USB ports are wired to) which keyboards are plugged in. It
+   returns at once; sceUsbKbSync collects the answer. In: `info`, where the answer will go. Out: 0 when the question
+   was sent, -1 when the library is not started, -2 when sending failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetInfo
 int sceUsbKbGetInfo(UsbKbInfo *info)  {
 	int ret;
@@ -156,6 +166,11 @@ int sceUsbKbGetInfo(UsbKbInfo *info)  {
 
 const char D_00238E18[] = "sceUsbKbRead: sceSifCallRpc -> %d\n";
 
+/* Starts asking for the keys pressed on one keyboard. The lobby does this every frame while typing is possible. It
+   returns at once; sceUsbKbSync collects the answer. In: `no`, which keyboard; `data`, where the keys will go. Out:
+   0 when sent, -1 not started, -11 no such keyboard, -2 sending failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbRead
 int sceUsbKbRead(u_int no, void *data)  {
 	int ret;
@@ -179,6 +194,10 @@ int sceUsbKbRead(u_int no, void *data)  {
 
 const char D_00238E40[] = "sceUsbKbGetLocation: sceSifCallRpc -> %d\n";
 
+/* Starts asking which USB port (and hub) a keyboard is plugged into. In: `no`, which keyboard; `location`, where the
+   answer will go. Out: as sceUsbKbRead.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetLocation
 int sceUsbKbGetLocation(int no, void *location)  {
 	int ret;
@@ -202,6 +221,10 @@ int sceUsbKbGetLocation(int no, void *location)  {
 
 const char D_00238E70[] = "sceUsbKbSetLEDStatus: sceSifCallRpc -> %d\n";
 
+/* Starts setting a keyboard's lights (Num Lock, Caps Lock, Scroll Lock). In: `no`, which keyboard; `led`, one bit
+   per light. Out: as sceUsbKbRead.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDStatus
 int sceUsbKbSetLEDStatus(int no, u_char led)  {
 	int ret;
@@ -226,6 +249,10 @@ int sceUsbKbSetLEDStatus(int no, u_char led)  {
 
 const char D_00238EA0[] = "sceUsbKbSetLEDMode: sceSifCallRpc -> %d\n";
 
+/* Chooses who works a keyboard's lights: the game, or the library by itself as the lock keys are pressed. In: `no`,
+   which keyboard; `mode`, 0 to 2. Out: as sceUsbKbRead, and -12 for a bad mode.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDMode
 int sceUsbKbSetLEDMode(int no, u_int mode)  {
 	int ret;

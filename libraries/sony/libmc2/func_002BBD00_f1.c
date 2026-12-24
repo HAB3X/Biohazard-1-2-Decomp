@@ -17,7 +17,9 @@ extern int sceDbcSendData3(int, int, int *, char *, void (*)(void));
 extern void sceMc2SifCallback(void);
 extern char *SyncDma(int);
 
-/* Asks whether a new card is in the port (command 0xC). */
+/* Asks whether a new card is in the port (command 0xC).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBD00.c _sceMcCoreCheckNewCard
 int _sceMcCoreCheckNewCard(int i) {
     int hdr[4];

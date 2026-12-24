@@ -30,6 +30,10 @@ typedef double DFtype;
 // src: SYPHON src/lib/libgcc/libgcc_11B888.c SoftFloat_S64ToFloat
 SFtype SoftFloat_S64ToFloat(DItype u) __asm__("__floatdisf");
 
+/* Turns a 64-bit whole number into a single-precision decimal number, taking care that rounding happens only once.
+   libgcc's own name for it is __floatdisf.
+   Games: Both games.
+   Versions: Japanese. */
 SFtype SoftFloat_S64ToFloat(DItype u)  {
   DFtype f;
 
@@ -53,6 +57,9 @@ SFtype SoftFloat_S64ToFloat(DItype u)  {
 
 __asm__(".set nomove");
 
+/* Turns a double-precision decimal number into an unsigned 64-bit whole number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/libgcc2.c __fixunsdfdi
 UDItype __fixunsdfdi(DFtype a) {
     DFtype b;

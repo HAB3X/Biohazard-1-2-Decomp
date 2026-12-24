@@ -11,6 +11,11 @@ extern Cd27C328 D_00504080;
 extern int D_0048B374;
 extern int sceSifBindRpc(Cd27C328* cd, unsigned int id, int mode);
 extern int sceSifCheckStatRpc(Cd27C328* cd);
+
+/* Connects to the network settings driver on the IOP, trying again until it is up. It does nothing when already
+   connected. Out: 0, or -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027C328.c sceNetcnfifSetup
 int sceNetcnfifSetup(void) {
     int i;

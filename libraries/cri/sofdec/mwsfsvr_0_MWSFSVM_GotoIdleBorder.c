@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_0_MWSFSVM_GotoIdleBorder.c */
 /* CRI Sofdec server: waiting for the idle server.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
 enum {
@@ -11,7 +12,9 @@ enum {
     SVM_SVR_MWIDLE = 6
 };
 
-/* Waits for the idle server to reach a point between two steps, through the function registered for that. */
+/* Waits for the idle server to reach a point between two steps, through the function registered for that.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_GotoIdleBorder
 void MWSFSVM_GotoIdleBorder(void) {
     SVM_GotoSvrBorder(SVM_SVR_MWIDLE);

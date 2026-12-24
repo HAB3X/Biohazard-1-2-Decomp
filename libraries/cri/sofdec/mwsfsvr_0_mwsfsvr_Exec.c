@@ -5,7 +5,9 @@
 
 int MWSFSVR_DecodeServer(void *obj);
 
-/* Runs the server once. */
+/* Runs the server once.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_Exec
 void mwsfsvr_Exec(void) {
     MWSFSVR_DecodeServer(0);

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_adxsje_write_end_code.c */
 /* CRI ADX encoder (ADXSJE): the end of the file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 
 typedef struct PredictFilt PredictFilt;
@@ -64,7 +65,9 @@ struct AdxEnc {
 int adxsje_write68(void *src, int size, int n, SfdSj *sj);
 
 /* Writes the end code 0x8001, its length and zeros: one block, or with a loop up to a whole 2048-byte sector.
-   Returns the bytes written, 0 when the output has no room. */
+   Returns the bytes written, 0 when the output has no room.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_write_end_code
 int adxsje_write_end_code(AdxEnc *e) {
     int len;

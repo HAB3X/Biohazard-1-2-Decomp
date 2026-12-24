@@ -3,7 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B5BA8.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #define D_00506640 D_0025BA00
 #define D_00506B60 Mc2ThreadInfo
@@ -79,7 +80,9 @@ extern void Libc_Strcpy(char *, char *);
    order of its expression hash table, and a symbol's hash comes from the characters of its name; two hoisted
    addresses tie in the allocator and the tie goes to the lower number. The original's name is unknown; any name
    that hashes above bucket 68 of 121 gives the original's registers (Mc2ThreadInfo: 105; the placeholder D_0025BF20:
-   32, which swaps s2 and s3). */
+   32, which swaps s2 and s3).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
 void basic_thread(void)  {
     Info info;

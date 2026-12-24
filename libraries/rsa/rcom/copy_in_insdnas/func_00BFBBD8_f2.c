@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BFBBD8_f2.c */
-/* insdnas: seeds the random numbers from the disc drive's clock. File 2's insdnas copy of netdnas's func_0072E280. */
+/* insdnas: seeds the random numbers from the disc drive's clock. File 2's insdnas copy of netdnas's func_0072E280.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

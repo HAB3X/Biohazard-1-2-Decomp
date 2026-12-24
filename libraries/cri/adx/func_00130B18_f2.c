@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > func_00130B18_f2.c */
 /* CRI ADXSTM streams: the state of a stream's file.
-   From a matched decomp.me scratch (decomp.me/scratch/1JC65). */
+   From a matched decomp.me scratch (decomp.me/scratch/1JC65).
+   Games: File 2 only. Versions: Japanese. */
 
 typedef signed char Sint8;
 typedef signed short Sint16;
@@ -52,7 +53,9 @@ typedef ADXSTM_FILE *ADXSTMF;
 
 CVE_FS_ST cvFsGetStat(CVFS cvfs);
 
-/* Stores the state of the stream's file, one of CVE_FS_ST. */
+/* Stores the state of the stream's file, one of CVE_FS_ST.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 1JC65.c ADXSTM_GetCvdfsStat
 void ADXSTM_GetCvdfsStat(ADXSTM stm, Sint32 *cvfsst) {
     ADXSTMF stmf;

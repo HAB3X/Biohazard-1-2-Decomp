@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -g
 /* FILE 2 ONLY | libraries > cri > files > func_0016C098_f2.c */
-/* CRI CVFS file system: removing a volume. */
+/* CRI CVFS file system: removing a volume.
+   Games: File 2 only. Versions: Japanese. */
 #include "http/types_5.h"
 
 typedef struct {
@@ -17,7 +18,9 @@ CvFsDev *getDevice(const char *devname);
 void *memset(void *dst, s32 value, u32 size);
 
 /* Removes a volume from a device: the device's function gets its name with command 3. Returns that function's
-   result, or -1. */
+   result, or -1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098
 s32 cvFsDelVolume(const char *devname, const char *volname) {
     s32 arg[5];

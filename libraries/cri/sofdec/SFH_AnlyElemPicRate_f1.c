@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemPicRate_f1.c */
 /* CRI Sofdec movies: the picture rate of one stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/NXrCB). */
+   From a matched decomp.me scratch (decomp.me/scratch/NXrCB).
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -65,7 +66,9 @@ typedef struct {
 typedef SfhObj *Sfh;
 
 /* Reads the picture rate of a video stream, in thousandths of a picture per second. 0 when the header has no such
-   stream or it is not video. */
+   stream or it is not video.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME NXrCB.c SFH_AnlyElemPicRate
 Bool SFH_AnlyElemPicRate(Sfh sfh, Uint8 stream_id, Sint32* elem_pic_rate) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

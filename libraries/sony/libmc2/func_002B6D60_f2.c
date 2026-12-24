@@ -21,7 +21,9 @@ extern int _sceMcFatFlushFatCache(int idx);
 
 extern int func_002BACB8(int, void *, int, int);
 
-/* Changes one FAT entry in the FAT cluster cache; returns 1, or 0 on an error. */
+/* Changes one FAT entry in the FAT cluster cache; returns 1, or 0 on an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6D60.c _sceMcFatWriteFatData
 int _sceMcFatWriteFatData(int idx, int n, int val, int *err)  {
     int lo = n % 256;

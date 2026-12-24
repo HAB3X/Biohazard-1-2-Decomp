@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB25E0_1.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_EXTENSION_dup: copies a certificate extension by encoding and decoding it (ASN1_dup).
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/X509_NAME_ENTRY_dup.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/X509_NAME_ENTRY_dup.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 typedef struct X509_extension_st X509_EXTENSION;
 

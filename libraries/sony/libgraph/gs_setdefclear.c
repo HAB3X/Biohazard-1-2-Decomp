@@ -3,10 +3,16 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_setdefclear.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libgraph_5.h"
 
+/* Fills in a ready-made "wipe the screen" drawing command: one filled rectangle in a given colour and depth over the
+   given area. In: `cp`, the command to fill; `ztest`, the depth test; `x`, `y`, `w`, `h`, the area; `r`, `g`, `b`,
+   `a`, the colour; `z`, the depth. Out: the command's size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_setdefclear.c sceGsSetDefClear
 int sceGsSetDefClear(sceGsClear *cp, short ztest, short x, short y, short w, short h,
 		     u_char r, u_char g, u_char b, u_char a, u_int z) {

@@ -6,7 +6,9 @@
    shift. A do while (0) round the first shift gives the game's order, but nothing shows the original had one (the trick
    came with the Syphon Filter donor) */
 /* likely: sceInsockHtonl (low; Syphon Filter's decomp places these bytes in Sony's libinsck; hton and ntoh swap
-   the same way, so nothing here tells them apart) */
+   the same way, so nothing here tells them apart)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00357150.c sceInsock_bswap32
 unsigned int func_006C7B20(unsigned int x) {
     unsigned int r, t;

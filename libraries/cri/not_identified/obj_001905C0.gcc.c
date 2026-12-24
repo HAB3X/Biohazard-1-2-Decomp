@@ -11,13 +11,17 @@ void Sofdec_latch_component_eight_word_four_from_input_flag114C_candidate(void *
 void Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate(void *sfd);
 int func_00190838(void *sfd);
 
-/* Nothing to start: returns 0. */
+/* Nothing to start: returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001905C0.gcc.c func_001906D0
 int func_001906D0() {
     return 0;
 }
 
-/* One server step: hands the data out, updating the output's two state flags before and after. */
+/* One server step: hands the data out, updating the output's two state flags before and after.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001905C0.gcc.c func_001906E0
 int func_001906E0(void *sfd) {
     int ret;
@@ -28,7 +32,9 @@ int func_001906E0(void *sfd) {
     return ret;
 }
 
-/* The user output has nothing of its own to finish: always 1. */
+/* The user output has nothing of its own to finish: always 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001905C0.gcc.c func_001907A8
 int func_001907A8() {
     return 1;

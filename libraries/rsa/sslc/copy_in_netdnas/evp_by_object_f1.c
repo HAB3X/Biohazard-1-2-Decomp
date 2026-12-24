@@ -10,7 +10,9 @@ extern int func_006E8388(ASN1_OBJECT *obj);
 extern void *func_006E5088(int nid); /* digest by number */
 extern void *func_006E50B0(int nid); /* cipher by number */
 
-/* likely: EVP_OBJ_get_digestbyobj (high; File 2's overlay names its identical twin at 0x6D4810 so) */
+/* likely: EVP_OBJ_get_digestbyobj (high; File 2's overlay names its identical twin at 0x6D4810 so)
+   Games: File 1 only (its Japanese and US discs).
+   Versions: Japanese. */
 void *func_006E50D8(ASN1_OBJECT *obj) {
     return func_006E5088(func_006E8388(obj));
 }

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s23_pkt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_pkt.c).
-   Raw reads and writes on the BIOs while the protocol version is still unknown. */
+   Raw reads and writes on the BIOs while the protocol version is still unknown.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s23_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -95,7 +96,9 @@ SSL *s;
     }
 }
 
-/* only return when we have read 'n' bytes */
+/* only return when we have read 'n' bytes
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_pkt.c ssl23_read_bytes
 int ssl23_read_bytes(s, n)
 SSL *s;

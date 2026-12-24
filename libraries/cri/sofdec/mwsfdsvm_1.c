@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfdsvm_1.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdsvm.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdsvm.c.
+   Games: Both games. Versions: Japanese. */
 #define fn_800599E4 SVM_LockRsc
 #include "cri/mwply_2.h"
 

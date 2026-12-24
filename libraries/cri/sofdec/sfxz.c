@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfxz.c */
 /* CRI SFX, depth part (SFXZ): its handles, the depth range and the tables from brightness to depth.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sj.h"
 
@@ -27,7 +28,9 @@ extern char D_002230D8[];
 extern char D_00223118[];
 extern char D_00222D40[];
 
-/* Takes a free depth handle, or 0 when there is none. */
+/* Takes a free depth handle, or 0 when there is none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_Create
 SfxZHn *SFXZ_Create(void) {
     SfxZHn *zhn = sfxzmv_SearchFreeHn();
@@ -42,7 +45,9 @@ SfxZHn *SFXZ_Create(void) {
 
 /* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): its store keeps an empty
    delay slot after the test. See sfx.c sfx_SearchFreeHn. */
-/* Frees a depth handle. */
+/* Frees a depth handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_Destroy
 void SFXZ_Destroy(SfxZHn *zhn) {
     if (zhn != 0) {
@@ -51,7 +56,9 @@ void SFXZ_Destroy(SfxZHn *zhn) {
     }
 }
 
-/* Gives a handle the stream's tag block with the depth data. */
+/* Gives a handle the stream's tag block with the depth data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_SetTagInf
 void SFXZ_SetTagInf(SfxZHn *zhn, char *data, int size) {
     SfxChunk *info = &zhn->info;
@@ -61,7 +68,9 @@ void SFXZ_SetTagInf(SfxZHn *zhn, char *data, int size) {
     sfxzmv_SetTagGrp(zhn);
 }
 
-/* Finds the two groups of depth data, the header (ZMHDR) and the frames (ZMVFRM), in the tag block. */
+/* Finds the two groups of depth data, the header (ZMHDR) and the frames (ZMVFRM), in the tag block.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_SetTagGrp
 void sfxzmv_SetTagGrp(SfxZHn *zhn) {
     SfxChunk *hdr = &zhn->hdr;
@@ -90,7 +99,9 @@ void sfxzmv_SetTagGrp(SfxZHn *zhn) {
     vfrm->size = out.len;
 }
 
-/* The tag block set by SFXZ_SetTagInf; none and size 0 if there is no valid one. */
+/* The tag block set by SFXZ_SetTagInf; none and size 0 if there is no valid one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetTagInf
 void SFXZ_GetTagInf(SfxZHn *zhn, char **data, int *size) {
     SfxChunk *info = &zhn->info;
@@ -104,14 +115,18 @@ void SFXZ_GetTagInf(SfxZHn *zhn, char **data, int *size) {
     *size = info->size;
 }
 
-/* Makes the table from brightness to the stream's own 32-bit depth. */
+/* Makes the table from brightness to the stream's own 32-bit depth.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZTbl
 void sfxzmv_MakeOrgZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     sfxzmv_MakeOrgZ32TblByDirect(zhn, lo, hi, tbl);
 }
 
 /* Makes the table from brightness to the stream's own 32-bit depth: 0 up to 8, then lo, even steps from lo to hi
-   between 17 and 223, hi, and the farthest depth from 240 on. */
+   between 17 and 223, hi, and the farthest depth from 240 on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZ32Tbl
 void sfxzmv_MakeOrgZ32TblByDirect(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     int i;
@@ -145,7 +160,9 @@ void sfxzmv_MakeOrgZ32TblByDirect(SfxZHn *zhn, int lo, int hi, unsigned int *tbl
 }
 /* Makes the table from brightness to the stream's own 32-bit depth through video levels: brightness 16-235 is
    stretched to 0-255 (x 1.164), below is 0 and above 255; each entry is then the even-step depth of that level
-   (the table sfxzmv_MakeOrgZ32TblByDirect makes, kept at buf + 0x400). Nothing in the game calls it. */
+   (the table sfxzmv_MakeOrgZ32TblByDirect makes, kept at buf + 0x400). Nothing in the game calls it.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxzmv_MakeOrgZ32TblByCcir(SfxZHn *zhn, int lo, int hi, unsigned int *buf) {
     unsigned char *lvl;
     unsigned int *tbl;
@@ -198,7 +215,9 @@ void sfxzmv_MakeOrgZ32TblByCcir(SfxZHn *zhn, int lo, int hi, unsigned int *buf) 
 
 
 /* Turns the stream's own depths into 32-bit values of the Z buffer: scaled directly for buffer type 1, else by
-   1/depth against the farthest depth set. */
+   1/depth against the farthest depth set.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeZ32TblFromOrgZ32
 void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *dst) {
     float scale = zhn->zmax;
@@ -219,7 +238,9 @@ void sfxzmv_MakeZ32TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned int *d
     }
 }
 
-/* Sets the nearest and farthest depth. */
+/* Sets the nearest and farthest depth.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_SetZclip
 void SFXZ_SetZclip(SfxZHn *zhn, float zmin, float zmax) {
     /* @bug: an invalid range is reported and then set all the same. */
@@ -230,7 +251,9 @@ void SFXZ_SetZclip(SfxZHn *zhn, float zmin, float zmax) {
     zhn->zmax = zmax;
 }
 
-/* Whether the farthest depth lies behind the nearest. */
+/* Whether the farthest depth lies behind the nearest.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_IsOkZclip
 int sfxzmv_IsOkZclip(float zmin, float zmax) {
     int ok;
@@ -244,14 +267,18 @@ int sfxzmv_IsOkZclip(float zmin, float zmax) {
     return ok;
 }
 
-/* The nearest and farthest depth. */
+/* The nearest and farthest depth.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetZclip
 void SFXZ_GetZclip(SfxZHn *zhn, float *zmin, float *zmax) {
     *zmin = zhn->zmin;
     *zmax = zhn->zmax;
 }
 
-/* Whether the depths have been set: not both are 0. */
+/* Whether the depths have been set: not both are 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_IsSetZclip
 int SFXZ_IsSetZclip(SfxZHn *zhn) {
     float a = zhn->zmin;
@@ -263,19 +290,25 @@ int SFXZ_IsSetZclip(SfxZHn *zhn) {
     return nonzero;
 }
 
-/* Sets the type of the Z buffer, for all handles. */
+/* Sets the type of the Z buffer, for all handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_SetZbufType
 void SFXZ_SetZbufType(int value) {
     sfxz_work.zbufType = value;
 }
 
-/* The type of the Z buffer. */
+/* The type of the Z buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetZbufType
 int SFXZ_GetZbufType(void) {
     return sfxz_work.zbufType;
 }
 
-/* The colour conversion's name for a Z buffer of 16, 24 or 32 bits. */
+/* The colour conversion's name for a Z buffer of 16, 24 or 32 bits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvZbitToCft
 CftZFmt sfxcnv_CnvZbitToCft(int zbit) {
     CftZFmt r;
@@ -298,19 +331,25 @@ CftZFmt sfxcnv_CnvZbitToCft(int zbit) {
     return r;
 }
 
-/* Makes the table from brightness to 16-bit Z; the stream's own depths go behind it in the buffer. */
+/* Makes the table from brightness to 16-bit Z; the stream's own depths go behind it in the buffer.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxzmv_MakeCnvZ16Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     sfxzmv_MakeOrgZTbl(zhn, lo, hi, tbl + 0x80);
     sfxzmv_MakeZ16TblFromOrgZ32(zhn, tbl + 0x80, (void *)tbl);
 }
 
-/* The same for 32-bit Z. */
+/* The same for 32-bit Z.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxzmv_MakeCnvZ32Tbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     sfxzmv_MakeOrgZTbl(zhn, lo, hi, tbl + 0x100);
     sfxzmv_MakeZ32TblFromOrgZ32(zhn, tbl + 0x100, tbl);
 }
 
-/* Makes the table from brightness to 16-bit Z for one frame, from its range in the tag block. */
+/* Makes the table from brightness to 16-bit Z for one frame, from its range in the tag block.
+   Games: Both games.
+   Versions: Japanese. */
 void SFXZ_MakeCnvZ16Tbl(SfxZHn *zhn, int frame, short *out) {
     int lo;
     int hi;
@@ -320,7 +359,9 @@ void SFXZ_MakeCnvZ16Tbl(SfxZHn *zhn, int frame, short *out) {
     sfxzmv_MakeCnvZ16Tbl(zhn, lo, hi, (unsigned int *)out);
 }
 
-/* The same for 32-bit Z. */
+/* The same for 32-bit Z.
+   Games: Both games.
+   Versions: Japanese. */
 void SFXZ_MakeCnvZ32Tbl(SfxZHn *zhn, int frame, int *out) {
     int lo;
     int hi;
@@ -332,7 +373,9 @@ void SFXZ_MakeCnvZ32Tbl(SfxZHn *zhn, int frame, int *out) {
 
 /* Turns the stream's 32-bit depths into 16-bit Z. With the Z buffer type set to 1 it keeps the top bits; otherwise it
    maps each depth through the Z clip range as 65535 * zmax / (zmax - zmin) * (1 - zmin / z), first raising a zero
-   depth to 1. DW4's leaves this case as "not support yet". */
+   depth to 1. DW4's leaves this case as "not support yet".
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_MakeZ16TblFromOrgZ32
 void sfxzmv_MakeZ16TblFromOrgZ32(SfxZHn *zhn, unsigned int *src, unsigned short *dst) {
     float zmin = zhn->zmin;

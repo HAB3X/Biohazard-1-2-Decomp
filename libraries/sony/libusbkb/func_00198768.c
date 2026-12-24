@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_011FEF00 RDATA
 #define func_00198768 SetResult_GetLocation
 #include "http/m2c.h"
@@ -13,6 +14,10 @@ extern u8 *D_00322818;
 extern char D_011FEF00[];
 
 
+/* Copies a 7-byte answer that came back from the keyboard driver into the library's own memory, unless the answer is
+   marked as failed. Out: 0 when copied, -1 when the answer was a failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_00198768.c func_00198768
 s32 func_00198768(void) {
     s32 var_a1;

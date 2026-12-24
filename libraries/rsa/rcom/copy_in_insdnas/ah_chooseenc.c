@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_chooseenc.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_chooseenc.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_chooseenc.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_chooseenc.c
 /*
@@ -16,7 +17,9 @@ static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info, void *initAr
                                       void *extError, void *surrender);
 
 /* Sets up a cipher object that chooses its algorithm at Init, at this_ or in new memory when this_ is 0: tag is
- * the algorithm's type, params its info. */
+ * the algorithm's type, params its info.
+   Games: File 2 only.
+   Versions: Japanese. */
 void *AHChooseEncryptConstructor2(void *this_, BsafeExtendedError *extError, void *tag, void *params)
 {
     AHChooseEncrypt *t = this_;
@@ -35,13 +38,17 @@ void *AHChooseEncryptConstructor2(void *this_, BsafeExtendedError *extError, voi
     return t;
 }
 
-/* Destroys the state of the chosen algorithm. */
+/* Destroys the state of the chosen algorithm.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AHChooseEncryptDestructor(AHChooseEncrypt *this_)
 {
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen algorithm for its block length. */
+/* Asks the chosen algorithm for its block length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseEncryptGetBlockLen(AHChooseEncrypt *this_, unsigned int *outLen)
 {
     AHGetBlockLenFn fn;
@@ -53,7 +60,9 @@ int AHChooseEncryptGetBlockLen(AHChooseEncrypt *this_, unsigned int *outLen)
     return 0;
 }
 
-/* Chooses a method that encrypts, starts it with the key and records the choice. */
+/* Chooses a method that encrypts, starts it with the key and records the choice.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseEncryptEncryptInit(AHChooseEncrypt *this_, void *key, void *chooser, void *surrender)
 {
     void *slot = &this_->choice;
@@ -64,7 +73,9 @@ int AHChooseEncryptEncryptInit(AHChooseEncrypt *this_, void *key, void *chooser,
     return 0;
 }
 
-/* Chooses a method that decrypts, starts it with the key and records the choice. */
+/* Chooses a method that decrypts, starts it with the key and records the choice.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseEncryptDecryptInit(AHChooseEncrypt *this_, void *key, void *chooser, void *surrender)
 {
     void *slot = &this_->choice;
@@ -75,7 +86,9 @@ int AHChooseEncryptDecryptInit(AHChooseEncrypt *this_, void *key, void *chooser,
     return 0;
 }
 
-/* Encrypts more input with the chosen method. */
+/* Encrypts more input with the chosen method.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseEncryptEncryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
                                   void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -89,7 +102,9 @@ int AHChooseEncryptEncryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int
     return 0;
 }
 
-/* Decrypts more input with the chosen method. */
+/* Decrypts more input with the chosen method.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseEncryptDecryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
                                    void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -103,7 +118,9 @@ int AHChooseEncryptDecryptUpdate(AHChooseEncrypt *this_, void *out, unsigned int
     return 0;
 }
 
-/* Ends an encryption with the chosen method. */
+/* Ends an encryption with the chosen method.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseEncryptEncryptFinal(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
                                   void *randomAlg, void *surrender)
 {
@@ -117,7 +134,9 @@ int AHChooseEncryptEncryptFinal(AHChooseEncrypt *this_, void *out, unsigned int 
     return 0;
 }
 
-/* Ends a decryption with the chosen method. */
+/* Ends a decryption with the chosen method.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseEncryptDecryptFinal(AHChooseEncrypt *this_, void *out, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -131,7 +150,9 @@ int AHChooseEncryptDecryptFinal(AHChooseEncrypt *this_, void *out, unsigned int 
     return 0;
 }
 
-/* As AHChooseBlockCryptorInstantiate, for AHChooseEncrypt (its choice is at +16 instead of +12). */
+/* As AHChooseBlockCryptorInstantiate, for AHChooseEncrypt (its choice is at +16 instead of +12).
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info,
                                            void *initArg, AlgaEntry *alg,
                                            void *extError, void *surrender)
@@ -162,7 +183,9 @@ static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info,
 /* The class tag of the random generator AH objects. */
 static void AHRandomDestroy(void *self);
 
-/* The base of the random generator AH objects, with their own class tag. */
+/* The base of the random generator AH objects, with their own class tag.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AHRandomConstructor(void *this_, BsafeExtendedError *extError)
 {
     AHObject *obj = this_;
@@ -170,7 +193,9 @@ void AHRandomConstructor(void *this_, BsafeExtendedError *extError)
     obj->extError = extError;
 }
 
-/* Starts a random generator object. */
+/* Starts a random generator object.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmRandomInit(BsafeAlgorithmObj *obj, void *chooser, void *surrender)
 {
     int status = B_AlgorithmCheckType(obj, (void *)AHRandomDestroy);
@@ -183,7 +208,9 @@ int B_AlgorithmRandomInit(BsafeAlgorithmObj *obj, void *chooser, void *surrender
     return 0;
 }
 
-/* Mixes seed data into a random generator object. */
+/* Mixes seed data into a random generator object.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmRandomUpdate(BsafeAlgorithmObj *obj, void *data, unsigned int len, void *surrender)
 {
     int status = B_AlgorithmCheckTypeAndInitFlag(obj, (void *)AHRandomDestroy);
@@ -192,7 +219,9 @@ int B_AlgorithmRandomUpdate(BsafeAlgorithmObj *obj, void *data, unsigned int len
     return ((BsafeRandomMethods *)obj->sub->methods)->randomUpdate(obj->sub, data, len, surrender);
 }
 
-/* Fills data with len random bytes. */
+/* Fills data with len random bytes.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmGenerateRandomBytes(BsafeAlgorithmObj *obj, void *data, unsigned int len, void *surrender)
 {
     int status;
@@ -204,7 +233,9 @@ int B_AlgorithmGenerateRandomBytes(BsafeAlgorithmObj *obj, void *data, unsigned 
     return ((BsafeRandomMethods *)obj->sub->methods)->generateBytes(obj->sub, data, len, surrender);
 }
 
-/* Forwards to slot 0 of the methods of the random generator. */
+/* Forwards to slot 0 of the methods of the random generator.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void AHRandomDestroy(void *self)
 {
     BsafeAlgSub *sub = self;

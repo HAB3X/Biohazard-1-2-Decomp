@@ -5,7 +5,9 @@
 
 void mwSfdVsync(void);
 
-/* The function registered for the vertical interrupt. */
+/* The function registered for the vertical interrupt.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_Vint
 int MWSFSVR_Vint(void) {
     mwSfdVsync();

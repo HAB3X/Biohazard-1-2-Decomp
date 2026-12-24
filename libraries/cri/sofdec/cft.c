@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > cft.c */
 /* CRI CFT: changing the colour format of movie frames. Several conversions are empty in this build.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cft.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cft.c.
+   Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define cft_max_alpha cftlibwork
 #endif
@@ -418,7 +419,9 @@ const char cft_ver_str[] = "\nCRI CFT/PS2EE Ver.1.33 Build:Jul 29 2003 15:13:52\
 extern char *volatile cft_version_ptr;
 int *CFT_GetVersionStr(void);
 
-/* Sets the version text and full alpha (128). */
+/* Sets the version text and full alpha (128).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Init
 void CFT_Init(void) {
     cft_version_ptr = (char *)cft_ver_str;
@@ -426,65 +429,89 @@ void CFT_Init(void) {
     CFT_SetMaxAlpha(128);
 }
 
-/* Nothing to end. */
+/* Nothing to end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Finish
 void CFT_Finish(void) {
 }
 
-/* Where the largest alpha value is kept; DW4's name for it speaks of the version text. */
+/* Where the largest alpha value is kept; DW4's name for it speaks of the version text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_GetVersionStr
 int *CFT_GetVersionStr(void) {
     return &cft_max_alpha;
 }
 
-/* Sets the largest alpha value. */
+/* Sets the largest alpha value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_SetMaxAlpha
 void CFT_SetMaxAlpha(int max) {
     *CFT_GetVersionStr() = max;
 }
 
-/* The largest alpha value. */
+/* The largest alpha value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_GetMaxAlpha
 int CFT_GetMaxAlpha(void) {
     return *CFT_GetVersionStr();
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420rgbToArgb8888
 void CFT_Ycc420rgbToArgb8888(void) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToYcc422pix2
 void CFT_Ycc420plnToYcc422pix2(void) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToY84C44
 void CFT_Ycc420plnToY84C44(void) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_InitYcc420mbToArgb8888
 void CFT_InitYcc420mbToArgb8888(void) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToA256V
 void CFT_Ycc420plnToA256V(void) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToZ16
 void CFT_Ycc420plnToZ16(CftYccPln *src, CftImage *img, int *table) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420plnToZ32
 void CFT_Ycc420plnToZ32(CftYccPln *src, CftImage *img, int *table) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420mbToZ32
 void CFT_Ycc420mbToZ32(void) {
 }
@@ -509,7 +536,9 @@ void CFT_Ycc420mbToZ32(void) {
     (s) += 64;                      \
     (o) += img->stride;
 
-/* Turns the first byte of every pixel of an ARGB8888 macroblock image into a 32-bit Z value through a table. */
+/* Turns the first byte of every pixel of an ARGB8888 macroblock image into a 32-bit Z value through a table.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Argb8888mbToZ32
 void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table) {
     int rows = img->height / 16;
@@ -544,12 +573,16 @@ void CFT_Argb8888mbToZ32(unsigned char **src, CftImage *img, int *table) {
     }
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_MakeYcc422ColAdjTbl
 void CFT_MakeYcc422ColAdjTbl(void *dst) {
 }
 
-/* Copies the ready-made colour adjustment table (0x1800 bytes) to dst. */
+/* Copies the ready-made colour adjustment table (0x1800 bytes) to dst.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_MakeArgb8888ColAdjTbl
 void CFT_MakeArgb8888ColAdjTbl(void *dstp) {
     CftGifPacket *dst = dstp;
@@ -557,7 +590,9 @@ void CFT_MakeArgb8888ColAdjTbl(void *dstp) {
 }
 
 /* For a frame whose right half is its alpha: puts half the third byte of each right-half pixel, plus 1, into the
-   alpha byte of the left-half pixel. */
+   alpha byte of the left-half pixel.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Argb8888mbToA256V
 void CFT_Argb8888mbToA256V(CftPlane *plane) {
     int rows = plane->height / 16;
@@ -583,7 +618,9 @@ void CFT_Argb8888mbToA256V(CftPlane *plane) {
 }
 
 /* Writes the alpha plane of each 16x16 macroblock through a table into byte 3 of every ARGB8888 pixel of a line
-   image. */
+   image.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420mbToA256UserTable
 void CFT_Ycc420mbToA256UserTable(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
     int rows = plane->height / 16;
@@ -611,7 +648,9 @@ void CFT_Ycc420mbToA256UserTable(CftPlane *plane, CftArgbBuf *dest, unsigned cha
     }
 }
 
-/* The same alpha copy into a macroblock-ordered ARGB8888 buffer (1024 bytes per macroblock). */
+/* The same alpha copy into a macroblock-ordered ARGB8888 buffer (1024 bytes per macroblock).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_Ycc420mbToA256mbUserTable
 void CFT_Ycc420mbToA256mbUserTable(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
     int rows = plane->height / 16;
@@ -640,7 +679,9 @@ void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *tabl
 void cftraw_CnvMbRAW8toARGB(unsigned char *src, unsigned char *dst, void *table);
 void cftraw_CnvMbRAW8toPlaneARGB(unsigned char *src, int stride, unsigned char *dst, void *table);
 
-/* Macroblocks to ARGB8888 macroblocks (1024 bytes each) through a colour table. */
+/* Macroblocks to ARGB8888 macroblocks (1024 bytes each) through a colour table.
+   Games: Both games.
+   Versions: Japanese. */
 void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *table) {
     /* match: s set before the loop too (row 0's value), as in CFT_Ycc420mbToA256mbUserTable; without it the row loop
        loads the width before the base and is entered without the jump. */
@@ -660,7 +701,9 @@ void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *tabl
     }
 }
 
-/* Macroblocks to an ARGB8888 line image through a colour table. */
+/* Macroblocks to an ARGB8888 line image through a colour table.
+   Games: Both games.
+   Versions: Japanese. */
 void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *table) {
     /* match: s set before the loop too, as above. */
     unsigned char *s = src->base;
@@ -678,12 +721,16 @@ void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *tabl
     }
 }
 
-/* Macroblocks to ARGB8888 macroblocks, with the library's own colour table. */
+/* Macroblocks to ARGB8888 macroblocks, with the library's own colour table.
+   Games: Both games.
+   Versions: Japanese. */
 void CFT_Ycc420mbToArgb8888mb(void *dst, void *src) {
     CFT_Ycc420mbToArgb8888mbUserTable(dst, src, cftyuvtbl);
 }
 
-/* Macroblocks to an ARGB8888 line image, with the library's own colour table. */
+/* Macroblocks to an ARGB8888 line image, with the library's own colour table.
+   Games: Both games.
+   Versions: Japanese. */
 void CFT_Ycc420mbToArgb8888(void *dst, void *src) {
     CFT_Ycc420mbToArgb8888UserTable(dst, src, cftyuvtbl);
 }
@@ -691,7 +738,9 @@ void CFT_Ycc420mbToArgb8888(void *dst, void *src) {
 /* Fills the colour table: 256 rows each of Y, of Cb and of Cr (BT.601, 16 to 235 range) and, in Y's fourth
    value, an alpha that ramps by luminance between lo and hi (down from the maximum when mode is 1, else up).
    This build works in double, where DW4's works in float, and its mode 1 ramp is hi - (255 - i), not hi - i.
-   Both games. */
+   Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, CftEntry *t) {
     int max;
     int i;
@@ -749,7 +798,9 @@ void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, CftEntry *t) {
 /* Fills the colour table for three-level alpha: Cb and Cr as CFT_MakeArgb8888AlpLumiTbl does, and luminance in four bands:
    0 to 15 transparent black; 16 to 127 a ramp up at half the maximum alpha; 128 to 143 white at full alpha;
    144 to 255 a ramp back down at full alpha. DW4's cft_MakeAlpha3Tbl is a later, reworked form.
-   Both games. */
+   Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void CFT_MakeArgb8888Alp3Tbl(CftEntry *t) {
     int max;
     int i;

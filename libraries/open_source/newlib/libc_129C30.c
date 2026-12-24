@@ -4,10 +4,14 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/types_7.h"
 
+/* Finds the last place a character appears in a text. Out: that place, or 0 when it does not appear.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_129C30.c strrchr
 char* strrchr(const char* s, int i) {
     const char* last = 0;
@@ -25,7 +29,9 @@ char* strrchr(const char* s, int i) {
 
 /* merge_units: end func_00129C30 */
 
-/* merge_units: begin func_00129C80 */
+/* merge_units: begin func_00129C80
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_129C30.c strstr
 char* strstr(const char* searchee, const char* lookfor) {
     if (*searchee == 0) {

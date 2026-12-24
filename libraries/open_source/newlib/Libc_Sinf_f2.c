@@ -23,6 +23,10 @@ extern int Math_RemPio2(float x, float* y);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Sinf
 float Libc_Sinf(float x) __asm__("sinf");
 
+/* Works out the sine of an angle in radians (the C library's sinf): reduces the angle to a quarter turn, then uses
+   the sine or cosine polynomial for that quarter.
+   Games: File 2 only.
+   Versions: Japanese. */
 float Libc_Sinf(float x)  {
     float y[2];
     float z = 0.0f;
@@ -45,6 +49,9 @@ extern double Math_AcosKernel(double);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Math_Acos
 double Math_Acos(double x) __asm__("log");
 
+/* Works out the arc cosine (the C library's acosf); it passes the number on to the worker.
+   Games: File 2 only.
+   Versions: Japanese. */
 double Math_Acos(double x)  {
     return Math_AcosKernel(x);
 }
@@ -55,6 +62,9 @@ extern double Math_AsinfImpl(double);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Asinf
 double Libc_Asinf(double x) __asm__("sqrt");
 
+/* Works out the arc sine: the angle whose sine is the given number (the C library's asinf).
+   Games: File 2 only.
+   Versions: Japanese. */
 double Libc_Asinf(double x)  {
     return Math_AsinfImpl(x);
 }

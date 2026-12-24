@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwPlyGetNumSkipDec.c */
 /* CRI Sofdec player: frames not decoded.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char D_00220FE8[];
 
-/* How many frames were not decoded for lack of time; empty B pictures are counted apart. */
+/* How many frames were not decoded for lack of time; empty B pictures are counted apart.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumSkipDec
 int mwPlyGetNumSkipDec(MwsfdPly *ply) {
     SfdPlyInf inf;

@@ -5,7 +5,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imej.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -114,7 +115,9 @@ s32 isnum(u8 *s);
 int tmp_touroku(u8 *key, WD *w, int rt);
 
 /* Learns word w in the temporary dictionary with learning counter 1; classes 0x28 and 0x29 become 0x27. Returns 3, or
-   -3 when no dictionary is open. */
+   -3 when no dictionary is open.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00241DF0
 int dic_tmptouroku(WD *w) {
     u8 buf[0x50];
@@ -135,7 +138,9 @@ int dic_tmptouroku(WD *w) {
 }
 
 /* Learns word w in the temporary dictionary as the most recent one of the n entry handles in list; a reading of digits
-   only gets the number class 0x1F. Returns 3, or -3 when no dictionary is open. */
+   only gets the number class 0x1F. Returns 3, or -3 when no dictionary is open.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00241E90
 int dic_newlearn(WD *w, u64 *list, int n) {
     u8 buf[0x50];
@@ -163,7 +168,9 @@ int dic_newlearn(WD *w, u64 *list, int n) {
     return 3;
 }
 
-/* True when the text s holds only digits. */
+/* True when the text s holds only digits.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 isnum(u8 *s) {
     u8 c;
 
@@ -175,14 +182,18 @@ s32 isnum(u8 *s) {
     return 1;
 }
 
-/* Returns whether learning is on. */
+/* Returns whether learning is on.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242000
 int dic_getgaku(void) {
     return gaku_mode;
 }
 
 /* Writes the number in the len digits at s to out in the style last chosen, or in style 0 when that one cannot hold
-   it. Returns 1, or -3 when no dictionary is open. */
+   it. Returns 1, or -3 when no dictionary is open.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242010
 int dic_get1num(u8 *s, int len, u8 *out) {
     if (dic_fd == -1) {
@@ -197,7 +208,9 @@ int dic_get1num(u8 *s, int len, u8 *out) {
 /* Writes the number in the n digits at s to out as a dictionary word, with two-byte characters: digit by digit in
    style 0 or 1, with the signs for tens, hundreds, thousands and each four digits in styles 2 and 3 (13 digits at
    most). Returns the byte after the text, NULL when the number does not fit or nothing is written. */
-/* match: an old-style definition; with a prototype the callers extend n to 16 bits themselves. */
+/* match: an old-style definition; with a prototype the callers extend n to 16 bits themselves.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 u8 *set_num(s, n, out, kind)
 u8 *s;
 s16 n;
@@ -263,7 +276,9 @@ int kind;
 }
 
 /* Writes the number in the len digits at s to out in every style, the last chosen one first, and the count to cnt.
-   Returns 1, or -3 when no dictionary is open. */
+   Returns 1, or -3 when no dictionary is open.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002422C0
 int dic_getallnum(u8 *s, int len, u8 *out, int *cnt) {
     int k;
@@ -290,39 +305,57 @@ int dic_getallnum(u8 *s, int len, u8 *out, int *cnt) {
     return 1;
 }
 
-/* The dictionary's file functions: each passes its arguments on to the dictionary in memory. */
+/* The dictionary's file functions: each passes its arguments on to the dictionary in memory.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242420
 int d_open(u8 *name, int mode) {
     return FAskRom_Open(name, mode);
 }
 
+/* The dictionary's "read" step: reads from the in-memory dictionary.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242430
 int d_read(int fd, void *buf, int size) {
     return FAskRom_Read(fd, buf, size);
 }
 
+/* The dictionary's "write" step: writes to the in-memory dictionary.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242440
 int d_write(int fd, void *buf, int size) {
     return FAskRom_Write(fd, buf, size);
 }
 
+/* The dictionary's "close" step.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242450
 int d_close(int fd) {
     return FAskRom_Close(fd);
 }
 
+/* The dictionary's "move" step: moves the position in the in-memory dictionary.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242460
 int d_seek(int fd, int pos, int whence) {
     return FAskRom_Seek(fd, pos, whence);
 }
 
-/* Sets the name of the dictionary open_dic opens. */
+/* Sets the name of the dictionary open_dic opens.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242470
 void set_dicname(u8 *name) {
     strcpy(mydicname, name);
 }
 
-/* Opens the dictionary; -1 when it cannot. */
+/* Opens the dictionary; -1 when it cannot.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242480
 int open_dic(void) {
     int fd;
@@ -336,7 +369,9 @@ int open_dic(void) {
     return 0;
 }
 
-/* Closes the dictionary; -1 when that fails. */
+/* Closes the dictionary; -1 when that fails.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002424D0
 int close_dic(void) {
     if (d_close(dic_fd) == -1) {
@@ -348,7 +383,9 @@ int close_dic(void) {
 }
 
 /* Moves to byte pos of the dictionary, opening it again once when that fails; -1 when it still fails. */
-/* match: an old-style definition; with a prototype write_page and read_page cut the offset to 32 bits. */
+/* match: an old-style definition; with a prototype write_page and read_page cut the offset to 32 bits.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242510
 int seek_dic(pos)
 int pos;
@@ -364,7 +401,9 @@ int pos;
     return 0;
 }
 
-/* Empties the page cache and the entry handles. */
+/* Empties the page cache and the entry handles.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002425A0
 void init_page(void) {
     init_page_tab();
@@ -372,7 +411,9 @@ void init_page(void) {
 }
 
 /* Reads the dictionary's header and takes from it the number of pages, the temporary page being filled and the number
-   style; -1 when it cannot be read or does not start with the dictionary's title. */
+   style; -1 when it cannot be read or does not start with the dictionary's title.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002425D0
 int read_head(void) {
     u8 *h;
@@ -396,7 +437,9 @@ int read_head(void) {
 }
 
 /* Writes the dictionary's header when the temporary page, the number style or the short readings changed; -1 when it
-   cannot. */
+   cannot.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 int flush_head(void) {
     u8 *p;
@@ -420,7 +463,9 @@ int flush_head(void) {
     return 0;
 }
 
-/* Reads the index: the first four bytes of each page's first reading. */
+/* Reads the index: the first four bytes of each page's first reading.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002427F0
 int read_index(void) {
     if (seek_dic(0x400) == -1) {
@@ -433,7 +478,9 @@ int read_index(void) {
 }
 
 /* True when the table of short readings has no mark for the one or two characters of key, so the dictionary need not
-   be searched; 0 for characters the table does not cover. */
+   be searched; 0 for characters the table does not cover.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242850
 int chk_entry2(u8 *key, int len) {
     int b;
@@ -459,7 +506,9 @@ int chk_entry2(u8 *key, int len) {
     return 1;
 }
 
-/* Marks the one or two characters of key in the table of short readings. */
+/* Marks the one or two characters of key in the table of short readings.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242900
 void set_entry2(u8 *key, int len) {
     int b;
@@ -482,7 +531,9 @@ void set_entry2(u8 *key, int len) {
     }
 }
 
-/* Returns the dictionary page a reading belongs on: a binary search of the index. */
+/* Returns the dictionary page a reading belongs on: a binary search of the index.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 int srch_page(u8 *key) {
     int hi;
@@ -510,7 +561,9 @@ int srch_page(u8 *key) {
     return lo;
 }
 
-/* Empties the cache of ten dictionary pages and links them in order. */
+/* Empties the cache of ten dictionary pages and links them in order.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242B90
 void init_page_tab(void) {
     PAGE *p;
@@ -527,7 +580,9 @@ void init_page_tab(void) {
 }
 
 /* Writes a cached page back to the dictionary; -1 when it cannot. */
-/* match: the s64 casts here and in read_page give the 64-bit shift. */
+/* match: the s64 casts here and in read_page give the 64-bit shift.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242C90
 int write_page(PAGE *p) {
     if (seek_dic(((s64)p->id << 10) + 0x3400) == -1) {
@@ -539,7 +594,9 @@ int write_page(PAGE *p) {
     return 0;
 }
 
-/* Reads a cached page from the dictionary; -1 when the place cannot be reached. A failed read is not reported. */
+/* Reads a cached page from the dictionary; -1 when the place cannot be reached. A failed read is not reported.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242D00
 int read_page(PAGE *p) {
     if (seek_dic(((s64)p->id << 10) + 0x3400) == -1) {
@@ -550,7 +607,9 @@ int read_page(PAGE *p) {
 }
 
 /* Returns the data of dictionary page id and moves it to the front of the cache; a page not there yet replaces the
-   one used longest ago, which is written back first when it changed. */
+   one used longest ago, which is written back first when it changed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242D60
 u8 *load_page(int id) {
     PAGE *p;
@@ -585,13 +644,17 @@ u8 *load_page(int id) {
     return p->data;
 }
 
-/* Marks the page used last as changed. */
+/* Marks the page used last as changed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242E20
 void update_nowpage(void) {
     page_top->dirty = 1;
 }
 
-/* Writes every changed page of the cache back to the dictionary; the pages keep their mark. */
+/* Writes every changed page of the cache back to the dictionary; the pages keep their mark.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00242E30
 void flush_pages(void) {
     PAGE *p;
@@ -603,7 +666,9 @@ void flush_pages(void) {
     }
 }
 
-/* Frees all 128 entry handles. */
+/* Frees all 128 entry handles.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void init_entid_tab(void) {
     s32 i;
 
@@ -613,7 +678,9 @@ void init_entid_tab(void) {
 }
 
 /* Returns a handle for the entry at offset b of page a and offset c of the temporary pages: the one it has, used once
-   more, or a free one with learning counter rt; -1 when none is free. */
+   more, or a free one with learning counter rt; -1 when none is free.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243400 (set_entid_tab)
 int set_entid_tab(int a, int b, int c, int rt) {
     ENTID *e = entid_tab;
@@ -642,7 +709,9 @@ int set_entid_tab(int a, int b, int c, int rt) {
     return free;
 }
 
-/* Loads the temporary pages, or starts with empty ones when they cannot be read. */
+/* Loads the temporary pages, or starts with empty ones when they cannot be read.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002431D0
 void init_temp(void) {
     init_node_tab();
@@ -653,7 +722,9 @@ void init_temp(void) {
     temp_updated = 0;
 }
 
-/* Writes the temporary pages back when they changed. */
+/* Writes the temporary pages back when they changed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243220
 void flush_temp(void) {
     if (temp_updated != 0) {
@@ -661,7 +732,9 @@ void flush_temp(void) {
     }
 }
 
-/* Puts all 512 record nodes on the free list. */
+/* Puts all 512 record nodes on the free list.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243250
 void init_node_tab(void) {
     NODE *n;
@@ -673,7 +746,9 @@ void init_node_tab(void) {
     freelist = node_tab;
 }
 
-/* Empties the 80 hash lists. */
+/* Empties the 80 hash lists.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void init_hash_tab(void) {
     s32 i;
 
@@ -682,7 +757,9 @@ void init_hash_tab(void) {
     }
 }
 
-/* Empties the eight temporary pages and starts filling the first. */
+/* Empties the eight temporary pages and starts filling the first.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243360
 void reset_temp(void) {
     int i;
@@ -698,7 +775,9 @@ void reset_temp(void) {
     temp_page = 0;
 }
 
-/* Takes a record node off the free list, emptying the oldest temporary page when none is left. */
+/* Takes a record node off the free list, emptying the oldest temporary page when none is left.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243430
 NODE *alloc_node(void) {
     NODE *n;
@@ -711,7 +790,9 @@ NODE *alloc_node(void) {
     return n;
 }
 
-/* Puts a record node back on the free list. */
+/* Puts a record node back on the free list.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243470
 void free_node(NODE *n) {
     n->next = freelist;
@@ -719,7 +800,9 @@ void free_node(NODE *n) {
 }
 
 /* Takes len bytes of the temporary page being filled, going on to the next page when they do not fit, and ends the
-   page after them. */
+   page after them.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243480
 u8 *alloc_record(int len) {
     u8 *r;
@@ -735,7 +818,9 @@ u8 *alloc_record(int len) {
 }
 
 /* Ends the temporary page being filled and starts the next one, the oldest: its records leave the hash lists and the
-   entry handles. */
+   entry handles.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002435F0
 void page_gc(void) {
     NODE *nd;
@@ -768,7 +853,9 @@ void page_gc(void) {
     clear_entid_tmpall(temp_page);
 }
 
-/* Writes the eight temporary pages to the dictionary; -1 when it cannot. */
+/* Writes the eight temporary pages to the dictionary; -1 when it cannot.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243920
 int write_temp(void) {
     if (seek_dic(0x1400) == -1) {
@@ -781,7 +868,9 @@ int write_temp(void) {
 }
 
 /* Writes word w with reading key to the temporary pages, in place of the record the reading had. */
-/* @bug: when the reading belongs at the end of its list, srch_node gives no node and nd->rec is read from address 0. */
+/* @bug: when the reading belongs at the end of its list, srch_node gives no node and nd->rec is read from address 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00243BB0
 int tmp_touroku(u8 *key, WD *w, int rt) {
     NODE *nd;

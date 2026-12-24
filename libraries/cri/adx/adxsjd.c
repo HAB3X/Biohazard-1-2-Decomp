@@ -1,28 +1,35 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxsjd.c */
 /* CRI ADX stream decoder (ADXSJD): decoding from one stream joint into others, and what the handle knows.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxsjd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxsjd.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 #include "cri/adxdcd.h"
 
 void adxsjd_clear(AdxSjdObj *sjd);
 
-/* Tells the AHX and AC-3 decoders that no more data comes. */
+/* Tells the AHX and AC-3 decoders that no more data comes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_TermSupply
 void ADXSJD_TermSupply(AdxSjdObj *sjd) {
     ADXB_AhxTermSupply(sjd->adxb);
     ADXB_Ac3TermSupply(sjd->adxb);
 }
 
-/* Starts a decoder: the next thing it reads is the header. */
+/* Starts a decoder: the next thing it reads is the header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Start
 void ADXSJD_Start(AdxSjdObj *sjd) {
     adxsjd_clear(sjd);
     sjd->stat = ADXSJD_STAT_DECHDR;
 }
 
-/* Stops a decoder. */
+/* Stops a decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Stop
 void ADXSJD_Stop(AdxSjdObj *sjd) {
     ADXB_Stop(sjd->adxb);
@@ -30,7 +37,9 @@ void ADXSJD_Stop(AdxSjdObj *sjd) {
 }
 
 /* Where the block decoder writes next: takes a free chunk from every output and gives its place in the buffer, its
-   room and how far the trap sample is, all in samples. */
+   room and how far the trap sample is, all in samples.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_get_wr
 short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap) {
     AdxSjdObj *sjd = obj;
@@ -53,7 +62,9 @@ short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap) {
 }
 
 /* Starts decoding the next piece of the stream: ends it at the footer or the last sample, waits while the output has
-   no room for a block, and otherwise hands the input to the block decoder. */
+   no room for a block, and otherwise hands the input to the block decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_start
 void adxsjd_decexec_start(AdxSjdObj *sjd) {
     AdxbObj *adxb;
@@ -127,7 +138,9 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
 }
 
 /* Takes over what the block decoder has done: gives the used input back, shows the samples to the filter function,
-   passes them to the outputs and counts them. */
+   passes them to the outputs and counts them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_end
 void adxsjd_decexec_end(AdxSjdObj *sjd) {
     AdxbObj *adxb;
@@ -167,7 +180,9 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
     ADXB_Reset(adxb);
 }
 
-/* Counts what a decoder that handles the streams itself (AHX, AC-3) has done. */
+/* Counts what a decoder that handles the streams itself (AHX, AC-3) has done.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_extra
 void adxsjd_decexec_extra(AdxSjdObj *sjd) {
     AdxbObj *adxb = sjd->adxb;
@@ -184,105 +199,139 @@ void adxsjd_decexec_extra(AdxSjdObj *sjd) {
     sjd->decpos += remaining;
 }
 
-/* How many bytes have been decoded. */
+/* How many bytes have been decoded.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecDtLen
 int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
     return sjd->total_decdtlen;
 }
 
-/* How many samples have been decoded. */
+/* How many samples have been decoded.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecNumSmpl
 int ADXSJD_GetDecNumSmpl(AdxSjdObj *sjd) {
     return sjd->total_decsmpl;
 }
 
-/* Sets the sample the decoder is at. */
+/* Sets the sample the decoder is at.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetDecPos
 void ADXSJD_SetDecPos(AdxSjdObj *sjd, int value) {
     sjd->decpos = value;
 }
 
-/* The sample the decoder is at. */
+/* The sample the decoder is at.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecPos
 int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
     return sjd->decpos;
 }
 
-/* Sets the key text of sounds without one of their own. */
+/* Sets the key text of sounds without one of their own.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetDefExtString
 void ADXSJD_SetDefExtString(const char *text) {
     ADXB_SetDefExtString(text);
 }
 
-/* Sets the decoder's key text. (DW4's ADXSJD_ResetDefFmt has the same code around another call.) */
+/* Sets the decoder's key text. (DW4's ADXSJD_ResetDefFmt has the same code around another call.)
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_ResetDefFmt
 void ADXSJD_SetExtString(AdxSjdObj *sjd, const char *text) {
     ADXB_SetExtString(sjd->adxb, text);
 }
 
-/* Registers the function that is shown the decoded samples before they go to the output. */
+/* Registers the function that is shown the decoded samples before they go to the output.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryFltFunc
 void ADXSJD_EntryFltFunc(AdxSjdObj *sjd, void (*func)(void *context, int ch, char *data, int len), void *context) {
     sjd->dfltfunc = func;
     sjd->dfltobj = context;
 }
 
-/* Registers the function that is called at the trap sample. */
+/* Registers the function that is called at the trap sample.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryTrapFunc
 void ADXSJD_EntryTrapFunc(AdxSjdObj *sjd, void (*func)(void *context), void *context) {
     sjd->dtrpfunc = func;
     sjd->dtrpobj = context;
 }
 
-/* Sets after how many samples the trap function is called; a negative number for never. */
+/* Sets after how many samples the trap function is called; a negative number for never.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetTrapNumSmpl
 void ADXSJD_SetTrapNumSmpl(AdxSjdObj *sjd, int value) {
     sjd->dtrpsmpl = value;
 }
 
-/* After how many samples the trap function is called. */
+/* After how many samples the trap function is called.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetTrapNumSmpl
 int ADXSJD_GetTrapNumSmpl(AdxSjdObj *sjd) {
     return sjd->dtrpsmpl;
 }
 
-/* Sets the count of samples towards the trap. */
+/* Sets the count of samples towards the trap.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetTrapCnt
 void ADXSJD_SetTrapCnt(AdxSjdObj *sjd, int value) {
     sjd->dtrpcnt = value;
 }
 
-/* The count of samples towards the trap. */
+/* The count of samples towards the trap.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetTrapCnt
 int ADXSJD_GetTrapCnt(AdxSjdObj *sjd) {
     return sjd->dtrpcnt;
 }
 
-/* The cutoff frequency the prediction was made for. */
+/* The cutoff frequency the prediction was made for.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetCof
 int ADXSJD_GetCof(AdxSjdObj *sjd) {
     return ADXB_GetCof(sjd->adxb);
 }
 
-/* How many loops the header lists. */
+/* How many loops the header lists.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetNumLoop
 int ADXSJD_GetNumLoop(AdxSjdObj *sjd) {
     return ADXB_GetNumLoop(sjd->adxb);
 }
 
-/* How many samples were put before the sound to start the loop on a whole block. */
+/* How many samples were put before the sound to start the loop on a whole block.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpInsNsmpl
 int ADXSJD_GetLpInsNsmpl(AdxSjdObj *sjd) {
     return ADXB_GetLpInsNsmpl(sjd->adxb);
 }
 
-/* The sample the loop starts at. */
+/* The sample the loop starts at.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpStartPos
 int ADXSJD_GetLpStartPos(AdxSjdObj *sjd) {
     return ADXB_GetLpStartPos(sjd->adxb);
 }
 
-/* Where the loop starts, in bytes; 0 without a handle. */
+/* Where the loop starts, in bytes; 0 without a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpStartOfst
 int ADXSJD_GetLpStartOfst(AdxSjdObj *sjd) {
     if (sjd == 0) {
@@ -291,25 +340,33 @@ int ADXSJD_GetLpStartOfst(AdxSjdObj *sjd) {
     return ADXB_GetLpStartOfst(sjd->adxb);
 }
 
-/* The sample the loop ends at. */
+/* The sample the loop ends at.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpEndPos
 int ADXSJD_GetLpEndPos(AdxSjdObj *sjd) {
     return ADXB_GetLpEndPos(sjd->adxb);
 }
 
-/* Where the loop ends, in bytes. */
+/* Where the loop ends, in bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpEndOfst
 int ADXSJD_GetLpEndOfst(AdxSjdObj *sjd) {
     return ADXB_GetLpEndOfst(sjd->adxb);
 }
 
-/* The length of the header part with the data ID, the volume and the pan; 0 when there is none. */
+/* The length of the header part with the data ID, the volume and the pan; 0 when there is none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetAinfLen
 int ADXSJD_GetAinfLen(AdxSjdObj *sjd) {
     return ADXB_GetAinfLen(sjd->adxb);
 }
 
-/* The volume the header asks for; 0 without one or before the header has been read. */
+/* The volume the header asks for; 0 without one or before the header has been read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDefOutVol
 short ADXSJD_GetDefOutVol(AdxSjdObj *sjd) {
     if (ADXB_GetAinfLen(sjd->adxb) > 0 && (sjd->stat == ADXSJD_STAT_DECODE || sjd->stat == ADXSJD_STAT_DECEND)) {
@@ -318,7 +375,9 @@ short ADXSJD_GetDefOutVol(AdxSjdObj *sjd) {
     return 0;
 }
 
-/* The pan the header asks for; -128 without one or before the header has been read. */
+/* The pan the header asks for; -128 without one or before the header has been read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDefPan
 short ADXSJD_GetDefPan(AdxSjdObj *sjd, int ch) {
     if (ADXB_GetAinfLen(sjd->adxb) > 0) {
@@ -329,7 +388,9 @@ short ADXSJD_GetDefPan(AdxSjdObj *sjd, int ch) {
     return -128;
 }
 
-/* The data ID in the header; 0 without one or before the header has been read. */
+/* The data ID in the header; 0 without one or before the header has been read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDataId
 char *ADXSJD_GetDataId(AdxSjdObj *sjd) {
     if (ADXB_GetAinfLen(sjd->adxb) > 0 && (sjd->stat == ADXSJD_STAT_DECODE || sjd->stat == ADXSJD_STAT_DECEND)) {
@@ -338,13 +399,17 @@ char *ADXSJD_GetDataId(AdxSjdObj *sjd) {
     return 0;
 }
 
-/* The length of the header. */
+/* The length of the header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetHdrLen
 int ADXSJD_GetHdrLen(AdxSjdObj *sjd) {
     return sjd->hdrlen;
 }
 
-/* The bits per sample of the data. */
+/* The bits per sample of the data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetFmtBps
 int ADXSJD_GetFmtBps(AdxSjdObj *sjd) {
     return ADXB_GetFmtBps(sjd->adxb);

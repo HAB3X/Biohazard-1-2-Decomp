@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp.c
 /* This overlay's C already defines these under their address names. */
@@ -13,7 +14,9 @@
 #include "rcom/cmp.h"
 #include "rcom/bsafe.h"
 
-/* Swaps the headers of two CMPInts (the buffers change owner) through a CMPInt temporary. */
+/* Swaps the headers of two CMPInts (the buffers change owner) through a CMPInt temporary.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_SwapContents(CMPInt *a, CMPInt *b)
 {
     CMPInt t;
@@ -30,7 +33,9 @@ int CMP_SwapContents(CMPInt *a, CMPInt *b)
     return 0;
 }
 
-/* Copies src into dst (source first); dst grows as needed and does not shrink. */
+/* Copies src into dst (source first); dst grows as needed and does not shrink.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_Move(CMPInt *src, CMPInt *dst)
 {
     int len = src->length;
@@ -45,7 +50,9 @@ int CMP_Move(CMPInt *src, CMPInt *dst)
 }
 
 /* Compares two magnitudes: 1 if a > b, -1 if a < b, 0 if equal; the length first, then the words
- * from the most significant. */
+ * from the most significant.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_Compare(CMPInt *a, CMPInt *b)
 {
     int len = a->length;
@@ -71,7 +78,9 @@ int CMP_Compare(CMPInt *a, CMPInt *b)
 
 /* dst = a + b: adds the longer operand and the shorter one word by word with the carry; a final
  * carry becomes a new word 1. The first reallocation does not keep the contents, the second one
- * (for the carry word) does. */
+ * (for the carry word) does.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int bigLen;
@@ -140,7 +149,9 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
     return 0;
 }
 
-/* x += word, rippling the carry through the higher words and growing by one word past the top. */
+/* x += word, rippling the carry through the higher words and growing by one word past the top.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -169,7 +180,9 @@ int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 
 /* dst = a - b with a >= b (0x109 when a is shorter than b or a borrow is left). The first word is
  * unrolled, then the words of b; the tail of a is copied when there is no borrow, otherwise the
- * borrow is rippled and the length trimmed. Equal lengths go through CMP_RecomputeLength. */
+ * borrow is rippled and the length trimmed. Equal lengths go through CMP_RecomputeLength.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int alen = a->length;
@@ -233,7 +246,9 @@ int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
     return 0;
 }
 
-/* Subtracts one word in place, rippling the borrow; 0x109 when it goes past the top. */
+/* Subtracts one word in place, rippling the borrow; 0x109 when it goes past the top.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -278,7 +293,9 @@ int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
     }
 }
 
-/* Returns the length of x in bits; 0 when it has no words, 1 for the value 0. */
+/* Returns the length of x in bits; 0 when it has no words, 1 for the value 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_BitLengthOfCMPInt(CMPInt *x)
 {
     unsigned long *w = x->value;
@@ -301,7 +318,9 @@ int CMP_BitLengthOfCMPInt(CMPInt *x)
     return 0;
 }
 
-/* Returns bit bitIndex of x in *out; 0 past the top. */
+/* Returns bit bitIndex of x in *out; 0 past the top.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
 {
     int wordIndex = bitIndex / 64;
@@ -314,7 +333,9 @@ int CMP_GetBit(int bitIndex, CMPInt *x, int *out)
     return 0;
 }
 
-/* Clears bit bitIndex and trims the length; does nothing past the top. */
+/* Clears bit bitIndex and trims the length; does nothing past the top.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ClearBit(int bitIndex, CMPInt *x)
 {
     int bitOffset = bitIndex % 64;
@@ -328,7 +349,9 @@ int CMP_ClearBit(int bitIndex, CMPInt *x)
 }
 
 /* Sets bit bitIndex, growing the buffer when the word is beyond the length (the counterpart of
- * CMP_ClearBit). */
+ * CMP_ClearBit).
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_SetBit(int bitIndex, CMPInt *x)
 {
     int wordIndex = bitIndex / 64;

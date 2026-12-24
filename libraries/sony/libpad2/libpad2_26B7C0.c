@@ -11,6 +11,10 @@ typedef struct { char pad[0x10]; R26B7C0* recs; char pad2[0x334 - 0x14]; } E26B7
 extern E26B7C0 D_004FBB88[];
 extern void* memset(void* d, int c, unsigned int n);
 
+/* Clears the two records that hold a controller's incoming data, and fills their button bytes with 0xFF, which is
+   "nothing pressed". In: `i`, the connection.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B7C0.c scePad2InitDmaDBuff
 void scePad2InitDmaDBuff(int i) {
     R26B7C0* r = D_004FBB88[i].recs;

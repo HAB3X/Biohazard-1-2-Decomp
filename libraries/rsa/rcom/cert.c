@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). The SSLCERT layer of SSL-C: a table of
    methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
    the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0
-   unless noted. */
+   unless noted.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -75,7 +76,9 @@ typedef struct SSLCERT_METHOD_TABLE {
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
-/* Clears the table (SSLCERT_normal_setup). */
+/* Clears the table (SSLCERT_normal_setup).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/cert.c sslcert_set_clear
 void sslcert_set_clear() {
     memset(&sslcert_methods, 0, sizeof(sslcert_methods));

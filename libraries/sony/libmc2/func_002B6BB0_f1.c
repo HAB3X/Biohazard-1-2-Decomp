@@ -17,7 +17,9 @@ int __attribute__((weak, section(".discard.stub"))) _sceMcFatFlushFatCache(int i
 extern int func_002BAD00(int, void *, int, int);
 extern int func_002BACB8(int, void *, int, int);
 
-/* Reads one FAT entry through the FAT cluster cache. */
+/* Reads one FAT entry through the FAT cluster cache.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6BB0.c _sceMcFatReadFatData
 int _sceMcFatReadFatData(int idx, int n, int *err) {
     int lo = n % 256;

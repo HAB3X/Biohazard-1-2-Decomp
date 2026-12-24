@@ -35,7 +35,9 @@ extern DVG_FLIST_TBL dvg_flist_tbl;
 Sint32 dvci_stricmp(const Char8 *a, const Char8 *b);
 
 /* Looks fname up in a file list: unk8 places and sizes of 8 bytes, then the names, unkC + 1 bytes each. Sets the
-   place and size in fp, or 0 and 0 when the name is not there. */
+   place and size in fp, or 0 and 0 when the name is not there.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME zq8nD.c get_fp_from_fname
 void get_fp_from_fname(sceCdlFILE* fp, const Char8* fname, DVG_FLIST_SUB* flist, Sint32 nfile) {
     Sint32 i;

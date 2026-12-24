@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah_chooseenc.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_chooseenc.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_chooseenc.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_chooseenc.c
 /*
@@ -128,7 +129,9 @@ int AHChooseEncryptDecryptFinal(AHChooseEncrypt *this_, void *out, unsigned int 
 }
 
 
-/* As AHChooseBlockCryptorInstantiate, for AHChooseEncrypt (its choice is at +16 instead of +12). */
+/* As AHChooseBlockCryptorInstantiate, for AHChooseEncrypt (its choice is at +16 instead of +12).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info,
                                            void *initArg, AlgaEntry *alg,
                                            void *extError, void *surrender)
@@ -160,7 +163,9 @@ static int AHChooseEncryptInstantiate(AlgaChoice *slot, void *info,
 static void AHRandomDestroy(void *self);
 
 
-/* The base of the random generator AH objects, with their own class tag. */
+/* The base of the random generator AH objects, with their own class tag.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void AHRandomConstructor(void *this_, BsafeExtendedError *extError)
 {
     AHObject *obj = this_;

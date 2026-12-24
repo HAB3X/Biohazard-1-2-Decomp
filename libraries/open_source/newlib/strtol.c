@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_reent.h"
 #include "cri/stdlib_2.h"
@@ -13,6 +14,10 @@ long _strtol_r(struct _reent *, const char *, char **, int);
 
 long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base);
 
+/* Reads a whole number written as text in a given base. In: the text; `ptr`, where to put the place the number
+   ended; `base`.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/strtol.c strtol
 long strtol(const char *s, char **ptr, int base)  {
     return _strtol_r(_REENT, s, ptr, base);

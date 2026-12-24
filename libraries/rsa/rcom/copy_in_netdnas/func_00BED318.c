@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BED318.c */
-/* netdnas: hands an allocated block to the pool; when that fails the block is cleared and freed. */
+/* netdnas: hands an allocated block to the pool; when that fails the block is cleared and freed.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

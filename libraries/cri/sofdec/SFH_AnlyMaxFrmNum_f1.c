@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyMaxFrmNum_f1.c */
 /* CRI Sofdec movies: the frame count in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/LfmQx). */
+   From a matched decomp.me scratch (decomp.me/scratch/LfmQx).
+   Games: File 1 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -56,7 +57,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the movie's maximum frame number. 0 when the header is not one this version reads. */
+/* Reads the movie's maximum frame number. 0 when the header is not one this version reads.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME LfmQx.c SFH_AnlyMaxFrmNum
 Bool SFH_AnlyMaxFrmNum(SfhObj* sfh, Sint32* max_frm_num) {
     Bool is_ok;

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BC6428.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    md_ctrl: the digest random generator's control call: clone, release, reseed count and reseed from the system
-   clock. */
+   clock.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define D_00C3F240 md_rand_sha1

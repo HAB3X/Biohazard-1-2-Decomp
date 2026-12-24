@@ -11,7 +11,9 @@ struct _reent {
 extern struct _reent *_impure_ptr;
 extern char *strtok_r(char *s, const char *delim, char **lasts);
 
-/* Splits a text at any of the delimiter characters; a call with s = 0 goes on with the same text. */
+/* Splits a text at any of the delimiter characters; a call with s = 0 goes on with the same text.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_11.c strtok
 char *strtok(char *s, const char *delim) {
     return strtok_r(s, delim, &_impure_ptr->_strtok_last);

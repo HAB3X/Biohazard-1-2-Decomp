@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -18,6 +19,10 @@ void deci2Putchar(int c);
 
 void kvprintf(const char *fmt, va_list ap);
 
+/* Prints formatted debug text to the developer's debugging link. Sony's libraries report problems through it; the
+   player never sees it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c scePrintf
 void scePrintf(const char *format, ...)  {
     void (*saved)(int c) = putchar_hook;

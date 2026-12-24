@@ -4,10 +4,14 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_stdio.h"
 
 
+/* Writes formatted text to the standard output, for one library state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/printf.c _printf_r
 int _printf_r(struct _reent *ptr, const char *fmt, ...) {
     va_list ap;
@@ -20,6 +24,10 @@ int _printf_r(struct _reent *ptr, const char *fmt, ...) {
 }
 
 
+/* Writes formatted text to the standard output, which on this console is the developer's debug console. The player
+   never sees it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/printf.c printf
 int printf(const char *fmt, ...) {
     va_list ap;

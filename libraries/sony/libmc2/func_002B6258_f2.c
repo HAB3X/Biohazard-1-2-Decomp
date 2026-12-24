@@ -10,7 +10,9 @@
 extern void sceMc2Sync2(int a, int b, int* result);
 extern int func_002B5948(int a, int b, unsigned short c, int d);
 
-/* Runs sceMc2ChmodAsync and waits for its result. */
+/* Runs sceMc2ChmodAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Chmod(int a, int b, int c, int d) {
     int r = func_002B5948(a, b, c, d);

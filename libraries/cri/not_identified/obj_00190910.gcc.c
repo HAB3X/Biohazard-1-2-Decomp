@@ -7,7 +7,9 @@
 
 int func_00180180(void *sfd, int err);
 
-/* Not supported: reports error 0xFF000601. */
+/* Not supported: reports error 0xFF000601.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190910.gcc.c func_00190950
 int func_00190950(void *sfd) {
     return func_00180180(sfd, 0xff000601);

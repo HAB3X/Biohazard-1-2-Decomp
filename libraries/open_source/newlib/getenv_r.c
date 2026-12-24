@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 #include "libc/newlib_env.h"
@@ -49,6 +50,9 @@ _findenv_r(struct _reent *reent_ptr, register const char *name, int *offset) {
 }
 
 
+/* The worker behind getenv, for one library state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/getenv_r.c _getenv_r
 char *_getenv_r(struct _reent *reent_ptr, const char *name) {
     int offset;

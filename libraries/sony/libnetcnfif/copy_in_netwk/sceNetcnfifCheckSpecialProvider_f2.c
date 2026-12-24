@@ -17,7 +17,9 @@ extern int D_0048B370;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Checks a network settings file for a special provider (RPC 10). */
+/* Checks a network settings file for a special provider (RPC 10).
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CEB0.c sceNetcnfifCheckSpecialProvider
 int sceNetcnfifCheckSpecialProvider(const char *name, int a1, const char *name2) {
     McArg *p;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_cfb.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cfb.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cfb.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_cfb.c
 /* This overlay's C already defines these under their address names. */
@@ -20,7 +21,9 @@ typedef struct {
     /* 0x08 */ unsigned int transferSize;
 } CFBParams; /* size = 0x0C */
 
-/* Returns the algorithm info type CFB. */
+/* Returns the algorithm info type CFB.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_CFB(void **info)
 {
     *info = &AIT_CFB;
@@ -28,7 +31,9 @@ int AI_CFB(void **info)
 }
 
 /* Copies the IV (header: pointer, length) and the number of bits per step into the pool and registers them under
- * key, and under AIT_INIT_VECTOR for RESET_IV. */
+ * key, and under AIT_INIT_VECTOR for RESET_IV.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AIT_CFBAddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)
 {
     CFBParams *params;

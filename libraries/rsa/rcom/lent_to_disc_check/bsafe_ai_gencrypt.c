@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_gencrypt.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_gencrypt.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_gencrypt.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_gencrypt.c
 /*
@@ -19,7 +20,9 @@ int AI_GenericCrypt(void **info)
     return 0;
 }
 
-/* An 8-byte entry {data, len}, data a copy of header[0..len) in the pool. */
+/* An 8-byte entry {data, len}, data a copy of header[0..len) in the pool.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int AIT_GenericCryptAddInfo(void *key, BsafeInfoCache *cache, void **header)
 {
     ITEM *entry;

@@ -22,6 +22,11 @@ extern int func_001A4728(void);
 extern int func_001A4778(void);
 
 
+/* Pauses the copy running on a DMA channel. Sony's hardware needs all DMA held for a moment while one channel is
+   stopped, so it holds it, stops the channel, and lets the rest go on. It matches Sony's sceDmaPause. In: `ch`, the
+   channel. Out: the channel's control value from before the pause.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AC40.c func_0019AC40
 int func_0019AC40(DmaChan *ch) {
     int oldi = func_001A4728();

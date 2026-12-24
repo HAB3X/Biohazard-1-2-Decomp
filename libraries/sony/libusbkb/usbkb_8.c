@@ -13,6 +13,11 @@ typedef struct { unsigned char key; char pad; unsigned short val; } K223F10;
 
 extern K223F10 D_004A5A50[2][21];
 
+/* Works out what a number-pad key stands for: a digit when Num Lock is on, an arrow or editing key when it is off. In:
+   `set`, the lock lights; `k`, the raw key. Out: the key's value marked as a number-pad key, or the raw key when it
+   is not on the number pad.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_8.c cnv_keypad
 unsigned int cnv_keypad(int set, unsigned char k)  {
     unsigned int c = k;
@@ -33,6 +38,11 @@ typedef struct { int count; E223F80* tbl; int f8; int fc; int f10; } G223F80;
 
 extern G223F80 D_004F5780;
 
+/* Chooses how keys are read from one keyboard: 0 for raw key numbers, 1 for characters. Changing it clears any key
+   that is waiting or repeating. In: `i`, which keyboard; `mode`. Out: 0, -11 for no such keyboard, -12 for a bad
+   mode.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_8.c sceUsbKbSetReadMode
 int sceUsbKbSetReadMode(int i, unsigned int mode)  {
     E223F80* e; int off;

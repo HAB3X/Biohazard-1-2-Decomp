@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_r8a.c */
-/* netdnas: the constructor of the ASN.1 flush stream, from the RSA RCOM library (the body is the library's own). */
+/* netdnas: the constructor of the ASN.1 flush stream, from the RSA RCOM library (the body is the library's own).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #define ASN_FlushStreamConstructor func_0071B818
 #define asn_stream_asn_flush_stream_vtable D_00759948

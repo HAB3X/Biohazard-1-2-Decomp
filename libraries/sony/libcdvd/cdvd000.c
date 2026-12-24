@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -34,6 +35,10 @@ extern int _icmd_bind;
 
 extern CdCallback sceCdCbfunc;
 
+/* Ends the program with the given exit code. The C library calls this when the game quits; it only passes the code
+   on to the console's own Exit.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/CW_PS2Support/gcc_wrapper_2.c Newlib_SysExit_Thunk
 void Newlib_SysExit_Thunk(int a0) {
     Exit(a0);
@@ -42,13 +47,20 @@ void Newlib_SysExit_Thunk(int a0) {
 #ifdef VERSION_F2
 int dpcmp(double a, double b);
 
-/* Metrowerks' wrapper for "not equal" on doubles: whether dpcmp says they differ. File 2 only. */
+/* Metrowerks' wrapper for "not equal" on doubles: whether dpcmp says they differ. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: CVX src/ps2/veronica/prog/gcc_wrapper.c _dpfne
 int _dpfne(double a, double b) {
     return dpcmp(a, b) != 0;
 }
 #endif
 
+/* Runs when the disc drive reports that a command (a read, a seek and so on) has finished. It notes which command
+   ended, frees the lock that made other disc commands wait, and wakes the helper thread that calls the game's own
+   "disc finished" function, if the game set one. In: `reason`, the number of the command that finished.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cd_callback
 void _sceCd_cd_callback(void *reason)  {
     sceCdCbfunc_num = *(int *)reason;
@@ -77,7 +89,9 @@ int StartThread(int thread, void *arg);
 void scePrintf(const char *format, ...);
 
 /* The callback thread: waits for a finished command and calls the game's callback with its reason, on the $gp the
-   game had when it set the callback. Ends itself when cdvd_exit asks (reason -1). Both games. */
+   game had when it set the callback. Ends itself when cdvd_exit asks (reason -1). Both games.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cbLoop
 void _sceCd_cbLoop(void *arg) {
     void *gp;
@@ -105,7 +119,9 @@ void _sceCd_cbLoop(void *arg) {
 }
 
 /* Starts the callback thread with the given priority and stack (1), or only changes its priority when it runs (0).
-   Both games. */
+   Both games.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdInitEeCB
 int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size) {
     int ret = 1;
@@ -127,6 +143,10 @@ int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size) {
     return ret;
 }
 
+/* Makes the locks the disc library needs, the first time any disc command runs. Each lock (a semaphore) lets only
+   one disc command of its kind run at a time, so two parts of the game cannot talk to the drive at once.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c cmd_sem_init
 void cmd_sem_init(void)  {
     struct SemaParam sema;
@@ -144,6 +164,10 @@ void cmd_sem_init(void)  {
     }
 }
 
+/* Shuts the disc library down when the program ends: it stops the helper thread, deletes the locks and removes the
+   power-off handler. Interrupts (the console breaking in on the program) are held off while the handler is removed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c cdvd_exit
 void cdvd_exit(void)  {
     int enabled;
@@ -165,6 +189,10 @@ void cdvd_exit(void)  {
 
 void _sceCd_Poff_Intr(void *packet, void *arg);
 
+/* Sets up the handler that runs when the player presses the console's power button, so the game can finish what it
+   is doing before the power goes. Out: always 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c PowerOffCB
 int PowerOffCB(void)  {
     int enabled;
@@ -182,6 +210,11 @@ int PowerOffCB(void)  {
 
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer);
 
+/* Looks up a file on the disc by its name and fills in where it is and how big it is. The game does this before
+   reading any file. In: `fp`, where to put the answer; `name`, the file's path. Out: 1 when found, 0 when not. It
+   searches the disc's first layer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSearchFile
 int sceCdSearchFile(sceCdlFILE *fp, const char *name)  {
     return sceCdLayerSearchFile(fp, name, 0);
@@ -189,6 +222,10 @@ int sceCdSearchFile(sceCdlFILE *fp, const char *name)  {
 
 int _sceCd_ncmd_prechk(int cmd);
 
+/* Asks the drive whether a disc is in and ready to be read, through the queue used for read and seek commands. Out:
+   the drive's answer (2 is ready, 6 is not ready), or 0 when the request could not be sent.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdNcmdDiskReady
 int sceCdNcmdDiskReady(void)  {
     int ret;
@@ -207,6 +244,11 @@ int sceCdNcmdDiskReady(void)  {
 
 extern char D_002191D8[];
 
+/* Waits for, or checks on, the last read or seek command. In: `mode` 0 waits until the drive has finished and
+   returns 0; any other value returns at once with 1 when the drive is still busy and 0 when it is done. The game
+   calls it after starting a read so that it knows when the data has arrived.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSync
 int sceCdSync(int mode)  {
     if (mode == 0) {
@@ -226,6 +268,10 @@ int sceCdSync(int mode)  {
 
 extern char D_002191E8[];
 
+/* The same check as sceCdSync, for the drive's short "status" commands (clock, tray, errors). In: `mode` 0 waits
+   until done; any other value returns at once, non-zero while the drive is still busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSyncS
 int sceCdSyncS(int mode)  {
     if (mode == 0) {
@@ -241,7 +287,9 @@ int sceCdSyncS(int mode)  {
 }
 
 /* Hands out a channel's internals: 0x800N the N-command channel's, 0x801N the S-command channel's
- * semaphore (1), send buffer (2), receive buffer (3) and client (4). */
+ * semaphore (1), send buffer (2), receive buffer (3) and client (4).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCdSC
 int _sceCdSC(int cmd, int *result)  {
     *result = cmd == 0x8001 ? _sceCd_ncmd_semid

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_weekday_long.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
-   weekday: the day number of a full weekday name, as RFC 850 dates write it. */
+   weekday: the day number of a full weekday name, as RFC 850 dates write it.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -23,7 +24,9 @@ extern char D_0071A648[];
 
 extern char D_0071A650[];
 
-/* Returns 0..6 for a full weekday name (RFC 850), -1 if none. */
+/* Returns 0..6 for a full weekday name (RFC 850), -1 if none.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday_long
 int weekday(const char *str, int len) {
     switch (str[0]) {

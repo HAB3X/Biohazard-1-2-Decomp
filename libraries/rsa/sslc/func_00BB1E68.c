@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB1E68.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_DigestInit: selects the digest (null keeps the current one), sizes and clears its state, runs RCOM's optional
-   parameter step, then the digest's init. Derived from SSLeay / OpenSSL (notice below). */
+   parameter step, then the digest's init. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

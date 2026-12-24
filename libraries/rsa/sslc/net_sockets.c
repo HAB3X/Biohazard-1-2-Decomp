@@ -1,7 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > net_sockets.c */
 /* NETHTTP.BIN: SSL-C's passwd_read_pw_string, which always fails here: built byte for byte like an unused socket stub of
    Monster Hunter 2.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_sockets.c. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_sockets.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: MH2 0x00308F30
 // src: MH1-SYM dnas_net 0x00A25798

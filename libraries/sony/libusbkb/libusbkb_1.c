@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libusbkb.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define data_001CE5D8 semaid_rpc
 #define data_001E41C0 USBKB
@@ -114,6 +115,11 @@ extern char D_00238D60[];
 
 extern char D_00238D78[];
 
+/* Starts the USB keyboard library. The game calls it once before the lobby's typing. It connects to the keyboard
+   driver on the IOP, makes the library's lock, sets up its interrupt handler, and asks how many keyboards can be
+   plugged in. In: `max`, where to put that number. Out: 0 when started, below 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbInit
 int sceUsbKbInit(int *max)  {
 	UsbKbInfo info;

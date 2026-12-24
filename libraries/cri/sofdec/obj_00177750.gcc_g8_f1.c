@@ -20,7 +20,9 @@ void func_00193338(int sfx, int alpha);
 int flGetMatrixWithoutScale(int sfx);
 
 /* Sets the highest alpha value of the player's effects.
-   @bug: for a handle that is not valid, the error report names MWSFD_GetMaxAlpha. */
+   @bug: for a handle that is not valid, the error report names MWSFD_GetMaxAlpha.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_00177750
 void func_00177750(int ply, int alpha) {
     if (func_00175E88(ply) == 0) {
@@ -30,7 +32,9 @@ void func_00177750(int ply, int alpha) {
     func_00193338(func_00176DD8(ply), alpha);
 }
 
-/* The highest alpha value of the player's effects; 0, after an error report, when the handle is not valid. */
+/* The highest alpha value of the player's effects; 0, after an error report, when the handle is not valid.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_001777B8
 int func_001777B8(int ply) {
     if (func_00175E88(ply) == 0) {

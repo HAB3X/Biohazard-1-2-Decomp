@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define D_0048B238 D_002122B8
 #define D_004F85C8 cd_base
@@ -57,6 +58,11 @@ const char D_00223538[] = "[libdbc.a = %d.%d, dbcman.irx = %d.%d]\n";
 
 const char D_00223560[] = "libdbc: SifDmaAddr %08x\n";
 
+/* Starts the controller library. The game calls it once at start-up. It connects to the three controller services on
+   the IOP (trying again until each is up), checks their version, and makes the lock that keeps sends one at a time.
+   Out: 1 when started (or already started), 0 when it failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
 int sceDbcInit(void)  {
     SemaParam sp;

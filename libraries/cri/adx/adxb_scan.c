@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxb_scan.c */
 /* CRI ADX decoder (ADXB): starting the library, freeing a handle, reading an ADX header and the server.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   Games: Both games. Versions: Japanese. */
 #define SKG_Init increment_adxb_key_module_reference_word_without_setup
 #define adxb_ahx_setextfunc ahxsetextfunc
 #include "cri/adxb_ob.h" /* Outbreak's layout */
@@ -19,7 +20,9 @@ int adxb_get_key(AdxbObj *adx, unsigned char ver, unsigned char type, int nsmpl,
                  unsigned short *k1, unsigned short *k2);
 
 /* Starts the expander and key parts and clears the 16 decoders. (DW4's ADXB_Finish has the same code around other
-   calls.) */
+   calls.)
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Finish
 void ADXB_Init(void) {
     ADXPD_Init();
@@ -27,7 +30,9 @@ void ADXB_Init(void) {
     memset(adxb_obj, 0, sizeof(adxb_obj));
 }
 
-/* Frees a decoder and its expander. */
+/* Frees a decoder and its expander.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Destroy
 void ADXB_Destroy(AdxbObj *rec) {
     if (rec != 0) {
@@ -40,7 +45,9 @@ void ADXB_Destroy(AdxbObj *rec) {
 }
 
 /* Reads an ADX or AHX header into the decoder: the format, the keys, the history, the loop and the volume and pan.
-   Returns where the data starts, 0 for a bad header and -1 for an AHX sound on a handle without an AHX decoder. */
+   Returns where the data starts, 0 for a bad header and -1 for an AHX sound on a handle without an AHX decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_DecodeHeaderAdx
 int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
     unsigned short dly1[2];
@@ -118,7 +125,9 @@ int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
     return hdrlen;
 }
 
-/* One server step of every decoder in use. */
+/* One server step of every decoder in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_ExecServer
 void ADXB_ExecServer(void) {
     AdxbObj *slot = adxb_obj;

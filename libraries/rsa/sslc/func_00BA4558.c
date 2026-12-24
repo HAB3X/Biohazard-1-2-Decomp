@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA4558.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_CTX_free: wipes the context's scratch numbers and frees the context if it was allocated.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4558.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA4558.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"

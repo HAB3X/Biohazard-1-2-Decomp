@@ -4,11 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
 
+/* Moves the drive's laser to a block of the disc without reading, so a later read starts sooner. In: `lbn`, the
+   block's number. Out: 1 when the move was started, 0 when the drive was not ready.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdSeek.c sceCdSeek
 int sceCdSeek(unsigned int lbn) {
     int *send = _sceCd_ncmdsdata;

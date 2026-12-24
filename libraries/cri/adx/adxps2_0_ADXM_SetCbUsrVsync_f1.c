@@ -4,11 +4,14 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/adx_ps2.h"
 
-/* Sets the user's vertical blank callback (server type 1, slot 0). */
+/* Sets the user's vertical blank callback (server type 1, slot 0).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetCbUsrVsync
 void ADXM_SetCbUsrVsync(SvmSvrFunc func, void *object)  {
     SVM_SetCbSvrId(1, 0, func, object);

@@ -8,12 +8,16 @@
 
 void func_0015D820(void *rna, int ch, int pan);
 
-/* Nothing to start. */
+/* Nothing to start.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0() {
 }
 
-/* Sets the pan of the renderer's channel ch. */
+/* Sets the pan of the renderer's channel ch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A8
 void func_001493A8(void *rna, int ch, int pan) {
     func_0015D820(rna, ch, pan);

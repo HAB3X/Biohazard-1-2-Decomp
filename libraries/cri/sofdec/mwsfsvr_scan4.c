@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define MWSFSEE_ChkSupply func_0015F7F8
 #define mwlSfdExecDecSvrPlaying func_00163930
@@ -69,7 +70,9 @@ int SFD_SetConcatPlay(void *sfd);
 void mwsfsvr_SyncStartSst(MwsfdPly *ply);
 int mwsfsvr_StartStream(MwsfdPly *ply);
 
-/* SFD prepared (state 3) and the SST input stopped or its SJ empty: starts SFD. */
+/* SFD prepared (state 3) and the SST input stopped or its SJ empty: starts SFD.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst
 void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
@@ -92,7 +95,9 @@ void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
     }
 }
 
-/* Starts the read of the player's file range on its stream; 1, or -1 when the stream is in error or will not start. */
+/* Starts the read of the player's file range on its stream; 1, or -1 when the stream is in error or will not start.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm
 int mwsfsvr_StartStream(MwsfdPly *ply) {
     SfdSj *sj;
@@ -121,7 +126,9 @@ void mwsfsvr_UnlockEtc(int lock);
 void mwsfsvr_StartPlayback(MwsfdPly *ply);
 
 /* The server's step for a player still preparing: starts the file read when one is waiting, starts playback, and
-   marks the player prepared once its SFD handle is ready or playing. */
+   marks the player prepared once its SFD handle is ready or playing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00348d58.c mwlSfdExecDecSvrPrep
 void mwlSfdExecDecSvrPrep(MwsfdPly *ply) {
     int pending = ply->stmReq;

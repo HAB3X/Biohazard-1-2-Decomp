@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc.c */
 /* CRI ADX encoder (ADXSJE): ending the library, taking an encoder and the server.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 #include "cri/adxenc.h"
 #include "cri/string_2.h"
@@ -68,7 +69,9 @@ AdxEnc adxsje_obj[8] = {0};
 int ADXKEY_Finish(void);
 PredictFilt *pflt_create(int nsmpl);
 
-/* Ends the key part and clears the 8 encoders. */
+/* Ends the key part and clears the 8 encoders.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
 void ADXSJE_Finish(void) {
     ADXKEY_Finish();
@@ -76,7 +79,9 @@ void ADXSJE_Finish(void) {
 }
 
 /* Takes a free encoder for nch input streams and one output stream, with the defaults: 4-bit ADX at 44100 Hz in 18-byte
-   blocks, a cutoff of 500 and no loop. 0 when all 8 are taken. */
+   blocks, a cutoff of 500 and no loop. 0 when all 8 are taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Create
 AdxEnc *ADXSJE_Create(int nch, SfdSj **in, SfdSj *out) {
     AdxEnc *e;
@@ -133,7 +138,9 @@ AdxEnc *ADXSJE_Create(int nch, SfdSj **in, SfdSj *out) {
     return e;
 }
 
-/* One server step of every encoder in use. */
+/* One server step of every encoder in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer
 void ADXSJE_ExecServer(void) {
     int i;

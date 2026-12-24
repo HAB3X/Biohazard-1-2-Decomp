@@ -3,7 +3,8 @@
 /* From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libkernl_00310048.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libkernl_00310048.c.
@@ -53,6 +54,10 @@ extern struct KS { int pad[7]; volatile int cur; /* the timer handler running no
 
 extern struct KS D_00367118_f asm("g_Timer");
 
+/* Sets or changes the function a timer counter calls when it reaches a chosen time. It checks the counter's number
+   is valid and that the counter is not the one being handled right now. Out: 0, or an error code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_00310670
 int func_00310670(int id, long long time, void (*handler)(), void *arg)  {
     struct AL *p = (struct AL *)(((unsigned int)id >> 10) << 6);
@@ -77,6 +82,9 @@ int func_00310670(int id, long long time, void (*handler)(), void *arg)  {
     return 0;
 }
 
+/* Turns a count of bus clock ticks into seconds and microseconds (the bus clock ticks 147,456,000 times a second).
+   Games: Both games.
+   Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_003107e8
 void func_003107e8(unsigned long clock, int *sec, int *usec)  {
     int s = func_00312db8(clock, 147456000);
@@ -86,6 +94,9 @@ void func_003107e8(unsigned long clock, int *sec, int *usec)  {
         *usec = func_00312db8((clock - (unsigned long)(unsigned int)s * 147456000) * 1000000, 147456000);
 }
 
+/* Turns seconds and microseconds into a count of bus clock ticks.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_00310890
 unsigned long func_00310890(unsigned int s, unsigned int u)  {
     unsigned long x = (unsigned long)s * 147456000;
@@ -94,6 +105,10 @@ unsigned long func_00310890(unsigned int s, unsigned int u)  {
 
 extern float __floatdisf(long);
 
+/* Turns a count of bus clock ticks into a frequency: how many times a second something lasting that many ticks would
+   happen.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_00310900
 float func_00310900(unsigned long x)  {
     float d;

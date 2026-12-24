@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > alga.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alga.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alga.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/alga.c
 /*
@@ -12,7 +13,9 @@
 /* Walks the list of candidates: for each one that matches in (tag, mode) it fetches the key info,
  * if any, and tries slot->instantiate. On the first success it installs the methods of the entry in
  * the slot and returns 0. BE_ALLOC, BE_HARDWARE and BE_CANCEL are fatal; any other error is kept and the walk goes on.
- * BE_METHOD_NOT_IN_CHOOSER: no candidate was tried. */
+ * BE_METHOD_NOT_IN_CHOOSER: no candidate was tried.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int initArg,
                      AlgaEntry **chooser, void *surrender)
 {
@@ -50,7 +53,9 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
     return status;
 }
 
-/* Codes 8 and 14 fall into the default. */
+/* Codes 8 and 14 fall into the default.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ConvertAlgaeError(int status)
 {
     switch (status) {

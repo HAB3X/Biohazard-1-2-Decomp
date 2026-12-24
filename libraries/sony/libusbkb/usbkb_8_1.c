@@ -3,7 +3,8 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/usbkb/usbkb_8.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define D_0048AB18 semaid_rpc
 #define D_004A4D80 D_00238E18
@@ -41,6 +42,11 @@ extern void WaitSema(int s);
 
 extern int scePrintf(char* fmt, ...);
 
+/* Throws away the keys waiting to be read from one keyboard, both in the driver and in the library. The lobby does
+   this when a typing box opens, so old key presses do not appear in it. In: `port`, which keyboard. Out: 0 when
+   sent, -1 not started, -11 no such keyboard, -2 sending failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_8.c sceUsbKbClearRbuf
 int sceUsbKbClearRbuf(unsigned int port)  {
     E223FF0* e;

@@ -11,7 +11,9 @@
 
 extern int D_005359A8;
 
-/* Resets the counter used by SJCRS_BeginSvr and SJCRS_EndSvr. */
+/* Resets the counter used by SJCRS_BeginSvr and SJCRS_EndSvr.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/ps2rna/obj_0015E5E0.gcc.c func_0015E788
 void func_0015E788(void) {
     D_005359A8 = 0;

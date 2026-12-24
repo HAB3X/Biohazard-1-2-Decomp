@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > pem > pem_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib.c).
    PEM decryption: parsing the Proc-Type and DEK-Info header lines into a cipher and IV, and decrypting the data with
-   a key derived from the passphrase. */
+   a key derived from the passphrase.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/pem/pem_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

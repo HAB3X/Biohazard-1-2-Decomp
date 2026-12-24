@@ -31,7 +31,9 @@ extern AdxXpnd adxpd_obj[16];
 
 extern void *memset(void *destination, int value, unsigned long size);
 
-/* Ends the expander: clears its 16 handles. */
+/* Ends the expander: clears its 16 handles.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_xpnd.c fn_8004E4AC
 void ADXPD_Finish(void) {
     memset(adxpd_obj, 0, sizeof(adxpd_obj));

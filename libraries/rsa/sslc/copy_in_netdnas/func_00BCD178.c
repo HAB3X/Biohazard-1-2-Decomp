@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCD178.c */
 /* netdnas: initialises the SSL library: its features, algorithms, certificate setup, big numbers and default random
-   generator. */
+   generator.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/types_5.h"
 
@@ -14,7 +15,9 @@ extern s32 func_006F0D80(const void *source); /* R_rand_set_default */
 extern s32 func_0070B020(void);               /* SSL_enable_time */
 
 /* likely: SSL_library_init (high; same instructions as nethttp's SSL_library_init; name held: already a symbol of
-   the game) */
+   the game)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BCD178.c func_00BCD178
 s32 func_006FD130(void) {
     func_006FF258();

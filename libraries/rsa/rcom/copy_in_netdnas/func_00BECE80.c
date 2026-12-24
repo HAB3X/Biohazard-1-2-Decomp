@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BECE80.c */
-/* netdnas: adds a made info to a key's cache under its info type. */
+/* netdnas: adds a made info to a key's cache under its info type.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

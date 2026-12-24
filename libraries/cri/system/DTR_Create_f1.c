@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > system > DTR_Create_f1.c */
 /* CRI DTR: data transfers between two stream joints (SJ).
-   From a matched decomp.me scratch (decomp.me/scratch/Vw9SM). */
+   From a matched decomp.me scratch (decomp.me/scratch/Vw9SM).
+   Games: File 1 only. Versions: Japanese. */
 #define NULL 0
 #define DTR_MAX_OBJ 32
 
@@ -47,7 +48,9 @@ void SJCRS_Lock(void);
 void SJCRS_Unlock(void);
 void scePrintf(const char *fmt, ...);
 
-/* Takes a free transfer (NULL when all 32 are in use) and sets it up from sj to arg1, 0x40 bytes a block. */
+/* Takes a free transfer (NULL when all 32 are in use) and sets it up from sj to arg1, 0x40 bytes a block.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME Vw9SM.c DTR_Create
 DTR DTR_Create(SJ sj, SJ arg1) {
     DTR dtr;

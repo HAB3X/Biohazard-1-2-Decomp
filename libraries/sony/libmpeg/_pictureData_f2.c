@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libmpeg > _pictureData_f2.c */
 /* Sony's MPEG library (libmpeg): decoding the slices of one picture.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission):
-   src/sony/libmpeg/mpc.c. */
+   src/sony/libmpeg/mpc.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "sdk/libmpeg.h"
 #define D9_CHCR (*(volatile unsigned int *)0x1000d400)
 
@@ -13,7 +14,9 @@ int _waitBdec(_sceMpegDecoder *dec);
 int _slice0(_sceMpegDecoder *dec, int MBAmax);
 
 /* Decodes the picture's slices, waits for the decoder and the transfers, and moves the last macroblock into place. 1
-   when the picture is complete, 4 when decoding was broken off, else 0. */
+   when the picture is complete, 4 when decoding was broken off, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _pictureData
 int _pictureData(_sceMpegDecoder *dec) {
     int MBAmax;

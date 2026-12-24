@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* FILE 2 ONLY | libraries > open source > newlib > copy in insdnas > pagealloc_f2.c */
-/* INSDNAS.BIN (File 2): the page allocator under the installer's heap. */
+/* INSDNAS.BIN (File 2): the page allocator under the installer's heap.
+   Games: File 2 only. Versions: Japanese. */
 #include "http/types_5.h"
 
 #define NULL 0
@@ -34,7 +35,9 @@ extern u32 D_006E0B08;      /* most pages allocated */
 void *memset(void *dst, s32 c, u32 n);
 void func_006B01C8(PageSpan *span);
 
-/* Takes `pages` pages from the top of the arena; 0 if it or the state table is full. */
+/* Takes `pages` pages from the top of the arena; 0 if it or the state table is full.
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 func_006AF320(u32 pages) {
     u32 old = D_006E0A88;
     u32 top = old + (pages << D_006E0A90);
@@ -47,7 +50,9 @@ u32 func_006AF320(u32 pages) {
     return ((top + D_006E0AA0) >> D_006E0A90) - D_006E0AA4 < D_006E0AB0 ? old : 0;
 }
 
-/* Hands out whole pages for `size` bytes: the first free span big enough, else new pages from the arena. */
+/* Hands out whole pages for `size` bytes: the first free span big enough, else new pages from the arena.
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 func_006AF398(u32 size) {
     PageSpan *span;
     PageSpan *used = NULL;
@@ -131,7 +136,9 @@ void *func_006AF928(u32 size);
 #define MAP_BITS (8 * sizeof(u32))
 
 /* Takes a page and makes it a slab of 1 << shift byte blocks, at the head of its size's list (the list heads are
-   the first entries of the page state table): phkmalloc's malloc_make_chunks. */
+   the first entries of the page state table): phkmalloc's malloc_make_chunks.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 slab_new(s32 shift) {
     Slab *slab;
     u32 page;
@@ -183,7 +190,9 @@ static inline s32 slab_new(s32 shift) {
     return 1;
 }
 
-/* Hands out a block of the smallest power of two that holds size bytes, 16 at least. */
+/* Hands out a block of the smallest power of two that holds size bytes, 16 at least.
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 func_006AF5A8(u32 size) {
     u32 shift;
     u32 n;

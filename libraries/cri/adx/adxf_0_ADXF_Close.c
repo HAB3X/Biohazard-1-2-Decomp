@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_Close.c */
 /* CRI ADXF: closing a file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -31,7 +32,9 @@ struct AdxfHandle {
 
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 
-/* Closes a file: stops its read, frees its stream and clears the handle. */
+/* Closes a file: stops its read, frees its stream and clears the handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Close
 void ADXF_Close(AdxfHandle *adxf) {
     void *stm;

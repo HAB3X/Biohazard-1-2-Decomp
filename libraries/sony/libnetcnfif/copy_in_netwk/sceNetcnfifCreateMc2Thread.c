@@ -12,6 +12,10 @@ extern void initialize_mc2_socket(void);
 extern int sceNetcnfifCreateCallbackThread(void*,void*,int,int);
 extern char D_006B8640[];
 
+/* Starts the worker that lets the settings driver on the IOP read memory cards through the main processor, giving it
+   the open, read and close steps to use. Out: the worker's number, or below 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BCA88.c sceNetcnfifCreateMc2Thread
 int sceNetcnfifCreateMc2Thread(int arg) {
  struct {int v; void (*a)(void),(*b)(void),(*c)(void);} callbacks;

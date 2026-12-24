@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_dirstr_f2.c */
 /* insdnas: the BER and DER handlers of the ASN.1 DirectoryString choice and the DER encoders of the BIT STRING, from
    the RSA RCOM library (the bodies are the library's own; netdnas builds the same code). The four type names the
-   DirectoryString handlers copy into the error field are strings of the overlay's data, named by address. */
+   DirectoryString handlers copy into the error field are strings of the overlay's data, named by address.
+   Games: File 2 only. Versions: Japanese. */
 
 #define BERDecodeDirectoryString func_006B8B90
 #define DEREncodeDirectoryString func_006B8CA8
@@ -30,7 +31,9 @@ typedef struct DerStringIn {
 
 /* The decoding half: from the tag, contents and byte length of the element to {tag, count, data}. 2184 for a tag
    that is not allowed or a length that is not a multiple of the unit; the name of the type then also goes to
-   decodeFieldName. */
+   decodeFieldName.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeDirectoryString
 int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 {
@@ -88,7 +91,9 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 
 /* The encoding half: nothing is emitted when `in` is 0, its tag differs or its data is 0. The length is count * 4 for
    UniversalString (28), count * 2 for BMPString (30), count for the others. When ASN_AddElement fails, the name of the
-   type goes to encodeFieldName; the status is ASN_AddElement's. */
+   type goes to encodeFieldName; the status is ASN_AddElement's.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeDirectoryString
 int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerStringIn *in)
 {
@@ -147,7 +152,9 @@ int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagByte
 
 /* As DEREncodeBitString, but first trims the trailing zero bits (a named bit string drops the bits after the last 1),
    updating the length and the unused count. An all-zero string becomes one content byte 0, without the unused-count
-   byte. */
+   byte.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeNamedBitString
 int DEREncodeNamedBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {
@@ -197,7 +204,9 @@ plain_full:
 }
 
 /* Encodes a BIT STRING: the unused-bit count first, then the bytes, the last one with its unused bits cleared. 2052
-   when the count is 8 or more, or is not 0 for an empty string. */
+   when the count is 8 or more, or is not 0 for an empty string.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBitString
 int DEREncodeBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {

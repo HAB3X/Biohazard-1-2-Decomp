@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre.c */
 /* CRI Sofdec player, creation: how much work memory a player needs, checking its parameters, and the user's memory
    functions.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfmpv.h"
 
@@ -19,7 +20,9 @@ extern char E3012100_M1V_Decode_is_not_support_yet[];
 extern char E3012101_Buffer_format_is_invalid[];
 
 /* The sizes of the input buffer, the sound buffer and the decoder's work areas, from the highest bit rate, the
-   number of buffered frames and the movie type. */
+   number of buffered frames and the movie type.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkStmBuf
 void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *f1, int *xBuf, int *mpv0, int *mpv1,
                               int *mpv2) {
@@ -54,7 +57,9 @@ void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *f1, int *xBuf, i
     }
 }
 
-/* The size of a frame, and of its colour planes: half the width rounded up to 32, half the height. */
+/* The size of a frame, and of its colour planes: half the width rounded up to 32, half the height.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcFrmRes
 void mwsfcre_CalcFrmRes(MwsfdCreInf *cprm, int *width, int *height, int *halfWidth, int *halfHeight) {
     int w = cprm->maxWidth;
@@ -68,7 +73,9 @@ void mwsfcre_CalcFrmRes(MwsfdCreInf *cprm, int *width, int *height, int *halfWid
 
 void mwsfcre_CalcWorkFrmBuf(MwsfdCreInf *cprm, int *frmSize, int *picBufSize);
 
-/* The Sofdec library's number for a frame buffer format of the player. */
+/* The Sofdec library's number for a frame buffer format of the player.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_ConvBufFmtFromMwsfd
 int mwsfcre_ConvBufFmtFromMwsfd(int format) {
     int result;
@@ -88,13 +95,17 @@ int mwsfcre_ConvBufFmtFromMwsfd(int format) {
     return result;
 }
 
-/* The bytes mwPlyCalcWorkSfd adds to allow for alignment. */
+/* The bytes mwPlyCalcWorkSfd adds to allow for alignment.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_GetAlignMargin
 int mwsfcre_GetAlignMargin(void) {
     return 256;
 }
 
-/* The size of the player's own work area: input, sound, decoder and frame buffers. */
+/* The size of the player's own work area: input, sound, decoder and frame buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCalcWorkSfd
 int mwPlyCalcWorkSfd(MwsfdCreInf *cprm) {
     int inBuf, f1, xBuf, mpv0, mpv1, mpv2;
@@ -120,7 +131,9 @@ int mwPlyCalcWorkSfd(MwsfdCreInf *cprm) {
     return size + 0x800;
 }
 
-/* The size of the effects' work area, with a buffer for additional information if that is in use. */
+/* The size of the effects' work area, with a buffer for additional information if that is in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCalcWorkCompo
 int mwPlyCalcWorkCompo(MwsfdCreInf *cprm) {
     int size = MWSFSFX_CalcHnWorkSiz(cprm->maxWidth, cprm->maxHeight);
@@ -131,7 +144,9 @@ int mwPlyCalcWorkCompo(MwsfdCreInf *cprm) {
     return size;
 }
 
-/* The whole work memory a player with these parameters needs; 0 without parameters. */
+/* The whole work memory a player with these parameters needs; 0 without parameters.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCalcWorkCprmSfd
 int mwPlyCalcWorkCprmSfd(MwsfdCreInf *cprm) {
     int size;
@@ -146,7 +161,9 @@ int mwPlyCalcWorkCprmSfd(MwsfdCreInf *cprm) {
 
 void mwsfcre_AttachPicUsrBuf(MwsfdPly *ply);
 
-/* Ends a Sofdec handle and reports an error. */
+/* Ends a Sofdec handle and reports an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_DestroySfd
 void MWSFCRE_DestroySfd(void *sfd) {
     if (SFD_Destroy(sfd) != 0) {
@@ -156,7 +173,9 @@ void MWSFCRE_DestroySfd(void *sfd) {
 }
 
 /* Stops the player's Sofdec handle and gives it the error function and the picture user buffer again; -1 on an
-   error. */
+   error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_ResetSfdHn
 int MWSFCRE_ResetSfdHn(MwsfdPly *ply) {
     void *sfd = ply->sfd;
@@ -174,7 +193,9 @@ int MWSFCRE_ResetSfdHn(MwsfdPly *ply) {
     return 0;
 }
 
-/* -1 when no work area is given and the user's malloc and free functions are not both set, otherwise 0. */
+/* -1 when no work area is given and the user's malloc and free functions are not both set, otherwise 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_IsOkUsrMalloc
 int mwsfcre_IsOkUsrMalloc(MwsfdCreInf *cprm) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
@@ -189,7 +210,9 @@ int mwsfcre_IsOkUsrMalloc(MwsfdCreInf *cprm) {
     return result;
 }
 
-/* 0 when the parameters ask for a bare MPEG-1 video stream or for an unknown buffer format. */
+/* 0 when the parameters ask for a bare MPEG-1 video stream or for an unknown buffer format.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_IsOkCprm
 int mwsfcre_IsOkCprm(MwsfdCreInf *cprm) {
     int ok = 1;
@@ -206,7 +229,9 @@ int mwsfcre_IsOkCprm(MwsfdCreInf *cprm) {
 }
 
 /* The movie type from its header: 1 for a system stream with sound, 3 for one without, 2 for a bare video stream,
-   otherwise 0. */
+   otherwise 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_DecideFtypeByHdrInf
 int mwsfcre_DecideFtypeByHdrInf(SfdAnaInf *inf) {
     int kind = 0;
@@ -223,7 +248,9 @@ int mwsfcre_DecideFtypeByHdrInf(SfdAnaInf *inf) {
     return kind;
 }
 
-/* Registers the user's malloc and free functions and their argument. */
+/* Registers the user's malloc and free functions and their argument.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlySetMallocFn
 void mwPlySetMallocFn(void *(*mallocFn)(void *obj, int size), void (*freeFn)(void *obj, void *ptr),
                          void *obj) {
@@ -234,7 +261,9 @@ void mwPlySetMallocFn(void *(*mallocFn)(void *obj, int size), void (*freeFn)(voi
     work->mallocObj = obj;
 }
 
-/* Takes memory through the user's malloc function. */
+/* Takes memory through the user's malloc function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_UsrMalloc
 void *mwsfcre_UsrMalloc(int size) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
@@ -242,12 +271,16 @@ void *mwsfcre_UsrMalloc(int size) {
     return work->mallocFn(work->mallocObj, size);
 }
 
-/* Nothing to do: the player's own work area is given back as a whole. */
+/* Nothing to do: the player's own work area is given back as a whole.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_OrgFree
 void mwsfcre_OrgFree(MwsfdPly *ply, void *ptr) {
 }
 
-/* Gives memory back through the user's free function. */
+/* Gives memory back through the user's free function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_UsrFree
 void mwsfcre_UsrFree(void *ptr) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();

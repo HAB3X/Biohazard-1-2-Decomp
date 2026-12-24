@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_adxt_start_sj.c */
 /* CRI ADX player: starting on an input stream.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
 extern int adxt_vsync_cnt;
 
-/* Starts decoding from sji: empties the outputs and clears the play counts. */
+/* Starts decoding from sji: empties the outputs and clears the play counts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_start_sj
 void adxt_start_sj(AdxtObj *adxt, SfdSj *sji) {
     int i;

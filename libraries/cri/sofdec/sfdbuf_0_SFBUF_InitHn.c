@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_0_SFBUF_InitHn.c */
 /* CRI Sofdec buffers (SFBUF): setting up a handle's eight buffers.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfbuf_MakeBufPtr(char **areas, int *sizes, char *base);
@@ -11,7 +12,9 @@ void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
 void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
 
 /* Sets up the eight buffers: three ring buffers with stream joints, two frame buffers, two audio rings and the user
-   outputs. */
+   outputs.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_InitHn
 int SFBUF_InitHn(void *sfd, SfdBufEnt *ents, SfdCrePrm *prm) {
     SfdPly *h = sfd;

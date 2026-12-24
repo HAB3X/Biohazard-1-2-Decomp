@@ -6,19 +6,25 @@
 #define func_0013F860 ADXAMP_SetFrmPrd
 #define func_0013F868 ADXAMP_GetFrmPrd
 
-/* The length of a measured frame in seconds. */
+/* The length of a measured frame in seconds.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0013F7B0.gcc.c func_0013F858
 float func_0013F858(char *amp) {
     return *(float *)(amp + 36);
 }
 
-/* Sets the frame period. */
+/* Sets the frame period.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0013F7B0.gcc.c func_0013F860
 void func_0013F860(char *amp, float frmprd) {
     *(float *)(amp + 40) = frmprd;
 }
 
-/* The frame period. */
+/* The frame period.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0013F7B0.gcc.c func_0013F868
 float func_0013F868(char *amp) {
     return *(float *)(amp + 40);

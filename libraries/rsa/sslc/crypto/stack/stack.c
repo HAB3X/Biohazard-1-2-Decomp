@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > stack > stack.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (stack.c).
-   sk_move, sk_push and sk_unshift: moving an item to an end and inserting at either end. */
+   sk_move, sk_push and sk_unshift: moving an item to an end and inserting at either end.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/stack/stack.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -77,7 +78,9 @@
 #endif
 #include <errno.h>
 
-/* SSL-C: moves the element at loc to the end of the stack. */
+/* SSL-C: moves the element at loc to the end of the stack.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_move
 int sk_move(st, loc, to_end)
 STACK *st;

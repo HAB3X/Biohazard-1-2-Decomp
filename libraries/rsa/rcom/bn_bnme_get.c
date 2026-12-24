@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_bnme_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_bnme.c).
-   BN_bnme_get: the method for a modulus size, preferring an entry not marked as a fallback. */
+   BN_bnme_get: the method for a modulus size, preferring an entry not marked as a fallback.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_bnme_array D_00720230
@@ -15,7 +16,9 @@ extern BNME_ENTRY g_bnme_array[BNME_MAX];
 extern int g_bnme_count;
 
 /* Returns the getter of the first entry whose range holds bits (words unless flags has 0x2); a
- * soft entry is remembered and the search goes on. */
+ * soft entry is remembered and the search goes on.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_get
 void *BN_bnme_get(int bits, int flags) {
     int i;

@@ -14,7 +14,9 @@ typedef struct {
     Sint32 count;
 } SftmrTsum;
 
-/* Adds a time to the total, counts it, and keeps it when it is the shortest or longest so far. */
+/* Adds a time to the total, counts it, and keeps it when it is the shortest or longest so far.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME aSe2o.c UTY_AddTsum
 void UTY_AddTsum(SftmrTsum* tsum, Sint64 delta) {
     tsum->current += delta;

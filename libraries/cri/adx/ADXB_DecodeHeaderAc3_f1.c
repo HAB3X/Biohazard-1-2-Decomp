@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_DecodeHeaderAc3_f1.c */
 /* CRI ADX decoder: the header step for AC-3 data.
-   From a matched decomp.me scratch (decomp.me/scratch/vJ0yf). */
+   From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   Games: File 1 only. Versions: Japanese. */
 
 typedef int s32;
 typedef s32 ptrdiff_t;
@@ -93,7 +94,9 @@ typedef struct {
 typedef ADXB_OBJ* ADXB;
 
 /* Sets the decoder up for AC-3 data, which has no header to read: 16 bits, 48,000 Hz, blocks of 0x7F bytes and 0x600
-   samples. 0 when the decoder has no AC-3 part (unkBC), else 1. */
+   samples. 0 when the decoder has no AC-3 part (unkBC), else 1.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_DecodeHeaderAc3
 Sint32 ADXB_DecodeHeaderAc3(ADXB adxb, void* arg1, Sint32 arg2) {
     if (adxb->unkBC == 0) {

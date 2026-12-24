@@ -4,7 +4,8 @@
    exponentiation of the word method, run on word arrays. The exponent program (BN_gen_exp_bits) is a 4-byte header,
    whose byte 3 is the size of the window table, then (idx, nsq) byte pairs: nsq squarings, then a multiplication by
    val[idx >> 1]; (0, 0) ends it and (1, 0) multiplies by the base into the result. BN_CTX.surrender, when set, is
-   polled with code 0xFF and a counter after each multiplication, and with -1 at the end. */
+   polled with code 0xFF and a counter after each multiplication, and with -1 at the end.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -22,7 +23,9 @@ typedef struct bn_op_st {
 } BN_OP;
 
 /* @bug: when the final poll returns non-zero the code jumps back to the poll, looping while the callback keeps
-   refusing; and the return for a missing exponent program leaves ctx->tos advanced. */
+   refusing; and the return for a missing exponent program leaves ctx->tos advanced.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_modexp_word.c bn_mod_exp_word
 int bn_mod_exp_word(mectx, r, a, p, ctx)
 BN_ME_WORD *mectx;

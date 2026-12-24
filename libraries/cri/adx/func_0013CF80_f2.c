@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > adx > func_0013CF80_f2.c */
 /* CRI LSC stream lists: how much of a stream was read.
-   From a matched decomp.me scratch (decomp.me/scratch/DUqSq). */
+   From a matched decomp.me scratch (decomp.me/scratch/DUqSq).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 
 typedef char Sint8;
@@ -50,7 +51,9 @@ extern char D_0021F058[];
 void LSC_CallErrFunc(const Char8 *format, ...);
 
 /* The sectors read of the stream with the id stm_id. 0, after an error report, when the list is NULL or has no such
-   stream. */
+   stream.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME DUqSq.c LSC_GetStmRdSct
 Sint32 LSC_GetStmRdSct(LSC lsc, Sint32 stm_id) {
     Sint32 i;

@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/yt8IM): yt8IM.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define FALSE (0)
 #define TRUE (1)
@@ -45,7 +46,9 @@ SFD_VIDEO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
 /* Reads a video stream's picture size from a Sofdec header: 12 bits of width, then 12 of height. Returns 0 for
-   another kind of stream or an unknown one. */
+   another kind of stream or an unknown one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME yt8IM.c SFH_AnlyElemPicSz
 Sint32 SFH_AnlyElemPicSz(Sfh sfh, Uint8 stream_id, Sint32 *pic_width, Sint32 *pic_height)  {
     SfhPicDimensions *pic_size;

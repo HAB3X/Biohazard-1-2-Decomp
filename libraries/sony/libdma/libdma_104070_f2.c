@@ -10,7 +10,9 @@ extern void WaitDma(DmaChan *);
 
 extern unsigned int CheckAddress(void *);
 
-/* Waits until the DMA channel is free, then sends qwc quadwords from addr through it in interleave mode. */
+/* Waits until the DMA channel is free, then sends qwc quadwords from addr through it in interleave mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendI
 void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
     unsigned int a = CheckAddress(addr);

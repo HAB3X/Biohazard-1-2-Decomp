@@ -4,12 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #define ADXT_GetDrctLvl func_0012C630
 #include "cri/adxrna.h"
 
-/* func_0012C630 in Outbreak: always returns 0; ADXT_GetStatPauseAll passes it on. */
+/* func_0012C630 in Outbreak: always returns 0; ADXT_GetStatPauseAll passes it on.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl
 int ADXT_GetDrctLvl(AdxtObj *adxt)  {
     return 0;

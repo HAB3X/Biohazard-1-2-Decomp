@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -53,6 +54,10 @@ extern TtyInfo tinfo;
 
 extern u_char wbuf[TTY_BUFSZ];
 
+/* Sends text to the developer's debug console, in packets. Out: how many characters went, or -1 when a send is
+   already under way.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyWrite
 int sceTtyWrite(char *buf, int n)  {
     int written = 0;

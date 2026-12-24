@@ -16,7 +16,9 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
 
 extern Sint32 adx_decode_output_mono_flag;
 
-/* Decodes blocks of stereo ADX, mixed down to mono when the mono switch is on. */
+/* Decodes blocks of stereo ADX, mixed down to mono when the mono switch is on.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME F2byP.c ADX_DecodeSteFloat
 Sint32 ADX_DecodeSteFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r, Sint16 *dly_r,
                           Sint16 k0, Sint16 k1)  {

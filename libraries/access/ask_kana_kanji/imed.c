@@ -5,7 +5,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imed.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 typedef struct KH KH;
@@ -48,14 +49,18 @@ int api_funcent();
 void free_hchar();
 void init_roman();
 
-/* Empties the word being collected. */
+/* Empties the word being collected.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023ED70
 void clear_prevwd(void) {
     prev_yomi[0] = 0;
 }
 
 /* Puts the clause at pos, shown as candidate kh, in the word being collected: after what is there when cont is 0,
-   in its place otherwise. Drops the word when the typed text ends before len characters. */
+   in its place otherwise. Drops the word when the typed text ends before len characters.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023ED80
 void add_prevwd(int pos, int len, KH *kh, int cont) {
     u8 *yomi;
@@ -77,7 +82,9 @@ void add_prevwd(int pos, int len, KH *kh, int cont) {
     meantosjis(meanbuf, tango, kouho_makedisp(pos, len, kh, meanbuf));
 }
 
-/* Makes a word record, class 0x19, of the len characters typed at pos and the text candidate kh shows for them. */
+/* Makes a word record, class 0x19, of the len characters typed at pos and the text candidate kh shows for them.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023EE70
 WD *raw_newwd(int pos, int len, KH *kh) {
     strncpy(yomi_buf, kana_ustr + pos, len);
@@ -92,7 +99,9 @@ WD *raw_newwd(int pos, int len, KH *kh) {
     return &newwd_219;
 }
 
-/* Asks the input method to convert the typed kana (request 19). */
+/* Asks the input method to convert the typed kana (request 19).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023EF50
 void apiask_19_Henkan(int a, int b, int c) {
     int req[4];
@@ -104,7 +113,9 @@ void apiask_19_Henkan(int a, int b, int c) {
     api_funcent(req);
 }
 
-/* Asks for the previous candidate (request 20). */
+/* Asks for the previous candidate (request 20).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023EF80
 void apiask_20_PrevKouho(int a, int b) {
     int req[3];
@@ -115,7 +126,9 @@ void apiask_20_PrevKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks for the next candidate (request 21). */
+/* Asks for the next candidate (request 21).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023EFB0
 void apiask_21_NextKouho(int a, int b) {
     int req[3];
@@ -126,7 +139,9 @@ void apiask_21_NextKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to accept the whole converted text (request 24). */
+/* Asks to accept the whole converted text (request 24).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023EFE0
 void apiask_24_AllKakutei(int a) {
     int req[2];
@@ -136,7 +151,9 @@ void apiask_24_AllKakutei(int a) {
     api_funcent(req);
 }
 
-/* Asks to accept the first clause only (request 25). */
+/* Asks to accept the first clause only (request 25).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F010
 void apiask_25_FirstKakutei(int a, int b, int c, int d, int e) {
     int req[6];
@@ -150,7 +167,9 @@ void apiask_25_FirstKakutei(int a, int b, int c, int d, int e) {
     api_funcent(req);
 }
 
-/* Asks to open the dictionary (request 28). */
+/* Asks to open the dictionary (request 28).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F050
 void apiask_28_OpenDic(void) {
     int req[1];
@@ -159,7 +178,9 @@ void apiask_28_OpenDic(void) {
     api_funcent(req);
 }
 
-/* Asks to make the chosen clause longer (request 33). */
+/* Asks to make the chosen clause longer (request 33).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F080
 void apiask_33_LongerKouho(int a, int b) {
     int req[3];
@@ -170,7 +191,9 @@ void apiask_33_LongerKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to make the chosen clause shorter (request 34). */
+/* Asks to make the chosen clause shorter (request 34).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F0B0
 void apiask_34_ShorterKouho(int a, int b) {
     int req[3];
@@ -181,7 +204,9 @@ void apiask_34_ShorterKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to choose the previous clause (request 35). */
+/* Asks to choose the previous clause (request 35).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F0E0
 void apiask_35_PrevBunsetu(int a, int b) {
     int req[3];
@@ -192,7 +217,9 @@ void apiask_35_PrevBunsetu(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to choose the next clause (request 36). */
+/* Asks to choose the next clause (request 36).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F110
 void apiask_36_NextBunsetu(int a, int b) {
     int req[3];
@@ -203,7 +230,9 @@ void apiask_36_NextBunsetu(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to convert the first clause to katakana (request 37). */
+/* Asks to convert the first clause to katakana (request 37).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F140
 void apiask_37_FirstHenkanToKata(int a, int b) {
     int req[3];
@@ -214,7 +243,9 @@ void apiask_37_FirstHenkanToKata(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to convert the first clause to hiragana (request 38). */
+/* Asks to convert the first clause to hiragana (request 38).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F170
 void apiask_38_FirstHenkanToHira(int a, int b) {
     int req[3];
@@ -225,7 +256,9 @@ void apiask_38_FirstHenkanToHira(int a, int b) {
     api_funcent(req);
 }
 
-/* Clears everything typed: the typing buffers, all 80 characters' lists and the word being collected. */
+/* Clears everything typed: the typing buffers, all 80 characters' lists and the word being collected.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023F200
 void init_edit0(void) {
     init_roman();

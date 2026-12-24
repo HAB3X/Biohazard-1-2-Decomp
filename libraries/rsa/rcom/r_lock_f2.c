@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > r_lock_f2.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_lock.c). The locks and thread ids of RCOM (R_lock_*,
    R_thread_*, R_locked_add, R_lockid_new, R_lockids_free): the names of the 27 static locks and of the ones the
-   application adds, and the callbacks an application installs. */
+   application adds, and the callbacks an application installs.
+   Games: File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define lock_name_raw r_lock_get_name_unsafe
@@ -17,7 +18,9 @@ extern STACK *app_locks;
 char *lock_name_raw(int type);
 
 /* Returns the id of the lock with this name, adding the name to the application's locks when it is new; 0 when
-   memory runs out. */
+   memory runs out.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lockid_new
 #line 53
 

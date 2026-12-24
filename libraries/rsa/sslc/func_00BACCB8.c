@@ -4,7 +4,8 @@
    SSLCERT_do_application_cb: calls the certificate provider's function in slot 29 (SSL-C installs
    sslcert_do_application_verify_cb there, in SSLCERT_normal_setup); without one it reports a missing callback and
    returns 0.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BACCB8.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BACCB8.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error

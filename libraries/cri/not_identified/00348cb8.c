@@ -20,7 +20,8 @@
  *   sed -i 's/MWSFSVR_CheckForceSvrBdr/MWSFSVR_CheckForceSvrBdr/g' <this file>
  * The name is left as MWSFSVR_CheckForceSvrBdr here so the body stays verifiable against
  * today's monolith.
- */
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00348cb8.c MWSFSVR_CheckForceSvrBdr
 int MWSFSVR_CheckForceSvrBdr(int *a0) {
     if (a0[0x18] == 1) {

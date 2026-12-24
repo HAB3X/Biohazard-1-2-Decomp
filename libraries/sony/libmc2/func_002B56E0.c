@@ -15,6 +15,12 @@ extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
+/* Starts the job of listing the files in a folder of the memory card. The save screens use it to find the game's
+   saves. It returns at once. In: `a`, the connection; `name`, the folder or a pattern; `c`, `d`, `e`, `f`, where the
+   list goes, where to start, how many entries at most, and where to put the count. Out: 0 when started, or an error
+   code (name too long, card busy and so on).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B56E0.c sceMc2GetDirAsync
 int sceMc2GetDirAsync(int a, char *name, int c, int d, int e, int f) {
     if (D_00211F90 == 0) return 0x81018001;

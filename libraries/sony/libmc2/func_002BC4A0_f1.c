@@ -32,7 +32,9 @@ extern void sceMc2SifCallback(void);
 
 extern E2BB520 *SyncDma(int);
 
-/* Writes the data sent last to n pages (command 11); returns n, or 0 when it fails. */
+/* Writes the data sent last to n pages (command 11); returns n, or 0 when it fails.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC4A0.c _sceMcCoreWriteSameData
 int _sceMcCoreWriteSameData(int i, int sec, int n)  {
     int l;

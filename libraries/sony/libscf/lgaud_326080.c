@@ -18,6 +18,10 @@ extern signed char D_004914A8;
 
 extern char D_002323A8[];
 
+/* Gives the console's ROM version text (it says which model and region the console is). The text is read from the
+   console's ROM the first time and kept.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c GetRomName
 signed char *GetRomName(void)  {
     int temp_v0;
@@ -50,6 +54,10 @@ extern int IsT10K(void);
 
 extern unsigned char D_002176D4;
 
+/* Gives the language the owner chose in the console's own settings (Japanese, English, French and so on). The game
+   can use it to pick its language. On a developer's test console it gives a fixed value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c sceScfGetLanguage
 int sceScfGetLanguage(void)  {
     unsigned int c;

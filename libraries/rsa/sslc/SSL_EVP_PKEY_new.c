@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > SSL_EVP_PKEY_new.c */
 /* NETHTTP.BIN: SSL-C's SSL_EVP_PKEY_* names for EVP_PKEY's functions: each only calls the other.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdvd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdvd.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 void *EVP_PKEY_new(const char *arg);
 void EVP_PKEY_reference_inc(unsigned int pkey);

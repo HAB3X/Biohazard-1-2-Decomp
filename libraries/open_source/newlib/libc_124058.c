@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define D_00489738 _impure_ptr
 #define Newlib_Smakebuf __smakebuf
@@ -46,6 +47,10 @@ extern fpos_t Newlib_Sseek(void *, fpos_t, int);
 #define HASUB(fp) ((fp)->_ub._base != 0)
 #define FREEUB(fp) { if ((fp)->_ub._base != (fp)->_ubuf) _free_r(fp->_data, (char *)(fp)->_ub._base); (fp)->_ub._base = 0; }
 
+/* Moves the read/write position in a file (the C library's fseek), keeping what is already read into memory when the
+   new position lies inside it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_124058.c Libc_Fseek
 int Libc_Fseek(register FILE *fp, long offset, int whence)  {
     struct _reent *ptr;

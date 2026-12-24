@@ -3,7 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 2 only. Versions: Japanese. */
 
 #define D_004F85C8 cd_base
 #define D_004F8640 sif_buffer
@@ -24,7 +25,9 @@ void DPRINT(const char *fmt, ...);
 
 extern char D_0022A148[];
 
-/* Asks the IOP driver to initialize a socket; returns the driver's answer, or 0 when the call fails. */
+/* Asks the IOP driver to initialize a socket; returns the driver's answer, or 0 when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
 int sceDbcInitSocket(int a)  {
     D_004F8640[0] = a;
@@ -37,7 +40,9 @@ int sceDbcInitSocket(int a)  {
 
 extern char D_0022A168[];
 
-/* Asks the IOP driver to reset a socket; returns the driver's answer, or 0 when the call fails. */
+/* Asks the IOP driver to reset a socket; returns the driver's answer, or 0 when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
 int sceDbcResetSocket(int a)  {
     D_004F8640[0] = a;
@@ -50,7 +55,9 @@ int sceDbcResetSocket(int a)  {
 
 extern char D_0022A188[];
 
-/* Asks the IOP driver for the state of a socket's device; returns the driver's answer, or 0 when the call fails. */
+/* Asks the IOP driver for the state of a socket's device; returns the driver's answer, or 0 when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
 int sceDbcGetDeviceStatus(int a)  {
     D_004F8640[0] = a;

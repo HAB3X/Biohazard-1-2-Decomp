@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/types_7.h"
 
@@ -15,7 +16,9 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 
 /* merge_units: end func_0011E950 */
 
-/* merge_units: begin func_0011ED00 */
+/* merge_units: begin func_0011ED00
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_Sqrtf
 float Math_Sqrtf(float x)  {
 	const float one = 1.0, tiny = 1.0e-30;

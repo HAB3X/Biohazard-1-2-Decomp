@@ -20,6 +20,11 @@ extern char D_004986E8[];
 extern char D_00498728[];
 extern char D_00498768[];
 
+/* Decodes the movie until one picture is ready to show. This is the core of playing a movie: it reads headers,
+   decodes pictures, and stops when it has one to hand back, when the movie ends, or on an error. In: `mp`, the
+   movie. Out: 1 when a picture is ready, 0 at the end, -1 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010B690.c _getpic
 int _getpic(char *mp) {
     char *p;

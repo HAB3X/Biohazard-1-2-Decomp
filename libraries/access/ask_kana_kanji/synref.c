@@ -1,7 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > synref.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the dictionary's synonym references.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "common.h"
 
 typedef struct SYN {
@@ -18,7 +19,9 @@ u8 *next_wd(u8 *p, u8 *end);
 /* Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the
    longest reading length in *longest. Returns the new count.
    match: the parameter is the pointer that walks the entries, and the record's start is kept in a local of its own
-   for the header reads; with one variable for both, the header bytes are read into other registers. */
+   for the header reads; with one variable for both, the header bytes are read into other registers.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
     SYN *base;
     u8 *end;

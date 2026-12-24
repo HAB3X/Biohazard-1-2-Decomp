@@ -15,7 +15,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the movie's byte rate. 0 when the header is not one this version reads, or is older than version 0x6E. */
+/* Reads the movie's byte rate. 0 when the header is not one this version reads, or is older than version 0x6E.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME EPPaC.c SFH_AnlyByteRate
 Bool SFH_AnlyByteRate(SfhObj* sfh, Sint32* byte_rate) {
     Bool is_ok;

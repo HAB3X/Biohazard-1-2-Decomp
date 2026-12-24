@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_modular.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_modular.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_modular.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_modular.c
 /*
@@ -10,7 +11,9 @@
 #include "rcom/cmp.h"
 
 /* dst = (a + b) mod m for reduced a and b: one conditional subtraction, CMP_ModularReduce only as
- * the fallback. */
+ * the fallback.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ModAdd(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt t;
@@ -35,7 +38,9 @@ int CMP_ModAdd(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 }
 
 /* dst = (a - b) mod m: with a >= b the difference is reduced; otherwise m - (b - a), reducing b - a
- * first when it exceeds m (a zero remainder gives 0, not m). */
+ * first when it exceeds m (a zero remainder gives 0, not m).
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ModSubtract(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt t;
@@ -74,7 +79,9 @@ int CMP_ModSubtract(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
     return rc;
 }
 
-/* dst = (a * b) mod m, not in Montgomery form. */
+/* dst = (a * b) mod m, not in Montgomery form.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ModMultiply(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 {
     CMPInt temp;
@@ -92,7 +99,9 @@ int CMP_ModMultiply(CMPInt *a, CMPInt *b, CMPInt *m, CMPInt *dst)
 }
 
 /* out = a^-1 mod m with the extended gcd. 0x108 when a >= m, 0x107 when the modulus is not
- * normalized (zero top word), 0x10B when a and m are not coprime. */
+ * normalized (zero top word), 0x10B when a and m are not coprime.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ModInvert(CMPInt *a, CMPInt *m, CMPInt *out)
 {
     CMPInt g;

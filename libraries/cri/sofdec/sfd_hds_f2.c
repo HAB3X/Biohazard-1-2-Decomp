@@ -6,7 +6,9 @@
 
 void SFH_Finish(void);
 
-/* Ends the header reader library. */
+/* Ends the header reader library.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_hds.c fn_12_24904
 void SFHDS_Finish(void) {
     SFH_Finish();

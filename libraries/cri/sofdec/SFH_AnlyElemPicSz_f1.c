@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemPicSz_f1.c */
 /* CRI Sofdec movies: the picture size of one stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/yt8IM). */
+   From a matched decomp.me scratch (decomp.me/scratch/yt8IM).
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -69,7 +70,9 @@ typedef struct {
 typedef SfhObj *Sfh;
 
 /* Reads the picture width and height of a video stream, 12 bits each. 0 when the header has no such stream or it is
-   not video. */
+   not video.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME yt8IM.c SFH_AnlyElemPicSz
 Bool SFH_AnlyElemPicSz(Sfh sfh, Uint8 stream_id, Sint32* pic_width, Sint32* pic_height) {
     SfhPicDimensions* pic_size;

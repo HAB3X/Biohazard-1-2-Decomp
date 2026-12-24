@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/kZjx1): kZjx1.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef signed char Sint8;
 
@@ -85,7 +86,9 @@ typedef ADX_BASIC *ADXB;
 Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps, Sint8 *blksize,
                           Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl, Sint32 *nsmpl_blk, Sint16 *cdc);
 
-/* Reads an SPSD stream's header into the decoder. Returns the header's length, or 0 for a bad header. */
+/* Reads an SPSD stream's header into the decoder. Returns the header's length, or 0 for a bad header.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME kZjx1.c ADXB_DecodeHeaderSpsd
 Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen)  {
     Sint16 dlen;

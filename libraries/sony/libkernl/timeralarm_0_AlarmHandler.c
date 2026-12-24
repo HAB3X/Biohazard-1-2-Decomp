@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -20,7 +21,9 @@ typedef struct Alarm {
 extern Alarm *freeAlarms;
 
 /* The counter's handler: calls the callback with the alarm's id, and frees the alarm (returning -1,
- * which stops the counter's handler) when the callback returns 0. */
+ * which stops the counter's handler) when the callback returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c AlarmHandler
 int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm)  {
     int next;

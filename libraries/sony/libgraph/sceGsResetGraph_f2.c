@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libgraph > sceGsResetGraph_f2.c */
 /* Sony's graphics library (libgraph): resetting the graphics chip.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
-   src/sony/libgraph/sceGsResetGraph.c. */
+   src/sony/libgraph/sceGsResetGraph.c.
+   Games: File 2 only. Versions: Japanese. */
 #define gp D_001F0270
 #include "sdk/libgraph_2.h"
 #include "sdk/libkernl/eekernel.h"
@@ -18,7 +19,9 @@ int GsPutIMR(unsigned long long imr);
 void SetGsCrt(short interlace, short omode, short ffmode);
 
 /* Mode 0 resets the GS and sets the screen mode; mode 1 only flushes the GS's drawing; mode 5 sets the screen mode
-   without a reset. The mode is kept for the library's other calls. */
+   without a reset. The mode is kept for the library's other calls.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsResetGraph
 void sceGsResetGraph(short mode, short inter, short omode, short ffmode) {
     GsGParam *g;
@@ -54,7 +57,9 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode) {
     }
 }
 
-/* The library's record of the screen mode. */
+/* The library's record of the screen mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsGetGParam
 GsGParam *sceGsGetGParam(void) {
     return &gp;

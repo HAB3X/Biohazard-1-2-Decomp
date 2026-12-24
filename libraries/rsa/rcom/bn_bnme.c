@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_bnme.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_bnme.c). The cache of the modular exponentiation
    methods (BN_bnme_*): up to 32 entries {getMeth, minBits, maxBits, flags} sorted by minBits, and BN_library_init,
-   which fills it from a table. */
+   which fills it from a table.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_bnme_array D_00720230
@@ -15,7 +16,9 @@ extern BNME_ENTRY g_bnme_array[BNME_MAX];
 
 extern int g_bnme_count;
 
-/* Returns entry idx of the cache, 0 past the end. */
+/* Returns entry idx of the cache, 0 past the end.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_get_info
 void *BN_bnme_get_info(int idx) {
     if (idx >= g_bnme_count) {
@@ -48,7 +51,9 @@ void BN_bnme_clear(void) {
 
 /* Registers a modular exponentiation method for a range of modulus sizes, given in 64-bit words, or in bits when
    flags bit 1 is set (-1 takes the method's own size). A soft method (flags bit 0) yields to the hard ones; entries
-   the new one covers are trimmed or dropped. Returns 0, or the method's or the insert's error. */
+   the new one covers are trimmed or dropped. Returns 0, or the method's or the insert's error.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_set (the word size here is 64 bits, not 32; the soft loop is a while)
 int BN_bnme_set(void *getMeth, int minBits, int maxBits, int flags) {
     int i;

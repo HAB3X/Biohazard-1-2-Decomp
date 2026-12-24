@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyPackType_f1.c */
 /* CRI Sofdec movies: the pack type in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/1snCt). */
+   From a matched decomp.me scratch (decomp.me/scratch/1snCt).
+   Games: File 1 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -59,7 +60,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the type of the movie's packs. 0 when the header is not one this version reads. */
+/* Reads the type of the movie's packs. 0 when the header is not one this version reads.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME 1snCt.c SFH_AnlyPackType
 Bool SFH_AnlyPackType(SfhObj* sfh, Sint32* pack_type) {
     Bool is_ok;

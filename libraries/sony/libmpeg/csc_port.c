@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/csc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl/eekernel.h"
@@ -31,6 +32,11 @@ typedef struct {
 #define D4_QWC (*(volatile unsigned int *)0x1000B420)
 #define IPU_CMD (*(volatile unsigned int *)0x10002000)
 
+/* Runs each time a chunk of converted movie picture has left the IPU (the movie chip). It starts the next chunk,
+   sized for what is left, or marks the whole picture as done. See _doCSC2, which waits on it. In: `state`, the
+   progress so far.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _ch3dmaCSC
 int _ch3dmaCSC(int channel, CscDmaState *state)  {
     D_STAT = 8;
@@ -59,6 +65,10 @@ int _ch3dmaCSC(int channel, CscDmaState *state)  {
     return 0;
 }
 
+/* Runs each time a chunk of packed movie data has been fed into the IPU. The copier can only take about a megabyte
+   at a time, so this feeds the next piece until none is left. In: `chunk`, where the rest is and how much.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _ch4dma
 int _ch4dma(int channel, DmaChunk *chunk)  {
     D_STAT = 0x10;

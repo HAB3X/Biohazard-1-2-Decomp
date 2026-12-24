@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BE8780_f2.c */
 /* insdnas: reads a BIT STRING from a BER element: the first byte counts the unused bits of the last one. File 2's
-   insdnas copy of netdnas's code. */
+   insdnas copy of netdnas's code.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

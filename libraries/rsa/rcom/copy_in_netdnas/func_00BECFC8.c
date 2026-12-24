@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BECFC8.c */
-/* netdnas: returns a key's info of a type, making it and caching it when it is not there yet. */
+/* netdnas: returns a key's info of a type, making it and caching it when it is not there yet.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

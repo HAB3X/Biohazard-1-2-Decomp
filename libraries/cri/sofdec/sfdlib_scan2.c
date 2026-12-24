@@ -5,7 +5,9 @@
 
 #define SFD_HN_SIZE 11136 /* sizeof(SfdPly) in Outbreak */
 
-/* Whether size is the size of a Sofdec handle. */
+/* Whether size is the size of a Sofdec handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_IsHnSize
 int SFD_IsHnSize(void *work, int size) {
     return size == SFD_HN_SIZE;

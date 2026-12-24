@@ -34,7 +34,9 @@ extern E2BB520 *SyncDma(int);
 
 extern void SyncDCache(void *, void *);
 
-/* Erases block a (command 9). */
+/* Erases block a (command 9).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC620.c _sceMcCoreBlockErase
 int _sceMcCoreBlockErase(int i, int a)  {
     int l;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert_setup_sslcert_get_serialnumber_helper.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_setup.c).
-   The provider's readers of a certificate's serial number, validity times and DER name. */
+   The provider's readers of a certificate's serial number, validity times and DER name.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
@@ -68,7 +69,9 @@ sslcert_info *out;
     return ret;
 }
 
-/* Case 23: the length (i2d_X509_NAME) and the DER bytes of an X509_NAME, type 45. */
+/* Case 23: the length (i2d_X509_NAME) and the DER bytes of an X509_NAME, type 45.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_name_get_info_helper
 int sslcert_name_get_info(name, out) void *name;
 sslcert_info *out;

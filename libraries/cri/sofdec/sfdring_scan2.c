@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdring_scan2.c */
 /* CRI Sofdec time stamps (SFPTS): queuing one.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdring.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdring.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item);
 
-/* A ring buffer without a queue of time stamps. */
+/* A ring buffer without a queue of time stamps.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c SFPTS_InitPtsQue
 void SFPTS_InitPtsQue(void *ringp) {
     SfdRing *ring = ringp;
@@ -17,7 +20,9 @@ void SFPTS_InitPtsQue(void *ringp) {
     ring->rd = 0;
 }
 
-/* Queues a time stamp, if there is one and the buffer has a queue; a full queue is an error. */
+/* Queues a time stamp, if there is one and the buffer has a queue; a full queue is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c SFPTS_WritePtsQue
 int SFPTS_WritePtsQue(void *sfd, int index, SfdItem *item, int *full) {
     SfdPly *h = sfd;

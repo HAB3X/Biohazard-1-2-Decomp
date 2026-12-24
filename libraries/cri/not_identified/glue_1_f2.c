@@ -4,13 +4,17 @@
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libkernl/glue.c. */
 #define sfuo_IsPrepEnd f2_func_00178840
 
-/* Always fails with -1. It stands between close and lseek. */
+/* Always fails with -1. It stands between close and lseek.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/glue.c close
 int func_001149D0(void) {
     return -1;
 }
 
-/* Whether the user output is prepared: always 1. */
+/* Whether the user output is prepared: always 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/glue.c getpid
 int sfuo_IsPrepEnd(void) {
     return 1;

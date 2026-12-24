@@ -14,6 +14,11 @@ extern int scePad2LinkDriver(int port);
 extern R26B3F8* scePad2GetSide(int port);
 extern void scePad2SetButtonOrder(unsigned char* p, unsigned char* q);
 
+/* Copies the controller's latest button and stick values to the game. The game calls it every frame for each
+   controller. In: `port`, the connection; `dst`, where to put the values. Out: how many bytes were copied, or -1
+   when no controller is answering.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B3F8.c scePad2Read
 int scePad2Read(int port, unsigned char* dst) {
     R26B3F8* r;

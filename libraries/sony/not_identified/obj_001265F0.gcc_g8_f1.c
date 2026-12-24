@@ -9,7 +9,9 @@ extern int D_0026DDC4[];       /* the semaphore's ID */
 
 int func_001268D8(int sema);
 
-/* Waits for the semaphore that guards the requests. */
+/* Waits for the semaphore that guards the requests.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_001265F0.gcc_g8.c func_001268F8
 void func_001268F8(void) {
     func_001268D8(D_0026DDC4[0]);

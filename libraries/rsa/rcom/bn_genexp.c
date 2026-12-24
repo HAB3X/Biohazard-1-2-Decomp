@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_genexp.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_genexp.c). The exponent programs of the word
    method: BN_gen_exp_bits serializes an exponent into a header [lenHi, lenLo, windowBits, tableSize] and the windows of
-   BN_gen_exp_string. The public exponents 3, 17 and 65537 use precomputed tables. */
+   BN_gen_exp_string. The public exponents 3, 17 and 65537 use precomputed tables.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_exp_tab_e17 D_0071B470

@@ -8,7 +8,9 @@ extern char *volatile sud_version_ptr;
 
 char *sud_GetVersionStr(void);
 
-/* Stores the library's version text. Only the first call does it. */
+/* Stores the library's version text. Only the first call does it.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_Init
 void SUD_Init(void) {
     if (sud_init_cnt <= 0) {

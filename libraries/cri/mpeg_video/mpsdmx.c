@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpsdmx.c */
 /* CRI stream splitter (MPS): the packet switch.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpsdmx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpsdmx.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
-/* Sets the handle's switch for PES packets. */
+/* Sets the handle's switch for PES packets.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c MPS_SetPketLenField
 int MPS_SetPketLenField(MpsHn *mps, int sw) {
     if (MPSLIB_CheckHn(mps) != 0) {

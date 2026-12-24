@@ -18,6 +18,10 @@ extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 extern char *Libc_Strcpy__as_strcpy(char *, const char *);
 
+/* Asks the driver to load one saved connection setting into the shared settings record. In: the settings file, the
+   kind, the entry's name, and where the record is. Out: the request's result.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027C720.c sceNetcnfifLoadEntry
 int sceNetcnfifLoadEntry(const char *name, int a1, const char *name2, int a3) {
     McArg *p;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -26,6 +27,10 @@ extern Alarm *freeAlarms;
 
 int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm);
 
+/* Sets an alarm: after a number of bus clock ticks, a function is called once. The web library uses alarms for its
+   time limits. In: `clocks`; `callback`; `arg`, a value for the function. Out: the alarm's number, or an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c SetTimerAlarm
 int SetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg)  {
     Alarm *alarm;

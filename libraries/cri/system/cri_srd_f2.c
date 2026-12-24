@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > system > cri_srd_f2.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/cri_srd.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "cri/common_11.h"
 #include "cri/svm_2.h"
@@ -39,7 +40,9 @@ void srd_wait();
 extern char D_00224D48[];
 
 /* Waits until the read request on the host's file has ended; gives up with a message after 0x9000 rounds, and sets
-   the status to 9 on an error. */
+   the status to 9 on an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/cri_srd.c srd_wait_hst
 void srd_wait_hst(SRD srd)  {
     Sint32 sp = 1;

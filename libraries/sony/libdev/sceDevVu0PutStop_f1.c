@@ -3,12 +3,15 @@
 /* From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file): src/sce/libdev/sceDevVu0PutStop.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 1 only. Versions: Japanese. */
 #define sceDevVu0PutStop set_or_clear_vi28_bit2
 
 #include "sdk/libdev/libdev_internal.h"
 
-/* Sets whether VU0 stops on the D bit (FBRST bit 2). */
+/* Sets whether VU0 stops on the D bit (FBRST bit 2).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0PutStop.c sceDevVu0PutStop
 void sceDevVu0PutStop(int on) {
     unsigned int s;

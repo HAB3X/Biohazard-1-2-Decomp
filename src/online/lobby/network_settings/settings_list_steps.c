@@ -45,7 +45,7 @@ s32 Yn_NetcnfMenuMove(void) {
         reset_card_screen(&W->cardCheck);
         yn_proxy_wk_load();
     case 1:
-        W->unk4A = 1;
+        W->drawnParts = 1;
         W->buttonSet = !(W->listDetail >= 2) ? 2 : 4;
         W->unk4C = 1;
         W->screen = 1;
@@ -66,7 +66,7 @@ s32 Yn_NetcnfMenuMove(void) {
             case 0:
                 W->step = 19;
                 W->msg = 0x37;
-                W->unk1F = 0;
+                W->answer = 0;
                 break;
             case 1:
                 W->step = 2;
@@ -127,7 +127,7 @@ s32 Yn_NetcnfMenuMove(void) {
         yn_proxy_wk_load();
         break;
     case 3:
-        w->unk4A = 3;
+        w->drawnParts = 3;
         W->buttonSet = 2;
         W->unk4C = 0x13;
         W->screen = 0x15;
@@ -197,7 +197,7 @@ s32 Yn_NetcnfMenuMove(void) {
             case -5:
                 W->step = 16;
                 W->msg = 10;
-                W->unk1F = 0;
+                W->answer = 0;
                 eft26_e();
                 break;
             default:
@@ -208,7 +208,7 @@ s32 Yn_NetcnfMenuMove(void) {
         }
         break;
     case 6:
-        W->unk4A = 15;
+        W->drawnParts = 15;
         W->buttonSet = 2;
         W->unk4C = 0x13;
         W->screen = 0x16;
@@ -241,7 +241,7 @@ s32 Yn_NetcnfMenuMove(void) {
         }
         break;
     case 7:
-        W->unk4A = 16;
+        W->drawnParts = 16;
         W->buttonSet = 2;
         W->unk4C = 0x13;
         W->screen = 0x17;
@@ -297,7 +297,7 @@ s32 Yn_NetcnfMenuMove(void) {
             W->msg = 0;
             request_network_menu_sound_event_one();
         } else if (gMenuPad.pressed & 0x20) {
-            if (W->unk1F != 0) {
+            if (W->answer != 0) {
                 W->step++;
                 request_net_menu_sound_0a();
                 W->step = 10;
@@ -310,12 +310,12 @@ s32 Yn_NetcnfMenuMove(void) {
             }
         } else if (gMenuPad.pressed & 3) {
             if (gMenuPad.pressed & 1) {
-                W->unk1F--;
+                W->answer--;
             }
             if (gMenuPad.pressed & 2) {
-                W->unk1F++;
+                W->answer++;
             }
-            W->unk1F = (W->unk1F + 2) % 2;
+            W->answer = (W->answer + 2) % 2;
             request_net_menu_sound_2b();
         }
         break;
@@ -419,7 +419,7 @@ s32 Yn_NetcnfMenuMove(void) {
             W->msg = 0;
             request_network_menu_sound_event_one();
         } else if (gMenuPad.pressed & 0x20) {
-            if (W->unk1F != 0) {
+            if (W->answer != 0) {
                 W->step = 0;
                 request_net_menu_sound_0a();
                 W->msg = 0;
@@ -431,12 +431,12 @@ s32 Yn_NetcnfMenuMove(void) {
             }
         } else if (gMenuPad.pressed & 3) {
             if (gMenuPad.pressed & 1) {
-                W->unk1F--;
+                W->answer--;
             }
             if (gMenuPad.pressed & 2) {
-                W->unk1F++;
+                W->answer++;
             }
-            W->unk1F = (W->unk1F + 2) % 2;
+            W->answer = (W->answer + 2) % 2;
             request_net_menu_sound_2b();
         }
         break;
@@ -454,7 +454,7 @@ s32 Yn_NetcnfMenuMove(void) {
             W->msg = 0;
             request_network_menu_sound_event_one();
         } else if (gMenuPad.pressed & 0x20) {
-            if (W->unk1F != 0) {
+            if (W->answer != 0) {
                 W->step = 17;
                 W->msg = 11;
                 request_net_menu_sound_0a();
@@ -466,12 +466,12 @@ s32 Yn_NetcnfMenuMove(void) {
             }
         } else if (gMenuPad.pressed & 3) {
             if (gMenuPad.pressed & 1) {
-                W->unk1F--;
+                W->answer--;
             }
             if (gMenuPad.pressed & 2) {
-                W->unk1F++;
+                W->answer++;
             }
-            W->unk1F = (W->unk1F + 2) % 2;
+            W->answer = (W->answer + 2) % 2;
             request_net_menu_sound_2b();
         }
         break;
@@ -559,7 +559,7 @@ s32 Yn_NetcnfMenuMove(void) {
             W->msg = 0;
             request_network_menu_sound_event_one();
         } else if (gMenuPad.pressed & 0x20) {
-            if (W->unk1F != 0) {
+            if (W->answer != 0) {
                 W->step = 0;
                 W->msg = 0;
                 request_net_menu_sound_0a();
@@ -571,12 +571,12 @@ s32 Yn_NetcnfMenuMove(void) {
             }
         } else if (gMenuPad.pressed & 3) {
             if (gMenuPad.pressed & 1) {
-                W->unk1F--;
+                W->answer--;
             }
             if (gMenuPad.pressed & 2) {
-                W->unk1F++;
+                W->answer++;
             }
-            W->unk1F = (W->unk1F + 2) % 2;
+            W->answer = (W->answer + 2) % 2;
             request_net_menu_sound_2b();
         }
         break;

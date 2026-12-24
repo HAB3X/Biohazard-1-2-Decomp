@@ -4,7 +4,9 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfx_alp.c. */
 
 /* Empty. */
-/* likely: ADXSTM_EntryErrFunc (medium; the function between those two in DW4's adxstm.h) */
+/* likely: ADXSTM_EntryErrFunc (medium; the function between those two in DW4's adxstm.h)
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfx_alp.c fn_12_35EC
 void func_00130AF8(void) {
 }

@@ -10,7 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
- */
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/math_2.h"
 #include "libc/ieee_words.h"
@@ -44,6 +44,9 @@ static const double aT[] = {
 };
 static const double one = 1.0, huge = 1.0e300;
 
+/* Works out the arc tangent of a double-precision number: the angle whose slope is that number.
+   Games: Both games.
+   Versions: Japanese. */
 double atan(double x)
 {
     double w, s1, s2, z;

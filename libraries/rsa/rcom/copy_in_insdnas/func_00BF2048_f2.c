@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BF2048_f2.c */
 /* insdnas: shifts a multiprecision integer right by whole words; an emptied value becomes one zero word. File 2's
-   insdnas copy of netdnas's code. */
+   insdnas copy of netdnas's code.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

@@ -3,7 +3,8 @@
 /* From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libkernl/intr.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _iDisableDmac func_00114130
 #define _iDisableIntc func_00114110
@@ -19,6 +20,9 @@
 #include "sdk/libkernl/libkernl_internal_2.h"
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
+/* Switches on one source of interrupts. This is the form for use inside an interrupt handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
 int iEnableIntc(int cause)  {
     int r = _iEnableIntc(cause);
@@ -26,6 +30,9 @@ int iEnableIntc(int cause)  {
     return r;
 }
 
+/* Switches off one source of interrupts. This is the form for use inside an interrupt handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc
 int iDisableIntc(int cause)  {
     int r = _iDisableIntc(cause);
@@ -33,6 +40,10 @@ int iDisableIntc(int cause)  {
     return r;
 }
 
+/* Switches on the "copy finished" interrupt of one DMA channel. This is the form for use inside an interrupt
+   handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableDmac
 int iEnableDmac(int channel)  {
     int r = _iEnableDmac(channel);
@@ -40,6 +51,10 @@ int iEnableDmac(int channel)  {
     return r;
 }
 
+/* Switches off the "copy finished" interrupt of one DMA channel. This is the form for use inside an interrupt
+   handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableDmac
 int iDisableDmac(int channel)  {
     int r = _iDisableDmac(channel);

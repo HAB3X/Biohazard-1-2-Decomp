@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_DiscardSmpl.c */
 /* CRI ADX player: dropping samples.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxrna.h"
 
 enum AdxtTmode {
@@ -15,7 +16,9 @@ extern int adxt_time_mode;
 extern int adxt_time_unit;
 
 /* Drops samples that wait in the output of a paused player, runs the server once and counts the vertical sync time
-   on from there. Returns how many were dropped; 0 when the player is not paused. */
+   on from there. Returns how many were dropped; 0 when the player is not paused.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DiscardSmpl
 int ADXT_DiscardSmpl(AdxtObj *adxt, int nsmpl) {
     int ndiscard;

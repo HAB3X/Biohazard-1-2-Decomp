@@ -37,7 +37,9 @@ extern u_int rdata[16];
 extern u_int sdata[16];
 
 /* Asks the IOP's memory service for the size of the block at an address (RPC 9); 0 when it is not bound,
-   0xFFFFFFFF when the call fails. */
+   0xFFFFFFFF when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/iopheap.c sceSifQueryBlockSize
 u_int sceSifQueryBlockSize(void *addr)  {
 	if (_bind < 0)

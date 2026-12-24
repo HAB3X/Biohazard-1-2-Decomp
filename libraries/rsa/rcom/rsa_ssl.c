@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_ssl.c). The SSLv23 padding of RSA (the SSLv2
    rollback detection), the SSL-C rsa_ssl.c in the conventions of the fork: an extra first argument (the random object
    to pad, to to check), the length returned through outlen, 0 ok / 1 too large / 2 error, and a last flags argument
-   whose bit 0x800 selects SSLv23; without it the PKCS #1 type 2 padding is used, with flags & ~0x800. */
+   whose bit 0x800 selects SSLv23; without it the PKCS #1 type 2 padding is used, with flags & ~0x800.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <string.h>
 #include "rcom/r_rand.h"

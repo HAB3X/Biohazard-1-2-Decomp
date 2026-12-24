@@ -7,7 +7,9 @@
 extern unsigned int D_001F1F40[];
 extern unsigned int D_001F1F44[];
 
-/* Calls the function that func_00124188 has set, with its object and value. Always 0. */
+/* Calls the function that func_00124188 has set, with its object and value. Always 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: P4 src/sce/rofs_state_8a80.c func_004f8aa0
 unsigned int func_001241A0(unsigned int value) {
     void (*callback)(unsigned int, unsigned int) = (void (*)(unsigned int, unsigned int))D_001F1F40[0];

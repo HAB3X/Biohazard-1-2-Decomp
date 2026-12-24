@@ -34,7 +34,9 @@ typedef struct PredictFilt {
 extern int AdxGainDataMax;
 
 /* The gain that fits the block's largest residual into 3 bits and a sign, from 1 to AdxGainDataMax, and the factor
-   that scales that residual to 32767. */
+   that scales that residual to 32767.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_calc_gain
 void pflt_calc_gain(PredictFilt *f) {
     int scale;

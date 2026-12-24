@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_scan2.c */
 /* CRI Sofdec handles: creating, running, stopping and resetting one.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: SFTIM_InitHn (high; DW4's code) */
 #define SFTIM_InitHn Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -25,7 +26,9 @@ void SFLIB_LockCs(int *cs);
 void SFLIB_UnlockCs(int *cs);
 int sfply_TrDestroy(SfdPly *h);
 
-/* One server step of a handle. An invalid handle is an error. */
+/* One server step of a handle. An invalid handle is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_ExecOne
 int SFD_ExecOne(void *sfd) {
     SfdPly *h = sfd;
@@ -37,7 +40,9 @@ int SFD_ExecOne(void *sfd) {
     return 0;
 }
 
-/* Creates a handle with these parameters; 0 when they are wrong, after an error report, or when no handle is free. */
+/* Creates a handle with these parameters; 0 when they are wrong, after an error report, or when no handle is free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_Create
 void *SFD_Create(SfdCrePrm *prm, int arg) {
     SfdPly **handles = sfply_handles;
@@ -57,7 +62,9 @@ void *SFD_Create(SfdCrePrm *prm, int arg) {
 }
 
 /* Sets up a handle in the caller's work area (aligned to 32 bytes) with the creation parameters; 0 when the buffers or
-   the stream modules cannot be made. */
+   the stream modules cannot be made.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_InitHn
 SfdPly *sfply_InitHn(SfdCrePrm *prm, int arg) {
     SfdPly *h;
@@ -91,7 +98,9 @@ SfdPly *sfply_InitHn(SfdCrePrm *prm, int arg) {
     return h;
 }
 
-/* Stops a movie and builds its handle up again for the next. */
+/* Stops a movie and builds its handle up again for the next.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_Stop
 int SFPLY_Stop(void *sfd) {
     SfdPly *h = sfd;
@@ -112,7 +121,9 @@ int SFPLY_Stop(void *sfd) {
     return result;
 }
 
-/* Says that no more data comes. An invalid handle is an error. */
+/* Says that no more data comes. An invalid handle is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_TermSupply
 int SFD_TermSupply(void *sfd) {
     SfdPly *h = sfd;
@@ -127,7 +138,9 @@ int SFD_TermSupply(void *sfd) {
 }
 
 /* Rebuilds a handle in place with its creation parameters and current conditions, keeping the supplied data's write
-   position when condition 8 asks for it. */
+   position when condition 8 asks for it.
+   Games: Both games.
+   Versions: Japanese. */
 int sfply_ResetHn(SfdPly *h) {
     SfdCrePrm prm;
     SfdBufStat inf;

@@ -5,7 +5,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imex.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define cur_len D_0023C120          /* the chosen clause's length */
@@ -61,7 +62,9 @@ int into_editing();
 
 /* Request: adds the text a[0] (when given) to the typed one and converts it all. Copies out the first clause (a[1])
    and the text after it (a[2]); returns the number of candidates, -1 when the dictionary is closed or the text too
-   long. */
+   long.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249540
 int api_henkan(int *a) {
     u8 *in;
@@ -96,7 +99,9 @@ int api_henkan(int *a) {
     return kh_count(hchar[0].kh);
 }
 
-/* Copies the chosen clause to a and the text after it to b, as they are shown. */
+/* Copies the chosen clause to a and the text after it to b, as they are shown.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249630
 void get_kouhostr(u8 *a, u8 *b) {
     strcpy(a, select_subtostr(cur_pos, cur_len));
@@ -104,7 +109,9 @@ void get_kouhostr(u8 *a, u8 *b) {
 }
 
 /* Requests 20 and 21: chooses the previous or next candidate, going round at the ends, and copies out the clause and
-   the text after it. Returns the candidate's number in its group. */
+   the text after it. Returns the candidate's number in its group.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002496A0
 int api_movekh(int *a) {
     u8 *clause;
@@ -144,7 +151,9 @@ int api_movekh(int *a) {
 }
 
 /* Requests 22 and 23: shows the previous or next group of candidates and copies out the clause and the text after it.
-   Returns the number of candidates in the group, 0 when there is no other. */
+   Returns the number of candidates in the group, 0 when there is no other.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249800
 int api_moveblk(int *a) {
     int fail;
@@ -176,7 +185,9 @@ int api_moveblk(int *a) {
     return gun_num;
 }
 
-/* Request: accepts the whole conversion: learns it, copies its text to a[0] and starts over. */
+/* Request: accepts the whole conversion: learns it, copies its text to a[0] and starts over.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002498D0
 int api_allfix(int *a) {
     u8 *out;
@@ -194,7 +205,9 @@ int api_allfix(int *a) {
 
 /* Request: accepts candidate a[0] of the group for the chosen clause. Copies its text to a[1] and goes on to the next
    clause: its text to a[2], the rest to a[3], its number of candidates to a[4]. Returns the typed length of the
-   accepted clause, 0 for a number outside the group. */
+   accepted clause, 0 for a number outside the group.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249940
 int api_select(int *a) {
     u8 *clause;
@@ -234,7 +247,9 @@ int api_select(int *a) {
 }
 
 /* Request: opens the dictionary and goes to typing. Returns 1 for the dictionary's error -7, -1 while lock_mode is
-   0. */
+   0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249A90
 int api_dicopen(void) {
     if (lock_mode == 0) {
@@ -248,7 +263,9 @@ int api_dicopen(void) {
     return 0;
 }
 
-/* Request: drops the conversion and closes the dictionary. */
+/* Request: drops the conversion and closes the dictionary.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249B00
 int api_dicclose(void) {
     if (lock_mode == 0) {

@@ -3,7 +3,9 @@
 /* main: Sony and C runtime library code (lib). */
 #define sceNetGlueThreadInit func_001640D0
 
-/* MWSTM_Finish in Outbreak, of the movie player's file stream: does nothing and returns 0. */
+/* MWSTM_Finish in Outbreak, of the movie player's file stream: does nothing and returns 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit
 int sceNetGlueThreadInit(void) {
     return 0;

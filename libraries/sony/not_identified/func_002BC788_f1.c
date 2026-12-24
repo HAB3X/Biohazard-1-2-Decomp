@@ -9,7 +9,9 @@ typedef struct { int v; int pad[6]; } EC788;
 extern EC788 D_0026DDCC[];
 extern int sceDbcGetConnection(int h);
 
-/* Returns whether a card's socket still has its connection. */
+/* Returns whether a card's socket still has its connection.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/test_libmc2_dbc_connection_ready.c test_libmc2_dbc_connection_ready
 int test_libmc2_dbc_connection_ready(int i) {
     return sceDbcGetConnection(D_0026DDCC[i].v) != 3;

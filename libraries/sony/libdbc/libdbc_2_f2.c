@@ -3,7 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 2 only. Versions: Japanese. */
 
 #define D_0048B238 D_002122B8
 #define D_004F85C8 cd_base
@@ -56,7 +57,9 @@ extern char D_0022A0A8[];
 
 /* Connects to the dbcman driver on the IOP: binds its three RPC servers, checks that its version is 3.x, makes a
    semaphore and gives the driver the address of the DMA buffer. Returns 1, also when that was done before, or 0 on
-   an error. */
+   an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
 int sceDbcInit(void)  {
     SemaParam sp;

@@ -1,5 +1,6 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > cri_msg_tables_f1.c */
-/* CRI Middleware Sofdec and ADX diagnostic message strings (src: CRI ADX/Sofdec PS2 SDK). */
+/* CRI Middleware Sofdec and ADX diagnostic message strings (src: CRI ADX/Sofdec PS2 SDK).
+   Games: File 1 only. Versions: Japanese. */
 
 char D_0021B920[48] = "E9040802:'ptinfo' is NULL.(adxf_ChkPrmPt)";
 

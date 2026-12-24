@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > adx > func_0013CD00_f2.c */
 /* CRI LSC stream lists: the server.
-   From a matched decomp.me scratch (decomp.me/scratch/PEp1M). */
+   From a matched decomp.me scratch (decomp.me/scratch/PEp1M).
+   Games: File 2 only. Versions: Japanese. */
 
 typedef char Sint8;
 typedef signed int Sint32;
@@ -47,7 +48,9 @@ extern LSC_OBJ lsc_obj[];
 
 void lsc_ExecHndl(LSC);
 
-/* Runs the step of every stream list in use. */
+/* Runs the step of every stream list in use.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME PEp1M.c LSC_ExecServer
 void LSC_ExecServer() {
     LSC lsc;

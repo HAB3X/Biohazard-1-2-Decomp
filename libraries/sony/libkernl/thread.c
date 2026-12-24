@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libkernl/thread.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define sceTimerUSec2BusClock TimerUSec2BusClock
 #include "sdk/libkernl/eekernel.h"
@@ -19,6 +20,10 @@ int _DelayThreadHandler(int id, int scheduled, int actual, void *sema);
 
 extern char D_0021A5C0[];
 
+/* Pauses the calling thread for a number of microseconds, letting other threads run. It sets an alarm and sleeps on
+   a lock that the alarm frees. Out: 0, or an error when interrupts are off.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c DelayThread
 int DelayThread(u_int usec)  {
     struct SemaParam param;
@@ -42,6 +47,9 @@ int DelayThread(u_int usec)  {
     return 0;
 }
 
+/* Runs when DelayThread's alarm goes: frees the lock so the sleeping thread wakes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c _DelayThreadHandler
 int _DelayThreadHandler(int id, int scheduled, int actual, void *sema)  {
     iSignalSema((int)sema);

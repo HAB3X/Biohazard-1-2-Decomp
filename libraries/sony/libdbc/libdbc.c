@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define D_004F85C8 cd_base
 #define D_004F85F0 cd_send_data2
@@ -81,14 +82,18 @@ int sceDbcSetWorkAddr(int addr);
 
 void DPRINT(const char *fmt, ...);
 
-/* Returns the dbcman.irx module version (major << 8 | minor). */
+/* Returns the dbcman.irx module version (major << 8 | minor).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetModVersion
 int sceDbcGetModVersion(void)  {
     sceSifCallRpc(&D_004F85C8, 0x80001363, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0);
     return D_004F8640[0];
 }
 
-/* Shutdown: if initialised, clears the flag and deletes the semaphore (if valid); returns 1, else 0. */
+/* Shutdown: if initialised, clears the flag and deletes the semaphore (if valid); returns 1, else 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcEnd
 int sceDbcEnd(void)  {
     if (D_002122B8 == 0) return 0;
@@ -99,6 +104,11 @@ int sceDbcEnd(void)  {
 
 const char D_00223580[] = "sceDbcSetWorkAddr: rpc error\n";
 
+/* Gives the controller library (libdbc, the layer under the pad library) the memory it shares with the IOP, the
+   console's second processor that the controllers are wired to. In: `addr`, the memory's address. Out: the IOP's
+   answer, or 0 when the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSetWorkAddr
 int sceDbcSetWorkAddr(int addr)  {
     D_004F8640[1] = addr;
@@ -111,6 +121,11 @@ int sceDbcSetWorkAddr(int addr)  {
 
 const char D_002235A0[] = "sceDbcCreateSocket: rpc error\n";
 
+/* Opens a connection ("socket") to the device in one controller port, so the game can talk to that controller. In:
+   `s`, what kind of device and its name; `a`, `b`, the port and slot. Out: the connection's number, or 0 when the
+   library is not started or the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcCreateSocket
 int sceDbcCreateSocket(DbcSock *s, int a, int b)  {
     int i;
@@ -134,6 +149,10 @@ int sceDbcCreateSocket(DbcSock *s, int a, int b)  {
 
 const char D_002235C0[] = "sceDbcDeleteSocket: rpc error\n";
 
+/* Closes a connection to a controller port that sceDbcCreateSocket opened. In: `a`, the connection's number. Out:
+   the IOP's answer, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcDeleteSocket
 int sceDbcDeleteSocket(int a)  {
     if (D_002122B8 == 0) return 0;
@@ -147,6 +166,11 @@ int sceDbcDeleteSocket(int a)  {
 
 const char D_002235E0[] = "sceDbcGetDepNumber: rpc error\n";
 
+/* Asks which kind of device answered on a connection. It first takes a fresh copy of the state the IOP keeps up to
+   date, and refuses (-12) when nothing is connected there. In: `sock`, the connection's number. Out: the device's
+   number, -12 when not connected, 0 when the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDepNumber
 int sceDbcGetDepNumber(int sock)  {
     SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
@@ -162,7 +186,9 @@ int sceDbcGetDepNumber(int sock)  {
     return D_004F8640[1];
 }
 
-/* Socket state: 1 if socket `sock` is connected, else 3. */
+/* Socket state: 1 if socket `sock` is connected, else 3.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetConnection
 int sceDbcGetConnection(int sock)  {
     SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
@@ -174,6 +200,10 @@ int sceDbcGetConnection(int sock)  {
 
 const char D_00223600[] = "sceDbcInitSocket: rpc error\n";
 
+/* Asks the IOP to set a controller connection up from scratch. In: `a`, the connection's number. Out: the IOP's
+   answer, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
 int sceDbcInitSocket(int a)  {
     D_004F8640[0] = a;
@@ -186,6 +216,10 @@ int sceDbcInitSocket(int a)  {
 
 const char D_00223620[] = "sceDbcResetSocket: rpc error\n";
 
+/* Asks the IOP to reset a controller connection, as after a controller was pulled out and put back. In: `a`, the
+   connection's number. Out: the IOP's answer, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
 int sceDbcResetSocket(int a)  {
     D_004F8640[0] = a;
@@ -199,6 +233,10 @@ int sceDbcResetSocket(int a)  {
 /* sceDbcGetDeviceStatus (by its message) */
 const char D_00223640[] = "sceDbcGetDeviceStatus: rpc error\n";
 
+/* Asks the IOP for the state of the device on a connection (plugged in, being set up, ready). In: `a`, the
+   connection's number. Out: the state, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
 int sceDbcGetDeviceStatus(int a)  {
     D_004F8640[0] = a;
@@ -225,6 +263,11 @@ int sceDbcSearchPortSpecific(int *p)  {
 
 const char D_00223668[] = "sceDbcSRData: rpc error\n";
 
+/* Sends bytes to a controller and gets its reply in one go. In: `a`, `b`, the connection and command; `slen` and
+   `sdata`, how many bytes to send and the bytes; `rlen` and `rdata`, how many to expect and where to put them. Out:
+   the result from the IOP (below 0 is an error, and then nothing is copied back), or 0 when the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSRData
 int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsigned char *rdata)  {
     DbcSR *p = (DbcSR *)D_004F8640;
@@ -248,6 +291,11 @@ int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsig
 
 const char D_00223688[] = "sceDbcSendData: rpc error\n";
 
+/* Sends bytes to a controller, for example to switch its rumble motors. It takes the library's lock so only one send
+   runs at a time. In: `a`, `b`, the connection and command; `len`, how many bytes (changed to how many went); `in`,
+   the bytes. Out: the IOP's result, or 0 when the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData
 int sceDbcSendData(int a, int b, int *len, unsigned char *in)  {
     DbcSD *p;
@@ -274,6 +322,11 @@ const char D_002236D8[] = "dbcman : SendData2 BUSY\n";
 
 const char D_002236F8[] = "sceDbcSendData2: rpc error\n";
 
+/* Sends a larger block of bytes (up to 4,224) to a controller without waiting for it to finish. In: as
+   sceDbcSendData. Out: 1 when the send was started; 0 when the block is too long, an earlier send is still going, or
+   the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData2
 int sceDbcSendData2(int a, int b, int *len, unsigned char *in)  {
     DbcSD2 *p;
@@ -306,6 +359,10 @@ const char D_00223718[] = "libdbc: SendData3 data length too long\n";
 
 const char D_00223740[] = "dbcman : SendData3 BUSY\n";
 
+/* The same as sceDbcSendData2 for blocks up to 8,320 bytes, and it calls `endf` when the send is done. Out: 1 when
+   started, 0 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData3
 int sceDbcSendData3(int a, int b, int *len, unsigned char *in, void *endf)  {
     DbcSD3 *p;
@@ -335,6 +392,11 @@ int sceDbcSendData3(int a, int b, int *len, unsigned char *in, void *endf)  {
 
 const char D_00223760[] = "sceDbcReceiveData: rpc error\n";
 
+/* Reads bytes from a controller, for example which buttons are held. In: `a`, `b`, the connection and command;
+   `len`, how many bytes to ask for (changed to how many came); `out`, where to put them. Out: the IOP's result
+   (below 0 is an error), or 0 when the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcReceiveData
 int sceDbcReceiveData(int a, int b, int *len, unsigned char *out)  {
     DbcRD *p = (DbcRD *)D_004F8640;
@@ -353,7 +415,9 @@ int sceDbcReceiveData(int a, int b, int *len, unsigned char *out)  {
     return p->x20C;
 }
 
-/* Debug printf, compiled out in retail. */
+/* Debug printf, compiled out in retail.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c DPRINT
 void DPRINT(const char *fmt, ...)  {
 }

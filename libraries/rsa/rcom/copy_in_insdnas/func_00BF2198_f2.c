@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BF2198_f2.c */
 /* insdnas: sets a multiprecision integer's length from its highest nonzero word at or below the given one. File 2's
-   insdnas copy of netdnas's code. */
+   insdnas copy of netdnas's code.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

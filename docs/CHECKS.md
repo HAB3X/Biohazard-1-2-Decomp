@@ -300,8 +300,11 @@ refuses a line the list gained against `hab3x`'s copy, and a name that has since
 
 Two tools write one line into the comment above each function of the games' own C (library code is left as it was):
 
-- `tools/game_lines.py` ends the comment with the releases that build the function: `Both games.`, `File 1 only.`,
-  `File 2 only.`, or a finer one such as `File 1 JP/US + File 2 only.` ([VERSIONS.md](VERSIONS.md) says how they read).
+- `tools/game_lines.py` ends the comment with the releases that build the function, as a pair of lines:
+  `Games: Both games.` (or `File 1 only.`, `File 2 only.`, or a finer one such as `File 1 JP/US + File 2 only.`;
+  [VERSIONS.md](VERSIONS.md) says how they read) and `Versions: Japanese.`, where a person adds in words what differs
+  between versions (the tool never changes those words). A comment that ends with the older single line
+  (`Both games.`) passes while that line is right; `--mark` writes the pair where it has to write.
   It reads which games build the function from the games' function lists (`config/<ELF>/functions.tsv`), the
   preprocessor lines (`#ifdef VERSION_F2`, `#ifdef VERSION_F1_PAL`), the shared functions a game does not use
   ([below](#shared-functions-one-game-does-not-use)) and which programs each release's disc has. It never goes by the

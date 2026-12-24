@@ -32,6 +32,13 @@ void sceGsSetDefDispEnv(sceGsDispEnv *, short, short, short, short, short);
 int sceGsSetDefDrawEnv(sceGsDrawEnv1 *, short, short, short, short, short);
 int sceGsSetDefClear(sceGsClear *, short, short, short, short, short, unsigned char, unsigned char, unsigned char, unsigned char, u_int);
 int func_00240FB0(short, short, short);
+
+/* Fills in the settings for a pair of screen buffers (one shown while the other is drawn on) with sensible defaults.
+   The game calls it once when it sets up the screen. In: `dp`, the settings to fill; `psm`, the colour format; `w`,
+   `h`, the picture size; `ztest`, `zpsm`, the depth test and depth format; `clear`, whether each frame starts by
+   wiping the buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SLY2 src/lib/sceGsSetDefDBuff.c sceGsSetDefDBuff
 void sceGsSetDefDBuff(sceGsDBuff *dp, short psm, short w, short h, short ztest, short zpsm, short clear) {
     sceGsGParam *gp = sceGsGetGParam();

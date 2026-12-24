@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_cbc.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cbc.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cbc.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_cbc.c
 /* This overlay's C already defines these under their address names. */
@@ -14,7 +15,9 @@
 #include "rcom/bsafe_aitype.h"
 #include "rcom/ah.h"
 
-/* Returns the algorithm info type CBC. */
+/* Returns the algorithm info type CBC.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_CBC(void **info)
 {
     *info = &AIT_CBC;
@@ -22,7 +25,9 @@ int AI_CBC(void **info)
 }
 
 /* Copies the IV (header: pointer, length) into the pool and registers it under key, and under AIT_INIT_VECTOR for
- * RESET_IV. */
+ * RESET_IV.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AIT_CBCAddInfo(void *key, BsafeInfoCache *cache, void **header)
 {
     ITEM *iv;

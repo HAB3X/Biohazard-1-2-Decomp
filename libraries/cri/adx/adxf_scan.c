@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_scan.c */
 /* CRI ADXF: giving a handle its file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
@@ -32,7 +33,9 @@ struct AdxfHandle {
 extern char D_0021BB38[];
 
 /* Gives a handle its file and reads the size; the sectors are counted without a last part of one. -1 without a name
-   or when the file does not open. */
+   or when the file does not open.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_SetFileInfoEx
 int adxf_SetFileInfoEx(AdxfHandle *adxf, const char *fname, void *dir) {
     int size;

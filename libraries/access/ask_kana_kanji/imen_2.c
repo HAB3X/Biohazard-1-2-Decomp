@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imen.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define im_state D_0023C0F0
@@ -34,7 +35,9 @@ extern HCHAR hchar[80];
 extern int im_state;
 extern int kana_len;
 
-/* Returns the length of the clause at pos; 0 past the typed text, and 0 in input state 2 when x14 is not set. */
+/* Returns the length of the clause at pos; 0 past the typed text, and 0 in input state 2 when x14 is not set.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00245650
 int bunsetu_len(int pos) {
     HCHAR *h;

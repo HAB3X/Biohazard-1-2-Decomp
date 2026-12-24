@@ -15,7 +15,9 @@ typedef union { double value; struct { unsigned int lsw; unsigned int msw; } par
 
 #define EXTRACT_WORDS(ix0,ix1,d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
 
-/* isinf in Outbreak: returns 1 for an infinity, else 0. */
+/* isinf in Outbreak: returns 1 for an infinity, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c func_00120F38
 int func_00120F38(double x)  {
 	int hx,lx;
@@ -30,6 +32,9 @@ int func_00120F38(double x)  {
 // src: SYPHON src/lib/libgcc/libgcc_3.c Double_IsNaN
 int Double_IsNaN(double x) __asm__("isnan");
 
+/* Says whether a double-precision number is "not a number" (the C library's isnan).
+   Games: File 2 only.
+   Versions: Japanese. */
 int Double_IsNaN(double x)  {
     int hx, lx;
     EXTRACT_WORDS(hx, lx, x);
@@ -53,6 +58,9 @@ float Libc_Fabsf(float x) __asm__("fabsf");
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Atanf
 float Libc_Atanf(float x) __asm__("atanf");
 
+/* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf).
+   Games: File 2 only.
+   Versions: Japanese. */
 float Libc_Atanf(float x)  {
 	const float one   = 1.0, huge   = 1.0e30;
 	float w,s1,s2,z;
@@ -99,7 +107,9 @@ float Libc_Atanf(float x)  {
 #define FLT_UWORD_IS_FINITE(x) 1
 #define huge 1.0e30f
 
-/* copysignf in Outbreak: returns x with the sign of y. */
+/* copysignf in Outbreak: returns x with the sign of y.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c func_00121648
 float func_00121648(float x, float y)  {
 	unsigned int ix,iy;
@@ -119,6 +129,9 @@ extern int Math_RemPio2(float x, float* y);
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Cosf
 float Libc_Cosf(float x) __asm__("cosf");
 
+/* Works out the cosine of an angle in radians (the C library's cosf).
+   Games: File 2 only.
+   Versions: Japanese. */
 float Libc_Cosf(float x)  {
     float y[2], z = 0.0f;
     int n, ix;
@@ -137,7 +150,9 @@ float Libc_Cosf(float x)  {
     }
 }
 
-/* fabsf in Outbreak: the absolute value of x. */
+/* fabsf in Outbreak: the absolute value of x.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabsf
 float Libc_Fabsf(float x)  {
 	unsigned int ix;
@@ -150,6 +165,9 @@ float Libc_Fabsf(float x)  {
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floorf
 float Libc_Floorf(float x) __asm__("floorf");
 
+/* Rounds a single-precision decimal number down to the whole number at or below it (the C library's floorf).
+   Games: File 2 only.
+   Versions: Japanese. */
 float Libc_Floorf(float x)  {
     int i0, j0;
     unsigned int i, ix;

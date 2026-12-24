@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_privdec.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_privdec.c).
-   pk_rsa_private_decrypt_sslc: the private key operation by CRT and the removal of the padding. */
+   pk_rsa_private_decrypt_sslc: the private key operation by CRT and the removal of the padding.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
@@ -11,7 +12,9 @@
  */
 /* opFn of the RSA method for op 2: the exponentiation with the private key goes through
  * pk_rsa_crt_sslc; the padding is removed by padMeth->privUnpadFn into a local length, copied to
- * *outLenPtr afterwards. */
+ * *outLenPtr afterwards.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_privdec.c pk_rsa_private_decrypt_sslc
 int pk_rsa_private_decrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, int bufCap, void *in, int inLen,
                                 int padFlags) {

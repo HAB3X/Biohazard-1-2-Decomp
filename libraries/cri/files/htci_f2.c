@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > htci_f2.c */
-/* CRI HTCI host files: taking a file handle. */
+/* CRI HTCI host files: taking a file handle.
+   Games: File 2 only. Versions: Japanese. */
 #include "cri/cri_srd.h"
 
 typedef struct HtCiFile {
@@ -21,7 +22,9 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* A free file handle: the last free one of the 13, or 0 when all are in use. */
+/* A free file handle: the last free one of the 13, or 0 when all are in use.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_alloc
 HtCiFile *htci_alloc(void) {
     HtCiFile *found = 0;

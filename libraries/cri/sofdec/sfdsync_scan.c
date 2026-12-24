@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdsync_scan.c */
 /* CRI Sofdec joined files (SFCON): the time in the file now playing.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdsync.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdsync.c.
+   Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
 /* The time since the start of the file now playing, and which of the joined files that is. An invalid handle is an
-   error. */
+   error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdsync.c SFD_GetTimePerFile
 int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos) {
     char guard[16];

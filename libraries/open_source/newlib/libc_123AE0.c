@@ -23,6 +23,9 @@ extern int Newlib_OpenR(void *, const char *, int, int);
 extern int Newlib_Sread(), Newlib_Swrite(), Newlib_Sseek(), Newlib_Sclose();
 extern int Libc_Fseek(FILE *, long, int);
 
+/* Opens a file for the C library's file functions (newlib's _fopen_r).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123AE0.c Newlib_FopenR
 FILE *Newlib_FopenR(void *ptr, const char *file, const char *mode) {
     register FILE *fp;

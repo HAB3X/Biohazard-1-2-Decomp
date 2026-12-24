@@ -13,7 +13,9 @@ extern S2BAA68 D_0048BD90[];
 extern char D_00518200[];
 extern int _sceMcCoreReadPage2(int, char *, int, int, int);
 
-/* Reads the card's superblock from page 0. */
+/* Reads the card's superblock from page 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BAA68.c _sceMcpReadSysInfo
 int _sceMcpReadSysInfo(int idx) {
     if (!_sceMcCoreReadPage2(idx, D_00518200, 0, 1, 0)) return 0;

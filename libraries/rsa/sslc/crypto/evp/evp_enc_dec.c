@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_enc_dec.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_dec.c).
-   EVP_EncryptInit and EVP_DecryptUpdate, which holds back the last full block for its padding. */
+   EVP_EncryptInit and EVP_DecryptUpdate, which holds back the last full block for its padding.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/evp/evp_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -83,7 +84,9 @@ unsigned char *iv;
 }
 
 /* SSL-C: keeps the last full block in ctx->buf, for the padding EVP_DecryptFinal removes; the rest
- * goes through EVP_EncryptUpdate, since do_cipher follows ctx->encrypt. */
+ * goes through EVP_EncryptUpdate, since do_cipher follows ctx->encrypt.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_DecryptUpdate
 void EVP_DecryptUpdate(ctx, out, outl, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

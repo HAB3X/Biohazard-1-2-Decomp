@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah_rsapub.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsapub.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsapub.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsapub.c
 /*
@@ -32,7 +33,9 @@ void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
 
 /* Applies PKCS #1 type 2 padding to the input buffer: moves the input to the end, writes 00 02,
  * fills the rest with nonzero random bytes and the 00 separator. BE_INPUT_LEN when there is no room for the
- * header. */
+ * header.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrender)
 {
     unsigned char b;
@@ -64,7 +67,9 @@ static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrende
 }
 
 /* The inverse for a type 1 block (signature): checks 00 01, skips the 0xFF bytes, requires the 00
- * separator and returns the rest of the block in out. BE_INPUT_DATA when the padding is broken. */
+ * separator and returns the rest of the block in out. BE_INPUT_DATA when the padding is broken.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int AHRsaPkcsUnpad(AH_RSAEncryption *this_, ITEM *out, unsigned int len)
 {
     unsigned int i;

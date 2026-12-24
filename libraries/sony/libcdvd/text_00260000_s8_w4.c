@@ -3,7 +3,8 @@
 /* From Kingdom Hearts' decomp (ShayVD/kh1-decomp, MIT; its licence is in LICENSE beside this file): src/sdk/gcc991111/text_00260000_s8_w4.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define D_0046C610 SCE_CD_debug
 #define D_0046C620 cb_semid
@@ -69,6 +70,12 @@ extern s32 D_0046D800[];
 
 extern char D_00493218[], D_00493238[];
 
+/* Starts the disc library, or shuts it down. The game calls it once at start-up before any disc command. It connects
+   to the drive's service on the IOP, trying again until it is up, makes the helper thread, and sets up the power-off
+   handler. In: `mode`, 0 to start and wait for the drive, 1 to start without waiting, 5 to shut down. Out: 1 when it
+   worked, 0 when the drive was busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KH1 src/sdk/gcc991111/text_00260000_s8_w4.c sceCdInit
 s32 sceCdInit(s32 mode)  {
     s32 r, b, j;

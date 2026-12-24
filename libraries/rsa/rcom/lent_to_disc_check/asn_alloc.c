@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn_alloc.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_alloc.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_alloc.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_alloc.c
 /*
@@ -19,7 +20,9 @@ struct MemPool;
 extern AsnOutStreamVtbl asn_alloc_asn_alloc_stream_vtable;
 
 
-/* As ASN_EncodeToStream/X, but the stream is built here: an AsnAllocStream that writes into out. */
+/* As ASN_EncodeToStream/X, but the stream is built here: an AsnAllocStream that writes into out.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out)
 {
     AsnAllocStream stream;

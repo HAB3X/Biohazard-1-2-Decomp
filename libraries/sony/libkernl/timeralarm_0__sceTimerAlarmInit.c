@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 #define TIMER_ALARMS 64
@@ -20,6 +21,9 @@ extern Alarm timerAlarms[TIMER_ALARMS];
 
 extern Alarm *freeAlarms;
 
+/* Links all the alarm records into the free list at start-up. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c _InitAlarm
 int _InitAlarm(void)  {
     int i;

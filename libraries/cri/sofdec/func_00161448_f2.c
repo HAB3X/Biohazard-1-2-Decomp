@@ -16,7 +16,9 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 Sint32 SFX_GetOutZscale(SFX sfx);
 
-/* The scale of a movie's output Z values. 0, after an error report, when the player handle is not valid. */
+/* The scale of a movie's output Z values. 0, after an error report, when the player handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset
 Sint32 mwPlyFxGetOutZscale(MWPLY mwply) {
     SFX sfx;

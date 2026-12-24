@@ -32,7 +32,9 @@ PredictFilt adxsje_prdflt_obj[16] = {0};
 
 IirFilt *iirflt_create(void);
 
-/* Takes a prediction filter for blocks of nsmpl samples, with a decoding filter. 0 when none is free. */
+/* Takes a prediction filter for blocks of nsmpl samples, with a decoding filter. 0 when none is free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_create
 PredictFilt *pflt_create(int nsmpl) {
     IirFilt *pred = iirflt_create();

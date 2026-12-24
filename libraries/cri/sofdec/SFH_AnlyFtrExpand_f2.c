@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyFtrExpand_f2.c */
 /* CRI Sofdec movies: the expand value of one video stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/eOFju). */
+   From a matched decomp.me scratch (decomp.me/scratch/eOFju).
+   Games: File 2 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -59,7 +60,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the expand value of a video stream's feature data. 0 when the header has no such stream or no feature data. */
+/* Reads the expand value of a video stream's feature data. 0 when the header has no such stream or no feature data.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME eOFju.c SFH_AnlyFtrExpand
 Bool SFH_AnlyFtrExpand(Sfh sfh, Uint8 stream_id, Sint32* ftr_expand) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

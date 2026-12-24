@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyFtrColType_f1.c */
 /* CRI Sofdec movies: the colour type of one video stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/LhNMb). */
+   From a matched decomp.me scratch (decomp.me/scratch/LhNMb).
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -59,7 +60,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the colour type of a video stream's feature data. 0 when the header has no such stream or no feature data. */
+/* Reads the colour type of a video stream's feature data. 0 when the header has no such stream or no feature data.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME LhNMb.c SFH_AnlyFtrColType
 Bool SFH_AnlyFtrColType(Sfh sfh, Uint8 stream_id, Sint32* ftr_col_type) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

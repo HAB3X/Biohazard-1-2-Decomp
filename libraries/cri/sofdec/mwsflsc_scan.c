@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc_scan.c */
 /* CRI Sofdec player: the switch for linked streams.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char D_00222038[];
 extern char D_00222068[];
 
-/* With sw at 1 the next file's stream is joined to the current one; 0 ends that, which linkPrev notes. */
+/* With sw at 1 the next file's stream is joined to the current one; 0 ends that, which linkPrev notes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyLinkStm
 void mwPlyLinkStm(void *hn, int sw) {
     /* match: typed only after the check; as a typed parameter the switch byte stays in a register past linkPrev. */

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlySfdTimStmp_f2.c */
 /* CRI Sofdec movies: the time stamp in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/yomrq). */
+   From a matched decomp.me scratch (decomp.me/scratch/yomrq).
+   Games: File 2 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -71,7 +72,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Copies the movie's time stamp out with an ending zero byte. 0 when the header is not one this version reads. */
+/* Copies the movie's time stamp out with an ending zero byte. 0 when the header is not one this version reads.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME yomrq.c SFH_AnlySfdTimStmp
 Bool SFH_AnlySfdTimStmp(SfhObj* sfh, SfhTimestamp* timstmp) {
     Bool is_ok;

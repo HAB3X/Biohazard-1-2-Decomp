@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/LhNMb): LhNMb.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define FALSE (0)
 #define TRUE (1)
@@ -38,7 +39,9 @@ SFD_VIDEO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 isEnableVidFtr(Sint32 stream_id, SFD_VIDEO_STREAM_HEADER *stream_hdr);
 
 /* Reads a video stream's colour type from a Sofdec header. Returns 0 when the stream has no feature data or is
-   unknown. */
+   unknown.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME LhNMb.c SFH_AnlyFtrColType
 Sint32 SFH_AnlyFtrColType(Sfh sfh, Uint8 stream_id, Sint32 *ftr_col_type)  {
     SFD_VIDEO_STREAM_HEADER *stream_hdr = getElemInfPtr(sfh, stream_id);

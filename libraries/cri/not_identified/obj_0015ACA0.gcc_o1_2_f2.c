@@ -5,7 +5,9 @@
 
 int func_00187C50(int port);
 
-/* Sends the card in a slot request 0xC and tells whether the reply's 8 member is set; 0 when the connection is down. */
+/* Sends the card in a slot request 0xC and tells whether the reply's 8 member is set; 0 when the connection is down.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
 int func_00186B70(int port) {
     int result;

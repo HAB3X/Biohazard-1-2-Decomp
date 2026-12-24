@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_realloc.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_realloc.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_realloc.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_realloc.c
 /* This overlay's C already defines these under their address names. */
@@ -13,7 +14,9 @@
 
 #include "rcom/cmp.h"
 
-/* Clears the header of a new CMPInt. */
+/* Clears the header of a new CMPInt.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CMP_Constructor(CMPInt *x)
 {
     x->allocated = 0;
@@ -21,7 +24,9 @@ void CMP_Constructor(CMPInt *x)
     x->value = 0;
 }
 
-/* Wipes the buffer, frees it and clears the header. */
+/* Wipes the buffer, frees it and clears the header.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CMP_Destructor(CMPInt *x)
 {
     if (x->value != 0) {
@@ -34,7 +39,9 @@ void CMP_Destructor(CMPInt *x)
 }
 
 /* Grows x->value to newAllocated words, copying the contents and wiping and freeing the old buffer.
- * 0x100 when the allocation fails. */
+ * 0x100 when the allocation fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -68,7 +75,9 @@ int CMP_realloc(int newAllocated, CMPInt *x)
     return 0x100;
 }
 
-/* As CMP_realloc without keeping the contents: x->length becomes 0. */
+/* As CMP_realloc without keeping the contents: x->length becomes 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -102,7 +111,9 @@ int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
     return 0x100;
 }
 
-/* Wipes the buffer, frees it and clears the header, as CMP_Destructor. */
+/* Wipes the buffer, frees it and clears the header, as CMP_Destructor.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CMP_free(CMPInt *x)
 {
     if (x->value != 0) {

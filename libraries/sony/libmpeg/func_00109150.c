@@ -10,6 +10,13 @@ extern long __muldi3(long, long);
 
 // src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
 void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) __asm__("_pictureTimeStamp");
+
+/* Works out a decoded picture's time stamps: when it should be shown (`pts`) and when it was decoded (`dts`). When
+   the movie did not stamp this picture, the show time is worked out from the last known stamp and the frame rate. It
+   also packs the picture's kind and field order into `flags`. In: `m`, the decoder; `pic`, the picture.
+   Games: Both games.
+   Versions: Japanese. */
+// src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
 void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) {
     int base, n, f, odd;
 

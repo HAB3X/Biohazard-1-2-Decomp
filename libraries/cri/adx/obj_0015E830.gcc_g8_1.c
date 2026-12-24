@@ -10,13 +10,18 @@ extern char D_005945D8[];      /* "PS2RNA_SetPcmType: not implemented\n" */
 int func_0015E818(const char *fmt, ...);
 void MWSFLIB_SetErrCode() __asm__("PS2RNA_SetPcmType");
 
-/* Not written by CRI: only prints that it is missing. */
+/* Not written by CRI: only prints that it is missing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/sj/obj_0015E830.gcc_g8.c MWSFLIB_SetErrCode
 void MWSFLIB_SetErrCode() {
     func_0015E818(D_005945D8);
 }
 
-/* The playing time as samples and samples per second: always 0 at 48000 Hz here. */
+/* The playing time as samples and samples per second: always 0 at 48000 Hz here.
+   Games: Both games.
+   Versions: Japanese. */
+// src: DMC3 src/lib/cri/sj/obj_0015E830.gcc_g8.c PS2RNA_GetTime
 void PS2RNA_GetTime(void *rna, int *ncount, int *tscale) {
     *ncount = 0;
     *tscale = 48000;

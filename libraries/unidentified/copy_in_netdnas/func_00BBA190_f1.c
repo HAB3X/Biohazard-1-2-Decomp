@@ -3,7 +3,8 @@
 /* netdnas: one-shot use of a processing context, the other way round from func_006EA090: prepares the caller's context,
    or a temporary 240-byte one on the stack, applies the options, runs the operation (func_006E9F40) and then takes the
    result into the buffer (func_006E9170). Part of the overlay's SSL library.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA190.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA190.c.
+   Games: File 1 only (its Japanese and US discs). Versions: Japanese. */
 #include "ssl/netdnas_sslc.h"
 
 extern s32 D_006E8B78(void *, void *, u64 *, s32, void *, s32); /* the callback a temporary context is given */
@@ -15,6 +16,11 @@ extern void func_006E9110(void *context);
 extern s32 func_006E9170(void *context, void *buffer, s32 *length, s32 mode);
 extern s32 func_006E9F40(void *context, void *operation);
 
+/* Runs one whole encryption-library operation in a single call, in the form whose result length comes back through
+   `length`. It sets up a working record (its own when the caller gives none), applies the options, runs the
+   operation and clears up. Out: 0, or the first step's error.
+   Games: File 1 only (its Japanese and US discs).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BBA190.c func_00BBA190
 s32 func_006EA180(u8 *supplied, void *options, void *operation, void *buffer, s32 *length, s32 mode) {
     s32 result;

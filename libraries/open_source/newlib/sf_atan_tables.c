@@ -3,7 +3,8 @@
 /* The tables for newlib's atanf, recovered from the Japanese retail executables.
    The single-precision routine in func_00120F38.c reduces the argument around
    1/2, 1, 3/2 or infinity. Each reference angle is split into two parts.
-   Keep the last decimal digits. This EE compiler truncates float literals. */
+   Keep the last decimal digits. This EE compiler truncates float literals.
+   Games: Both games. Versions: Japanese. */
 
 const float atanhi[4] = {
     4.636476040e-01f, 7.853981257e-01f, 9.827936292e-01f, 1.570796252e+00f,

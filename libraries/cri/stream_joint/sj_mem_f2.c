@@ -15,14 +15,18 @@ extern char D_002260C8[];
 
 int scePrintf(const char *format, ...);
 
-/* Sets the function that is told about the joint's errors, and the object it gets. */
+/* Sets the function that is told about the joint's errors, and the object it gets.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/sj_mem.c fn_80057B48
 void SJMEM_EntryErrFunc(SjMem *sj, void (*func)(void *obj, int code), void *obj) {
     sj->errfunc = func;
     sj->errobj = obj;
 }
 
-/* PS2RNA_ClearBuf: the PS2 output has no such call, so it only prints that. */
+/* PS2RNA_ClearBuf: the PS2 output has no such call, so it only prints that.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/sj_mem.c fn_80057D60
 void func_0013E920(void) {
     scePrintf(D_002260C8 /* "PS2RNA_ClearBuf: not implemented\n" */);

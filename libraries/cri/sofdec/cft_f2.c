@@ -6,13 +6,17 @@
 
 extern int cft_max_alpha;
 
-/* The address of the library's work, whose first word is the largest alpha value. */
+/* The address of the library's work, whose first word is the largest alpha value.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_GetVersionStr
 int *CFT_GetVersionStr(void) {
     return &cft_max_alpha;
 }
 
-/* The largest alpha value. */
+/* The largest alpha value.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/cft.c CFT_GetMaxAlpha
 int CFT_GetMaxAlpha(void) {
     return *CFT_GetVersionStr();

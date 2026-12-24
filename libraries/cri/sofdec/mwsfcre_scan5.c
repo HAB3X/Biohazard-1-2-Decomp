@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan5.c */
 /* CRI Sofdec player, creation: making a player.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   Games: Both games. Versions: Japanese. */
 #define mwply_vtbl mwsfd_if
 #define E1122612_mwPlyCreateSofdec_cprm_is_NULL D_002205D0
 #define W2000_mwPlyCreateSofdec_cant_create_handle D_00220600
@@ -44,7 +45,9 @@ void MWSFTAG_InitTagInf(void *hn);
    No other function using the player changes with it. */
 /* Creates a movie player: finds a free handle, builds its Sofdec decoder, stream joints, stream manager, command
    list, effects and tag handles, and returns it (null with the reason printed when any step fails). The same code as
-   DW4's mwPlyCreateSofdec; Outbreak's sets less (no sprite callback, picture log or sync flag). */
+   DW4's mwPlyCreateSofdec; Outbreak's sets less (no sprite callback, picture log or sync flag).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCreateSofdec
 MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     MwsfdWork *work;

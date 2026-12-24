@@ -32,7 +32,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Copies the source file name of a stream out with an ending zero byte. 0 when the header has no such stream. */
+/* Copies the source file name of a stream out with an ending zero byte. 0 when the header has no such stream.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME 69UDq.c SFH_AnlyElemFname
 Bool SFH_AnlyElemFname(Sfh sfh, Uint8 stream_id, SfhFname* fname) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

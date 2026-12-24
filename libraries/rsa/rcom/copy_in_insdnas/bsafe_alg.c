@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_alg.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_alg.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_alg.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_alg.c
 /*
@@ -11,7 +12,9 @@
 /* The tag AlgorithmWrapCheck checks in an algorithm object. */
 extern void *bsafe_alg_bsafeAlgObjTag;
 
-/* Allocates an empty algorithm object, marked as valid; BE_ALLOC when memory runs out. */
+/* Allocates an empty algorithm object, marked as valid; BE_ALLOC when memory runs out.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_CreateAlgorithmObject(BsafeAlgorithmObj **outObj)
 {
     BsafeAlgorithmObj *obj = T_malloc(sizeof(BsafeAlgorithmObj));
@@ -24,7 +27,9 @@ int B_CreateAlgorithmObject(BsafeAlgorithmObj **outObj)
     return 0;
 }
 
-/* Returns the extended error of an algorithm object: errorData gets the pointer and length of its data. */
+/* Returns the extended error of an algorithm object: errorData gets the pointer and length of its data.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_GetExtendedErrorInfo(BsafeAlgorithmObj *obj, int *errorData, void **errorCode)
 {
     BsafeExtendedError *ee = &obj->extError;
@@ -33,7 +38,9 @@ void B_GetExtendedErrorInfo(BsafeAlgorithmObj *obj, int *errorData, void **error
     *errorCode = (void *)obj->extError.errorCode;
 }
 
-/* Frees the data of an extended error. */
+/* Frees the data of an extended error.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_ExtendedErrorDestructor(BsafeExtendedError *ee)
 {
     if (ee != 0) {
@@ -41,14 +48,18 @@ void B_ExtendedErrorDestructor(BsafeExtendedError *ee)
     }
 }
 
-/* Sets an extended error to no error. */
+/* Sets an extended error to no error.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_ExtendedErrorConstructor(BsafeExtendedError *ee)
 {
     ResizeContextConstructor(&ee->resizeCtx);
     ee->errorCode = 0;
 }
 
-/* Destroys an algorithm object and sets the caller's pointer to 0; an invalid object is left alone. */
+/* Destroys an algorithm object and sets the caller's pointer to 0; an invalid object is left alone.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
 {
     BsafeAlgorithmObj *obj = *pObj;
@@ -63,7 +74,9 @@ void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
     *pObj = 0;
 }
 
-/* Gives an algorithm object its algorithm and parameters, by the info type that infoType returns. */
+/* Gives an algorithm object its algorithm and parameters, by the info type that infoType returns.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *info)
 {
     void *typeId;
@@ -75,7 +88,9 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
     return B_AlgorithmSetInfo(obj, typeId, info);
 }
 
-/* Returns an algorithm object's info of the type that infoType returns. */
+/* Returns an algorithm object's info of the type that infoType returns.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser infoType)
 {
     void *typeId;
@@ -87,7 +102,9 @@ int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser info
     return B_AlgorithmGetInfo(obj, info, typeId);
 }
 
-/* Checks that obj is an algorithm object, by its tag and its pointer to itself. */
+/* Checks that obj is an algorithm object, by its tag and its pointer to itself.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AlgorithmWrapCheck(BsafeAlgorithmObj *obj)
 {
     if (obj != 0 && obj->selfCheck == obj && obj->tag == &bsafe_alg_bsafeAlgObjTag)
@@ -95,7 +112,9 @@ int AlgorithmWrapCheck(BsafeAlgorithmObj *obj)
     return BE_ALGORITHM_OBJ;
 }
 
-/* As AlgorithmWrapCheck for an optional random generator: 0 is allowed, and the error is BE_RANDOM_OBJ. */
+/* As AlgorithmWrapCheck for an optional random generator: 0 is allowed, and the error is BE_RANDOM_OBJ.
+   Games: File 2 only.
+   Versions: Japanese. */
 int RandomAlgorithmCheck(BsafeAlgorithmObj *randomAlg)
 {
     int status;

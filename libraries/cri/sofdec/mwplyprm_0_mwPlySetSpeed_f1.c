@@ -4,14 +4,17 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
 extern char D_002214C8[];
 
-/* Sets the movie's playback speed. */
+/* Sets the movie's playback speed.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetSpeed
 void mwPlySetSpeed(MwsfdPly *ply, int speed)  {
     if (MWSFD_IsEnableHndl(ply) == 0) {

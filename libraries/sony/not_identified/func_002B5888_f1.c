@@ -15,7 +15,9 @@ extern int test_libmc2_handle_has_device_record(int);
 extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 
-/* Queues a change of the card's current directory (command 0xC); c receives the new path. */
+/* Queues a change of the card's current directory (command 0xC); c receives the new path.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5888.c func_002B5888
 int func_002B5888(int a, char *name, int c) {
     if (D_00211F90 == 0) return 0x81018001;

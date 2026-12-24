@@ -11,6 +11,10 @@
 extern int func_0010EDD8(int);
 
 
+/* Passes a number on to func_0010EDD8 only when it lies from 13 to 47; any other number gives -1. What the number
+   stands for is not known. In: `x`. Out: func_0010EDD8's answer, or -1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/sdk/loadfile/func_0010EDE8.c func_0010EDE8
 int func_0010EDE8(int x) {
     if ((unsigned int)(x - 0xD) >= 0x23)

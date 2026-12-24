@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > sofdec > sftim_scan.c */
 /* CRI Sofdec clock: reading the time and deciding when a frame is due. The casts to volatile stand for members that
    the vertical blank interrupt changes; SfdTim does not declare them so.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
+   Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -14,7 +15,9 @@ void SFTIM_IsExecTime(SfdPly *hn, int time, int unit, int *decision, int delay);
 void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision);
 void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref);
 
-/* Whether the start counter runs: it has been started and the movie is to play. */
+/* Whether the start counter runs: it has been started and the movie is to play.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_IsVbinStIncre
 int sftim_IsVbinStIncre(SfdPly *hn, SfdTim *tim) {
     if (*(volatile int *)&tim->count == -1) {
@@ -23,7 +26,9 @@ int sftim_IsVbinStIncre(SfdPly *hn, SfdTim *tim) {
     return hn->reqStat == 4;
 }
 
-/* Whether the sound has stood still for more seconds than condition 51 allows (0 turns the test off). */
+/* Whether the sound has stood still for more seconds than condition 51 allows (0 turns the test off).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_IsAudioStagnant
 int sftim_IsAudioStagnant(SfdPly *hn) {
     int pos;
@@ -40,7 +45,9 @@ int sftim_IsAudioStagnant(SfdPly *hn) {
     return threshold < pos / rate;
 }
 
-/* Reads the clock that condition 15 chooses; without one, the movie has no time. */
+/* Reads the clock that condition 15 chooses; without one, the movie has no time.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_GetNowTime
 int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit) {
     char guard[16];
@@ -59,7 +66,9 @@ int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit) {
     return ret;
 }
 
-/* The time by the count of vertical blanks. */
+/* The time by the count of vertical blanks.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeVsync
 int sftim_GetTimeVsync(void *sfd, int *time, int *unit) {
     SfdPly *hn = sfd;
@@ -73,7 +82,9 @@ int sftim_GetTimeVsync(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* Sets a function of the caller's that decides which pictures to skip. */
+/* Sets a function of the caller's that decides which pictures to skip.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_SetUsrIsSkipFn
 int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn) {
     SfdPly *hn = sfd;
@@ -85,7 +96,9 @@ int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn) {
     return 0;
 }
 
-/* The frame rate at the present playback speed, in frames per 1000 seconds, -1 while it is not known. */
+/* The frame rate at the present playback speed, in frames per 1000 seconds, -1 while it is not known.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetPlayFps
 int SFD_GetPlayFps(SfdPly *hn, int *out) {
     SfdTim *tim;
@@ -103,7 +116,9 @@ int SFD_GetPlayFps(SfdPly *hn, int *out) {
     return 0;
 }
 
-/* Whether the time to take a frame with this display time has come; always when condition 14 is set. */
+/* Whether the time to take a frame with this display time has come; always when condition 14 is set.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsGetFrmTimeTunit
 int SFTIM_IsGetFrmTimeTunit(void *sfd, int time, int unit) {
     SfdPly *hn = sfd;
@@ -117,7 +132,9 @@ int SFTIM_IsGetFrmTimeTunit(void *sfd, int time, int unit) {
 }
 
 /* Whether the time to draw a frame with this display time has come, for programs that take frames early (condition
-   14); always without it. */
+   14); always without it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_IsDrawTime
 int SFD_IsDrawTime(SfdPly *hn, int time, int unit, int *verdict) {
     int refused;
@@ -141,7 +158,9 @@ int SFD_IsDrawTime(SfdPly *hn, int time, int unit, int *verdict) {
 }
 
 /* Whether a display time has come, looking delay vertical blanks ahead. Without a clock it always has; before the
-   clock runs sftim_IsTakeOffExecTime decides. */
+   clock runs sftim_IsTakeOffExecTime decides.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsExecTime
 void SFTIM_IsExecTime(SfdPly *hn, int time, int unit, int *decision, int delay) {
     SfdTimLib *lib = &sfd_lib.tim;

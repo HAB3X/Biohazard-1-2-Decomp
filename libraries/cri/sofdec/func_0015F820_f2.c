@@ -17,7 +17,9 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 ADXT MWSFD_GetAdxtHn(MWPLY mwply);
 
-/* The ADXT handle that plays the movie's sound. NULL, after an error report, when the player handle is not valid. */
+/* The ADXT handle that plays the movie's sound. NULL, after an error report, when the player handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME QxXsS.c mwPlyGetAdxtHn
 ADXT mwPlyGetAdxtHn(MWPLY mwply) {
     if (!MWSFD_IsEnableHndl(mwply)) {

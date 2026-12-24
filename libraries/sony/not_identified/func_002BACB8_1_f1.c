@@ -13,7 +13,9 @@ extern char D_00211FC2[];
 
 extern int func_00187E68(int a, int b, int c, int d);
 
-/* Writes clusters: turns them into pages with the superblock's pages per cluster. */
+/* Writes clusters: turns them into pages with the superblock's pages per cluster.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/scale_libmc2_cluster_read_to_pages.c scale_libmc2_cluster_read_to_pages
 int scale_libmc2_cluster_read_to_pages(int a, int b, int c, int d)  {
     int s = *(unsigned short*)(D_00211FC2 + a * 0x184); return func_00187E68(a, b, c * s, s * d);

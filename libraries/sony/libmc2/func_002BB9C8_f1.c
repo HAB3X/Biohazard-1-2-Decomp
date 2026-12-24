@@ -34,7 +34,9 @@ extern void sceMc2SifCallback(void);
 
 extern E2BB520 *SyncDma(int);
 
-/* Asks a card for its page size, pages per block and page count (command 3) and keeps them. */
+/* Asks a card for its page size, pages per block and page count (command 3) and keeps them.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB9C8.c _sceMcCoreGetCardSpec
 int _sceMcCoreGetCardSpec(int i, Sub *dst)  {
     int l;

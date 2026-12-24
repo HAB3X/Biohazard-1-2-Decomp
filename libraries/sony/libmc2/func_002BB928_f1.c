@@ -8,7 +8,9 @@
 typedef struct { int used; int id; char pad[0x14]; } SBB928;
 extern SBB928 D_0026DDC8[];
 
-/* Returns the entry of a socket, or -1. */
+/* Returns the entry of a socket, or -1.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB928.c _sceMcCoreChangeSocketTypeDbc2Mc
 int _sceMcCoreChangeSocketTypeDbc2Mc(int id) {
     int i;

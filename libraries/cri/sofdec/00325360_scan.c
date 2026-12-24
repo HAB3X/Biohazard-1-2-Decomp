@@ -3,7 +3,8 @@
 /* From God Hand's decomp (god-hand-decomp, MIT): src/cod/00325360.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/MpvHandle.h"
 #include "cri/eeKernel_3.h"

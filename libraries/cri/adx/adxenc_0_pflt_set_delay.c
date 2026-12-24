@@ -28,7 +28,9 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Sets the last two samples, the newest first. */
+/* Sets the last two samples, the newest first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_set_delay
 void pflt_set_delay(PredictFilt *f, short h0, short h1) {
     f->d0 = h0;

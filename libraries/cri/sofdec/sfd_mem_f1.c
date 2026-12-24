@@ -3,17 +3,22 @@
 /* From Resident Evil 4's GameCube decomp (adonis-singh/re4, used at the owner's word, PERMISSIONS.md round 4): its CRI C, recompiled for the PS2: src/lib/sfd_mem.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_xpt.h"
 
-/* Memory input element: nothing to pause. */
+/* Memory input element: nothing to pause.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: RE4CRI src/lib/sfd_mem.c SFMEM_Pause
 Sint32 SFMEM_Pause(void)  {
 	return 0;
 }
 
-/* Memory input element: nothing to stop. */
+/* Memory input element: nothing to stop.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: RE4CRI src/lib/sfd_mem.c SFMEM_Stop
 Sint32 SFMEM_Stop(void)  {
 	return 0;

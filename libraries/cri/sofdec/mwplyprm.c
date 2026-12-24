@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm.c */
 /* CRI Sofdec player: the input joint, the reload time and the speed as a factor.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char D_00221468[];
 
-/* The stream joint the player reads its movie from; 0 for a bad handle. */
+/* The stream joint the player reads its movie from; 0 for a bad handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetInputSj
 SfdSj *mwPlyGetInputSj(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -18,7 +21,9 @@ SfdSj *mwPlyGetInputSj(MwsfdPly *ply) {
 }
 
 /* Sets how much data may be left before reading goes on, as the seconds it lasts at the movie's highest bit rate,
-   at most the whole input buffer. */
+   at most the whole input buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetReloadTime
 void mwPlySetReloadTime(MwsfdPly *ply, float ratio) {
     int cap = ply->inputBufSize;
@@ -32,7 +37,9 @@ void mwPlySetReloadTime(MwsfdPly *ply, float ratio) {
 
 extern char D_002214F8[]; /* "E211051: mwPlySetFloatSpeed: handle is invalid." */
 
-/* Sets the playback speed as a factor (1.0 is normal); the stream takes it in thousandths, to the nearest one. */
+/* Sets the playback speed as a factor (1.0 is normal); the stream takes it in thousandths, to the nearest one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetFloatSpeed
 void mwPlySetFloatSpeed(MwsfdPly *ply, float speed) {
     void *sfd;

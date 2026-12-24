@@ -9,7 +9,9 @@
 
 int Deci2Call(int call, int *args);
 
-/* Closes a debug link socket. */
+/* Closes a debug link socket.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Close
 int sceDeci2Close(int socket) {
     int args[4];
@@ -17,7 +19,9 @@ int sceDeci2Close(int socket) {
     return Deci2Call(DECI2_CLOSE, args);
 }
 
-/* Closes a group socket of the debug link. */
+/* Closes a group socket of the debug link.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2GrpClose
 int sceDeci2GrpClose(int socket) {
     int args[4];
@@ -25,7 +29,9 @@ int sceDeci2GrpClose(int socket) {
     return Deci2Call(DECI2_GRP_CLOSE, args);
 }
 
-/* The Ex form of a send request: asks to send to dest through a debug link socket. */
+/* The Ex form of a send request: asks to send to dest through a debug link socket.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ExReqSend
 int sceDeci2ExReqSend(int socket, char dest) {
     int args[4];

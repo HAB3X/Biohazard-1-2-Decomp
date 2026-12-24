@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_2.c */
 /* CRI ADX encoder (ADXSJE): encoding blocks, the header and the server step.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
 
@@ -114,7 +115,9 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj);
 void pflt_calc_coef(PredictFilt *f, int cof, int sfreq);
 int adxsje_write_end_code(AdxEnc *e);
 
-/* The last two decoded samples, the newest first. */
+/* The last two decoded samples, the newest first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_get_delay
 void iirflt_get_delay(IirFilt *p, unsigned short *h0, unsigned short *h1) {
     unsigned short t = p->d0;
@@ -123,7 +126,9 @@ void iirflt_get_delay(IirFilt *p, unsigned short *h0, unsigned short *h1) {
 }
 
 /* Takes sample i of a block: stores its residual, what the prediction from the last two samples leaves, and keeps
-   the largest one. Sample 0 clears the block first. */
+   the largest one. Sample 0 clears the block first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_put_sig
 void pflt_put_sig(PredictFilt *f, int i, short input) {
     int j;
@@ -152,7 +157,9 @@ void pflt_put_sig(PredictFilt *f, int i, short input) {
 }
 
 /* Takes n samples of every channel from the inputs, in as many pieces as they come. Returns how many, 0 when a
-   channel has fewer than n. */
+   channel has fewer than n.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_get_pcm_data
 int adxsje_get_pcm_data(AdxEnc *x, int pos, int n, short **bufs) {
     SfdSjChunk ck;
@@ -180,7 +187,9 @@ int adxsje_get_pcm_data(AdxEnc *x, int pos, int n, short **bufs) {
 }
 
 /* Runs channel ch's block through the prediction filter twice: first on the true samples, to find the gain, then
-   with the history the decoder will have, so that the errors of rounding to 4 bits do not build up. */
+   with the history the decoder will have, so that the errors of rounding to 4 bits do not build up.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_calc_rsig
 int adxsje_calc_rsig(AdxEnc *e, int ch) {
     PredictFilt *f;
@@ -219,7 +228,9 @@ int adxsje_calc_rsig(AdxEnc *e, int ch) {
 }
 
 /* Encodes the next block of every channel, with silence after the last sample. Returns its length in samples, 0 when
-   the inputs hold too little. */
+   the inputs hold too little.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_blk
 int adxsje_encode_blk(AdxEnc *e) {
     short *bufs[2];
@@ -263,7 +274,9 @@ int adxsje_encode_blk(AdxEnc *e) {
 }
 
 /* Writes the encoded block of every channel: 2 bytes of gain, mixed with the key, and 16 bytes of samples. A silent
-   block has 0 for the gain. Returns the bytes written. */
+   block has 0 for the gain. Returns the bytes written.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_output_sdata
 int adxsje_output_sdata(AdxEnc *e) {
     int *blk;
@@ -292,7 +305,9 @@ int adxsje_output_sdata(AdxEnc *e) {
     return total;
 }
 
-/* Encodes blocks while the output has room and samples are left; returns the bytes written. */
+/* Encodes blocks while the output has room and samples are left; returns the bytes written.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_data
 int adxsje_encode_data(AdxEnc *e) {
     SfdSj *sj;
@@ -313,7 +328,9 @@ int adxsje_encode_data(AdxEnc *e) {
 }
 
 /* Gets ready once every input has its first sample: that sample is the history to start from. Writes the header,
-   sets the filters and goes on to encoding. */
+   sets the filters and goes on to encoding.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_prep
 void adxsje_encode_prep(AdxEnc *e) {
     SfdSjChunk ck;
@@ -348,7 +365,9 @@ void adxsje_encode_prep(AdxEnc *e) {
     e->stat = 2;
 }
 
-/* Encodes what the inputs and the output allow, and writes the end code after the last sample. */
+/* Encodes what the inputs and the output allow, and writes the end code after the last sample.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_exec
 void adxsje_encode_exec(AdxEnc *e) {
     int count;
@@ -370,7 +389,9 @@ loop:
     }
 }
 
-/* One server step of an encoder. */
+/* One server step of an encoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecHndl
 void ADXSJE_ExecHndl(AdxEnc *e) {
     if (e->stat == 1) {
@@ -382,7 +403,9 @@ void ADXSJE_ExecHndl(AdxEnc *e) {
 
 /* Writes n items of size 1, 2 or 4 bytes to the output stream, the 2- and 4-byte ones byte-swapped (big-endian ADX
    files). Returns n, or 0 when the stream has no room. */
-/* match: stands before adxsje_output_header, whose branches get other delay slots when it comes later. */
+/* match: stands before adxsje_output_header, whose branches get other delay slots when it comes later.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_write68
 int adxsje_write68(void *src, int size, int n, SfdSj *sj) {
     SfdSjChunk ck;
@@ -425,7 +448,9 @@ int adxsje_write68(void *src, int size, int n, SfdSj *sj) {
 }
 
 /* Writes the ADX header: the fixed part, the loop records, the AINF chunk (Outbreak has no CINF chunk), zeros and the
-   copyright text. Returns its size, or 0 when the output stream has no room or a write falls short. */
+   copyright text. Returns its size, or 0 when the output stream has no room or a write falls short.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_output_header
 int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
     SfdSjChunk ck;

@@ -4,12 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 #include "libc/newlib_mallocr.h"
 
+/* Gets memory for another batch of the C library's open-file records and clears it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c __sfmoreglue
 struct _glue *__sfmoreglue(struct _reent *d, int n)  {
     struct _glue *g;

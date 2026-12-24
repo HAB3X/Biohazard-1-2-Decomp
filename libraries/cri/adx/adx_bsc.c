@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_bsc.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/types_3.h"
 
 typedef void (*AdxGetWriteInfo)(void *, s32 *, s32 *, s32 *);

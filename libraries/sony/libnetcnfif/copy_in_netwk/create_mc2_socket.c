@@ -11,6 +11,10 @@ extern char D_006B9680[];
 extern int sceMc2SearchSocket(int, int);
 extern int sceMc2CreateSocket(CtxC868 *, void *);
 
+/* Gets a memory card connection for the network settings library, which keeps connection settings on the card. It
+   reuses one that is already open, or opens one, and counts how many users it has. In: `a`, the port. Out: 0, or -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC868.c create_mc2_socket
 int create_mc2_socket(int a) {
     int r, k;

@@ -20,7 +20,9 @@ extern unsigned short adxf_log_cnt[16];
 extern int adxf_log_pos;
 
 /* Notes a call in the list of the last 16: the function's number id, kind 0 at its start and 1 at its end, three
-   arguments, and how often it has been called. */
+   arguments, and how often it has been called.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_SetCmdHstry
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2) {
     AdxfLogEntry *e;

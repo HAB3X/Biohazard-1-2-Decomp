@@ -13,7 +13,9 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Sets the last two samples, the newest first. */
+/* Sets the last two samples, the newest first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_set_delay
 void iirflt_set_delay(IirFilt *p, short h0, short h1) {
     p->d0 = h0;

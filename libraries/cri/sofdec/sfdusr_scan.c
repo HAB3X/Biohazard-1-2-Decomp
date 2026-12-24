@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdusr_scan.c */
 /* CRI Sofdec audio output: volume, pan and speed, and its ready flag.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdusr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdusr.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Sets where a sound channel stands between left and right, when the movie has audio to play. */
+/* Sets where a sound channel stands between left and right, when the movie has audio to play.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_SetOutPan
 void SFD_SetOutPan(void *sfd, int ch, int pan) {
     SfdPly *h = sfd;
@@ -17,7 +20,9 @@ void SFD_SetOutPan(void *sfd, int ch, int pan) {
     }
 }
 
-/* Where a sound channel stands between left and right; 0 without audio. */
+/* Where a sound channel stands between left and right; 0 without audio.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_GetOutPan
 int SFD_GetOutPan(void *sfd, int ch) {
     SfdPly *h = sfd;
@@ -31,7 +36,9 @@ int SFD_GetOutPan(void *sfd, int ch) {
     return h->trn[7].hn.aoap->getOutPan(h, ch);
 }
 
-/* Sets the movie's volume, when it has audio to play. */
+/* Sets the movie's volume, when it has audio to play.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_SetOutVol
 void SFD_SetOutVol(void *sfd, int vol) {
     SfdPly *h = sfd;
@@ -44,7 +51,9 @@ void SFD_SetOutVol(void *sfd, int vol) {
     }
 }
 
-/* The movie's volume; 0 without audio. */
+/* The movie's volume; 0 without audio.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_GetOutVol
 int SFD_GetOutVol(void *sfd) {
     SfdPly *h = sfd;
@@ -58,7 +67,9 @@ int SFD_GetOutVol(void *sfd) {
     return h->trn[7].hn.aoap->getOutVol(h);
 }
 
-/* Passes the playback speed on to the audio output, if that can change its speed. */
+/* Passes the playback speed on to the audio output, if that can change its speed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_SetSpeed
 void SFAOAP_SetSpeed(void *sfd, int speed) {
     SfdPly *h = sfd;
@@ -71,7 +82,9 @@ void SFAOAP_SetSpeed(void *sfd, int speed) {
     }
 }
 
-/* Marks the audio output as ready to play once its input buffer is. */
+/* Marks the audio output as ready to play once its input buffer is.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c sfaoap_ChkPrepFlg
 void sfaoap_ChkPrepFlg(SfdPly *h) {
     if (SFTRN_GetPrepFlg(h, 7) != 1 && SFBUF_GetPrepFlg(h, h->trn[7].bufIn) == 1) {

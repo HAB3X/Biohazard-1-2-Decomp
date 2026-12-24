@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyFtrFxType_f2.c */
 /* CRI Sofdec movies: the effect type of one video stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/Cso1k). */
+   From a matched decomp.me scratch (decomp.me/scratch/Cso1k).
+   Games: File 2 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -61,7 +62,9 @@ typedef struct {
 typedef SfhObj *Sfh;
 
 /* Reads the effect type of a video stream's feature data. 0 when the header has no such stream, no feature data or a
-   version of 209 or less. */
+   version of 209 or less.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME Cso1k.c SFH_AnlyFtrFxType
 Bool SFH_AnlyFtrFxType(Sfh sfh, Uint8 stream_id, Sint32* ftr_fx_type) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

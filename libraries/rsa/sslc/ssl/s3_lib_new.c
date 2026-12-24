@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
-   ssl3_new: allocates SSL 3 connection state and its two handshake digests. */
+   ssl3_new: allocates SSL 3 connection state and its two handshake digests.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,7 +72,9 @@
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_new
 #line 495
 
-/* @bug: when a digest context cannot be allocated the new state is leaked. */
+/* @bug: when a digest context cannot be allocated the new state is leaked.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ssl3_new(s)
 SSL *s;
 {

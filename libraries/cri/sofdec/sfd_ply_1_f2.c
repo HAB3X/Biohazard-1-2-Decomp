@@ -5,7 +5,9 @@
 
 void SVM_ExecSvrVsync(void);
 
-/* Runs the server functions of the vertical sync group. */
+/* Runs the server functions of the vertical sync group.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C
 void func_0012B218(void) {
     SVM_ExecSvrVsync();

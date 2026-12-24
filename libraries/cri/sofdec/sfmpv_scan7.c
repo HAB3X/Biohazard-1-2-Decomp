@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan7.c */
 /* CRI Sofdec video: the length of a stream that has ended.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   Games: Both games. Versions: Japanese. */
 #define SFCON_ReadTotSmplQue Sofdec_try_dequeue_value_and_latest_shared_rate_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
 /* The stream's length by its pictures: from its start time to one frame after the last picture's time code; 0 without
-   a picture. */
+   a picture.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcVideoTotTime
 int sfmpv_CalcVideoTotTime(SfdPly *player) {
     SfdTimeRec *state = &player->tim.state;
@@ -24,7 +27,9 @@ int sfmpv_CalcVideoTotTime(SfdPly *player) {
 }
 
 /* The stream's length by its sound: the time of all samples so far, less the time already counted for the streams
-   joined before, and 0 at the least; -1 when the number of samples is not known yet. */
+   joined before, and 0 at the least; -1 when the number of samples is not known yet.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CalcAudioTotTime
 int sfmpv_CalcAudioTotTime(SfdPly *player) {
     SfdTim *timer = &player->tim;

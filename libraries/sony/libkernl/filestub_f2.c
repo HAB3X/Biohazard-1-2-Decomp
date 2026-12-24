@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > filestub_f2.c */
 /* Sony's kernel library (libkernl): file calls that the sound processor carries out.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
-   src/sony/libkernl/filestub.c. */
+   src/sony/libkernl/filestub.c.
+   Games: File 2 only. Versions: Japanese. */
 #define __ps2_klibinfo__ D_001F0320
 #define _fswildcard D_001F03F0
 #include "sdk/libkernl/eekernel.h"
@@ -76,7 +77,9 @@ int _sceFsWaitS(int cmd);
 void _sceFsSigSema(void);
 int _sceCallCode(const char *name, int cmd);
 
-/* Nonzero when fileio's version differs from libkernl's and neither is the wildcard. */
+/* Nonzero when fileio's version differs from libkernl's and neither is the wildcard.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
 int _fs_version(void) {
     char *expected = &__ps2_klibinfo__[12];
@@ -89,7 +92,9 @@ int _fs_version(void) {
 }
 
 /* Opens a file. Sends the request, waits for its answer on a semaphore of its own, and returns the number of the
-   file or a negative error. */
+   file or a negative error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
 int sceOpen(const char *name, int flag, ...) {
     FsOpenCallRequest *req = (FsOpenCallRequest *)&_send_data;
@@ -161,25 +166,33 @@ int sceOpen(const char *name, int flag, ...) {
     return sent;
 }
 
-/* Removes a folder. */
+/* Removes a folder.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
 int sceRmdir(const char *name) {
     return _sceCallCode(name, FS_RMDIR);
 }
 
-/* Removes a device driver. */
+/* Removes a device driver.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
 int sceDelDrv(const char *name) {
     return _sceCallCode(name, FS_DELDRV);
 }
 
-/* Changes the current folder. */
+/* Changes the current folder.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
 int sceChdir(const char *name) {
     return _sceCallCode(name, FS_CHDIR);
 }
 
-/* Takes a file system off its device name. */
+/* Takes a file system off its device name.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount
 int sceUmount(const char *device) {
     return _sceCallCode(device, FS_UMOUNT);

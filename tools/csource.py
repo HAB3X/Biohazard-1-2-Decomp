@@ -32,7 +32,8 @@ KNOWN = {*GAMES.values(), *DRAFT}
 FOR_TOOLS = re.compile(rf"\s*(?:{versions.SIGN} \||NOT USED BY FILE [12]\b|src:|cc:|match:|likely:)")
 MATCH_NOTE = re.compile(r"\s*match:")
 # the last line of a function's comment says which releases build it (tools/game_lines.py); it is not a description
-GAME_LINE = re.compile(rf"\s*{versions.LINE}\s*$")
+# or, in the newer form, a `Games:` line and after it `Versions:` with words that run to the comment's end
+GAME_LINE = re.compile(rf"\s*(?:Games: {versions.LINE}[\s*]*Versions: .*|{versions.LINE})\s*$", re.S)
 
 
 def is_library(path):

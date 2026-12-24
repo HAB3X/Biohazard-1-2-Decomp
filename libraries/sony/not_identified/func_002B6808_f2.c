@@ -22,7 +22,9 @@ typedef struct { char cwd[0x898]; } MC2Port;
 extern MC2Port D_00513490[];
 
 /* Builds the full path of path from the card's current directory, resolving "." and ".."; returns 0 when path is
-   too long or goes above the root. */
+   too long or goes above the root.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6808.c _make_path
 int _make_path(int idx, char *path, char *out) {
     char *tok;

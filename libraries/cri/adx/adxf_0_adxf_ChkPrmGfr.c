@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_ChkPrmGfr.c */
 /* CRI ADXF: checking an archive and a file number.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
 
@@ -23,7 +24,9 @@ extern AdxfPtInfo *adxf_ptinfo[256];
 extern char D_0021BEB8[];
 extern char D_0021BEE0[];
 
-/* Checks that archive ptid is loaded and has a file flid: 0, or -3 after an error report. */
+/* Checks that archive ptid is loaded and has a file flid: 0, or -3 after an error report.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ChkPrmGfr
 int adxf_ChkPrmGfr(unsigned int ptid, int flid) {
     AdxfPtInfo *ptinfo;

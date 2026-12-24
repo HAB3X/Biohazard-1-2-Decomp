@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > startcode.c */
 /* CRI MPEG video decoder (MPV): searching for start codes, and B pictures that change nothing.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/startcode.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/startcode.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 #include "cri/mpvbits.h"
 
@@ -9,7 +10,9 @@
 extern short mpvsc_mbaddr_incr_vlc[];
 
 /* The kind of start code at p: 4 picture, 1 slice (3 for the first), 32 user data, 64 sequence header, 16 extension,
-   128 sequence end, 8 group of pictures, 0 anything else. */
+   128 sequence end, 8 group of pictures, 0 anything else.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_CheckDelim
 int MPV_CheckDelim(const unsigned char *p) {
     unsigned int code = p[0];
@@ -42,7 +45,9 @@ int MPV_CheckDelim(const unsigned char *p) {
     return type;
 }
 
-/* Searches backwards from end through len bytes for a start code of a kind in mask; gives its address or 0. */
+/* Searches backwards from end through len bytes for a start code of a kind in mask; gives its address or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_BsearchDelim
 char *MPV_BsearchDelim(char *end, int len, int mask) {
     char c;
@@ -83,7 +88,9 @@ char *MPV_BsearchDelim(char *end, int len, int mask) {
     return 0;
 }
 
-/* Searches len bytes for a start code of a kind in mask; gives its address or 0. */
+/* Searches len bytes for a start code of a kind in mask; gives its address or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_SearchDelim
 char *MPV_SearchDelim(char *buf, int len, int mask) {
     char *p = buf;
@@ -121,7 +128,9 @@ char *MPV_SearchDelim(char *buf, int len, int mask) {
     return 0;
 }
 
-/* Copies up to len bytes, stopping after a start code of a kind in mask; gives the end of what was copied. */
+/* Copies up to len bytes, stopping after a start code of a kind in mask; gives the end of what was copied.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_CopyStm
 char *MPV_CopyStm(char *dst, char *src, int len, int mask) {
     char *p = src;
@@ -159,7 +168,9 @@ char *MPV_CopyStm(char *dst, char *src, int len, int mask) {
 }
 
 /* Whether the B picture at buf (nbyte bytes, nmb macroblocks) changes nothing: one slice whose first and last
-   macroblocks have no coded data, with all between them skipped. */
+   macroblocks have no coded data, with all between them skipped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_IsEmptyBpic
 int MPV_IsEmptyBpic(unsigned char *buf, int nbyte, int nmb) {
     int bit;

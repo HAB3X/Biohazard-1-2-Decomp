@@ -1,7 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > synonym.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): looking a reading up in both synonym dictionaries.
    Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "common.h"
 
 /* A synonym reference of the result. */
@@ -44,6 +45,9 @@ int tmp_snssyn(u8 *key, int len, SRCH *r);
 s32 set_synref(u8 *record, SYN *list, s32 count, s32 *longest);
 int set_entid_tab(int page, int main_off, int tmp_off, int longest);
 
+/* Gives the larger of two numbers.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static inline int larger(int a, int b) {
     return b < a ? a : b;
 }
@@ -53,7 +57,9 @@ static inline int larger(int a, int b) {
 /* Fills result with the synonyms of the first len bytes of key: 1 when there are some, 0 when there are none, 2 on a
    read error and -3 with no dictionary.
    match: built at optimization level 4 (the 16-bit length is worked out once and shared); the id is compared as an
-   unsigned 64-bit value. */
+   unsigned 64-bit value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int func_0059BD30(u8 *key, int len, SYNR *result) {
     char buf[0x50];
     SRCH found;

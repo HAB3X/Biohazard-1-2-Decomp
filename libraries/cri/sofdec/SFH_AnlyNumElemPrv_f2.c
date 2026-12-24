@@ -15,7 +15,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads how many private streams the movie has. 0 when the header is not one this version reads. */
+/* Reads how many private streams the movie has. 0 when the header is not one this version reads.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME TUmVg.c SFH_AnlyNumElemPrv
 Bool SFH_AnlyNumElemPrv(SfhObj* sfh, Sint32* num_elem_prv) {
     Bool is_ok;

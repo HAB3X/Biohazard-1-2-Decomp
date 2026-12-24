@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > adx > adxt_scan3_f1.c */
-/* CRI ADX player: silence. */
+/* CRI ADX player: silence.
+   Games: File 1 only. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/string_2.h"
 
 #ifndef VERSION_F2    /* File 2 builds it from its own file */
 /* Puts silent ADX blocks (18 bytes for 32 samples of one channel) into the input, in two goes because the ring
-   buffer can wrap. Returns how many samples fitted. */
+   buffer can wrap. Returns how many samples fitted.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence
 int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     SfdSj *sj;

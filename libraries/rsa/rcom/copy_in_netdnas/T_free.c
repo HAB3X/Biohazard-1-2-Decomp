@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > T_free.c */
 /* netdnas: three wrappers of the C library in the crypto engine's platform layer (free only for a block, strlen,
    strcpy). Syphon Filter's decomp matched the same bytes under names from its own library; those names do not fit
-   this code. */
+   this code.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

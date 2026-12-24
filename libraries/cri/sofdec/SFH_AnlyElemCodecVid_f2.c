@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/uzjn7): uzjn7.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define FALSE (0)
 #define TRUE (1)
@@ -39,7 +40,9 @@ typedef struct {
 SFD_VIDEO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
-/* Reads a video stream's codec from a Sofdec header. Returns 0 for another kind of stream or an unknown one. */
+/* Reads a video stream's codec from a Sofdec header. Returns 0 for another kind of stream or an unknown one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME uzjn7.c SFH_AnlyElemCodecVid
 Sint32 SFH_AnlyElemCodecVid(Sfh sfh, Uint8 stream_id, Sint32 *codec_vid)  {
     SFD_VIDEO_STREAM_HEADER *stream_hdr = getElemInfPtr(sfh, stream_id);

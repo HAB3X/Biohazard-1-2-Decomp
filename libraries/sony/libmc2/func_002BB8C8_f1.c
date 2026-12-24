@@ -10,7 +10,9 @@ extern Sock D_0026DDC8[];
 extern int test_libmc2_handle_has_device_record(int);
 extern int sceDbcDeleteSocket(int);
 
-/* Closes a socket and frees its entry; returns 0 when the entry is not in use. */
+/* Closes a socket and frees its entry; returns 0 when the entry is not in use.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB8C8.c _sceMcCoreDeleteSocket
 int _sceMcCoreDeleteSocket(int i) {
     if (test_libmc2_handle_has_device_record(i) == 0) return 0;

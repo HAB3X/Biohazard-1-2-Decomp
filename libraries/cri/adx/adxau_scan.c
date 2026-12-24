@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxau_scan.c */
 /* CRI ADX decoder: setting the decoder up for an AU file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                      signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, int *fmt);
 
-/* Reads an AU header into the decoder, without a loop; returns where the samples start, 0 for a bad header. */
+/* Reads an AU header into the decoder, without a loop; returns where the samples start, 0 for a bad header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_DecodeHeaderAu
 int ADXB_DecodeHeaderAu(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;

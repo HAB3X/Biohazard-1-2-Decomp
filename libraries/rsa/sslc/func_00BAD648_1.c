@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAD648_1.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   crypto_sslc_null_key_exch_phase_2: the null key exchange; fills 256 bytes of output with zeros. */
+   crypto_sslc_null_key_exch_phase_2: the null key exchange; fills 256 bytes of output with zeros.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/types_5.h"
 

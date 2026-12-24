@@ -22,7 +22,9 @@ typedef union {
         (d) = sf_u.value; \
     } while (0)
 
-/* Splits x into its whole part, stored in *iptr, and its fraction, which is returned; both keep x's sign. */
+/* Splits x into its whole part, stored in *iptr, and its fraction, which is returned; both keep x's sign.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/runtime/libm/func_0011D310.c func_0011D310
 float modff(float x, float *iptr) {
     int i0;

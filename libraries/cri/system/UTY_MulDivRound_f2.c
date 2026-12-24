@@ -8,7 +8,9 @@ typedef double Float64;
 
 Float64 floor(Float64);
 
-/* value * factor / divident, rounded to the nearest; the largest or smallest number, by sign, when divident is 0. */
+/* value * factor / divident, rounded to the nearest; the largest or smallest number, by sign, when divident is 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME IeX9K.c UTY_MulDivRound
 Sint32 UTY_MulDivRound(Sint32 value, Sint32 factor, Sint32 divident) {
     Float64 result;

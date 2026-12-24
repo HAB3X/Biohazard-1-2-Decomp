@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfxz_scan.c */
 /* CRI SFX, depth part (SFXZ): its work, and converting a frame's depth picture to a Z buffer.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -23,7 +24,9 @@ extern char D_00222AB0[];
 extern char D_00222CD8[];
 extern char D_00222D08[];
 
-/* Clears the depth part's work, with room for 8 handles. */
+/* Clears the depth part's work, with room for 8 handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_InitLibWork
 void sfxzmv_InitLibWork(void) {
     memset(&sfxz_work, 0, sizeof(SfxZLib));
@@ -34,7 +37,9 @@ void sfxzmv_InitLibWork(void) {
 /* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
    declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
    it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
-/* The first free depth handle, or 0. */
+/* The first free depth handle, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_SearchFreeHn
 SfxZHn *sfxzmv_SearchFreeHn(void) {
     int maxhn = sfxz_work.maxhn;
@@ -52,7 +57,9 @@ SfxZHn *sfxzmv_SearchFreeHn(void) {
 }
 
 /* Converts a frame's depth picture to Z values of zbit bits at arg; an error when no depth range is set or the frame
-   format has no conversion. */
+   format has no conversion.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmZcmn
 void sfxcnv_CnvFrmZcmn(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
     if (hn->compo == 0) {
@@ -76,7 +83,9 @@ void sfxcnv_CnvFrmZcmn(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
     }
 }
 
-/* Converts planar YCC: the depth picture is the lower half of the frame. */
+/* Converts planar YCC: the depth picture is the lower half of the frame.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmYcc420plnToZ
 void sfxcnv_CnvFrmYcc420plnToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
     SfxPlane *py = &frm->plane[0];
@@ -124,7 +133,9 @@ void sfxcnv_CnvFrmYcc420plnToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
     }
 }
 
-/* Converts ARGB8888 macroblocks: only 32-bit Z has a conversion. */
+/* Converts ARGB8888 macroblocks: only 32-bit Z has a conversion.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmArgb8888mbToZ
 void sfxcnv_CnvFrmArgb8888mbToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
     SfxPlane *pln = &frm->plane[0];

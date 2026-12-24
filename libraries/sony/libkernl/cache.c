@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -14,6 +15,10 @@ typedef unsigned int u_int;
 
 void _sceSDC(u_int start, u_int end);
 
+/* Writes a range of the processor's data cache out to real memory, so that hardware reading the memory directly sees
+   the latest values. This is the form for use inside an interrupt handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/cache.c iSyncDCache
 void iSyncDCache(void *start, void *end)  {
     _sceSDC((u_int)start & DCACHE_LINE_MASK, (u_int)end & DCACHE_LINE_MASK);
@@ -21,6 +26,10 @@ void iSyncDCache(void *start, void *end)  {
 
 void _sceIDC(u_int start, u_int end);
 
+/* Throws away the processor's cached copy of a range of memory, so the next read fetches what hardware has just
+   written there. This is the form for use inside an interrupt handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/cache.c iInvalidDCache
 void iInvalidDCache(u_int start, u_int end)  {
     _sceIDC((u_int)start & DCACHE_LINE_MASK, (u_int)end & DCACHE_LINE_MASK);

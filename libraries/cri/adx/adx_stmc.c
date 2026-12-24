@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_stmc.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_stmc.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_stmc.c.
+   Games: Both games. Versions: Japanese. */
 #define fn_80059AB4 SVM_Unlock
 #define fn_80059B44 SVM_Lock
 #include "cri/types_3.h"

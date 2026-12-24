@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC1030.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   R_rand_entropy_count: asks the generator's control call for its reseed count (operation 3); 0 when it has none. */
+   R_rand_entropy_count: asks the generator's control call for its reseed count (operation 3); 0 when it has none.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/byte_source.h"
 

@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/sendipu.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
@@ -14,6 +15,10 @@
 #define DMA_CHCR_CHAIN_START 0x105
 #define MAX_TRANSFER_BYTES 0xFFF40
 
+/* Feeds a stretch of packed movie data to the IPU (the movie chip). The data is cut into pieces the copier can take,
+   a list of the pieces is written, and the DMA copy is started. In: `dec`, the decoder; `data`, `size`, the data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sendipu.c _sendDataToIPU
 void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
     unsigned long long *tag = (unsigned long long *)(((unsigned int)dec->ipu_tags + 15) >> 4 << 4);

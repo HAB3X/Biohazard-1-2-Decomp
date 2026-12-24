@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -12,6 +13,10 @@
 #include "sdk/libkernl.h"
 #define RETRY_CLOCK 0x800
 
+/* Runs from a timer when a data answer to the IOP could not be sent the first time: tries again, with the data, and
+   asks to be called once more if it still cannot.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _alarm_rdata
 int _alarm_rdata(int id, int scheduled, int actual, void *arg)  {
     sceSifRpcRendPkt *rend = arg;

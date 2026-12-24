@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA46D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
-   BN_copy: copies from's words and sign into to, growing it first. Derived from SSLeay / OpenSSL (notice below). */
+   BN_copy: copies from's words and sign into to, growing it first. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/bn/bn_lib.c (BN_copy). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

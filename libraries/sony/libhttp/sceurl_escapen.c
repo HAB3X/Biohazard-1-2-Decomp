@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > sceurl_escapen.c */
-/* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding. */
+/* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_urlCharClass enlen
@@ -17,6 +18,10 @@ int url_escaped_len_n(const unsigned char *s, int n);
 /* a static of sceURLLibEscapeN in the donor; it stays in the game's data */
 extern const char *D_00715104;
 
+/* Copies the first `n` characters of a text, writing each character not allowed in a web address as "%" and two
+   hexadecimal digits. Out: the new text, or 0 when there is no memory.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c sceURLLibEscapeN
 char *sceURLLibEscapeN(const unsigned char *s, int n) {
     char *buf = xmalloc(url_escaped_len_n(s, n) + 1);

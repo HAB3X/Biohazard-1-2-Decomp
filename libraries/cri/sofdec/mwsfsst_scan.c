@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsst_scan.c */
 /* CRI Sofdec player: making and resetting the input stream of its own (SST).
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c.
+   Games: Both games. Versions: Japanese. */
 #define SFD_SetStmObject SFD_SetElementOutSj
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -31,7 +32,9 @@ void MWSST_Init(void);
 int MWSST_CalcWorkSize(int *size0, int *size1, int *size2);
 int MWSST_CreateCoreHn(char *work, int size);
 
-/* Moves the stream joint from the video stream it feeds to video stream stmNo. */
+/* Moves the stream joint from the video stream it feeds to video stream stmNo.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSFD_SetSstCh
 void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo) {
     MwsfdSst *sst = &ply->sst;
@@ -45,7 +48,9 @@ void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo) {
 
 /* Makes the input stream on the work memory: first the stream's own work, then its stream joint's ring buffer, which
    becomes video stream stmNo of the Sofdec handle. Returns the stream's handle; 0 without a table or, after an error
-   report, when a step fails. */
+   report, when a step fails.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Create
 int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
     MwsfdSst *sst = &ply->sst;
@@ -85,7 +90,9 @@ int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
     return hn;
 }
 
-/* Stops the stream, empties its stream joint and connects it to the Sofdec handle again. */
+/* Stops the stream, empties its stream joint and connects it to the Sofdec handle again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Restart
 void MWSST_Reset(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
@@ -109,12 +116,16 @@ void MWSST_Reset(MwsfdPly *ply) {
     SFD_SetStmObject(sfd, stmNo + 0xC0, sj, 0, 0);
 }
 
-/* The input stream's stream joint. */
+/* The input stream's stream joint.
+   Games: Both games.
+   Versions: Japanese. */
 SfdSj *mwPlyGetSstInputSj(MwsfdPly *ply) {
     return ply->sst.sj;
 }
 
-/* The input stream's own handle. */
+/* The input stream's own handle.
+   Games: Both games.
+   Versions: Japanese. */
 int mwPlyGetSstCoreHn(MwsfdPly *ply) {
     return ply->sst.extHn;
 }

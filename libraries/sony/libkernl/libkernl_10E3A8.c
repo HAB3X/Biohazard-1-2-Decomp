@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/types_7.h"
 #if 0 /* merge_units */
@@ -30,6 +31,9 @@ typedef struct { int size; int count; unsigned char* rd; unsigned char* wr; unsi
 
 extern Ring_0010E4E8 D_0023CF80;
 
+/* Sets up the empty ring-shaped queue that holds debug text waiting to be sent. In: `size`. Out: the queue.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_10E3A8.c QueueInit
 Ring_0010E4E8* QueueInit(int size)  {
     Ring_0010E4E8* r = &D_0023CF80;

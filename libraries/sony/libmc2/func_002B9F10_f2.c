@@ -3,7 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B9F10.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 2 only. Versions: Japanese. */
 #include "sdk/libmc2.h"
 #define D_004AC220 f2_D_00229FD0
 #define _SetEntryByPos func_00184770
@@ -30,7 +31,9 @@ extern int _sceMcFatFlushFatCache(int);
 extern int func_002BAD48(int);
 extern int func_00183FA0(int);
 
-/* Deletes a file or an empty directory: marks its entry unused and frees its clusters. */
+/* Deletes a file or an empty directory: marks its entry unused and frees its clusters.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B9F10.c func_002B9F10
 int func_002B9F10(int dev, char *path) {
     MCEnt st;

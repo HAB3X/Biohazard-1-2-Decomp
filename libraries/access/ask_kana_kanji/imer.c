@@ -5,7 +5,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imer.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define henkan_mode D_0023C160
@@ -96,7 +97,9 @@ void bs_ctd();
 int ignore_syn();
 int setu_point();
 
-/* Returns a cell for a clause, or 0 when the memory is used up. */
+/* Returns a cell for a clause, or 0 when the memory is used up.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247B10
 BS *alloc_bsmem(void) {
     void *r;
@@ -108,7 +111,9 @@ BS *alloc_bsmem(void) {
     return 0;
 }
 
-/* Returns a cell for a candidate, or 0 when the memory is used up. */
+/* Returns a cell for a candidate, or 0 when the memory is used up.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247B70
 KH *alloc_khmem(void) {
     void *r;
@@ -120,7 +125,9 @@ KH *alloc_khmem(void) {
     return 0;
 }
 
-/* Frees a list of particle runs. */
+/* Frees a list of particle runs.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247BD0
 void free_pwmemlist(PWM *p) {
     PWM *n;
@@ -132,7 +139,9 @@ void free_pwmemlist(PWM *p) {
     }
 }
 
-/* Frees a list of words and gives their dictionary entries back, once for neighbours that share one. */
+/* Frees a list of words and gives their dictionary entries back, once for neighbours that share one.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247C10
 void free_chmemlist(CH *c) {
     CH *n;
@@ -152,7 +161,9 @@ void free_chmemlist(CH *c) {
     }
 }
 
-/* Frees a list of clauses. */
+/* Frees a list of clauses.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247CB0
 void free_bsmemlist(BS *b) {
     BS *n;
@@ -164,7 +175,9 @@ void free_bsmemlist(BS *b) {
     }
 }
 
-/* Frees a list of candidates. */
+/* Frees a list of candidates.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247CF0
 void free_khmemlist(KH *k) {
     KH *n;
@@ -178,7 +191,9 @@ void free_khmemlist(KH *k) {
 
 /* Rates the clauses that start at pos (only those of length len unless it is negative) and returns the length of the
    one with the most points, with the clauses after it given their points for following it. -1 when there is none, or
-   when a clause after one is not worked out yet. */
+   when a clause after one is not worked out yet.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247D70
 int bs_prefer(int pos, int end, int len) {
     BS *b;
@@ -209,7 +224,9 @@ int bs_prefer(int pos, int end, int len) {
 
 /* Returns the points of clause b with next after it: 16 for each of its characters, 17 for each of next's, its own
    for following the clause before it and the two's for standing together. With nothing after it, 17 a character and
-   50 more. */
+   50 more.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247EA0
 int calc_point(int pos, BS *b, BS *next) {
     int a;
@@ -231,7 +248,9 @@ int calc_point(int pos, BS *b, BS *next) {
 }
 
 /* Gives clause b, at pos, its points: the most it gets with any clause that can follow it before end. Returns -1 when
-   those are not worked out yet (conversion mode 3 and up). */
+   those are not worked out yet (conversion mode 3 and up).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int bs_point(BS *b, int pos, int end) {
     BS *n;
     u16 best;

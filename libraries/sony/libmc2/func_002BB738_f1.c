@@ -8,7 +8,9 @@
 extern int D_0026DDC0[];
 extern void DeleteSema(int);
 
-/* Deletes the core layer's two semaphores. */
+/* Deletes the core layer's two semaphores.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB738.c _sceMcCoreEnd
 int _sceMcCoreEnd(void) {
     if (D_0026DDC0[0] >= 0) DeleteSema(D_0026DDC0[0]);

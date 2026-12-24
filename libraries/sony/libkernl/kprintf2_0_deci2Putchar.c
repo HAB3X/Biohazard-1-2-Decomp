@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 #define DECI2_LINE_MAX 128
@@ -13,6 +14,10 @@ extern int count;
 
 extern char linebuf[DECI2_LINE_MAX];
 
+/* Adds one character to a line being built up for the developer's debugging link, and sends the line when it ends or
+   is full.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c deci2Putchar
 void deci2Putchar(int c)  {
     int n = count;

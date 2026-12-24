@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_b4.c */
-/* netdnas: growing a big number's buffer, from the RSA RCOM library (the bodies are the library's own). */
+/* netdnas: growing a big number's buffer, from the RSA RCOM library (the bodies are the library's own).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #define CMP_realloc func_0071E3F8
 #define CMP_reallocNoCopy func_0071E4F0
@@ -17,7 +18,9 @@
 
 // src: OPENBN ref/rcom-1.1.0 CMP_realloc
 /* Grows x->value to newAllocated words, copying the contents and wiping and freeing the old buffer.
- * 0x100 when the allocation fails. */
+ * 0x100 when the allocation fails.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -53,7 +56,9 @@ int CMP_realloc(int newAllocated, CMPInt *x)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_reallocNoCopy
-/* As CMP_realloc without keeping the contents: x->length becomes 0. */
+/* As CMP_realloc without keeping the contents: x->length becomes 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {
     unsigned long *p;

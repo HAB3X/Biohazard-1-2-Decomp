@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > alg.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alg.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alg.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/alg.c
 /*
@@ -62,7 +63,9 @@ int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 
 /* Collects the input in blocks: an input that does not fill the block is only queued; otherwise
  * the queued block is completed and transformed, then the whole blocks of the input, and the rest
- * is queued. surrender is passed to the modular exponentiation. */
+ * is queued. surrender is passed to the modular exponentiation.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 		  unsigned int *outlen, int outmax, const unsigned char *in,
 		  unsigned int inlen, void *surrender)
@@ -123,7 +126,9 @@ int ALG_RSAFinal(ALG_RSAContext *ctx)
 
 /* Transforms one block: the bufSize input bytes become a CMPInt, go through modOps[0] with the
  * exponent and the modulus, and come back as an octet string of the size of the modulus. 10 when
- * the output buffer is too short. */
+ * the output buffer is too short.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 			 unsigned int *produced, int outmax,
 			 const unsigned char *in, void *surrender)

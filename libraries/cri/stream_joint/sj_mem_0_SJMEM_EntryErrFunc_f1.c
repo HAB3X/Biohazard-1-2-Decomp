@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sj_3.h"
 
@@ -22,7 +23,9 @@ typedef struct {
 
 typedef SJMEM_OBJ* SJMEM;
 
-/* Sets the function the memory stream joint calls on an error. */
+/* Sets the function the memory stream joint calls on an error.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_EntryErrFunc
 void SJMEM_EntryErrFunc(SJMEM sjmem, void (*func)(void* obj, Sint32 ecode), void* obj)  {
     sjmem->err_func = func;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g -fno-builtin
 /* BOTH GAMES | libraries > open source > newlib > strtod_r.c */
 /* newlib 1.9.0 stdlib/strtod.c, from Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp,
-   used with the author's permission): src/lib/strtod/strtod.c. The functions below compile to the same bytes as Outbreak's. */
+   used with the author's permission): src/lib/strtod/strtod.c. The functions below compile to the same bytes as Outbreak's.
+   Games: Both games. Versions: Japanese. */
 
 typedef unsigned int size_t;
 typedef unsigned int __uint32_t;

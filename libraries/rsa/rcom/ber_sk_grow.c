@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_sk_grow.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_sk_grow.c). BER_ITEMS_SK_grow: grows a vector of
-   BER items. */
+   BER items.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -12,7 +13,9 @@
  * and zeroing of the new tail. If the block moved, the links of the items (parent, next, child, which
  * point into the vector) are rebased. 6: the vector does not own its array; 5: the allocation
  * failed. */
-/* @bug: the new array is cleared before it is tested, so a failed allocation is written through. */
+/* @bug: the new array is cleared before it is tested, so a failed allocation is written through.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/ber_sk_grow.c BER_ITEMS_SK_grow
 #line 18
 

@@ -5,7 +5,9 @@
 
 int func_001878A0(int port, void *info);
 
-/* Reads the sizes of the card in a slot into info; 0 when the card does not answer. */
+/* Reads the sizes of the card in a slot into info; 0 when the card does not answer.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
 int func_00186B30(int port, void *info) {
     int result;

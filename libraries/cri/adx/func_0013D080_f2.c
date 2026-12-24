@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111-01 -O2 -g2 -G4
 /* FILE 2 ONLY | libraries > cri > adx > func_0013D080_f2.c */
 /* CRI LSC stream lists: the flow limit.
-   From a matched decomp.me scratch (decomp.me/scratch/bJRyR). */
+   From a matched decomp.me scratch (decomp.me/scratch/bJRyR).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef signed char Sint8;
@@ -55,7 +56,9 @@ extern char D_0021EFE8[];
 
 void LSC_CallErrFunc(const Char8* msg, ...);
 
-/* The list's lower flow limit (bufmin). -1, after an error report, when the list is NULL. */
+/* The list's lower flow limit (bufmin). -1, after an error report, when the list is NULL.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME bJRyR.c LSC_GetFlowLimit
 Sint32 LSC_GetFlowLimit(LSC lsc) {
     if (lsc == NULL) {

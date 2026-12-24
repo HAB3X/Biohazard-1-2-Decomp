@@ -33,6 +33,11 @@ long maketime(int year, int month, int day, int hour, int min, int sec);
 
 #define BCD(x) (((x) >> 4) * 10 + ((x) & 0xf))
 
+/* Gives the current time in seconds, for the dates in web headers and cookies. Reading the console's clock is slow,
+   so it reads it once and then counts on from there with a timer; the clock is read again only when the timer says
+   the stored time is stale. Out: the time, or -1 when the clock could not be read.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 long sceHTTPLibGetTime(void) {
     CdClock now;
     int intr, id;

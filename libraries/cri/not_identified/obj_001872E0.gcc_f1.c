@@ -6,19 +6,25 @@
 #define func_00187308 SFMPV_Stop
 #define func_00187310 SFMPV_Pause
 
-/* Nothing to do: returns 0. */
+/* Nothing to do: returns 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001872E0.gcc.c func_00187300
 int func_00187300() {
     return 0;
 }
 
-/* Nothing to do: returns 0. */
+/* Nothing to do: returns 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001872E0.gcc.c func_00187308
 int func_00187308() {
     return 0;
 }
 
-/* Nothing to do: returns 0. */
+/* Nothing to do: returns 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001872E0.gcc.c func_00187310
 int func_00187310() {
     return 0;

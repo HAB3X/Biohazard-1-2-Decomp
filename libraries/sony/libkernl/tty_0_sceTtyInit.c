@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -66,6 +67,9 @@ Queue *QueueInit(int size);
 
 void sceTtyHandler(int event, int param, TtyInfo *ti);
 
+/* Opens the debug text channel on the developer's link and sets up its buffers. Out: 1 when open, 0 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyInit
 int sceTtyInit(void)  {
     TtyPacket *packet;

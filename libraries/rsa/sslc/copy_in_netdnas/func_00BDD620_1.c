@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD620_1.c */
-/* netdnas: frees a store object's certificate. */
+/* netdnas: frees a store object's certificate.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 

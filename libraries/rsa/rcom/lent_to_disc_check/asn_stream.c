@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn_stream.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_stream.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_stream.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_stream.c
 /*
@@ -29,7 +30,9 @@ void ASN_FlushStreamDestructor(AsnStream *ctx)
     }
 }
 
-/* flags is not used. */
+/* flags is not used.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream)
 {
     AsnEncodeCtx ctx;
@@ -63,7 +66,9 @@ int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, A
 }
 
 /* As ASN_Decode, but the input comes from a source through a flush stream. The X variant returns
- * the name of the field that failed in *name; the other one frees it. */
+ * the name of the field that failed in *name; the other one frees it.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
 {
     AsnStream ctx;
@@ -95,7 +100,9 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
 /* Refills the stream: the first call allocates the 32000-byte buffer (BER_ERR_ALLOC on failure). Moves the
  * unread bytes to the start of the buffer and, unless the source is exhausted (full), asks it for
  * more, returning its error as is and setting full when it gave less than asked. Then *pcur is the
- * start of the buffer and *pcount the bytes in it. */
+ * start of the buffer and *pcount the bytes in it.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_FlushStreamFlush(ctx, pcur, pcount)
     AsnStream *ctx;
     unsigned char **pcur;

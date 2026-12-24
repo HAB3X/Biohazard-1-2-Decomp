@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define Copy Copy_kernel_wrapper_candidate_0011D820
 #define kCopy copy_bytes_forward_for_original_exec_argument_service
 #define setup SetSyscall_kernel_wrapper_candidate_0011D860
@@ -25,6 +26,10 @@ extern SyscallEntry SysEntry_exit;
 int Copy(void *dst, const void *src, int size);
 
 
+/* Copies a block of memory. It runs inside the console's kernel, where the ordinary copy routines cannot be called.
+   Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c kCopy
 int kCopy(unsigned char *dst, unsigned char *src, unsigned int size) {
     unsigned int i;
@@ -38,7 +43,9 @@ void setup(int number, void *handler);
 
 
 /* Writes argv[0] = filename and argv[1..argc] into the kernel's argument area; returns the copied
- * filename. */
+ * filename.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c SetArg
 char *SetArg(const char *filename, int argc, char **argv) {
     char **slot = (char **)_kExecArg;
@@ -64,6 +71,9 @@ char *SetArg(const char *filename, int argc, char **argv) {
 }
 
 
+/* Puts the processor's memory map back to its start-up state before the program hands over to another one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c TerminateLibrary
 void TerminateLibrary(void) {
     InitTLB();
@@ -71,6 +81,11 @@ void TerminateLibrary(void) {
 
 
 extern char D_0021A8D0[];
+
+/* Starts another program that is already in memory, in place of this one. In: `entry`, where it starts; `gp`, its
+   data base register; `argc`, `argv`, its arguments.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c ExecPS2
 int ExecPS2(void *entry, void *gp, int argc, char **argv) {
     int result;
@@ -81,6 +96,10 @@ int ExecPS2(void *entry, void *gp, int argc, char **argv) {
 }
 
 
+/* Loads another program from the disc and runs it in place of this one. In: `filename`, the program; `argc`, `argv`,
+   its arguments. It does not return.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c LoadExecPS2
 void LoadExecPS2(const char *filename, int argc, char **argv) {
     char *name = SetArg(filename, argc, argv);
@@ -89,6 +108,9 @@ void LoadExecPS2(const char *filename, int argc, char **argv) {
 }
 
 
+/* Ends the program and goes back to the console's own start screen. In: `status`, the exit code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c Exit
 void Exit(int status) {
     TerminateLibrary();
@@ -97,6 +119,10 @@ void Exit(int status) {
 
 
 extern char D_0021A8D0[];
+
+/* Ends the program and starts the console's own menu (the "OSD"), with arguments.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c ExecOSD
 void ExecOSD(int argc, char **argv) {
     SetArg(D_0021A8D0 /* "" */, argc, argv);

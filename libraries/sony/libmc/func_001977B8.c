@@ -18,6 +18,11 @@ void func_00197790(struct Time *);
 void func_00197598(struct Time *);
 
 
+/* Adds a number of minutes (it may be negative) to a clock reading, carrying into the hours and the date as needed.
+   The clock's coded numbers are turned into ordinary ones first and back afterwards. In: `t`, the clock reading,
+   changed in place; `d`, the minutes to add.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_001977B8.c func_001977B8
 void func_001977B8(struct Time *t, int d) {
     int m;

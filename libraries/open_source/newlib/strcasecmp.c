@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #ifndef VERSION_F2
 #define _ctype_ D_002193E8
 #endif
@@ -20,6 +21,9 @@ extern const char D_002193E9[];
 	__extension__ ({ int __x = (c); isupper(__x) ? (__x - 'A' + 'a') : __x;})
 
 
+/* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference at the first place they differ.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/strcasecmp.c strcasecmp
 int strcasecmp(const char *s1, const char *s2) {
   while (*s1 != '\0' && tolower(*s1) == tolower(*s2))

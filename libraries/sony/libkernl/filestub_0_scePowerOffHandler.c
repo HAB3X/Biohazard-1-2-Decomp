@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/sif.h"
@@ -31,7 +32,9 @@ int _sceFsWaitS(int cmd);
 void _sceFsSigSema(void);
 
 /* Sets the function the file server's power-off callback runs, with its argument, and returns the old one. The
-   callback runs on another thread, so it also gets this thread's global pointer. */
+   callback runs on another thread, so it also gets this thread's global pointer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c scePowerOffHandler
 scePowerOffFunc scePowerOffHandler(scePowerOffFunc func, void *data)  {
     FsPowerOffData *poff = &_sif_FsPoff_Data;

@@ -18,8 +18,10 @@ extern int func_00183D48(int, char *, char *);
 extern int _GetEntryByPos(int, MC2Dirent *, int, int);
 extern int _SearchEntry(int, MC2Dirent *, int *, char *, int, int);
 
-/* Follows a path from the root directory. 0x81010011 means found: *st gets the entry, *x the cluster of its
-   directory and *y its place there. */
+/* Follows a path from the root directory. 0x81010011 is found: *st gets the entry, *x the cluster of its
+   directory and *y its place there.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B84E0.c _sceMcFatSearchFile
 int _sceMcFatSearchFile(int idx, char *path, MC2Dirent *st, int *x, int *y) {
     MC2Dirent buf;

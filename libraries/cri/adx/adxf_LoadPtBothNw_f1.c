@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > adx > adxf_LoadPtBothNw_f1.c */
 /* CRI ADXF files: starting to load a partition (an AFS archive's file table).
-   From a matched decomp.me scratch (decomp.me/scratch/ngNls). */
+   From a matched decomp.me scratch (decomp.me/scratch/ngNls).
+   Games: File 1 only. Versions: Japanese. */
 #define NULL 0
 #define ADXF_ERR_FATAL (-1)
 #define ADXF_ERR_PRM (-3)
@@ -78,7 +79,9 @@ Sint32 adxf_ChkPrmPt(Uint32 ptid, void *ptinfo);
 
 /* Starts loading partition ptid into ptinfo, from the file fname or, when it is NULL, from file arg2 of partition
    arg1. The file table is read through tmpbuf, tbsize bytes. 0, or an error code when an argument is wrong, another
-   load is running or the file does not open. */
+   load is running or the file does not open.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME ngNls.c adxf_LoadPtBothNw
 Sint32 adxf_LoadPtBothNw(Sint32 ptid, Sint32 arg1, Sint32 arg2, Char8* fname, void* dir, void* ptinfo, void* tmpbuf,
                          Sint32 tbsize, Sint32 rev) {

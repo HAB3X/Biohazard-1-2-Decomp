@@ -6,7 +6,9 @@ typedef struct M2vObj M2vObj;
 
 extern M2vObj *(*m2vapi_Create)(void);
 
-/* Makes an M2V decoder handle; 0 when the decoder is not installed. */
+/* Makes an M2V decoder handle; 0 when the decoder is not installed.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358
 M2vObj *func_0014FF80(void) {
     if (m2vapi_Create) {

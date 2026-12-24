@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_GetErrCode.c */
 /* CRI ADX player: its error.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
 extern char E02080843_ADXT_GetErrCode_parameter_error[];
 
-/* The player's error (AdxtErrCode). -1, after an error report, without a handle. */
+/* The player's error (AdxtErrCode). -1, after an error report, without a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetErrCode
 int ADXT_GetErrCode(AdxtObj *adxt) {
     if (adxt == 0) {

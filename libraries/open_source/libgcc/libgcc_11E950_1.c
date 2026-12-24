@@ -3,7 +3,8 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libgcc/libgcc_11E950.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define Math_RemPio2Kernel __kernel_rem_pio2f
 #include "libgcc/types_7.h"
@@ -70,6 +71,10 @@ extern int Math_RemPio2Kernel(float *x, float *y, int e0, int nx, int prec, cons
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
 int Math_RemPio2(float x, float *y) __asm__("__ieee754_rem_pio2f");
 
+/* Reduces an angle to within a quarter turn either side of zero and says which quarter it was in, the first step of
+   working out a sine or cosine. It is newlib's __ieee754_rem_pio2f.
+   Games: Both games.
+   Versions: Japanese. */
 int Math_RemPio2(float x, float *y)  {
 	float z,w,t,r,fn;
 	float tx[3];

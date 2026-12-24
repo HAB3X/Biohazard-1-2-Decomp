@@ -14,7 +14,9 @@ extern volatile long long adxm_fs_exit_request;
 extern volatile long long adxm_mwidle_exit_request;
 extern volatile long long adxm_usridle_exit_request;
 
-/* Asks all six CRI threads to end. */
+/* Asks all six CRI threads to end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownPreProcedure
 void adxm_ShutdownPreProcedure(void) {
     adxm_safe_exit_request = 1;

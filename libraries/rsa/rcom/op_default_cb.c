@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_default_cb.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_default_cb.c). OP_default_callback: the callback
-   OP_decode and OP_encode install, which moves values between the current BER item and an R_EITEMS list. */
+   OP_decode and OP_encode install, which moves values between the current BER item and an R_EITEMS list.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -10,7 +11,9 @@
 
 /* Installed by OP_decode and OP_encode with OP_CTX_set_function and called by OP_CTX_run with
  * (ctx, items, out, code, key1, key2). code < 32 is an ASN.1 tag; then '@' (0x40) exists, 'A' copy
- * with type, 'B' add from the current item, 'C' add an integer, 'D' extract the value. */
+ * with type, 'B' add from the current item, 'C' add an integer, 'D' extract the value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/op_default_cb.c OP_default_callback
 int OP_default_callback(OpCtx *ctx, void *items, long *out, long code, long key1, long key2) {
     void *eitems;

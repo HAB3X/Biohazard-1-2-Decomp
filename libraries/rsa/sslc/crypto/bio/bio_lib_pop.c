@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bio_lib_pop.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_pop.c).
-   BIO_get_retry_reason: why a BIO asked for a retry. */
+   BIO_get_retry_reason: why a BIO asked for a retry.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/bio/bio_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,7 +68,9 @@
 #include "ssl/crypto/bio/bio.h"
 #include "ssl/crypto/stack/stack_2.h"
 
-/* Remove the first and return the rest */
+/* Remove the first and return the rest
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_pop.c BIO_get_retry_reason
 int BIO_get_retry_reason(bio)
 BIO *bio;

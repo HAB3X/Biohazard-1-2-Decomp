@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_plain_r8b_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
-   the #defines below stand for this overlay's names. */
+   the #defines below stand for this overlay's names.
+   Games: File 2 only. Versions: Japanese. */
 
 #define AHFeedbackCipherEncryptInit func_006B2CF8
 #define AH_RSAEncryptionInitCommon func_006B49F8
@@ -51,7 +52,9 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFree (the same code, but this copy returns a status)
 /* Zeroes and frees the block *pData of the pool, or calls its destructor, and clears *pData; 600 when the pool does
- * not hold it. */
+ * not hold it.
+   Games: File 2 only.
+   Versions: Japanese. */
 int func_006C4C10(BsafeMemoryPool *pool, void **pData)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);
@@ -70,7 +73,9 @@ int func_006C4C10(BsafeMemoryPool *pool, void **pData)
 
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionInitCommon
 /* Sizes the input buffer for the block length of the chosen algorithm: to encrypt, the block
- * minus the 11 bytes of PKCS #1 padding. */
+ * minus the 11 bytes of PKCS #1 padding.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
 {
     unsigned int blockLen;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_frm.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mpv_frm.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mpv_frm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/types_3.h"
 #include "cri/sj_2.h"
 

@@ -21,6 +21,9 @@ extern int fflush(FILE_X* fp);
 #define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = D_00489738; if (!(fp)->_data->__sdidinit) __sinit ((fp)->_data); } while (0)
 #define HASUB(fp) ((fp)->_ub_base != 0)
 
+/* Gives the current read/write position in a file (the C library's ftell).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_1246D8.c Libc_Ftell
 long Libc_Ftell(register FILE_X * fp)  {
   long pos;
@@ -78,6 +81,10 @@ typedef struct G00124BC0 { struct G00124BC0 *_next; int _niobs; F00124BC0 *_iobs
 // src: SYPHON src/lib/libc/libc_1246D8.c Newlib_Fwalk
 int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *)) __asm__("_fwalk");
 
+/* Calls a function on every open file of the C library (newlib's _fwalk). It is how all files are written out at
+   exit.
+   Games: Both games.
+   Versions: Japanese. */
 int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *))  {
     F00124BC0 *fp;
     int n, ret = 0;

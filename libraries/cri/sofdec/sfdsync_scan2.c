@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdsync_scan2.c */
 /* CRI Sofdec joined files (SFCON): adding up the files' lengths.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdsync.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdsync.c.
+   Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* Adds the length of a file to the total and keeps the last 32 totals. */
-/* Returns nothing, although the header says int. */
+/* Returns nothing, although the header says int.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdsync.c SFCON_UpdateConcatTime
 int SFCON_UpdateConcatTime(void *sfd, int amount) {
     SfdPly *hn = sfd;

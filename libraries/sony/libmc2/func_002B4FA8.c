@@ -9,6 +9,9 @@ extern int D_00211F90;
 extern int D_0025BA04;
 extern int _sceMcCoreDeleteSocket(int);
 
+/* Closes a memory card connection. In: `a`, its number. Out: 0 when closed, or an error code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4FA8.c sceMc2DeleteSocket
 int sceMc2DeleteSocket(int a) {
     if (D_00211F90 == 0) return 0x81018001;

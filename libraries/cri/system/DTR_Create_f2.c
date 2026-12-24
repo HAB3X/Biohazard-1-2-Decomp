@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/Vw9SM): Vw9SM.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define NULL 0
 
@@ -54,7 +55,9 @@ extern DTR_OBJ dtr_obj[DTR_MAX_OBJ];
 
 extern char D_0021E588[];
 
-/* Takes a free transfer entry for a source and a destination stream joint; null when all 32 are in use. */
+/* Takes a free transfer entry for a source and a destination stream joint; null when all 32 are in use.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME Vw9SM.c DTR_Create
 DTR DTR_Create(SJ sj, SJ arg1)  {
     DTR dtr;

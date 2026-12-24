@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwply_GetStmStatRead.c */
 /* CRI Sofdec player: whether a read is running.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
 /* Whether the player's file stream is reading, or else the stream of its list of files; 0 without a handle or a
-   stream. */
+   stream.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetStatRead
 int mwPlyGetStatRead(MwsfdPly *ply) {
     void *stm;

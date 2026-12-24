@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxtsvr.c */
 /* CRI ADXT server: the states a playing handle goes through (header, start, playing, end), its loop and link
    points, and the watch for stalled reads.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtsvr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtsvr.c.
+   Games: Both games. Versions: Japanese. */
 #define PS2RNA_SetStopFlag PS2RNA_SetDiscardSw
 #include "cri/string_2.h"
 #include "cri/adxrna.h"
@@ -13,7 +14,9 @@ extern int adxt_eos_rna_ndata;
 extern volatile int adxt_vsync_cnt;
 void adxt_trap_entry(void *obj);
 
-/* Trap at the loop start: keeps the decoder's history there and arms the loop-end trap. */
+/* Trap at the loop start: keeps the decoder's history there and arms the loop-end trap.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_trap_entry_lps
 void adxt_trap_entry_lps(void *obj) {
     AdxtObj *adxt = obj;
@@ -31,7 +34,9 @@ void adxt_trap_entry_lps(void *obj) {
     ADXSJD_EntryTrapFunc(sjd, adxt_trap_entry, adxt);
 }
 
-/* The stream reached the loop end sector: rewind it to the loop start, or let it run on when looping is off. */
+/* The stream reached the loop end sector: rewind it to the loop start, or let it run on when looping is off.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_eos_entry
 void adxt_eos_entry(void *obj) {
     AdxtObj *adxt = obj;
@@ -51,7 +56,9 @@ void adxt_eos_entry(void *obj) {
     }
 }
 
-/* Sets the pan of the one or two output channels: the handle's own pan plus the file's; -0x80 stands for "not set". */
+/* Sets the pan of the one or two output channels: the handle's own pan plus the file's; -0x80 stands for "not set".
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_set_outpan
 void adxt_set_outpan(AdxtObj *adxt) {
     /* match: three pairs of branches share a call through goto, and two sums cut the pan to 16 bits first; plain if
@@ -124,7 +131,9 @@ void adxt_set_outpan(AdxtObj *adxt) {
 }
 
 /* At a loop point: skips the footer and the next header (which may run into the following chunk) and restarts
-   the stream decoder; turns linking off when there is nothing to link to. */
+   the stream decoder; turns linking off when there is nothing to link to.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_nlp_trap_entry
 void adxt_nlp_trap_entry(void *obj) {
     AdxtObj *adxt = obj;
@@ -199,7 +208,9 @@ extern int adxt_dbg_nch;
 extern int adxt_dbg_ndt;
 
 /* State DECINFO: once the header is read, sets the decode step, loop points, rate, volume and pan from it and goes
-   on to PREP. A file with more channels than the handle takes is stopped with an error. */
+   on to PREP. A file with more channels than the handle takes is stopped with an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_decinfo
 void adxt_stat_decinfo(AdxtObj *adxt) {
     int transpose = 0;
@@ -316,7 +327,9 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
 
 /* State PREP: once enough output is queued, or the decoder has ended, playback starts; a handle
    told to wait for its start only reports that it is ready. A stream that has already ended gets
-   one decode step of silence in every output channel. */
+   one decode step of silence in every output channel.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_prep
 void adxt_stat_prep(AdxtObj *adxt) {
     SfdSjChunk ck;
@@ -357,7 +370,9 @@ void adxt_stat_prep(AdxtObj *adxt) {
     }
 }
 
-/* State PLAYING: when the decoder has ended and some channel holds under 64 bytes of samples, goes on to DECEND. */
+/* State PLAYING: when the decoder has ended and some channel holds under 64 bytes of samples, goes on to DECEND.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_playing
 void adxt_stat_playing(AdxtObj *adxt) {
     int i;
@@ -386,7 +401,9 @@ void adxt_stat_playing(AdxtObj *adxt) {
 }
 
 /* State DECEND: pads every output channel with silence up to one decode step, and stops the
-   renderer (state PLAYEND) once all queued samples have been played. */
+   renderer (state PLAYEND) once all queued samples have been played.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_decend
 void adxt_stat_decend(AdxtObj *adxt) {
     SfdSjChunk ck[2];
@@ -432,12 +449,16 @@ void adxt_stat_decend(AdxtObj *adxt) {
     }
 }
 
-/* State PLAYEND: nothing is left to do. */
+/* State PLAYEND: nothing is left to do.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_playend
 void adxt_stat_playend(AdxtObj *adxt) {
 }
 
-/* Restarts a handle from the start of its input. */
+/* Restarts a handle from the start of its input.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_RcvrReplay
 void adxt_RcvrReplay(AdxtObj *adxt) {
     int i;
@@ -464,7 +485,9 @@ void adxt_RcvrReplay(AdxtObj *adxt) {
 }
 
 /* Error watchdog: flags a stalled decoder or a starved input (5 seconds of server calls, 20 before
-   playback) and, by the auto-recovery mode, stops or restarts the handle; the same for a read error. */
+   playback) and, by the auto-recovery mode, stops or restarts the handle; the same for a read error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecErrChk
 void ADXT_ExecErrChk(AdxtObj *adxt) {
     int stat;
@@ -539,7 +562,9 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
     }
 }
 
-/* A read error of the stream or of the seamless list puts the handle in state ERROR. */
+/* A read error of the stream or of the seamless list puts the handle in state ERROR.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecRdErrChk
 void ADXT_ExecRdErrChk(AdxtObj *adxt) {
     if (adxt->stm != 0 && ADXSTM_GetStat(adxt->stm) == ADXSTM_STAT_ERROR) {
@@ -552,7 +577,9 @@ void ADXT_ExecRdErrChk(AdxtObj *adxt) {
     }
 }
 
-/* Whether a disc read is in flight for the handle's stream (or its seamless list's stream). */
+/* Whether a disc read is in flight for the handle's stream (or its seamless list's stream).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_GetStatRead
 int ADXT_GetStatRead(AdxtObj *adxt) {
     if (adxt == 0) {
@@ -570,7 +597,9 @@ int ADXT_GetStatRead(AdxtObj *adxt) {
     return ADXSTM_GetReadFlg(adxt->stm);
 }
 
-/* One server step of a handle: runs its state, then looks for a finished read and for read errors. */
+/* One server step of a handle: runs its state, then looks for a finished read and for read errors.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecHndl
 void ADXT_ExecHndl(AdxtObj *adxt) {
     if (adxt == 0) {

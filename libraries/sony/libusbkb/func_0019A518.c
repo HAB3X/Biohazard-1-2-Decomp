@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define func_0019A518 WatchDma
 #define func_0019AC40 sceDmaPause
 #define func_0019DBD0 scePrintf
@@ -42,6 +43,12 @@ extern unsigned int func_0019AC40(sceDmaChan *d);
 
 
 extern char D_00219378[];
+
+/* Waits until a DMA copy (the console's fast memory copier) has moved past a given address. If it takes far too long
+   it prints "libdma: sync timeout" and pauses the channel. The body is Sony's sceDmaSyncN. In: `d`, the channel;
+   `addr`, the address to reach; `limit`, how many checks before giving up (0 is about 16 million).
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A518.c func_0019A518
 void func_0019A518(sceDmaChan *d, unsigned int addr, int limit) {
     int n = (limit) ? (limit) : (0x1000000);

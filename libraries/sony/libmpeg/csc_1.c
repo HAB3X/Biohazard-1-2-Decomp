@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/csc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl/eekernel.h"
@@ -13,6 +14,11 @@
 #define D9_TADR (*(volatile unsigned int *)0x1000D430)
 #define D9_SADR (*(volatile unsigned int *)0x1000D480)
 
+/* Fetches the areas of the reference pictures that one block needs into the processor's fast scratch memory (the
+   "scratchpad"), using a DMA copy. It writes a short list saying which areas to fetch, starts the copy, and waits
+   for it. In: `dec`, the decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c dmaRefImage
 void dmaRefImage(_sceMpegDecoder *dec)  {
     extern unsigned long long _sprtagdata[64] __asm__("D_00246F00");  /* the game's static */

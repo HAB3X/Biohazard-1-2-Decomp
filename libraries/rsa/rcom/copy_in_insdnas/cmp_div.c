@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_div.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_div.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_div.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_div.c
 /*
@@ -13,7 +14,9 @@
 #include "rcom/cmp.h"
 #include "rcom/bsafe.h"
 
-/* dst = a * b, one CMP_VectorMultiply pass per word of a, then the zero top words are trimmed. */
+/* dst = a * b, one CMP_VectorMultiply pass per word of a, then the zero top words are trimmed.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
     int blen = b->length;
@@ -45,7 +48,9 @@ int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
 
 /* *rem = x mod modulus and *quot = x / modulus: the loop of CMP_ModularReduce, building the quotient
  * one word at a time (shift by one word, add the estimated digit, decrement it each time the trial
- * product had to be corrected). */
+ * product had to be corrected).
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
 {
     CMPInt A;
@@ -149,7 +154,9 @@ int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
 }
 
 /* out = x mod modulus by schoolbook long division, the quotient thrown away. Both operands are
- * normalized in place (the top bit of the modulus at bit 31) and shifted back at the end. */
+ * normalized in place (the top bit of the modulus at bit 31) and shifted back at the end.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
 {
     CMPInt q;
@@ -234,7 +241,9 @@ int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
 }
 
 /* Prepends a new least significant word: shifts the array up by one word and writes `word` at index
- * 0, growing as needed; when the top word is 0 (a new CMPInt) index 0 is just overwritten. */
+ * 0, growing as needed; when the top word is 0 (a new CMPInt) index 0 is just overwritten.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_AppendWord(unsigned long word, CMPInt *x)
 {
     int len = x->length;
@@ -261,7 +270,9 @@ int CMP_AppendWord(unsigned long word, CMPInt *x)
 /* One trial quotient word for CMP_ModularReduce: divides the two leading words of the remainder by
  * the leading word of the modulus (on scratch copies of their top words) and returns q and
  * prod = q * modulus; both are 0 when the remainder is not longer than the modulus. The returns of
- * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked. */
+ * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
     CMPInt topRem;
@@ -326,7 +337,9 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
 }
 
 /* (hi:lo) / divisor in two half-word steps through CMP_DivOneAndHalfWordsByWord; 0xFFFFFFFF when
- * the quotient does not fit in one word. */
+ * the quotient does not fit in one word.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
                               unsigned long lo, unsigned long *quot,
                               unsigned long *rem)
@@ -346,7 +359,9 @@ void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
 }
 
 /* Divides the 48-bit value (hi:lo) >> 16 by divisor: the trial quotient hi / (divisor >> 16) is
- * corrected downwards, comparing q * divisor (built from 16 x 16 products) with the dividend. */
+ * corrected downwards, comparing q * divisor (built from 16 x 16 products) with the dividend.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
                                   unsigned long lo, unsigned long *quot,
                                   unsigned long *rem)
@@ -392,7 +407,9 @@ void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
 }
 
 /* *out = x mod word for a modulus of 16 bits: Horner over the 16-bit halves of x from the top, with
- * R = 2^16 mod word. Larger moduli go to CMP_FullCMPWordModReduce. */
+ * R = 2^16 mod word. Larger moduli go to CMP_FullCMPWordModReduce.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     unsigned long R;
@@ -430,7 +447,9 @@ int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
 
 /* *out = x mod word for a modulus wider than 16 bits: the same Horner scan over the words of x, on
  * CMPInts so that the products do not overflow. A holds the modulus, B 2^32 mod word, C the
- * remainder and D the product. */
+ * remainder and D the product.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
 {
     CMPInt A;
@@ -485,9 +504,11 @@ int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
 }
 
 /* gcd(a, b) into *out by Euclid, rotating A, out and B through the arguments of
- * CMP_ModularReduce. `state` tells which of the three holds the gcd when the loop stops; 3 means
+ * CMP_ModularReduce. `state` tells which of the three holds the gcd when the loop stops; 3 is
  * that it never ran because the smaller operand was zero: the gcd is the larger one, or error 0x10A
- * when that is zero too. */
+ * when that is zero too.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 {
     CMPInt A;
@@ -552,7 +573,9 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 /* The extended Euclid: gcd(a, b) into *gcd and the Bezout coefficients into *u and *v. The
  * remainders rotate through A, B and *gcd; CMP_UpdateCoefficients carries the coefficients with
  * their signs, since CMPInts are magnitudes. A and B start as the larger and the smaller operand;
- * when that swapped them the two coefficients are exchanged at the end. */
+ * when that swapped them the two coefficients are exchanged at the end.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
                            CMPInt *gcd)
 {
@@ -700,7 +723,9 @@ int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
 
 /* One step of the coefficient recurrence: (C, T) <- (T, C - q * T) on the signed pairs (C, signA)
  * and (T, signB), A and B as scratch: an add when the signs differ, an absolute difference when they
- * agree. An error of CMP_AbsDifference stops the step but 0 is returned. */
+ * agree. An error of CMP_AbsDifference stops the step but 0 is returned.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
                            int *signB, CMPInt *C, CMPInt *T)
 {
@@ -730,7 +755,9 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
     return rc;
 }
 
-/* dst = |a - b|; *sign is -1 when a < b, else 1. */
+/* dst = |a - b|; *sign is -1 when a < b, else 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_AbsDifference(CMPInt *a, CMPInt *b, int *sign, CMPInt *dst)
 {
     int cmp = CMP_Compare(a, b);

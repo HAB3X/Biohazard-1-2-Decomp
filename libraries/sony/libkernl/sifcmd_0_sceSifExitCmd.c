@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -16,6 +17,9 @@ extern int _cmd_init_check;
 
 extern int sif0_handleid;
 
+/* Shuts down the command link from the IOP: switches off and removes its interrupt handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifExitCmd
 void sceSifExitCmd(void)  {
     DisableDmac(DMAC_SIF0);

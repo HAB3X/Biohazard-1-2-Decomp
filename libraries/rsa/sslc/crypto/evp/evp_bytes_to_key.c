@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_bytes_to_key.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_bytes_to_key.c).
-   EVP_BytesToKey: derives a key and IV from a passphrase and salt by repeated digests. */
+   EVP_BytesToKey: derives a key and IV from a passphrase and salt by repeated digests.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/evp/evp_key.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,7 +70,9 @@
 #endif
 
 /* SSL-C: c is an EVP_MD_CTX allocated with EVP_MD_CTX_new, and the result of EVP_DigestInit is
- * checked on every pass (on failure c is freed and 0 returned). The final memset clears 20 bytes. */
+ * checked on every pass (on failure c is freed and 0 returned). The final memset clears 20 bytes.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_bytes_to_key.c EVP_BytesToKey
 int EVP_BytesToKey(type, md, salt, data, datal, count, key, iv)
 EVP_CIPHER *type;

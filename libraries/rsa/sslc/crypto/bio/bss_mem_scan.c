@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_mem_scan.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c).
-   No function: only what bss_mem.c declares remains here; its functions are in the sibling files. */
+   No function: only what bss_mem.c declares remains here; its functions are in the sibling files.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/bio/bss_mem.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

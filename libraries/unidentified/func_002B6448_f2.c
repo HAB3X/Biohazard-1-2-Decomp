@@ -14,7 +14,9 @@ extern int strcmp(const char *, const char *);
 extern char D_00229F60[];
 extern char D_00229F68[];
 
-/* Returns whether the last part of a path is shorter than 32 characters and is neither "." nor "..". */
+/* Returns whether the last part of a path is shorter than 32 characters and is neither "." nor "..".
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6448.c func_002B6448
 int func_002B6448(char *path) {
     char buf[0x20];

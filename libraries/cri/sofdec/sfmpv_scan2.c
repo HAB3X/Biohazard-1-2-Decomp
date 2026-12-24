@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan2.c */
 /* CRI Sofdec video: how much input to decode next, what to skip, seeking, and the handle's decoded frames.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -33,7 +34,9 @@ void sfmpv_UpdateDefect(SfdPly *player, M2vPicAtr *pic, int kind);
 int sfmpv_ChkMpvErr(SfdPly *player, unsigned int status, int n, int code);
 void sfmpv_AddRtotSj(SfdPly *player, int amount);
 
-/* Skips the video input up to the next start code in mask, or to three bytes short of its end. */
+/* Skips the video input up to the next start code in mask, or to three bytes short of its end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GoDdelim
 void sfmpv_GoDdelim(SfdPly *player, SfdSj *sj, int mask)
 {
@@ -65,7 +68,9 @@ void sfmpv_GoDdelim(SfdPly *player, SfdSj *sj, int mask)
 }
 
 /* Whether enough input is there to start decoding: as much as the movie's VBV buffer asks for, or a full buffer.
-   Always, when the input has ended or the bit rate is not given. */
+   Always, when the input has ended or the bit rate is not given.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsVbvEnough
 int sfmpv_IsVbvEnough(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -93,7 +98,9 @@ int sfmpv_IsVbvEnough(SfdPly *player) {
     return 1;
 }
 
-/* Fixes the time of the first picture, once one is known. */
+/* Fixes the time of the first picture, once one is known.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_FixedStartTtu
 void sfmpv_FixedStartTtu(SfdPly *player) {
     SfdTimeRec *stamp = &player->tim.vofst;
@@ -102,14 +109,18 @@ void sfmpv_FixedStartTtu(SfdPly *player) {
     }
 }
 
-/* Sets the ended flag of the video's output. */
+/* Sets the ended flag of the video's output.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetTermDst
 void sfmpv_SetTermDst(SfdPly *player, int value) {
     SFBUF_SetTermFlg(player, player->trn[2].bufOut[0], value);
 }
 
 /* Gives the decoder count buffers of size bytes at base for the pictures' user data (none turns it off): two
-   for the pictures being decoded, the rest for the frame pool. */
+   for the pictures being decoded, the rest for the frame pool.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_SetPicUsrBuf
 int SFD_SetPicUsrBuf(void *sfd, char *base, int count, int size) {
     SfdPly *player = sfd;
@@ -148,7 +159,9 @@ int SFD_SetPicUsrBuf(void *sfd, char *base, int count, int size) {
 }
 
 /* How many bytes of the video input the next decoding step may take, and in *code the start code they begin with
-   (0 when they only lead up to one). */
+   (0 when they only lead up to one).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetActiveSize
 int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code) {
     SfdBufStat inf;
@@ -231,7 +244,9 @@ int sfmpv_GetActiveSize(SfdPly *player, int *size, int *code) {
     return 0;
 }
 
-/* Whether the delimiter the ring remembers is no longer a safe next start code (1) or still is (0). */
+/* Whether the delimiter the ring remembers is no longer a safe next start code (1) or still is (0).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_NeedSafeDlmRefresh
 int sfmpv_NeedSafeDlmRefresh(SfdBufStat *ring, SfdDelim code, char *dlm) {
     char tmp[4];
@@ -293,7 +308,9 @@ int sfmpv_NeedSafeDlmRefresh(SfdBufStat *ring, SfdDelim code, char *dlm) {
 }
 
 /* At the end of the video, keeps how much input was read and the time of the last picture, unless they are known
-   already. */
+   already.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_FixedForSeek
 void sfmpv_FixedForSeek(SfdPly *player) {
     SfdTimeRec *stamp = &player->tim.tot;
@@ -308,7 +325,9 @@ void sfmpv_FixedForSeek(SfdPly *player) {
 }
 
 /* At the first picture: keeps the bit rate, the header and the movie's information, sets how much input is enough to
-   start, and checks the buffer sizes. */
+   start, and checks the buffer sizes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_FirstPicAtr
 int sfmpv_FirstPicAtr(SfdPly *player, void *sj, M2vPicAtr *pic, SfdSjChunk *chunk) {
     SfdMvInf *geom = &player->mvInf;
@@ -341,7 +360,9 @@ int sfmpv_FirstPicAtr(SfdPly *player, void *sj, M2vPicAtr *pic, SfdSjChunk *chun
 }
 
 /* Checks that the movie's pictures fit the size the decoder was set up for and the output buffers (a macroblock takes
-   1024 bytes as ARGB8888, format 2, and 384 as YCC 4:2:0), then divides the buffers up. */
+   1024 bytes as ARGB8888, format 2, and 384 as YCC 4:2:0), then divides the buffers up.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkBufSiz
 int sfmpv_ChkBufSiz(SfdPly *player, SfdMvInf *geom) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -379,14 +400,18 @@ int sfmpv_ChkBufSiz(SfdPly *player, SfdMvInf *geom) {
     return 0;
 }
 
-/* Whether the time of the streams joined so far is known. */
+/* Whether the time of the streams joined so far is known.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsConcatTimeFix
 int sfmpv_IsConcatTimeFix(SfdPly *player) {
     return player->tim.tally.total >= 0;
 }
 
 /* Whether the next picture, of the type just read, is to be skipped: on request, while seeking, when its type or
-   an empty B picture is not wanted, when it depends on a damaged picture or when decoding has fallen behind. */
+   an empty B picture is not wanted, when it depends on a damaged picture or when decoding has fallen behind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsSkip
 int sfmpv_IsSkip(SfdPly *player, SfdSjChunk *chunk) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -416,7 +441,9 @@ int sfmpv_IsSkip(SfdPly *player, SfdSjChunk *chunk) {
 }
 
 /* Moves the decoder's damage state on after a picture: a clean I or P picture ends it, and a new group of
-   pictures with a broken link starts it again. */
+   pictures with a broken link starts it again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_UpdateDefect
 void sfmpv_UpdateDefect(SfdPly *player, M2vPicAtr *pic, int kind) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -444,7 +471,9 @@ void sfmpv_UpdateDefect(SfdPly *player, M2vPicAtr *pic, int kind) {
     mpv->picstat = mode;
 }
 
-/* Whether the picture comes before the time that was sought, as long as no picture has been shown. */
+/* Whether the picture comes before the time that was sought, as long as no picture has been shown.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsSeekSkip
 int sfmpv_IsSeekSkip(SfdPly *player) {
     SfdRecSub *link = &player->see.sub;
@@ -460,7 +489,9 @@ int sfmpv_IsSeekSkip(SfdPly *player) {
 }
 
 /* The two numbers that say how far a picture may be behind (conditions 42 and 43): their quotient times one
-   second. */
+   second.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetDtime
 void sfmpv_GetDtime(SfdPly *player, int unused, int *first, int *second) {
     int *cond = player->cond;
@@ -468,7 +499,9 @@ void sfmpv_GetDtime(SfdPly *player, int unused, int *first, int *second) {
     *first = cond[42];
 }
 
-/* Skips one picture of the stream, counting it by its type. */
+/* Skips one picture of the stream, counting it by its type.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SkipFrm
 int sfmpv_SkipFrm(SfdPly *player, SfdSj *sj) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -492,7 +525,9 @@ int sfmpv_SkipFrm(SfdPly *player, SfdSj *sj) {
     return 0;
 }
 
-/* Keeps the time of a skipped picture that comes before the first one shown. */
+/* Keeps the time of a skipped picture that comes before the first one shown.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetSkipTtu
 void sfmpv_SetSkipTtu(SfdPly *player) {
     SfdTimeRec *current = &player->tim.cur;
@@ -502,7 +537,9 @@ void sfmpv_SetSkipTtu(SfdPly *player) {
     }
 }
 
-/* After a seek, decodes the sequence header kept in the seek record again; *ok says whether there was one. */
+/* After a seek, decodes the sequence header kept in the seek record again; *ok says whether there was one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ReprocessShc
 int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok) {
     SfdRecVideo *picture;
@@ -528,7 +565,9 @@ int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok) {
     return 0;
 }
 
-/* The decoded frame that belongs to this frame information, or 0. */
+/* The decoded frame that belongs to this frame information, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_SearchFrmObj
 SfdSlot *SFMPVF_SearchFrmObj(SfdPly *player, char *body) {
     SfdVfrm *record = player->vfrm;
@@ -545,7 +584,9 @@ SfdSlot *SFMPVF_SearchFrmObj(SfdPly *player, char *body) {
     return 0;
 }
 
-/* The frame record that belongs to this decoded frame, or 0. */
+/* The frame record that belongs to this decoded frame, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_SearchVfrmData
 SfdVfrm *SFMPVF_SearchVfrmData(SfdPly *player, SfdSlot *target) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -561,21 +602,27 @@ SfdVfrm *SFMPVF_SearchVfrmData(SfdPly *player, SfdSlot *target) {
     return 0;
 }
 
-/* Marks decoding as ended. */
+/* Marks decoding as ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_TermDec
 void SFMPVF_TermDec(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     mpv->termflg = 1;
 }
 
-/* Whether decoding has ended. */
+/* Whether decoding has ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_IsTermDec
 int SFMPVF_IsTermDec(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     return mpv->termflg;
 }
 
-/* Sets the state of the group of pictures. */
+/* Sets the state of the group of pictures.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_SetGopStat
 SfdMpv *SFMPVF_SetGopStat(SfdPly *player, int value) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -583,7 +630,9 @@ SfdMpv *SFMPVF_SetGopStat(SfdPly *player, int value) {
     return mpv;
 }
 
-/* How many decoded frames wait to be shown; -1 when none do and decoding has ended. */
+/* How many decoded frames wait to be shown; -1 when none do and decoding has ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_GetNumFrm
 int SFMPVF_GetNumFrm(SfdPly *player) {
     char guard[16];
@@ -610,7 +659,9 @@ int SFMPVF_GetNumFrm(SfdPly *player) {
     return count;
 }
 
-/* The waiting frame with the earliest time; *out is 1 when it is the movie's last. */
+/* The waiting frame with the earliest time; *out is 1 when it is the movie's last.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_HoldFrm
 SfdSlot *SFMPVF_HoldFrm(SfdPly *player, int *out) {
     int guard;
@@ -639,7 +690,9 @@ SfdSlot *SFMPVF_HoldFrm(SfdPly *player, int *out) {
     return best;
 }
 
-/* Whether frame b is to be shown before frame a, or there is no a. */
+/* Whether frame b is to be shown before frame a, or there is no a.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpvf_IsChkFirst
 int sfmpvf_IsChkFirst(SfdSlot *a, SfdSlot *b) {
     int result;

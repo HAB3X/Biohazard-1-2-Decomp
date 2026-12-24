@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -19,7 +20,9 @@ sceSifRpcRendPkt *_sceRpcGetFPacket(sceSifRpcState *state);
 sceSifRpcRendPkt *_sceRpcGetFPacket2(sceSifRpcState *state, int index);
 
 /* Run a queued request and send the result back: through sceSifSendCmd when the caller asked for
- * rmode, otherwise as one DMA chain of the result and the reply packet. */
+ * rmode, otherwise as one DMA chain of the result and the reply packet.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifExecRequest
 void sceSifExecRequest(sceSifServeData *serve)  {
     sceSifDmaData dmat[2];

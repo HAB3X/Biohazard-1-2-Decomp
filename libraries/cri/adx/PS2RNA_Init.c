@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* BOTH GAMES | libraries > cri > adx > PS2RNA_Init.c */
 /* CRI PS2RNA (the sound output through the IOP): starting the library and choosing the output mode.
-   From a matched decomp.me scratch (decomp.me/scratch/RKO0v). */
+   From a matched decomp.me scratch (decomp.me/scratch/RKO0v).
+   Games: Both games. Versions: Japanese. */
 
 #define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
 #define PS2RNA_WORK_SIZE 0x8D0
@@ -54,7 +55,9 @@ void scePrintf(const char *fmt, ...);
 void *sceSifAllocIopHeap(unsigned int);
 
 /* Starts the library on the first call: the stream joints, the transfer to the IOP and the IOP memory for the sound
-   data. Stops for good when there is no memory. */
+   data. Stops for good when there is no memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DECOMPME RKO0v.c PS2RNA_Init
 void PS2RNA_Init() {
     PsmPrm prm;
@@ -117,7 +120,9 @@ void PS2RNA_Init() {
     ps2rna_init_cnt += 1;
 }
 
-/* Tells the IOP the output mode. */
+/* Tells the IOP the output mode.
+   Games: Both games.
+   Versions: Japanese. */
 void PS2RNA_RestoreIopSnd(int mode) {
     int buf = mode;
 

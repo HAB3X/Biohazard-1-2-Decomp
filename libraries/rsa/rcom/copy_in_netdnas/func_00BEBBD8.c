@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BEBBD8.c */
-/* netdnas: clears an ASN.1 encoding context, gives it a memory pool and attaches its output stream. */
+/* netdnas: clears an ASN.1 encoding context, gives it a memory pool and attaches its output stream.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

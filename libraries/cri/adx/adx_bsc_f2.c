@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adx_bsc_f2.c */
 /* CRI ADX: single values read from the handles of the decoder, the file streams and the output.
-   From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c. */
+   From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   Games: File 2 only. Versions: Japanese. */
 #define ADXB_GetBlkSmpl func_00124BA8
 #define ADXB_GetSfreq func_00124B30
 #define ADXSJD_GetDecDtLen func_0012D398
@@ -16,37 +17,49 @@ typedef struct Ps2Rna {
     int sfreq;      /* 0x28 */
 } Ps2Rna;
 
-/* The stream joint a file stream reads into. */
+/* The stream joint a file stream reads into.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045414
 SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
     return stm->sj;
 }
 
-/* The position set by ADXSJD_SetDecPos. */
+/* The position set by ADXSJD_SetDecPos.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454D4
 int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
     return sjd->decpos;
 }
 
-/* How many bytes of ADX data have been decoded. */
+/* How many bytes of ADX data have been decoded.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC
 int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
     return sjd->total_decdtlen;
 }
 
-/* The sample rate of an output. */
+/* The sample rate of an output.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454FC
 int func_0013EDA0(Ps2Rna *rna) {
     return rna->sfreq;
 }
 
-/* How many samples of one channel a block holds. */
+/* How many samples of one channel a block holds.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045514
 int ADXB_GetBlkSmpl(AdxbObj *adxb) {
     return adxb->blknsmpl;
 }
 
-/* The sample rate of the data. */
+/* The sample rate of the data.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045594
 int ADXB_GetSfreq(AdxbObj *adxb) {
     return adxb->sfreq;

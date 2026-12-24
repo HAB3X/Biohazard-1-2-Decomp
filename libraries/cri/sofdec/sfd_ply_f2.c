@@ -7,13 +7,17 @@ extern int adxm_lock_level;
 
 void SVM_ExecSvrUsrVsync(void);
 
-/* Runs the server functions the game has set for the vertical sync. */
+/* Runs the server functions the game has set for the vertical sync.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C
 void func_0012B200(void) {
     SVM_ExecSvrUsrVsync();
 }
 
-/* How deep the ADX threads are locked. */
+/* How deep the ADX threads are locked.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2B348
 int func_0012BA68(void) {
     return adxm_lock_level;

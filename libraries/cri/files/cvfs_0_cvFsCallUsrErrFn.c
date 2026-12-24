@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsCallUsrErrFn.c */
 /* CRI file system (CVFS): calling the user's error function.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Hands a message and a code to the user's error function, if one is registered. */
+/* Hands a message and a code to the user's error function, if one is registered.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsCallUsrErrFn
 void cvFsCallUsrErrFn(void *obj, const char *msg, int code) {
     if (cvfs_errfn != 0) {

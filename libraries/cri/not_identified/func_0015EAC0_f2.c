@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > not identified > func_0015EAC0_f2.c */
 /* CRI Sofdec player library: the seek flag.
-   From a matched decomp.me scratch (decomp.me/scratch/GITdW). */
+   From a matched decomp.me scratch (decomp.me/scratch/GITdW).
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef float Float32;
@@ -40,7 +41,9 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Stores the library's seek flag. */
+/* Stores the library's seek flag.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME GITdW.c MWSFLIB_SetSeekFlg
 void MWSFLIB_SetSeekFlg(Sint32 seek_flg) {
     MWSFLIB_GetLibWorkPtr()->seek_flg = seek_flg;

@@ -23,7 +23,9 @@ extern int scePrintf(const char *, ...);
 
 extern char D_002234A8[];
 
-/* Sends command 6 with the card's geometry; returns the answer's result, or 0 when the geometry is not known. */
+/* Sends command 6 with the card's geometry; returns the answer's result, or 0 when the geometry is not known.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBE18.c _sceMcCoreWriteBack
 int _sceMcCoreWriteBack(int i) {
     LBBBB0 l;

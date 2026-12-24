@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > mpeg video > m2vlib_2_f2.c */
 /* CRI M2V movie decoder: freeing a handle and setting conditions.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c.
+   Games: File 2 only. Versions: Japanese. */
 #define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/mpv.h"
@@ -10,7 +11,9 @@ extern M2vLibWork m2vlib_libwork;
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
-/* Frees a decoder handle (state 1); an invalid one is an error. */
+/* Frees a decoder handle (state 1); an invalid one is an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Destroy
 void m2v_Destroy(M2vObj *hn) {
     if (M2VLIB_CheckHn(hn) != 0) {
@@ -21,7 +24,9 @@ void m2v_Destroy(M2vObj *hn) {
 }
 
 /* Sets condition no of a decoder or, without a handle, of every decoder and of the library. Condition 8 is a
-   function and gets the empty one when fn is 0. */
+   function and gets the empty one when fn is 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond
 void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn) {
     M2vCondFn *cond;

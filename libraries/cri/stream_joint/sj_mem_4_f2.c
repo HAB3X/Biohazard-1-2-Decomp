@@ -7,7 +7,9 @@ extern char D_002260F0[];
 
 int scePrintf(const char *format, ...);
 
-/* PS2RNA_SetPcmType: the PS2 output has no such call, so it only prints that. */
+/* PS2RNA_SetPcmType: the PS2 output has no such call, so it only prints that.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/sj_mem.c fn_80057D60
 void func_0013E940(void) {
     scePrintf(D_002260F0 /* "PS2RNA_SetPcmType: not implemented\n" */);

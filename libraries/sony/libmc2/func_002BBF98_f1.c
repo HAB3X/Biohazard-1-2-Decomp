@@ -17,7 +17,9 @@ extern int sceDbcSendData3(int, int, void *, void *, void *);
 extern void sceMc2SifCallback();
 extern R2BBF98 *SyncDma(int);
 
-/* Reads the clock (command 10). */
+/* Reads the clock (command 10).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBF98.c _sceMcCoreReadClock
 int _sceMcCoreReadClock(int idx, O2BBF98 *out) {
     int cmd[4];

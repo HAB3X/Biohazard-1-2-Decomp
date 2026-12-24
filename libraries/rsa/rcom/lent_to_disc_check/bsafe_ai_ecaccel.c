@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_ecaccel.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_ecaccel.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_ecaccel.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_ecaccel.c
 /*
@@ -23,7 +24,9 @@ int AI_ECAcceleratorTable(void **info)
 
 /* Returns 0 at once if the table is already registered under its own tag; otherwise needs an entry
  * under AIT_ECAcceleratorTablePointer, fills it with a copy of header and clears flag 4 of the
- * algorithm object. */
+ * algorithm object.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int AIT_ECAcceleratorTableAddInfo(void *key, BsafeAlgorithmObj *obj, void **header)
 {
     void *existing;

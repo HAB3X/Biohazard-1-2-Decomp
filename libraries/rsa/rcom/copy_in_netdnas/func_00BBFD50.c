@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBFD50.c */
-/* netdnas: allocates one empty extra item. */
+/* netdnas: allocates one empty extra item.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 

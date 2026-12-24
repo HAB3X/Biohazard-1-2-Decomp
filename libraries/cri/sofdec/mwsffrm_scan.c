@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsffrm_scan.c */
 /* CRI Sofdec player: the frame sync switch, and a frame's user data.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char E1122629_mwPlySetFrmSync_inv_hn[];
 
-/* With 1, frames that are late are still handed out instead of dropped. */
+/* With 1, frames that are late are still handed out instead of dropped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlySetFrmSync
 void mwPlySetFrmSync(MwsfdPly *ply, int frmSync) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -18,7 +21,9 @@ void mwPlySetFrmSync(MwsfdPly *ply, int frmSync) {
 }
 
 /* Puts the frame's user data, without its 4-byte start code, into the frame record; none while user data is
-   switched off or the player still uses its own buffer. */
+   switched off or the player still uses its own buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_GetFrmUsrData
 void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
     MwsfdPicUsrBuf *sys = &ply->sysPicUsrBuf;
@@ -39,7 +44,9 @@ void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
     out->usrdatlen = size;
 }
 
-/* The frame number at `time` (in `tunit` per second) for `fps`, the frame rate times 1000, worked out in 64 bits. */
+/* The frame number at `time` (in `tunit` per second) for `fps`, the frame rate times 1000, worked out in 64 bits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_MulDivMs, which does the same through UTY_MulDiv
 int mwsffrm_CalcFrmCnt(int time, int fps, int tunit) {
     long t = time;

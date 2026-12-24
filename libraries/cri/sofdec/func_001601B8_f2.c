@@ -15,7 +15,9 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 MWSFRNA_GetOutVol(MWPLY mwply);
 
-/* The volume of the movie's sound. 0, after an error report, when the player handle is not valid. */
+/* The volume of the movie's sound. 0, after an error report, when the player handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME QxXsS.c mwPlyGetAdxtHn
 Sint32 mwSfdGetOutVol(MWPLY mwply) {
     if (!MWSFD_IsEnableHndl(mwply)) {

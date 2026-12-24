@@ -3,7 +3,9 @@
 /* main: Sony and C runtime library code (lib). */
 #define sceNetGlueThreadInit func_00166070
 
-/* The Finish entry of Sofdec's SFAOAP module table: does nothing and returns 0. */
+/* The Finish entry of Sofdec's SFAOAP module table: does nothing and returns 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit
 int sceNetGlueThreadInit(void) {
     return 0;

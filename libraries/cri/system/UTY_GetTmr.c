@@ -23,7 +23,9 @@ extern volatile Timer *volatile utytmr_ptr __asm__("utytmr_main");
 extern volatile Uint32 *utytmr_t_count[] __asm__("D_00223210");
 
 /* The timer's count extended to 64 bits: each time the 16-bit hardware count has wrapped, 0x10000 is added. A call that
-   interrupts another works on a copy of the timer, so neither spoils the other's count. 0 when no timer is in use. */
+   interrupts another works on a copy of the timer, so neither spoils the other's count. 0 when no timer is in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DECOMPME 3taxY.c UTY_GetTmr
 Sint64 UTY_GetTmr(void) {
     Sint64 tmr;

@@ -18,6 +18,10 @@ extern void EIntr(void);
 // src: SOCOM2 src/lib/sdk/intr.c DisableIntc
 int DisableIntc(int ch) __asm__("EnableIntc");
 
+/* Switches off one source of interrupts (for example the vertical blank), with all interrupts held off while it
+   changes. In: `ch`, the source. Out: the kernel's result.
+   Games: Both games.
+   Versions: Japanese. */
 int DisableIntc(int ch)  {
 	int eie, ret;
 

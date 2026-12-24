@@ -5,7 +5,9 @@
 
 int func_00187A78(int port);
 
-/* Sends the card in a slot request 4 and returns the reply's 8 member. */
+/* Sends the card in a slot request 4 and returns the reply's 8 member.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
 int func_00186B50(int port) {
     int result;

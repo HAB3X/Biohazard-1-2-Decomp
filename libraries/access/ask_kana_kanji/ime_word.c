@@ -2,7 +2,8 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the kana input method's call that adds or deletes a
    dictionary word.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "common.h"
 
 /* The word handed to the dictionary. */
@@ -27,7 +28,9 @@ int dic_touroku(WD *w);
 int dic_delete(WD *w);
 
 /* Call 0x1E adds and 0x1F deletes the word in a: a[0] the mode, a[1] the reading in Shift-JIS, a[2] the word, a[3]
-   the part of speech, a[-1] the call number. */
+   the part of speech, a[-1] the call number.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c api_touroku (the name; the C is written from Outbreak's code)
 int api_touroku(int *a) {
     WD w;

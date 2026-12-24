@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6E60.c */
-/* netdnas: decodes a DER RSA private key into the given object, or a new one. */
+/* netdnas: decodes a DER RSA private key into the given object, or a new one.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -9,7 +10,9 @@ extern s32 func_006F01C8(void *eitems, s32 option);                             
 extern SslcRsa *func_006F6780(void); /* RSA_new */
 
 /* likely: d2i_RSAPrivateKey (high; same instructions as nethttp's d2i_RSAPrivateKey; name held: already a symbol of
-   the game) */
+   the game)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC6E60.c func_00BC6E60
 SslcRsa *func_006F6E18(SslcRsa **owner, u8 **input, long length) {
     u64 consumed;

@@ -15,6 +15,9 @@ typedef __builtin_va_list va_list;
 
 extern int vfiprintf(void* p, const char* fmt, va_list ap);
 
+/* Writes formatted text to a file, in the form without decimal-number support (the C library's fiprintf).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123940.c Libc_Fiprintf
 int Libc_Fiprintf(void* p, const char* fmt, ...)  {
   int ret;
@@ -27,6 +30,10 @@ int Libc_Fiprintf(void* p, const char* fmt, ...)  {
 
 extern struct reent_00123A28 { int _errno; };
 
+/* Turns a file mode written as text ("r", "w", "a", with "+" or "b") into the flags the file functions use (newlib's
+   __sflags).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123940.c Newlib_Sflags
 int Newlib_Sflags(struct reent_00123A28* ptr, const char* mode, int* optr)  {
   register int ret, m, o;

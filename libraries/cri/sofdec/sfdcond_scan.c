@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdcond_scan.c */
 /* CRI Sofdec: setting a condition, the server's times, an element's handle.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdcond.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdcond.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfset_IsCondValid(SfdPly *hn, int index, int value);
 
-/* Sets a condition the handle uses now. */
+/* Sets a condition the handle uses now.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFSET_SetCond
 void SFSET_SetCond(void *sfd, int index, int value) {
     SfdPly *hn = sfd;
@@ -15,7 +18,9 @@ void SFSET_SetCond(void *sfd, int index, int value) {
     }
 }
 
-/* How long the server's steps took, the first entry together with the next three. An invalid handle is an error. */
+/* How long the server's steps took, the first entry together with the next three. An invalid handle is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetTmrInf
 int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
     int i;
@@ -33,7 +38,9 @@ int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
     return 0;
 }
 
-/* The first word of an element's work; 0 when it has none. */
+/* The first word of an element's work; 0 when it has none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFSET_GetTrHn
 void SFSET_GetTrHn(SfdPly *hn, int index, int *out) {
     int *value = hn->trn[index].hn.obj;

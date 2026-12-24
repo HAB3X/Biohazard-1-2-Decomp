@@ -7,7 +7,9 @@
 
 int func_00145DA8(int dev, void *spec);
 
-/* Reads the layout of the card in port dev into spec. */
+/* Reads the layout of the card in port dev into spec.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
 int func_00145E38(int dev, void *spec) {
     return func_00145DA8(dev, spec);

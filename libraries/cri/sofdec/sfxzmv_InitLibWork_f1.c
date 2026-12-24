@@ -31,7 +31,9 @@ typedef struct {
 
 extern SFXZ_LIBWORK sfxz_work;
 
-/* Clears the Z movie work, gives it its eight handles and sets Z buffer type 0. */
+/* Clears the Z movie work, gives it its eight handles and sets Z buffer type 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME t9gxb.c sfxzmv_InitLibWork
 void sfxzmv_InitLibWork(void) {
     memset(&sfxz_work, 0, sizeof(SFXZ_LIBWORK));

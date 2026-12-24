@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > open source > libgcc > libgcc_f2.c */
 /* From Shin Megami Tensei III's decomp (Megami-Decomps/smt3-decomp, used with the owner's permission): src/smt3/sdk/libgcc.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
-   declaration here, and its data stays in the game's data. */
+   declaration here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/common_12.h"
 
@@ -44,7 +45,9 @@ typedef struct fp_number_type_df {
 void sdfUnpackDouble(const double *x, fp_number_type_df *u) __asm__("__unpack_d");
 
 /* Splits a float into class, sign, exponent and fraction, as the PS2's FPU sees it: a denormal is zero, and there
-   is no infinity or NaN. */
+   is no infinity or NaN.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libgcc.c sdfUnpackFloat
 void sdfUnpackFloat(const void *input, fp_number_type *number)  {
     f32_bits bits;
@@ -64,7 +67,9 @@ void sdfUnpackFloat(const void *input, fp_number_type *number)  {
     number->fraction = (fraction << 7) | 0x40000000;
 }
 
-/* Splits a double into class, sign, exponent and fraction for the software double functions; a denormal is zero. */
+/* Splits a double into class, sign, exponent and fraction for the software double functions; a denormal is zero.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libgcc.c sdfUnpackDouble
 void sdfUnpackDouble(const double *x, fp_number_type_df *u)  {
     sdfDoubleBits_t input;

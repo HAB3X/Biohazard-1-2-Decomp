@@ -6,7 +6,9 @@
 
 extern int adxm_usridle_mode;
 
-/* Whether ADXM_SetupThrdEx made the threads, so that there are user vertical sync and user idle threads. */
+/* Whether ADXM_SetupThrdEx made the threads, so that there are user vertical sync and user idle threads.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_IsSetupThrdEx
 int adxm_IsSetupThrdEx(void) {
     return adxm_usridle_mode;

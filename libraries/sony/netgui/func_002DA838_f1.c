@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only (its Japanese and US discs). Versions: Japanese. */
 #define D_003B31F8 _f_no_decode
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
@@ -28,7 +29,9 @@ typedef struct {
 } NetcnfifArg;
 extern NetcnfifArg D_005E5F40;
 
-/* Checks a network settings file for a special provider (RPC 10). */
+/* Checks a network settings file for a special provider (RPC 10).
+   Games: File 1 only (its Japanese and US discs).
+   Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DA838.c func_002DA838
 s32 func_002DA838(s8 *arg0, s32 arg1, s8 *arg2) {
     NetcnfifArg *entry;

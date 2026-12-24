@@ -21,7 +21,9 @@ extern int _sceMcFatGetNextClust(int,int,int*);
 extern int _sceMcFatFlushFatCache(int);
 extern int flush_libmc2_cluster_cache(int);
 
-/* Deletes a file or an empty directory: marks its entry unused and frees its clusters. */
+/* Deletes a file or an empty directory: marks its entry unused and frees its clusters.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00185AD0.c func_00185AD0
 int func_00185AD0(int dev, char *path) {
     MCEnt st;

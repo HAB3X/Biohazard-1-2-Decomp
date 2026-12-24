@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_rsaenc.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsaenc.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsaenc.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsaenc.c
 /* This overlay's C already defines these under their address names. */
@@ -18,7 +19,9 @@ extern BsafeAlgMethods ah_rsaenc_ahRsaSignatureMethods;
 
 static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt);
 
-/* Sets up an RSA encryption object at this_, with an empty input buffer. */
+/* Sets up an RSA encryption object at this_, with an empty input buffer.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AH_RSAEncryptionConstructor1(void *this_, BsafeExtendedError *extError, void *tag)
 {
     AH_RSAEncryption *t = this_;
@@ -27,7 +30,9 @@ void AH_RSAEncryptionConstructor1(void *this_, BsafeExtendedError *extError, voi
     t->base.base.methods = &ah_rsaenc_ahRsaEncryptionMethods;
 }
 
-/* Clears and frees the input buffer, then destroys the chosen algorithm. */
+/* Clears and frees the input buffer, then destroys the chosen algorithm.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AH_RSAEncryptionDestructor(AH_RSAEncryption *this_)
 {
     T_memset(this_->accumBuffer, 0, this_->accumAllocSize);
@@ -35,7 +40,9 @@ void AH_RSAEncryptionDestructor(AH_RSAEncryption *this_)
     AHChooseEncryptDestructor(&this_->base);
 }
 
-/* Always BE_NOT_SUPPORTED: an RSA encryption object does not tell its block length. */
+/* Always BE_NOT_SUPPORTED: an RSA encryption object does not tell its block length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSAEncryptionGetBlockLen(void *this_, unsigned int *outLen)
 {
     (void)this_;
@@ -43,7 +50,9 @@ int AH_RSAEncryptionGetBlockLen(void *this_, unsigned int *outLen)
     return BE_NOT_SUPPORTED;
 }
 
-/* Starts an encryption with the key. The chosen method may replace the padding function. */
+/* Starts an encryption with the key. The chosen method may replace the padding function.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
 {
     int status;
@@ -59,7 +68,9 @@ int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 1);
 }
 
-/* Starts a decryption with the key. The chosen method may replace the unpadding function. */
+/* Starts a decryption with the key. The chosen method may replace the unpadding function.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
 {
     int status;
@@ -75,7 +86,9 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 0);
 }
 
-/* Collects input in the buffer until Final; BE_INPUT_LEN when it does not fit. */
+/* Collects input in the buffer until Final; BE_INPUT_LEN when it does not fit.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSAEncryptionUpdate(AH_RSAEncryption *this_, void *unused1, unsigned int *outLen, void *unused3, void *in, unsigned int inLen)
 {
     (void)unused1;
@@ -88,7 +101,9 @@ int AH_RSAEncryptionUpdate(AH_RSAEncryption *this_, void *unused1, unsigned int 
     return 0;
 }
 
-/* Pads the collected input and encrypts it as one block. */
+/* Pads the collected input and encrypts it as one block.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *randomAlg, void *surrender)
 {
@@ -111,7 +126,9 @@ int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
-/* Decrypts the collected block in place, removes the padding and copies the data to output. */
+/* Decrypts the collected block in place, removes the padding and copies the data to output.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *randomAlg, void *surrender)
 {
@@ -147,7 +164,9 @@ int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
-/* As AH_RSAEncryptionDecryptFinal, but decrypts into output first, which must hold a whole block. */
+/* As AH_RSAEncryptionDecryptFinal, but decrypts into output first, which must hold a whole block.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -186,7 +205,9 @@ int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned 
 }
 
 /* Sizes the input buffer for the block length of the chosen algorithm: to encrypt, the block
- * minus the 11 bytes of PKCS #1 padding. */
+ * minus the 11 bytes of PKCS #1 padding.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
 {
     unsigned int blockLen;
@@ -211,7 +232,9 @@ static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
     return 0;
 }
 
-/* Gives an RSA encryption object the method table for signatures, and returns the table. */
+/* Gives an RSA encryption object the method table for signatures, and returns the table.
+   Games: File 2 only.
+   Versions: Japanese. */
 void *AH_RSAEncrypSignatureConstructor2(void *this_)
 {
     BsafeAlgMethods *methods = &ah_rsaenc_ahRsaSignatureMethods;

@@ -5,7 +5,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imep.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 typedef struct KH KH;
@@ -26,7 +27,9 @@ int jiritu_makedisp(KH *k, u16 *buf);
 int sstrtom();
 int roman_makedisp();
 
-/* Writes n to out as three characters with spaces in front: how many candidates are left. Less than 0 shows as 0. */
+/* Writes n to out as three characters with spaces in front: how many candidates are left. Less than 0 shows as 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00246DA0
 void kouho_set_num(int n, u8 *out) {
     int h;
@@ -53,7 +56,9 @@ void kouho_set_num(int n, u8 *out) {
 }
 
 /* Puts in buf what the clause of len characters at pos shows with candidate k: the candidate's word and the typed
-   kana after it, or the kana alone when k has no word. Returns the length. */
+   kana after it, or the kana alone when k has no word. Returns the length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00246E90
 int kouho_makedisp(int pos, int len, KH *k, u16 *buf) {
     int n;
@@ -68,7 +73,9 @@ int kouho_makedisp(int pos, int len, KH *k, u16 *buf) {
     }
 }
 
-/* Puts the word of candidate k in buf from all its nodes and returns the length. */
+/* Puts the word of candidate k in buf from all its nodes and returns the length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00246F50
 int jiritu_makedisp(KH *k, u16 *buf) {
     int n;
@@ -84,7 +91,9 @@ int jiritu_makedisp(KH *k, u16 *buf) {
     return n;
 }
 
-/* True when c is a two-byte JIS code: both bytes from 0x21 to 0x7E. */
+/* True when c is a two-byte JIS code: both bytes from 0x21 to 0x7E.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247200
 int is_jis(u16 c) {
     int hi;
@@ -112,7 +121,9 @@ int is_jis(u16 c) {
     return r;
 }
 
-/* True when c is the first byte of a two-byte Shift JIS character. */
+/* True when c is the first byte of a two-byte Shift JIS character.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00247270
 int is_kanji(int c) {
     c = c & 0xFF;
@@ -122,7 +133,9 @@ int is_kanji(int c) {
     return 1;
 }
 
-/* True when c is a two-byte Shift JIS code. */
+/* True when c is a two-byte Shift JIS code.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002472B0
 int is_shift(int c) {
     u8 lo;

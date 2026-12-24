@@ -7,6 +7,10 @@
    declaration here. */
 #define func_0012AC90 strtok_r
 
+/* Cuts a text into pieces at any of a set of separator characters, one piece per call, remembering in `lasts` where
+   it stopped. It does what the C library's strtok_r does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_12AC90.c func_0012AC90
 char *func_0012AC90(char *s, const char *delim, char **lasts) {
     char *spanp;

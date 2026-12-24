@@ -3,7 +3,8 @@
 /* netdnas: builds the chain from a certificate to a self-signed root, first from the untrusted certificates and then
    from the store, reports what is missing through the verify callback, and runs the verification. The source path is
    ./crypto/x509/x509_vfy.c. SSL-C 2.1.0, the overlay's SSL library.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEF90.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDEF90.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -61,7 +62,9 @@ extern char D_00779838[];                                /* "./crypto/x509/../..
 /* Errors are X.509 library 0xB, function 0xEC. The verify error codes set here are SSLeay's: 2 and 0x14 (issuer not
    found), 0x12 (self-signed certificate alone), 0x13 (self-signed certificate in the chain). The error exits jump into
    the "if (0)" block, as SSLeay writes it. */
-/* likely: X509_verify_cert (high; SSLeay's x509_vfy.c function, step for step) */
+/* likely: X509_verify_cert (high; SSLeay's x509_vfy.c function, step for step)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDEF90.c func_00BDEF90
 int func_0070DE48(X509_STORE_CTX *ctx) {
     X509 *x;

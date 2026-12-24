@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _setFieldPointers _initRefImages
 #include "sdk/libmpeg.h"
@@ -43,6 +44,9 @@ unsigned char _defaultNonIntraMatrix[64] = {
     16, 16, 16, 16, 16, 16, 16, 16,
 };
 
+/* Records a picture's width and height, in dots and in 16-by-16 blocks. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _setPictureSize
 int _setPictureSize(_sceMpegPicture *picture, int width, int height)  {
     picture->width = width;
@@ -53,7 +57,9 @@ int _setPictureSize(_sceMpegPicture *picture, int width, int height)  {
 }
 
 /* sequence_header(): the sizes and rates, and the quantiser matrices loaded into the IPU from the
- * stream or from the defaults. */
+ * stream or from the defaults.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceHeader
 void _sequenceHeader(_sceMpegDecoder *dec)  {
     unsigned int bits;
@@ -84,7 +90,9 @@ void _sequenceHeader(_sceMpegDecoder *dec)  {
     _initSeq(dec->mp);
 }
 
-/* Sizes the pictures for the sequence just parsed and lays the three frame buffers out when they change. */
+/* Sizes the pictures for the sequence just parsed and lays the three frame buffers out when they change.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _initSeq
 void _initSeq(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
@@ -132,7 +140,9 @@ void _setFieldPointers(_sceMpegPicture *p0, _sceMpegPicture *p1, _sceMpegPicture
                        _sceMpegPicture *p8, char *buffer0, char *buffer1, char *buffer2, int width, int height);
 
 /* Sends a 64-byte matrix to the IPU and loads it with `command`, with the stream's DMA stopped
- * around it. */
+ * around it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _loadQuantMatrix
 void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char *matrix)  {
     sceMpegCbData cbdata;
@@ -157,7 +167,9 @@ void _loadQuantMatrix(_sceMpegDecoder *dec, unsigned int command, unsigned char 
 }
 
 /* sequence_extension(): the stream is MPEG-2, so the IPU leaves MPEG-1 mode and the sizes and
- * rates gain their high bits. */
+ * rates gain their high bits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceExtension
 void _sequenceExtension(_sceMpegDecoder *dec)  {
     unsigned int bits;
@@ -183,6 +195,10 @@ void _sequenceExtension(_sceMpegDecoder *dec)  {
     dec->vbv_buffer_size += vbvExt << 10;
 }
 
+/* Reads the part of the movie's header that says how it is meant to be shown: its colour system and the size of the
+   display area. In: `dec`, the decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceDisplayExtension
 void _sequenceDisplayExtension(_sceMpegDecoder *dec)  {
     _ipuGetBits(dec, 3); /* video_format */
@@ -196,32 +212,51 @@ void _sequenceDisplayExtension(_sceMpegDecoder *dec)  {
     dec->display_v_size = _ipuGetBits(dec, 14);
 }
 
+/* Reports an error: the movie uses MPEG-2's layered ("scalable") coding, which this library does not support.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _sequenceScalableExtension
 void _sequenceScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "_sequenceScalableExtension() is not implemented");
 }
 
+/* Reports an error: the movie has a header extension of a kind this library does not know.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _unknownExtension
 void _unknownExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "Unknown Extension");
 }
 
+/* Reports an error: the picture uses layered ("spatial scalable") coding, which this library does not support.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _pictureSpatialScalableExtension
 void _pictureSpatialScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "_pictureSpatialScalableExtension is not supported");
 }
 
+/* Reports an error: the picture uses layered ("temporal scalable") coding, which this library does not support.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sequence.c _pictureTemporalScalableExtension
 void _pictureTemporalScalableExtension(_sceMpegDecoder *dec)  {
     _sceMpegError(dec, "_pictureTemporalScalableExtension is not supported");
 }
 
-/* The default DMA callbacks: stop and restart the IPU with the state at *(mp + 0x40) + 0x68. */
+/* The default DMA callbacks: stop and restart the IPU with the state at *(mp + 0x40) + 0x68.
+   Games: Both games.
+   Versions: Japanese. */
+// src: DW4 src/sony/libmpeg/sequence.c _sceMpegDefaultStopDMA
 int _sceMpegDefaultStopDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
     sceIpuStopDMA((sceIpuDmaEnv *)(*(char **)((char *)mp + 0x40) + 0x68));
     return 1;
 }
 
+/* The library's own answer to "carry on feeding the IPU" when the game has not supplied one: it restarts the movie
+   data flow from where it was paused. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 int _sceMpegDefaultRestartDMA(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData) {
     sceIpuRestartDMA((sceIpuDmaEnv *)(*(char **)((char *)mp + 0x40) + 0x68));
     return 1;

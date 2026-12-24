@@ -9,7 +9,9 @@ struct SfdBufStat;
 
 int SFXSUD_Init(void *sfd, int index, struct SfdBufStat *stat, int line);
 
-/* Where the data waiting in ring buffer index stands, as up to two pieces. */
+/* Where the data waiting in ring buffer index stands, as up to two pieces.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017D290.gcc.c SFX_GetMaxAlpha
 int SFX_GetMaxAlpha(void *sfd, int index, struct SfdBufStat *stat) {
     return SFXSUD_Init(sfd, index, stat, 1);

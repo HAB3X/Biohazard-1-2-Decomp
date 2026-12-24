@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/dp_bit.h"
 #include "libgcc/softfloat.h"
@@ -12,6 +13,10 @@
 #define MAX_USI_INT ((USItype)~0)
 #define F_D_BITOFF (52 + 8 - (23 + 7))
 
+/* Packs a double-precision number from its parts (sign, exponent, digits) into the 8-byte form the processor stores,
+   rounding and handling overflow, zero, infinity and not-a-number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c __pack_d
 FLO_type __pack_d(fp_number_type *src)  {
     FLO_union_type dst;
@@ -50,6 +55,10 @@ FLO_type __pack_d(fp_number_type *src)  {
 
 void __unpack_d(FLO_union_type *src, fp_number_type *dst);
 
+/* Adds two unpacked double-precision numbers: lines up their digits by exponent, adds or subtracts by sign, and
+   normalises the answer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c _fpadd_parts
 fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_type *tmp)  {
     intfrac tfraction;
@@ -152,6 +161,9 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
     return tmp;
 }
 
+/* Adds two double-precision decimal numbers in software. The compiler calls it wherever the code adds doubles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dpadd
 FLO_type dpadd(FLO_type arg_a, FLO_type arg_b)  {
     fp_number_type a;
@@ -167,6 +179,10 @@ FLO_type dpadd(FLO_type arg_a, FLO_type arg_b)  {
     return __pack_d(res);
 }
 
+/* Subtracts one double-precision decimal number from another in software, by flipping the second one's sign and
+   adding.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dpsub
 FLO_type dpsub(FLO_type arg_a, FLO_type arg_b)  {
     fp_number_type a;
@@ -183,6 +199,10 @@ FLO_type dpsub(FLO_type arg_a, FLO_type arg_b)  {
     return __pack_d(res);
 }
 
+/* Compares two unpacked double-precision numbers. Out: -1, 0 or 1 for less, equal or greater (1 when either is
+   not-a-number).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c __fpcmp_parts_d
 int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     if (isnan(a) || isnan(b)) {
@@ -224,6 +244,10 @@ int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     return 0;
 }
 
+/* Turns a double-precision decimal number into a 32-bit whole number, dropping the fraction and clamping values too
+   big to fit.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dptoli
 SItype dptoli(FLO_type arg_a)  {
     fp_number_type a;
@@ -249,6 +273,10 @@ SItype dptoli(FLO_type arg_a)  {
     return a.sign ? (-tmp) : (tmp);
 }
 
+/* Builds a double-precision number from a class (ordinary, zero, infinity, not-a-number), a sign, an exponent and
+   digits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c __make_dp
 DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac)  {
     fp_number_type in;
@@ -260,6 +288,9 @@ DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac) 
     return __pack_d(&in);
 }
 
+/* Turns a double-precision decimal number into a single-precision one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dptofp
 SFtype dptofp(DFtype arg_a)  {
     fp_number_type in;
@@ -274,6 +305,9 @@ SFtype dptofp(DFtype arg_a)  {
     return __make_fp(in.class, in.sign, in.normal_exp, sffrac);
 }
 
+/* Turns a double-precision decimal number into an unsigned 32-bit whole number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dptoul
 USItype dptoul(FLO_type arg_a)  {
     fp_number_type a;

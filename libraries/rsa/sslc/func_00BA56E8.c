@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA56E8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_mul: signed product, built in a scratch number when the result is also an operand. Derived from SSLeay /
-   OpenSSL (notice below). */
+   OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_mul.c (BN_mul).
  * licence: ssleay (see THIRD_PARTY.md) */

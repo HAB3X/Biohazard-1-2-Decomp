@@ -9,7 +9,9 @@ typedef struct { int a; int b; int pad; int c; int d[0x800]; } R;
 extern R D_00269580[];
 extern int scale_libmc2_cluster_write_to_pages(int, int *, int, int);
 
-/* Writes the card's cached clusters and empties the cache, also when the write fails. */
+/* Writes the card's cached clusters and empties the cache, also when the write fails.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/flush_libmc2_cluster_cache.c flush_libmc2_cluster_cache
 int flush_libmc2_cluster_cache(int i) {
     int r;

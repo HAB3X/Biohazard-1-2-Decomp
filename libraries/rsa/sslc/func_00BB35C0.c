@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB35C0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    err_get_error_values: the oldest recorded error with its file, line and attached text; consume removes it from the
-   ring. Derived from SSLeay / OpenSSL (notice below). */
+   ring. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (get_error_values).
  * licence: ssleay (see THIRD_PARTY.md) */

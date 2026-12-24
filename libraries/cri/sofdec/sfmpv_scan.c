@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan.c */
 /* CRI Sofdec video: decoder conditions, the ready and ended flags, joining streams, which pictures to skip, and
    handing frames out.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
@@ -22,7 +23,9 @@ void SFMPVF_EndDrawFrm(SfdSlot *slot);
 SfdSlot *SFMPVF_HoldFrm(SfdPly *player, int *out);
 
 /* Sets a condition of the handle's video decoder, or of all new decoders when there is no handle. Condition 5 is
-   always set to 0. */
+   always set to 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_SetMpvCond
 void SFD_SetMpvCond(void *sfd, int mode, int value) {
     SfdPly *player = sfd;
@@ -42,7 +45,9 @@ void SFD_SetMpvCond(void *sfd, int mode, int value) {
     }
 }
 
-/* Sends the video's user data of one kind (index) to a stream joint, and calls fn when some went in. */
+/* Sends the video's user data of one kind (index) to a stream joint, and calls fn when some went in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_SetVideoUsrSj
 int SFD_SetVideoUsrSj(SfdPly *player, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
     SfdMpv *mpv;
@@ -54,7 +59,9 @@ int SFD_SetVideoUsrSj(SfdPly *player, int index, SfdSj *sj, M2vUsrDatFn fn, void
     return 0;
 }
 
-/* Marks the video's output as ready once its input is and enough has been decoded. */
+/* Marks the video's output as ready once its input is and enough has been decoded.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkPrepFlg
 void sfmpv_ChkPrepFlg(SfdPly *player) {
     SfdTrnSlot *streams = &player->trn[2];
@@ -68,7 +75,9 @@ void sfmpv_ChkPrepFlg(SfdPly *player) {
 }
 
 /* Whether enough frames are decoded to start: the number in condition 23, or all the handle's frames if that is -1 or
-   larger. */
+   larger.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsPrepFrmEnough
 int sfmpv_IsPrepFrmEnough(SfdPly *player) {
     int need = player->cond[23];
@@ -87,7 +96,9 @@ int sfmpv_IsPrepFrmEnough(SfdPly *player) {
 }
 
 /* Marks the video's output as ended once the last frame has been handed out. A movie without one decoded picture also
-   loses its video condition. */
+   loses its video condition.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkTermFlg
 void sfmpv_ChkTermFlg(SfdPly *player) {
     SfdPlyInf *decode = &player->plyInf;
@@ -100,7 +111,9 @@ void sfmpv_ChkTermFlg(SfdPly *player) {
     }
 }
 
-/* Reports an error when the video input is so full that not even one sector fits any more. */
+/* Reports an error when the video input is so full that not even one sector fits any more.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_CheckViBufSiz
 int sfmpv_CheckViBufSiz(SfdPly *player) {
     int index = player->trn[2].bufIn;
@@ -111,7 +124,9 @@ int sfmpv_CheckViBufSiz(SfdPly *player) {
     return 0;
 }
 
-/* The first piece of the video input, without taking it. */
+/* The first piece of the video input, without taking it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_PeekChnk
 void sfmpv_PeekChnk(SfdPly *player, SfdSjChunk *out) {
     SfdBufStat info;
@@ -125,7 +140,9 @@ void sfmpv_PeekChnk(SfdPly *player, SfdSjChunk *out) {
 }
 
 /* Adds the length of the stream that ended, by its audio or else by its video, to the time of the streams joined so
-   far, and starts the times anew; -1 while the audio length is not known yet. */
+   far, and starts the times anew; -1 while the audio length is not known yet.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ConcatSub
 int sfmpv_ConcatSub(SfdPly *player) {
     SfdTim *timer = &player->tim;
@@ -153,7 +170,9 @@ int sfmpv_ConcatSub(SfdPly *player) {
 }
 
 /* Whether a picture of this type (1 I, 2 P, 3 B) depends on a picture that was skipped or lost: P and B in state 2, B
-   in state 3. */
+   in state 3.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsDefect
 int sfmpv_IsDefect(SfdPly *player, int kind) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -174,7 +193,9 @@ int sfmpv_IsDefect(SfdPly *player, int kind) {
     return result;
 }
 
-/* Whether pictures of this type are not to be decoded: conditions 2, 3 and 4 allow I, P and B pictures. */
+/* Whether pictures of this type are not to be decoded: conditions 2, 3 and 4 allow I, P and B pictures.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsPtypeSkip
 int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind) {
     int *cond = player->cond;
@@ -197,7 +218,9 @@ int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind) {
 }
 
 /* Whether the picture would be shown late: the timer's skip hook decides when one is set, otherwise
- * its display time against the current time, within the allowed number of skips. */
+ * its display time against the current time, within the allowed number of skips.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_IsLate
 int sfmpv_IsLate(SfdPly *player, unsigned int type) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -242,7 +265,9 @@ int sfmpv_IsLate(SfdPly *player, unsigned int type) {
     return 1;
 }
 
-/* Hands out the next frame to show, or none, and makes its time the current one. */
+/* Hands out the next frame to show, or none, and makes its time the current one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_GetRead
 int SFMPV_GetRead(SfdPly *player, SfdFrameInfo **out) {
     int buf[4];
@@ -263,7 +288,9 @@ int SFMPV_GetRead(SfdPly *player, SfdFrameInfo **out) {
     return 0;
 }
 
-/* Takes back the frame that was handed out; anything but the current frame is an error. */
+/* Takes back the frame that was handed out; anything but the current frame is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_AddReadSub
 int sfmpv_AddReadSub(SfdPly *player, char *body) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -283,7 +310,9 @@ int sfmpv_AddReadSub(SfdPly *player, char *body) {
     return 0;
 }
 
-/* Holds a frame so that the decoder does not use its buffer again. */
+/* Holds a frame so that the decoder does not use its buffer again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_LockFrm
 void SFD_LockFrm(SfdPly *player, char *body) {
     SfdSlot *slot;
@@ -300,7 +329,9 @@ void SFD_LockFrm(SfdPly *player, char *body) {
     player->plyInf.lockCnt++;
 }
 
-/* Lets go of a frame held by SFD_LockFrm. */
+/* Lets go of a frame held by SFD_LockFrm.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFD_UnlockFrm
 void SFD_UnlockFrm(SfdPly *player, char *body) {
     SfdSlot *slot;
@@ -319,13 +350,17 @@ void SFD_UnlockFrm(SfdPly *player, char *body) {
     }
 }
 
-/* The frame record that holds this frame information. */
+/* The frame record that holds this frame information.
+   Games: Both games.
+   Versions: Japanese. */
 SfdVfrm *sfmpv_GetVfrmDataFromFrmInf(SfdPly *player, char *body) {
     return (SfdVfrm *)(body - 4);
 }
 
 /* Whether a B picture changes nothing and can be skipped, unless condition 7 forbids it. Such pictures are
-   counted. */
+   counted.
+   Games: Both games.
+   Versions: Japanese. */
 int sfmpv_IsEmptyBpic(SfdPly *player, int type, SfdSjChunk *chunk) {
     SfdMvInf *inf;
     SfdPlyInf *plyInf;
@@ -346,7 +381,9 @@ int sfmpv_IsEmptyBpic(SfdPly *player, int type, SfdSjChunk *chunk) {
     return empty;
 }
 
-/* Fills the frame information handed to the application from the decoded frame and marks it as handed out. */
+/* Fills the frame information handed to the application from the decoded frame and marks it as handed out.
+   Games: Both games.
+   Versions: Japanese. */
 void sfmpv_SetFrmInf(SfdPly *player, SfdSlot *slot, SfdFrameInfo **out) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     M2vPicAtr *pic = &slot->info;

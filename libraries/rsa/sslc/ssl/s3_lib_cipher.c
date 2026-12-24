@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_cipher.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
-   SSL 3 method functions: pending data, the certificate types a server may request, and shutdown. */
+   SSL 3 method functions: pending data, the certificate types a server may request, and shutdown.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,7 +68,9 @@
 #else
 #endif
 
-/* The problem is that it may not be the correct record type */
+/* The problem is that it may not be the correct record type
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_pending
 int ssl3_pending(s)
 SSL *s;

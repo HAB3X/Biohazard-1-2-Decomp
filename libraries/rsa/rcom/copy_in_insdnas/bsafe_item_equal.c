@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_item_equal.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_item_equal.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_item_equal.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_item_equal.c
 /*
@@ -9,7 +10,9 @@
 
 #include "rcom/bsafe.h"
 
-/* Returns 1 when both items have the same length and bytes, else 0. */
+/* Returns 1 when both items have the same length and bytes, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_ItemEqual(ITEM *a, ITEM *b)
 {
     return a->len == b->len && T_memcmp(a->data, b->data, a->len) == 0;

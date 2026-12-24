@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023D498
 #include "sdk/sif.h"
@@ -21,6 +22,11 @@ extern sceSifCmdState _data_table;
 
 unsigned int isceSifSetDma(sceSifDmaData *transfers, int count);
 
+/* Sends a small command packet to the IOP, optionally with a block of data copied alongside it. In: `cid`, the
+   command's number; `mode`, set when called from an interrupt handler; `packet`, `size`, the packet; `src`, `dest`,
+   `len`, the extra data. Out: a number for the transfer, 0 when it could not be queued.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c _sceSifSendCmd
 unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, void *src,
                                    void *dest, int len)  {

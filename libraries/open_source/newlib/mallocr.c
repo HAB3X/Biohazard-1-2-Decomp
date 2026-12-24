@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_mallocr.h"
 #include "libc/newlib_stdio.h"
@@ -30,6 +31,11 @@ void malloc_extend_top(struct _reent *, INTERNAL_SIZE_T);
 
 void malloc_extend_top(RARG INTERNAL_SIZE_T nb);
 
+/* The heap's main routine: finds a free block of memory big enough for a request. It looks first among blocks of
+   exactly the right size, then among larger ones (cutting off what is not needed), and last asks the system for
+   more.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/mallocr.c _malloc_r
 void *_malloc_r(RARG size_t bytes)  {
 

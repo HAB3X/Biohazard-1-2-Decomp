@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc_0_mwPlyReleaseSeamless.c */
 /* CRI Sofdec player: ending seamless playing.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
 extern char D_00221F10[];
 
-/* Switches linked streams off, so that playing ends with the current file. */
+/* Switches linked streams off, so that playing ends with the current file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyReleaseSeamless
 void mwPlyReleaseSeamless(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

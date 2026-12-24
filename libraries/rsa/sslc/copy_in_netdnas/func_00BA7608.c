@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA7608.c */
 /* netdnas: computes a1^p1 * a2^p2 mod m with Montgomery multiplication, taking both exponents two bits at a time
-   from a table of the powers of both bases. */
+   from a table of the powers of both bases.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */
 #define func_00BA5690 func_006D6028 /* BN_MONT_CTX_free */
@@ -22,7 +23,9 @@ extern int func_006D5D68(BIGNUM *r, BIGNUM *a, BN_MONT_CTX *mont, BN_CTX *ctx); 
 extern int func_006D9600(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);                 /* BN_MONT_CTX_set_word */
 
 /* likely: BN_mod_exp2_mont (high; same instructions as nethttp's BN_mod_exp2_mont; name held: already a symbol of
-   the game) */
+   the game)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608
 int func_006D7FA0(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BIGNUM *m, BN_CTX *ctx,
                   BN_MONT_CTX *in_mont) {

@@ -6,7 +6,9 @@
    declaration here. */
 #define _get_dir_nest func_00182628
 
-/* Counts the '/' in a path. */
+/* Counts the '/' in a path.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B67C0.c _get_dir_nest
 int _get_dir_nest(char *s) {
     int n = 0;

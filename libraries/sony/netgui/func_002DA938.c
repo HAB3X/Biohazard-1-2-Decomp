@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #define D_005E5F00 D_006B9780
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
@@ -16,6 +17,9 @@ extern char D_005E5F00[];
 extern char D_005E5F40[];
 
 
+/* Tells the driver to let go of the memory it was given to work in.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DA938.c func_002DA938
 void sceNetcnfifFreeWorkarea(void) {
     func_002D9D28();

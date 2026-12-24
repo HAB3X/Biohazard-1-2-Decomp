@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsst.c */
 /* CRI Sofdec player: an input stream of its own (SST), run through a table of functions that can be installed.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c.
+   Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define mwsfd_input_cb_tbl mwsstmng
 #endif
@@ -36,7 +37,9 @@ void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo);
 int MWSST_CalcAdxWorkSize(int *size0, int *size1, int *size2);
 int MWSST_CalcAixWorkSize(int *size0, int *size1, int *size2);
 
-/* The work memory the input stream needs, with the smaller buffers. */
+/* The work memory the input stream needs, with the smaller buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkAlt
 int MWSST_CalcWorkAlt(void) {
     int size0, size1, size2;
@@ -44,7 +47,9 @@ int MWSST_CalcWorkAlt(void) {
     return MWSST_CalcAdxWorkSize(&size0, &size1, &size2);
 }
 
-/* The work memory the input stream needs, with the larger buffers. */
+/* The work memory the input stream needs, with the larger buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkLarge
 int MWSST_CalcWorkLarge(void) {
     int size0, size1, size2;
@@ -52,7 +57,9 @@ int MWSST_CalcWorkLarge(void) {
     return MWSST_CalcAixWorkSize(&size0, &size1, &size2);
 }
 
-/* The larger sizes: the stream's work, its ring buffer and the ring's extra part; returns their sum. */
+/* The larger sizes: the stream's work, its ring buffer and the ring's extra part; returns their sum.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcAixWorkSize
 int MWSST_CalcAixWorkSize(int *size0, int *size1, int *size2) {
     *size0 = 0x6952C;
@@ -61,13 +68,17 @@ int MWSST_CalcAixWorkSize(int *size0, int *size1, int *size2) {
     return *size0 + *size1 + *size2;
 }
 
-/* Changes the video stream the input is played as. */
+/* Changes the video stream the input is played as.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_SetStmNo
 void MWSST_SetStmNo(MwsfdPly *ply, int stmNo) {
     MWSFD_SetSstCh(ply, stmNo);
 }
 
-/* Runs the table's init, on the first call only. */
+/* Runs the table's init, on the first call only.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Init
 void MWSST_Init(void) {
     MwsfdInputCb *cb = mwsst_GetCb();
@@ -81,7 +92,9 @@ void MWSST_Init(void) {
     }
 }
 
-/* Runs the table's finish when the last init is undone. */
+/* Runs the table's finish when the last init is undone.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Finish
 void MWSST_Finish(void) {
     MwsfdInputCb *cb = mwsst_GetCb();
@@ -92,7 +105,9 @@ void MWSST_Finish(void) {
     }
 }
 
-/* Asks the table how much work memory the stream needs, in three sizes and in all; 0 without a table. */
+/* Asks the table how much work memory the stream needs, in three sizes and in all; 0 without a table.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkSize
 int MWSST_CalcWorkSize(int *size0, int *size1, int *size2) {
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
@@ -104,7 +119,9 @@ int MWSST_CalcWorkSize(int *size0, int *size1, int *size2) {
     return total;
 }
 
-/* Creates the stream in the work memory and returns its handle; 0 without a table. */
+/* Creates the stream in the work memory and returns its handle; 0 without a table.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CreateCoreHn
 int MWSST_CreateCoreHn(char *work, int size) {
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
@@ -116,7 +133,9 @@ int MWSST_CreateCoreHn(char *work, int size) {
     return hn;
 }
 
-/* Frees the stream. */
+/* Frees the stream.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_DestroyCoreHn
 void MWSST_DestroyCoreHn(int hn) {
     MwsfdInputCbTbl *tbl = mwsst_GetCbTbl();
@@ -128,7 +147,9 @@ void MWSST_DestroyCoreHn(int hn) {
 
 /* Starts the stream into its stream joint, when it is active. */
 /* match: here and below the handle is read before the table is checked, as in the game (the load sits in the first
-   branch's delay slot). */
+   branch's delay slot).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_Start
 void mwsst_Start(MwsfdSst *sst) {
     MwsfdInputCbTbl *tbl;
@@ -146,7 +167,9 @@ void mwsst_Start(MwsfdSst *sst) {
     }
 }
 
-/* Stops the stream, when it is active. */
+/* Stops the stream, when it is active.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Stop
 void MWSST_Stop(MwsfdSst *sst) {
     MwsfdInputCbTbl *tbl;
@@ -162,7 +185,9 @@ void MWSST_Stop(MwsfdSst *sst) {
     }
 }
 
-/* The stream's state; 0 when it is not active. */
+/* The stream's state; 0 when it is not active.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetStat
 int mwsst_GetStat(MwsfdSst *sst) {
     MwsfdInputCbTbl *tbl;
@@ -180,7 +205,9 @@ int mwsst_GetStat(MwsfdSst *sst) {
     return stat;
 }
 
-/* Calls the table's function at offset 32 with two values, when the stream is active. */
+/* Calls the table's function at offset 32 with two values, when the stream is active.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_GetTime
 void MWSST_GetTime(MwsfdSst *sst, int a, int b) {
     MwsfdInputCbTbl *tbl;
@@ -195,7 +222,9 @@ void MWSST_GetTime(MwsfdSst *sst, int a, int b) {
     }
 }
 
-/* Pauses the stream or lets it go on, when it is active. */
+/* Pauses the stream or lets it go on, when it is active.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_Pause
 void mwsst_Pause(MwsfdSst *sst, int sw) {
     MwsfdInputCbTbl *tbl;
@@ -211,7 +240,9 @@ void mwsst_Pause(MwsfdSst *sst, int sw) {
     }
 }
 
-/* Calls the table's function at offset 40 with one value, when the stream is active. */
+/* Calls the table's function at offset 40 with one value, when the stream is active.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_SetOutVol
 void MWSST_SetOutVol(MwsfdSst *sst, int arg) {
     MwsfdInputCbTbl *tbl;
@@ -227,7 +258,9 @@ void MWSST_SetOutVol(MwsfdSst *sst, int arg) {
     }
 }
 
-/* Calls the table's function at offset 44 and returns its result; 0 when the stream is not active. */
+/* Calls the table's function at offset 44 and returns its result; 0 when the stream is not active.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_GetOutVol
 int MWSST_GetOutVol(MwsfdSst *sst) {
     MwsfdInputCbTbl *tbl;
@@ -245,7 +278,9 @@ int MWSST_GetOutVol(MwsfdSst *sst) {
     return result;
 }
 
-/* Stops and frees the stream and its stream joint. */
+/* Stops and frees the stream and its stream joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Destroy
 void MWSST_Destroy(MwsfdSst *sst) {
     int hn;
@@ -268,25 +303,33 @@ void MWSST_Destroy(MwsfdSst *sst) {
     }
 }
 
-/* The record that holds the function table and its init count. */
+/* The record that holds the function table and its init count.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCb
 MwsfdInputCb *mwsst_GetCb(void) {
     return &mwsfd_input_cb_tbl;
 }
 
-/* The installed function table, or 0. */
+/* The installed function table, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCbTbl
 MwsfdInputCbTbl *mwsst_GetCbTbl(void) {
     return mwsfd_input_cb_tbl.tbl;
 }
 
-/* Installs the function table. */
+/* Installs the function table.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsfd_SetInputCbTbl
 void mwsfd_SetInputCbTbl(MwsfdInputCbTbl *tbl) {
     mwsfd_input_cb_tbl.tbl = tbl;
 }
 
-/* Whether a table is installed and the stream exists and has a handle. */
+/* Whether a table is installed and the stream exists and has a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_IsEnable
 int MWSST_IsEnable(MwsfdSst *sst) {
     if (mwsst_GetCbTbl() == 0) {

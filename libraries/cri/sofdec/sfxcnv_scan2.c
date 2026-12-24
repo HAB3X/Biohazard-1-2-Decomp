@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfxcnv_scan2.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxcnv.c.
-   The functions below compile to the same bytes as Outbreak's. */
+   The functions below compile to the same bytes as Outbreak's.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
@@ -65,7 +66,9 @@ void sfxcnv_MakeTable(SfxCnvTbl *tbl, SfxFrame *frm, unsigned int compo) {
 
 /* Whether the colour table has to be built again for kind `compo`: always for a new kind, never for a table the
    application set (100). For the same kind as last time, kinds 1, 3, 21 and 22 keep it and 2 (the luminance key)
-   asks the alpha handle. */
+   asks the alpha handle.
+   Games: Both games.
+   Versions: Japanese. */
 int sfxcnv_IsNeedUpdateTbl(SfxCnvTbl *tbl, unsigned int compo) {
     int need = 1;
 
@@ -112,7 +115,9 @@ void sfxcnv_MakeZ32Tbl(void *sfx, void *frm) {
 
 extern char D_00222B20[]; /* the invalid-component-mode message */
 
-/* Whether the component mode's conversion doubles the picture's height (modes 33 and 257). */
+/* Whether the component mode's conversion doubles the picture's height (modes 33 and 257).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_IsCnvUpHalf
 int sfxcnv_IsCnvUpHalf(SfxHn *hn) {
     switch (hn->compo) {

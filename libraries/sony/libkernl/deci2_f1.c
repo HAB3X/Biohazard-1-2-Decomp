@@ -10,7 +10,9 @@ typedef unsigned int u_int;
 extern int Deci2Call(int request, u_int *param);
 
 /* Makes the kernel's DECI2 call -7 for a socket and destination: the send request of the interrupt-side ("Ex")
-   interface. */
+   interface.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/deci2.c sceDeci2ExReqSend
 int sceDeci2ExReqSend(int s, char dest)  {
 	u_int arg[2];

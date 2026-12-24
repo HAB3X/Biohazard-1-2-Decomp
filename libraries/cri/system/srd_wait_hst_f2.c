@@ -25,7 +25,9 @@ void SRD_SetHistory(Sint32 arg0);
 void srd_wait();
 
 /* Waits until the read has ended, asking again after each srd_wait. A failed question makes the state 9 (error, kept
-   in unk34); after 0x9000 rounds it prints a message and gives up. */
+   in unk34); after 0x9000 rounds it prints a message and gives up.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME Dz8UX.c srd_wait_hst
 void srd_wait_hst(SRD srd) {
     Sint32 stat;

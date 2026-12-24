@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_file.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
-   SSL-C's BIO_open_file, the file BIO's constructor and the getter listed as BN_get_default_exp_table. */
+   SSL-C's BIO_open_file, the file BIO's constructor and the getter listed as BN_get_default_exp_table.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
    xxx) under Windows */
 
@@ -84,7 +85,9 @@ int MS_CALLBACK file_new();
 
 extern BIO_METHOD D_0071B500;
 
-/* SSL-C: BIO_new_file goes through BIO_open_file, which uses BIO_ctrl command 136. */
+/* SSL-C: BIO_new_file goes through BIO_open_file, which uses BIO_ctrl command 136.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_open_file
 int BIO_open_file(bio, filename, mode)
 BIO *bio;

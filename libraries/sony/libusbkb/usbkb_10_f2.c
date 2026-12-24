@@ -29,7 +29,9 @@ extern int pop_repbuf(int i, unsigned short* out);
 extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, unsigned short* src, unsigned short* dst);
 
 /* Takes the answer to a read request: turns the keyboard's report into key codes and runs the key repeat. Returns
-   -1 when the driver reports an error, else 0. */
+   -1 when the driver reports an error, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
 int SetResult_Read(void)  {
     unsigned char* raw = D_004F58C0;

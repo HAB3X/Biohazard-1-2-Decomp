@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfh.c */
 /* CRI Sofdec header (SFH): finds the header at the start of a movie and reads its version and streams.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfh.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfh.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfh.h"
 #include "cri/string_2.h"
 
@@ -134,19 +135,25 @@ extern char SFH_sbver_str[];
 extern char D_00222A68[];
 extern char D_00222A88[];
 
-/* The library's version text. */
+/* The library's version text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_GetSbverStr
 char *SFH_GetSbverStr(void) {
     return SFH_sbver_str /* "\nCRI SFH/PS2EE Ver.1.15 Build:Jul 29 2003 15:13:47\n" */;
 }
 
-/* Whether a header's state is 2: analysed. */
+/* Whether a header's state is 2: analysed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_CheckStructSiz
 int SFH_CheckStructSiz(int stat) {
     return stat == SFH_STAT_ANALYSED;
 }
 
-/* Sets up the library for maxHn handles once; later calls do nothing. */
+/* Sets up the library for maxHn handles once; later calls do nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_Init
 void SFH_Init(int maxHn, SfhHn *hns) {
     char **verstr;
@@ -162,7 +169,9 @@ void SFH_Init(int maxHn, SfhHn *hns) {
     initObjInf(&sfh_pool, maxHn, hns);
 }
 
-/* Closes the library when as many calls have asked for it as have set it up. */
+/* Closes the library when as many calls have asked for it as have set it up.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_Finish
 void SFH_Finish(void) {
     if (--sfh_init_cnt <= 0) {
@@ -170,7 +179,9 @@ void SFH_Finish(void) {
     }
 }
 
-/* Takes a free handle for the header at hdr, or 0 when all are taken. */
+/* Takes a free handle for the header at hdr, or 0 when all are taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_Create
 SfhHn *SFH_Create(void *hdr, unsigned int size) {
     SfhHn *hn = 0;
@@ -193,14 +204,18 @@ SfhHn *SFH_Create(void *hdr, unsigned int size) {
     return hn;
 }
 
-/* Frees a handle. */
+/* Frees a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_Destroy
 void SFH_Destroy(SfhHn *hn) {
     initSfhObj(hn);
     sfh_pool.nHn--;
 }
 
-/* Clears the pool of handles. */
+/* Clears the pool of handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c clearObjInf
 void clearObjInf(SfhPool *pool) {
     pool->maxHn = 0;
@@ -208,7 +223,9 @@ void clearObjInf(SfhPool *pool) {
     pool->hns = 0;
 }
 
-/* Sets up the pool of handles. */
+/* Sets up the pool of handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c initObjInf
 void initObjInf(SfhPool *pool, int maxHn, SfhHn *hns) {
     pool->hns = hns;
@@ -216,7 +233,9 @@ void initObjInf(SfhPool *pool, int maxHn, SfhHn *hns) {
     pool->nHn = 0;
 }
 
-/* Clears a handle. */
+/* Clears a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c initSfhObj
 void initSfhObj(SfhHn *hn) {
     hn->stat = SFH_STAT_FREE;
@@ -225,7 +244,9 @@ void initSfhObj(SfhHn *hn) {
     hn->version = 0;
 }
 
-/* Gives a handle its header, not yet analysed. */
+/* Gives a handle its header, not yet analysed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c setHnCreate
 void setHnCreate(SfhHn *hn, SfhHdr *hdr, unsigned int size) {
     hn->stat = 1;
@@ -233,7 +254,9 @@ void setHnCreate(SfhHn *hn, SfhHdr *hdr, unsigned int size) {
     hn->size = size;
 }
 
-/* Clears all handles. */
+/* Clears all handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c initLibWork
 void initLibWork(int count, SfhHn *hns) {
     int i;
@@ -243,13 +266,17 @@ void initLibWork(int count, SfhHn *hns) {
     }
 }
 
-/* Whether a handle is free. */
+/* Whether a handle is free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c isFreeObj
 int isFreeObj(SfhHn *hn) {
     return hn->stat == SFH_STAT_FREE;
 }
 
-/* Analysed, and a header version this library reads (1.07, or 1.10 and later). */
+/* Analysed, and a header version this library reads (1.07, or 1.10 and later).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c isEffectiveVer
 int isEffectiveVer(SfhHn *hn) {
     int ok = isEffectiveObj(hn);
@@ -264,7 +291,9 @@ int isEffectiveVer(SfhHn *hn) {
     return ok;
 }
 
-/* Whether a handle's header has been analysed and is valid. */
+/* Whether a handle's header has been analysed and is valid.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c isEffectiveObj
 int isEffectiveObj(SfhHn *hn) {
     switch (hn->stat) {
@@ -277,7 +306,9 @@ int isEffectiveObj(SfhHn *hn) {
 }
 
 /* Analyses the header: *ok is 1 when it is a Sofdec header with a version. The result is 0 when it is not, or is
-   shorter than 2048 bytes. */
+   shorter than 2048 bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_IsSfdHeader
 int SFH_IsSfdHeader(SfhHn *hn, int *ok) {
     char *magic;
@@ -305,7 +336,9 @@ int SFH_IsSfdHeader(SfhHn *hn, int *ok) {
     return 1;
 }
 
-/* Whether the header lists a stream with this id, in *exist; 0 when the header cannot be read. */
+/* Whether the header lists a stream with this id, in *exist; 0 when the header cannot be read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_IsExistStmId
 int SFH_IsExistStmId(SfhHn *hn, unsigned char id, int *exist) {
     SfhHdr *hdr;
@@ -323,7 +356,9 @@ int SFH_IsExistStmId(SfhHn *hn, unsigned char id, int *exist) {
     return 1;
 }
 
-/* Whether the header describes this audio or video stream's features, in *avail (from version 1.10 on). */
+/* Whether the header describes this audio or video stream's features, in *avail (from version 1.10 on).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_IsEffFtrInf
 int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail) {
     void *stm;
@@ -350,7 +385,9 @@ int SFH_IsEffFtrInf(SfhHn *hn, unsigned char id, int *avail) {
     return 0;
 }
 
-/* The header's entry for a stream id among its 26, or 0. */
+/* The header's entry for a stream id among its 26, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c searchStmId
 SfhStm *searchStmId(SfhHdr *hdr, int id) {
     SfhStm *found = 0;
@@ -367,7 +404,9 @@ SfhStm *searchStmId(SfhHdr *hdr, int id) {
     return found;
 }
 
-/* Copies the first 12 bytes of the header's date field, as a text. */
+/* Copies the first 12 bytes of the header's date field, as a text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c SFH_AnlySfdFname
 int SFH_AnlySfdFname(SfhHn *hn, char *out) {
     SfhStr12 *date = &hn->hdr->date;
@@ -380,7 +419,9 @@ int SFH_AnlySfdFname(SfhHn *hn, char *out) {
     return 1;
 }
 
-/* Finds "Ver." in a text and reads the two numbers of the version after it. */
+/* Finds "Ver." in a text and reads the two numbers of the version after it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c getToolVer
 int getToolVer(char *text, int *major, int *minor) {
     char *found = strstr(text, D_00222A88 /* "Ver." */);
@@ -392,7 +433,9 @@ int getToolVer(char *text, int *major, int *minor) {
     return 1;
 }
 
-/* Reads a run of decimal digits and returns the position after them. */
+/* Reads a run of decimal digits and returns the position after them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c convAsciiToDigit
 char *convAsciiToDigit(char *text, int *value) {
     char c = *text;
@@ -407,7 +450,9 @@ char *convAsciiToDigit(char *text, int *value) {
     return text;
 }
 
-/* The header's entry for a stream id, or 0 when the header cannot be read. */
+/* The header's entry for a stream id, or 0 when the header cannot be read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c getElemInfPtr
 void *getElemInfPtr(SfhHn *hn, int id) {
     SfhHdr *hdr = hn->hdr;
@@ -418,7 +463,9 @@ void *getElemInfPtr(SfhHn *hn, int id) {
     return searchStmId(hdr, id);
 }
 
-/* Whether the entry is an audio stream's with its features given. */
+/* Whether the entry is an audio stream's with its features given.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c isEnableAudFtr
 int isEnableAudFtr(int id, SfhAudioStm *stm) {
     unsigned char avail;
@@ -431,7 +478,9 @@ int isEnableAudFtr(int id, SfhAudioStm *stm) {
     return (avail < 2) ? (avail != 0) : 0;
 }
 
-/* Whether the entry is a video stream's with its features given. */
+/* Whether the entry is a video stream's with its features given.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c isEnableVidFtr
 int isEnableVidFtr(int id, SfhVideoStm *stm) {
     unsigned char avail;
@@ -444,7 +493,9 @@ int isEnableVidFtr(int id, SfhVideoStm *stm) {
     return (avail < 2) ? (avail != 0) : 0;
 }
 
-/* Audio streams 0xC0-0xDF, video streams 0xE0-0xEF, private streams 0xBD and 0xBF. */
+/* Audio streams 0xC0-0xDF, video streams 0xE0-0xEF, private streams 0xBD and 0xBF.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfh.c chkStmId
 int chkStmId(int id) {
     if ((unsigned int)(id - 0xC0) < 32) {

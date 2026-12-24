@@ -35,7 +35,9 @@ typedef struct {
 Sint32 isEffectiveVer(SfhObj *sfh);
 
 /* Reads the movie's byte rate from a Sofdec header. Returns 0 for an unsupported header version or one older than
-   0x6E. */
+   0x6E.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME EPPaC.c SFH_AnlyByteRate
 Sint32 SFH_AnlyByteRate(SfhObj *sfh, Sint32 *byte_rate)  {
     Sint32 is_ok;

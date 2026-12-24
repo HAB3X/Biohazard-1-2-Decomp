@@ -5,7 +5,9 @@
 
 extern char htci_prefix[];
 
-/* The device name that htCiSetAccessName sets. */
+/* The device name that htCiSetAccessName sets.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdlib.c fn_12_38DBC
 char *func_0013C7D0(void) {
     return htci_prefix;

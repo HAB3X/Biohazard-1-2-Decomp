@@ -15,7 +15,9 @@ void MWSFSVM_Error(const char *msg);
 void *mwPlyGetSfdHn(MWPLY mwply);
 void SFD_SetSpeed(void *sfd, Sint32 speed);
 
-/* Sets how fast the movie plays. Reports an error when the player handle is not valid. */
+/* Sets how fast the movie plays. Reports an error when the player handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset
 void mwPlySetSpeed(MWPLY mwply, Sint32 speed) {
     void *sfd;

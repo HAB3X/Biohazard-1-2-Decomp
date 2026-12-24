@@ -26,7 +26,9 @@ signed char enlen[256] = {
 
 /* the length of each byte once encoded in a URL */
 
-/* The length n bytes at s take once encoded. */
+/* The length n bytes at s take once encoded.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int url_encoded_lenN(const unsigned char *s, unsigned int n) {
     int len = 0;
 
@@ -36,7 +38,9 @@ int url_encoded_lenN(const unsigned char *s, unsigned int n) {
     return len;
 }
 
-/* Frees a null-ended vector of pointers, and the vector. */
+/* Frees a null-ended vector of pointers, and the vector.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void freevec(void **v) {
     int i;
 

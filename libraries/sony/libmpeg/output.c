@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
 #include "cri/stdio_2.h"
@@ -14,6 +15,11 @@ extern unsigned int _fieldCounts[16];
 
 
 extern char D_0021FC40[];
+
+/* Checks that the game's picture memory is big enough for the picture about to be output, and reports an error if
+   not. Out: 1 when it fits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _checkImageBuffer
 int _checkImageBuffer(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
     char message[256];
@@ -32,7 +38,9 @@ int _checkImageBuffer(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
 }
 
 
-/* Copies a raw 8-bit picture to the image buffer through the scratchpad, one macroblock column at a time. */
+/* Copies a raw 8-bit picture to the image buffer through the scratchpad, one macroblock column at a time.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _cpr8
 void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
     int fields;
@@ -87,6 +95,10 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
 }
 
 
+/* Marks the current picture as finished and the decoder as stopped, and on the first picture remembers its frame
+   number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _endPicture
 void _endPicture(_sceMpegDecoder *dec) {
     if (dec->seq_state != 2) {
@@ -99,6 +111,11 @@ void _endPicture(_sceMpegDecoder *dec) {
 void _pictureTimeStamp(_sceMpegDecoder *dec, _sceMpegPicture *picture, long *pts, long *dts, long *flags);
 
 
+/* Hands a finished picture to the game: it fills in the picture's time stamps and display size, converts the picture
+   into the game's memory in the colour format the game asked for, and tells the game a picture is ready. In: `dec`,
+   the decoder; `picture`, the picture; `frameNo`, its number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _outputFrame
 void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
     sceMpeg *mp;
@@ -128,7 +145,9 @@ void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
 
 
 /* A field pair goes out as one frame: the first field's stamps in pts/dts/flags, the second's in
- * pts2nd/dts2nd/flags2nd, each centre offset from the field that carries it. */
+ * pts2nd/dts2nd/flags2nd, each centre offset from the field that carries it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _outputFieldPair
 void _outputFieldPair(_sceMpegDecoder *dec, _sceMpegPicture *top, _sceMpegPicture *bottom, int frameNo) {
     _sceMpegPicture *first;

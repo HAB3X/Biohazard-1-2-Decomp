@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_005CBBC0 tlbsrc
 #define D_005CBF38 _kExecArg
 #define func_0019B3A0 FlushCache
@@ -56,6 +57,11 @@ extern void Copy_kernel_wrapper_candidate_0011CBE0(unsigned int, void *, int);
 extern void func_0019B3A0(int);
 extern int func_001A6CC0(int);
 
+/* Installs a small patch into the console's kernel at start-up: it copies replacement code into kernel memory,
+   flushes the processor's caches so the new code is used, and points three system calls at it. Sony's start-up code
+   does this on consoles whose built-in kernel needs the fix.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A6CE0.c func_001A6CE0
 void func_001A6CE0(void) {
     unsigned int i = 3;

@@ -1,11 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan7.c */
 /* CRI Sofdec stream splitter: switching off the audio or video a movie does not have.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* Switches off the audio or the video when no system header announces it: audio once the video output (module 6) is
-   ready, video once the audio output (module 7) is. */
+   ready, video once the audio output (module 7) is.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_AdjustAvPlay
 void sfmps_AdjustAvPlay(SfdPly *hn) {
     SfdMpsPrm *prm = hn->trn[1].hn.mps;

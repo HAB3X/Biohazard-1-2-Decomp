@@ -4,12 +4,17 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define kCopy copy_whole_words_for_kernel_syscall_table_discovery
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 
+/* Copies a block of memory. It runs inside the console's kernel, where the ordinary copy routines cannot be called.
+   Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy
 int kCopy(int *dst, int *src, unsigned int size)  {
     unsigned int i;

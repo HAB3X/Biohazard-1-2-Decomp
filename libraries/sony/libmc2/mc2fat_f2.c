@@ -6,7 +6,9 @@
 
 int _sceMcFatReadFatData(int idx, int n, int *err);
 
-/* Returns a cluster's FAT entry: the link to the next cluster. A free cluster (0x7FFFFFFF) is an error here. */
+/* Returns a cluster's FAT entry: the link to the next cluster. A free cluster (0x7FFFFFFF) is an error here.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetNextClust
 int _sceMcFatGetNextClust(int idx, int n, int *err) {
     int v = _sceMcFatReadFatData(idx, n, err);

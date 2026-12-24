@@ -15,7 +15,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads how many audio streams the movie has. 0 when the header is not one this version reads. */
+/* Reads how many audio streams the movie has. 0 when the header is not one this version reads.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME VlkpF.c SFH_AnlyNumElemAud
 Bool SFH_AnlyNumElemAud(SfhObj* sfh, Sint32* num_elem_aud) {
     Bool is_ok;

@@ -33,7 +33,9 @@ typedef struct {
 
 typedef SFXZ_OBJ *SFXZ;
 
-/* Gives where the tag information is and its length; NULL and 0 unless its state is 1. */
+/* Gives where the tag information is and its length; NULL and 0 unless its state is 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME G0aB2.c SFXZ_GetTagInf
 void SFXZ_GetTagInf(SFXZ sfxz, Sint8** inf_data, Sint32* inf_len) {
     SFXZ_INFO* tag_inf = &sfxz->inf;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adxenc_f2.c */
 /* CRI ADX encoder: starting, ending and running the library.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
 
@@ -98,21 +99,27 @@ extern AdxEnc adxsje_obj[8];
 int ADXKEY_Init(void);
 int ADXKEY_Finish(void);
 
-/* Starts the key part and clears the eight encoders. */
+/* Starts the key part and clears the eight encoders.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Init
 void ADXSJE_Init(void) {
     ADXKEY_Init();
     memset(adxsje_obj, 0, sizeof(adxsje_obj));
 }
 
-/* Ends the key part and clears the eight encoders. */
+/* Ends the key part and clears the eight encoders.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
 void ADXSJE_Finish(void) {
     ADXKEY_Finish();
     memset(adxsje_obj, 0, sizeof(adxsje_obj));
 }
 
-/* Runs one step of every encoder in use. */
+/* Runs one step of every encoder in use.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer
 void ADXSJE_ExecServer(void) {
     int i;

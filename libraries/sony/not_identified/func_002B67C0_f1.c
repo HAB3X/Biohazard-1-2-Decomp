@@ -6,7 +6,9 @@
    Everything else of the file is a
    declaration here. */
 
-/* Counts the '/' in a path. */
+/* Counts the '/' in a path.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B67C0.c _get_dir_nest
 int _get_dir_nest(char *s) {
     int n = 0;

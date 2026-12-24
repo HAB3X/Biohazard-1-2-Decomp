@@ -12,7 +12,9 @@ typedef double DFtype;
 #define WORD_SIZE (sizeof(int) * 8)
 #define HIGH_WORD_COEFF (((UDItype)1) << WORD_SIZE)
 
-/* Converts a float to an unsigned 64-bit integer through double, one 32-bit half at a time; negatives give 0. */
+/* Converts a float to an unsigned 64-bit integer through double, one 32-bit half at a time; negatives give 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc.c __fixunssfdi
 UDItype __fixunssfdi(SFtype original_a) {
     DFtype a = original_a;

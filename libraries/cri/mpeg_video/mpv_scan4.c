@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_scan4.c */
 /* CRI MPV movie decoder: setting up its work area.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "cri/mps.h"
 
@@ -10,7 +11,9 @@ extern MpvLib mpv_lib;
 void mpvlib_AllocLc(void *p, int size);
 
 /* Clears the work area and divides it into the handles, the tables and the shared buffers, and sets the default
-   conditions. */
+   conditions.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitWork
 void mpvlib_InitWork(int nhn, char *work) {
     char *base;
@@ -29,7 +32,9 @@ void mpvlib_InitWork(int nhn, char *work) {
     mpv_lib.hn = (MpvHn *)base;
 }
 
-/* Sets a picture's attributes to their values before any header has been read. */
+/* Sets a picture's attributes to their values before any header has been read.
+   Games: Both games.
+   Versions: Japanese. */
 void mpv_ResetPicInf(M2vPicAtr *inf) {
     inf->horizontal_size = 0;
     inf->vertical_size = 0;

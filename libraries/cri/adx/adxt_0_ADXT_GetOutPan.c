@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_GetOutPan.c */
 /* CRI ADX player: the pan.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
 extern char E02080826_ADXT_GetOutPan_parameter_error[];
 
-/* The pan of channel ch; 0, after an error report, without a handle. */
+/* The pan of channel ch; 0, after an error report, without a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutPan
 int ADXT_GetOutPan(AdxtObj *adxt, int ch) {
     if (adxt == 0) {

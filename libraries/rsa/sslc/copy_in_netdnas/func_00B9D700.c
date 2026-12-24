@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9D700.c */
 /* netdnas: reads one DER object from a BIO into a growing buffer, then hands the bytes to the given decoder. PAL
-   ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c. See THIRD_PARTY.md. */
+   ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c. See THIRD_PARTY.md.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -69,7 +70,9 @@ extern void func_006E3A00(void);                            /* ERR_clear_error *
 extern unsigned long func_006E3A58(void);                   /* ERR_peek_error */
 extern unsigned long func_006E3A28(void);                   /* ERR_get_error */
 
-/* likely: ASN1_d2i_bio (high; same instructions as nethttp's ASN1_d2i_bio; name held: already a symbol of the game) */
+/* likely: ASN1_d2i_bio (high; same instructions as nethttp's ASN1_d2i_bio; name held: already a symbol of the game)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700
 char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long), BIO *input,
                     unsigned char **out) {

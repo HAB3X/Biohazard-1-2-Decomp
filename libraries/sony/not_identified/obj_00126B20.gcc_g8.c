@@ -12,7 +12,9 @@ extern int D_01DFC7EC[];
 
 int func_0010E498(int fd, struct stat *st);
 
-/* Reads a file's status; an error also goes into the caller's reent structure, which starts with its errno. */
+/* Reads a file's status; an error also goes into the caller's reent structure, which starts with its errno.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c func_00126F88
 int func_00126F88(int *reent, int fd, struct stat *st) {
     int ret;

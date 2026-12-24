@@ -21,7 +21,9 @@ extern int _sceMcFatSearchFile(int, char *, MC2Dirent *, int *, int *);
 extern int func_002BB2D0(int, void *, unsigned int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
-/* Reads part of a file; len 0 reads to its end. Returns the number of bytes, or an error. */
+/* Reads part of a file; len 0 reads to its end. Returns the number of bytes, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B96D0.c _sceMcFatReadFile
 int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len) {
     MC2Dirent st;

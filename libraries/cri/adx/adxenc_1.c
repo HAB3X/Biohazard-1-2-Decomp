@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_1.c */
 /* CRI ADX keys of the encoder (ADXKEY): starting and ending, errors, and making keys.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #define ADXKEY_CallErrFunc invoke_optional_ADX_encoder_module_callback_with_value
 #define ADXKEY_EntryErrFunc set_optional_ADX_encoder_module_callback_and_context
 #define ADXKEY_GetDefKey derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes
@@ -18,7 +19,9 @@ extern void (*adxkey_err_func)(void *obj, const char *msg);
 extern void *adxkey_err_obj;
 extern const char CRI_MW[];    /* "CRI-MW" */
 
-/* Registers the function errors go to. */
+/* Registers the function errors go to.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
 int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
     adxkey_err_func = func;
@@ -26,7 +29,9 @@ int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
     return 0;
 }
 
-/* Passes msg to the registered error function, when there is one. */
+/* Passes msg to the registered error function, when there is one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc
 int ADXKEY_CallErrFunc(const char *msg) {
     if (adxkey_err_func != 0) {
@@ -35,14 +40,18 @@ int ADXKEY_CallErrFunc(const char *msg) {
     return 0;
 }
 
-/* Counts one more user of the library; returns 0. */
+/* Counts one more user of the library; returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_Init
 int ADXKEY_Init(void) {
     adxkey_init_cnt += 1;
     return 0;
 }
 
-/* Counts one user of the library less; returns 0. */
+/* Counts one user of the library less; returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_Finish
 int ADXKEY_Finish(void) {
     adxkey_init_cnt -= 1;
@@ -50,7 +59,9 @@ int ADXKEY_Finish(void) {
 }
 
 /* Makes the three 16-bit key values from a text: each starts at its own table entry and is stepped through the table
-   by every character. */
+   by every character.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GenerateKey
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2) {
     int i;
@@ -86,7 +97,9 @@ int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned sh
     return 0;
 }
 
-/* The key of sounds without a key text of their own, made from "CRI-MW". */
+/* The key of sounds without a key text of their own, made from "CRI-MW".
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetDefKey
 int ADXKEY_GetDefKey(unsigned short *k0, unsigned short *k1, unsigned short *k2) {
     if (adxkey_init_cnt == 0) {
@@ -96,7 +109,9 @@ int ADXKEY_GetDefKey(unsigned short *k0, unsigned short *k1, unsigned short *k2)
     return 0;
 }
 
-/* Steps the key value: multiplies it by *mul and adds *add. */
+/* Steps the key value: multiplies it by *mul and adds *add.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetNextKey
 int ADXKEY_GetNextKey(unsigned short *x, unsigned short *mul, unsigned short *add) {
     *x = *x * *mul + *add;

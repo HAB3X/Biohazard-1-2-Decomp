@@ -6,7 +6,9 @@
    Everything else of the file is a
    declaration here. */
 
-/* Nothing to shut down; returns 0. */
+/* Nothing to shut down; returns 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Finish
 int MWSTM_Finish(void)  {
     return 0;

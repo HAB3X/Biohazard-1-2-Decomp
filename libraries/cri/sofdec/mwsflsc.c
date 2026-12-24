@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc.c */
 /* CRI Sofdec player: playing a list of files without a gap (seamless playing).
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
 #include "cri/cri_adxf.h"
@@ -10,7 +11,9 @@ extern char D_00221D88[];
 extern char D_00221DB8[];
 extern char D_00221DE8[];
 
-/* Puts a file at the end of the player's list; on an error the player goes to its error state. */
+/* Puts a file at the end of the player's list; on an error the player goes to its error state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryFname
 void mwPlyEntryFname(MwsfdPly *ply, const char *fname) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -31,7 +34,9 @@ void mwPlyEntryFname(MwsfdPly *ply, const char *fname) {
 
 extern char D_00221E18[];
 
-/* Starts playing the list: linked streams on, reading from the player's own input buffer. */
+/* Starts playing the list: linked streams on, reading from the player's own input buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyStartSeamless
 void mwPlyStartSeamless(MwsfdPly *ply) {
     SfdSj *sj;
@@ -54,7 +59,9 @@ void mwPlyStartSeamless(MwsfdPly *ply) {
 extern char D_00221F48[];
 extern char D_00221F78[];
 
-/* Puts file number fid of an AFS archive at the end of the player's list. */
+/* Puts file number fid of an AFS archive at the end of the player's list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyEntryAfs
 void mwPlyEntryAfs(MwsfdPly *ply, int patid, int fid) {
     void *dir;

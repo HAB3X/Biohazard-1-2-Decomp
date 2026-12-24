@@ -13,7 +13,9 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Sets the two prediction coefficients. */
+/* Sets the two prediction coefficients.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_set_coef
 void iirflt_set_coef(IirFilt *p, short k0, short k1) {
     p->k0 = k0;

@@ -30,7 +30,9 @@ void ADXSJD_TermSupply(ADXSJD sjd);
 Sint32 ADXSTM_GetStat(ADXSTM stm);
 
 /* Tells the decoder that no more data comes: in play modes 0 and 1 when the stream has read everything (status 3),
-   in mode 2 at once. */
+   in mode 2 at once.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME yHHqA.c ADXT_ExecRdCompChk
 void ADXT_ExecRdCompChk(ADXT adxt)  {
     Sint8 pmode;

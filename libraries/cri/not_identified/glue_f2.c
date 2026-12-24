@@ -5,13 +5,17 @@
 #define close func_001149C8
 #define sfuo_IsTerm f2_func_001787B8
 
-/* Always fails with -1: the C library's files are not connected to anything. */
+/* Always fails with -1: the C library's files are not connected to anything.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/glue.c close
 int close(int fd) {
     return -1;
 }
 
-/* Whether the user output has ended: always 1. */
+/* Whether the user output has ended: always 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: ICO sce/libkernl/glue.c getpid
 int sfuo_IsTerm(void) {
     return 1;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define setD4_CHCR write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate
 #include "sdk/libipu.h"
@@ -14,6 +15,10 @@
 #define D_ENABLEW (*(volatile unsigned int *)0x1000f590)
 #define D_ENABLE_CPND 0x10000
 
+/* Sets the control value of DMA channel 4, which feeds packed movie data into the IPU (the movie chip). All DMA is
+   held for a moment and interrupts are off while it is changed. In: `chcr`, the new value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR
 void setD4_CHCR(unsigned int chcr)  {
     int intr = DIntr();

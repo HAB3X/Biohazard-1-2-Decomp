@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
 #include "cri/structs_2.h"
@@ -70,7 +71,9 @@ const char D_0021BAB8[] = "E2122501:AFS file has 128MB or more of inside file.(A
      (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 2] << 16) | (((Uint8 *)adxf_ldpt_buf)[((i) * 4) + 3] << 24))
 
 /* Matches only in a unit that defines adxf_CloseLdptnwHn above it (as here), and with -g2 on line 1 (without it one
-   load of adxf_ptinfo assembles differently). */
+   load of adxf_ptinfo assembles differently).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DECOMPME 6aCmv.c ADXF_GetPtStatEx (decomp.me/scratch/6aCmv)
 Sint32 ADXF_GetPtStatEx(Sint32 ptid)  {
     ADXF_PTINFO *ptinfo;

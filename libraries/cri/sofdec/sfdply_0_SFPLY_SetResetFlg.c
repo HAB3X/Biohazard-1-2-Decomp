@@ -5,7 +5,9 @@
 
 extern int sfply_reset_flg;
 
-/* Marks whether a handle is being reset. */
+/* Marks whether a handle is being reset.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_SetResetFlg
 void SFPLY_SetResetFlg(int on) {
     sfply_reset_flg = on;

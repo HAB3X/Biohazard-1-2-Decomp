@@ -22,7 +22,9 @@ extern int D_004E6080[];
 extern int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *recv, int rsize, void *endf, void *endp);
 
 /* Asks the IOP's memory service for the size of the block at an address (RPC 9); 0 when it is not bound, 0xFFFFFFFF
-   when the call fails. */
+   when the call fails.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_114668.c sceSifQueryBlockSize
 unsigned int sceSifQueryBlockSize(int a0)  {
     if (D_00486258 < 0) return 0;

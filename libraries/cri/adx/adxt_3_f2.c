@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adxt_3_f2.c */
 /* CRI ADX player: playing from memory or a stream joint, and silence.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: File 2 only. Versions: Japanese. */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #define E02080812_ADXT_StartSj_parameter_error D_0021CB78
 #define E8101207_can_t_create_sj_ADXT_StartMemIdx D_0021D310
@@ -18,7 +19,9 @@ extern char E02080812_ADXT_StartSj_parameter_error[];
 extern char E02080810_ADXT_StartMemIdx_parameter_error[];
 extern char E8101207_can_t_create_sj_ADXT_StartMemIdx[];
 
-/* Stops the player and plays the data that comes in through a stream joint. */
+/* Stops the player and plays the data that comes in through a stream joint.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartSj
 void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
     if (adxt == 0 || sj == 0) {
@@ -34,7 +37,9 @@ void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
 }
 
 /* Puts silent ADX blocks (18 bytes for 32 samples of one channel) into the input, in two goes because the ring
-   buffer can wrap. Returns how many samples fitted. */
+   buffer can wrap. Returns how many samples fitted.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence
 int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     SfdSj *sj;
@@ -71,7 +76,9 @@ int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     return done / flen * 32;
 }
 
-/* Plays stream no of an ACX file in memory. */
+/* Plays stream no of an ACX file in memory.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartMemIdx
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     SfdSj *sj;

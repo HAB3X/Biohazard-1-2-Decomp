@@ -9,11 +9,30 @@ extern int (*D_006BB844)(void *, void *, int, int, int *);
 extern int (*D_006BB848)(int, void *, void *, int *, int, int);
 extern int (*D_006BB84C)(int);
 
+/* Gives the address a number of bytes on from a base address.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static inline void *offset(void *base,int off) { return (char*)base+off; }
+
+/* Calls the registered "open" step, if one is registered; otherwise -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static inline int callC(void *a,void *b,int c,int d,int *e) { if(D_006BB844) return D_006BB844(a,b,c,d,e+1); return -1; }
+
+/* Calls the registered "read" step, if one is registered; otherwise -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static inline int callD(int a,void *b,void *c,int *d,int e,int f) { if(D_006BB848) return D_006BB848(a,b,c,d+1,e,f); return -1; }
+
+/* Calls the registered "close" step, if one is registered; otherwise -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static inline int callE(int a) { if(D_006BB84C) return D_006BB84C(a); return -1; }
 
+/* Handles a request from the settings driver on the IOP to open, read or close a memory card file: picks the step by
+   the request's number, runs it, and puts the result at the front of the reply. Out: the reply.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027D078.c sce_callback
 int *sce_callback(unsigned int fno, int *buf) {
     int r = -1;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_a2.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_a2.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_a2.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_a2.c
 /*
@@ -13,7 +14,9 @@
 #include "rcom/bsafe.h"
 
 /* Big-endian octet string to CMPInt: reads the buffer from its last byte, one word per 8 bytes,
- * then the partial top word, and trims the zero top words. 0x102: empty input. */
+ * then the partial top word, and trims the zero top words. 0x102: empty input.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *x)
 {
     int words;
@@ -59,7 +62,9 @@ int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *
 }
 
 /* As CMP_CMPIntToOctetString with a fixed length: a shorter integer is padded with leading zeros.
- * 0x10C when the buffer or fixedLen is too small. */
+ * 0x10C when the buffer or fixedLen is too small.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
                                  unsigned int cap, int *outLen,
                                  unsigned char *buf)
@@ -87,7 +92,9 @@ int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
 /* Big-endian serialization of the whole integer without the leading zero bytes of the top word.
  * 0x105: buffer too small; 0x104: zero top word with length > 1 (not normalized).
  * NON_EQUIVALENT: this version takes words of 4 bytes, but a CMPInt's words have 8. It is not linked; the overlay's
- * own function (0x006BDC30) reads 8-byte words. */
+ * own function (0x006BDC30) reads 8-byte words.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
                             unsigned char *buf)
 {
@@ -136,7 +143,9 @@ int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
     return 0;
 }
 
-/* Sets x to one word (length 1, growing to at least 2 words when empty). */
+/* Sets x to one word (length 1, growing to at least 2 words when empty).
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
 {
     if (x->allocated <= 0) {
@@ -149,7 +158,9 @@ int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
     return 0;
 }
 
-/* Sets x = 2^bits, growing and clearing as needed. 0x104 for bits < 0. */
+/* Sets x = 2^bits, growing and clearing as needed. 0x104 for bits < 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_PowerOfTwo(int bits, CMPInt *out)
 {
     int wordIndex, bitOffset;

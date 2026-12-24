@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_syncpath.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libgraph_5.h"
 #define	D1_CHCR		((volatile u_int *)0x10009000)
@@ -47,6 +48,11 @@ extern char D_0021A2B0[];
 
 extern char D_0021A3C0[];
 
+/* Waits until all drawing data on its way to the graphics chip has gone, or checks whether it has. The game does
+   this before it swaps screens. In: `mode`, 0 to wait, 1 to check. Out: 0 when everything has gone; in check mode,
+   bits saying what is still busy; -1 when it waited far too long.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_syncpath.c sceGsSyncPath
 int sceGsSyncPath(int mode, u_short timeout)  {
 	u_int stat;

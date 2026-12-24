@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/fileio.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define data_001CCD50 _fs_rcv_bufdbl
 #include "sdk/stdarg_4.h"
@@ -93,6 +94,11 @@ void *scePowerOffHandler(void (*func)(void *), void *addr);
 
 void _sceFs_Poff_Intr(void *pkt, void *arg);
 
+/* Starts the file library, which lets the main program open, read and write files through the IOP (disc, memory
+   card, hard disk, the developer's PC). It registers the handlers for answers from the IOP, connects to the file
+   service and clears the table of open files. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/fileio.c sceFsInit
 int sceFsInit(void)  {
 	extern void *rcv_adr[2] __asm__("D_0023EF00");  /* the game's static */

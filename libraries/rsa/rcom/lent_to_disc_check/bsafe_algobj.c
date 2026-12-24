@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_algobj.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_algobj.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_algobj.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_algobj.c
 /*
@@ -53,7 +54,9 @@ int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
 
 /* Once the AH object exists, SetInfo is allowed only for the three run-time info types (the IV of
  * CBC/CFB, the EC accelerator table, RESET_IV), each gated by its flag (2, 4, 8). Then the AddInfo
- * of the info type, and its NewHandler, if any, which builds the AH object. */
+ * of the info type, and its NewHandler, if any, which builds the AH object.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int B_AlgorithmSetInfo(BsafeAlgorithmObj *obj, B_AlgorithmInfoType *typeId, void *info)
 {
     B_AlgorithmInfoTypeVTable *vtbl;

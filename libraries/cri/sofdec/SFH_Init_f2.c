@@ -32,7 +32,9 @@ char* SFH_GetSbverStr();
 void initLibWork(Sint32 num_handles, SfhObj* work);
 void initObjInf(SfhObjInfo*, Sint32 num_handles, SfhObj* work);
 
-/* Sets up the header reader with room for num_handles headers in work. Only the first call does it. */
+/* Sets up the header reader with room for num_handles headers in work. Only the first call does it.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME tFn8R.c SFH_Init
 void SFH_Init(Sint32 num_handles, void* work) {
     if (sfh_init_cont <= 0) {

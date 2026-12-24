@@ -14,7 +14,9 @@ extern char D_004AC1C0[];
 char *Libc_Strcpy(char *d, const char *s) __asm__("strcpy");
 char *strchr(const char *s, int c);
 
-/* The library's own strtok: returns the next part of a path; a part in double quotes keeps its separators. */
+/* The library's own strtok: returns the next part of a path; a part in double quotes keeps its separators.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B66A0.c _strtok
 char *_strtok(char *str, char *delim) {
     char *tok;

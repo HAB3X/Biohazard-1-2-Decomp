@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA0018.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_ENTRY_new.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA0018.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA0018.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -36,7 +37,9 @@ typedef struct X509_name_entry_st {
     int size;
 } X509_NAME_ENTRY;
 
-/* @bug: when ASN1_STRING_new fails, the entry is never freed. */
+/* @bug: when ASN1_STRING_new fails, the entry is never freed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA0018.c func_00BA0018
 X509_NAME_ENTRY *X509_NAME_ENTRY_new() {
     X509_NAME_ENTRY *ret = (void *)0;

@@ -4,13 +4,18 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_mallocr.h"
 #include "libc/newlib_stdio.h"
 
 #define long_sub_size_t(x, y) ( (long)(x - y) )
 
 
+/* The worker behind realloc: grows a block in place when the memory after it is free, otherwise gets a new block,
+   copies the contents and frees the old one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/reallocr.c _realloc_r
 void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
   INTERNAL_SIZE_T    nb;      /* padded request size */

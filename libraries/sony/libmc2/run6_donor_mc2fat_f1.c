@@ -2,7 +2,8 @@
 /* FILE 1 ONLY | libraries > sony > libmc2 > run6_donor_mc2fat_f1.c */
 /* libmc2 (PS2 memory card file system): free cluster search, path building, card format, file create and file write.
    From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/mc2fat/mc2fat.c.
-   A #define maps a donor name to the name the symbol lists give its address. */
+   A #define maps a donor name to the name the symbol lists give its address.
+   Games: File 1 only. Versions: Japanese. */
 
 #define Libc_Strncmp strncmp
 #define _sceMcCoreGetConnection test_libmc2_dbc_connection_ready
@@ -150,6 +151,10 @@ int _GetFreeEntrySize(int port, unsigned int cluster, int count, int *err);
 int _CreateEntry(int port, McEntry *entry, int cluster, int skip, int *err);
 int _SetEntryByPos(int port, McEntry *entry, int cluster, int index);
 
+/* Turns a binary-coded decimal value (each decimal digit in four bits, so 0x59 is 59), the form the card's dates
+   use, into an ordinary number.
+   Games: File 1 only.
+   Versions: Japanese. */
 static __inline__ int bcd_to_int(unsigned int v) {
     int tens = (v >> 4) * 10;
     return tens + (v & 15);
@@ -157,7 +162,9 @@ static __inline__ int bcd_to_int(unsigned int v) {
 
 int _sceMcFatReadFatData(int port, int cluster, int *err);
 
-/* The first free cluster from the port's search position, wrapping once; 0x8101001C in *err if the card is full. */
+/* The first free cluster from the port's search position, wrapping once; 0x8101001C in *err if the card is full.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClust
 int _sceMcFatGetFreeClust(int port, int *err) {
     McSuperblock *sb = &D_00211F98[port];
@@ -186,7 +193,9 @@ int _sceMcFatGetFreeClust(int port, int *err) {
     return 0;
 }
 
-/* The number of free clusters from the port's search position to the end of the allocation table. */
+/* The number of free clusters from the port's search position to the end of the allocation table.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClustSize
 int _sceMcFatGetFreeClustSize(int port, int *err) {
     McSuperblock *sb = &D_00211F98[port];
@@ -207,7 +216,9 @@ int _sceMcFatGetFreeClustSize(int port, int *err) {
     return count;
 }
 
-/* Builds the absolute card path of `path` from the port's working directory, resolving "." and "..". */
+/* Builds the absolute card path of `path` from the port's working directory, resolving "." and "..".
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _make_path
 int _make_path(int port, char *path, char *out) {
     char *token;
@@ -247,7 +258,9 @@ int _make_path(int port, char *path, char *out) {
     return 1;
 }
 
-/* Formats the card: superblock, allocation tables and the root directory. */
+/* Formats the card: superblock, allocation tables and the root directory.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatFormat
 int _sceMcFatFormat(int port) {
     int info[3];
@@ -446,7 +459,9 @@ int _sceMcFatFormat(int port) {
     return 0;
 }
 
-/* Creates a file or directory entry; a directory also gets its first cluster with "." and "..". */
+/* Creates a file or directory entry; a directory also gets its first cluster with "." and "..".
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatCreateFile
 int _sceMcFatCreateFile(int port, char *path, int mode) {
     McEntry parent;
@@ -573,7 +588,9 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
     return err;
 }
 
-/* Writes `len` bytes at offset `off` of a file, adding clusters to its chain as needed. */
+/* Writes `len` bytes at offset `off` of a file, adding clusters to its chain as needed.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatWriteFile
 int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
     McEntry st;

@@ -16,6 +16,10 @@ extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 extern void Libc_Strcpy__as_strcpy(char *, const char *);
 
+/* Asks for the list of saved connection settings of one kind, to show on the settings screen. Out: the request's
+   result.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027C690.c sceNetcnfifGetList
 int sceNetcnfifGetList(const char *name, int a1, int a2, int a3) {
     McArg *p = &D_005040C0;

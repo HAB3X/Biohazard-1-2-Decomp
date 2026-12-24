@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > sony > libvu0 > run6_lib_devvu.c */
 /* Sony's libdev and libvu0 calls that reach the VU and VIF registers. The save, restore, memory and clip-flag
    routines follow Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's
-   permission): src/Dk271AF8.cpp. */
+   permission): src/Dk271AF8.cpp.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/eesdk.h"
 
@@ -29,7 +30,9 @@ typedef union {
 
 s32 test_VU0_status_nibble_is_one(void);
 
-/* Non-zero while VU0 is running a microprogram and nothing else in VU0's status nibble is set. */
+/* Non-zero while VU0 is running a microprogram and nothing else in VU0's status nibble is set.
+   Games: Both games.
+   Versions: Japanese. */
 s32 test_VU0_status_nibble_is_one(void) {
     u32 status;
 
@@ -37,7 +40,9 @@ s32 test_VU0_status_nibble_is_one(void) {
     return (status & 0xF) == 1;
 }
 
-/* Resets VU0 through FBRST (vi28). */
+/* Resets VU0 through FBRST (vi28).
+   Games: Both games.
+   Versions: Japanese. */
 void sceDevVu0Reset(void) {
     u32 fbrst;
 
@@ -46,7 +51,9 @@ void sceDevVu0Reset(void) {
     CTC2(fbrst, vi28);
 }
 
-/* Resets VU1 through FBRST (vi28). */
+/* Resets VU1 through FBRST (vi28).
+   Games: Both games.
+   Versions: Japanese. */
 void sceDevVu1Reset(void) {
     u32 fbrst;
 
@@ -55,7 +62,9 @@ void sceDevVu1Reset(void) {
     CTC2(fbrst, vi28);
 }
 
-/* VU0's D-bit stop enable (FBRST bit 2). */
+/* VU0's D-bit stop enable (FBRST bit 2).
+   Games: Both games.
+   Versions: Japanese. */
 u32 read_VU_control_vi28_bit_two(void) {
     u32 fbrst;
 
@@ -63,7 +72,9 @@ u32 read_VU_control_vi28_bit_two(void) {
     return (fbrst >> 2) & 1;
 }
 
-/* VU0's T-bit stop enable (FBRST bit 3). */
+/* VU0's T-bit stop enable (FBRST bit 3).
+   Games: Both games.
+   Versions: Japanese. */
 u32 read_VU_control_vi28_bit_three(void) {
     u32 fbrst;
 
@@ -71,7 +82,9 @@ u32 read_VU_control_vi28_bit_three(void) {
     return (fbrst >> 3) & 1;
 }
 
-/* VU1's D-bit stop enable (FBRST bit 10). */
+/* VU1's D-bit stop enable (FBRST bit 10).
+   Games: Both games.
+   Versions: Japanese. */
 u32 sceDevVu1GetDBit(void) {
     u32 fbrst;
 
@@ -79,7 +92,9 @@ u32 sceDevVu1GetDBit(void) {
     return (fbrst >> 10) & 1;
 }
 
-/* VU1's T-bit stop enable (FBRST bit 11). */
+/* VU1's T-bit stop enable (FBRST bit 11).
+   Games: Both games.
+   Versions: Japanese. */
 u32 sceDevVu1GetTBit(void) {
     u32 fbrst;
 
@@ -87,14 +102,18 @@ u32 sceDevVu1GetTBit(void) {
     return (fbrst >> 11) & 1;
 }
 
-/* Starts VU0's microprogram at `address` (CMSAR0, vi27). */
+/* Starts VU0's microprogram at `address` (CMSAR0, vi27).
+   Games: Both games.
+   Versions: Japanese. */
 void vcallmsr_at_address(u32 address) {
     address &= 0xFFFF;
     __asm__ __volatile__("ctc2 %0,$vi27" : : "r"(address));
     __asm__ __volatile__("vcallmsr $vi27");
 }
 
-/* VU0's next microprogram address (TPC, vi26). */
+/* VU0's next microprogram address (TPC, vi26).
+   Games: Both games.
+   Versions: Japanese. */
 u32 read_low16_VU_control_vi26(void) {
     u32 tpc;
 
@@ -102,23 +121,31 @@ u32 read_low16_VU_control_vi26(void) {
     return tpc & 0xFFFF;
 }
 
-/* Sets VU1's microprogram start address (CMSAR1, vi31), which starts it. */
+/* Sets VU1's microprogram start address (CMSAR1, vi31), which starts it.
+   Games: Both games.
+   Versions: Japanese. */
 void sceDevVu1Exec(u32 address) {
     address &= 0xFFFF;
     CTC2(address, vi31);
 }
 
-/* VIF0's error control register (ERR). */
+/* VIF0's error control register (ERR).
+   Games: Both games.
+   Versions: Japanese. */
 u32 read_VIF0_ERR(void) {
     return HWREG(0x10003820);
 }
 
-/* VIF1's error control register (ERR). */
+/* VIF1's error control register (ERR).
+   Games: Both games.
+   Versions: Japanese. */
 u32 read_VIF1_ERR(void) {
     return HWREG(0x10003C20);
 }
 
-/* Saves VU0's registers into `context`; 0 while a microprogram is running. */
+/* Saves VU0's registers into `context`; 0 while a microprogram is running.
+   Games: Both games.
+   Versions: Japanese. */
 s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate(Vu0Context *context) {
     u32 value;
     u128 *vf = context->vf;
@@ -207,7 +234,9 @@ s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candid
     return 1;
 }
 
-/* Restores VU0's registers from `context` (vi17, the MAC flags, is read only); 0 while a microprogram is running. */
+/* Restores VU0's registers from `context` (vi17, the MAC flags, is read only); 0 while a microprogram is running.
+   Games: Both games.
+   Versions: Japanese. */
 s32 restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate(Vu0Context *context) {
     u128 *vf = context->vf;
 
@@ -293,7 +322,9 @@ s32 restore_VU0_vector_and_selected_control_context_unless_running_predicate_can
     return 1;
 }
 
-/* Writes the quadword `value` to VU0 memory at quadword address `address`. */
+/* Writes the quadword `value` to VU0 memory at quadword address `address`.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0MemWriteQ(u16 address, QuadPair *value) {
     Quad quad;
 
@@ -309,7 +340,9 @@ void sceVu0MemWriteQ(u16 address, QuadPair *value) {
         : : "r"(quad.q), "r"(address) : "$3", "$5");
 }
 
-/* Reads the quadword at VU0 memory quadword address `address`. */
+/* Reads the quadword at VU0 memory quadword address `address`.
+   Games: Both games.
+   Versions: Japanese. */
 QuadPair sceVu0MemReadQ(u16 address) {
     Quad quad;
     register u128 value __asm__("$2"); /* match: the quadword is read into $2 */
@@ -328,7 +361,9 @@ QuadPair sceVu0MemReadQ(u16 address) {
 }
 
 /* Transforms `count` points by `matrix` and tests them against the clip volume from `minimum` to `maximum`:
-   non-zero when every point lies outside it. */
+   non-zero when every point lies outside it.
+   Games: Both games.
+   Versions: Japanese. */
 s32 sceVu0ClipAll(f32 *minimum, f32 *maximum, f32 (*matrix)[4], f32 (*points)[4], s32 count) {
     register s32 outside __asm__("$3"); /* match: the clip flags are read into $3 and copied out after */
     s32 result;

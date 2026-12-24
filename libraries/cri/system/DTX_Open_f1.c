@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > system > DTX_Open_f1.c */
 /* CRI DTX: data exchange with the IOP.
-   From a matched decomp.me scratch (decomp.me/scratch/pnKT1). */
+   From a matched decomp.me scratch (decomp.me/scratch/pnKT1).
+   Games: File 1 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef signed char Sint8;
@@ -63,7 +64,9 @@ typedef DTX_OBJ *DTX;
 
 extern DTX_OBJ dtx_clnt[8];
 
-/* The client with the given number, or NULL when it is not 0 to 7. */
+/* The client with the given number, or NULL when it is not 0 to 7.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME pnKT1.c DTX_Open
 DTX DTX_Open(Sint32 id) {
     if ((Uint32)id >= 8)

@@ -10,7 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
- */
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/math_2.h"
 #include "libc/ieee_words.h"
@@ -33,6 +33,9 @@
 #define Lg7 1.479819860511658591e-01
 #define zero 0.0
 
+/* Works out the natural logarithm of a double-precision number.
+   Games: Both games.
+   Versions: Japanese. */
 double __ieee754_log(double x)
 {
     double hfsq, f, s, z, R, w, t1, t2, dk;

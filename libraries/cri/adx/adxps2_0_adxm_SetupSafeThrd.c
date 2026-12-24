@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_SetupSafeThrd.c */
 /* CRI ADX on the PS2: the safe thread.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   Games: Both games. Versions: Japanese. */
 #define _StartThread StartThread
 #define adxm_main_init_prio adxm_main_prio_def
 #define adxm_safe_thid adxm_id_safe
@@ -17,7 +18,9 @@ extern int adxm_main_init_prio;
 int adxm_SuspendThread(int threadId);
 void adxm_safe_proc(void *arg);
 
-/* Creates the safe thread with a 0x800-byte stack, starts and suspends it, and gives it its own priority. */
+/* Creates the safe thread with a 0x800-byte stack, starts and suspends it, and gives it its own priority.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupSafeThrd
 void adxm_SetupSafeThrd(void) {
     struct ThreadParam param;

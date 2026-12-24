@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA4D18.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_mask_bits: keeps only the low bits of the magnitude; returns 0 when the number is already shorter. Derived from
-   SSLeay / OpenSSL (notice below). */
+   SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_mask_bits).
  * licence: ssleay (see THIRD_PARTY.md) */

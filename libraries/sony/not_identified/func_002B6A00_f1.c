@@ -11,7 +11,9 @@ extern MC2Cache D_00268048[];
 extern MC2Super D_00211F98[];
 extern int scale_libmc2_cluster_read_to_pages(int, void *, int, int);
 
-/* Finds the FAT cluster that holds an entry: reads the card's indirect FAT through a one-cluster cache. */
+/* Finds the FAT cluster that holds an entry: reads the card's indirect FAT through a one-cluster cache.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lookup_libmc2_allocation_word.c lookup_libmc2_allocation_word
 int lookup_libmc2_allocation_word(int idx, int n, int *err) {
     MC2Super *sb = &D_00211F98[idx];

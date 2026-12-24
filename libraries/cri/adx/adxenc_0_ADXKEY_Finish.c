@@ -7,7 +7,9 @@
 
 extern int adxkey_init_cnt;
 
-/* Counts one user of the library less; returns 0. */
+/* Counts one user of the library less; returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_Finish
 int ADXKEY_Finish(void) {
     adxkey_init_cnt -= 1;

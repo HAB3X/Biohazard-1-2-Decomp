@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -13,6 +14,9 @@
 
 extern unsigned int soft_reg[32];
 
+/* Reads one of the small status values the main processor and the IOP share.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifGetSreg
 unsigned int sceSifGetSreg(int reg)  {
     return soft_reg[reg];

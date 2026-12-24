@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan4.c */
 /* CRI ADX file streams (ADXSTM): the position and the end.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Sets the next sector to read, at most the end of the file; returns it. */
+/* Sets the next sector to read, at most the end of the file; returns it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Seek
 int ADXSTM_Seek(AdxStmObj *stm, int pos) {
     int size = stm->fsize;
@@ -16,7 +19,9 @@ int ADXSTM_Seek(AdxStmObj *stm, int pos) {
     return stm->curpos;
 }
 
-/* A negative sector puts the end of the stream at the end of the file. */
+/* A negative sector puts the end of the stream at the end of the file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetEos
 void ADXSTM_SetEos(AdxStmObj *stm, int eos) {
     int size;

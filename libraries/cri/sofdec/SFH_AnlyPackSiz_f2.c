@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyPackSiz_f2.c */
 /* CRI Sofdec movies: the pack size in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/VfYSS). */
+   From a matched decomp.me scratch (decomp.me/scratch/VfYSS).
+   Games: File 2 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -57,7 +58,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the size of the movie's packs. 0 when the header is not one this version reads. */
+/* Reads the size of the movie's packs. 0 when the header is not one this version reads.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME VfYSS.c SFH_AnlyPackSiz
 Bool SFH_AnlyPackSiz(SfhObj* sfh, Sint32* pack_size) {
     Bool is_ok;

@@ -13,7 +13,9 @@ extern int find_free_libmc2_device_record(void);
 extern void *memset(void *, int, unsigned int);
 extern int sceDbcCreateSocket(SockP *, char *, char *);
 
-/* Opens a socket to a memory card port and returns its entry, or -1. */
+/* Opens a socket to a memory card port and returns its entry, or -1.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB7C8.c _sceMcCoreCreateSocket
 int _sceMcCoreCreateSocket(SockP *in) {
     SockP s;

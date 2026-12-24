@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyFtrFixFlg_f1.c */
 /* CRI Sofdec movies: the fix flag of one video stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/d4sgW). */
+   From a matched decomp.me scratch (decomp.me/scratch/d4sgW).
+   Games: File 1 only. Versions: Japanese. */
 #define SFH_FTR_FIX_FLAG 0x1
 #define FALSE	(0)
 #define TRUE	(1)
@@ -60,7 +61,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the fix flag of a video stream's feature data. 0 when the header has no such stream or no feature data. */
+/* Reads the fix flag of a video stream's feature data. 0 when the header has no such stream or no feature data.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME d4sgW.c SFH_AnlyFtrFixFlg
 Bool SFH_AnlyFtrFixFlg(Sfh sfh, Uint8 stream_id, Sint32* ftr_fix_flg) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

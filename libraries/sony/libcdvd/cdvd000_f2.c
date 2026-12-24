@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libcdvd > cdvd000_f2.c */
 /* Sony's CD and DVD library (libcdvd): finding a file on the disc and asking whether the drive is ready.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
-   src/sony/libcdvd/cdvd000.c. */
+   src/sony/libcdvd/cdvd000.c.
+   Games: File 2 only. Versions: Japanese. */
 #define init_thid my_thid
 #define init_thparam my_th_info
 #include "sdk/libkernl/eekernel.h"
@@ -38,7 +39,9 @@ extern char D_0021FEB8[];
 void cmd_sem_init(void);
 
 /* Looks a file up on a disc layer through the sound processor's search server and fills in its place, size and date.
-   0 when the drive is busy or the call fails, else the server's answer. */
+   0 when the drive is busy or the call fails, else the server's answer.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdLayerSearchFile
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
     int i;
@@ -107,7 +110,9 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
 }
 
 /* Asks whether the disc is ready. Tries the newer server for 17 binds, then falls back to the old one. 6, or -1 for
-   mode 8, when another call is running or this one fails. */
+   mode 8, when another call is running or this one fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady
 int sceCdDiskReady(int mode) {
     int tries;

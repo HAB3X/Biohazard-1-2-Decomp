@@ -3,7 +3,8 @@
 /* From Shin Megami Tensei III's decomp (Megami-Decomps/smt3-decomp, used with the owner's permission): src/smt3/sdk/libkernl.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/common_12.h"
 #include "sdk/newlib_stat_2.h"
@@ -18,6 +19,10 @@ extern s32 EIntr(void);
 
 extern void _sceSDC(void *start, void *end);
 
+/* Writes a range of the processor's data cache out to real memory, so that hardware reading the memory directly sees
+   the latest values. Interrupts are held off while it runs.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libkernl.c SyncDCache
 void SyncDCache(void *start, void *end)  {
     u32 status;

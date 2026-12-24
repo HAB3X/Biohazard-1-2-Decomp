@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
@@ -13,7 +14,9 @@ void MWSFD_GetMvInf(MwsfdPly *ply, SfdMvInf *inf);
 
 extern char D_002210A8[];
 
-/* Returns the movie's number of audio channels, or -1 for an invalid player. */
+/* Returns the movie's number of audio channels, or -1 for an invalid player.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumAudioCh
 int mwPlyGetNumAudioCh(MwsfdPly *ply)  {
     SfdMvInf inf;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai.c
 /* This overlay's C already defines these under their address names. */
@@ -31,7 +32,9 @@ extern AIAttrEntry *bsafe_ai_FEEDBACK_ENCRYPTION_TABLE[];
 extern AIAttrEntry *bsafe_ai_FEEDBACK_FEEDBACK_TABLE[];
 extern AIAttrEntry *bsafe_ai_FEEDBACK_PADDING_TABLE[];
 
-/* Returns the algorithm info type of a block cipher in a feedback mode. */
+/* Returns the algorithm info type of a block cipher in a feedback mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_FeedbackCipher(void **info)
 {
     *info = &AIT_FeedbackCipher;
@@ -41,7 +44,9 @@ int AI_FeedbackCipher(void **info)
 /* The parameters name the cipher, the feedback mode and the padding, each with its own parameters. Looks the names
  * up in the tables above; the cipher and the feedback mode add their parameters through the AddInfo of their AIT,
  * and the 40-byte entry goes into the cache under key. Padding type 2 (stream) needs feedback type 6 or 7 (cfb,
- * cfb_pipelined), otherwise BE_ALGORITHM_INFO. */
+ * cfb_pipelined), otherwise BE_ALGORITHM_INFO.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
                                     B_BLK_CIPHER_W_FEEDBACK_PARAMS *params)
 {
@@ -101,7 +106,9 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
     return B_InfoCacheAddInfo(&algorithm->cache, key, info);
 }
 
-/* Builds the AHFeedbackCipher from the entry the AddInfo above stored under key. */
+/* Builds the AHFeedbackCipher from the entry the AddInfo above stored under key.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AIFeedbackCipherNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     FeedbackCipherInfo *info;

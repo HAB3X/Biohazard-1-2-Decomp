@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015E5C8_f2.c */
 /* CRI Sofdec player library: the switch for user data.
-   From a matched decomp.me scratch (decomp.me/scratch/PEBEU). */
+   From a matched decomp.me scratch (decomp.me/scratch/PEBEU).
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef float Float32;
@@ -40,7 +41,9 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Switches the handling of user data in the pictures on or off, for every player. */
+/* Switches the handling of user data in the pictures on or off, for every player.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME PEBEU.c MWSFD_SetUsePicUsr
 void MWSFD_SetUsePicUsr(Sint32 use_pic_usr) {
     MWSFLIB_GetLibWorkPtr()->use_pic_usr = use_pic_usr;

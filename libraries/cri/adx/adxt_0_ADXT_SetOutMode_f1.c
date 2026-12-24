@@ -4,12 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #define ADXRNA_SetOutMode func_0012C628
 #include "cri/adxrna.h"
 
-/* Passes the output mode on to func_0012C628. */
+/* Passes the output mode on to func_0012C628.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutMode
 void ADXT_SetOutMode(int mode)  {
     ADXRNA_SetOutMode(mode);

@@ -17,6 +17,11 @@ extern int sce_call_rpc(RpcCd *, McArg *, int);
 /* sceNetcnfifDeleteAll in Outbreak: deletes all network settings (RPC 7). */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT (with another RPC number)
 int sceNetcnfifCheckAdditionalAT(const char *name) __asm__("sceNetcnfifDeleteAll");
+
+/* Asks the settings driver on the IOP to check a modem's extra dialling commands ("AT" commands) for mistakes. In:
+   `name`, the text to check. Out: the request's result.
+   Games: File 1 only (its Japanese and US discs).
+   Versions: Japanese. */
 int sceNetcnfifCheckAdditionalAT(const char *name) {
     McArg *p;
     sceNetcnfifInit();

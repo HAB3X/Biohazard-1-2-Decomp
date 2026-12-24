@@ -3,14 +3,17 @@
 /* From Digital Devil Saga's decomp (Megami-Decomps/dds-decomp, used with the owner's permission): src/dds1/sdk/libkernl.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define setup SetSyscall_kernel_wrapper_candidate_0011D638
 #define systemCallEntryPairs SysEntry_initsys
 #define systemCallTable _SyscallEntry
 #include "sdk/sdk_libkernl.h"
 
-/* Copies count bytes as whole words; returns 0. */
+/* Copies count bytes as whole words; returns 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c kCopy
 s32 kCopy(u32 *dst, const u32 *src, u32 count)  {
     u32 i;
@@ -45,6 +48,10 @@ extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("copy_who
 // src: DDS src/dds1/sdk/libkernl.c GetSystemCallTableEntry
 void GetSystemCallTableEntry(void) __asm__("InitSystemCallTableAddress");
 
+/* Finds where the kernel keeps its table of system calls, by searching kernel memory for a known pattern, and
+   remembers the address so patches can be installed.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GetSystemCallTableEntry(void)  {
     u32 *searchEntry;
     u32 *copyEntry;

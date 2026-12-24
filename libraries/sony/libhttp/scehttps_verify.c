@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_verify.c */
-/* Source: decompiled for this project from the game's code, on open-bn's SSL-C headers; no donor code. */
+/* Source: decompiled for this project from the game's code, on open-bn's SSL-C headers; no donor code.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c): SSL-C's certificate verification callback. Only this
    function needs -fno-strength-reduce: the original indexes certs[i] in its loop that prints the certificates. */
 
@@ -43,6 +44,11 @@ const char D_0071B160[] = "Could not match cert's commonName to it's hostname.\n
 
 const char D_0071B198[] = "X509 verification failed.\n";
 
+/* Checks the chain of certificates a server sent: each must be signed by the next, the dates must be current, and
+   the last must be signed by an authority the game trusts. Which checks run depends on the connection's settings.
+   Out: 1 when the chain is accepted, 0 when not (the reason is stored in the connection).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *conn, long *out) {
     int err = 0;
     int i;

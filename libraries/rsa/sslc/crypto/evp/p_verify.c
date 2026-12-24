@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > p_verify.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_verify.c).
-   EVP_VerifyFinal: checks a signature against a copy of the running digest; every failure returns -1. */
+   EVP_VerifyFinal: checks a signature against a copy of the running digest; every failure returns -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/evp/p_verify.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -75,7 +76,9 @@
  * -1 there too.
  *
  * m is EVP_MAX_MD_SIZE (32 in the fork), as in
- * EVP_SignFinal (m_len at offset 80). */
+ * EVP_SignFinal (m_len at offset 80).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_verify.c EVP_VerifyFinal
 #line 76
 

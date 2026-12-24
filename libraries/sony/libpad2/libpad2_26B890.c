@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_004FBB88 pad2_info
 
 #include "libgcc/types_7.h"
@@ -15,7 +16,9 @@ extern Slot D_004FBB88[];
 extern void SyncDCache(Item* a, Item* b);
 
 
-/* Processes the slot's item block and returns whichever of its first two items has higher priority. */
+/* Processes the slot's item block and returns whichever of its first two items has higher priority.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide
 Item* scePad2GetSide(int idx) {
     Item* pair[2];
@@ -30,7 +33,9 @@ Item* scePad2GetSide(int idx) {
 /* merge_units: end func_0026B890 */
 
 /* merge_units: begin func_0026B8F8 */
-/* Processes the slot's item block and returns whichever of its first two items has higher priority. */
+/* Processes the slot's item block and returns whichever of its first two items has higher priority.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide2
 Item* scePad2GetSide2(int idx) {
     Item* pair[2];

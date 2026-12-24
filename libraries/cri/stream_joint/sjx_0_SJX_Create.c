@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sjx_0_SJX_Create.c */
 /* CRI joint exchange between the EE and the IOP (SJX): making a link.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
+   Games: Both games. Versions: Japanese. */
 #define SJX_MAX_OBJ 32
 #include "cri/sj.h"
 #include "cri/string_2.h"
@@ -27,7 +28,9 @@ SjxObj sjx_obj[SJX_MAX_OBJ] = {0};
 extern char D_0021F7D0[];
 
 /* Links a line of a joint on the EE with a joint on the IOP, so that its data goes over; 0 when all 32 links are
-   taken or the IOP refuses. */
+   taken or the IOP refuses.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Create
 SjxObj *SJX_Create(SfdSj *sj, void *sjrmt, int line) {
     int request[4];

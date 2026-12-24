@@ -4,7 +4,9 @@
 
 extern int dvg_ci_dbg_out_lv;
 
-/* The debug output level that dvCiSetOutputDebugLevel sets. */
+/* The debug output level that dvCiSetOutputDebugLevel sets.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390
 int func_00139D08(void) {
     return dvg_ci_dbg_out_lv;

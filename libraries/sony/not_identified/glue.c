@@ -9,6 +9,11 @@ extern int *__errno(void);
 
 extern void *EndOfHeap(void);
 
+/* Grows the area the C library hands out memory from (the heap) by a number of bytes, and returns where the new part
+   starts. It refuses when that would run into the program's stack. Interrupts are held off while the end of the heap
+   is moved.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/glue.c sbrk
 void *sbrk(int incr)  {
 	extern char *heap_ptr __asm__("D_001EC2B4");  /* the game's static (initialised to _end) */

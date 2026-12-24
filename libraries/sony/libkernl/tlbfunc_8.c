@@ -3,7 +3,8 @@
 /* From Guilty Gear X's decomp (devin-thomas/guilty-gear-x, CC0): libs/sony-sdk/src/libkernl/tlbfunc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel_2.h"
 #include "sdk/libkernl/libkernl_internal.h"
@@ -41,6 +42,10 @@ extern char D_0021A888[];
    tools/functions.py): the entry counter stays in t9, a caller-saved register, across three calls to _SetTLBEntry,
    which no compiler does for an unpinned variable. It matched only with the counter pinned to register 25; unpinned
    it is 126 instructions for 125. This C is kept as a description. The mtc0 lines are real (C cannot write mtc0) */
+/* Writes the processor's whole memory map for a normal console with 32 MB of memory: the kernel's entries first,
+   then the program's, then clears the rest. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB
 int InitTLB32MB(void)  {
     int i;

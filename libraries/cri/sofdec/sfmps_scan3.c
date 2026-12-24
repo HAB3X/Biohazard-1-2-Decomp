@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan3.c */
 /* CRI Sofdec stream splitter: handing on video and audio packets.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 enum {
@@ -15,7 +16,9 @@ int sfmps_AutoVchPlay(SfdPly *hn, int dflt);
 int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts);
 
 /* Sends the packets of one stream id (0xBC to 0xFF) to a stream joint of the caller's, and calls cb for each packet
-   that went in. */
+   that went in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFD_SetStmObject
 int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, int arg), void *cbObj) {
     SfdMpsPrm *prm;
@@ -33,7 +36,9 @@ int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, i
 }
 
 /* Hands one video packet to the video buffer, when it belongs to the chosen video stream (condition 29, or the one
-   sfmps_AutoVchPlay picks). A change of stream waits for a sequence or group header. */
+   sfmps_AutoVchPlay picks). A change of stream waits for a sequence or group header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyVideo
 int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) {
     SfdTrnSlot *mps;
@@ -80,7 +85,9 @@ int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) 
 }
 
 /* Hands one audio packet to the audio buffer, with its time stamp counted from the first, when it belongs to the
-   chosen audio stream (condition 30, or the first one seen). */
+   chosen audio stream (condition 30, or the first one seen).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyAudio
 int sfmps_CopyAudio(SfdPly *hn, int stm, unsigned char *data, int len, int pts) {
     SfdTrnSlot *mps;

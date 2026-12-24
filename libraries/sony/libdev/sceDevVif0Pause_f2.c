@@ -2,12 +2,15 @@
 /* FILE 2 ONLY | libraries > sony > libdev > sceDevVif0Pause_f2.c */
 /* Sony's device library (libdev): halting VIF0.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
-   src/game/libdev/sceDevVif0Pause.c. */
+   src/game/libdev/sceDevVif0Pause.c.
+   Games: File 2 only. Versions: Japanese. */
 #define sceDevVif0GetStat classify_VIF0_status
 #include "sdk/libdev/libdev_internal.h"
 
 /* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1, where
-   nothing is done. */
+   nothing is done.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0Pause.c sceDevVif0Pause
 int sceDevVif0Pause(int mode) {
     int status = sceDevVif0GetStat();

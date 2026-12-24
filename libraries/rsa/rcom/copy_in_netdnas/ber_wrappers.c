@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > ber_wrappers.c */
-/* Source: decompiled for this project from the game's code; no donor. */
+/* Source: decompiled for this project from the game's code; no donor.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* netdnas: the old BER interface of the RSA RCOM library (its OldBER routines): each calls the routine of the new one
    and translates its status with func_00717328. Then a few small BER and DER converters. */
 
@@ -42,111 +43,153 @@ extern s32 func_00718078(void *ctx, u32 tag, u8 *tagBytes, void *in);
 s32 func_00717810(void *item, void *out);
 s32 func_00717C48(void *ctx, u32 tag, u8 *tagBytes, u16 *in);
 
-/* Reads a 16-bit value that limits another one. */
+/* Reads a 16-bit value that limits another one.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_007173D0(void *item, void *out) {
     return func_00717328(BERConstraintUint2(item, out));
 }
 
-/* Reads a bit string. */
+/* Reads a bit string.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_007173F0(void *item, void *out) {
     return func_00717328(BERDecodeBitString(item, out));
 }
 
-/* Reads an element's contents: their address and length. */
+/* Reads an element's contents: their address and length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717410(void *item, void *out) {
     return func_00717328(func_00717810(item, out));
 }
 
-/* Reads an unsigned integer into a buffer. */
+/* Reads an unsigned integer into a buffer.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717430(void *item, void *out) {
     return func_00717328(BERDecodeUnsignedInt(item, out));
 }
 
-/* Reads an unsigned integer's address and length. */
+/* Reads an unsigned integer's address and length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717450(void *item, void *out) {
     return func_00717328(BERDecodeUnsignedIntPointer(item, out));
 }
 
-/* Reads a 16-bit value. */
+/* Reads a 16-bit value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717470(void *item, void *out) {
     return func_00717328(BERDecodeUint2(item, out));
 }
 
-/* Reads a 32-bit value. */
+/* Reads a 32-bit value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717490(void *item, void *out) {
     return func_00717328(BERDecodeUint4(item, out));
 }
 
-/* Reads a UTC time. */
+/* Reads a UTC time.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_007174B0(void *item, void *out) {
     return func_00717328(func_00718050(item, out));
 }
 
-/* Writes a bit string. */
+/* Writes a bit string.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_007174D0(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00717AB0(ctx, tag, tagBytes, in));
 }
 
-/* Writes a named bit string (without the zero bits at its end). */
+/* Writes a named bit string (without the zero bits at its end).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_007174F0(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_007178E0(ctx, tag, tagBytes, in));
 }
 
-/* Writes an element with the given contents. */
+/* Writes an element with the given contents.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717510(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00717828(ctx, tag, tagBytes, in));
 }
 
-/* Writes an element that is already encoded. */
+/* Writes an element that is already encoded.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717530(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00718198(ctx, tag, tagBytes, in));
 }
 
-/* Writes an unsigned integer. */
+/* Writes an unsigned integer.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717550(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(DEREncodeUnsignedInt(ctx, tag, tagBytes, in));
 }
 
-/* Writes a 16-bit value. */
+/* Writes a 16-bit value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717570(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00717C48(ctx, tag, tagBytes, in));
 }
 
-/* Writes a 32-bit value. */
+/* Writes a 32-bit value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717590(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(DEREncodeUint4(ctx, tag, tagBytes, in));
 }
 
-/* Writes a UTC time. */
+/* Writes a UTC time.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_007175B0(void *ctx, u32 tag, u8 *tagBytes, void *in) {
     return func_00717328(func_00718078(ctx, tag, tagBytes, in));
 }
 
-/* Copies the address and length of an element's contents (8 bytes at 0xC, as one value). */
+/* Copies the address and length of an element's contents (8 bytes at 0xC, as one value).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717810(void *item, void *out) {
     *(Pk8 *)out = *(Pk8 *)((u8 *)item + 0xC);
     return 0;
 }
 
-/* Reads an optional value: sets its first word, the flag that says it is there, and has func_007184C0 read the rest. */
+/* Reads an optional value: sets its first word, the flag that says it is there, and has func_007184C0 read the rest.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00718838(void *item, s32 *out) {
     *out = 1;
     return func_007184C0(item, out + 1);
 }
 
-/* The same for a 16-bit value. */
+/* The same for a 16-bit value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00718858(void *item, s32 *out) {
     *out = 1;
     return BERDecodeUint2(item, out + 1);
 }
 
-/* The same for a 32-bit value. */
+/* The same for a 32-bit value.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00718878(void *item, s32 *out) {
     *out = 1;
     return BERDecodeUint4(item, out + 1);
 }
 
-/* Encodes a 16-bit value as two big-endian bytes; nothing when there is none. */
+/* Encodes a 16-bit value as two big-endian bytes; nothing when there is none.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00717C48(void *ctx, u32 tag, u8 *tagBytes, u16 *in) {
     BerItem item;
     u8 buf[2];

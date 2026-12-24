@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ber_wrappers_f2.c */
-/* Source: decompiled for this project from the game's code; no donor. */
+/* Source: decompiled for this project from the game's code; no donor.
+   Games: File 2 only. Versions: Japanese. */
 /* INSDNAS.BIN (File 2): the old BER interface: wrappers that translate the status of the new BER and DER routines
    (_A_BSafeError) and small converters; the same code as netdnas's ber_wrappers.c. */
 
@@ -100,13 +101,17 @@ s32 func_006B7F88(void *item, void *out) {
     return _A_BSafeError(func_006B8A50(item, out));
 }
 
-/* Copies the eight bytes at 12 of src to dst. */
+/* Copies the eight bytes at 12 of src to dst.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006B81E8(void *src, void *dst) {
     *(Pk8 *)dst = *(Pk8 *)((u8 *)src + 12);
     return 0;
 }
 
-/* Sets the first word of b to 1 and decodes into the rest; so do the next two. */
+/* Sets the first word of b to 1 and decodes into the rest; so do the next two.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006B9210(void *a, s32 *b, void *c, void *d) {
     *b = 1;
     return func_006B8E98(a, b + 1, c, d);
@@ -122,7 +127,9 @@ s32 func_006B9250(void *a, s32 *b, void *c, void *d) {
     return func_006B87A8(a, b + 1, c, d);
 }
 
-/* Encodes a 16-bit value as two big-endian bytes. */
+/* Encodes a 16-bit value as two big-endian bytes.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006B8620(void *ctx, u32 tag, u8 *tagBytes, u16 *in) {
     BerItem item;
     u8 buf[2];

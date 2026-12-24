@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_ClearAinf.c */
 /* CRI ADX encoder (ADXSJE): dropping the volume, pan and data ID.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 #include "cri/string_2.h"
 
@@ -62,7 +63,9 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the volume, the pans and the data ID back to nothing. */
+/* Sets the volume, the pans and the data ID back to nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ClearAinf
 void ADXSJE_ClearAinf(AdxEnc *e) {
     if (e->ainf_flg == 1) {

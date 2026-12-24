@@ -13,7 +13,9 @@ extern volatile int D_0048B378;
 
 
 /* Makes the semaphore the configuration calls wait on and returns its id; -1 when it exists already or cannot be
-   made. */
+   made.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027D2F8.c sce_create_sema
 int sce_create_sema(void) {
     SemaParamD2F8 p;

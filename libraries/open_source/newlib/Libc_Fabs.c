@@ -15,6 +15,9 @@ typedef union { double value; struct { unsigned int lsw; unsigned int msw; } par
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabs
 double Libc_Fabs(double x) __asm__("fabs");
 
+/* Gives a number without its sign (the C library's fabs).
+   Games: Both games.
+   Versions: Japanese. */
 double Libc_Fabs(double x)  {
     unsigned int high;
     do { ieee_double_shape_type gh_u; gh_u.value = (x); (high) = gh_u.parts.msw; } while (0);
@@ -35,6 +38,9 @@ extern const double D_00499BA8;
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
 double Libc_Floor(double x) __asm__("floor");
 
+/* Rounds a decimal number down to the whole number at or below it (the C library's floor).
+   Games: Both games.
+   Versions: Japanese. */
 double Libc_Floor(double x)  {
 	int i0,i1,j0;
 	unsigned int i,j;

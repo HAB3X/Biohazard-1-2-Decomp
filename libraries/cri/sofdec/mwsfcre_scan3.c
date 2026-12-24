@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan3.c */
 /* CRI Sofdec player, creation: how much memory its frames need.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
 
 int mwsfcre_ConvBufFmtFromMwsfd(int format);
 void mwsfcre_CalcFrmRes(MwsfdCreInf *cprm, int *width, int *height, int *halfWidth, int *halfHeight);
 
 /* The sizes of the decoder's reference frames with its fixed work, and of the nfrmPoolWk frames waiting to be
-   shown. */
+   shown.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkFrmBuf
 void mwsfcre_CalcWorkFrmBuf(MwsfdCreInf *cprm, int *frmSize, int *picBufSize) {
     int width;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpvhdr_scan.c */
 /* CRI MPV movie decoder: reading a picture's headers and the user data between them.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhdr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhdr.c.
+   Games: Both games. Versions: Japanese. */
 #define mpv_DecPicHdr mpvhdec_DecPscSj
 #define mpv_DecSeqHdr mpvhdec_DecShcSj
 #define mpv_ReportError MPVERR_SetCode
@@ -34,7 +35,9 @@
 extern char mpv_tag_idcprec[]; /* "IDCPREC" */
 extern char mpv_tag_stccode[]; /* "STCCODE" */
 
-/* Sets the stream joint that takes the user data of header level index, and the function called after each piece. */
+/* Sets the stream joint that takes the user data of header level index, and the function called after each piece.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_SetUsrSj
 void MPV_SetUsrSj(MpvHn *mpv, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
     M2vUsrSj *ent = &mpv->bufEnt[index];
@@ -44,7 +47,9 @@ void MPV_SetUsrSj(MpvHn *mpv, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
     ent->obj = obj;
 }
 
-/* Gives the picture user data buffer and how many bytes it holds; either pointer may be 0. */
+/* Gives the picture user data buffer and how many bytes it holds; either pointer may be 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_GetPicUsr
 void MPV_GetPicUsr(MpvHn *mpv, char **buf, int *len) {
     M2vPicUsr *usr = &mpv->picusr;
@@ -66,7 +71,9 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj);
 int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type);
 int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type);
 
-/* Decodes the headers at the head of the stream joint, start code by start code, up to the first slice. */
+/* Decodes the headers at the head of the stream joint, start code by start code, up to the first slice.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtrSj
 int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
     SfdSjChunk ck;
@@ -121,7 +128,9 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
 }
 
 /* Decides once whether the stream is MPEG-1 (1) or MPEG-2 (2): MPEG-2 when the sequence header is
-   followed by an extension. */
+   followed by an extension.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_GetCodec
 int mpvhdec_GetCodec(MpvHn *mpv, SfdSjChunk *buf) {
     char *p;
@@ -152,7 +161,9 @@ int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size);
 
 /* Copies the user data in data[0..len) into the stream joint registered for the current level, calls
    that level's callback, and keeps the CRI tags. Returns the tag scan's result, or -1 when the data holds no
-   complete start-code-terminated block. */
+   complete start-code-terminated block.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_AnalyUd
 int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
     int result = 0;
@@ -206,7 +217,9 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
     return incomplete;
 }
 
-/* Reads the CRI tags in user data: "IDCPREC" sets the IDCT precision, "STCCODE" the time code. */
+/* Reads the CRI tags in user data: "IDCPREC" sets the IDCT precision, "STCCODE" the time code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_ScanUsrTags
 int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
     int n = size - 4;
@@ -233,7 +246,9 @@ int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
 }
 
 /* Skips to the next start code in mask; a pending skip request drops one picture first. Returns 0, or
-   -2 / -3 when none is found. */
+   -2 / -3 when none is found.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_RecoverSj
 int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj) {
     MpvErrObj *err = &mpv->err;
@@ -265,7 +280,9 @@ int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj) {
 }
 
 /* Takes the extension start code and its data off the stream joint's input; the bit position inside the last byte
-   is left in the handle. */
+   is left in the handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecEscSj
 int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
     SfdSjChunk *ck = &mpv->chunk;
@@ -292,7 +309,9 @@ int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
     return 0;
 }
 
-/* Takes the user data off the stream joint's input, passing it to mpvhdec_AnalyUd first. */
+/* Takes the user data off the stream joint's input, passing it to mpvhdec_AnalyUd first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecUdscSj
 int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type) {
     SfdSjChunk *ck = &mpv->chunk;
@@ -325,7 +344,9 @@ void mpv_GetLowerInf(MpvHn *hn);
 
 /* Hands the handle's four user-data sinks and the picture user buffer to the lower decoder, decodes one picture
    attribute record and publishes the lower decoder's picture data; -1 without a lower decoder. The retail code
-   does not check the lower decoder's result (the donor returns -2 then). */
+   does not check the lower decoder's result (the donor returns -2 then).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_StartLower
 int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     M2vUsrSj *ent;
@@ -346,7 +367,9 @@ int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
 }
 
 /* Copies the lower decoder's picture attributes, bit rate, VBV buffer size (in 2048-byte units) and delay and the
-   GOP's closed and broken-link flags into the handle. */
+   GOP's closed and broken-link flags into the handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf
 void mpv_GetLowerInf(MpvHn *hn) {
     M2vPicAtr inf;
@@ -388,7 +411,9 @@ void mpv_GetLowerInf(MpvHn *hn) {
 }
 
 /* Reads a group of pictures header: counts it, takes the time code into the picture attributes and the
-   closed GOP and broken link flags into the handle, and gives the rest of the chunk back. */
+   closed GOP and broken link flags into the handle, and gives the rest of the chunk back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecGscSj
 int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
     M2vPicAtr *inf = &mpv->picInf;
@@ -426,7 +451,9 @@ int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
 
 /* Reads a sequence header: counts it, takes the picture size and frame rate into the picture attributes and the
    aspect ratio, bit rate, VBV buffer size and constrained parameters flag into the handle, skips any quantiser
-   matrices, works out the size in macroblocks and gives the rest of the chunk back. */
+   matrices, works out the size in macroblocks and gives the rest of the chunk back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecSeqHdr
 int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
     M2vPicAtr *inf = &mpv->picInf;
@@ -478,7 +505,9 @@ int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
 
 /* Reads a picture header: the temporal reference and coding type into the picture attributes, the VBV delay
    and, for P and B pictures, the forward and backward motion vector ranges into the handle. It skips any extra
-   information and returns -3 if that runs past the chunk, else gives the rest of the chunk back. */
+   information and returns -3 if that runs past the chunk, else gives the rest of the chunk back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecPicHdr
 int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj) {
     M2vPicAtr *inf = &mpv->picInf;

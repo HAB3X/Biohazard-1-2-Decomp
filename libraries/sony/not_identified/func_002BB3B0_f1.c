@@ -9,7 +9,9 @@ typedef struct { int a; int b; int c; } G;
 extern int D_0026D5C0[];
 extern int _sceMcCoreReadPage2(int, int *, int, int, int);
 
-/* Lists up to 32 blocks whose pages hold something other than all ones; returns 0 when a read fails. */
+/* Lists up to 32 blocks whose pages hold something other than all ones; returns 0 when a read fails.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00186F70.c func_00186F70
 int func_00186F70(int idx, G *g, int *out) {
     int *buf = D_0026D5C0;

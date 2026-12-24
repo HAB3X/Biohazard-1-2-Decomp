@@ -10,7 +10,9 @@ extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 extern int _SetEntryByPos(int, unsigned short *, int, int);
 extern int flush_libmc2_cluster_cache(int);
 
-/* Changes the mode bits of a directory, keeping those the library owns. */
+/* Changes the mode bits of a directory, keeping those the library owns.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00186288.c func_00186288
 int func_00186288(int idx, int path, unsigned short mode) {
     char name[0x80];

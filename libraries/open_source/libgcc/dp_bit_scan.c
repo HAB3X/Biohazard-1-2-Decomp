@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/libgcc/dp_bit.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/dp_bit.h"
 #include "libgcc/softfloat.h"
@@ -12,6 +13,10 @@ void __unpack_d(FLO_union_type *src, fp_number_type *dst);
 
 int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b);
 
+/* Compares two double-precision decimal numbers. Out: -1, 0 or 1. The compiler calls it for `<`, `>` and `==` on
+   doubles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dpcmp
 SItype dpcmp(FLO_type arg_a, FLO_type arg_b)  {
     fp_number_type a;

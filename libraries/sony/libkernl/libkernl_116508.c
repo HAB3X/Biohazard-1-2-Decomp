@@ -10,6 +10,10 @@ extern void GetOsdConfigParam(unsigned int *);
 
 extern void SetOsdConfigParam(unsigned int *);
 
+/* Tests whether this console's kernel has a known fault in how it stores the settings (it writes a value and reads
+   it back). Out: 1 when the kernel needs the start-up patch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c PatchIsNeeded
 int PatchIsNeeded(void)  {
     unsigned int cfg[2];
@@ -100,6 +104,10 @@ extern void Copy_void_3(unsigned int, void *, int);
 
 extern void FlushCache(int);
 
+/* On consoles whose kernel needs it, installs the fixed versions of the "run another program" system calls into
+   kernel memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c InitExecPS2
 void InitExecPS2(void)  {
     Pair6570 *p;

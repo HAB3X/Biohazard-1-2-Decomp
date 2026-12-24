@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > sony > dnas > copy in insdnas > insdnas_rsa_tables_f2.c */
-/* INSDNAS.BIN: RSA RCOM ASN.1 BER templates, DES weak keys, and installer tables. */
+/* INSDNAS.BIN: RSA RCOM ASN.1 BER templates, DES weak keys, and installer tables.
+   Games: File 2 only. Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ASN.1 BER and cipher tables
 
 extern unsigned int AIT_CBC_IV8[];

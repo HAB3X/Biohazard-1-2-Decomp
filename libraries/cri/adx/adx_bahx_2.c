@@ -3,7 +3,8 @@
 /* From Shadow the Hedgehog's GameCube decomp (dev-camo/shadow-decomp, used with the owner's permission, PERMISSIONS.md round 3): its CRI C, recompiled for the PS2: src/CRI/adx_bahx.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define ahxexecfunc D_001EDCB4
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -13,7 +14,9 @@
 
 extern void (*ahxexecfunc)(ADXB adxb);
 
-/* One decode step of an AHX stream (through the registered hook). */
+/* One decode step of an AHX stream (through the registered hook).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SHADOWCRI src/CRI/adx_bahx.c ADXB_ExecOneAhx
 void ADXB_ExecOneAhx(ADXB adxb)  {
     ahxexecfunc(adxb);

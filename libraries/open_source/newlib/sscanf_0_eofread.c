@@ -4,13 +4,18 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 
 int eofread(void *cookie, char *buf, int len);
 
+/* A "read" step that always says "end of data". Reading from a text in memory uses it, since there is nothing more
+   to fetch once the text runs out.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/sscanf.c eofread
 int eofread(void *cookie, char *buf, int len)  {
     return 0;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define func_00192438 sceGsGetGParam
 #define func_00192560 sceGsSetDefDispEnv
 #define func_0019DBD0 scePrintf
@@ -36,6 +37,12 @@ extern void _GetGsDxDyOffset(s32 mode, s32 *horizontal, s32 *vertical, s32 *disp
                           s32 *display_height);
 extern const char D_0021A248[];
 
+/* Fills in the settings that tell the graphics chip how to put a picture on the TV: its size, where it sits on the
+   screen and how it is stretched, for the current TV system (NTSC, PAL or progressive). It has the shape of Sony's
+   sceGsSetDefDispEnv. In: `output`, the settings to fill; the colour format; the picture's width and height; a
+   sideways and an up-down shift.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c func_00192560
 void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 width, s16 height,
                    s16 horizontal_offset, s16 vertical_offset) {

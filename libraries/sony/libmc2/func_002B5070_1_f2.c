@@ -10,7 +10,9 @@
 extern int D_00506B60;
 extern void ChangeThreadPriority(int h, int n);
 
-/* Changes the priority of the library's worker thread from an interrupt handler. */
+/* Changes the priority of the library's worker thread from an interrupt handler.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5070.c sceMc2ChangeThreadPriority
 int sceMc2ChangeThreadPriority(int n) {
     if (n <= 0)

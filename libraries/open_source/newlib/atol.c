@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define D_00489738 _impure_ptr
 #define D_0058805C errno
@@ -16,6 +17,9 @@
 
 extern int strtol(int, int, int);
 
+/* Reads a whole number written as text, in base ten (the C library's atol).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c atol
 int atol(int a0)  {
     return strtol(a0, 0, 10);
@@ -23,7 +27,9 @@ int atol(int a0)  {
 
 /* merge_units: end func_00121C10 */
 
-/* merge_units: begin fabs */
+/* merge_units: begin fabs
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Bsearch
 void* Libc_Bsearch(const void* key, const void* base, unsigned int nmemb, unsigned int size, int (*compar)(const void*, const void*))  {
     void* current;
@@ -57,6 +63,9 @@ void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size) __asm_
 
 extern void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size);
 
+/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Calloc
 void* Libc_Calloc(unsigned int n, unsigned int size)  {
     void* r;
@@ -87,6 +96,10 @@ do { \
   } else memset((charp), 0, mzsz); \
 } while(0)
 
+/* The worker behind calloc: gets the memory, then clears it, skipping the clearing when the memory is fresh from the
+   system and already zero (newlib's _calloc_r).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_CallocR
 void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size)  {
     chunk_00121D68* p;
@@ -111,6 +124,9 @@ extern struct reent_00121E20 { int _errno; };
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_CloseR
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd) __asm__("_close_r");
 
+/* Closes a file for the C library and stores the system's error number if it failed (newlib's _close_r).
+   Games: Both games.
+   Versions: Japanese. */
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd)  {
     int ret;
     D_0058805C = 0;
@@ -134,6 +150,10 @@ extern int Newlib_Mcmp(_Bigint *a, _Bigint *b);
 #define Storeinc(a,b,c) (((unsigned short *)a)[0] = (unsigned short)c, ((unsigned short *)a)[1] = (unsigned short)b, a++)
 #define Sign_Extend(a,b)
 
+/* One step of the long division the C library uses to print decimal numbers exactly: works out one digit of big
+   number b divided by big number S and leaves the remainder in b (newlib's quorem).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_Quorem
 int Newlib_Quorem(_Bigint *b, _Bigint *S)  {
     int n;

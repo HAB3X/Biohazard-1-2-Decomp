@@ -11,7 +11,9 @@ int func_0018D208(void *sfd, int index);
 void func_0018DA20(void *sfd);
 int func_0018E5A8(void *sfd);
 
-/* Counts the vertical blank and, when condition 71 is 1, brings the playing time up to date. */
+/* Counts the vertical blank and, when condition 71 is 1, brings the playing time up to date.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0018D9D0.gcc.c func_0018D9D0
 int func_0018D9D0(void *sfd) {
     int cond;

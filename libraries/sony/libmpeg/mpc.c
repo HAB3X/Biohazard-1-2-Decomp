@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _copyRefImage func_00143C68
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -138,6 +139,12 @@ int _invalidatesBits[10] = { 1, 1, 0, 0, 0, 1, 1, 1, 1, 1 };
    its spot in the picture being decoded. */
 const char D_0021F9A8[] = "Invalid modion type -- ignored(%d)";
 
+/* Sets up one 16-by-16 block of the picture ("macroblock"). A block stored whole needs nothing fetched; a block
+   stored as a change needs the matching area from an earlier or later picture, found by following its motion
+   vectors. In: `dec`, the decoder; `MBA`, the block's number; the block's kind; its motion vectors. Out: 1, or 0 on
+   a bad motion type.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionCompensation
 int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macroblock_type, int motion_type,
                         int PMV[2][2][2], int mv_field_sel[2][2], int dmvector[2])  {
@@ -187,6 +194,12 @@ const char D_0021F9F0[] = "(b) invalid motion_type(%d)-1";
 
 const char D_0021FA10[] = "(c) invalid motion_type(%d)-2";
 
+/* Fetches the areas of the earlier and later pictures that one block is built from. Which areas, and how they are
+   combined, depends on the picture's kind, whether it is a whole frame or one interlaced half, and the block's
+   motion type; each case queues one or more fetches. In: `dec`, the decoder; `x`, `y`, the block's place; its kind
+   and motion vectors.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getAllRefs
 void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int motion_type, int PMV[2][2][2],
                       int mv_field_sel[2][2], int dmvector[2])  {
@@ -280,7 +293,9 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
 }
 
 /* Sets up the luma and chroma fetches of one prediction from `ref` and picks their kernels: the block the vector
-   lands in, the rows taken from it and from the row below, and where in the work area they go. */
+   lands in, the rows taken from it and from the row below, and where in the work area they go.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getRef0
 void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dstParity, int dstRow, int rows,
               int x, int y, int mvx, int mvy, int fieldMode, int average)  {
@@ -396,6 +411,11 @@ void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dst
 /* Runs the prediction kernels of a decoded macroblock and adds the coefficients into its picture. */
 const char D_0021FA30[] = "intra && skip MB";
 
+/* Finishes one block: it runs the queued fetches from the reference pictures, then writes the block into the new
+   picture, either as it is, copied from the reference, or as the reference plus the stored change. In: `dec`, the
+   decoder; `buffer`, which of the two work slots.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _doMC
 void _doMC(_sceMpegDecoder *dec, int buffer)  {
     int n;
@@ -423,6 +443,9 @@ void _copyAddRefImage(unsigned char *dst, short *src, short *pred);
 
 void _copyRefImage(unsigned char *dst, short *src);
 
+/* Tells the IPU (the movie chip) whether the movie is MPEG-1 or MPEG-2. In: `mpeg1`, 1 for MPEG-1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuSetMpeg1
 void _ipuSetMpeg1(int mpeg1)  {
     IPU_CTRL = (IPU_CTRL & ~(1 << IPU_CTRL_MP1_SHIFT)) | (mpeg1 << IPU_CTRL_MP1_SHIFT);
@@ -432,6 +455,10 @@ void _ipuSetMpeg1(int mpeg1)  {
    it reports an error. Returns 0 when the stream is aborted or the macroblock is in error. */
 const char D_0021FA48[] = "Error code detected(BDEC)";
 
+/* Waits for the IPU to finish unpacking one block. While it waits it asks the game for more movie data whenever the
+   input runs dry. Out: 1 when the block is ready, 0 when the game stopped the movie or the data was bad.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _waitBdec
 int _waitBdec(_sceMpegDecoder *dec)  {
     int ok = 1;
@@ -477,6 +504,9 @@ int _waitBdec(_sceMpegDecoder *dec)  {
     return ok;
 }
 
+/* Reads one small correction to a motion vector, used by one of MPEG-2's interlaced motion types ("dual prime").
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getDmvector
 int _getDmvector(_sceMpegDecoder *dec)  {
     int dmvector = _ipuVdec(dec, VDEC_DMVECTOR);
@@ -484,7 +514,9 @@ int _getDmvector(_sceMpegDecoder *dec)  {
     return dmvector;
 }
 
-/* Dual-prime: the vectors to the opposite-parity fields from the transmitted one and the differential. */
+/* Dual-prime: the vectors to the opposite-parity fields from the transmitted one and the differential.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _dualPrimeVector
 void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx, int mvy)  {
     if (dec->picture_structure == MPEG_FRAME_PICTURE) {
@@ -511,6 +543,10 @@ void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx
 
 const char D_0021FA68[] = "Invalid macroblock_address_increment code(0x%08x)";
 
+/* Reads how many blocks to move on before the next stored block; blocks in between are skipped (they are the same as
+   in the picture before). Out: the number of blocks.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getMacroblockAddressIncrement
 int _getMacroblockAddressIncrement(_sceMpegDecoder *dec)  {
     int increment = 0;
@@ -552,6 +588,10 @@ int _slice0(_sceMpegDecoder *dec, int MBAmax);
 /* Decodes the picture's slices. 1: decoded; 0 with the reason in the log otherwise; 4: aborted. */
 const char D_0021FAA0[] = "= Skip to the next picture =";
 
+/* Decodes the whole body of one picture, strip by strip ("slices"), then waits for the last block to finish. Out: 0
+   when done, 2 on a data error, 4 when the game stopped the movie.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _pictureData
 int _pictureData(_sceMpegDecoder *dec)  {
     int MBAmax;
@@ -589,6 +629,10 @@ const char D_0021FAC0[] = "slice_start_code(0x%08x) out of range";
 
 const char D_0021FAE8[] = "_sliceA0(): error happens";
 
+/* Starts one strip of blocks ("slice"): checks its start marker, reads its header, and works out the first block's
+   number. Out: 0 to go on, 1 or 2 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _sliceA0
 int _sliceA0(_sceMpegDecoder *dec, int MBAmax, int *MBA, int *MBAinc, int PMV[2][2][2])  {
     int slice_vertical_position_extension;
@@ -633,6 +677,11 @@ int _decMB0(_sceMpegDecoder *dec, int *macroblock_type, int *motion_type, int *d
    3: the slice ended early; 4: aborted. */
 const char D_0021FB08[] = "Too many macroblocks in picture";
 
+/* Decodes one strip of blocks. For each block it either decodes it or treats it as skipped, sets up its motion
+   fetches, starts the IPU on its picture data and finishes the block before. Out: 0 when the picture's last block is
+   done, 1 or 3 when the strip ended, 2 on error, 4 when stopped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _slice0
 int _slice0(_sceMpegDecoder *dec, int MBAmax)  {
     int PMV[2][2][2];
@@ -702,6 +751,11 @@ fail:
 /* A skipped macroblock: no coefficients, and the prediction carries over (reset in P pictures). */
 const char D_0021FB28[] = "skiped macroblock in I picure is not allowed";
 
+/* Handles a skipped block: one with nothing stored, which is copied from the reference picture. It resets what the
+   next block's motion is predicted from. A skipped block is not allowed in a whole (I) picture, and is reported.
+   Out: 1, or 0 on that error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _skipMB0
 int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *macroblock_type)  {
     int ok = 1;
@@ -734,6 +788,10 @@ void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int m
 /* The macroblock modes and motion vectors, then the IPU's BDEC of its coefficients. */
 const char D_0021FB58[] = "Invalid macroblock_type code: 0";
 
+/* Reads one block's header: its kind (whole, changed from before, changed from after), how its motion is coded, and
+   its motion vectors. Out: 1 when read, 0 on a bad value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _decMB0
 int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int *pdct_type, int PMV[2][2][2],
             int motion_vertical_field_select[2][2], int *dmvector)  {
@@ -832,7 +890,9 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
     return 1;
 }
 
-/* Adds a decoded motion_code/residual to a predictor, wrapping into its f_code range. */
+/* Adds a decoded motion_code/residual to a predictor, wrapping into its f_code range.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _decodeMotionVector
 void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_residual, int full_pel_vector)  {
     int lim, vec;
@@ -852,6 +912,10 @@ void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_resi
     *pred = full_pel_vector ? (vec << 1) : vec;
 }
 
+/* Reads the motion vectors for one direction (from the earlier or the later picture) of one block: one vector, or
+   two when the two interlaced halves move separately.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionVectors
 void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
                     int motion_vector_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale)  {
@@ -870,6 +934,10 @@ void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int m
     }
 }
 
+/* Reads one motion vector, its sideways part and then its up-and-down part, and adds each to the predicted value. A
+   vector says where in the reference picture this block's contents came from.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionVector
 void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv, int mvscale,
                    int full_pel_vector)  {
@@ -897,13 +965,19 @@ void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, 
         dmvector[1] = _getDmvector(dec);
 }
 
+/* Gives the IPU (the movie chip) a command, and notes whether that command uses up the bits the library had peeked
+   at.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuCommand
 void _ipuCommand(_sceMpegDecoder *dec, unsigned int cmd)  {
     IPU_CMD = cmd;
     dec->ipu_cmd_pending = _invalidatesBits[cmd >> 28];
 }
 
-/* Waits out the IPU's current command; an abort stops it instead. */
+/* Waits out the IPU's current command; an abort stops it instead.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _sceMpegWaitIpuIdle
 void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec)  {
     int polls = 0;
@@ -920,7 +994,9 @@ void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec)  {
     }
 }
 
-/* Waits for IPU_CMD's result to be valid and returns it (bit 63 is the busy flag). */
+/* Waits for IPU_CMD's result to be valid and returns it (bit 63 is the busy flag).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuWaitResult
 long long _ipuWaitResult(_sceMpegDecoder *dec)  {
     long long result;
@@ -939,7 +1015,9 @@ long long _ipuWaitResult(_sceMpegDecoder *dec)  {
     return result;
 }
 
-/* Decodes one variable-length code with the IPU's VDEC table `table`; the bits after it are cached. */
+/* Decodes one variable-length code with the IPU's VDEC table `table`; the bits after it are cached.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuVdec
 int _ipuVdec(_sceMpegDecoder *dec, int table)  {
     long long result;
@@ -974,6 +1052,9 @@ int _ipuVdec(_sceMpegDecoder *dec, int table)  {
     return (short)result;
 }
 
+/* Looks at the next `n` bits of the movie data without using them up. Out: the bits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuShowBits
 unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
     if (dec->ipu_cmd_pending || dec->bit_count < n) {
@@ -986,6 +1067,9 @@ unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
     return dec->bits >> (32 - n);
 }
 
+/* Skips the next `n` bits of the movie data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuFlushBits
 void _ipuFlushBits(_sceMpegDecoder *dec, int n)  {
     unsigned int cmd;
@@ -998,6 +1082,10 @@ void _ipuFlushBits(_sceMpegDecoder *dec, int n)  {
     dec->bit_count = 32;
 }
 
+/* Reads the next `n` bits of the movie data and moves past them. Nearly every header value is read through this.
+   Out: the bits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuGetBits
 unsigned int _ipuGetBits(_sceMpegDecoder *dec, int n)  {
     unsigned int cmd;

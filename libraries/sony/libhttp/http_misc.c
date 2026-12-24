@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_misc.c */
-/* Source: decompiled for this project from the game's code, on open-bn's sceHTTPClient layout; no donor code. */
+/* Source: decompiled for this project from the game's code, on open-bn's sceHTTPClient layout; no donor code.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): cleaning up a response, a client's last errors, and releasing the
    library's alarm and semaphore. The names are the game's symbol lists' (Monster Hunter's symbols). */
 #include "http/scehttp_2.h"
@@ -16,6 +17,9 @@ int sceHTTPCleanUpResponse(struct sceHTTPClient *conn) {
     return cleanup_response(conn, 1);
 }
 
+/* Gives the network error number from a connection's last socket call, or -1 when no connection is given.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int sceHTTPGetSocketError(struct sceHTTPClient *conn) {
     if (conn == 0) {
         return -1;
@@ -23,6 +27,9 @@ int sceHTTPGetSocketError(struct sceHTTPClient *conn) {
     return conn->socket_error;
 }
 
+/* Gives the error number from the last lookup of a server's name, or -1 when no connection is given.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
     if (conn == 0) {
         return -1;
@@ -30,17 +37,26 @@ int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
     return conn->resolve_error;
 }
 
+/* Stops the timer that sceHTTPLibGetTime uses to keep the time, if it is running.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void sceHTTPLibReleaseDateTimer(void) {
     if (date_timer != -1) {
         ReleaseTimerAlarm(date_timer);
     }
 }
 
+/* Shuts down the web library's own memory allocator by deleting its lock. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int lmalloc_terminate(void) {
     lock_terminate();
     return 0;
 }
 
+/* Deletes the lock that keeps the web library's memory allocator to one user at a time, if it was made.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void lock_terminate(void) {
     if (memlock != -1) {
         DeleteSema(memlock);

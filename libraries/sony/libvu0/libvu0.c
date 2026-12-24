@@ -3,12 +3,18 @@
 /* From Kingdom Hearts' decomp (ethteck/kh1, used with the owner's permission): src/lib/libvu0.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/common_8.h"
 #include "sdk/libvu0.h"
 #include "sdk/eeregs_3.h"
 
+/* Works out the sine and cosine of an angle on the VU0 maths co-processor, using a short polynomial that is close
+   enough for drawing. Only the library's own rotation functions call it; the answers are left in VU0's registers for
+   them, which is why it is written in assembly.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KH1ETHTECK src/lib/libvu0.c _sceVu0ecossin
 void _sceVu0ecossin(f32 t)  {
     __asm__ __volatile__("          \n\

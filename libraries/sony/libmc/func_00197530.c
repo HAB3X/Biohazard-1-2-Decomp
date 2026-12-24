@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define func_00197510 frombcd
 #define func_00197530 convertfrombcd
 #include "http/m2c.h"
@@ -12,7 +13,9 @@
 u8 func_00197510(u8);
 
 
-/* extern */
+/* extern
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_00197530.c func_00197530
 void func_00197530(void *arg0) {
     M2C_FIELD(arg0, u8 *, 7) = func_00197510(M2C_FIELD(arg0, u8 *, 7));

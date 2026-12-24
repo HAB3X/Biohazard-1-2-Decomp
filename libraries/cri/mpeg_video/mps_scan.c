@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define mpsdmx_Finish MPSGET_Finish
 #include "cri/mps_ob.h" /* Outbreak's layout */
@@ -13,7 +14,9 @@
 extern MpsWork *mps_work;
 
 /* matching construct: hand search — returns the validation result on the success path (keeps it live in v0,
-   so the copy uses v1/a0); the error path returns no value, as in the implicit-int original */
+   so the copy uses v1/a0); the error path returns no value, as in the implicit-int original
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_GetPackHd
 int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out)  {
     int result;
@@ -98,7 +101,9 @@ void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len);
 void mpsdec_DecPketHd(MpsPesInf *out, unsigned char *p, int *len, int mode);
 
 /* Decodes the header at p by its start code kind (left in *kind, the bytes taken in *len); 1 for a pack or
-   system header, 0 for a packet or no header. */
+   system header, 0 for a packet or no header.
+   Games: Both games.
+   Versions: Japanese. */
 int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kind) {
     int ret;
     unsigned int k;
@@ -124,7 +129,9 @@ int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kin
 }
 
 /* Reads a pack header: the stream is MPEG-1 when its first two bits are 0; the 33-bit clock reference is kept as bits
-   32 to 2 in the second word. */
+   32 to 2 in the second word.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePack
 void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
     unsigned int cur, nxt;
@@ -149,7 +156,9 @@ void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
     *len = 12;
 }
 
-/* Reads a system header: its bounds and flags; the per-stream entries are skipped. */
+/* Reads a system header: its bounds and flags; the per-stream entries are skipped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParseSysHd
 void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
     unsigned int cur, nxt;
@@ -184,7 +193,9 @@ void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
 }
 
 /* Reads a PES packet header: stream id and kind, length, P-STD buffer size and the time stamps. mode 2 reads a 16-bit
-   length, any other value a 32-bit one. */
+   length, any other value a 32-bit one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePes
 void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
     unsigned int cur, nxt;
@@ -287,7 +298,9 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
     pes->dataSize = pes->packetLength + headerBase - *len;
 }
 
-/* Decodes a chunk of a system stream: its headers in turn, remembering the last system header of its kind. */
+/* Decodes a chunk of a system stream: its headers in turn, remembering the last system header of its kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c MPS_DecHd and mpsdmx_Decode
 int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, MpsScKind *flags) {
     int size;

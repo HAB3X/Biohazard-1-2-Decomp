@@ -3,10 +3,16 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_setdefdrawenv.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libgraph_5.h"
 
+/* Fills in a default set of drawing settings for a screen of the given size: where the picture and the depth buffer
+   are, the drawing area, and the usual switches. In: `dp`, the settings to fill; `psm`, the colour format; `w`, `h`;
+   `ztest`, `zpsm`, the depth test and depth format. Out: the settings' size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_setdefdrawenv.c sceGsSetDefDrawEnv
 int sceGsSetDefDrawEnv(sceGsDrawEnv1 *dp, short psm, short w, short h, short ztest, short zpsm) {
 	dp->frame1addr = SCE_GS_FRAME_1;

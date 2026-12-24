@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > sfadx_scan4.c */
 /* CRI Sofdec audio element (ADX): making and freeing it, moving data on, finding its end.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: the six names below (high; DW4's code) */
 #define SFADXT_SetOutPan MWSFD_set_child_ADXT_output_pan_adapter_candidate
 #define SFADXT_GetOutPan MWSFD_get_child_ADXT_output_pan_adapter_candidate
@@ -33,7 +34,9 @@ void SFADXT_SetOutVol(SfdPly *hn, int vol);
 int SFADXT_GetOutVol(SfdPly *hn);
 void SFADXT_SetSpeed(SfdPly *h, int speed);
 
-/* Runs the current step on the data in the input buffer; *out is how much there was before. */
+/* Runs the current step on the data in the input buffer; *out is how much there was before.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SupplyData
 int sfadxt_SupplyData(SfdPly *h, int *out) {
     char *addr;
@@ -58,7 +61,9 @@ int sfadxt_SupplyData(SfdPly *h, int *out) {
 }
 
 /* Marks the audio as ended when ADXT is done, when it has failed and condition 26 asks for errors to count, or when the
-   input ended without any audio. Reports ADXT's error as Sofdec's. */
+   input ended without any audio. Reports ADXT's error as Sofdec's.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ChkTermFlg
 void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -103,7 +108,9 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
 }
 
 /* Clears the audio's work, takes the buffer settings and sets the clock's limits from conditions 61 to 66 and 72.
-   Reports an error without buffers. */
+   Reports an error without buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_InitInf
 int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx) {
     SfdRatio pair[4];
@@ -142,7 +149,9 @@ int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx) {
     return 0;
 }
 
-/* Audio element: ends the movie's audio; on a reset the ADXT handle is kept for the next player. */
+/* Audio element: ends the movie's audio; on a reset the ADXT handle is kept for the next player.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Destroy
 int SFADXT_Destroy(SfdPly *h) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -164,7 +173,9 @@ int SFADXT_Destroy(SfdPly *h) {
 }
 
 /* Audio element: starts the movie's audio with the ADXT handle, its stream joint and the pan, volume and speed
-   functions the player calls. */
+   functions the player calls.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Create
 int SFADXT_Create(SfdPly *h) {
     SfdAdxCtx *ctx = &h->adxt;

@@ -7,7 +7,9 @@
 
 void func_001623D0(void);
 
-/* Ends the SUD library. */
+/* Ends the SUD library.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00193510.gcc.c func_00193618
 void func_00193618() {
     func_001623D0();

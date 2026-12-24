@@ -12,6 +12,13 @@ extern int func_0019DBD0(const char *fmt, ...);
 
 
 extern char D_0021A560[];
+
+/* Sends a picture from memory to the graphics chip's own memory (a texture upload). It waits for the chip's data
+   channel to be free, sends the small header that says where the picture goes, then the picture itself. The message
+   in it names it sceGsExecLoadImage. In: `pkt`, the header; `img`, the picture. Out: 0, or -1 when the channel never
+   came free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libdma/func_001938B0.c func_001938B0
 int func_001938B0(void *pkt, void *img) {
     unsigned int i = 0;

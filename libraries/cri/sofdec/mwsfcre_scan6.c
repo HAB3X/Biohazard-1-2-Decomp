@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan6.c */
 /* CRI Sofdec player, creation: making its Sofdec handle.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   Games: Both games. Versions: Japanese. */
 #define E2053002_not_enough_work D_00220418
 #define E20010703C_mwPlyCreateSofdec_create_error D_00220438
 #define E20010703D_mwPlyCreateSofdec_set_errcb D_00220468
@@ -45,7 +46,9 @@ int mwsfcre_ConvBufFmtFromMwsfd(int format);
 
 /* Gets the buffers a movie player needs (stream, frame, work and file name) and creates its Sofdec handle with the
    decoder's parameters for the movie's kind (1 audio and video, 2 video only on MPEG, 3 video only). The same code as
-   DW4's mwsfcre_CreateSfd, which also allocates the audio buffers only when the output format asks for them. */
+   DW4's mwsfcre_CreateSfd, which also allocates the audio buffers only when the output format asks for them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CreateSfd
 void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     void *cwk1;

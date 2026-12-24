@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_aes.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_aes.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_aes.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_aes.c
 /* This overlay's C already defines these under their address names. */
@@ -13,35 +14,45 @@
 #include "rcom/bsafe_aitype.h"
 #include "rcom/ah.h"
 
-/* Returns the algorithm info type of AES in ECB mode with any key size. */
+/* Returns the algorithm info type of AES in ECB mode with any key size.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_AES_ECB(void **info)
 {
     *info = &AIT_AES_ECB;
     return 0;
 }
 
-/* Returns the algorithm info type of 128-bit AES in ECB mode. */
+/* Returns the algorithm info type of 128-bit AES in ECB mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_AES128_ECB(void **info)
 {
     *info = &AIT_AES128_ECB;
     return 0;
 }
 
-/* Returns the algorithm info type of 192-bit AES in ECB mode. */
+/* Returns the algorithm info type of 192-bit AES in ECB mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_AES192_ECB(void **info)
 {
     *info = &AIT_AES192_ECB;
     return 0;
 }
 
-/* Returns the algorithm info type of 256-bit AES in ECB mode. */
+/* Returns the algorithm info type of 256-bit AES in ECB mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_AES256_ECB(void **info)
 {
     *info = &AIT_AES256_ECB;
     return 0;
 }
 
-/* AES: a 4-byte entry with the block size, 16. */
+/* AES: a 4-byte entry with the block size, 16.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AIT_AESAddInfo(void *key, BsafeInfoCache *cache)
 {
     void *entry;
@@ -52,7 +63,9 @@ int AIT_AESAddInfo(void *key, BsafeInfoCache *cache)
     return B_InfoCacheAddInfo(cache, key, entry);
 }
 
-/* Builds an AHFeedbackCipher already bound to the ECB feedback mode (type 3). */
+/* Builds an AHFeedbackCipher already bound to the ECB feedback mode (type 3).
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AITECBNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     void *found;

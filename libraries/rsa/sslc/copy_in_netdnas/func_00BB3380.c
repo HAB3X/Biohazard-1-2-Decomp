@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB3380.c */
 /* netdnas: records an error in the thread's ring of errors: the packed library, function and reason codes, the file
    name without its folders, and the line. Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error). licence:
-   ssleay (see THIRD_PARTY.md) */
+   ssleay (see THIRD_PARTY.md)
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

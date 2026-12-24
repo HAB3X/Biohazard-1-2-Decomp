@@ -4,12 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Sets how the movie player times its frames (Sofdec condition 44). */
+/* Sets how the movie player times its frames (Sofdec condition 44).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_AdjustGetFrmTiming
 void MWSFD_AdjustGetFrmTiming(MwsfdPly *ply, int value)  {
     SFD_SetCond(ply->sfd, 44, value);

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define setD4_CHCR write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate
 #include "sdk/libipu.h"
@@ -25,6 +26,11 @@
 #define D_ENABLE_CPND 0x10000
 #define IPU_CTRL_IFC_FP_MASK 0xf0
 
+/* Sets the control value of DMA channel 3, which carries unpacked pictures out of the IPU (the movie chip). All DMA
+   is held for a moment and interrupts are off while it is changed, as the hardware requires. In: `chcr`, the new
+   value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c setD3_CHCR
 void setD3_CHCR(unsigned int chcr)  {
     int intr = DIntr();
@@ -35,6 +41,10 @@ void setD3_CHCR(unsigned int chcr)  {
     if (intr) EIntr();
 }
 
+/* Sets the control value of DMA channel 4, which feeds packed movie data into the IPU (the movie chip). All DMA is
+   held for a moment and interrupts are off while it is changed. In: `chcr`, the new value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR
 void setD4_CHCR(unsigned int chcr)  {
     int intr = DIntr();
@@ -45,6 +55,10 @@ void setD4_CHCR(unsigned int chcr)  {
     if (intr) EIntr();
 }
 
+/* Pauses the flow of movie data in and out of the IPU and writes down exactly where it stopped, so that
+   sceIpuRestartDMA can carry on later. In: `env`, where to write it down.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuStopDMA
 void sceIpuStopDMA(sceIpuDmaEnv *env)  {
     setD4_CHCR(1);
@@ -61,6 +75,10 @@ void sceIpuStopDMA(sceIpuDmaEnv *env)  {
     env->ipuctrl = IPU_CTRL;
 }
 
+/* Carries on the flow of movie data that sceIpuStopDMA paused. It backs the input up by the data that was still
+   waiting inside the chip, so nothing is lost. In: `env`, what sceIpuStopDMA wrote down.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuRestartDMA
 void sceIpuRestartDMA(sceIpuDmaEnv *env)  {
     unsigned int bp = env->ipubp & 0x7f;
@@ -84,6 +102,10 @@ void sceIpuRestartDMA(sceIpuDmaEnv *env)  {
     }
 }
 
+/* Waits for the IPU (the movie chip) to finish its command, or checks whether it has. In: `mode`, 0 to wait, 1 to
+   only check; `timeout` is not used. Out: 0 when finished, non-zero when still busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuSync
 int sceIpuSync(int mode, unsigned short timeout)  {
     int busy = 0;

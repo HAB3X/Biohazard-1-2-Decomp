@@ -767,12 +767,12 @@ void yn_dialog_draw(void) {
         break;
     case 1: case 3: case 4: case 10: case 24: case 26: case 48: case 49: case 53: case 55:
         yn_sprite_draw_sub(0x1B, 0, 0);
-        yn_sprite_draw_sub(0x1A, 0, (s16)(-gNetSettingsWork->unk1F * 30));
+        yn_sprite_draw_sub(0x1A, 0, (s16)(-gNetSettingsWork->answer * 30));
         break;
     case 16: case 17: case 18: case 37: case 38: case 39: case 40: case 41:
         yn_sprite_draw_sub(0x1B, 0, 0);
         if (gNetSettingsWork->unk23 != 3) {
-            yn_sprite_draw_sub(0x1A, 0, (s16)(-gNetSettingsWork->unk1F * 30));
+            yn_sprite_draw_sub(0x1A, 0, (s16)(-gNetSettingsWork->answer * 30));
         }
         break;
     case 35:
@@ -1242,7 +1242,7 @@ void yn_keyboard_init(s32 kind, char *text) {
 s32 run_soft_keyboard(void) {
     switch ((s8)SoftKeyboard_move((u8 *)gNetSettingsWork + 0x58, gMenuPadHeld[0], (s16)(gMenuPad.pressed % 0xFFFF))) {
     case 0:
-        D_0023C228 = 1;
+        gKeyboardShown = 1;
         break;
     case 1:
         SoftKeyboard_exit();
@@ -1258,7 +1258,7 @@ s32 run_soft_keyboard(void) {
 /* Marks the on-screen keyboard as not up, so that it is not drawn this frame.
    File 1 JP/US + File 2 only. */
 void clear_keyboard_shown(void) {
-    D_0023C228 = 0;
+    gKeyboardShown = 0;
 }
 
 /* Full-width symbols, digits and letters become their half-width forms; the long-vowel dash and others stay.

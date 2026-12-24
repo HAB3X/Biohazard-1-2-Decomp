@@ -48,9 +48,10 @@ Code whose part nobody knows yet is in `not_sorted_yet`. If you work out where s
 
 - `/* ... */`. Use `//` only for lines the tools read (`// cc:`, `// src:`).
 - Say what the function does in game terms, and why. Don't narrate the code.
-- Two lines of the comment above a function are written by tools, not by hand: the last line says which games build
-  it (`Both games.`, `File 1 only.` or `File 2 only.`), and when the name has a short form, a tag or a Japanese word, the
-  first line spells it out (`sk_pltchange: soft keyboard, change palette.`). See [CHECKS.md](CHECKS.md#labels-over-a-functions-comment).
+- The comment above a function ends with two lines: `Games: Both games.` (or `File 1 only.`, `File 2 only.`), which
+  `tools/game_lines.py` writes and checks, then `Versions: Japanese.`, which you write on to say what differs between
+  versions. Older comments end with the games line alone (`Both games.`); both pass the check. When the name has a
+  short form, a tag or a Japanese word, a tool writes a first line that spells it out (`sk_pltchange: soft keyboard, change palette.`). See [CHECKS.md](CHECKS.md#labels-over-a-functions-comment).
 - Leave the original game's bugs in: `/* @bug: what goes wrong. */`.
 - Anything written only to get the bytes: `/* match: what it forces, and what differs without it. */` directly above.
   Try the natural form first.

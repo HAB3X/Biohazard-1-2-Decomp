@@ -7,18 +7,34 @@
 typedef struct { int (*func)(void *, int *, void *); void *arg; void *gp; } CbB488;
 typedef struct { int f0; int f4; int f8; CbB488 cb[1]; } CbTblB488;
 typedef struct { char pad[0x40]; CbTblB488 *tbl; } ObjB488;
+
+/* Switches the processor's data base register ($gp) to a given value and returns the old one. It is needed around a
+   call into the game's code from the library. Assembly, because C cannot move that register.
+   Games: Both games.
+   Versions: Japanese. */
 static __inline__ void *ChangeGP_B488(void *gp) {
     void *old;
     /* $gp swap: register moves only expressible in asm */
     __asm__ volatile("move %0, $gp\n\tmove $gp, %1" : "=&r"(old) : "r"(gp) : "memory");
     return old;
 }
+
+/* Puts the data base register ($gp) back to a saved value. Assembly, because C cannot move that register.
+   Games: Both games.
+   Versions: Japanese. */
 static __inline__ void SetGP_B488(void *gp) {
     /* $gp restore: register move only expressible in asm */
     __asm__ volatile("move $gp, %0" : : "r"(gp) : "memory");
 }
 // src: SYPHON src/lib/libmpeg/func_0010B488.c _dispatchMpegCallback
 int _dispatchMpegCallback(ObjB488 *o, int *id) __asm__("_sceMpegDispatchMpegCallback");
+
+/* Calls the function the game registered for one kind of movie event (out of data, a picture is ready, an error and
+   so on), if it registered one. In: `o`, the movie; `id`, the event. Out: what the game's function returned, 0 when
+   there is none.
+   Games: Both games.
+   Versions: Japanese. */
+// src: SYPHON src/lib/libmpeg/func_0010B488.c _dispatchMpegCallback
 int _dispatchMpegCallback(ObjB488 *o, int *id) {
     int r = 0;
     if (o != 0) {

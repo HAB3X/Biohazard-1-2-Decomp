@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > func_00135AF0_f2.c */
 /* CRI CVFS files: starting a write.
-   From a matched decomp.me scratch (decomp.me/scratch/iaKiB). */
+   From a matched decomp.me scratch (decomp.me/scratch/iaKiB).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -75,7 +76,9 @@ extern char D_002242D8[];
 void cvFsError(const char *msg);
 
 /* Asks the file's device to write nsct sectors from buf, and returns its answer. 0, after an error report, when the
-   handle is NULL or the device cannot write. */
+   handle is NULL or the device cannot write.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME iaKiB.c cvFsReqWr
 Sint32 cvFsReqWr(CVFS cvfs, Sint32 nsct, void *buf) {
     Sint32 val;

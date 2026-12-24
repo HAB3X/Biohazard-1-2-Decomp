@@ -30,7 +30,9 @@ typedef struct {
 SFD_AUDIO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
-/* Reads an audio stream's codec from a Sofdec header. Returns 0 for another kind of stream or an unknown one. */
+/* Reads an audio stream's codec from a Sofdec header. Returns 0 for another kind of stream or an unknown one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME ltCoc.c SFH_AnlyElemCodecAud
 Sint32 SFH_AnlyElemCodecAud(Sfh sfh, Uint8 stream_id, Sint32 *codec_aud)  {
     SFD_AUDIO_STREAM_HEADER *stream_hdr = getElemInfPtr(sfh, stream_id);

@@ -21,7 +21,9 @@ typedef union {
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 
 /* Reads the quadword at addr through $vf1 and puts $vi1 and $vf1 back. Only VU0's own instructions reach its registers,
-   so each step is one of them. */
+   so each step is one of them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: CRASHWOC src/sdk/sce/devvu1.c sceVu0MemReadQ
 Vu1RegData sceVu0MemReadQ(u_short addr) {
     Vu1RegData data;

@@ -1,17 +1,22 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > m2vhdec_scan.c */
 /* CRI M2V movie decoder: reading the headers of an MPEG-2 video stream.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vhdec.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vhdec.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/cri_adxt.h"
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c resetQuantiserMatrix
 void resetQuantiserMatrix(Mpeg2Ext *h) {
 }
 
-/* Works out the picture's size in macroblocks, its padded size and the colour planes' size. */
+/* Works out the picture's size in macroblocks, its padded size and the colour planes' size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcHvSize
 void calcHvSize(Mpeg2Ext *h) {
     int width = (h->horizontal_size_extension << 12) | h->horizontal_size_value;
@@ -36,7 +41,9 @@ void calcHvSize(Mpeg2Ext *h) {
 extern int D_002200E0[]; /* the DC predictor's reset value by intra_dc_precision: 0x80 .. 0x400 */
 extern int D_002200F0[]; /* the intra DC multiplier by intra_dc_precision: 8 .. 1 */
 
-/* Works out the values that follow from the picture coding extension. */
+/* Works out the values that follow from the picture coding extension.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcPictureCodingExt
 void calcPictureCodingExt(Mpeg2Ext *h) {
     if (h->picture_structure == 3) {
@@ -50,7 +57,9 @@ void calcPictureCodingExt(Mpeg2Ext *h) {
     h->intra_dc_mult = D_002200F0[h->intra_dc_precision];
 }
 
-/* Copies the decoded picture's header fields into the attributes handed to callers. */
+/* Copies the decoded picture's header fields into the attributes handed to callers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_SetPicAtr
 void m2vhdec_SetPicAtr(M2vObj *hn) {
     Mpeg2Ext *h = &hn->ext;
@@ -85,7 +94,9 @@ char *parseGsc(M2vObj *hn, char *p);
 char *parsePsc(M2vObj *hn, char *p);
 int MPV_GoNextDelimSj(SfdSj *sj);
 
-/* Parses the headers at the front of the video input, one start code at a time, until the data runs out. */
+/* Parses the headers at the front of the video input, one start code at a time, until the data runs out.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_ParseSj
 void m2vhdec_ParseSj(M2vObj *ctx, SfdSj *sj) {
     SfdSjChunk ck;
@@ -195,7 +206,9 @@ extern const int tbl_block_count[4];
 extern const double val_picrate[];
 extern const double val_dar[];
 
-/* Reads the sequence end code: counts it and clears the extension state. Returns the address after the code. */
+/* Reads the sequence end code: counts it and clears the extension state. Returns the address after the code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseSec
 char *parseSec(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -224,7 +237,9 @@ char *parseSec(M2vObj *ctx, char *buf) {
 }
 
 /* Hands n bytes of user data to the stream the current header level selects, in up to two chunks, and runs
-   its callback; at level 3 they are also copied (as many as fit) into the picture user buffer. */
+   its callback; at level 3 they are also copied (as many as fit) into the picture user buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_PutUsrDat
 void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
     int idx = ctx->ext.header_level;
@@ -256,7 +271,9 @@ void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
     }
 }
 
-/* Reads user data up to the next start code and hands it on; returns the address after it. */
+/* Reads user data up to the next start code and hands it on; returns the address after it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseUdsc
 char *parseUdsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -300,7 +317,9 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Decodes the picture header at the front of the stream joint into the handle's picture attributes. */
+/* Decodes the picture header at the front of the stream joint into the handle's picture attributes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_DecodePicAtr
 void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
     if (M2VLIB_CheckHn(hn) != 0) {
@@ -312,7 +331,9 @@ void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
 }
 
 /* Reads a sequence header: size, rate and quantiser matrices (skipped), then the values that follow from the size.
-   This and the next two readers neither check the extension state nor count bad values, which DW4's do. */
+   This and the next two readers neither check the extension state nor count bad values, which DW4's do.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseShc
 char *parseShc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -360,7 +381,9 @@ char *parseShc(M2vObj *ctx, char *buf) {
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Reads a group of pictures header. */
+/* Reads a group of pictures header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseGsc
 char *parseGsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -394,7 +417,9 @@ char *parseGsc(M2vObj *ctx, char *buf) {
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Reads a picture header: its coding type and the motion vector codes of the types that have them. */
+/* Reads a picture header: its coding type and the motion vector codes of the types that have them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parsePsc
 char *parsePsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -443,7 +468,9 @@ char *parsePsc(M2vObj *ctx, char *buf) {
 
 /* Reads one extension: the identifier, then the fields of the sequence (1), display (2), quantiser matrix (3),
    copyright (4), scalable (5), picture display (7), picture coding (8), spatial scalable (9) or temporal scalable
-   (10) extension. */
+   (10) extension.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseEsc
 char *parseEsc(M2vObj *ctx, char *buf) {
     Mpeg2Ext *h = &ctx->ext;
@@ -627,7 +654,9 @@ char *parseEsc(M2vObj *ctx, char *buf) {
    that is 1, square samples) and the sample aspect ratio (1 for square samples; else the display ratio times the
    display size's width over its height, or the picture size's when no display size was sent). DW4's build has
    no such step: its calcDarSar is empty.
-   Both games. */
+   Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void derive_M2V_aspect_ratios(Mpeg2Ext *h) {
     double dar;
 

@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imey.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 u8 tab_2to3[30] = {
@@ -16,7 +17,9 @@ u8 dic_name[128] = "ask3.dic";
 
 int strcpy();
 
-/* Looks up word class n (1 to 30) in tab_2to3; -1 for another one. */
+/* Looks up word class n (1 to 30) in tab_2to3; -1 for another one.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249D20
 int syn_2to3(int n) {
     n--;
@@ -26,7 +29,9 @@ int syn_2to3(int n) {
     return tab_2to3[n];
 }
 
-/* Request: sets the dictionary's file name. */
+/* Request: sets the dictionary's file name.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249D60
 int apis_dicname(int *a) {
     strcpy(dic_name, a[0]);

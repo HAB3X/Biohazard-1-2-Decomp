@@ -15,7 +15,9 @@ extern int __sce_sema_id;
 extern int lock_owner;
 extern int lock_count;
 
-/* Takes the heap's lock; the thread that holds it can take it again. */
+/* Takes the heap's lock; the thread that holds it can take it again.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_lock
 void __malloc_lock(struct _reent *ptr) {
 	int tid = GetThreadId();
@@ -29,7 +31,9 @@ void __malloc_lock(struct _reent *ptr) {
 	}
 }
 
-/* Gives the heap's lock back when every __malloc_lock has had its __malloc_unlock. */
+/* Gives the heap's lock back when every __malloc_lock has had its __malloc_unlock.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_unlock
 void __malloc_unlock(struct _reent *ptr) {
 	if (--lock_count == 0) {

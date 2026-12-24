@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/sif.h"
@@ -118,6 +119,10 @@ int _sceFsWaitS(int cmd);
 
 void _sceFsSigSema(void);
 
+/* Moves the read/write position in an open file. In: `fd`; `offset`, how far; `whence`, from the start, the current
+   place or the end. Out: the new position, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek
 int sceLseek(int fd, int offset, int whence)  {
     _sceFsIob *io = get_iob(fd);
@@ -170,6 +175,10 @@ int sceLseek(int fd, int offset, int whence)  {
     return result;
 }
 
+/* Writes bytes from memory to an open file. The IOP copies whole aligned blocks straight from memory, so the few odd
+   bytes at the front are sent inside the request itself. Out: how many were written, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceWrite
 int sceWrite(int fd, const void *buf, int size)  {
     _sceFsIob *io = get_iob(fd);
@@ -240,6 +249,10 @@ int sceWrite(int fd, const void *buf, int size)  {
     return result;
 }
 
+/* Moves the read/write position in an open file, for files bigger than 2 GB. Out: the new position, or below 0 on
+   error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek64
 long long sceLseek64(int fd, long long offset, int whence)  {
     _sceFsIob *io = get_iob(fd);

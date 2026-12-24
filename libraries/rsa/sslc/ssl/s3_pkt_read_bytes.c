@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_pkt_read_bytes.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c).
    ssl3_read_bytes: returns bytes of the wanted record type, handling alerts, change cipher spec, hello requests and
-   renegotiation on the way. */
+   renegotiation on the way.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -85,7 +86,9 @@ extern char D_0071E150[];
 #line 733
 
 /* @bug: on renegotiation the new state is chosen by new_session OR SSL_ST_BEFORE, which is never zero, so it is
-   always SSL_ST_ACCEPT, even on a client. SSLeay has the same precedence slip. */
+   always SSL_ST_ACCEPT, even on a client. SSLeay has the same precedence slip.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ssl3_read_bytes(s, type, buf, len)
 SSL *s;
 int type;

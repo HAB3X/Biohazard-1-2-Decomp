@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxdcd.c */
 /* CRI ADX: reading headers and decoding 4-bit blocks.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdcd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdcd.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 #include "cri/string_2.h"
 
@@ -25,7 +26,9 @@ extern int adx_decode_output_mono_flag;
 extern char D_0021B860[];
 
 /* Finds the next ADX mark (0x8000, big-endian) on an even place; sets *pos to it and returns 0, or -1 when there is
-   none. */
+   none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_ScanInfoCode
 int ADX_ScanInfoCode(unsigned char *buf, int size, short *pos) {
     int i;
@@ -52,7 +55,9 @@ int ADX_ScanInfoCode(unsigned char *buf, int size, short *pos) {
 }
 
 /* 1 when the buffer holds an ADX header that ends with the (c)CRI mark; the data offset then goes to *ofst. Needs
-   0x8000 bytes of data. */
+   0x8000 bytes of data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_IsAdxFmt
 int ADX_IsAdxFmt(unsigned char *hdr, int size, short *ofst) {
     int hdrlen;
@@ -80,7 +85,9 @@ int ADX_IsAdxFmt(unsigned char *hdr, int size, short *ofst) {
 }
 
 /* Reads the fixed part of an ADX header: where the data starts, the type, the bits per sample, the block length, the
-   channels, the sample rate and the samples in all and in a block. -1 for too little data, -2 for no ADX mark. */
+   channels, the sample rate and the samples in all and in a block. -1 for too little data, -2 for no ADX mark.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfo
 int ADX_DecodeInfo(unsigned char *hdr, int len, short *ofst, signed char *type, signed char *bps,
                    signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl) {
@@ -105,7 +112,9 @@ int ADX_DecodeInfo(unsigned char *hdr, int len, short *ofst, signed char *type, 
     return 0;
 }
 
-/* Reads the cutoff frequency of the prediction. */
+/* Reads the cutoff frequency of the prediction.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExADPCM2
 int ADX_DecodeInfoExADPCM2(unsigned char *hdr, int size, short *cof) {
     const unsigned short *words = (const unsigned short *)hdr;
@@ -122,7 +131,9 @@ int ADX_DecodeInfoExADPCM2(unsigned char *hdr, int size, short *cof) {
     return 0;
 }
 
-/* Reads the header version and the flags, which tell whether the sound has a key. */
+/* Reads the header version and the flags, which tell whether the sound has a key.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExVer
 int ADX_DecodeInfoExVer(unsigned char *hdr, int size, unsigned char *ver, unsigned char *flag) {
     const unsigned short *words = (const unsigned short *)hdr;
@@ -140,7 +151,9 @@ int ADX_DecodeInfoExVer(unsigned char *hdr, int size, unsigned char *ver, unsign
     return 0;
 }
 
-/* Reads the two samples before the start of each channel, in headers of version 4 and up; 0 in older ones. */
+/* Reads the two samples before the start of each channel, in headers of version 4 and up; 0 in older ones.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExIdly
 int ADX_DecodeInfoExIdly(unsigned char *hdr, int size, unsigned short *dly1, unsigned short *dly2) {
     const unsigned short *words = (const unsigned short *)hdr;
@@ -175,7 +188,9 @@ int ADX_DecodeInfoExIdly(unsigned char *hdr, int size, unsigned short *dly1, uns
 
 /* Reads the loop part of a version 3 (at 0x14) or version 4 (at 0x20) header: the samples inserted before the loop, the
    loop count (only a single loop is accepted, else -2), the loop type and the loop's start and end in samples and in
-   bytes. */
+   bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExLoop
 int ADX_DecodeInfoExLoop(unsigned char *hdr, int size, int *ins_nsmpl, short *nloop, short *type, int *spos, int *sofst,
                          int *epos, int *eofst) {
@@ -228,7 +243,9 @@ int ADX_DecodeInfoExLoop(unsigned char *hdr, int size, int *ins_nsmpl, short *nl
     return 0;
 }
 
-/* Reads the length of the end block (mark 0x8001). */
+/* Reads the length of the end block (mark 0x8001).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeFooter
 int ADX_DecodeFooter(unsigned char *hdr, int size, short *ofst) {
     const unsigned short *words = (const unsigned short *)hdr;
@@ -243,7 +260,9 @@ int ADX_DecodeFooter(unsigned char *hdr, int size, short *ofst) {
 }
 
 /* The length of a header, padded so that header and ofst together fill whole units of blk; type 0 is the one without a
-   loop part. */
+   loop part.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_CalcHdrInfoLen
 int ADX_CalcHdrInfoLen(int type, int len, int ofst, unsigned int blk) {
     if (type == 0) {
@@ -254,7 +273,9 @@ int ADX_CalcHdrInfoLen(int type, int len, int ofst, unsigned int blk) {
 
 /* Decodes nblk 18-byte blocks of 4-bit ADX into obuf; dly holds the two previous samples, and the scale is scrambled
    with the key stream in *seed (mul, add). Stops early at the first end block (scale top bit set) and returns the
-   blocks done. */
+   blocks done.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeMono4
 int ADX_DecodeMono4(unsigned char *ibuf, int nblk, short *obuf, short *dly, short k0, short k1,
                     unsigned short *seed, short mul, short add) {
@@ -305,7 +326,9 @@ int ADX_DecodeMono4(unsigned char *ibuf, int nblk, short *obuf, short *dly, shor
 }
 
 /* Stereo 4-bit ADX mixed down to mono: decodes both channels like ADX_DecodeSte4AsSte does and writes (l + r) * 0.7 to
-   both outputs. */
+   both outputs.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4AsMono
 int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, short *obufr, short *dlyr,
                  short k0, short k1, unsigned short *seed, short mul, short add) {
@@ -390,7 +413,9 @@ int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dly
 
 /* Stereo 4-bit ADX: each block pair is a left block followed by a right block, both scales scrambled with the key
    stream in *seed. Writes the two channels to obufl and obufr; returns early (with the blocks done) at an end
-   block. */
+   block.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4AsSte
 int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, short *obufr, short *dlyr,
                  short k0, short k1, unsigned short *seed, short mul, short add) {
@@ -471,7 +496,9 @@ int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl
     return nblk;
 }
 
-/* Decodes stereo blocks, as stereo or mixed down to mono by the switch below. */
+/* Decodes stereo blocks, as stereo or mixed down to mono by the switch below.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4
 int ADX_DecodeSte4(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, short *obufr, short *dlyr,
                  short k0, short k1, unsigned short *seed, short mul, short add) {
@@ -481,7 +508,9 @@ int ADX_DecodeSte4(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, sho
     return ADX_DecodeSte4AsMono(ibuf, nblk, obufl, dlyl, obufr, dlyr, k0, k1, seed, mul, add);
 }
 
-/* Switches the mix of stereo sounds down to mono. */
+/* Switches the mix of stereo sounds down to mono.
+   Games: Both games.
+   Versions: Japanese. */
 void ADX_SetDecodeSteAsMonoSw(int sw) {
     adx_decode_output_mono_flag = sw;
 }

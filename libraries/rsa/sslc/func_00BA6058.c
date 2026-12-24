@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA6058.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_sub_word: subtracts one unsigned word from a signed number, in place. Derived from SSLeay / OpenSSL (notice
-   below). */
+   below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
  * licence: ssleay (see THIRD_PARTY.md) */

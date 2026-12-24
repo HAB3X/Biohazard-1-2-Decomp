@@ -5,7 +5,9 @@
 
 extern char htci_root_dir[];
 
-/* The root folder that htCiSetRootDir sets. */
+/* The root folder that htCiSetRootDir sets.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdlib.c fn_12_38DBC
 char *func_0013C758(void) {
     return htci_root_dir;

@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > system > dtx.c */
 /* CRI DTX: blocks of data passed back and forth between the main processor and the IOP; the calls that create and
    end a transfer.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtx.c.
+   Games: Both games. Versions: Japanese. */
 #define dtx_rpc_client dtx_cd
 #include "cri/stdio_2.h"
 #include "cri/string_2.h"
@@ -41,7 +42,9 @@ extern int dtx_sbuf[64];
 extern int dtx_rbuf[64];
 extern char Hello_from_EE_d[];
 
-/* Has the IOP create its side of a transfer; returns the IOP's handle. */
+/* Has the IOP create its side of a transfer; returns the IOP's handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_create_rmt
 int dtx_create_rmt(unsigned int id, char *eewk, int iopwk, int wklen) {
     dtx_sbuf[0] = id;
@@ -52,20 +55,26 @@ int dtx_create_rmt(unsigned int id, char *eewk, int iopwk, int wklen) {
     return dtx_rbuf[0];
 }
 
-/* Has the IOP end its side of a transfer. */
+/* Has the IOP end its side of a transfer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_destroy_rmt
 void dtx_destroy_rmt(int server) {
     dtx_sbuf[0] = server;
     sceSifCallRpc(&dtx_rpc_client, 3, 0, dtx_sbuf, 4, dtx_rbuf, 0, 0, 0);
 }
 
-/* Receive function of a transfer without one: counts the calls. */
+/* Receive function of a transfer without one: counts the calls.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_def_rcvcbf
 void dtx_def_rcvcbf(void *obj, void *buf, int size) {
     dtx_def_rcvcbf_cnt++;
 }
 
-/* Send function of a transfer without one: fills the block with 0xAA and a greeting with a running number. */
+/* Send function of a transfer without one: fills the block with 0xAA and a greeting with a running number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_def_sndcbf
 void dtx_def_sndcbf(void *obj, void *buf, int size) {
     int i;
@@ -76,7 +85,9 @@ void dtx_def_sndcbf(void *obj, void *buf, int size) {
     dtx_def_sndcbf_cnt++;
 }
 
-/* Takes the send and receive functions out of a transfer. */
+/* Takes the send and receive functions out of a transfer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Close
 void DTX_Close(DtxObj *dtx) {
     dtx->recv = 0;
@@ -85,7 +96,9 @@ void DTX_Close(DtxObj *dtx) {
     dtx->send_obj = 0;
 }
 
-/* Waits until a transfer is at rest, ends the IOP's side and clears the handle. */
+/* Waits until a transfer is at rest, ends the IOP's side and clears the handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Destroy
 void DTX_Destroy(DtxObj *dtx) {
     dtx->flag = 0;
@@ -102,7 +115,9 @@ int dtx_urpc_obj[64] = {0};
 void SJCRS_Lock(void);
 void SJCRS_Unlock(void);
 
-/* Answers the IOP's DTX calls: creating and destroying transfers, and the user functions 0x400 and up. */
+/* Answers the IOP's DTX calls: creating and destroying transfers, and the user functions 0x400 and up.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_rpc_func
 void *dtx_rpc_func(unsigned int command, void *buf, int size) {
     int *data = buf;

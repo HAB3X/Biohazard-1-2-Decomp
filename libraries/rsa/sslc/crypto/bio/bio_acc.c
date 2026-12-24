@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bio_acc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_acc.c).
    BIO accessors, which are macros in SSLeay and functions in SSL-C: the retry flags, the callback and the method's
-   name and type. */
+   name and type.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* crypto/bio/bio_acc.c */
 
 /* SSL-C: the BIO accessors, macros of bio.h in SSLeay, are functions here. */

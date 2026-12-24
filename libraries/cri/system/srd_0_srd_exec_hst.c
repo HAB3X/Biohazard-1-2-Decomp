@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > system > srd_0_srd_exec_hst.c */
 /* CRI sector reader (SRD): a read from the host PC.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/srd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/srd.c.
+   Games: Both games. Versions: Japanese. */
 #define SVM_LockDev SVM_LockRsc
 #define SVM_UnlockDev SVM_UnlockRsc
 #include "sdk/libkernl.h"
@@ -33,7 +34,9 @@ extern volatile int srd_debug_rded_cnt;
 void srd_wait_hst(SrdObj *srd);
 
 /* One step of a read from the host: gives a read up when asked to, starts one that was asked for, or looks whether it
-   is done. */
+   is done.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_exec_hst
 void srd_exec_hst(SrdObj *srd) {
     long ret;

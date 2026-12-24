@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > func_00136068_f2.c */
 /* CRI CVFS files: how much was transferred.
-   From a matched decomp.me scratch (decomp.me/scratch/CNbD4). */
+   From a matched decomp.me scratch (decomp.me/scratch/CNbD4).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -75,7 +76,9 @@ extern char f2_D_002245C0[];
 void cvFsError(const char *msg);
 
 /* How much of the file's last request its device has transferred. 0, after an error report, when the handle is NULL or
-   the device has no such function. */
+   the device has no such function.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME CNbD4.c cvFsGetNumTr
 Sint32 cvFsGetNumTr(CVFS cvfs) {
     Sint32 val;

@@ -12,7 +12,9 @@ extern Sock D_00518A08[];
 extern int func_002BB898(int);
 extern int sceDbcDeleteSocket(int);
 
-/* Closes a socket and frees its entry; returns 0 when the entry is not in use. */
+/* Closes a socket and frees its entry; returns 0 when the entry is not in use.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB8C8.c _sceMcCoreDeleteSocket (with Outbreak's socket entry size)
 int _sceMcCoreDeleteSocket(int i) {
     if (func_002BB898(i) == 0) return 0;

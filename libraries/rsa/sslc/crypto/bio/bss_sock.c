@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_sock.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_sock.c).
-   The socket BIO's control call; non-blocking mode goes through SSL-C's SIO layer. */
+   The socket BIO's control call; non-blocking mode goes through SSL-C's SIO layer.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/bio/bss_sock.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -98,7 +99,9 @@ BIO *bi;
 
 int sock_free();
 
-/* fork RCOM: BIO_C_SET_NBIO goes through the SIO_* layer (rcom/sio.h) */
+/* fork RCOM: BIO_C_SET_NBIO goes through the SIO_* layer (rcom/sio.h)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_ctrl
 long sock_ctrl(b, cmd, num, ptr)
 

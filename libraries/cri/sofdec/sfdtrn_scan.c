@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdtrn_scan.c */
 /* CRI Sofdec elements (SFTRN): building a handle's chain of elements and calling them.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtrn.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtrn.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sftrn_BuildSystem(SfdPly *hn, SfdTrnConfig *config);
@@ -15,7 +16,9 @@ void sftrn_ConnTrnBufU(SfdPly *hn, int from, int to);
 void sftrn_ConnBufTrn(SfdPly *hn, int from, int to);
 
 /* Connects the elements from the supply on, by what comes first: a system stream, video alone, audio alone or user data
-   alone. Turns off the parts that are missing; -1 when there is nothing to play. */
+   alone. Turns off the parts that are missing; -1 when there is nothing to play.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildAll
 int sftrn_BuildAll(SfdPly *hn, SfdTrnConfig *config) {
     if (config->fns[1] != 0) {
@@ -44,7 +47,9 @@ int sftrn_BuildAll(SfdPly *hn, SfdTrnConfig *config) {
     return 0;
 }
 
-/* Connects the system part to the video, the audio and the user output, and turns off what is missing. */
+/* Connects the system part to the video, the audio and the user output, and turns off what is missing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildSystem
 void sftrn_BuildSystem(SfdPly *hn, SfdTrnConfig *config) {
     sftrn_ConnBufTrn(hn, 0, 1);
@@ -68,7 +73,9 @@ void sftrn_BuildSystem(SfdPly *hn, SfdTrnConfig *config) {
     }
 }
 
-/* Calls one function of each of a handle's elements, until one fails. */
+/* Calls one function of each of a handle's elements, until one fails.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_CallTrSetup
 int SFTRN_CallTrSetup(void *sfd, int k) {
     SfdPly *hn = sfd;
@@ -88,7 +95,9 @@ int SFTRN_CallTrSetup(void *sfd, int k) {
     return r;
 }
 
-/* Calls one function of one element; 0 when the handle has no such element. */
+/* Calls one function of one element; 0 when the handle has no such element.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_CallTrtTrif
 int SFTRN_CallTrtTrif(void *sfd, int index, int k, int a, int b) {
     SfdPly *hn = sfd;

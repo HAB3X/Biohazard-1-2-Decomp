@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 #define func_0017EE70 release_char_motion_stores
 #define func_0017FD90 release_extra_motion_stores
 #define func_00180580 release_global_motion_stores
@@ -17,7 +18,9 @@ M2C_UNK func_00180580();
 M2C_UNK func_00180C50();
 M2C_UNK func_00180FA0();
 
-/* Frees the motion stores of every kind: global, character, extra, paired and scene. */
+/* Frees the motion stores of every kind: global, character, extra, paired and scene.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600
 void release_global_character_additional_and_scene_motion_stores_candidate(void) {
     func_00180580();

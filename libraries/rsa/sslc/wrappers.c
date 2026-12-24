@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > wrappers.c */
 /* RSA's SSL-C as linked into NETHTTP.BIN: one-call wrappers and small helpers (ASN.1, BIO, EVP, OBJ, X509,
    stacks). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these functions
-   read. */
+   read.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 const char *OBJ_nid2sn(int n);
 int OBJ_obj2nid(void *o);

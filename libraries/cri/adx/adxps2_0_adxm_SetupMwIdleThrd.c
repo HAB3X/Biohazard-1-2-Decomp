@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_SetupMwIdleThrd.c */
 /* CRI ADX on the PS2: the two idle threads.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   Games: Both games. Versions: Japanese. */
 #define _StartThread StartThread
 /* likely: adxm_SetupUsrIdleThrd (high; adxm_SetupMwIdleThrd's code for adxm_usridle_proc) */
 #define adxm_SetupUsrIdleThrd create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate
@@ -24,7 +25,9 @@ int adxm_SuspendThread(int threadId);
 void adxm_mwidle_thrd(void *arg);
 void adxm_usridle_proc(void *arg);
 
-/* Creates the middleware idle thread with a 0x2000-byte stack, starts it, gives it its own priority and suspends it. */
+/* Creates the middleware idle thread with a 0x2000-byte stack, starts it, gives it its own priority and suspends it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupMwIdleThrd
 void adxm_SetupMwIdleThrd(void) {
     struct ThreadParam param;
@@ -41,7 +44,9 @@ void adxm_SetupMwIdleThrd(void) {
     adxm_mwidle_thid; /* match: as above */
 }
 
-/* As adxm_SetupMwIdleThrd, for the user idle thread. */
+/* As adxm_SetupMwIdleThrd, for the user idle thread.
+   Games: Both games.
+   Versions: Japanese. */
 void adxm_SetupUsrIdleThrd(void) {
     struct ThreadParam param;
     param.entry = adxm_usridle_proc;

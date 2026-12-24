@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_infocache.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_infocache.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_infocache.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
 /*
@@ -8,14 +9,19 @@
  */
 #include "rcom/bsafe.h"
 
-/* Sets up an empty info cache. */
+/* Sets up an empty info cache.
+   Games: File 2 only.
+   Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0/bsafe_infocache.c
 void B_InfoCacheConstructor(BsafeInfoCache *cache)
 {
     B_MemoryPoolConstructor(&cache->pool);
     T_memset(&cache->itemCount, 0, 8);
 }
 
-/* Adds a {key, value} pair to the list, growing it by one; the keys are not checked for a double. */
+/* Adds a {key, value} pair to the list, growing it by one; the keys are not checked for a double.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
 {
     int status = B_MemoryPoolRealloc(&cache->pool, (void **)&cache->items,
@@ -28,7 +34,9 @@ int B_InfoCacheAddInfo(BsafeInfoCache *cache, void *key, void *value)
     return 0;
 }
 
-/* Finds the first value stored under key; BE_NOT_SUPPORTED when there is none. */
+/* Finds the first value stored under key; BE_NOT_SUPPORTED when there is none.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
 {
     unsigned int i;
@@ -42,7 +50,9 @@ int B_InfoCacheFindInfo(BsafeInfoCache *cache, void *outValue, void *key)
     return BE_NOT_SUPPORTED;
 }
 
-/* Empties the cache and frees what its pool owns. */
+/* Empties the cache and frees what its pool owns.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_InfoCacheReset(BsafeInfoCache *cache)
 {
     B_MemoryPoolReset(&cache->pool);

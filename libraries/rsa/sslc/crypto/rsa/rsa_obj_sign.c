@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_obj_sign.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj_sign.c).
-   RSA_sign: wraps a digest in a DigestInfo for its type and signs it. */
+   RSA_sign: wraps a digest in a DigestInfo for its type and signs it.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -20,7 +21,9 @@ extern char D_0071D7F0[];
 
 extern char D_0071D800[];
 
-/* RSA_sign: maps the digest NID to its OID, then PK_encode_pkcs1_digest and PK_sign. */
+/* RSA_sign: maps the digest NID to its OID, then PK_encode_pkcs1_digest and PK_sign.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_sign.c RSA_sign
 int RSA_sign(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret, unsigned int *siglen, RSA *rsa) {
     int result = -1;

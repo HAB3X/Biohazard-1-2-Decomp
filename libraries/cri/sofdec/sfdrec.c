@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec.c */
 /* CRI Sofdec seeking (SFSEE): the state of the analysis a seek needs.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Prepares the movie only to read its header and rates. An invalid handle is an error. */
+/* Prepares the movie only to read its header and rates. An invalid handle is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_StartHeadAnaly
 void SFD_StartHeadAnaly(SfdPly *h) {
     if (SFLIB_CheckHn(h) != 0) {
@@ -15,7 +18,9 @@ void SFD_StartHeadAnaly(SfdPly *h) {
     SFPL2_Standby(h);
 }
 
-/* Whether the seek record's analysis has ended. */
+/* Whether the seek record's analysis has ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_IsHeadAnalyEnd
 void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running) {
     int state = record->state;
@@ -26,7 +31,9 @@ void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running) {
     *running = state;
 }
 
-/* Whether the audio's rate is still to come; *status says whether the movie has audio. */
+/* Whether the audio's rate is still to come; *status says whether the movie has audio.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_IsAudioAnalyzing
 int sfsee_IsAudioAnalyzing(SfdPly *hn, SfdRecAudio *rate, int *status) {
     int result;
@@ -41,7 +48,9 @@ int sfsee_IsAudioAnalyzing(SfdPly *hn, SfdRecAudio *rate, int *status) {
     return 0;
 }
 
-/* Whether the video's rate is still to come; *status says whether the movie has video. */
+/* Whether the video's rate is still to come; *status says whether the movie has video.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_IsVideoAnalyzing
 int sfsee_IsVideoAnalyzing(SfdPly *hn, SfdRecVideo *rate, int *status) {
     int result;
@@ -56,19 +65,25 @@ int sfsee_IsVideoAnalyzing(SfdPly *hn, SfdRecVideo *rate, int *status) {
     return 0;
 }
 
-/* Whether the movie is a system stream. */
+/* Whether the movie is a system stream.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_IsMpsStream
 int sfsee_IsMpsStream(SfdPly *hn) {
     return SFTRN_IsSetup(hn, 1) != 0;
 }
 
-/* Would look a time up in a table of positions; the library has no code for it and gives 0. */
+/* Would look a time up in a table of positions; the library has no code for it and gives 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_SearchTimeToPos
 void sfsee_SearchTimeToPos(int delegate, int scale, int divisor, int *out) {
     *out = 0;
 }
 
-/* Would look a position up in a table of times; the library has no code for it and gives 0. */
+/* Would look a position up in a table of times; the library has no code for it and gives 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_SearchPosToTime
 void sfsee_SearchPosToTime(int delegate, int value, int *out, int *out_scale) {
     *out = 0;

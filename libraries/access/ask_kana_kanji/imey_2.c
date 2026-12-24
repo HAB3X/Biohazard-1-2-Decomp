@@ -5,7 +5,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imey.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_ver.h"
@@ -49,7 +50,9 @@ int bunsetu_len();
 void khmem_raw();
 
 /* Request 33: makes the chosen clause a character longer and converts again from there. Copies the clause to a[0] and
-   the text after it to a[1]; returns its number of candidates, 0 at the end of the text. */
+   the text after it to a[1]; returns its number of candidates, 0 at the end of the text.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249D90
 int api_khlong(int *a) {
     u8 *clause;
@@ -72,7 +75,9 @@ int api_khlong(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Request 34: the same, a character shorter; 0 when only one is left. */
+/* Request 34: the same, a character shorter; 0 when only one is left.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249E80
 int api_khshort(int *a) {
     u8 *clause;
@@ -95,7 +100,9 @@ int api_khshort(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Request 35: chooses the clause before and copies it out as request 33 does; 0 at the start of the text. */
+/* Request 35: chooses the clause before and copies it out as request 33 does; 0 at the start of the text.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249F60
 int api_backbunsetu(int *a) {
     u8 *clause;
@@ -128,7 +135,9 @@ int api_backbunsetu(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Request 36: chooses the next clause; 0 at the end of the text. */
+/* Request 36: chooses the next clause; 0 at the end of the text.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0024A060
 int api_nextbunsetu(int *a) {
     u8 *clause;
@@ -151,7 +160,9 @@ int api_nextbunsetu(int *a) {
 }
 
 /* Requests 37 to 40: writes the chosen clause as it was typed, in katakana (37), hiragana (38) or the forms 3 and 4 of
-   khmem_raw, and copies it out. */
+   khmem_raw, and copies it out.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0024A130
 int api_khhenkan(int *a) {
     int mode;
@@ -189,7 +200,9 @@ int api_khhenkan(int *a) {
     return 0;
 }
 
-/* A request number without a function. */
+/* A request number without a function.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0024A230
 int api_none(void) {
     return -1;

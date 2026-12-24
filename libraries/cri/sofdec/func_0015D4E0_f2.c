@@ -14,7 +14,9 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 MWSFD_GetFrmSync(MWPLY mwply);
 
-/* The frame sync setting of a player. 0, after an error report, when the handle is not valid. */
+/* The frame sync setting of a player. 0, after an error report, when the handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME QxXsS.c mwPlyGetAdxtHn
 Sint32 mwPlyGetFrmSync(MWPLY mwply) {
     if (!MWSFD_IsEnableHndl(mwply)) {

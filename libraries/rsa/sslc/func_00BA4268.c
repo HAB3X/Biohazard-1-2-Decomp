@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA4268.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
-   BN_num_bits: the number of bits in the number's magnitude. Derived from SSLeay / OpenSSL (notice below). */
+   BN_num_bits: the number of bits in the number's magnitude. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_num_bits).
  * licence: ssleay (see THIRD_PARTY.md) */

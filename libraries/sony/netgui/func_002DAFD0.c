@@ -14,6 +14,10 @@ void EIntr(void);
 void func_00105370(int);
 
 
+/* Deletes the lock that keeps requests to the driver one at a time, with interrupts held off while the library
+   forgets it. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DAFD0.c func_002DAFD0
 int func_002DAFD0(void) {
     int intr = DIntr();

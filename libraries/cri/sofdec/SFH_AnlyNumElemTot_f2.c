@@ -15,7 +15,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads how many streams the movie has in all. 0 when the header is not one this version reads. */
+/* Reads how many streams the movie has in all. 0 when the header is not one this version reads.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME SJliq.c SFH_AnlyNumElemTot
 Bool SFH_AnlyNumElemTot(SfhObj* sfh, Sint32* num_elem_tot) {
     Bool is_ok;

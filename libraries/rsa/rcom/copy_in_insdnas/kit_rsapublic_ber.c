@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_rsapublic_ber.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_rsapublic_ber.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_rsapublic_ber.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_rsapublic_ber.c
 /* This overlay's C already defines these under their address names. */
@@ -29,14 +30,18 @@ extern unsigned char kit_rsapublic_ber_OID_rsaAltValue[];
 extern ITEM kit_rsapublic_ber_OID_rsaAlt;
 extern ITEM kit_rsapublic_ber_OID_rsa;
 
-/* Hands out the key info type. */
+/* Hands out the key info type.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KI_RSAPublicBER(void **info)
 {
     *info = &KIT_RSAPublicBER;
     return 1;
 }
 
-/* Takes an RSA public key out of its BER encoding and adds it as a KIT_RSAPublic key. */
+/* Takes an RSA public key out of its BER encoding and adds it as a KIT_RSAPublic key.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
 {
     A_RSA_KEY pub;
@@ -62,7 +67,9 @@ int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
     return KIT_RSAPublicAddInfo(ctx, &pub);
 }
 
-/* Encodes the KIT_RSAPublic key in BER; the key object's pool takes over the buffer. */
+/* Encodes the KIT_RSAPublic key in BER; the key object's pool takes over the buffer.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_RSAPublicBERMakeInfo(void **out, void *key)
 {
     ITEM buf;

@@ -12,6 +12,10 @@ extern int PollSema(int);
 extern int sce_delete_sema(void);
 
 
+/* Collects the settings driver's answer. In: `mode`, 0 to wait for it, 1 to check without waiting. Out: 0 when the
+   answer is in, 1 when not yet, -1 when no request is open.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027D438.c sce_sync
 int sce_sync(int mode) {
     int r = 1;

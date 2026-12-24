@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > sslc_globals.c */
 /* NETHTTP.BIN: functions of RSA SSL-C 2.1.0 and RCOM that keep their state in the libraries' global data instead of
-   the statics of the donor sources. Only the members used here are declared. */
+   the statics of the donor sources. Only the members used here are declared.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "nethttp/sslc/common_global.h"
 
@@ -70,7 +71,9 @@ int DSA_enable_default_method(void) {
     return 1;
 }
 
-/* Builds a context with the constructor of meth (of the default method when meth is 0). */
+/* Builds a context with the constructor of meth (of the default method when meth is 0).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_ctx.c BN_ME_CTX_new
 void *BN_ME_CTX_new(struct BnMeMeth *meth, void **out) {
     struct BnMeMeth *(*make_default)(void) = get_common_global()->bn_me_default;
@@ -88,7 +91,9 @@ void *BN_ME_CTX_new(struct BnMeMeth *meth, void **out) {
     return *out;
 }
 
-/* With mode 1, unless flags has 1, chooses the method again for the size of mod; then sets the context up. */
+/* With mode 1, unless flags has 1, chooses the method again for the size of mod; then sets the context up.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_ctx.c BN_ME_CTX_set
 int BN_ME_CTX_set(struct BnMeCtx *ctx, void *mod, int mode, int flags, void *extra) {
     struct BnMeMeth *(*make_default)(void) = get_common_global()->bn_me_default;

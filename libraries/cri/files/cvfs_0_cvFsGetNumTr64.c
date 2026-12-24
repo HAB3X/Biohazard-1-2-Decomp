@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsGetNumTr64.c */
 /* CRI file system (CVFS): bytes transferred, in 64 bits.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
 extern char cvFsGetNumTr64_1_handle_error[];
 
-/* How much of the running read has arrived, in 64 bits, asked from the device in two halves. */
+/* How much of the running read has arrived, in 64 bits, asked from the device in two halves.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetNumTr64
 long long cvFsGetNumTr64(CvFsHandle *hdl) {
     long long ntr = 0;

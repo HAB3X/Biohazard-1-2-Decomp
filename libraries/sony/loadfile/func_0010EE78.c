@@ -14,6 +14,11 @@ extern int func_001057C0(void);
 extern int func_001057D0(void);
 extern long long func_0010EEB8(void);
 
+/* Sets up the processor's memory map (the table that says which addresses lead to real memory) at start-up. A normal
+   console has 32 MB and gets the map made for it; anything else, such as a developer's machine with more memory,
+   gets the general one. The asm knows it by Sony's name, InitTLB. Out: the set-up routine's result.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/sdk/loadfile/func_0010EE78.c func_0010EE78
 long long func_0010EE78(void) {
     if (func_001057C0() == 0x02000000) {

@@ -3,7 +3,9 @@
 /* CRI Sofdec player: the smaller work sizes of the input stream of its own (SST).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c. */
 
-/* The smaller sizes: the stream's work, its ring buffer and the ring's extra part; returns their sum. */
+/* The smaller sizes: the stream's work, its ring buffer and the ring's extra part; returns their sum.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcAdxWorkSize
 int MWSST_CalcAdxWorkSize(int *size0, int *size1, int *size2) {
     *size0 = 0x249E4;

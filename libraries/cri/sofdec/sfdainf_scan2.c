@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdainf_scan2.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdainf.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block below gives each
-   one the Outbreak name of its address. */
+   one the Outbreak name of its address.
+   Games: Both games. Versions: Japanese. */
 
 /* This function has the code of the donor's sfuo_ChkPrepFlg, with the end flags in place of the prepared ones. */
 #define SFBUF_GetPrepFlg SFBUF_GetTermFlg
@@ -24,7 +25,9 @@
 
 int sfuo_IsPrepEnd(SfdPly *hn);
 
-/* Marks the user output (slot 8) as ended once its input buffer is and sfuo_IsTerm agrees. */
+/* Marks the user output (slot 8) as ended once its input buffer is and sfuo_IsTerm agrees.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_ChkPrepFlg
 void sfuo_ChkPrepFlg(SfdPly *hn) {
     if (SFTRN_GetPrepFlg(hn, SFAINF_SLOT) != 1 && SFBUF_GetPrepFlg(hn, hn->trn[SFAINF_SLOT].bufIn) == 1

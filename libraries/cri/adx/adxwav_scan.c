@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxwav_scan.c */
 /* CRI ADX decoder: setting the decoder up for a WAV file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxwav.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxwav.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt);
 
-/* Reads a WAV header into the decoder, without a loop; returns where the samples start, 0 for a bad header. */
+/* Reads a WAV header into the decoder, without a loop; returns where the samples start, 0 for a bad header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_DecodeHeaderWav
 int ADXB_DecodeHeaderWav(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;

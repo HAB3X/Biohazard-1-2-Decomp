@@ -14,7 +14,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the maximum play length of the audio. 0 when the header is not one this version reads. */
+/* Reads the maximum play length of the audio. 0 when the header is not one this version reads.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME sOUZH.c SFH_AnlyMaxPlyLenAud
 Bool SFH_AnlyMaxPlyLenAud(SfhObj* sfh, Sint32* max_ply_len_aud) {
     Bool is_ok;

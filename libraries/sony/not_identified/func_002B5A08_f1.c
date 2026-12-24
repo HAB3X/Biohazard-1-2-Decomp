@@ -15,7 +15,9 @@ extern int test_libmc2_handle_has_device_record(int);
 extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 
-/* Queues the renaming of a file (command 9). */
+/* Queues the renaming of a file (command 9).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5A08.c func_002B5A08
 int func_002B5A08(int a, char *n1, char *n2) {
     if (D_00211F90 == 0) return 0x81018001;

@@ -3,12 +3,17 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/tlbfunc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
 typedef unsigned int u_int;
 
+/* Asks the kernel to enlarge the scratchpad (a small area of very fast memory inside the processor). One system
+   call.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c ExpandScratchPad
 int ExpandScratchPad(u_int page)  {
     __asm__("li $3, 89\n\tsyscall");

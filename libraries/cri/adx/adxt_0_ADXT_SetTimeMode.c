@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_SetTimeMode.c */
 /* CRI ADX player: what the time is counted by.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
 enum AdxtTmode {
@@ -13,7 +14,9 @@ enum AdxtTmode {
 extern int adxt_time_mode;
 extern int adxt_time_unit;
 
-/* Sets what the time is counted by (AdxtTmode): samples, or vertical syncs at 59.94 or 50 a second. */
+/* Sets what the time is counted by (AdxtTmode): samples, or vertical syncs at 59.94 or 50 a second.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetTimeMode
 void ADXT_SetTimeMode(int mode) {
     if (mode == ADXT_TMODE_NTSC) {

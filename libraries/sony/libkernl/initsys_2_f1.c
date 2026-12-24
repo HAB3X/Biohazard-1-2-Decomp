@@ -8,7 +8,9 @@
 
 #define kCopy copy_whole_words_for_optional_ee_osd_compatibility_patch
 
-/* Copies size bytes as whole words; returns 0. */
+/* Copies size bytes as whole words; returns 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy
 int kCopy(int *dst, int *src, unsigned int size)  {
     unsigned int i;

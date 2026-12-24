@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > time_mi_import.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c). time_mi_import: the inverse of
    time_mi_export: reads a UTCTime (kind 1), a GeneralizedTime (2), "YYYY:MM:DD:hh:mm:ss" (6) or raw big-endian seconds
-   (3) into the time of the scratch. The fields are read with a template of ten {value, width, separator} records. */
+   (3) into the time of the scratch. The fields are read with a template of ten {value, width, separator} records.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -21,7 +22,9 @@ long str_to_ints();
 
 /* Reads at most maxf numeric fields from s: each may start with a separator (which must be the one
  * the field prescribes, if any) and has up to `width` decimal digits. Returns the number of fields
- * read. */
+ * read.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_import.c time_mi_scan
 long str_to_ints(s, len, f, maxf)
 char *s;

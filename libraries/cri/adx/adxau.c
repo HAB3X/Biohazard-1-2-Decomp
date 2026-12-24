@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxau.c */
 /* CRI ADX decoder: AU files, their header and their samples.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -61,7 +62,9 @@ extern char D_0021AFA8[];
 
 void ADXB_ExecOneAu8(AdxbObj *adxb);
 
-/* Reads the big-endian header words, sets the sample format and returns the start of the sample data. */
+/* Reads the big-endian header words, sets the sample format and returns the start of the sample data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c AU_GetInfo
 unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int *bits, int *nsmpl,
                           int *fmt) {
@@ -126,7 +129,9 @@ unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int
     return buf + ofst;
 }
 
-/* 1 when the data starts as an AU file does. */
+/* 1 when the data starts as an AU file does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_CheckAu
 int ADXB_CheckAu(unsigned char *hdr) {
     if (memcmp(hdr, D_0021AFA0 /* ".snd" */, 4) == 0 || memcmp(hdr, D_0021AFA8 /* ".sd" */, 4) == 0) {
@@ -135,7 +140,9 @@ int ADXB_CheckAu(unsigned char *hdr) {
     return 0;
 }
 
-/* The header's values in ADX_DecodeInfo's form, plus the sample format; -1 when the data holds no AU header. */
+/* The header's values in ADX_DecodeInfo's form, plus the sample format; -1 when the data holds no AU header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADX_DecodeInfoAu
 int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                      signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, int *fmt) {
@@ -168,7 +175,9 @@ int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hd
 }
 
 /* One decode step of 16-bit samples: swaps their bytes from big-endian. Samples of two channels go to their own
-   buffers. */
+   buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu16
 void ADXB_ExecOneAu16(AdxbObj *adxb) {
     AdxDecPara *buf;
@@ -217,7 +226,9 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
     }
 }
 
-/* One decode step of 8-bit AIFF samples; the same code as ADXB_ExecOneAu8 (adxau_1.c), the name in DW4's file. */
+/* One decode step of 8-bit AIFF samples; the same code as ADXB_ExecOneAu8 (adxau_1.c), the name in DW4's file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
 void ADXB_ExecOneAiff8(AdxbObj *adxb) {
     AdxDecPara *buf;
@@ -262,7 +273,9 @@ void ADXB_ExecOneAiff8(AdxbObj *adxb) {
     }
 }
 
-/* One decode step of mu-law samples: each byte is looked up as a 16-bit sample. */
+/* One decode step of mu-law samples: each byte is looked up as a 16-bit sample.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAuUlaw
 void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
     AdxDecPara *buf;
@@ -307,7 +320,9 @@ void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
     }
 }
 
-/* One decode step, by the sample format. */
+/* One decode step, by the sample format.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXB_ExecOneAu(AdxbObj *adxb) {
     if (adxb->cdctype == ADXB_AU_ULAW) {
         ADXB_ExecOneAuUlaw(adxb);

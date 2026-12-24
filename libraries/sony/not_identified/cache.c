@@ -7,6 +7,10 @@
 
 typedef unsigned int u_int;
 
+/* Goes through the processor's whole data cache and writes out to memory every cached line whose address lies in the
+   given range. The inner worker of SyncDCache.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceSDC
 void _sceSDC(u_int start, u_int end)  {
 	int i;
@@ -27,6 +31,10 @@ void _sceSDC(u_int start, u_int end)  {
 	}
 }
 
+/* Goes through the processor's whole data cache and throws away every cached line whose address lies in the given
+   range. The inner worker of InvalidDCache.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceIDC
 void _sceIDC(u_int start, u_int end)  {
 	int i;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsffrm_scan2.c */
 /* CRI Sofdec player: the frame's field type, giving it back, counts, and the colour adjustment switch.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -9,7 +10,9 @@ extern char E301271_mwsffrm_DecideFrmType_Invalid_Pstruct[];
 extern char E1122615_mwPlyRelCurFrm_inv_hn[];
 extern char E202231_mwPlyGetNumSkipDisp_inv_hn[];
 
-/* The frame type: 2 for a frame made of two fields, 0 for a whole one. */
+/* The frame type: 2 for a frame made of two fields, 0 for a whole one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwsffrm_DecideFrmType
 int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm) {
     int ret = 0;
@@ -36,7 +39,9 @@ int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm) {
 }
 
 /* Keeps the picture attributes of the frame handed out (its structure, chroma format, field order and chroma
-   positions) for SFX. */
+   positions) for SFX.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_SetPicInf, the same copy from DW4's own frame layout
 void mwsffrm_SaveFrmDetail(MwsfdPly *ply, SfdFrameInfo *frm) {
     MwsfdPicInf *pic = &ply->pic;
@@ -51,7 +56,9 @@ void mwsffrm_SaveFrmDetail(MwsfdPly *ply, SfdFrameInfo *frm) {
     pic->rsv = 0;
 }
 
-/* Gives the user data of the current frame. */
+/* Gives the user data of the current frame.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFD_GetPicUsrDat
 void MWSFD_GetPicUsrDat(MwsfdPly *ply, char **ud, int *udsize) {
     char *data = ply->ud;
@@ -61,13 +68,17 @@ void MWSFD_GetPicUsrDat(MwsfdPly *ply, char **ud, int *udsize) {
     *ud = data;
 }
 
-/* 1 when the current frame has user data. */
+/* 1 when the current frame has user data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFD_IsEnablePicUsr
 int MWSFD_IsEnablePicUsr(MwsfdPly *ply) {
     return ply->ud != 0;
 }
 
-/* Gives the current frame back, if it has not been given back yet. */
+/* Gives the current frame back, if it has not been given back yet.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyRelCurFrm
 void mwPlyRelCurFrm(MwsfdPly *ply) {
     int limit;
@@ -90,7 +101,9 @@ void mwPlyRelCurFrm(MwsfdPly *ply) {
 }
 
 /* The number of the last frame handed out: one more than the frames given back while one is out, otherwise their
-   number; 0 when the counts do not fit. */
+   number; 0 when the counts do not fit.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFD_GetLastFrmCnt
 int MWSFD_GetLastFrmCnt(MwsfdPly *ply) {
     int limit = ply->limit;
@@ -107,7 +120,9 @@ int MWSFD_GetLastFrmCnt(MwsfdPly *ply) {
     return next;
 }
 
-/* How many decoded frames were dropped instead of shown; 0 for a bad handle. */
+/* How many decoded frames were dropped instead of shown; 0 for a bad handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyGetNumSkipDisp
 int mwPlyGetNumSkipDisp(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -117,7 +132,9 @@ int mwPlyGetNumSkipDisp(MwsfdPly *ply) {
     return ply->numSkipDisp;
 }
 
-/* Switches the colour adjustment off and has the movie's header read for it again. */
+/* Switches the colour adjustment off and has the movie's header read for it again.
+   Games: Both games.
+   Versions: Japanese. */
 void MWSFFRM_ClearColAdj(MwsfdPly *ply) {
     MwsfdColAdj *ca = &ply->colAdj;
 
@@ -126,7 +143,9 @@ void MWSFFRM_ClearColAdj(MwsfdPly *ply) {
     MWSFSFX_SetColAdj(ply, 0);
 }
 
-/* 1 when the movie's header has been read and asks for the colour adjustment. */
+/* 1 when the movie's header has been read and asks for the colour adjustment.
+   Games: Both games.
+   Versions: Japanese. */
 int MWSFD_IsUseColAdj(MwsfdPly *ply) {
     MwsfdColAdj *ca = &ply->colAdj;
     int checked = ca->checked;

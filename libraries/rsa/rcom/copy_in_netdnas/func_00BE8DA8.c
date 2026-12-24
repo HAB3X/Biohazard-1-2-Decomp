@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8DA8.c */
-/* netdnas: copies a BER element's unsigned INTEGER to the end of a fixed buffer, padding it with zeros on the left. */
+/* netdnas: copies a BER element's unsigned INTEGER to the end of a fixed buffer, padding it with zeros on the left.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

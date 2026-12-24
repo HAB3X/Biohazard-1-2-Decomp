@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > a_encdec.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_encdec.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_encdec.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/a_encdec.c
 /*
@@ -31,7 +32,9 @@ static int _A_FinishEncode(AsnEncodeCtx *ctx);
 
 
 /* Decodes data/len with template e into values; *outVal, when not 0, gets the length of the
- * encoding. */
+ * encoding.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                void *values)
 {
@@ -50,7 +53,9 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
     return 0;
 }
 
-/* As ASN_Decode, but the name of the field that failed is returned in *out. */
+/* As ASN_Decode, but the name of the field that failed is returned in *out.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                 void *values, char **out)
 {
@@ -65,7 +70,9 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
     return 0;
 }
 
-/* Decodes one element and checks that its identifier is `type`; out gets the contents. */
+/* Decodes one element and checks that its identifier is `type`; out gets the contents.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_DecodeAny(unsigned int type, unsigned char *data, unsigned int len, ITEM *out)
 {
     unsigned int recognized;
@@ -323,7 +330,9 @@ emit:
 /* Decodes an identifier and a length. *recognized gets the length of header and contents (0 for
  * an indefinite-length constructed value), *decodedType the identifier, *extraCount the extra tag
  * octets of a high tag number, out the contents. Returns BER_ERR_INPUT_LEN when the data is too
- * short and BER_ERR_INPUT_DATA for an invalid length form. */
+ * short and BER_ERR_INPUT_DATA for an invalid length form.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned int *extraCount,
                    ITEM *out, unsigned char *data, unsigned int maxlen)
 {
@@ -409,7 +418,9 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
 
 /* Decodes an element split into segments (the 0x800 continuation flag): calls the decoder of the
  * type once per segment, refilling the stream in between, until the segments add up to the length
- * read at the start. */
+ * read at the start.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
                             AsnElement **items, unsigned char *buf,
                             unsigned int len, AsnStream *st, unsigned int tag,
@@ -479,7 +490,9 @@ static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
 }
 
 /* Walks the template from e to the end of the constructed value that starts here; returns 1 if
- * an entry in it has 0x8800 set, 0 otherwise. */
+ * an entry in it has 0x8800 set, 0 otherwise.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int _A_DecodePrepare(AsnTemplateEntry *e)
 {
     unsigned int entryFlags;
@@ -505,7 +518,9 @@ static int _A_DecodePrepare(AsnTemplateEntry *e)
     }
 }
 
-/* The second argument is the output stream. Returns the error of U_MemPoolCreate. */
+/* The second argument is the output stream. Returns the error of U_MemPoolCreate.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
 {
     int status;
@@ -519,7 +534,9 @@ int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
 }
 
 /* Frees up to capacity, not count: ASN_AddElementPointer keeps every slot below capacity
- * allocated. */
+ * allocated.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
 {
     unsigned int i;
@@ -537,7 +554,9 @@ void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
 }
 
 /* Two passes over _A_EncodeType: the first computes the size, the second writes into the
- * allocated buffer. *out is set even when the allocation fails. */
+ * allocated buffer. *out is set even when the allocation fails.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned char **out,
                        unsigned int *outLen)
 {
@@ -555,7 +574,9 @@ int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned
     return status;
 }
 
-/* As ASN_EncodeAnyAlloc, with the tag number octets of a high tag number. */
+/* As ASN_EncodeAnyAlloc, with the tag number octets of a high tag number.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_EncodeAnyExtendedAlloc(unsigned int type, unsigned char *contBytes, void *data, unsigned int len,
                                unsigned char **out, unsigned int *outLen)
 {
@@ -715,7 +736,9 @@ done:
 }
 
 /* Encodes an identifier and a length, and the contents when data is not 0. With buf 0 it only
- * computes *outLen, the size needed. contBytes are the tag number octets of a tag 31. */
+ * computes *outLen, the size needed. contBytes are the tag number octets of a tag 31.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
                    unsigned int type, unsigned char *contBytes, void *data, unsigned int len)
 {
@@ -789,7 +812,9 @@ int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
 /* Emits the header of the constructed value that starts here. If an entry of the group has 0x4000
  * set the length is not known in advance: the header goes to the stream at once with the
  * indefinite length (identifier + 0x80). Otherwise a marker element _A_BeginConstructed is queued
- * and the serializer fills in the length. */
+ * and the serializer fills in the length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int _A_EmitHeader(AsnEncodeCtx *ctx, int tag, AsnTemplateEntry *e)
 {
     unsigned char hdr[2];
@@ -824,7 +849,9 @@ static int _A_CloseConstructed(AsnEncodeCtx *ctx)
 }
 
 /* Ends an encoding: measures the queued elements, grows the work buffer if needed, serializes
- * them to the stream, then recycles the pool and resets the count. */
+ * them to the stream, then recycles the pool and resets the count.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int _A_FinishEncode(AsnEncodeCtx *ctx)
 {
     unsigned int len;

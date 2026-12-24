@@ -5,7 +5,9 @@
 
 int func_00186EB8(int port, char *buf, int cluster);
 
-/* Puts one cluster for the card's file area into the cluster cache. */
+/* Puts one cluster for the card's file area into the cluster cache.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
 int func_001873B0(int port, char *buf, int cluster) {
     int result;

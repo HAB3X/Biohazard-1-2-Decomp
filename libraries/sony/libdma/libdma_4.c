@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > sony > libdma > libdma_4.c */
-/* main: Sony and C runtime library code (libgraph). */
+/* main: Sony and C runtime library code (libgraph).
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/types_7.h"
 
@@ -11,7 +12,8 @@
  * Matched functions (byte-identical with the retail executable).
  * Original translation unit not identified yet; functions are named by address
  * until real names are known.
- */
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_4.c sceDmaRestart
 int sceDmaRestart(int a0, int a1) {
     int tmp0;

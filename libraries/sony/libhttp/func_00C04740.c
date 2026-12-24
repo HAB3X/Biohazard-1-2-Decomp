@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C04740.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPDestroy: shuts the client down and frees its addresses, headers, buffer, response and itself.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C04740.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C04740.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C07798 sceHTTPFreeURI
@@ -13,6 +14,10 @@
 
 extern s32 sceHTTPCleanUpResponse(HttpClient *client);
 
+/* Ends a web connection record and frees everything it holds: addresses, headers, the reply and its memory. The
+   lobby's web pages (login, news) call it when they are done with a request. In: `client`, the record. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C04740.c func_00C04740
 s32 sceHTTPDestroy(HttpClient *client) {
     sceHTTPLibCleanUp(client);

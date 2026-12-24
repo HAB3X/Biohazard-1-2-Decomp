@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_005FEBF8 D_0021A238
 #define func_001A0270 sceOpen
 #define func_001A0500 sceClose
@@ -19,6 +20,11 @@ extern s32 func_001AD6F8(void *);
 extern u8 D_005FEBF8[];
 
 
+/* Reads the console's version text from its built-in ROM and compares the number at its end with a fixed one. The
+   network set-up screens use it to tell newer consoles from older ones. Out: 1 for a newer console, 0 for an older
+   one, -1 when the ROM file could not be opened.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/checkModelVersion.c checkModelVersion
 s32 checkModelVersion(void) {
     s8 buf[0x100];

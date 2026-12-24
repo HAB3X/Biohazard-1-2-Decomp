@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BE8D50_f2.c */
 /* insdnas: DER-encodes a 32-bit value as an unsigned INTEGER; nothing is added without a value. File 2's insdnas
-   copy of netdnas's code. */
+   copy of netdnas's code.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

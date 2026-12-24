@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
    sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
-   library tables and settings. */
+   library tables and settings.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -69,7 +70,9 @@ unsigned char g_http_char_class[256] = {
 
 long http_time_elapsed(struct sceHTTPClient *conn);
 
-/* Returns 1 if p is a non-empty RFC 2616 token. */
+/* Returns 1 if p is a non-empty RFC 2616 token.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_is_token
 int istoken(const char *p) {
     char c;
@@ -91,6 +94,10 @@ int istoken(const char *p) {
     return 1;
 }
 
+/* Moves past a word in a web header: it steps over characters that are allowed in a header word and stops at the
+   first that is not. In: `p`, the text. Out: where it stopped.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPLibSkipToken
 char *sceHTTPLibSkipToken(char *p) {
     char c;
@@ -109,6 +116,9 @@ char *sceHTTPLibSkipToken(char *p) {
     return p;
 }
 
+/* Moves past spaces and tabs. In: `p`, the text. Out: the first character that is neither.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPLibSkipWS
 char *sceHTTPLibSkipWS(char *p) {
     char *q = p;
@@ -149,6 +159,10 @@ extern char D_0071A120[];
 
 extern char D_0071A158[];
 
+/* Removes from a request the headers the library adds by itself (Host, Accept, Pragma and so on), so they can be
+   written afresh. In: `conn`; `mask`, one bit for each header to remove.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_del_std_headers
 void delete_auto_headers(struct sceHTTPClient *conn, unsigned int mask) {
     if (mask & 0x01) {
@@ -178,8 +192,12 @@ void delete_auto_headers(struct sceHTTPClient *conn, unsigned int mask) {
     }
 }
 
-/* Sends a whole string within the remaining timeout. Returns 0, or -1 with
-   client_error SCE_HTTP_ERR_TIMEOUT (timeout) or SCE_HTTP_ERR_IO (short send). */
+/* Sends the text of a web request's first lines to the server, within what is left of the connection's time limit.
+   In: `conn`; `buf`, the text. Out: 0 when all of it went, below 0 on error or timeout.
+   Detail: Sends a whole string within the remaining timeout. Returns 0, or -1 with client_error SCE_HTTP_ERR_TIMEOUT
+   (timeout) or SCE_HTTP_ERR_IO (short send).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_send_string
 #line 476
 
@@ -210,8 +228,12 @@ int send_request(struct sceHTTPClient *conn, const char *buf) {
 
 int http_send_progress(struct sceHTTPClient *conn, const void *buf, int len);
 
-/* Sends len bytes within the remaining timeout, through
-   http_send_progress when block_size is not -1. */
+/* Sends the body of a web request (for example a filled-in login form) to the server, in blocks with progress
+   reports when the game asked for them, and within what is left of the time limit. In: `conn`; `buf`, `len`, the
+   body. Out: 0 when sent, below 0 on error or timeout.
+   Detail: Sends len bytes within the remaining timeout, through http_send_progress when block_size is not -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_send_block
 #line 555
 
@@ -256,6 +278,11 @@ extern char D_0071A1D0[];
 
 extern char D_0071A1E8[];
 
+/* Takes in one line of the server's reply. The first line gives the protocol version and the status number (200 for
+   "OK", 404 for "not found"); each later line is a "Name: value" header, added to the reply's list. In: `conn`;
+   `line`, `len`, the line; `status_line`, 1 for the first line. Out: 0, or -1 on a bad line or no memory.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_parse_resp_line
 #line 647
 
@@ -333,7 +360,9 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
 
 /* Reads the status line and the header lines of the response, receiving more data as needed within the timeout; a
    line starting with a space or tab continues the previous header. Stops at the empty line. Returns the size of the
-   last receive, or -1 with the error set. */
+   last receive, or -1 with the error set.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_read_header_lines
 int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, char **pdata, char **pline,
                  int *plinelen, int status_line) {
@@ -460,6 +489,10 @@ extern char D_0071A260[];
 
 extern char D_0071A268[];
 
+/* Reads the server's "Keep-Alive" header, which says how long it will hold the connection open (`timeout`, in
+   seconds) and for how many more requests (`max`). Out: 0 when read, -1 when the header is missing or badly formed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_parse_keepalive
 int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
     char *tok;
@@ -553,7 +586,9 @@ bad:
     }
 
 /* Calls progress_cb for each block boundary *pnext that the received total has passed (not on a PUT), then moves
-   *pnext past the total. */
+   *pnext past the total.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_notify_progress (with the global pointer switch of the PS2 library)
 static __inline__ void http_notify_progress(struct sceHTTPClient *conn, long long *pnext) {
     struct sceHTTPResponse *y = &conn->response;
@@ -580,7 +615,9 @@ static __inline__ void http_notify_progress(struct sceHTTPClient *conn, long lon
 
 /* Receives up to len bytes in blocks of block_size within the transfer timeout, adding to response.length and
    reporting progress at each block. Sets response.timed_out on a timeout. Returns the bytes read, or the failing
-   receive's result. */
+   receive's result.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_recv_progress
 int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long long *pnext) {
     struct sceHTTPResponse *x = &conn->response;
@@ -662,10 +699,16 @@ long long sceHTTPLibGetTime(void);
         SET_GP(gp); \
     }
 
+/* Says whether a character is a hexadecimal digit (0-9, A-F or a-f).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static __inline__ int http_is_xdigit(unsigned char c) {
     return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');
 }
 
+/* Gives the value, 0 to 15, of a hexadecimal digit, or -1 when the character is not one.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static __inline__ int http_xdigit_val(unsigned char c) {
     int v;
 
@@ -690,7 +733,9 @@ static __inline__ int http_xdigit_val(unsigned char c) {
    the stack (sp+0x64 and sp+0x68: the response's address and &next). With every failure through `fail`, 25 words
    differ. Other pairs of failure sites written out give the same code (9 of the 33 pairs that reach 485); these
    two are the ones that stand beside exits already written out. Proof: api-run/rewrite/reports/nm-3.md and
-   fb-net.md. */
+   fb-net.md.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_read_response
 int read_response(struct sceHTTPClient *conn) {
     char *data;
@@ -1086,7 +1131,9 @@ fail:
 }
 
 /* Sets the stack size and priority (1..127) of the three internal
-   threads. */
+   threads.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPSetDefaultThreadValue
 int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
     if ((unsigned int)(prio - 1) >= 127) {
@@ -1101,6 +1148,9 @@ int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
     return 0;
 }
 
+/* Cancels a request that was started without waiting. Out: 0, or -1 when no such request is running.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPAbortRequest
 int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
     if (conn->request_async == 0) {
@@ -1114,7 +1164,9 @@ int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
     return 0;
 }
 
-/* The PS2 library tests the method for PUT first (open-bn's Linux build tests it the other way round). */
+/* The PS2 library tests the method for PUT first (open-bn's Linux build tests it the other way round).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPGetTransferedBytes
 long long sceHTTPGetTransferedBytes(struct sceHTTPClient *conn) {
     if (conn->method == SCE_HTTP_METHOD_PUT) {
@@ -1123,6 +1175,10 @@ long long sceHTTPGetTransferedBytes(struct sceHTTPClient *conn) {
     return conn->response.length;
 }
 
+/* Says how many bytes of a POST request's body have been sent so far, for a progress display. Out: the count, or -1
+   when the request is not a POST.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPGetPostedBytes
 long long sceHTTPGetPostedBytes(struct sceHTTPClient *conn) {
     if (conn->method == SCE_HTTP_METHOD_POST) {
@@ -1131,7 +1187,9 @@ long long sceHTTPGetPostedBytes(struct sceHTTPClient *conn) {
     return (unsigned int)-1;
 }
 
-/* Creates the semaphore that guards the list of clients and starts the I/O threads. */
+/* Creates the semaphore that guards the list of clients and starts the I/O threads.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int sceHTTPInit(void) {
     struct SemaParam sema;
 
@@ -1145,6 +1203,10 @@ int sceHTTPInit(void) {
     return sceHTTPLibInitIO() ? -1 : 0;
 }
 
+/* Shuts the whole web library down: stops its clock timer, deletes its lock, and closes its network and memory
+   layers. Out: 0, or -1 when a step failed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int sceHTTPTerminate(void) {
     sceHTTPLibReleaseDateTimer();
     if (DeleteSema(sceHTTPLibCListSema) < 0) {

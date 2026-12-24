@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > m2vhdec_scan3.c */
 /* CRI M2V movie decoder: clearing a handle's header values, and where its user data goes.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vhdec.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vhdec.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/cri_adxt.h"
 
-/* Clears all header values of a handle. */
+/* Clears all header values of a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c M2VHDEC_InitHn
 void M2VHDEC_InitHn(M2vObj *hn) {
     Mpeg2Ext *h = &hn->ext;
@@ -22,7 +25,9 @@ void M2VHDEC_InitHn(M2vObj *hn) {
     h->field_parity = 0;
 }
 
-/* Sets the stream joint that takes the user data of header level idx, and the function called after each piece. */
+/* Sets the stream joint that takes the user data of header level idx, and the function called after each piece.
+   Games: Both games.
+   Versions: Japanese. */
 void set_M2V_user_data_callback_unchecked(M2vObj *hn, int idx,
                                                                                             SfdSj *sj, M2vUsrDatFn fn,
                                                                                             void *obj) {
@@ -33,7 +38,9 @@ void set_M2V_user_data_callback_unchecked(M2vObj *hn, int idx,
     ent->obj = obj;
 }
 
-/* Sets the buffer that takes a copy of each picture's user data. */
+/* Sets the buffer that takes a copy of each picture's user data.
+   Games: Both games.
+   Versions: Japanese. */
 void set_M2V_user_data_buffer(M2vObj *hn, char *buf, int size) {
     M2vPicUsr *usr = &hn->picusr;
 
@@ -42,7 +49,9 @@ void set_M2V_user_data_buffer(M2vObj *hn, char *buf, int size) {
     usr->len = 0;
 }
 
-/* Gives the picture user data buffer and how many bytes it holds; either pointer may be 0. */
+/* Gives the picture user data buffer and how many bytes it holds; either pointer may be 0.
+   Games: Both games.
+   Versions: Japanese. */
 void get_M2V_user_data_buffer(M2vObj *hn, char **buf, int *len) {
     M2vPicUsr *usr = &hn->picusr;
 

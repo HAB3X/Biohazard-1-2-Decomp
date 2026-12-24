@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan2.c */
 /* CRI ADX file streams (ADXSTM): letting a file go, the state, stopping and the read settings.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: these names (high; DW4's handle members and the order of its functions) */
 #define ADXSTM_IsOpenedFile get_CRI_file_stream_owned_open_file_flag
 #define ADXSTM_GetPause get_CRI_file_stream_pause_request_byte_candidate
@@ -11,7 +12,9 @@
 #include "cri/cri_adxt.h"
 #include "cri/adxcrs.h"
 
-/* Stops the stream and asks the server to close its file, without waiting. */
+/* Stops the stream and asks the server to close its file, without waiting.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ReleaseFileNw
 void ADXSTM_ReleaseFileNw(AdxStmObj *stm) {
     signed char opened;
@@ -26,7 +29,9 @@ void ADXSTM_ReleaseFileNw(AdxStmObj *stm) {
     SVM_Unlock();
 }
 
-/* Stops the stream and waits until its file is closed. */
+/* Stops the stream and waits until its file is closed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ReleaseFile
 void ADXSTM_ReleaseFile(AdxStmObj *stm) {
     ADXSTM_Stop(stm);
@@ -36,13 +41,17 @@ void ADXSTM_ReleaseFile(AdxStmObj *stm) {
     }
 }
 
-/* The stream's state (AdxStmStat). */
+/* The stream's state (AdxStmStat).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetStat
 int ADXSTM_GetStat(AdxStmObj *stm) {
     return stm->stat;
 }
 
-/* The next sector to read; 0 without an open file. */
+/* The next sector to read; 0 without an open file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Tell
 int ADXSTM_Tell(AdxStmObj *stm) {
     if (stm->fd == 0) {
@@ -51,7 +60,9 @@ int ADXSTM_Tell(AdxStmObj *stm) {
     return stm->curpos;
 }
 
-/* Clears the read counts and sets the stream to reading, or to its end when the file is empty. */
+/* Clears the read counts and sets the stream to reading, or to its end when the file is empty.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstm_start_sub
 void adxstm_start_sub(AdxStmObj *stm) {
     stm->rdbyte = 0;
@@ -67,7 +78,9 @@ void adxstm_start_sub(AdxStmObj *stm) {
     stm->start_req = 1;
 }
 
-/* A stream with a read in flight stops once the read ends; any other stops at once. */
+/* A stream with a read in flight stops once the read ends; any other stops at once.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_StopNw
 void ADXSTM_StopNw(AdxStmObj *stm) {
     SVM_Lock();
@@ -82,14 +95,18 @@ void ADXSTM_StopNw(AdxStmObj *stm) {
     SVM_Unlock();
 }
 
-/* Registers the function that is called at the end sector (ADXSTM_SetEos). */
+/* Registers the function that is called at the end sector (ADXSTM_SetEos).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_EntryEosFunc
 void ADXSTM_EntryEosFunc(AdxStmObj *stm, void (*func)(void *obj), void *obj) {
     stm->eosfunc = func;
     stm->eosobj = obj;
 }
 
-/* How full the joint may be when a read starts, and the most one read takes, in bytes; returns 1. */
+/* How full the joint may be when a read starts, and the most one read takes, in bytes; returns 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetBufSize
 int ADXSTM_GetBufSize(AdxStmObj *stm, int *min, int *max) {
     *min = stm->minrdsz;
@@ -97,7 +114,9 @@ int ADXSTM_GetBufSize(AdxStmObj *stm, int *min, int *max) {
     return 1;
 }
 
-/* Sets how full the joint may be when a read starts, and the most one read takes, in bytes; returns 1. */
+/* Sets how full the joint may be when a read starts, and the most one read takes, in bytes; returns 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetBufSize
 int ADXSTM_SetBufSize(AdxStmObj *stm, int min, int max) {
     stm->minrdsz = min;
@@ -105,20 +124,26 @@ int ADXSTM_SetBufSize(AdxStmObj *stm, int min, int max) {
     return 1;
 }
 
-/* Sets how many sectors one read takes at most; returns 1. */
+/* Sets how many sectors one read takes at most; returns 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetReqRdSize
 int ADXSTM_SetReqRdSize(AdxStmObj *stm, int nsct) {
     stm->reqrdsct = nsct;
     return 1;
 }
 
-/* Pauses the reading (1) or lets it go on (0). */
+/* Pauses the reading (1) or lets it go on (0).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetPause
 void ADXSTM_SetPause(AdxStmObj *stm, int sw) {
     stm->pause = sw;
 }
 
-/* Sets the joint the stream reads into, and takes its size as the size of a read. */
+/* Sets the joint the stream reads into, and takes its size as the size of a read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetSj
 void ADXSTM_SetSj(AdxStmObj *stm, SfdSj *sj) {
     int n;
@@ -131,17 +156,23 @@ void ADXSTM_SetSj(AdxStmObj *stm, SfdSj *sj) {
     stm->minrdsz = stm->maxrdsz = stm->buflen;
 }
 
-/* Whether the stream's file is open. */
+/* Whether the stream's file is open.
+   Games: Both games.
+   Versions: Japanese. */
 int ADXSTM_IsOpenedFile(AdxStmObj *stm) {
     return stm->opened;
 }
 
-/* Whether the reading is paused. */
+/* Whether the reading is paused.
+   Games: Both games.
+   Versions: Japanese. */
 int ADXSTM_GetPause(AdxStmObj *stm) {
     return stm->pause;
 }
 
-/* Sets the length of the part of the file the stream reads, in sectors. */
+/* Sets the length of the part of the file the stream reads, in sectors.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXSTM_SetRdSct(AdxStmObj *stm, int nsct) {
     stm->fsize = nsct << 11;
 }

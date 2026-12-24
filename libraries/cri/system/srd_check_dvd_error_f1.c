@@ -28,7 +28,9 @@ void SRD_SetHistory(Sint32 arg0);
 s32 sceCdGetError();
 
 /* While a disc read runs, asks the drive for its error, under the resource lock when that is switched on. 1 when
-   there is one, which is kept in unk34. */
+   there is one, which is kept in unk34.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME y8to5.c srd_check_dvd_error
 s32 srd_check_dvd_error(SRD srd) {
     s32 cd_err;

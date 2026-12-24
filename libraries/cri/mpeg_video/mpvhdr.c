@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpvhdr.c */
 /* CRI MPV movie decoder: the start codes and headers of an MPEG-1 video stream.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhdr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhdr.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Classifies the start code at the head of the stream joint without taking any data. */
+/* Classifies the start code at the head of the stream joint without taking any data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_GetCurDelim
 int mpvhdec_GetCurDelim(SfdSj *sj) {
     SfdSjChunk ck;
@@ -17,7 +20,9 @@ int mpvhdec_GetCurDelim(SfdSj *sj) {
     return MPV_CheckDelim((unsigned char *)ck.data);
 }
 
-/* MPV_DecodePicAtrSj on a buffer, through a temporary memory stream joint; *used gets the bytes taken. */
+/* MPV_DecodePicAtrSj on a buffer, through a temporary memory stream joint; *used gets the bytes taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtr
 int MPV_DecodePicAtr(MpvHn *mpv, SfdSjChunk *buf, int *used) {
     SfdSj *sj;
@@ -34,7 +39,9 @@ int MPV_DecodePicAtr(MpvHn *mpv, SfdSjChunk *buf, int *used) {
 }
 
 /* Moves a (data, remaining, offset) cursor to the next start code and returns its class; with none the
-   whole remainder is skipped and 0 returned. */
+   whole remainder is skipped and 0 returned.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPVHDEC_GoNextDelim
 int MPVHDEC_GoNextDelim(char **data, int *remaining, int *offset) {
     char *found;
@@ -56,7 +63,9 @@ int MPVHDEC_GoNextDelim(char **data, int *remaining, int *offset) {
 }
 
 /* Consumes the stream joint up to its next start code and returns that code's class (0 when the data
-   runs out; the last three bytes are kept for a start code split across chunks). */
+   runs out; the last three bytes are kept for a start code split across chunks).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_GoNextDelimSj
 int MPV_GoNextDelimSj(SfdSj *sj) {
     SfdSjChunk ck;
@@ -87,7 +96,9 @@ int MPV_GoNextDelimSj(SfdSj *sj) {
     return kind;
 }
 
-/* Moves n bytes from one side of the stream joint to the other; returns how many moved. */
+/* Moves n bytes from one side of the stream joint to the other; returns how many moved.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_MoveChunk
 int MPV_MoveChunk(SfdSj *sj, int id, int n) {
     SfdSjChunk ck;

@@ -1,13 +1,16 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libvu0 > run6_lib_libvu0.c */
 /* Sony's libvu0: vector and matrix maths on the VU0 coprocessor, written from the disassembly. The VU0 instructions
-   are in asm blocks (the compiler cannot emit them); each function masks interrupts around its block. */
+   are in asm blocks (the compiler cannot emit them); each function masks interrupts around its block.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/eesdk.h"
 
 extern u128 D_00211F30[2];
 
-/* v0 = m0 * v1. */
+/* v0 = m0 * v1.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0ApplyMatrix(f32 *v0, f32 (*m0)[4], f32 *v1) {
     s32 ie = DIntr();
 
@@ -28,7 +31,9 @@ void sceVu0ApplyMatrix(f32 *v0, f32 (*m0)[4], f32 *v1) {
     }
 }
 
-/* m0 = m1 * m2. */
+/* m0 = m1 * m2.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]) {
     s32 ie = DIntr();
 
@@ -57,7 +62,9 @@ void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]) {
     }
 }
 
-/* v0 = v1 x v2 (w cleared). */
+/* v0 = v1 x v2 (w cleared).
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0OuterProduct(f32 *v0, f32 *v1, f32 *v2) {
     s32 ie = DIntr();
 
@@ -74,7 +81,9 @@ void sceVu0OuterProduct(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* The dot product of the xyz of v0 and v1. */
+/* The dot product of the xyz of v0 and v1.
+   Games: Both games.
+   Versions: Japanese. */
 f32 sceVu0InnerProduct(f32 *v0, f32 *v1) {
     f32 ret;
     s32 ie = DIntr();
@@ -95,7 +104,9 @@ f32 sceVu0InnerProduct(f32 *v0, f32 *v1) {
     return ret;
 }
 
-/* v0 = v1 scaled to unit length (w cleared). */
+/* v0 = v1 scaled to unit length (w cleared).
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0Normalize(f32 *v0, f32 *v1) {
     s32 ie = DIntr();
 
@@ -121,7 +132,9 @@ void sceVu0Normalize(f32 *v0, f32 *v1) {
     }
 }
 
-/* m0 = transpose of m1. */
+/* m0 = transpose of m1.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0TransposeMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     s32 ie = DIntr();
 
@@ -148,7 +161,9 @@ void sceVu0TransposeMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* m0 = inverse of m1, a rotation and translation matrix: the rotation transposed, the translation turned back. */
+/* m0 = inverse of m1, a rotation and translation matrix: the rotation transposed, the translation turned back.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0InversMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     s32 ie = DIntr();
 
@@ -185,7 +200,9 @@ void sceVu0InversMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* v0 = v1 / q. */
+/* v0 = v1 / q.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0DivVector(f32 *v0, f32 *v1, f32 q) {
     s32 ie = DIntr();
 
@@ -203,7 +220,9 @@ void sceVu0DivVector(f32 *v0, f32 *v1, f32 q) {
     }
 }
 
-/* The xyz of v0 = v1 / q. */
+/* The xyz of v0 = v1 / q.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0DivVectorXYZ(f32 *v0, f32 *v1, f32 q) {
     s32 ie = DIntr();
 
@@ -221,7 +240,9 @@ void sceVu0DivVectorXYZ(f32 *v0, f32 *v1, f32 q) {
     }
 }
 
-/* v0 = v1 * t + v2 * (1 - t). */
+/* v0 = v1 * t + v2 * (1 - t).
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0InterVector(f32 *v0, f32 *v1, f32 *v2, f32 t) {
     s32 ie = DIntr();
 
@@ -241,7 +262,9 @@ void sceVu0InterVector(f32 *v0, f32 *v1, f32 *v2, f32 t) {
     }
 }
 
-/* v0 = v1 + v2. */
+/* v0 = v1 + v2.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2) {
     s32 ie = DIntr();
 
@@ -256,7 +279,9 @@ void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* v0 = v1 - v2. */
+/* v0 = v1 - v2.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0SubVector(f32 *v0, f32 *v1, f32 *v2) {
     s32 ie = DIntr();
 
@@ -271,7 +296,9 @@ void sceVu0SubVector(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* v0 = v1 * v2. */
+/* v0 = v1 * v2.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0MulVector(f32 *v0, f32 *v1, f32 *v2) {
     s32 ie = DIntr();
 
@@ -286,7 +313,9 @@ void sceVu0MulVector(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* v0 = v1 * s. */
+/* v0 = v1 * s.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0ScaleVector(f32 *v0, f32 *v1, f32 s) {
     s32 ie = DIntr();
 
@@ -302,7 +331,9 @@ void sceVu0ScaleVector(f32 *v0, f32 *v1, f32 s) {
     }
 }
 
-/* m0 = m1 moved by tv. */
+/* m0 = m1 moved by tv.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0TransMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 *tv) {
     s32 ie = DIntr();
 
@@ -323,7 +354,9 @@ void sceVu0TransMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 *tv) {
     }
 }
 
-/* v0 = v1. */
+/* v0 = v1.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0CopyVector(f32 *v0, f32 *v1) {
     s32 ie = DIntr();
 
@@ -336,7 +369,9 @@ void sceVu0CopyVector(f32 *v0, f32 *v1) {
     }
 }
 
-/* m0 = m1. */
+/* m0 = m1.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0CopyMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     s32 ie = DIntr();
 
@@ -355,7 +390,9 @@ void sceVu0CopyMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* Converts v1 from floats to fixed point with 4 fraction bits into v0. */
+/* Converts v1 from floats to fixed point with 4 fraction bits into v0.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0FTOI4Vector(s32 *v0, f32 *v1) {
     s32 ie = DIntr();
 
@@ -369,7 +406,9 @@ void sceVu0FTOI4Vector(s32 *v0, f32 *v1) {
     }
 }
 
-/* Converts v1 from floats to integers into v0. */
+/* Converts v1 from floats to integers into v0.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0FTOI0Vector(s32 *v0, f32 *v1) {
     s32 ie = DIntr();
 
@@ -383,7 +422,9 @@ void sceVu0FTOI0Vector(s32 *v0, f32 *v1) {
     }
 }
 
-/* Converts v1 from fixed point with 4 fraction bits to floats into v0. */
+/* Converts v1 from fixed point with 4 fraction bits to floats into v0.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0ITOF4Vector(f32 *v0, s32 *v1) {
     s32 ie = DIntr();
 
@@ -397,7 +438,9 @@ void sceVu0ITOF4Vector(f32 *v0, s32 *v1) {
     }
 }
 
-/* Converts v1 from integers to floats into v0. */
+/* Converts v1 from integers to floats into v0.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0ITOF0Vector(f32 *v0, s32 *v1) {
     s32 ie = DIntr();
 
@@ -411,7 +454,9 @@ void sceVu0ITOF0Vector(f32 *v0, s32 *v1) {
     }
 }
 
-/* m0 = the identity matrix. */
+/* m0 = the identity matrix.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0UnitMatrix(f32 (*m0)[4]) {
     s32 ie = DIntr();
 
@@ -431,7 +476,9 @@ void sceVu0UnitMatrix(f32 (*m0)[4]) {
     }
 }
 
-/* m0 = m1 rotated by r radians about the Z axis. */
+/* m0 = m1 rotated by r radians about the Z axis.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0RotMatrixZ(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     s32 ie = DIntr();
 
@@ -488,7 +535,9 @@ void sceVu0RotMatrixZ(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* m0 = m1 rotated by r radians about the X axis. */
+/* m0 = m1 rotated by r radians about the X axis.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0RotMatrixX(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     s32 ie = DIntr();
 
@@ -546,7 +595,9 @@ void sceVu0RotMatrixX(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* m0 = m1 rotated by r radians about the Y axis. */
+/* m0 = m1 rotated by r radians about the Y axis.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0RotMatrixY(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     s32 ie = DIntr();
 
@@ -604,7 +655,9 @@ void sceVu0RotMatrixY(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* v0 = v1 with each element held between min and max. */
+/* v0 = v1 with each element held between min and max.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0ClampVector(f32 *v0, f32 *v1, f32 min, f32 max) {
     s32 ie = DIntr();
 
@@ -623,7 +676,9 @@ void sceVu0ClampVector(f32 *v0, f32 *v1, f32 min, f32 max) {
     }
 }
 
-/* Projects n points of v1 through m0 into screen coordinates; mode picks an integer z and w. */
+/* Projects n points of v1 through m0 into screen coordinates; mode picks an integer z and w.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0RotTransPersN(s32 (*v0)[4], f32 (*m0)[4], f32 (*v1)[4], s32 n, s32 mode) {
     s32 ie = DIntr();
 
@@ -658,7 +713,9 @@ void sceVu0RotTransPersN(s32 (*v0)[4], f32 (*m0)[4], f32 (*v1)[4], s32 n, s32 mo
     }
 }
 
-/* Projects the point v1 through m0 into screen coordinates; mode picks an integer z and w. */
+/* Projects the point v1 through m0 into screen coordinates; mode picks an integer z and w.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0RotTransPers(s32 *v0, f32 (*m0)[4], f32 *v1, s32 mode) {
     s32 ie = DIntr();
 
@@ -686,7 +743,9 @@ void sceVu0RotTransPers(s32 *v0, f32 (*m0)[4], f32 *v1, s32 mode) {
     }
 }
 
-/* The xyz of v0 = v1 * t + v2 * (1 - t); w comes from v1. */
+/* The xyz of v0 = v1 * t + v2 * (1 - t); w comes from v1.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0InterVectorXYZ(f32 *v0, f32 *v1, f32 *v2, f32 t) {
     s32 ie = DIntr();
 
@@ -707,7 +766,9 @@ void sceVu0InterVectorXYZ(f32 *v0, f32 *v1, f32 *v2, f32 t) {
     }
 }
 
-/* The xyz of v0 = v1 * s. */
+/* The xyz of v0 = v1 * s.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0ScaleVectorXYZ(f32 *v0, f32 *v1, f32 s) {
     s32 ie = DIntr();
 
@@ -723,7 +784,9 @@ void sceVu0ScaleVectorXYZ(f32 *v0, f32 *v1, f32 s) {
     }
 }
 
-/* Non-zero when the point v0 lies outside the 4096 x 4096 screen space. */
+/* Non-zero when the point v0 lies outside the 4096 x 4096 screen space.
+   Games: Both games.
+   Versions: Japanese. */
 s32 sceVu0ClipScreen(f32 *v0) {
     register s32 clip __asm__("$3"); /* match: the clip flags are read into $3 and copied out after */
     s32 flags;
@@ -752,7 +815,9 @@ s32 sceVu0ClipScreen(f32 *v0) {
     return flags;
 }
 
-/* Non-zero when any of the three points lies outside the 4096 x 4096 screen space. */
+/* Non-zero when any of the three points lies outside the 4096 x 4096 screen space.
+   Games: Both games.
+   Versions: Japanese. */
 s32 sceVu0ClipScreen3(f32 *v0, f32 *v1, f32 *v2) {
     register s32 clip __asm__("$3"); /* match: the clip flags are read into $3 and copied out after */
     s32 flags;
@@ -787,7 +852,9 @@ s32 sceVu0ClipScreen3(f32 *v0, f32 *v1, f32 *v2) {
     return flags;
 }
 
-/* Stops VU1's microprogram and clears VIF1, then feeds VIF1 the two quadwords that reset it. */
+/* Stops VU1's microprogram and clears VIF1, then feeds VIF1 the two quadwords that reset it.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVpu0Reset(void) {
     s32 ie = DIntr();
 

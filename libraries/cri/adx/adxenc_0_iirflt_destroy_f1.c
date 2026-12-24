@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/string_2.h"
 
@@ -18,7 +19,9 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Frees a filter entry by clearing it. */
+/* Frees a filter entry by clearing it.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_destroy
 void iirflt_destroy(IirFilt *entry)  {
     if (entry != 0) {

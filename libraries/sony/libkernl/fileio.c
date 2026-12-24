@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/fileio.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define data_001CCD48 ee_retbuf_sel
 #define data_001DBF88 D_0023EF08
@@ -120,6 +121,10 @@ extern void *data_001DBF88;
 
 extern int data_001CCD48;
 
+/* Sends a device-specific command to an open file or device on the IOP. In: `fd`, the open file's number; `request`,
+   the command; `arg`, its data. Out: the device's answer, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/fileio.c sceIoctl
 int sceIoctl(int fd, int request, void *arg)  {
 	struct _sceFsIoctl *p = (struct _sceFsIoctl *)&_send_data;

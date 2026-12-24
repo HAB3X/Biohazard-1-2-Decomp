@@ -11,7 +11,9 @@ int Vu1_GetStat(void);
 void Vu1_Start(unsigned short addr);
 unsigned short Vu1_GetPc(void);
 
-/* Restarts VU1's program from its saved program counter when the VU1 status is 1, 2 or 3; returns whether it did. */
+/* Restarts VU1's program from its saved program counter when the VU1 status is 1, 2 or 3; returns whether it did.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/sdk/libdma/func_00102678.c func_00102678
 int func_001023E8(void) {
     int resumed = 0;

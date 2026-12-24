@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_011FEDC0 USBKB
 #define func_00198030 sceUsbKbSetArrangement
 #include "http/m2c.h"
@@ -12,6 +13,10 @@
 extern char D_011FEDC0[];
 
 
+/* Sets one of a USB keyboard's three-way settings in the library's record of it (the value must be 0, 1 or 2). In:
+   `arg0`, which keyboard; `arg1`, the setting. Out: 0 when set, -11 for no such keyboard, -12 for a bad value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_00198030.c func_00198030
 s32 func_00198030(s32 arg0, u32 arg1) {
     if (arg0 >= M2C_FIELD(((void *)D_011FEDC0), s32 *, 0)) {

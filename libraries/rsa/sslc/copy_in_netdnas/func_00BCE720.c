@@ -3,7 +3,8 @@
 /* netdnas: drops one reference to an SSL context and, when none is left, frees its session cache, certificate store,
    cipher lists, default certificate, client CA names and extra certificates. The source path is ./ssl/ssl_lib.c. SSL-C
    2.1.0, the overlay's SSL library.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE720.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE720.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -30,7 +31,9 @@ extern void func_006DCCD0(void *store);                                       /*
 extern void func_00708FB8(SSL_CTX *ctx, int time);                            /* likely SSL_CTX_flush_sessions */
 extern char D_00777F50[];                                                     /* "./ssl/../ssl/ssl_lib.c" */
 
-/* likely: SSL_CTX_free (high; SSLeay's ssl_lib.c function: counted release, flush sessions, then each owned member) */
+/* likely: SSL_CTX_free (high; SSLeay's ssl_lib.c function: counted release, flush sessions, then each owned member)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720
 void func_006FE6D8(SSL_CTX *ctx) {
     STACK *methods = func_00709250()->contextMethods;

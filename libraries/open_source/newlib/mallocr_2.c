@@ -3,7 +3,8 @@
 /* From Kingdom Hearts' decomp (ShayVD/kh1-decomp, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libc/mallocr.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define D_0046A9D0 __malloc_av_
 #define D_0046ADE0 __malloc_top_pad
@@ -86,6 +87,9 @@ extern struct mallinfo D_0046AE00;
 #define top (bin_at(0)->fd)            /* The topmost chunk */
 #define initial_top ((mchunkptr) (bin_at(0)))
 
+/* Asks the system for more memory to add to the top of the heap when no free block is big enough.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KH1 src/sdk/libc/mallocr.c malloc_extend_top
 void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
     char *brk;                      /* return value from sbrk */

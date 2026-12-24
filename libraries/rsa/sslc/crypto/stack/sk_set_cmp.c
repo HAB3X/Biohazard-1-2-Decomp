@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > stack > sk_set_cmp.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (sk_set_cmp.c).
-   sk_set_cmp_func: changes a stack's comparison, marking it unsorted when it differs. */
+   sk_set_cmp_func: changes a stack's comparison, marking it unsorted when it differs.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/stack/sk_set_cmp.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -3,7 +3,8 @@
 /* newlib 1.10.0, libc/stdio/fflush.c. Outbreak's C library was built from this file: with Sony's ee-gcc 2.96 and newlib's
    own flags (line 1) it gives the game's bytes for fflush.
    The file's other functions are not built here (declarations only), and its data stays in the game's data.
-   newlib's licence notice for the file follows the defines, unchanged. */
+   newlib's licence notice for the file follows the defines, unchanged.
+   Games: Both games. Versions: Japanese. */
 
 /*
  * Copyright (c) 1990 The Regents of the University of California.

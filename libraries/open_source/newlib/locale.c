@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_reent.h"
 #include "cri/string_2.h"
 #include "libc/newlib_locale.h"
@@ -14,6 +15,9 @@ extern char empty_locale[];
 extern struct lconv lconv;
 
 
+/* Sets the language rules the C library follows. Only the plain "C" rules exist here; asking for any other fails.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/locale.c _setlocale_r
 char *_setlocale_r(struct _reent *ptr, int category, const char *locale) {
     if (locale) {
@@ -27,18 +31,27 @@ char *_setlocale_r(struct _reent *ptr, int category, const char *locale) {
 }
 
 
+/* Gives the C library's number-formatting rules (decimal point and so on).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/locale.c _localeconv_r
 struct lconv *_localeconv_r(struct _reent *ptr) {
     return &lconv;
 }
 
 
+/* Sets the language rules the C library follows; only the plain "C" rules exist here.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/locale.c setlocale
 char *setlocale(int category, const char *locale) {
     return _setlocale_r(_REENT, category, locale);
 }
 
 
+/* Gives the C library's number-formatting rules.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/locale.c localeconv
 struct lconv *localeconv(void) {
     return _localeconv_r(_REENT);

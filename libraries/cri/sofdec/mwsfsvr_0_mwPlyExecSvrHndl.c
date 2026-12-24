@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_0_mwPlyExecSvrHndl.c */
 /* CRI Sofdec server: running one player's step.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char D_002221C8[];
@@ -15,7 +16,9 @@ int mwsfd_ExecSvrHndl(MwsfdPly *ply);
    this function for every player, while mwPlyCreateSofdec and mwSfdDestroy set and clear it from the caller's thread.
    No other function using the player changes with it. */
 /* Runs a player's server step, unless the player is not in use, already in a step, or the server is asked to stay out.
-   Returns whether Sofdec has more to do. Reports an error without a handle. */
+   Returns whether Sofdec has more to do. Reports an error without a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwPlyExecSvrHndl
 int mwPlyExecSvrHndl(MwsfdPly *ply) {
     if (mwsfd_init_flag != 1) {

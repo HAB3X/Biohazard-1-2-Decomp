@@ -1,11 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > cvfs_0_toUpperStr.c */
 /* CRI file system (CVFS): splitting a path into device and file name.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Puts the letters a to z of a text in capitals. */
+/* Puts the letters a to z of a text in capitals.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c toUpperStr
 void toUpperStr(char *str) {
     unsigned int len;
@@ -22,7 +25,9 @@ void toUpperStr(char *str) {
 }
 
 /* Splits "device:file" into both parts, the device in capitals. A path without a colon, or with a single letter
-   before it, is all file name and leaves devname empty. */
+   before it, is all file name and leaves devname empty.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c getDevName
 void getDevName(char *devname, char *fname, const char *path) {
     int i;

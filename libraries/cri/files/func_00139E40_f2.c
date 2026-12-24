@@ -14,7 +14,9 @@ Sint32 dvci_getnumtr_upper(DVG_CI handl);
 
 /* Answers a request about an open file: the upper or lower half of the 64-bit count of bytes transferred (0xC8, 0xC9)
    or of the file size (0xCA to 0xCD), or 1 when asked whether the device has 64-bit sizes (0x12B). 0 for anything
-   else. */
+   else.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME W1ey5.c dvCiOptFn1
 Sint32 dvCiOptFn1(DVG_CI handl, Sint32 arg1) {
     Sint32 result = 0;

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    HTTPS debug traces: the SSL state and alert callbacks, which print one character per step, the BIO byte capture
-   and the layer's shutdown. */
+   and the layer's shutdown.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_acc1 Read_dump_buf
@@ -72,7 +73,9 @@ extern char D_0071AC98[];
 
 extern char D_0071ACA0[];
 
-/* loaded certificates (g_https_ncert entries) */
+/* loaded certificates (g_https_ncert entries)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_info_cb
 void ssl_info_cb(SSL *ssl, int where, int ret) {
     int state;
@@ -220,7 +223,9 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
 void https_alert_cb(SSL *ssl, int where, int ret);
 
 /* SSL alert callback: traces each alert with one character (64 + code
-   when sending, 80 + code when receiving) and flushes the trace buffers. */
+   when sending, 80 + code when receiving) and flushes the trace buffers.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_alert_cb
 void https_alert_cb(SSL *ssl, int where, int ret) {
     if (!(where & 0x4000)) {
@@ -432,7 +437,9 @@ void https_alert_cb(SSL *ssl, int where, int ret) {
 }
 
 /* BIO callback: appends len bytes of src to accumulator 1 (type 130) or 2
-   (type 131), up to 255 bytes. Does nothing if ret < 0; returns ret. */
+   (type 131), up to 255 bytes. Does nothing if ret < 0; returns ret.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_accum
 int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, int ret) {
     int n;
@@ -484,6 +491,10 @@ extern EVP_PKEY *user_pkey;
 
 extern void (*free_func)(void *);
 
+/* Shuts down the secure (https) side of the web library and frees the certificates it loaded. (A certificate is a
+   signed file that proves a server is who it says.) Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c sceHTTPSTerminate
 int sceHTTPSTerminate(void) {
     int i;

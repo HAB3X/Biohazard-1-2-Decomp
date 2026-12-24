@@ -9,7 +9,9 @@ int SFLIB_CheckHn(SfdHandle *handle);
 int SFLIB_SetErr(SfdHandle *handle, int code);
 void SFSET_SetCond(SfdHandle *handle, int condition, int value);
 
-/* Picks the audio channel of the movie (condition 0x1E). An invalid handle is an error. */
+/* Picks the audio channel of the movie (condition 0x1E). An invalid handle is an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2AD10
 int SFD_SetAudioCh(SfdHandle *handle, int channel) {
     if (SFLIB_CheckHn(handle) != 0) {
@@ -19,7 +21,9 @@ int SFD_SetAudioCh(SfdHandle *handle, int channel) {
     return 0;
 }
 
-/* Picks the video channel of the movie (condition 0x1D). An invalid handle is an error. */
+/* Picks the video channel of the movie (condition 0x1D). An invalid handle is an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2ACA8
 int SFD_SetVideoCh(SfdHandle *handle, int channel) {
     if (SFLIB_CheckHn(handle) != 0) {

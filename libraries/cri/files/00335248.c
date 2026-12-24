@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > 00335248.c */
-/* CRI file system device names. */
+/* CRI file system device names.
+   Games: Both games. Versions: Japanese. */
 #define D_003DA4A0 htci_prefix
 #define D_00454BB0 D_0021EF80
 #define func_003A57C4 strcpy
@@ -9,7 +10,9 @@
 
 extern void *memcpy(void *dst, const void *src, unsigned int n);
 
-/* Set the device name prefix; a null name restores the default "host:". */
+/* Set the device name prefix; a null name restores the default "host:".
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00335248.c setDevName
 void htCiSetAccessName(const char *dev) {
     if (dev == 0) {

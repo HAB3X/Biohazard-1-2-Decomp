@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_basic.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
-   sceHTTPSetBasicAuth: adds a Basic Authorization or Proxy-Authorization header. */
+   sceHTTPSetBasicAuth: adds a Basic Authorization or Proxy-Authorization header.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include <string.h>
@@ -18,9 +19,13 @@ const char D_0071A740[] = "Proxy-Authorization";
 
 const char D_0071A758[] = "Authorization";
 
-/* Appends an "Authorization: Basic <base64(user:pass)>" header (or
-   Proxy-Authorization) to the request headers. Returns 0, or -1 with
-   client_error SCE_HTTP_ERR_INVALID (':' in user) or SCE_HTTP_ERR_NOMEM (no memory). */
+/* Adds a "basic" login to a request: the user name and password joined by a colon and written in base64, in an
+   Authorization header (or Proxy-Authorization when `proxy` is set). Out: 0, or -1 on a colon in the user name or no
+   memory.
+   Detail: Appends an "Authorization: Basic <base64(user:pass)>" header (or Proxy-Authorization) to the request
+   headers. Returns 0, or -1 with client_error SCE_HTTP_ERR_INVALID (':' in user) or SCE_HTTP_ERR_NOMEM (no memory).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetBasicAuth
 #line 20
 

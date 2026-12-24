@@ -2,7 +2,9 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxcnv.c */
 /* CRI SFX: a brightness table.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxcnv.c. */
-/* Fills a table that takes the video range of brightness (16 to 235) to 0 to 127, with 0 below it and 0x80 above. */
+/* Fills a table that takes the video range of brightness (16 to 235) to 0 to 127, with 0 below it and 0x80 above.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c SFXCNV_MakeCcirFromY
 void SFXCNV_MakeCcirFromY(unsigned char *t) {
     int i;

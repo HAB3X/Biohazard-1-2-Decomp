@@ -23,7 +23,9 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 SFD_SetAudioCh(void* sfply, Sint32 channel);
 
-/* Picks which sound channel of the movie plays. Reports an error when the player handle or the channel is not valid. */
+/* Picks which sound channel of the movie plays. Reports an error when the player handle or the channel is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 84ZQM.c mwPlySetVideoCh
 void mwPlySetAudioCh(MWPLY mwply, Sint32 channel) {
     if (!MWSFD_IsEnableHndl(mwply)) {

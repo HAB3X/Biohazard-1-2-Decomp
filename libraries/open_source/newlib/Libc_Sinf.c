@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define Math_CosKernel __kernel_cosf
 #define Math_RemPio2 __ieee754_rem_pio2f
@@ -20,6 +21,10 @@ extern int Math_RemPio2(float x, float* y);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Sinf
 float Libc_Sinf(float x) __asm__("sinf");
 
+/* Works out the sine of an angle in radians (the C library's sinf): reduces the angle to a quarter turn, then uses
+   the sine or cosine polynomial for that quarter.
+   Games: Both games.
+   Versions: Japanese. */
 float Libc_Sinf(float x)  {
     float y[2];
     float z = 0.0f;
@@ -40,6 +45,9 @@ extern int Math_AcosKernel(float);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Math_Acos
 int Math_Acos(float f12) __asm__("log");
 
+/* Works out the arc cosine (the C library's acosf); it passes the number on to the worker.
+   Games: Both games.
+   Versions: Japanese. */
 int Math_Acos(float f12)  {
     return Math_AcosKernel(f12);
 }
@@ -49,6 +57,9 @@ extern int Math_AsinfImpl(float);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Asinf
 int Libc_Asinf(float f12) __asm__("sqrt");
 
+/* Works out the arc sine: the angle whose sine is the given number (the C library's asinf).
+   Games: Both games.
+   Versions: Japanese. */
 int Libc_Asinf(float f12)  {
     return Math_AsinfImpl(f12);
 }
@@ -58,6 +69,9 @@ extern int Math_Atan2Kernel(float, float);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Atan2f
 int Libc_Atan2f(float f12, float f13) __asm__("acosf");
 
+/* Works out the angle of the direction (x, y) (the C library's atan2f); it passes the numbers on to the worker.
+   Games: Both games.
+   Versions: Japanese. */
 int Libc_Atan2f(float f12, float f13)  {
     return Math_Atan2Kernel(f12, f13);
 }

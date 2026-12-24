@@ -37,7 +37,9 @@ extern char D_0021ED30[];
 
 void htci_call_errfn(void *obj, const char *msg);
 
-/* The state of a file's read. Idle, after an error report, when the handle is NULL. */
+/* The state of a file's read. Idle, after an error report, when the handle is NULL.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 4AwyM.c htCiGetStat
 CVE_FS_ST htCiGetStat(void *obj) {
     HTCI htci;

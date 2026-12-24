@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBFD50_1.c */
-/* netdnas: allocates an empty extra-item list; its code is the same as func_006EFA10's. */
+/* netdnas: allocates an empty extra-item list; its code is the same as func_006EFA10's.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 

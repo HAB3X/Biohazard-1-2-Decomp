@@ -14,7 +14,9 @@ extern MC2Port D_00268850[];
 extern int func_00183D48(int, char *, char *);
 extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 
-/* Changes the card's current directory; out, if given, gets the full path. */
+/* Changes the card's current directory; out, if given, gets the full path.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA110.c _sceMcFatChDir
 int _sceMcFatChDir(int idx, char *path, char *out) {
     unsigned short st[0x100];

@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imev.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 u8 rmtbl[517] = {
@@ -56,7 +57,9 @@ u8 rmspec[39] = {
     0x03, 0x58, 0x57, 0x41, 0x6E, 0x00, 0x00,
 };
 
-/* Returns the character c in upper case. */
+/* Returns the character c in upper case.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00248E90
 int ToUpper(int c) {
     int u;
@@ -69,7 +72,9 @@ int ToUpper(int c) {
 }
 
 /* Looks up the letters from a to b in the list of special spellings (each a length, the letters and their text up to a
-   0 byte). Returns the text, or 0 when they are not there. */
+   0 byte). Returns the text, or 0 when they are not there.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00248EC0
 u8 *getrda2(u16 *a, u16 *b) {
     u8 *p;
@@ -108,7 +113,9 @@ u8 *getrda2(u16 *a, u16 *b) {
 
 /* Looks up the text of a one- or two-letter input in a table with one list of 11-byte entries per first letter (A-Z,
    any case): an entry is the second letter, then its 10 bytes of result. Returns the result, or 0 when there is none.
-   An empty input gives a fixed default (D_005E6C91). */
+   An empty input gives a fixed default (D_005E6C91).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 u8 *func_005A3EC0(u16 *a, u16 *b) {
     int n = b - a;
     int k;

@@ -11,6 +11,10 @@ extern int D_00211F60;
 extern E26B230 D_004FBB88[16];
 extern int scePad2DeleteSocket(int i);
 
+/* Shuts the controller library down, closing every controller connection still open. Out: 1 when done, or the error
+   from the connection that would not close.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B230.c scePad2End
 int scePad2End(void) {
     int i;

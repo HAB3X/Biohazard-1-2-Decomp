@@ -4,19 +4,28 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
 #include "cri/stdio_2.h"
 
 
 extern char D_0021FDB8[];
+
+/* Prints a movie decoding error to the debug console, with "[MPEG ERROR]" in front. The player never sees it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _ErrMessage
 void _ErrMessage(char *message) {
     scePrintf(D_0021FDB8 /* "[MPEG ERROR]%s\n" */, message);
 }
 
 
+/* Reports a movie decoding error whose message has one number in it. In: `dec`, the decoder; `format`, the message
+   with a place for the number; `value`, the number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError1
 void _sceMpegError1(_sceMpegDecoder *dec, char *format, int value) {
     char message[256];
@@ -26,7 +35,9 @@ void _sceMpegError1(_sceMpegDecoder *dec, char *format, int value) {
 }
 
 
-/* An error goes to the stream's error callback when one is registered, else to the console. */
+/* An error goes to the stream's error callback when one is registered, else to the console.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError
 void _sceMpegError(_sceMpegDecoder *dec, char *message) {
     sceMpegCbDataError cbdata;

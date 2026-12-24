@@ -15,7 +15,9 @@ extern McArg D_005040C0;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* sceNetcnfifCheckCapacity in Outbreak: checks the space for a network settings file (RPC 8). */
+/* sceNetcnfifCheckCapacity in Outbreak: checks the space for a network settings file (RPC 8).
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT (with another RPC number)
 int sceNetcnfifCheckAdditionalAT(const char *name) {
     McArg *p;

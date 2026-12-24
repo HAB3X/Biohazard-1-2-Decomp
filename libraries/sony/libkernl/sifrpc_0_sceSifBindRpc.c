@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -28,6 +29,12 @@ void *_sceRpcGetPacket(sceSifRpcState *state);
 
 void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
 
+/* Connects to a service that a driver on the IOP offers (disc, sound, controllers and so on), by the service's
+   number. Every Sony library does this once before it can send requests. In: `client`, the record to fill; `sid`,
+   the service's number; `mode`, set to return without waiting. Out: 0 when the request went out, below 0 on failure.
+   The service is there when `client->serve` is non-zero afterwards.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifBindRpc
 int sceSifBindRpc(sceSifClientData *client, unsigned int sid, unsigned int mode)  {
     struct SemaParam param;
