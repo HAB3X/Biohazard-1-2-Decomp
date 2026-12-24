@@ -459,6 +459,36 @@ When forms stop helping, read the compiler's own trace before you try more of th
   more than a + 2 (a call inside b does it), and loads a constant a after it:
   `(0x68 - measure(msg[i]) * 9) / 2` in one statement makes the product before it loads 0x68; with the call's
   result in a local first, 0x68 is loaded first and the two scratch registers swap. *MWCC.*
+- **More values than registers: which ones get the scratch registers.** When more values are live at once than the
+  compiler has registers (a big function with no calls, every case of a switch with its own loops), the colouring
+  gets stuck and takes out "spill candidates": the value with the lowest uses / overlaps, ties going to the HIGHEST
+  number. They are coloured last (a saved register, or the stack). What is left at the most crowded place is
+  coloured FIRST, in falling number, and fills v1, a1 ... t9; the same rule then gives each case's own values the
+  lowest register free there. Read from the original:
+  - the values in the scratch registers from the highest down are the lowest-numbered ones: declared locals in
+    declaration order. A table's address in the LAST scratch register, below every local, is a pointer local
+    declared first (`lists = D_0035DA40;`): as the compiler's own lifted address it has the highest number, wins
+    every tie and is thrown out as a spill candidate instead of the value the original threw out;
+  - a counter of the most crowded loop that sits among the long-lived locals is a local of its own, first used
+    there (its declared number); the loop's other counters in saved registers are later lives of locals first used
+    in an earlier case;
+  - a byte accumulator that takes a different register in every case, always after the counters, is ONE local used
+    by every case (each later use a new life), not a block local per case (block locals get low numbers and take
+    scratch registers);
+  - later lives are numbered local by local in the order the locals first appear, so "outer counter before inner
+    before accumulator" in the saved registers gives which local runs which loop.
+  `scratch/fb-sub3/sim.py` runs the compiler's colouring again on a trace's code (it reproduces the first round
+  exactly and the second with k = 23) and prints each stuck point with the candidates and their overlaps
+  (`sim4.py`); `tpl.py` + `srch.py` then search "which local runs which loop" and the declaration order.
+  Matched func_003512D0 (545 instructions, 478 words off by position) on 2026-12-24. *MWCC.*
+- **A member's address lifted out of a loop WITH its offset.** In a loop the compiler sorts an address sum under
+  a read into "unchanging parts first, constants last" and lifts only the unchanging parts: `gPlayers[no].member`
+  lifts `gPlayers + no * size` and keeps the offset in the load. When the original lifts the whole address
+  (`addiu a3, a3, 0xBB0` before the loop, `lbu v1, 0(a3)` inside), there is a conversion between the address and
+  the read, which this build does not look through: `*(u8 *)(u32)&gPlayers[no].member` (form proven, spelling
+  unknown; the same form as PAGE_OBJ_BY_SLOT). Source: the decompiled compiler, `IroLoop.c` func_00591860. *MWCC.*
+- **`slti $at` against `slti` into a register.** `i <= 5` tests through $at, `i < 6` through a register; check
+  every loop test of a draft against the original before reading anything else from its registers. *MWCC.*
 
 ## When to stop
 

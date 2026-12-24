@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,043 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,042 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -1080,14 +1080,6 @@ Weapons and ammunition: a character aiming, firing, firing again and putting the
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `load_door_skeleton_matrices` | `main` 001D9B70 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L650) | The room's door models: per skeleton root its first bone, scale number, position and matrices |
-
-## Engine: not sorted yet
-
-Code whose place nobody has worked out yet.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_003512D0` | `submain` 003512D0 | 545 | [draft](../../src/engine/not_sorted_yet/helpers_own1_f2.c#L1029) | Goes through every unlock list's entries (D\_0035DA40: a mode word, then a condition per word: kind, a, b in its bytes; kind 0xFF ends) and sets the save's fresh bit of each whose conditions hold ... |
 
 ## Menus: collection
 

@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,412 functions are unfinished: 369 in File 1 and 1,043 in File 2.** 269 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,411 functions are unfinished: 369 in File 1 and 1,042 in File 2.** 268 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -21,7 +21,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | NETWK.BIN (`netwk`) | 0 of 2,385 | 0 of 2,395 |
 | DEMO.BIN (`demo`) | 0 of 171 | 1 of 311 |
 | SINGLE.BIN (`single`) | 0 of 328 | 0 of 347 |
-| SUBMAIN.BIN (`submain`) | 0 of 189 | 1 of 190 |
+| SUBMAIN.BIN (`submain`) | 0 of 189 | 0 of 190 |
 | NETAQ.BIN (`netaq`) | 0 of 67 | 0 of 71 |
 | NETHTTP.BIN (`nethttp`) | 1 of 1,551 | 1 of 1,551 |
 | NETDNAS.BIN (`netdnas`) | 0 of 28 | 0 of 32 |
@@ -46,7 +46,6 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 48% |
 | Game: weapons | 0 | [3](unfinished/file2.md#game-weapons) | 0 | 20 | 10% |
 | Engine: models and animation | [1](unfinished/file1.md#engine-models-and-animation) | [1](unfinished/file2.md#engine-models-and-animation) | 2 | 289 | 71% |
-| Engine: not sorted yet | 0 | [1](unfinished/file2.md#engine-not-sorted-yet) | 1 | 197 | 41% |
 | Engine: starting up | [1](unfinished/file1.md#engine-starting-up) | 0 | 1 | 331 | 54% |
 | Menus: collection | 0 | [1](unfinished/file2.md#menus-collection) | 1 | 281 | 32% |
 | Menus: in game | 0 | [4](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
@@ -58,7 +57,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,200 of the games' own 12,237 finished functions are readable (50.7%).
+Over the whole game: 6,200 of the games' own 12,238 finished functions are readable (50.7%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

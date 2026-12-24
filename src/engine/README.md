@@ -18,7 +18,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | [memory_cards/](memory_cards) | Saving to and loading from memory cards | 83 |
 | [models_and_animation/](models_and_animation) | 3D models and how they move | 277 |
 | [movies/](movies) | Playing the movies (CRI Sofdec) | 50 |
-| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 195 |
+| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 196 |
 | [pictures_and_textures/](pictures_and_textures) | Pictures, textures and video memory | 80 |
 | [sound/](sound) | Sound effects and music | 109 |
 | [starting_up/](starting_up) | Starting the game, the options and running each frame | 316 |
