@@ -4126,18 +4126,21 @@ void change_debug_number(TitleWork *w);
                          start (0x20, then `y + 0x20` twice) and does not fold the loop's first test (i = 0,
                          i < 2); here the compiler folds both.
    ng-rest (23 Dec): levels 1, 2, 4 and each optimiser pragma off alone: opt_dead_assignments off 53 aligned (67
-   now), opt_loop_invariants off gives 619 instructions but 158 aligned; pairs of them no better. */
+   now), opt_loop_invariants off gives 619 instructions but 158 aligned; pairs of them no better.
+   2026-12-24 (nm-4): 67 -> 35 aligned by a declaration climb (i first, then buf, y, n, v, opt, x). With it: level 4
+   and strength reduction off 35, lifetimes off 42, dead assignments off 50, loop invariants off 82, common subs off
+   164, propagation off 175. */
 /* The select screen's partner step (state 10): chooses whether the player gets partners (gBootInfo.partnerCount is 0 or
    2), goes on to the difficulty step on confirm and back to the character step on cancel.
    File 1 only. */
 void run_partner_step(TitleWork *w, SelectWork *s) {
+    s32 i;
     char buf[32];
     s32 y;
-    s32 x;
-    s32 i;
     s32 n;
     s16 v;
     BootInfo *opt = &gBootInfo;
+    s32 x;
 
     if (disabled_feature_query_zero(0x52) != 0) {
         /* debug: set the players up by hand */

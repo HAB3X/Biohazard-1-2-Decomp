@@ -135,7 +135,6 @@ void create_two_modal_choice_cursor_callbacks(s32, s32, s32);
 void draw_header_label(u8 *);
 
 void draw_lobby_text(s32, s32, s8, void *);
-typedef struct { s8 end; s8 size; s8 color; s8 c; s16 x; s16 y; void *ptr; } DrawItem;
 typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
 
 /* Clears the lobby's small record and its counter.

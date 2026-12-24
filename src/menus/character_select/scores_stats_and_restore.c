@@ -1012,7 +1012,10 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
 
 #ifndef VERSION_F2
 #ifdef NON_MATCHING   /* first draft (six-sweep s4, ng-D; landed by big-noc): 385 of 385 instructions; registers in the
-   second loop (i, okGroup, the compiler's i*20) and the third (i, j, anyAll, two address temporaries) */
+   second loop (i, okGroup, the compiler's i*20) and the third (i, j, anyAll, two address temporaries).
+   2026-12-24 (nm-4): 48 -> 19 aligned by a rename search and a declaration climb: the first loop counts with j, the
+   second with n, the first loop's word (its bits counted by i, the bit number in j; n counts the record slots
+   after it too) and keeps its flag in the first loop's ok, as if the original reused a few locals. */
 /* Fills the got list (D_0035D370) at the end of a game from the system save: the descriptions seen in whole groups,
    which characters and record slots have results in each scenario, the items found, the points held and the
    character played; then adds the documents these show.
@@ -1027,17 +1030,14 @@ void func_0034D9C0(void) {
     u16 anyD;
     u16 full;
     u16 anyB;
-    s32 slot;
+    u16 anyAll;
     u16 *q;
     u8 ok;
     u8 all;
+    s32 i;
     SaveRecord *r0;
     SaveRecord *r1;
     s32 j;
-    u8 okGroup;
-    s32 bit;
-    u16 anyAll;
-    s32 i;
     s32 n;
     u16 any;
     u16 id;
@@ -1048,8 +1048,8 @@ void func_0034D9C0(void) {
     D_0035D370[0] = 1;
     D_0035D370[1] = gSystemSave.unk4[0x19];
     D_0035D370[2] = gSystemSave.unk4[0x1A];
-    for (i = 0; i < 11; i++) {
-        q = D_00359E90[i];
+    for (j = 0; j < 11; j++) {
+        q = D_00359E90[j];
         ok = 1;
         for (; (n = *q) != 0xFFFF; q++) {
             if (!(gSystemSave.unk24[0][(u16)n / 32] & (1 << (n % 32)))) {
@@ -1057,25 +1057,25 @@ void func_0034D9C0(void) {
                 break;
             }
         }
-        D_0035D370[3 + i] = ok;
+        D_0035D370[3 + j] = ok;
     }
     all = 1;
-    for (i = 0; i <= 12; i++) {
-        okGroup = 1;
-        for (j = 1; j <= 20; j++) {
-            bit = j + i * 20 - 1;
-            if (!(gSystemSave.unk24[0][bit / 32] & (1 << (bit % 32)))) {
-                okGroup = 0;
+    for (n = 0; n <= 12; n++) {
+        ok = 1;
+        for (i = 1; i <= 20; i++) {
+            j = i + n * 20 - 1;
+            if (!(gSystemSave.unk24[0][j / 32] & (1 << (j % 32)))) {
+                ok = 0;
                 all = 0;
                 break;
             }
         }
-        D_0035D370[0xE + i] = okGroup;
+        D_0035D370[0xE + n] = ok;
     }
     D_0035D370[0x73] = all;
     scenariosAny = scenariosC = scenariosFull = scenariosB = scenariosD = 0;
     memset(perSlot, 0, 0x10);
-    slot = 0;
+    n = 0;
     for (i = 0; i < 5; i++) {
         anyAll = anyC = anyD = full = anyB = 0;
         r0 = &gSystemSave.file[0].record[i];
@@ -1084,7 +1084,7 @@ void func_0034D9C0(void) {
             any = r0->count[j][0] | r0->count[j][1] | r0->count[j][2] | r0->count[j][3] | r1->count[j][0] |
                   r1->count[j][1] | r1->count[j][2] | r1->count[j][3];
             if (any != 0 && j < 8) {
-                D_0035D370[0x1B + slot] = 1;
+                D_0035D370[0x1B + n] = 1;
                 full++;
                 perSlot[j]++;
             }
@@ -1093,7 +1093,7 @@ void func_0034D9C0(void) {
             anyD |= r0->count[j][3] | r1->count[j][3];
             anyB |= r0->count[j][1] | r1->count[j][1];
             if (j < 8) {
-                slot++;
+                n++;
             }
         }
         if (full >= 8) {

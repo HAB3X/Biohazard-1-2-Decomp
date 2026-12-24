@@ -156,7 +156,12 @@ void Camera_SendToRenderer(void) {
    scheduling off, peephole off, levels 1/2/4, opt_common_subs off, opt_propagation off: 13 at best.
    fable-hard (23 Dec): here 27.0 is loaded first and its store moves up. The order of the 27 store statements does
    not matter (319 orders compile the same); float locals for the three constants, fifteen optimiser pragmas and
-   every build and level change nothing useful. */
+   every build and level change nothing useful.
+   2026-12-24 (nm-4): `#pragma scheduling off` is not one of this compiler's pragmas (it changes nothing; its name is
+   `schedule`): with `#pragma schedule off` the stores come out in exactly the original's order but the three
+   constants are no longer loaded first (43). So the original is scheduled and yet keeps its stores in source
+   order. No gain: the stores through a `Camera *` local (13) or a volatile view (50), -O0 to -O4 with ,s and ,p
+   on every build. */
 #include "ingame_decls.h"
 /* The camera's defaults.
    Both games. */

@@ -503,4 +503,14 @@ char *Effect_MakeFileNameF2(s32 n, s32 kind);
 char *Effect_MakeDefFileNameF2(s32 n, s32 kind);
 #endif
 
+#ifdef VERSION_F2
+/* File 2's talk work (game overlay) as refresh_spk_spm_resource_tables sees it: from 0xA34, per character, the player
+   slot that plays it (speech_2_f2.c fills it as D_007604F4); 0xFF when it has no speech. */
+typedef struct {
+    u8 unk0[0xA34];
+    u8 slotOfCharacter[8];  /* 0xA34 */
+} TalkWorkSlots;
+extern TalkWorkSlots gTalkWork;
+#endif
+
 #endif

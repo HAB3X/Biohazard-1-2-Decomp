@@ -18,12 +18,13 @@ extern unsigned int strlen(const char *);
 extern int func_002BB2D0(int, void *, int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
-#ifdef NON_MATCHING /* 5 differ: the original keeps the entry count in s5 and the position pointer in s6 (here the other way
-                       round). The allocator ranks a register by its uses, each weighted by loop depth: one more loop
-                       level round the entry loop gives k 16 weighted uses to pos's 11 and the original's order, and
-                       without the do/while(0) the order is right too, but then the `return err` block moves out of
-                       the loop. So the original had two more loop levels than a plain for(;;) round a for; a second
-                       do/while(0) round the entry loop matches, and is not real code. */
+#ifdef NON_MATCHING /* 30 differ (7 aligned, same length), no trick: the original places the 0x81010002 block last,
+   after the shared 0x81019002 block. Draft note (nm-1, 2026-12-24): perm-check's File 1 lead (the chain's end returns
+   at once, no nf label) and no do/while(0): every register is the original's (the s5/s6 swap below came from the
+   nf label). The donor's form, a do/while(0) round the body (5 differ), keeps a barrier after the loop away from
+   loop.c, which otherwise moves the loop's return blocks out (the nf form: 33 differ). Earlier note: the original
+   keeps the entry count in s5 and the position pointer in s6; one more loop level round the entry loop gives that
+   order with the do/while(0). */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n) {
     MC2Dirent buf[2];
@@ -32,8 +33,6 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl,
     int k = 0;
     MC2Dirent *e;
     int i;
-    /* do/while(0) keeps loop.c from moving the return blocks out of the loop */
-    do {
     for (;;) {
         if (!func_002BB2D0(idx, buf, cl, 1)) {
             return 0x8101006F;
@@ -78,13 +77,10 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl,
             return err;
         }
         if (cl == 0xFFFFFFFF) {
-            goto nf;
+            return 0x81010002;
         }
         cl &= 0x7FFFFFFF;
     }
     return 0x81019002;
-    } while (0);
-nf:
-    return 0x81010002;
 }
 #endif

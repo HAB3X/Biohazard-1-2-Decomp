@@ -434,10 +434,9 @@ Drafts that do not match the game yet: `EnemyType_SharesModels`, `RoomEnemies_Co
 | `replace_lobby_room_texture_key` | Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what is there |
 | `load_lobby_player_textures` | Loads the pictures of up to four entries of gLobbyPlayerPictureFiles listed in list (-1: none) into the entries after that |
 | `StatusScreen_LoadTextures` | The status screen's textures (the "cockpit") and the room's item pictures |
+| `refresh_spk_spm_resource_tables` | Loads the room's sp and spm speech files into their places in gOptions.speech and binds their tables |
 | `load_named_assets_pair` | Loads two fixed sound banks, into slots 1 and 12 |
 | `load_lobby_sound_bank` | Loads the selected lobby sound bank into slot 12, then starts the reverb effect with the 0x2500 setting |
-
-Drafts that do not match the game yet: `refresh_spk_spm_resource_tables`.
 
 ### [sys.c](sys.c)
 

@@ -86,32 +86,41 @@ typedef struct {
 } DoorWork;
 extern DoorWork D_00470090;
 
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-/* Reads a roster file's motion groups and builds the table of motion rows in a motion set.
+/* Reads a roster file's motion groups and builds the table of motion rows in a motion set: up to 20 groups
+   {count, offset of count motion offsets}; a motion row is per anims, and a row with any motion takes the next per
+   anims. File 1 starts at mode's place in D_00218E40; File 2 fills from the front (mode 0) or from the end, skips a row
+   already set and empty groups without using up a group number, and keeps how many anims it used.
    Both games. */
+#ifndef VERSION_F2
+/* match: the frame's slots follow the declaration order (count highest); `row + k / set->per + index` keeps
+   index + row out of the loop's hoisted values */
+/* Reads a roster file's motion groups into a motion set, from mode's place in D_00218E40.
+   File 1.
+   File 1 only. */
 void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
     MotionTmp tmp;
     u16 h;
-    u16 *slot;
     u32 count;
     s32 *offs;
-    s32 *m;
-    u8 *work;
     u8 *end;
-    u8 used;
     s32 index;
+    u8 used;
+    u8 *work;
     s32 row;
-    u16 anim;
+    u16 *slot;
+    s32 anim;
+    s32 *m;
     u16 grp;
     u16 k;
     u16 j;
+    u32 old; /* match: kept wider than the slot and cast at the call, as in decode_motion_groups_8 */
 
-    grp = 0;
     set->loaded = 1;
+    end = (u8 *)(g->offs + (u32)base);
+    work = (u8 *)(((u32)gOptionsWorkMemory[0] + size + 0x3F) & ~0x3F);
     index = D_00218E40[mode].index;
     anim = D_00218E40[mode].anim;
-    end = base + g->offs;
-    work = (u8 *)(((u32)gOptionsWorkMemory[0] + size + 0x3F) & ~0x3F);
+    grp = 0;
     for (; grp < 20; g++, grp++) {
         if ((u8 *)g >= end) {
             return;
@@ -120,8 +129,8 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
         if (count == 0) {
             continue;
         }
+        offs = (s32 *)(g->offs + (u32)base);
         row = grp * 100;
-        offs = (s32 *)(base + g->offs);
         for (k = 0; k < count; k++) {
             j = k % set->per;
             if (j == 0) {
@@ -136,23 +145,118 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
                     convert_raw_curve_set(&tmp, work, m);
                     h = flCreateMotionSetHandle(&tmp);
                     slot = &set->anims[anim + j];
-                    if (*slot != 0) {
-                        flReleaseMotionSetHandle(*slot);
+                    old = *slot;
+                    if (old != 0) {
+                        flReleaseMotionSetHandle((u16)old);
                     }
                     *slot = h;
                     m[0] = -1;
                     m[1] = h;
                 }
-                set->index[index + row + k / set->per] = anim;
+                set->index[row + k / set->per + index] = anim;
             }
             if (j == set->per - 1) {
                 if (used) {
+                    anim += set->per;
                 }
-                anim += set->per;
             }
         }
     }
 }
+#else
+#ifdef NON_MATCHING /* 14 aligned differences (186 of 187 instructions): mode's stack slot and the slot pointer's
+   swap places, and the k loop's closing branch fills its delay slot with grp's increment (the original leaves it
+   empty). A declaration climb gave this order. */
+/* Reads a roster file's motion groups into a motion set, from the front (mode 0) or from the end.
+   File 2.
+   File 2 only. */
+void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
+    MotionTmp tmp;
+    u16 h;
+    u32 count;
+    s32 *offs;
+    u8 *end;
+    u8 used;
+    u8 *work;
+    u16 *slot;
+    s32 anim;
+    u16 k;
+    s32 j;
+    s32 *m;
+    s32 at;
+    u16 grp;
+    s32 row;
+    s32 o;
+    u32 old;
+
+    anim = 5;
+    set->loaded = 1;
+    end = (u8 *)(g->offs + (u32)base);
+    work = (u8 *)(((u32)gOptionsWorkMemory[0] + size + 0x3F) & ~0x3F);
+    grp = 0;
+    while (grp < 20) {
+        if ((u8 *)g >= end) {
+            break;
+        }
+        count = g->count;
+        if (count == 0) {
+            g++;
+            continue;
+        }
+        offs = (s32 *)(g->offs + (u32)base);
+        row = grp * 100;
+        for (k = 0; k < count; k++) {
+            j = k % set->per;
+            if (j == 0) {
+                used = 0;
+            }
+            o = offs[k];
+            if (o != -1) {
+                used = 1;
+                if (j != 0 || set->index[row + k / set->per] == 0) {
+                    m = (s32 *)(base + o);
+                    if (mode == 0) {
+                        at = anim + j;
+                    } else {
+                        at = 2000 - anim + j;
+                    }
+                    if (m[0] == -1) {
+                        set->anims[at] = m[1];
+                    } else {
+                        convert_raw_curve_set(&tmp, work, m);
+                        h = flCreateMotionSetHandle(&tmp);
+                        slot = &set->anims[at];
+                        old = *slot;
+                        if (old != 0) {
+                            flReleaseMotionSetHandle((u16)old);
+                        }
+                        *slot = h;
+                        m[0] = -1;
+                        m[1] = h;
+                    }
+                    if (mode == 0) {
+                        set->index[row + k / set->per] = anim | 0x8000;
+                    } else {
+                        set->index[row + k / set->per] = 2000 - anim;
+                    }
+                }
+            }
+            if (j == set->per - 1) {
+                if (used) {
+                    anim += set->per;
+                }
+            }
+        }
+        g++;
+        grp++;
+    }
+    if (mode == 0) {
+        set->usedFront = anim - 5;
+    } else {
+        set->usedBack = anim - 5;
+    }
+}
+#endif
 #endif
 
 /* Motion file: {u16 count, u16 per, ...} then the groups at 8.

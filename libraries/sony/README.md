@@ -22,7 +22,7 @@ Built into the main executable, NETWK.BIN, NETHTTP.BIN, NETDNAS.BIN, the disc ch
 | [libmc/](libmc) | Memory cards | 9 |
 | [libmc2/](libmc2) | Memory cards, the second library, with its file system | 160 |
 | [libmpeg/](libmpeg) | Sony's MPEG video | 115 |
-| [libnetcnfif/](libnetcnfif) |  | 37 |
+| [libnetcnfif/](libnetcnfif) |  | 38 |
 | [libpad2/](libpad2) | Controllers, the second library | 12 |
 | [libscf/](libscf) | The console's own settings: language, clock | 15 |
 | [libusbkb/](libusbkb) | USB keyboards | 36 |

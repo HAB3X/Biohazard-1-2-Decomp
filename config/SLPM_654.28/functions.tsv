@@ -9100,7 +9100,7 @@ main	001B56E0	94	append_gs_image_upload_dma_packet	C
 main	001B5860	32	append_font_palette_uploads	C	1B56E0
 main	001B58E0	190	append_font_texture_glyph_packet	C	1B56E0
 main	001B5BE0	21	end_font_packet_segment	C	18CA60
-main	001B5C40	162	draw_expanded_glyphs_with_shadow	left	1B5160 1B58E0
+main	001B5C40	162	draw_expanded_glyphs_with_shadow	C	1B5160 1B58E0
 main	001B5ED0	2	func_001B5ED0	C	
 main	001B5EE0	2	func_001B5EE0	C	
 main	001B5EF0	2	Font_SetSlotColours	C	
@@ -9809,7 +9809,7 @@ main	001D41F0	124	load_scenario_effects	C	1D0440 1AE9C0 1B1AD0 1D1310 107D08 10A
 main	001D43E0	113	load_file_list_screen_model	C	1D0440 1AE9C0 107D08 10A570 1B1AD0 1D1310 1A9DA0 1CFBB0
 main	001D45B0	66	load_slot_small_model	C	1D0440 1AE9C0 1B1AD0 1D1310 1A9DA0
 main	001D46C0	110	decode_motion_groups_8	C	1D6680 191ED0 191F70
-main	001D4880	157	decode_motion_groups_20	left	1D6680 191ED0 191F70
+main	001D4880	157	decode_motion_groups_20	C	1D6680 191ED0 191F70
 main	001D4B00	8	decode_motion_file_20_groups	C	1D4880
 main	001D4B20	10	decode_motion_file_8_groups	C	1D46C0
 main	001D4B50	13	decode_enemy_extra_motions	C	1D4B20
@@ -9869,7 +9869,7 @@ main	001D6FC0	52	load_room_script	C	10A570 1CFBB0 1A96E0
 main	001D7090	48	load_single_player_script	C	1AF4D0 10A570 1CFBB0 1A96E0
 main	001D7150	65	load_scenario_message_binary	C	10A570 1CFBB0 1A96E0
 main	001D7260	46	load_scenario_dm_event_file	C	10A570 1CFBB0 1A96E0
-main	001D7320	222	refresh_spk_spm_resource_tables	left	10A570 1CFBB0
+main	001D7320	222	refresh_spk_spm_resource_tables	C	10A570 1CFBB0
 main	001D76A0	29	load_scenario_rtp_route_buffer	C	10A570 1CFBB0
 main	001D7720	159	decode_npc_set_file_to_spawns	C	10A570 1CFBB0 1A96E0 18D630
 main	001D79A0	89	load_room_lighting	C	10A570 1CFBB0 1A96E0
@@ -12162,7 +12162,7 @@ netwk	005CE1F0	4	sceNetcnfifSetFNoDecode	C
 netwk	005CE200	25	sceNetcnfifGetCount	C	5CDFA8 10AD00 5CF3E8
 netwk	005CE268	35	sceNetcnfifGetList	C	5CDFA8 10AD00 5CF3E8
 netwk	005CE2F8	38	sceNetcnfifLoadEntry	C	5CDFA8 10AD00 5CF3E8
-netwk	005CE390	241	sceNetcnfifLoadEntryAuto	left	106FD8 5CE200 5CE110 5CE120 106D50 1145E0 5CE268 10ABB8 5CE2F8
+netwk	005CE390	241	sceNetcnfifLoadEntryAuto	C	106FD8 5CE200 5CE110 5CE120 106D50 1145E0 5CE268 10ABB8 5CE2F8
 netwk	005CE758	34	sceNetcnfifAddEntry	C	5CDFA8 10AD00 5CF3E8
 netwk	005CE7E0	40	sceNetcnfifEditEntry	C	5CDFA8 10AD00 5CF3E8
 netwk	005CE880	31	sceNetcnfifDeleteEntry	C	5CDFA8 10AD00 5CF3E8
@@ -12569,7 +12569,7 @@ single	00826370	13	get_script_room_offset_table	C	8261A0
 single	008263B0	28	func_008263B0	C	8260C0 826370
 single	00826420	39	select_single_resource_variant	C	826130 823340 82A690
 single	008264C0	12	get_single_resource_variant_or_minus_one	C	826130
-single	008264F0	181	choose_weighted_admitted_room_node	left	8294A0 8264C0 829350 827D60 1ADEF0
+single	008264F0	181	choose_weighted_admitted_room_node	C	8294A0 8264C0 829350 827D60 1ADEF0
 single	008267D0	30	room_node_has_action_twelve	C	
 single	00826850	221	set_single_actor_navigation_destination	C	827190 8294A0 826EB0 829350 827130 8270C0
 single	00826BD0	183	advance_single_actor_navigation	C	826EB0 828FC0 8270C0

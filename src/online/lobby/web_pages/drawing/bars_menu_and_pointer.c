@@ -16,6 +16,7 @@
 #include "cri/string_2.h"
 #include "netwk_f2_screens.h"
 #include "bars_menu_and_pointer_externs.h"
+#include "netwk_ver.h"
 
 u32 strlen(const char *);
 s32 SoftKeyboard_move(u8 *, s32, s32);
@@ -418,13 +419,15 @@ void DlgPointer_Update(BrowserObj *obj) {
 
 /* Draws layer 6's objects: the dialog box.
    File 1 JP/US + File 2 only. */
-#ifdef NON_MATCHING /* DlgPointer_Draw: 499 instructions for 500, 14 aligned differences in File 1, 18 in File 2 (84
+#ifdef NON_MATCHING /* DlgPointer_Draw: 499 instructions for 500, 14 aligned differences in both games (84
    and 88 before; nm-3, 24 Dec: `target` set after the width test, not before it, freed the registers of the whole
-   function). Left: the original reads the object again for the width and the height (t3, its address built with
-   lui/ori as a full 0x5FFC0 offset, not folded into the load), and the x and y through the loop's own read (v1).
+   function; File 2's glow pulses in steps of 40, not 15). Left: the original reads the object again for the width
+   and the height (t3, its address built with lui/ori as a full 0x5FFC0 offset, not folded into the load), and the
+   x and y through the loop's own read (v1).
    No change or worse: target first as in MH2 (16), target after x's test (16), the object as
    `*(gBrowserWork->pageObj + i)` (84, 138), a state pointer local (84 to 304; fable-3 too). */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
+#define POINTER_GLOW_STEP BY_GAME(15, 40)   /* how fast the frame's glow pulses (File 2's is faster) */
 /* Draws the pointer, or the focus. Nothing on a plain page, nor while the browser's first page is requested, parsed
    or fading in. Without a free pointer the focused object's frame pulses. With one, the pointer is tested against
    the page's links and form fields: the one under it is framed and becomes the focus, and the pointer is drawn
@@ -474,10 +477,10 @@ void DlgPointer_Draw(BrowserObj *obj) {
                 gBrowserWork->cursorOnLink = 0;
             }
             if (obj->blink <= 0) {
-                obj->glow = 15;
+                obj->glow = POINTER_GLOW_STEP;
             }
             if (obj->blink >= 255) {
-                obj->glow = -15;
+                obj->glow = -POINTER_GLOW_STEP;
             }
             obj->blink += obj->glow;
             if (gBrowserWork->dlgBoxKind != BDLG_KIND_NONE) {
@@ -567,10 +570,10 @@ void DlgPointer_Draw(BrowserObj *obj) {
                         gBrowserWork->cursorOnLink = 0;
                     }
                     if (obj->blink <= 0) {
-                        obj->glow = 15;
+                        obj->glow = POINTER_GLOW_STEP;
                     }
                     if (obj->blink >= 255) {
-                        obj->glow = -15;
+                        obj->glow = -POINTER_GLOW_STEP;
                     }
                     obj->blink += obj->glow;
                     color = obj->glow > 0 ? 0xFF808080 : 0xFF0A0A0A;

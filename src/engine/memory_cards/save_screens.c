@@ -1713,9 +1713,6 @@ s32 decide_button_pressed(SaveScreenWork *w) {
 }
 
 #ifdef VERSION_F2
-#ifdef NON_MATCHING   /* first draft (ng-B's second form, with case 3; landed by big-noc): 504 of 545 instructions, 49
-   aligned differences. The original leaves the step switch's delay slots empty where this fills them with the next
-   compare's constant; not the compiler build (b38, b52, 3.0.3, 3.0.1) nor the level */
 /* File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving): checks the card, asks,
    formats as needed, writes and signs the save parts; 0 when it ends.
    File 2 only. */
@@ -1972,11 +1969,14 @@ s32 func_001C4810(SaveScreenWork *w) {
         break;
     case 0xA:
         switch (r = McActResult()) {
-        case MC_BUSY:
-            break;
-        case 0:
-            verify_save_block_84d0(w);
+        case MC_NO_SAVE:
+        case MC_UNFORMATTED:
+        case MC_BROKEN:
+        case MC_BAD_SAVE:
         default:
+        /* match: one copy, which case 0 jumps back to (written as a fall-through from case 0 the step switch's
+           branches all change) */
+        write_again:
             w->step = 1;
             w->msg = 8;
             McActSave0Set(w->port, w->buf1, 0);
@@ -1985,6 +1985,11 @@ s32 func_001C4810(SaveScreenWork *w) {
             w->writeBack = 1;
             write_and_sign_save_part(w);
             w->writeBack = 0;
+            break;
+        case 0:
+            verify_save_block_84d0(w);
+            goto write_again;
+        case MC_BUSY:
             break;
         }
         w->lastPoll = ps2_v_counter;
@@ -1998,7 +2003,6 @@ s32 func_001C4810(SaveScreenWork *w) {
     }
     return 1;
 }
-#endif
 #endif
 
 #ifdef VERSION_F2

@@ -142,14 +142,8 @@ s32 get_single_room_node_count(s32 id) {
 }
 
 /* A place of room `room` to go to (not `not`; with check 1 only ones find_single_cross_room_link_by_triplet allows)
-   that
-   the partner can reach, picked at random by the places' weights; -1 none.
-   Both games.
-   Draft note (perm-check, 2026-12-24): the permuter farm found `i = 0` set before rv/np (13 -> 6 words, both games);
-   left: acc and the picked place swap v1/a1 in the weighted pick loop. Tried with no gain: acc set before pick (8),
-   acc/pick declaration orders (9), list[i] without a local (34), the sorted table pointer wts (40), acc >= total (7).
+   that the partner can reach, picked at random by the places' weights; -1 none.
    Both games. */
-#ifdef NON_MATCHING   /* 6 words off: acc / the picked place swap v1/a1 in the pick loop */
 s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check) {
     s32 i;
     s32 n;
@@ -166,7 +160,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     s32 a;
     s32 b;
     s32 pick;
-    s32 acc;
+    s32 place;
     s32 r;
     s8 h;
     s8 g;
@@ -219,18 +213,17 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
         total = r % total;
     }
     pick = 0;
-    acc = 0;
+    r = 0;          /* match: the roll's variable sums the weights */
     for (i = 0; i < n; i++) {
-        a = list[i];
-        acc += ((u8 *)&base[a] + off)[0x20];
-        if (total <= acc) {
-            pick = a;
+        place = list[i];
+        r += ((u8 *)&base[place] + off)[0x20];
+        if (total <= r) {
+            pick = place;
             break;
         }
     }
     return pick;
 }
-#endif
 
 /* Place `place` of room id's: its point.
    Both games. */
@@ -630,7 +623,8 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
    off. Also tried: an inline helper for the default (3 shapes), one shared `m = 1` (68 instructions), falling into
    case 1, optimisation levels 0 to 4 and the 11 other compiler builds.
    2026-12-23 (second pass), without the pragma: m = mode in the cases, the two cases as one, an if chain, and eight
-   inline-helper shapes for the default or for the whole first switch: 5 at best; the constant 1 always gets v1. */
+   inline-helper shapes for the default or for the whole first switch: 5 at best; the constant 1 always gets v1.
+   2026-12-24 (nm-4): every renaming of m and r onto mode and two new locals: 2 at best (with the pragmas). */
 #pragma push
 #pragma opt_common_subs off
 /* The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state

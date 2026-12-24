@@ -336,6 +336,7 @@ Drafts that do not match the game yet: `build_extra_item_lists`, `func_0055DF80`
 | `Shop_AnimateWindow` | The window's opening (closing 0) or closing animation; 1 when done |
 | `Shop_DrawScrollBar` | A scroll bar: a knob of rows - steps blocks (at least one) at x, placed pos of the way down h from y |
 | `Shop_DrawTabs` | The list tabs: all five dim, then the picked one's two pictures lit |
+| `func_0054B2A0` | The shop's list drawn: the window, the tabs, the list's title, the scroll bar, the cursor, and the page's sixteen entries in two rows of eight, each with its ... |
 | `Shop_DrawBuyWindow` | @bug: y is set only when the first line shows (the original's delay slot sets it either way) |
 | `func_0054BC60` | One of the yes/no window's boxes (D_00568890[k]) growing open: across over unk70, down over unk74, faded by alpha |
 | `Shop_PicturesStep` | The items' screen: opens, picks a group, then one of its rows, shows it, closes |
@@ -344,7 +345,7 @@ Drafts that do not match the game yet: `build_extra_item_lists`, `func_0055DF80`
 | `Shop_LeaveStep` | The leaving prompt: yes fades out and leaves the shop, no goes back |
 | `Shop_ApplyAndLeave` | Leaving the shop: applies the bought items (rows 1 and 4), saves if anything changed, then fades out |
 
-Drafts that do not match the game yet: `func_0054B2A0`, `func_0054C2F0`.
+Drafts that do not match the game yet: `func_0054C2F0`.
 
 ### [record_tables_f1.c](record_tables_f1.c)
 

@@ -104,6 +104,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `SaveScreen_LoadAndRewrite` | File 1's screen 7: checks the card and loads the save |
 | `SaveScreen_LoadFromSelect` | File 1's screen 6: loads the save from the select screen |
 | `decide_button_pressed` | 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own |
+| `func_001C4810` | File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving): checks the card, asks, formats as needed, writes and signs the save ... |
 | `SaveScreen_LoadFlags` | Loads the flag block from the card and takes its flag sets over |
 | `SaveScreen_Rewrite` | Loads the save block from the card, asks, and writes it back |
 | `draw_card_screen_message` | File 2's form of draw_card_message, for the card screen on show: it also takes the %t mark, and draws every line of the text that follows |
@@ -114,8 +115,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `draw_yes_no_choice` | Draws the yes/no choice, the chosen one in red |
 | `load_network_card_icon_asset` | Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it; returns the card clusters the save needs (the network ... |
 | `read_card_icon_asset` | Loads file name into buf through ADXF, waiting for it, then takes the save's files from it |
-
-Drafts that do not match the game yet: `func_001C4810`.
 
 ### [save_screens_saving.c](save_screens_saving.c)
 

@@ -186,16 +186,18 @@ void combine_preferred_pairs_and_stacks(DrawObjFull *obj) {
    D_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item_GetCombineKind rates,
    character 7's 0x12C with 0x12E (in her extra slots).
    Both games. */
-#ifdef NON_MATCHING   /* not matching yet: registers and loop layout */
+#ifdef NON_MATCHING   /* not matching yet: registers and loop layout. 2026-12-24 (nm-4): a declaration climb on both
+                         games' sum: File 1 161 -> 131 aligned, File 2 238 -> 181 (File 1 alone reaches 77 with
+                         y, a, b, ids, j, i, x, ok, id, but File 2 then 254; File 2 has 35 more instructions) */
 void combine_char_specific_items(DrawObjFull *obj) {
-    u8 a = 0;
     u8 b = 0;
     ItemIds6 ids;
-    s32 i;
     s32 j;
+    s32 i;
     u8 x;
     u8 y;
     s32 ok;
+    u8 a = 0;
     u16 *id;
 
     if (obj->character == CHARACTER_GEORGE) {

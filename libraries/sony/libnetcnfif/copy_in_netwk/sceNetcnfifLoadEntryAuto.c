@@ -20,13 +20,11 @@ extern void FlushCache(int);
 extern int strcmp(const char *, const char *);
 
 
-#ifdef NON_MATCHING /* sceNetcnfifLoadEntryAuto: 42 words off (same length), registers: the game spills found where this
-   spills match. Two nested do while (0) round the load call give the game's code by raising match's use count, but
-   nothing shows the original had them (the trick came with the Syphon Filter donor).
-   ng-C (23 Dec): the dead `cnt = 0;` store and its `cnt` copy of n1 are gone (no proof the original had them): 28
-   aligned differences, 21 with them. The original keeps `found` on the stack and `match` in fp (here the other way).
-   Tried: the mode compare as if/else (32) or inside strcmp's argument (98), one count variable for both lists (174),
-   n2's value in n1 (71). The exit structure is right: 18 free calls in both. */
+/* Loads the network setting named `name` from path: finds it in the list of the given kind (mode 1 or 2), then loads
+   every entry of the kind-0 list and keeps the one whose name matches it; -12 when two match, -8 when none does.
+   match: the name test is an if/else on the mode with the match bookkeeping in each arm (as Syphon Filter's PAL build
+   of the same library has it), and `cnt` is the size each list is allocated and fetched with; with the mode test
+   folded into one strcmp, or with n1 and n2 passed straight, `found` and `match` take each other's places. */
 // src: SYPHON src/lib/func_0027C7B8.c sceNetcnfifLoadEntryAuto
 int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *name, const char *dst) {
     McRes res;
@@ -41,7 +39,7 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     int n1;
     int n2;
     int i;
-    int r;
+    int cnt;
 
     mode = flags & 0xFFFF;
     opts = flags & 0xFFFF0000;
@@ -64,11 +62,12 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     n1 = res.result;
     if (n1 <= 0)
         { Libc_Free(list1); Libc_Free(list2); return -1; }
-    list1 = Libc_Memalign(0x40, n1 * sizeof(McEnt));
+    cnt = n1;
+    list1 = Libc_Memalign(0x40, cnt * sizeof(McEnt));
     if (list1 == 0)
         { Libc_Free(list1); Libc_Free(list2); return -2; }
     FlushCache(0);
-    sceNetcnfifGetList(path, mode, list1, n1);
+    sceNetcnfifGetList(path, mode, list1, cnt);
     while (sceNetcnfifSync(block))
         ;
     sceNetcnfifGetResult(&res);
@@ -90,11 +89,12 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     n2 = res.result;
     if (n2 <= 0)
         { Libc_Free(list1); Libc_Free(list2); return -1; }
-    list2 = Libc_Memalign(0x40, n2 * sizeof(McEnt));
+    cnt = n2;
+    list2 = Libc_Memalign(0x40, cnt * sizeof(McEnt));
     if (list2 == 0)
         { Libc_Free(list1); Libc_Free(list2); return -2; }
     FlushCache(0);
-    sceNetcnfifGetList(path, 0, list2, n2);
+    sceNetcnfifGetList(path, 0, list2, cnt);
     while (sceNetcnfifSync(block))
         ;
     sceNetcnfifGetResult(&res);
@@ -109,13 +109,24 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
         sceNetcnfifGetResult(&res);
         if (res.result < 0)
             { Libc_Free(list1); Libc_Free(list2); return -1; }
-        if ((mode == 1 ? strcmp(found + 8, dst) : strcmp(found + 8, dst + 0x100)) == 0) {
-            if (match != 0) {
-                Libc_Free(list1);
-                Libc_Free(list2);
-                return -12;
+        if (mode == 1) {
+            if (strcmp(found + 8, dst) == 0) {
+                if (match != 0) {
+                    Libc_Free(list1);
+                    Libc_Free(list2);
+                    return -12;
+                }
+                match = e;
             }
-            match = e;
+        } else {
+            if (strcmp(found + 8, dst + 0x100) == 0) {
+                if (match != 0) {
+                    Libc_Free(list1);
+                    Libc_Free(list2);
+                    return -12;
+                }
+                match = e;
+            }
         }
     }
     if (match == 0)
@@ -131,5 +142,3 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     Libc_Free(list2);
     return 0;
 }
-#endif
-
