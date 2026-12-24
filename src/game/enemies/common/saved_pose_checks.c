@@ -1,12 +1,19 @@
 /* BOTH GAMES | game > enemies > common > saved_pose_checks.c */
-/* How an enemy catches up with its saved pose. Each enemy type has a "check" (Crow_CheckSavedPose and its like, run
-   through the per-type table gEnemyPoseChecks) that decides whether the pose saved in the
-   enemy (SavedTargetThing: a position, a heading and the action and step it was saved in) is close enough to move to.
-   It also keeps the way there, the turn needed and, for some types, whether the place is more than 200 units away.
-   A second per-type table (gEnemySlideStarts) holds the "enter" function that starts the step used to move there.
-   The saved pose is probably the one another player sent (the dog's code moves an enemy to it over 20 ticks and then
-   restores its action; src/game/enemies/dog/dog_4.c), but nothing here reads the network, so that is a guess.
-   Only the types that have a function here are listed; the table slot of each is in its comment. */
+/* How an enemy catches up with its "saved pose": a place, a heading, and the action and step it was in there.
+
+   Each enemy type has a check (Crow_CheckSavedPose and its like, run through the table gEnemyPoseChecks) that decides
+   whether the saved pose is near enough to move to. The check also keeps the line to the place, the turn needed and,
+   for some types, whether the place is more than 200 units away. A second table (gEnemySlideStarts) holds, by type, the
+   function that starts the step used to move there.
+
+   The saved pose is probably one that another player's machine sent (the dog's code moves an enemy to it over 20 frames
+   and then takes its action up again: src/game/enemies/dog/dog_4.c). Nothing here reads the network, so that is a
+   guess.
+
+   Only the types with a function here are listed; each comment gives the type's place in the table.
+
+   Games: Both games.
+   Versions: Japanese. Which types are here differs between the games. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,16 +24,20 @@
 #include "crow_actions.h"
 
 
-/* The enemy starts the action 1 step `step` without saving where it starts. */
+/* Puts an enemy in action 1 at a given step, from the step's beginning. */
 #define ENTER_ACTION_ONE(o, step) \
     (o)->act[0] = 1;              \
     (o)->act[1] = (step);         \
     (o)->act[2] = 0;              \
     (o)->act[3] = 0
 
-/* Crow, table slot 5: whether the saved pose is less than 500 units away and the saved step is 8, 9, 12 or 13. Keeps
-   the way and the turn there.
-   Both games. */
+/* The crow's check (table place 5).
+
+   In: o, the crow. Out: 1 when it has a saved pose less than 500 units away and the saved step is 8, 9, 12 or 13; 0
+   when not. The line to the place and the turn needed are kept.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Crow_CheckSavedPose(DrawObjFull *o) {
     SavedTargetThing *v = (SavedTargetThing *)o;
     s32 result = 0;
@@ -50,9 +61,13 @@ s32 Crow_CheckSavedPose(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F2
-/* Gamma hunter (ENEMY_GAMMA_HUNTER), table slot 23: whether the saved action is 1 with one of steps 0 to 6 and the
-   saved pose is between 10 and 500 units away. Keeps the way, the turn and whether it is more than 200 away.
-   File 2 only. */
+/* The gamma hunter's check (table place 23).
+
+   In: t, the hunter. Out: 1 when it has a saved pose in action 1, steps 0 to 6, between 10 and 500 units away; 0 when
+   not. The line to the place, the turn needed, and whether the place is over 200 away are kept.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy is further down: steps 0 to 7, and no lower limit of 10. */
 s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
@@ -85,8 +100,10 @@ s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* Enemy type 16 (not named yet), table slot 16: the same check as GammaHunter_CheckSavedPose.
-   File 2 only. */
+/* The check of enemy type 16 (not identified yet; table place 16): the same as GammaHunter_CheckSavedPose.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy16_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
@@ -119,9 +136,11 @@ s32 Enemy16_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* Enemy type 32 (not named yet), table slot 32: like GammaHunter_CheckSavedPose, but for steps 0 to 7, 9, 11 to 14 and
-   17, and it does not note whether the place is more than 200 away.
-   File 2 only. */
+/* The check of enemy type 32 (not identified yet; table place 32): as GammaHunter_CheckSavedPose, but for steps 0 to 7,
+   9, 11 to 14 and 17, and the place always counts as near.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy32_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
@@ -157,8 +176,10 @@ s32 Enemy32_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* The dog (ENEMY_DOG, table slot 2; slot 65 uses it too): like GammaHunter_CheckSavedPose, for steps 0 to 7.
-   File 2 only. */
+/* The dog's check (table place 2; place 65 uses it too): as GammaHunter_CheckSavedPose, for steps 0 to 7.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Dog_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
@@ -192,8 +213,10 @@ s32 Dog_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* Enemy type 30 (src/game/enemies/type_30), table slot 30: the same check as Dog_CheckSavedPose.
-   File 2 only. */
+/* The check of enemy type 30 (src/game/enemies/type_30; table place 30): the same as Dog_CheckSavedPose.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy30_CheckSavedPose(SavedTargetThing *t) {
     s32 r = 0;
     f32 d;
@@ -227,9 +250,13 @@ s32 Enemy30_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 #else
-/* Gamma hunter (ENEMY_GAMMA_HUNTER), table slot 23: whether the saved action is 1 with one of steps 0 to 7 and the
-   saved pose is less than 500 units away. Keeps the way, the turn and whether it is more than 200 away.
-   File 1 only. */
+/* The gamma hunter's check (table place 23).
+
+   In: t, the hunter. Out: 1 when it has a saved pose in action 1, steps 0 to 7, less than 500 units away; 0 when not.
+   The line to the place, the turn needed, and whether the place is over 200 away are kept.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is further up. */
 s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
@@ -262,20 +289,26 @@ s32 GammaHunter_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* Gamma hunter, table slot 23 of gEnemySlideStarts: enters action 1, step 8.
-   File 1 only. */
+/* The gamma hunter starts moving to its saved pose: action 1, step 8 (place 23 of gEnemySlideStarts).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_EnterStep8(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 8);
 }
 
-/* Crow, table slot 5 of gEnemySlideStarts: enters action 1, step 0xD.
-   File 1 only. */
+/* The crow starts moving to its saved pose: action 1, step 13 (place 5 of gEnemySlideStarts).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_EnterStepD(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xD);
 }
 
-/* Tentacle tip (ENEMY_TENTACLE_TIP), table slot 55: like GammaHunter_CheckSavedPose, for steps 0 to 8.
-   File 1 only. */
+/* The tentacle tip's check (table place 55): as GammaHunter_CheckSavedPose, for steps 0 to 8.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 TentacleTip_CheckSavedPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
@@ -309,8 +342,10 @@ s32 TentacleTip_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* Tentacle tip, table slot 55 of gEnemySlideStarts: enters action 1, step 9.
-   File 1 only. */
+/* The tentacle tip starts moving to its saved pose: action 1, step 9 (place 55 of gEnemySlideStarts).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_EnterStep9(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 9);
 }

@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
-/* Sets the handle's switch for PES packets.
+/* Sets how wide the length field of packet headers is taken to be for a stream splitter (see mpsdec_DecPketHd). A
+   record that is not a valid splitter is reported as error 0xFF020302.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c MPS_SetPketLenField

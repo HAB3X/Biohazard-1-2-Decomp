@@ -12,7 +12,7 @@
 
 extern int adxf_dcache_sw;
 
-/* Stores the switch adxf_ocbi_fg.
+/* Sets whether the library throws away the processor's fast copy of memory around disc reads.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_SetOcbiSw

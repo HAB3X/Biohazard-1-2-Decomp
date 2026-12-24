@@ -22,6 +22,10 @@ extern u8 *func_0016A8B0(s32);
 
 extern void func_001C48E8__as_memset(s32 *, s32, s32);
 
+/* Sends request 6 about a named volume to a device. What request 6 does is not shown here. In: `a`, the device's name;
+   `b`, the volume's name. Errors are reported.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C228.c func_0016C228
 void func_0016C228(s32 a, s32 b)  {
     s32 buf[5];

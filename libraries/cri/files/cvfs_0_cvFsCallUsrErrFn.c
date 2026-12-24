@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Hands a message and a code to the user's error function, if one is registered.
+/* Hands an error message and number to the game's registered error function, if there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsCallUsrErrFn

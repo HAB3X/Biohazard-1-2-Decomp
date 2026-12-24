@@ -353,7 +353,7 @@ s32 script_op_store_actor_byte54d(u32 *args) {
 }
 
 /* script_op_set_actor_target_transform: room script command, set actor target transform.
-   Script command: stores a target position and facing in an actor (4 means the selected one).
+   Script command: stores a target position and facing in an actor (4: the selected one).
    File 1 only. */
 s32 script_op_set_actor_target_transform(u32 *args) {
     s32 id;
@@ -382,7 +382,7 @@ s32 script_op_set_selected_actor_flag400(u32 *args) {
 }
 
 /* script_op_set_bounded_actor_flag80000: room script command, set bounded actor flag 80000.
-   Script command: sets flag 0x80000 on one of the four player actors (4 means the selected one).
+   Script command: sets flag 0x80000 on one of the four player actors (4: the selected one).
    File 1 only. */
 s32 script_op_set_bounded_actor_flag80000(u32 *args) {
     u32 n = args[0];

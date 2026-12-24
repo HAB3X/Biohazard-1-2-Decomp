@@ -81,16 +81,17 @@ s32 func_00555E80(DrawObjFull *o) {
     if (o->motionPassed & 0x80) {
         if (o->ctrl.cur & 0xF3F) {
             o->motionPassed |= 0x20;
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
-            Char_SendUpdate(o, 1);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             Char_RunAction(o);
             return 1;
         }
@@ -183,7 +184,7 @@ s32 Actor_IsTargetGoneOrDisabled(Thing *t) {
 s32 func_005582B0(DrawObjFull *o) {
     if (o->ctrl.released & 8) {
         ENTER_ACTION_ONE(o, 0xCD);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -194,7 +195,7 @@ s32 func_005582B0(DrawObjFull *o) {
 s32 func_00558300(DrawObjFull *o) {
     if (o->ctrl.released & 4) {
         ENTER_ACTION_ONE(o, 0xCD);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -207,11 +208,11 @@ void func_0055B2F0(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     if (t->hp <= 0) {
         t->act[0] = 4;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     } else {
         t->hp = 1;
         t->act[0] = 1;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         for (gDemoMusicState = 0; gDemoMusicState < 4; gDemoMusicState++) {
             *(s16 *)((u8 *)t + 0xC + gDemoMusicState * 2) = 0;
         }
@@ -307,7 +308,7 @@ void Actor_PlayMotionOnAllTracks(DrawObjFull *o, s32 id) {
         }
         start_motion_on_all_tracks_set_two(o, id, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -329,7 +330,7 @@ void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start) {
         }
         Enemy_StartMotionF2(o, id, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -338,7 +339,7 @@ void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start) {
 void func_005D5510(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(o, 0x2, 0.0f);
         break;
     case 1:
@@ -420,7 +421,7 @@ s32 func_00602600(void) {
 s32 func_00602810(DrawObjFull *o) {
     if (o->ctrl.released & 8) {
         ENTER_ACTION_ONE(o, 0x81);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -431,7 +432,7 @@ s32 func_00602810(DrawObjFull *o) {
 s32 func_00602860(DrawObjFull *o) {
     if (o->ctrl.released & 4) {
         ENTER_ACTION_ONE(o, 0x81);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -448,7 +449,7 @@ s32 func_006028B0(void) {
 s32 func_006028C0(DrawObjFull *o) {
     if (!(o->ctrl.cur & CTRL_FORWARD)) {
         ENTER_ACTION_ONE(o, 0x8A);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -465,7 +466,7 @@ s32 func_00602910(void) {
 s32 func_00602920(DrawObjFull *o) {
     if (!(o->ctrl.cur & CTRL_FORWARD)) {
         ENTER_ACTION_ONE(o, 0x8A);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;

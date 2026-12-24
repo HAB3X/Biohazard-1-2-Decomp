@@ -2,6 +2,7 @@
 /* Boot, after the save-data check: reset the scene state, start the system tasks and load the
    textures the title needs. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "sce.h"
 #include "options.h"
 #include "task.h"
@@ -293,25 +294,25 @@ void init_cached_render_mode(s32 keep) {
     fogFar = n;
     Loading_Request();
     if (keep == 0) {
-        flSetRenderState(0xE, 0);
-        flSetRenderState(1, 0x200);
-        flSetRenderState(0x15, 2);
-        flSetRenderState(0x12, 0);
-        flSetRenderState(0xF, 0x80FFFFFF);
-        flSetRenderState(0x10, *(u32 *)&fogNear);
-        flSetRenderState(0x11, *(u32 *)&fogFar);
-        flSetRenderState(0xC, 0);
-        flSetRenderState(0x66, 0);
-        flSetRenderState(0x62, 0);
-        flSetRenderState(2, 0);
-        flSetRenderState(0, 0);
+        flSetRenderState(RS_COLOR, 0);
+        flSetRenderState(RS_LIGHTING, 0x200);
+        flSetRenderState(RS_MATERIAL_STATE, 2);
+        flSetRenderState(RS_FOG_ON, 0);
+        flSetRenderState(RS_FOG_COLOR, 0x80FFFFFF);
+        flSetRenderState(RS_FOG_NEAR, *(u32 *)&fogNear);
+        flSetRenderState(RS_FOG_FAR, *(u32 *)&fogFar);
+        flSetRenderState(RS_SCISSOR, 0);
+        flSetRenderState(RS_FADE_ON, 0);
+        flSetRenderState(RS_UV_SCROLL, 0);
+        flSetRenderState(RS_SPECULAR, 0);
+        flSetRenderState(RS_CULL, 0);
     }
     D_003065D2[0] = 0;
     D_003065D0[0] = 4;
     D_003065D1[0] = 5;
     D_003065D3[0] = 0xFF;
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
 }
 
 /* Takes background colour preset i, keeps it, and sets the render state's clear colour to it at full alpha.
@@ -322,7 +323,7 @@ void set_background_colour(s32 i) {
     gBackgroundColour[0] = c[0];
     gBackgroundColour[1] = c[1];
     gBackgroundColour[2] = c[2];
-    flSetRenderState(0x14,
+    flSetRenderState(RS_BG_COLOR,
                      (gBackgroundColour[0] << 16) | 0xFF000000 | (gBackgroundColour[1] << 8) | gBackgroundColour[2]);
 }
 

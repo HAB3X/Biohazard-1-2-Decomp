@@ -16,12 +16,10 @@ extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
-/* Starts memory card job 8, which takes a name, and returns at once; likely: deleting a file. Out: 0 when started,
-   or an error code.
-   Games: Both games.
-   Versions: Japanese. */
 /* Starts the job of deleting a file from a memory card (job 8) and returns at once. In: `a`, the card connection;
    `name`, the file. Out: 0 when started; error codes as func_002B5270.
+   Starts memory card job 8, which takes a name, and returns at once; likely: deleting a file. Out: 0 when started,
+   or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5628.c func_002B5628

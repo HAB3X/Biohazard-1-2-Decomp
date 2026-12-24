@@ -66,7 +66,8 @@ extern void sceSifRpcLoop(sceSifQueueData *);
 extern void sceSifSetRpcQueue( sceSifQueueData *, int);
 void *dtx_rpc_func(unsigned int fno, void *data, int size);
 
-/* Registers the DTX call server and answers calls for ever.
+/* The whole life of the job that answers the second processor's calls about message links. It registers the service
+   and then answers calls for ever.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME wZhJw.c dtx_svr_proc

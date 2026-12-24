@@ -49,7 +49,7 @@ s32 Enemy_TakeNoticedTarget(Thing *t, s32 flag) {
         t->enemyFlags |= 0x20;
         gEnemySets[t->set].dead |= 0x20;
         mult = D_0023AFC8[random_number(0) & 7];
-        t->unkC30 = mult * (s16)(60 / gFrameStep);
+        t->targetHoldFrames = mult * (s16)(60 / gFrameStep);
         ((TargetHoldView *)t)->holdTimer = 300 / gFrameStep;
         return 1;
     }

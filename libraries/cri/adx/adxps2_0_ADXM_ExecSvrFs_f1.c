@@ -9,7 +9,7 @@
 
 #include "cri/adx_ps2.h"
 
-/* Runs the server manager's file system servers once.
+/* Runs the library's file round once.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecSvrFs

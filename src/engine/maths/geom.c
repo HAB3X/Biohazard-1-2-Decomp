@@ -2,6 +2,7 @@
 /* BOTH GAMES | engine > maths > geom.c */
 /* Geometry helpers: angles between points and bones, eighth-turn sines, and the pitch and heading towards a point. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "object.h"
 #include "model.h"
 #include "vu0.h"
@@ -853,7 +854,7 @@ s32 Camera_IsPointOnScreen(const f32 *pos) {
     f32 v[4];
 
     flmatInit(&m);
-    flSetRenderState(0x1A, (u32)&m);
+    flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
     flvecrRotTransPers(v, pos);
     if (v[0] < 0.0f || v[0] > 640.0f) {
         return 0;

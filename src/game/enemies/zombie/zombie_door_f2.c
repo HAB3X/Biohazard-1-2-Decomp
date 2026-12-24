@@ -158,7 +158,7 @@ void Zombie_ChooseIdleOrWalk(Thing *t) {
     Enemy_SetEventCode(t, 0);
 }
 
-/* Picks a random id from a fixed list for the actor; a pick is returned 100 lower, 0 means none.
+/* Picks a random id from a fixed list for the actor; a pick is returned 100 lower, 0 is none.
    File 2 only. */
 s32 Enemy_PickIdleMotion(Thing *t) {
     IdList3 list = D_249DF0;

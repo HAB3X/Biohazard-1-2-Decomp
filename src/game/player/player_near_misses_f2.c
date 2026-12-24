@@ -157,7 +157,7 @@ f32 Angle_Cos16(s16 angle);
 void Enemy_StepLunge(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         a->unkD18 = 1.5f * (f32)gFrameStep;
         func_006F7500(a, 0x12, 0.0f);
         break;
@@ -169,7 +169,7 @@ void Enemy_StepLunge(ActorF2 *a) {
         }
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)a, 1.0f) > 0) {
             func_006F7500(a, 7, 20.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
             Enemy_EnterActionStep(a, 1, 8);
         }
         break;

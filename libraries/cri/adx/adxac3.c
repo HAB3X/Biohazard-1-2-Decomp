@@ -10,7 +10,8 @@
 
 extern void (*adxb_ac3_execfn)(AdxbObj *adxb);
 
-/* One decode step of an AC-3 stream, through the registered decoder.
+/* Does one round of unpacking Dolby Digital sound, through the registered AC-3 function, when this unpacker has an
+   AC-3 part.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_ExecOneAc3
@@ -20,7 +21,9 @@ void ADXB_ExecOneAc3(AdxbObj *adxb) {
     }
 }
 
-/* AC-3 carries no header ADXB can read: the stream is taken as mono 16-bit 48 kHz in 1536-sample frames.
+/* Sets a sound unpacker up for Dolby Digital (AC-3) sound, which has no header of CRI's to read: 16-bit sound at
+   48,000 values a second, with no known length. (The "unpacker", ADXB, is the part of CRI's sound library that turns
+   packed sound data into plain sound values.) Out: 1, or 0 when this unpacker has no AC-3 part.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_DecodeHeaderAc3

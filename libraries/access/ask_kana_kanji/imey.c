@@ -17,7 +17,8 @@ u8 dic_name[128] = "ask3.dic";
 
 int strcpy();
 
-/* Looks up word class n (1 to 30) in tab_2to3; -1 for another one.
+/* Turns a part of speech as the game numbers it (1 to 30) into the engine's own grammar class, from a table. Out: the
+   class, or -1 for a number out of range.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249D20
@@ -29,7 +30,7 @@ int syn_2to3(int n) {
     return tab_2to3[n];
 }
 
-/* Request: sets the dictionary's file name.
+/* Request: set the file name of the dictionary to open. In: `a`: a[0] the name. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249D60

@@ -28,10 +28,16 @@ int ADXRNA_GetOutMode__as_ADXM_Lock(void) __asm__("ADXM_Lock");
 // src: DW4 src/cri/adxt.c ADXT_GetOutMode
 int ADXT_GetOutMode(void) __asm__("SFLIB_LockCs");
 
+/* Gives the output mode, by asking the sound output.
+   Games: Both games.
+   Versions: Japanese. */
 int ADXT_GetOutMode(void)  {
     return ADXRNA_GetOutMode__as_ADXM_Lock();
 }
 
+/* Always answers 0 in this version of the library.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl
 int ADXT_GetDrctLvl(AdxtObj *adxt)  {
     return 0;

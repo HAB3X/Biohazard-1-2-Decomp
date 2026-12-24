@@ -172,11 +172,9 @@ void run_http_send_worker(struct sceHTTPClient *conn) {
 }
 
 /* The alarm that ends a receive that takes too long. */
-/* likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Runs when the time limit on a receive passes. Adds the time waited to the connection's timer, marks the receive as
    timed out, and wakes the asker. Out: 0, so the alarm does not ring again.
+   likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler)
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {

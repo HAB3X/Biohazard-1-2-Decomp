@@ -57,8 +57,9 @@ void dvci_free(DVG_CI dvg_ci);
 void dvci_conv_fname(const Char8* fname, Char8* path);
 Sint32 dvci_get_fstate(s8*, sceCdlFILE*);
 
-/* Opens a disc file for reading: its position comes from the cache, or from a search of the disc when the cache does
-   not have it. NULL, after an error report, when that fails.
+/* Opens a file on the game disc for reading. Where the file is on the disc comes from the table loaded ahead of time,
+   or from a search of the disc when the table does not have it. In: `fname`, the name; `rw`, must be 0 (read). Out:
+   the open-file record, or 0 on an error (reported).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME 5kHhM.c dvCiOpen
@@ -66,6 +67,7 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
     DVG_CI dvg_ci;
     Sint32 fstate;
 
+    /* Step 1. Check the name and that reading is asked for, and take a free record. */
     if (fname == NULL) {
         dvci_call_errfn(fname, D_0021E790 /* "E0092908:fname is null.(dvCiOpen)" */);
         return NULL;
@@ -83,8 +85,10 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
         return NULL;
     }
 
+    /* Step 2. Look the file up in the table. */
     fstate = dvci_get_fstate(fname, &dvg_ci->unk20);
 
+    /* Step 3. Not in the table: wait for the drive, then search the disc for the file. */
     if (dvg_ci->unk20.size == 0) {
         dvci_conv_fname(fname, dvg_ci_fname);
 
@@ -107,6 +111,8 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
         dvg_ci->unk1 = 1;
     }
 
+    /* Step 4. Fill in the record: the size in bytes and in 2,048-byte blocks, position at the start, nothing being
+       read. */
     dvg_ci->unk8 = (dvg_ci->unk20.size + 2048 - 1) / 2048;
     dvg_ci->used = 1;
     dvg_ci->unk4 = dvg_ci->unk20.size;
@@ -117,6 +123,7 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
     dvg_ci->unk2 = 0;
     dvg_ci->srd = NULL;
 
+    /* A file whose size the table does not know is treated as endlessly long. */
     if (fstate == 1) {
         dvg_ci->unk8 = 0x7FFFFFFF;
     }

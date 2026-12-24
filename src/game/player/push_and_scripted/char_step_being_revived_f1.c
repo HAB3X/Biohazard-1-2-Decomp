@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > player > push and scripted > char_step_being_revived_f1.c */
-/* Steps 0xA3 to 0xAC of a character being helped up: while the partner is in its helping steps (0x98 to 0xA1) it
-   holds motion kind 0x3B, logging event 6 with the partner's character when it is ours in step 0xAC. */
+/* Characters, File 1: being helped up by a partner.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,30 +16,43 @@
 #include "enums/condition.h"
 
 
-/* Steps 0xA3 to 0xAC of a character being helped up: while the partner is in its helping steps (0x98 to 0xA1) it holds
-   motion kind 0x3B, logging event 6 with the partner's character when it is ours in step 0xAC. In step 0xAC it moves
-   on to step 0xA3 once the partner's help is far enough (step 0xA1 past its third phase or ended, or bit 6 of the first
-   motion layer's flags). When the partner reaches step 0xA2 it goes on to step 0xAD. A dying character (status 8) is
-   revived as in restore_pair_partner_class_then_play_descriptorbc_and_return_candidate unless its partner is still
-   mid-help in step 0xA1. With no partner it stands.
-   File 1 only. */
+/* Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another.
+
+   What the player sees: the fallen character stays down while the helper bends to them, then is pulled to its feet. A
+   dying character comes back with a little health.
+   When the game runs it: once a frame while the character is in one of these steps.
+   In: o, the character being helped. Its "linked" character is the helper. Out: nothing.
+
+   What happens, in order:
+        no helper any more: stand up at once
+        dying (status flag 8): it is saved: condition "danger", and from no health it gets 10 to 19 points. This
+        machine counts a revival and notes event 0xE with the helper. (Step 0xAC waits with this while the helper
+        is still in the middle of step 0xA1.)
+        the helper has reached step 0xA2: go on to step 0xAD
+        the helper is in its helping steps (0x98 to 0xA1): stay down, safe from hits for 2 seconds. Step 0xAC goes
+        on to step 0xA3 once the help is far enough along
+        the helper is doing anything else: step 0xAC stands up; the other steps go on to step 0xAD
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_StepBeingRevived(DrawObjFull *o) {
     DrawObjFull *link;
 
     link = Char_GetLinked(o);
-    o->moveFlags |= 0x1F;
+    o->moveFlags |= 0x1F; /* for this frame: nothing stops, moves or hits it */
     o->actionFlags &= ~1;
     if (link == NULL) {
         o->status &= ~0x80000;
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 0.0f); /* the standing animation, blended in over 0 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[1]) {
@@ -63,6 +78,7 @@ void Char_StepBeingRevived(DrawObjFull *o) {
         }
     }
 skip:
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -76,28 +92,29 @@ skip:
         o->act[1] = 0xAD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     default:
         switch (o->act[1]) {
         case 0xAC:
             o->status &= ~0x80000;
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 20.0f); /* the standing animation, blended in over 20 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             break;
         default:
             o->act[0] = 1;
             o->act[1] = 0xAD;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             break;
         }
         break;
@@ -114,14 +131,15 @@ skip:
         o->status |= 0x80000;
         switch (o->act[2]) {
         case 0:
-            o->motionKind = 0x3B;
+            o->motionKind = 0x3B; /* what others see it doing: number 0x3B (not named yet) */
             o->unkD10[0] = 1;
-            Char_SaveStart(o);
-            o->act[2]++;
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            o->act[2]++; /* on to the next piece */
             o->unk31[1] = gOptions.halfRate ? 60 : 120;
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
+            /* This machine plays the character, and a player is helping: note event 6 with the helper's character. */
             if (is_locally_controlled_actor(o) == 1 && o->act[1] == 0xAC && link->type == ACTOR_TYPE_PLAYER) {
                 Log_EventRecordWithValues(6, link->character, 0);
             }
@@ -138,7 +156,7 @@ skip:
                     o->act[1] = 0xA3;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                 }
                 break;
             }

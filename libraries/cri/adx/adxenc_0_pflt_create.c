@@ -32,7 +32,9 @@ PredictFilt adxsje_prdflt_obj[16] = {0};
 
 IirFilt *iirflt_create(void);
 
-/* Takes a prediction filter for blocks of nsmpl samples, with a decoding filter. 0 when none is free.
+/* Makes a guess-and-difference worker for blocks of `nsmpl` sound values, with a rebuild worker of its own. (It
+   works out, for each sound value, how far it is from the guess; those differences are what ADX stores.) Out: the
+   worker, or 0 when none is free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_create

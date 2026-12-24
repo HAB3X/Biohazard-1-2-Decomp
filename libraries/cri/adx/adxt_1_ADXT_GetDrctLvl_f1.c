@@ -10,7 +10,7 @@
 #define ADXT_GetDrctLvl func_0012C630
 #include "cri/adxrna.h"
 
-/* func_0012C630 in Outbreak: always returns 0; ADXT_GetStatPauseAll passes it on.
+/* Always answers 0 in this version of the library.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl

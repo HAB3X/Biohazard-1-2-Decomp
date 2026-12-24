@@ -6,7 +6,8 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* When the last user ends the library: closes the open files and forgets the devices and the default device.
+/* Counts one user of the file layer out. The last one closes every file still open and forgets all the devices and the
+   usual device.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsFinish

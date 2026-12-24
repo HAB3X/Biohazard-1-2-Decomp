@@ -8,7 +8,7 @@
 
 extern char cvFsDelDev_1_illegal_device_name[];
 
-/* Removes the first device whose name starts with devname.
+/* Removes the first device whose name starts with the given text from the file layer.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsDelDev

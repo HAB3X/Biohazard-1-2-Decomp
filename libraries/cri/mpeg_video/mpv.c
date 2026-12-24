@@ -50,11 +50,18 @@ void mpv_InitHw(MpvPool *pool);
 
 int mpvlib_ChkFatal(void);
 
+/* Gives the picture decoder library's version text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_GetVersionStr
 char *MPV_GetVersionStr(void)  {
     return cri_mpv_version;
 }
 
+/* Checks the picture decoder library was built properly: a marker value in its build record, and the byte order. Out:
+   0 when fine; error 0xFF03FF02 for a bad marker. A wrong byte order halts the program.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_ChkFatal
 int mpvlib_ChkFatal(void)  {
     if (mpv_build_inf.magic != 0x5a5a5a5a) {
@@ -68,10 +75,17 @@ int mpvlib_ChkFatal(void)  {
     return 0;
 }
 
+/* Would check the processor's memory mode; empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_ChkCacheMode
 void mpvlib_ChkCacheMode(void)  {
 }
 
+/* Adds one address-range bit (0x02000000) to a value when one of the library's switches is on; otherwise gives it back
+   unchanged.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_ConvIix
 int MPVLIB_ConvIix(int flags)  {
     if (mpv_lib.optionFlag != 0) {
@@ -80,6 +94,10 @@ int MPVLIB_ConvIix(int flags)  {
     return flags;
 }
 
+/* Adds one address-range bit (0x02000000) to a value when another of the library's switches is on; otherwise gives it
+   back unchanged.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_ConvOix
 int MPVLIB_ConvOix(int flags)  {
     if (mpv_lib.initFlag != 0) {
@@ -88,7 +106,8 @@ int MPVLIB_ConvOix(int flags)  {
     return flags;
 }
 
-/* builds the saturation table, then keeps a copy at `copy` and points mpv_clamp at the copy's centre
+/* Builds the picture decoder's "keep in range" table and, when memory for it is given, keeps a working copy there. The
+   table turns any worked-out brightness or colour value into one from 0 to 255.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip
@@ -100,7 +119,8 @@ void mpvlib_InitClip(unsigned char *copy)  {
     }
 }
 
-/* 384 zeros, the ramp 0..255 and 384 x 0xFF: mpv_clamp[v] saturates v in -384..639 to 0..255
+/* Fills the "keep in range" table: 384 zeros, then 0 to 255, then 384 times 255. Looked up from its middle, it gives 0
+   for values below 0, 255 for values above 255, and the value itself in between.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip0255
@@ -120,14 +140,24 @@ void mpvlib_InitClip0255(void)  {
     mpv_clamp = &mpv_clamp_table[384];
 }
 
+/* Would set up hardware for the picture decoder; empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_InitHw
 void mpv_InitHw(MpvPool *pool)  {
 }
 
+/* Does nothing: the stand-in for a function called for each block of a picture.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_MbCbFn
 void MPV_MbCbFn(void)  {
 }
 
+/* Checks that a record is a picture decoder in use, and notes it as the one being worked on. Out: 0 when valid, -1
+   when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_CheckHn
 int MPVLIB_CheckHn(MpvHn *hn)  {
     mpv_cur_hn = hn;
@@ -140,12 +170,19 @@ int MPVLIB_CheckHn(MpvHn *hn)  {
     return 0;
 }
 
+/* Starts the movie header reader for the picture decoder library: installs its functions and gives it room for 8
+   readers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVM2V_Init
 void MPVM2V_Init(void)  {
     mpv_InstallHooks();
     mpvhook_Init(8, mpv_lower_work, 0x3840);
 }
 
+/* Works out a times b divided by c, through the library's shared routine.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_MulDiv
 int mpv_MulDiv(int a, int b, int c)  {
     return UTY_MulDiv(a, b, c);

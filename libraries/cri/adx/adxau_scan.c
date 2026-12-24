@@ -8,7 +8,8 @@
 int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                      signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, int *fmt);
 
-/* Reads an AU header into the decoder, without a loop; returns where the samples start, 0 for a bad header.
+/* Reads an AU sound's header and sets the unpacker up for it, with no loop. Out: where the sound data starts, or 0
+   for a bad header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_DecodeHeaderAu

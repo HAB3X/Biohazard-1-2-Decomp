@@ -8,7 +8,7 @@
 extern char cvFsSetSctLen_3_handle_error[];
 extern char cvFsSetSctLen_4_vtbl_error[];
 
-/* Sets the sector length of a file.
+/* Sets the block size an open file's reads are counted in. In: `hdl`; `len`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsSetSctLen

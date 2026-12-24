@@ -14,7 +14,8 @@ typedef struct {
     Sint32 count;
 } SftmrTsum;
 
-/* Adds a time to the total, counts it, and keeps it when it is the shortest or longest so far.
+/* Adds one measured time to a running record: the total, the count, and the shortest and longest seen. Developers use
+   such records to see how long parts of the library take. In: `tsum`, the record; `delta`, the time.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME aSe2o.c UTY_AddTsum

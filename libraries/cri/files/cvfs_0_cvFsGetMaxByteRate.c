@@ -8,7 +8,8 @@
 extern char cvFsGetMaxByteRate_1_handle_error[];
 extern char cvFsGetMaxByteRate_2_vtbl_error[];
 
-/* The highest byte rate of a file's device; 0 on an error.
+/* Asks an open file's device for the fastest it can deliver data, in bytes a second. Out: the rate, or 0 on an error
+   (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetMaxByteRate

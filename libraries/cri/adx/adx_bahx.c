@@ -22,6 +22,9 @@ extern void (*ahxsetdecsmplfunc)(Sint32, Sint32);
 
 extern void (*ahxtermsupplyfunc)(Sint32);
 
+/* Tells an unpacker's AC-3 part which pipe its packed data comes from, when it has such a part.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_SetAc3InSj
 void ADXB_SetAc3InSj(ADXB adxb, SJ sj)  {
     Sint32 unkBC = adxb->unkBC;
@@ -31,12 +34,18 @@ void ADXB_SetAc3InSj(ADXB adxb, SJ sj)  {
     }
 }
 
+/* Notes how far AC-3 unpacking has got, in sound values and in frames of 1,536 values.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_SetAc3DecSmpl
 void ADXB_SetAc3DecSmpl(ADXB adxb, Sint32 samples)  {
     adxb->ac3_dec_samples = samples;
     adxb->ac3_dec_frames = samples / 1536;
 }
 
+/* Tells an unpacker's AC-3 part that no more data is coming, when it has such a part.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_Ac3TermSupply
 void ADXB_Ac3TermSupply(ADXB adxb)  {
     if (adxb->unkBC != 0) {
@@ -54,6 +63,10 @@ void ADXB_Ac3TermSupply(ADXB adxb)  {
 #else
 #endif
 
+/* Tells an unpacker's AHX part which pipe its packed data comes from, when it has such a part. (AHX is CRI's format
+   for speech.)
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_SetAhxInSj
 void ADXB_SetAhxInSj(ADXB adxb, SJ sj)  {
     if (adxb->unkB0 != 0) {
@@ -61,6 +74,9 @@ void ADXB_SetAhxInSj(ADXB adxb, SJ sj)  {
     }
 }
 
+/* Notes how far AHX unpacking has got, in sound values and in frames of 96 values, and tells the AHX part.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_SetAhxDecSmpl
 void ADXB_SetAhxDecSmpl(ADXB adxb, Sint32 samples)  {
     if (adxb->unkB0 != 0) {
@@ -75,6 +91,9 @@ void ADXB_SetAhxDecSmpl(ADXB adxb, Sint32 samples)  {
 #else
 #endif
 
+/* Tells an unpacker's AHX part that no more data is coming, when it has such a part.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_AhxTermSupply
 void ADXB_AhxTermSupply(ADXB adxb)  {
     if (adxb->unkB0 != 0) {

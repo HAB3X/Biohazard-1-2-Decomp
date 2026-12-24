@@ -62,7 +62,7 @@ extern char D_00222A90[];
 int ADXF_LoadPartitionFromAfsFmgLongNw(int ptid, int afsid, int flid, AdxfPtInfo *ptinfo)
     __asm__("ADXF_LoadPtFromAfsNw");
 
-/* Loads an archive's file list into ptinfo under the number ptid.
+/* Loads an AFS archive's table of contents and waits for it, with no folder record given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartition
@@ -70,8 +70,8 @@ int ADXF_LoadPartition(int ptid, const char *fname, AdxfPtInfo *ptinfo) {
     return ADXF_LoadPartitionEx(ptid, fname, 0, ptinfo);
 }
 
-/* Loads an archive's file list. Starts the load and does not wait; the shared scratch buffer holds the list while it
-   loads.
+/* Starts loading an AFS archive's table of contents and returns at once; ADXF_GetPtStat says when it is in. The
+   library's shared work memory holds the pieces as they arrive.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionNw
@@ -79,8 +79,7 @@ int ADXF_LoadPartitionNw(int ptid, const char *fname, void *dir, AdxfPtInfo *pti
     return ADXF_LoadPtNwEx(ptid, fname, dir, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
-/* Loads the file list of an archive that is file flid of archive afsid. Starts the load and does not wait; the
-   shared scratch buffer holds the list while it loads.
+/* Starts loading the table of contents of an archive that is itself a file inside another archive, without waiting.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsNw
@@ -88,7 +87,8 @@ int ADXF_LoadPartitionFromAfsNw(int ptid, int afsid, int flid, AdxfPtInfo *ptinf
     return ADXF_LoadPtFromAfsNwEx(ptid, afsid, flid, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
-/* As ADXF_LoadPartitionNw, for the FMG long form of the list.
+/* Starts loading an AFS archive's table of contents in the layout with 32-bit lengths, without waiting, using the
+   library's shared work memory.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFmgLongNw
@@ -96,7 +96,8 @@ int ADXF_LoadPartitionFmgLongNw(int ptid, const char *fname, void *dir, AdxfPtIn
     return ADXF_LoadPtFmgLongNwEx(ptid, fname, dir, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
-/* As ADXF_LoadPartitionFromAfsNw, for the FMG long form of the list.
+/* Starts loading the table of contents of an archive that is itself a file inside another archive, in the layout
+   with 32-bit lengths, without waiting.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsFmgLongNw
@@ -104,7 +105,7 @@ int ADXF_LoadPartitionFromAfsFmgLongNw(int ptid, int afsid, int flid, AdxfPtInfo
     return ADXF_LoadPtFromAfsFmgLongNwEx(ptid, afsid, flid, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
-/* Reads nsct sectors of an open file into a stream joint.
+/* Starts reading blocks of an open file into a pipe the caller supplies; see ADXF_ReadSj32.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj
@@ -112,7 +113,7 @@ int ADXF_ReadSj(AdxfHandle *adxf, int nsct, SfdSj *sj) {
     return ADXF_ReadSj32(adxf, nsct, sj);
 }
 
-/* The file's read position in sectors; -3, after an error report, without a handle.
+/* Gives an open file's read position in blocks; -3 with an error report when no file is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Tell
@@ -124,7 +125,7 @@ int ADXF_Tell(AdxfHandle *adxf) {
     return adxf->ofst;
 }
 
-/* How many sectors the read has brought in; -3, after an error report, without a handle.
+/* Gives how many blocks an open file has read so far; -3 with an error report when no file is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetNumReadSct
@@ -136,7 +137,8 @@ int ADXF_GetNumReadSct(AdxfHandle *adxf) {
     return adxf->rdsct;
 }
 
-/* The file's state; -3, after an error report, without a handle.
+/* Gives an open file's state: stopped, reading, read finished or failed; -3 with an error report when no file is
+   given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetStat
@@ -148,7 +150,7 @@ int ADXF_GetStat(AdxfHandle *adxf) {
     return adxf->stat;
 }
 
-/* Sets the switch for throwing away the cache's copy of a read buffer.
+/* Sets whether the library throws away the processor's fast copy of memory around disc reads.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_SetOcbiSw
@@ -156,7 +158,7 @@ void ADXF_SetOcbiSw(int sw) {
     adxf_dcache_sw = sw;
 }
 
-/* The size of a file, asked of the CRI file system by name.
+/* Gives a file's size in bytes, as the file layer reports it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFileSize

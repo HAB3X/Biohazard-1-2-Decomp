@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
-/* 1 when the AC-3 sync word 0x0B77 stands at the start or 16 bytes in.
+/* Says whether data is Dolby Digital (AC-3) sound, by its two marker bytes at the start or 16 bytes in. Out: 1 when
+   it is.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_CheckAc3

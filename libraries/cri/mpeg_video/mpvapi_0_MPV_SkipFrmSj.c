@@ -7,7 +7,8 @@
 
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrmSj
 
-/* Skips data in a stream joint up to the next picture, group, sequence header or sequence end.
+/* Throws away movie data in a pipe up to the next picture, group of pictures, main header or end marker. Out: 0 when
+   one was reached; error 0xFF030305 when the data ran out first; 0xFF03020A for a record that is not a valid reader.
    Games: Both games.
    Versions: Japanese. */
 int m2v_SkipFrm(M2vObj *hn, SfdSj *sj) {

@@ -26,7 +26,10 @@ extern int sjrmt_rbuf[64];
 extern char *volatile sjrmt_build;
 extern int sjrmt_init_cnt;
 
-/* Makes a ring buffer joint on the IOP.
+/* Asks the second processor to make a ring pipe in its own memory, and gives its name for it. (A "stream joint", here
+   called a pipe, is how CRI's library hands sound and movie data from one part to the next: one part puts data in,
+   another takes it out.) In: `buf`, `bsize`, `xsize`, the pipe's memory there, its size and the size of its spare
+   tail.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRBF_CreateRmt
@@ -38,7 +41,8 @@ void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Makes a memory joint on the IOP.
+/* Asks the second processor to make a fixed-memory pipe over a block of data in its own memory, and gives its name for
+   it. In: `data`, `dtsize`, the block.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJMEM_CreateRmt
@@ -49,7 +53,8 @@ void *SJMEM_CreateRmt(int buf, int bsize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Makes an SJUNI joint on the IOP over a work area there.
+/* Asks the second processor to make a list pipe in its own memory, and gives its name for it. In: `mode`, how
+   stretches are joined; `work`, `wksize`, the memory there for chain links.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJUNI_CreateRmt
@@ -61,7 +66,7 @@ void *SJUNI_CreateRmt(int mode, int work, int wksize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Frees a joint on the IOP.
+/* Asks the second processor to end one of its pipes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Destroy
@@ -70,7 +75,8 @@ void SJRMT_Destroy(void *sjrmt) {
     DTX_CallUrpc(SJRMT_RPC_DESTROY, sjrmt_sbuf, 1, 0, 0);
 }
 
-/* The id of the joint's kind, kept in one place for all joints.
+/* Asks the second processor which kind one of its pipes is, and gives the four-number mark. The answer is kept in one
+   shared place, overwritten by the next call.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetUuid
@@ -84,7 +90,7 @@ int *SJRMT_GetUuid(void *sjrmt) {
     return sjrmt_uuid;
 }
 
-/* Empties a joint on the IOP.
+/* Asks the second processor to empty one of its pipes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Reset
@@ -93,7 +99,8 @@ void SJRMT_Reset(void *sjrmt) {
     DTX_CallUrpc(SJRMT_RPC_RESET, sjrmt_sbuf, 1, 0, 0);
 }
 
-/* Takes up to nbyte bytes from a line of the joint.
+/* Asks the second processor for the next stretch on a line of one of its pipes. In: `line`; `nbyte`, the most wanted;
+   `ck`, where to put the stretch's address (in the second processor's memory) and length.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetChunk
@@ -106,7 +113,7 @@ void SJRMT_GetChunk(void *sjrmt, int line, int nbyte, SfdSjChunk *ck) {
     ck->len = sjrmt_rbuf[1];
 }
 
-/* Gives a chunk back to the line it was taken from.
+/* Asks the second processor to put a stretch back on the line of its pipe that it was taken from.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_UngetChunk
@@ -120,7 +127,7 @@ void SJRMT_UngetChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     DTX_CallUrpc(SJRMT_RPC_UNGET_CHUNK, sjrmt_sbuf, 4, 0, 0);
 }
 
-/* Puts a chunk into a line of the joint.
+/* Asks the second processor to put a stretch onto a line of one of its pipes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_PutChunk
@@ -134,7 +141,7 @@ int SJRMT_PutChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     return DTX_CallUrpc(SJRMT_RPC_PUT_CHUNK, sjrmt_sbuf, 4, 0, 0);
 }
 
-/* How many bytes a line of the joint holds.
+/* Asks the second processor how many bytes a line of one of its pipes holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetNumData
@@ -145,7 +152,8 @@ int SJRMT_GetNumData(void *sjrmt, int line) {
     return sjrmt_rbuf[0];
 }
 
-/* The IOP answers in two words, though only one is asked for: the result and the size available.
+/* Asks the second processor whether a stretch of a given size could be taken from a line of one of its pipes. In:
+   `nbyte`, the size; `rbyte`, where to put how much is there. Out: 1 when it could.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_IsGetChunk
@@ -158,7 +166,8 @@ int SJRMT_IsGetChunk(void *sjrmt, int line, int nbyte, int *rbyte) {
     return sjrmt_rbuf[0];
 }
 
-/* Sets up the remote calls at the first use.
+/* Starts the calls to pipes on the second processor. The first caller starts the message links they travel over; later
+   callers are only counted.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Init
@@ -170,7 +179,7 @@ void SJRMT_Init(void) {
     sjrmt_init_cnt++;
 }
 
-/* Closes the remote calls after the last use.
+/* Counts one user of the calls to remote pipes out; the last one shuts the message links down.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Finish

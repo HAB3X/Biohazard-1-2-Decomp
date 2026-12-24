@@ -5,6 +5,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -37,7 +38,7 @@ void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8
 void draw_menu_border(void) {
     ScreenRect r;
 
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     set_blend_mode(4, 5);
     r.x0 = 0;
     r.y0 = 0;
@@ -63,7 +64,7 @@ void draw_menu_border(void) {
     r.y1 = 0x1C0;
     r.color = 0xFF000000;
     Sprite2D_DrawRectScreen(&r);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 /* show_item_use_message: after an item has been given to or used on someone, shows a line such as "<name> ..."

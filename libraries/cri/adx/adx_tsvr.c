@@ -146,6 +146,10 @@ extern void fn_800416F0(void *, s32);
 
 void adxt_trap_entry(void *object);
 
+/* Runs when a looping sound reaches the end of its loop. It sends the decoder back to the loop's start, so the music
+   carries on without a gap. In: `object`, the player.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70
 void adxt_trap_entry(void *object) {
     ADXTHandle *handle = (ADXTHandle *)object;
@@ -157,29 +161,35 @@ void adxt_trap_entry(void *object) {
     s32 loop_end_position;
     s32 loop_sample_count;
 
+    /* Step 1. Take the loop's start and end from the sound's header. */
     loop_start_position = fn_800415AC(decoder);
     loop_start_offset = fn_80041578(decoder);
     loop_end_position = fn_80041554(decoder);
+    /* A sound that neither streams nor loops has nothing to do here. */
     if (handle->stream == 0 && handle->stream_loop_enabled == 0) {
         fn_800416DC(handle->decoder, -1);
         return;
     }
+    /* Step 2. Throw away the data left in the pipe beyond the loop's end. */
     input->interface->get_chunk(input, 1, handle->link_data_length, &chunk);
     if (chunk.len < handle->link_data_length) {
         fn_800474E4(lbl_80091104);
     }
     input->interface->put_chunk(input, 0, &chunk);
+    /* Step 3. Tell the decoder the loop's length and where its start is. */
     fn_800416D4(decoder, 0);
     loop_sample_count = loop_end_position - loop_start_position;
     handle->loop_sample_count = loop_sample_count;
     fn_800416DC(decoder, loop_sample_count);
     fn_800416CC(decoder, loop_start_offset);
     fn_800416F0(decoder, loop_start_position);
+    /* Step 4. A sound held whole in memory is rewound to the loop's start here. */
     if (handle->stream_type == ADXT_STREAM_TYPE_MEMORY) {
         input->interface->reset(input);
         input->interface->get_chunk(input, 1, loop_start_offset, &chunk);
         input->interface->put_chunk(input, 0, &chunk);
     }
+    /* Step 5. Restart the decoder and count the loop. */
     fn_80041410(decoder);
     handle->loop_count++;
 }

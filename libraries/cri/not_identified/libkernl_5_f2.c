@@ -15,8 +15,7 @@ void TerminateLibrary(s32 status);
 
 extern void libc_2DBAC0(s32 status);
 
-/* func_001643C0 in Outbreak: stops an ADX stream and releases its file. The donor's Exit has the same code for
-   other calls.
+/* Shuts the library down with a status and then calls libc_2DBAC0 with it. likely: the program's exit path.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c Exit

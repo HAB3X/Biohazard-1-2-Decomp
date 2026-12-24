@@ -21,7 +21,7 @@ struct AdxfPtInfo {
 
 extern AdxfPtInfo *adxf_ptinfo[256];
 
-/* The file name of the archive whose list is loaded under the number ptid.
+/* Gives the disc file name of the AFS archive loaded under a given number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFnameFromPt

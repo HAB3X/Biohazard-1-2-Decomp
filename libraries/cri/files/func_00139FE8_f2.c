@@ -10,7 +10,8 @@ typedef char Char8;
 
 Char8 conv_cmp_003DC578(s8);
 
-/* Compares two characters of file names, with case and kind of slash ignored. 0 when they are the same, -1 when not.
+/* Says whether two characters of a file name count as the same (capitals and slash direction aside). Out: 0 when the
+   same, -1 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME jAmuj.c dvci_charicmp

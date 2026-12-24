@@ -7,7 +7,8 @@
 
 extern int adxt_vsync_cnt;
 
-/* Starts decoding from sji: empties the outputs and clears the play counts.
+/* Starts a player's decoder on a pipe of packed sound: empties the output pipes, sets the decoder to read the
+   header, and clears the play counts, loop count and clock.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_start_sj

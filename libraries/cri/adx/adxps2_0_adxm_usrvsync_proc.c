@@ -13,8 +13,8 @@ extern volatile long long adxm_usrvsync_exited;
 
 void adxm_SleepThread(void);
 
-/* The user vertical sync thread: runs the user vertical sync servers each time it is woken, until it is asked to
-   end.
+/* The whole life of the job that runs the game's screen-refresh functions: runs them each time it is woken, then
+   sleeps, until told to end.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_usrvsync_proc

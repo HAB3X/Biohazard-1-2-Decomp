@@ -16,7 +16,7 @@ AdxStmObj adxstmf_obj[ADXSTM_MAX_OBJ] = {0};
 void adxstm_start_sub(AdxStmObj *stm);
 void ADXSTMF_ExecHndl(AdxStmObj *stm);
 
-/* Clears the stream handles; returns 1.
+/* Starts the file readers: clears all the records. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Init
@@ -25,7 +25,7 @@ int ADXSTM_Init(void) {
     return 1;
 }
 
-/* Stops a stream, lets its file go and frees it.
+/* Stops a file reader, lets its file go, and frees the record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Destroy
@@ -38,7 +38,7 @@ void ADXSTM_Destroy(AdxStmObj *stm) {
     }
 }
 
-/* Gives the stream its file and waits until the server has opened it.
+/* Ties a file reader to a stretch of a file, and waits until the file has been opened.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_BindFile
@@ -49,7 +49,7 @@ void ADXSTM_BindFile(AdxStmObj *stm, const char *fname, void *dir, int ofst, int
     } while (stm->open_req != 0);
 }
 
-/* Starts reading from the position to the end; returns 1.
+/* Starts a file reader reading from its position to the end of its stretch. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Start
@@ -61,7 +61,7 @@ int ADXSTM_Start(AdxStmObj *stm) {
     return 1;
 }
 
-/* Starts reading up to sector maxsct; returns 1.
+/* Starts a file reader reading at most `maxsct` blocks. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Start2
@@ -73,7 +73,7 @@ int ADXSTM_Start2(AdxStmObj *stm, int maxsct) {
     return 1;
 }
 
-/* Stops the stream and waits until it has stopped.
+/* Stops a file reader and waits until it has stopped and holds no half-finished read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Stop
@@ -84,7 +84,7 @@ void ADXSTM_Stop(AdxStmObj *stm) {
     } while (stm->stat != ADXSTM_STAT_STOP || stm->rdck.data != 0);
 }
 
-/* One server step of every stream in use, unless a pass is running already.
+/* Does one round of work for every file reader in use, unless a round is already running.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ExecServer
@@ -101,7 +101,8 @@ void ADXSTM_ExecServer(void) {
     }
 }
 
-/* Opens the bound file now, running the server step on this stream until the open is done.
+/* Opens a reader's file now, if it has a name but is not open yet, by running the reader's round until the open is
+   done.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_OpenCvfs

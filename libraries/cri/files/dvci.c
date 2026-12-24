@@ -62,7 +62,8 @@ extern int dvci_option;
 char dvci_root_dir[264] = {0};
 int dvci_get_fstate(const char *name, sceCdlFILE *fp);
 
-/* The device's function table for cvFsAddDev; also sets the root directory to the disc's.
+/* Gives the game disc device's table of file functions, for adding it to the file layer. It also sets the device's
+   starting folder to the disc's top folder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetInterface
@@ -72,7 +73,7 @@ CvFsVtbl *dvCiGetInterface(void) {
     return &dvci_vtbl;
 }
 
-/* Hands a message to the registered error function.
+/* Hands an error message from the game disc device to the registered error function, if there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_call_errfn
@@ -82,7 +83,9 @@ void dvci_call_errfn(void *detail, const char *message) {
     }
 }
 
-/* Finds a file on the chosen layer of the disc, noted in the read history before and after.
+/* Searches the game disc for a file by name, on the disc layer chosen earlier, noting the call for the hang-finding
+   history. In: `fp`, where to put the file's position and size; `name`. Out: the drive library's result, 0 when not
+   found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiCdSearchFile
@@ -94,7 +97,7 @@ int dvCiCdSearchFile(sceCdlFILE *fp, const char *name) {
     return result;
 }
 
-/* 1 while a file is being read.
+/* Says whether any open file on the game disc is being read right now. Out: 1 when one is.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_is_exec_hn
@@ -110,7 +113,8 @@ int dvci_is_exec_hn(void) {
 
 void dvCiExecHndl(DvCiFile *h);
 
-/* One server step of every open file, unless another one is running.
+/* Does one round of work for every open file on the game disc. If it is called again while a round is running, the
+   second call does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiExecServer
@@ -126,7 +130,7 @@ void dvCiExecServer(void) {
     }
 }
 
-/* Registers the error function and its argument.
+/* Registers the function the game disc device reports errors to, and a value handed to it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiEntryErrFunc
@@ -135,7 +139,7 @@ void dvCiEntryErrFunc(void (*callback)(void *context, const char *message, void 
     dvci_err_obj = context;
 }
 
-/* Puts a path in the disc's form: capitals, and backslashes for slashes.
+/* Puts a path in the form the disc's file system uses: capitals, and backslashes in place of slashes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_to_large_to_yen
@@ -155,7 +159,8 @@ void dvci_to_large_to_yen(char *path) {
 
 extern char D_0021E868[];
 
-/* A file's state; 0 without a handle.
+/* Gives the state of an open file on the game disc: 0 idle, 1 read finished, 2 reading, 3 failed. A missing record is
+   reported as an error and gives 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetStat
@@ -167,7 +172,7 @@ int dvCiGetStat(DvCiFile *h) {
     return h->state;
 }
 
-/* The sector length, always 2048 bytes.
+/* Gives the game disc's block size: always 2,048 bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetSctLen
@@ -175,7 +180,7 @@ int dvCiGetSctLen(void) {
     return 0x800;
 }
 
-/* How many bytes a finished read brought, 0 in any other state.
+/* Says how many bytes the last read on a disc file brought, once it has finished; 0 in any other state.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetNumTr
@@ -190,7 +195,7 @@ int dvCiGetNumTr(DvCiFile *h) {
     return 0;
 }
 
-/* The level of debug output.
+/* Gives how much the game disc device prints for developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetOutputDebugLevel
@@ -198,7 +203,7 @@ int dvCiGetOutputDebugLevel(void) {
     return dvci_option;
 }
 
-/* Chooses the disc layer (0 or 1) that files are looked up on; any other number counts as 0.
+/* Chooses which layer of a two-layer disc files are looked up on, 0 or 1. Any other number counts as 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetDvdLayer
@@ -209,7 +214,7 @@ void dvCiSetDvdLayer(unsigned int layer) {
     }
 }
 
-/* The disc layer that files are looked up on.
+/* Says which disc layer files are looked up on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetDvdLayer
@@ -219,7 +224,7 @@ int dvCiGetDvdLayer(void) {
 
 int dvci_getfilesize32(const char *fname);
 
-/* The upper 32 bits of how many bytes have arrived.
+/* Gives the upper half of the 64-bit count of bytes a disc read has brought.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_getnumtr_upper
@@ -229,7 +234,7 @@ int dvci_getnumtr_upper(h)
     return (long)h->done * 2048 >> 32;
 }
 
-/* The lower 32 bits of how many bytes have arrived.
+/* Gives the lower half of the 64-bit count of bytes a disc read has brought.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_getnumtr_lower
@@ -239,7 +244,7 @@ int dvci_getnumtr_lower(h)
     return ((long long)h->done << 11) & 0xFFFFFFFF;
 }
 
-/* The upper 32 bits of a file's size: always 0.
+/* Gives the upper half of a disc file's size as a 64-bit number: always 0, since disc files stay under 4 gigabytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_filesize_upper
@@ -249,7 +254,7 @@ int dvci_filesize_upper(fname)
     return 0;
 }
 
-/* The lower 32 bits of a file's size.
+/* Gives the lower half of a disc file's size as a 64-bit number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_filesize_lower
@@ -259,8 +264,9 @@ int dvci_filesize_lower(fname)
     return dvci_getfilesize32(fname);
 }
 
-/* The device's extra calls (CVFS_OPT_*): 64-bit transfer counts and file sizes in halves, and 1 for "knows 64
-   bits". obj is the open file or the file name, by the call.
+/* The game disc device's "anything else" function. In: `obj`, the file or path; `code`, which request: the halves of
+   the 64-bit byte count, the halves of a 64-bit file size, or "do you handle 64-bit sizes" (answer 1). Out: the
+   answer, 0 for an unknown request or no `obj`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiOptFn1
@@ -297,7 +303,8 @@ int dvCiOptFn1(void *obj, int code) {
 extern char D_0021E8F0[];
 extern char D_0021E8F8[];
 
-/* Makes the disc path of a file name: root directory, capitals, backslashes and the version ";1" at the end.
+/* Makes the full disc path of a file name: the device's starting folder in front, the version mark ";1" at the end if
+   it is not there, and the whole in capitals with backslashes. In: `name`; `path`, where to write.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_conv_fname
@@ -315,7 +322,7 @@ void dvci_conv_fname(const char *name, char *path) {
     dvci_to_large_to_yen(path);
 }
 
-/* A character in the form names are compared in: capitals, and slashes for backslashes.
+/* Puts one character in the form file names are compared in: capitals, and a slash for a backslash.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_conv_cmp
@@ -328,7 +335,8 @@ char dvci_conv_cmp(char c) {
     return ((c ^ 0x5C) != 0) ? upper : 0x2F;
 }
 
-/* 0 when two characters of a file name count as the same, otherwise -1.
+/* Says whether two characters of a file name count as the same (capitals and slash direction aside). Out: 0 when the
+   same, -1 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_charicmp
@@ -338,7 +346,8 @@ int dvci_charicmp(char a, char b) {
     return ((ca ^ dvci_conv_cmp(b)) != 0) ? -1 : 0;
 }
 
-/* 0 when two file names count as the same, otherwise -1.
+/* Says whether two file names count as the same (capitals and slash direction aside). Out: 0 when the same, -1 when
+   not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_stricmp
@@ -357,8 +366,9 @@ int dvci_stricmp(const char *a, const char *b) {
     return 0;
 }
 
-/* Splits a text of file names, one a line, into the file cache: up to n names in the disc's form, behind room for n
-   places and sizes. Returns how many names it took.
+/* Splits a text of file names, one on each line, into the table of disc files. In: `buf`, the table's memory; `list`,
+   `listlen`, the text; `n`, the most names; `nameLen`, the longest name. Out: how many names were taken. The names go
+   behind the room kept for each file's position and size.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_analysis_flist
@@ -371,6 +381,8 @@ int dvci_analysis_flist(char *buf, char *list, int listlen, int n, int nameLen) 
     i = 0;
     count = 0;
     start = 0;
+    /* For each line: trim the line-end characters, copy the name into the table in the disc's form, and end it with a
+       0. */
     while (list[i] != 0) {
         if (list[i] == '\n' || list[i] == 0) {
             if (list[i + 1] == '\n' || list[i + 1] == 0) {
@@ -400,6 +412,7 @@ int dvci_analysis_flist(char *buf, char *list, int listlen, int n, int nameLen) 
             break;
         }
     }
+    /* Note the table as the one in use, if none was. */
     if (dvci_dir_table.files == 0) {
         dvci_dir_table.files = (int)buf;
         dvci_dir_table.nfiles = count;
@@ -414,8 +427,9 @@ extern char dvg_rbuf[];
 void dvci_init_flist(void);
 int search_fstate(DvCiFileLoc *files, int n);
 
-/* Builds the file cache in buf from a text of file names (listlen bytes) and looks every file up on the disc;
-   returns how many bytes of buf are in use, 0 on an error.
+/* Builds the table of disc files from a text of file names already in memory, and looks every file up on the disc
+   once. In: `list`, `listlen`, the text; `buf`, `size`, the table's memory; `nameLen`, the longest name. Out: the
+   bytes of the table used; 0 when anything is missing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetFcache
@@ -423,6 +437,7 @@ int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nam
     int n;
     int found;
 
+    /* Step 1. Forget any earlier table. */
     memset(dvg_rbuf, 0, 4096);
     if (dvci_dir_table.files != 0) {
         dvci_init_flist();
@@ -430,6 +445,7 @@ int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nam
     if (list == 0 || buf == 0 || listlen == 0 || size == 0) {
         dvci_init_flist();
     }
+    /* Step 2. Check the things needed are there. */
     if (list == 0) {
         return 0;
     }
@@ -445,12 +461,13 @@ int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nam
         }
         return 0;
     }
+    /* Step 3. Split the text into names, then find each file's position and size on the disc. */
     n = dvci_analysis_flist(buf, list, listlen, size / (nameLen + 9), nameLen);
     found = search_fstate((DvCiFileLoc *)buf, n);
     return size / (nameLen + 9) * 8 + found * (nameLen + 1);
 }
 
-/* 1 when the file is found, in the cache or on the disc.
+/* Says whether the table of disc files knows where a file is. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiIsExistFcache
@@ -460,7 +477,8 @@ int dvCiIsExistFcache(const char *name) {
     return fp.lsn != 0;
 }
 
-/* Sets how the disc is read: tries, spindle control, data pattern, and the mode of the read calls.
+/* Sets how the disc is read: how many tries, the drive's speed control, the data layout, and whether reads wait until
+   they finish.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetRdMode
@@ -471,7 +489,7 @@ void dvCiSetRdMode(int trycount, int spindlctrl, int datapattern, int mode) {
     dvci_rd_sync = mode;
 }
 
-/* The root directory put in front of file names.
+/* Gives the starting folder the game disc device puts in front of file names.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetRootDir
@@ -479,7 +497,7 @@ char *dvCiGetRootDir(void) {
     return dvci_root_dir;
 }
 
-/* Asks the read server to move the disc's head to a sector.
+/* Asks the disc reader to move the drive's head to a block ahead of time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetSeekPos

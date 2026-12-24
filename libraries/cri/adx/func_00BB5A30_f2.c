@@ -7,7 +7,8 @@
 int ADXB_GetBlkLen(AdxbObj *adxb);
 
 /* The length of one block of one channel, in bytes. */
-/* likely: ADXSJD_GetBlkLen (high; passes on to ADXB_GetBlkLen, as its neighbours do)
+/* Gives the size of one block of one channel in bytes.
+   likely: ADXSJD_GetBlkLen (high; passes on to ADXB_GetBlkLen, as its neighbours do)
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB5A30.c func_00BB5A30

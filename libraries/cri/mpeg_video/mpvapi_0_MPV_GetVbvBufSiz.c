@@ -6,8 +6,8 @@
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* The VBV buffer size in bytes, the VBV delay, and the bytes that delay holds at the bit rate
-   (-1 for a variable bit rate).
+/* Gives the size of the waiting area the movie asks for, in bytes; its starting delay; and how many bytes arrive
+   during that delay at the movie's data rate (-1 when the rate is not fixed). Out: 0, or error 0xFF03020F.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_GetVbvBufSiz

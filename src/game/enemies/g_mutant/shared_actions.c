@@ -291,7 +291,7 @@ void GMutant_ChaseAlongRoute(Thing *t) {
     }
     if (t->unkBF8[0][t->targetIndex] < 0xFA) {
         GMutant_ChooseNext(t);
-        t->unkC30 = 0;
+        t->targetHoldFrames = 0;
         return;
     }
     switch (t->act[2]) {
@@ -501,7 +501,7 @@ void GMutant_TakeHit(Thing *t) {
             g->burstTicks = 2 / gFrameStep;
             t->target = gGMutantAttacker;
             t->targetIndex = ((Thing *)gGMutantAttacker)->kind;
-            t->unkC30 = Enemy_HoldTargetForRandomFrames(t);
+            t->targetHoldFrames = Enemy_HoldTargetForRandomFrames(t);
             t->unkBF8[0][t->targetIndex] = 0x1FFF;
         }
         if (GMUTANT_MAY_FLINCH(t, g) && t->hitMotion == 1 && (random_number(1) & 0xF) < 4) {

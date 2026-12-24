@@ -6,8 +6,9 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* The function table of the device a split path names. Without a device name, or with an unknown one, the default
-   device's is used, in the second case with the whole path as file name; 0 when there is none.
+/* Finds the device for a path that has been split, and gets the file name into the form that device wants. With no
+   device name, or an unknown one, the usual device is used. In: `devname`, `fname`, the split parts (may be
+   rewritten); `path`, the whole path. Out: the device's table of file functions, or 0 when there is no device.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c variousProc

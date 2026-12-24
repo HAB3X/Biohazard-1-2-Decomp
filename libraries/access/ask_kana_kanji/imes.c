@@ -60,7 +60,8 @@ int setu_match(int u, int t, u8 c, int pt, int kind);
 int syn_match();
 int josi_match();
 
-/* Starts the points of the clauses at pos: 10 for a prefix (word class 0x19), else 0.
+/* Sets the starting scores of the clauses at a typed character place: 10 for a prefix (a word of class 0x19 with no
+   length of its own), 0 for the rest. In: `pos`.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248050
@@ -79,7 +80,8 @@ void bs_prefix(int pos) {
     }
 }
 
-/* Gives each clause that can follow clause b (at pos, before end) its points for standing after it.
+/* After a clause is chosen, gives each clause that can follow it a carried-over score for how well it follows
+   grammatically. In: `b`, the chosen clause; `pos`, where it starts; `end`, where the text ends.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002480C0
@@ -109,7 +111,8 @@ void bs_ctd(BS *b, int pos, int end) {
     }
 }
 
-/* True when the clause's word is of class 0x28 or 0x29, which the points leave out.
+/* Says whether a clause is a plain one whose word has class 0x28 or 0x29 (kanji and symbols already in the text),
+   which the scoring leaves out. Out: 1 when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248180
@@ -123,8 +126,9 @@ int ignore_syn(BS *b) {
     return 0;
 }
 
-/* The points clause b gets when clause n (or nothing) comes after it, from the classes and endings of their words.
-   A following word of class 0x28 gives none.
+/* Works out the grammar score of a clause and the clause that follows it, from the classes of their words and endings.
+   It hands the pair to one of four scoring tables, chosen by what the first clause ends in. In: `b`, the clause; `n`,
+   the follower, or 0. Out: the score. The class numbers come from the dictionary and are not explained here.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c setu_point
@@ -139,12 +143,15 @@ int setu_point(BS *b, BS *n) {
 
     pt = 0;
     c = u = 0;
+    /* Step 1. Take the first clause's ending class and form. */
     a = b->x02;
     if (a >= 0x2D && (u8)a < 0x39) {
         u = b->x03;
     } else {
         c = b->x03;
     }
+    /* Step 2. Take the follower's word class. A plain kanji follower scores nothing; a symbol, a prefix or a number
+       adds 20. */
     if (n == 0) {
         t = 0;
     } else if ((p = n->pw) == 0) {
@@ -158,6 +165,7 @@ int setu_point(BS *b, BS *n) {
             pt += 0x14;
         }
     }
+    /* Step 3. Points for the first clause's own word class. */
     p = b->pw;
     if (p != 0) {
         k = p->x02;
@@ -171,6 +179,8 @@ int setu_point(BS *b, BS *n) {
             pt += 1;
         }
     }
+    /* Step 4. Pick the table: ktu_match for endings with a form; setu_match for two kinds of joining words; syn_match
+       for plain word classes; josi_match for particles. */
     if ((u8)c != 0 || (u8)a == 0xD) {
         return ktu_match(a, c, t, pt);
     }
@@ -195,8 +205,10 @@ int setu_point(BS *b, BS *n) {
     return pt;
 }
 
-/* The rank of a clause that ends in a particle of class c (0xC1 to 0xFF) before a clause of class d: the points the pair
-   earns over base.
+/* Scores a clause that ends in a particle (grammar classes 0xC1 to 0xFF) against the clause that follows. In: `b`, the
+   clause; `c`, the particle's class; `d`, the follower's class; `base`, the score so far. Out: the score, raised by
+   between 3 and 30 for pairs that go well together. The class numbers come from the dictionary and are not explained
+   here.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c josi_match
@@ -207,6 +219,8 @@ int josi_match(BS *b, int c, int d, int base) {
     int low;
     int cls;
 
+    /* First note whether the clause is a noun-like word with exactly one particle character after it; some particles
+       score higher then. */
     kind = 0;
     p = b->pw;
     if (p != 0) {
@@ -218,6 +232,7 @@ int josi_match(BS *b, int c, int d, int base) {
             }
         }
     }
+    /* Then one branch for each group of particles. */
     cls = c & 0xFF;
     if (cls == 0xC7) {
         low = 0;

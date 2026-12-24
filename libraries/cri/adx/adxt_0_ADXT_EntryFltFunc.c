@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Registers the function that is shown the decoded samples before they go to the output.
+/* Registers a function that is shown each stretch of unpacked sound before it is played.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_EntryFltFunc

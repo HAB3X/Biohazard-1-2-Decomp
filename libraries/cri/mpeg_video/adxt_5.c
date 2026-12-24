@@ -7,7 +7,8 @@
 
 extern void (*m2vapi_GetPicUsr)(M2vObj *hn, char **buf, int *size);
 
-/* Gives the user data of the picture and its size, when the M2V decoder is installed.
+/* Gives the user data that came with the current movie picture, and its size. It only passes the call on to the movie
+   header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx

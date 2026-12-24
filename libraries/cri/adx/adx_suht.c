@@ -23,6 +23,10 @@ extern char D_0021CAC8[];
 // src: SF3 src/anniversary/cri/libadxe/adx_suht.c ADXPS2_SetupHostFs
 void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh) __asm__("ADXPS2_SetupHstFs");
 
+/* Sets the sound library up to read files from the developer's computer: adds that device to the file layer, makes it
+   the usual device, and applies the caller's settings (or the defaults). In: `sprmh`, the settings, or nothing.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh)  {
     cvFsEntryErrFunc(adxps2_err_host, 0);
 

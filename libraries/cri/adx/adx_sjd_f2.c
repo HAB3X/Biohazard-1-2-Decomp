@@ -8,7 +8,7 @@
 
 int ADXB_GetFmtBps(AdxbObj *adxb);
 
-/* The bits per sample of the data the decoder reads.
+/* Gives how many bits each sound value has in the packed data a decoder reads.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_sjd.c fn_80041434
@@ -16,7 +16,7 @@ int ADXSJD_GetFmtBps(AdxSjdObj *sjd) {
     return ADXB_GetFmtBps(sjd->adxb);
 }
 
-/* Empty.
+/* Does nothing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_sjd.c fn_8004216C

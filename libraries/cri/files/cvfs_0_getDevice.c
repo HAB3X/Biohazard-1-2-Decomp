@@ -6,7 +6,7 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* The function table of the first device whose name starts with devname, 0 when there is none.
+/* Finds an added device by the start of its name. Out: its table of file functions, or 0 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c getDevice

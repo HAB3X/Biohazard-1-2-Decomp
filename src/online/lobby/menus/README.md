@@ -360,138 +360,138 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyRecord_Clear` | Clears the lobby's small record and its counter |
-| `enter_lobby_screen_mode_4` | Sets the lobby screen mode (gLobbyScreen, the one Lobby_RunFrame switches on) to 4 and clears gLobbyScreenStep |
-| `LobbyServer_ConnectStep` | Connects to the lobby server, one step a frame: resets the connection, then polls it |
-| `FrontEnd_Reset` | Resets the lobby front end: clears its work area and the options byte, sets up the avatar workspace, overlay pool, loading picture, session state and keyboard, ... |
-| `FrontEnd_RunFrameTask` | Calls FrontEnd_RunFrame |
-| `FrontEnd_RunFrame` | The online front end's frame: waits on the network (FrontEnd_WaitTimers), runs the screen's task (w->unk0) or, while a dialog is up (unk42C), the dialog's, and ... |
-| `reset_screen_object_and_close_keyboard` | Marks the screen object as reset (first byte 1, two fields cleared) and closes the soft keyboard |
-| `FrontEnd_RunFirstStepTask` | Calls FrontEnd_RunFirstStep with the same work area |
-| `TopMenu_RunStepTask` | Calls TopMenu_RunStep |
-| `FrontEnd_RunFirstStep` | Runs the first step of the lobby front end (the other steps do nothing here): the enter-levels step in File 2, PlazaList_RunTask in File 1 |
-| `PlazaList_RunTask` | The plaza list's task: clears the plaza info, asks for the list (PlazaList_OnAnswer) and then enters the plaza the floor order gives (FrontEnd_TakeStartAnswer) |
-| `PlazaList_OnAnswer` | The answer to the plaza list request: when the front end still waits for it (request 3) and it did not fail with 2, a 0 fills each plaza's entry (its number, ... |
-| `FrontEnd_TakeStartAnswer` | On the answer to awaited lobby request 1: clears the request; on result 0 starts the front end and fades in, otherwise resets the three step counters |
-| `Screen_ObjInitKind7` | Makes the screen object o a kind-7 screen and clears its step counters |
-| `return_to_front_end_mode_11` | Returns the front end to its screen 11 |
-| `PersonalData_Run` | The personal data screen: saves a copy of the data, runs its steps (LobbyPage_RunBrowserStep) and, if the data changed, sends it to the server; then shows ... |
-| `FrontEnd_OnAnswerStep8` | Answer to a lobby request: on success jumps to step 8; otherwise moves one step on and fetches the server's message |
-| `LobbyPage_RunBrowserStep` | Runs the step byte 0x963 of o selects |
-| `LobbyPage_BrowserBegin` | Moves the lobby page on to its next step, clears one of its flags, sets another and returns 0 |
-| `LobbyPage_BrowserPrepare` | Clears the overlay pool, calls Movie_EndAndLoadFont, stops the music and moves the lobby page on one step; returns 0 |
-| `start_browser_from_front_end` | Moves the screen on a step, starts a screen fade and opens the in-game browser |
-| `wait_for_fade_then_advance` | Moves the screen on one step once no screen fade is running |
-| `LobbyPage_RunBrowserFrame` | Runs the browser page one frame; on a result of 0 it waits, on 1 or -1 it resets the screen graphics and moves on, on any other result it first asks for the ... |
-| `advance_screen_step` | Moves the front end screen on one step |
-| `func_00541210` | Clears three lobby flags, loads the lobby dictionary into the workspace and hands it (or 0, 0 when it did not load) to AskRom_SetDictionary; returns 1 |
-| `TopMenu_RunStep` | Runs the step byte 0xe of o selects |
-| `TopMenu_Begin` | Moves the front end on to its next step, or straight to step 7 when byte 0x439 is set, and zeroes the two sub- steps |
-| `TopMenu_Run` | The front end's top menu: step 0 opens its four-entry list (at 0x8D0); step 1 waits for FrontEnd_RunSubMenu and goes to screen 2 or 6, FrontEnd_GoToScreen10 or ... |
-| `TopMenu_FadeToCharSelect` | Lobby screen step: fades the screen out with the sound, then after 16 frames goes to step 3 and clears the sound channels and overlays |
-| `CharSelect_RunTask` | A front end screen's task: opens CharSelect_Step's dialog; when it is accepted, remembers the room's settings and goes on through func_005D4A70's, when ... |
-| `CharList_RunTask` | A front end screen's task: fades out, lists the entries resolve_current_selection_entry finds among the eight (leaving when there is none), lets the player ... |
-| `RoomSettings_AskReturn` | A front end screen's task: asks yes or no (message -0x61); yes goes back to the room's settings and on through func_005D4A70, no and cancel leave for the first ... |
-| `FrontEnd_RunSubMenu` | Runs the sub-menu at offset 0x8D0 of the work area, or returns -1 when that sub-menu's first byte is set |
-| `Menu_RunFourLines` | A four-line menu: moves its cursor and, on confirm, accepts the line (line 1 only when one of the eight selection entries is set, else the refusal sound), then ... |
-| `FourLine_BuildWidgets` | The four-line screen's widgets: for each line its mark (type 0x11) and two blinking marks (0x10, 0x19) over w->unk8D0, then the frame and its task |
-| `TopMenu_DrawEntries` | Draws the four menu entries in the big font, the selected one (the number at offset 0x8D6) in colour 0xF and the rest in colour 0 |
-| `BlinkMark_Update` | A blinking mark's record: the first frame sets its colour and flags, then each frame scrolls its pattern; the mark shows (unk1) while its owner's chosen line ... |
-| `SubMenu_BuildWidgets` | Creates the widgets of the sub-menu table (each pointing at the sub-menu at offset 0x8D0) and then widget set 0x21, and turns on the black overlay pass |
-| `func_00542270` | Draws a friend row's name (w->0x10 byte 7 picks the id): the name resolve_profile_record_name gives or a blank, then the count ... |
-| `AdminMessage_Check` | Runs the administrator's message, when one waits (w[0xB57C]) and the screen allows it (not screens 0, 5, 6 or 7, nor while busy): closes any open message box, ... |
-| `OverlayDialog_Countdown` | The overlay dialog's countdown: opens it (create_modal_for_tagged_text on the text at 0xB58E), waits for the flag 0xB897, then counts 300 frames down on screen ... |
-| `AdminMessage_Show` | The administrator's message: shows the prompt until confirm is pressed, then closes the message box and, 6 frames later, answers the server ... |
-| `LobbyWork_ClearFlags` | Clears five flag bytes in the lobby workspace |
-| `NetFront_ResetBackground` | Clears the background request flags in the front end work and restarts the lobby background and its burst effect |
-| `FrontEnd_HandleRequests` | While w[0x45A] is set, acts on the front end's request flags: the game start screen, a member's notice, or leaving the plaza, the lobby or the room, by the ... |
-| `FrontEnd_WaitTimers` | Counts down the screen's two timers while it waits on the network: leaves for another screen mode (returning 1) once one runs out, the connection drops or ... |
-| `LobbyTimers_CountDown` | Counts the lobby timers down: every 30 frames steps the first counter, which at zero sets the second to 4; when the second reaches below zero it is reloaded ... |
-| `draw_lobby_text` | Draws the string s at (x, y) in one of three text layers chosen by align (0, 1 or 2) |
-| `Lobby_DrawTextAlignedPlain` | Draws a line of text at x, y without shadow, first setting the draw order for left (0), centre (1) or right (2) alignment |
-| `ui_draw_set_color` | Sets the second font's colour to entry i of the colour table |
-| `ui_draw_set_size` | Sets the width and height of the lobby text to a |
-| `fade_screen_in` | Starts the screen fade id lasting a1 frames in mode 0 |
-| `fade_screen_out` | Starts the screen fade id lasting a1 frames in mode 1 |
-| `is_fade_idle` | Returns 1 when no screen fade is running |
-| `FrontEnd_ClearFade` | Clears the fade work area |
-| `copy_temp_friends_to_cnfile` | Copies the temporary friend list (0x960 bytes) into the saved friend file |
-| `restore_friends_from_temp` | Copies the temporary friend list (0x960 bytes) back into the friend data |
-| `FriendData_CopyToTemp` | Copies the friend list into the temporary friend buffer |
-| `FriendBuffer_Clear` | Clears the 0x5A0-byte friend buffer |
-| `add_name_to_first_free_slot` | Copies name into the first empty entry of a 30-entry name table; returns 0, or 1 if the table is full |
-| `TwoStateWidget_PickPicture` | The task of screen 15's choice widget: shows picture 0x1E while the two-state choice it points to is 0, else 0x1F |
-| `TwoStateScreen_Run` | Screen 15: two arrows, a list over w->unk8D0 and a frame, with the screen's text; SubMenu_RunTwoState finishes it and keeps the choice in D_008B90A3 |
-| `SubMenu_RunTwoState` | Runs a two-state sub-menu: moves its cursor, and once the confirm button is pressed returns 1 |
+| `LobbyRecord_Clear` | Wipes the lobby's small record of the player and sets its counter back to 0 |
+| `enter_lobby_screen_mode_4` | Switches the lobby to its screen number 4, starting at that screen's first step |
+| `LobbyServer_ConnectStep` | Connects to the lobby server (the computer on the internet that lists the players and rooms), a little each frame |
+| `FrontEnd_Reset` | Puts the whole online front end back to its starting state |
+| `FrontEnd_RunFrameTask` | Runs the online front end for one frame (it only calls FrontEnd_RunFrame) |
+| `FrontEnd_RunFrame` | FrontEnd_RunFrame: one frame of the online front end |
+| `reset_screen_object_and_close_keyboard` | Marks a screen's note block as "start again" (first byte 1, its step and sub-step 0) and closes the on-screen keyboard |
+| `FrontEnd_RunFirstStepTask` | Runs the front end's first screen for one frame (it only calls FrontEnd_RunFirstStep) |
+| `TopMenu_RunStepTask` | Runs the top menu for one frame (it only calls TopMenu_RunStep) |
+| `FrontEnd_RunFirstStep` | Runs the front end's first screen for one frame |
+| `PlazaList_RunTask` | Fetches the list of plazas (the lobby's meeting places) from the server and walks the player into one |
+| `PlazaList_OnAnswer` | The server's answer to "send the list of plazas". The network code calls it when the answer comes |
+| `FrontEnd_TakeStartAnswer` | The server's answer to "let me into this plaza". The network code calls it when the answer comes |
+| `Screen_ObjInitKind7` | Sets a screen's note block to screen number 7 (the personal data screen) at its first step |
+| `return_to_front_end_mode_11` | Sends the front end back to its screen 11 (it only calls reset_to_frontend_mode_11) |
+| `PersonalData_Run` | The personal data screen: the player edits their own details on a page shown by the built-in web browser, and the game sends them to the server if they changed |
+| `FrontEnd_OnAnswerStep8` | The server's answer to "save my personal data". The network code calls it |
+| `LobbyPage_RunBrowserStep` | Runs a web page inside a lobby screen, one frame at a time, by a step number of its own (byte 0x963 of the work in File 1, 0x98B in File 2) |
+| `LobbyPage_BrowserBegin` | Step 0 of a lobby web page: moves on to step 1 and sets three notes (the page is not leaving; two flag bytes of the work) |
+| `LobbyPage_BrowserPrepare` | Step 1 of a lobby web page: takes the small jobs off the screen, ends the film, stops the music and moves on |
+| `start_browser_from_front_end` | Step 2 of a lobby web page: gives the web browser its memory, starts it and fades the picture in |
+| `wait_for_fade_then_advance` | Step 3 of a lobby web page: waits until the fade has finished, then moves on |
+| `LobbyPage_RunBrowserFrame` | Step 4 of a lobby web page: runs the web browser for one frame |
+| `advance_screen_step` | Step 5 of a lobby web page: only moves on to the next step |
+| `func_00541210` | Step 6, the last, of a lobby web page: sets the page's step back to 0, flips two flag bytes back, and loads the lobby's dictionary (the word list the chat's ... |
+| `TopMenu_RunStep` | Runs the top menu of the online front end for one frame, by its step (byte 0xE of the work) |
+| `TopMenu_Begin` | Step 0 of the top menu: goes to step 1 (the menu), or straight to step 7 when byte 0x439 of the work is set, and puts the two sub-steps to 0 |
+| `TopMenu_Run` | The top menu of the online front end: four lines to choose from |
+| `TopMenu_FadeToCharSelect` | Step 2 of the top menu: fades the picture and music out, waits 0x10 (16) frames, then stops the music and the film, clears the small jobs on screen and goes to ... |
+| `CharSelect_RunTask` | Step 3 of the top menu: the player picks a character and a scenario for the game they will set up |
+| `CharList_RunTask` | Step 6 of the top menu: the player picks one of up to eight saved entries from a list (the entries resolve_current_selection_entry finds), and the game goes on ... |
+| `RoomSettings_AskReturn` | Step 7 of the top menu: asks the player a yes/no question (message -0x61) about going back to the room they had set up |
+| `FrontEnd_RunSubMenu` | Runs the top menu's four lines for one frame |
+| `Menu_RunFourLines` | A menu of four lines: moves the cursor up and down and takes the line the player confirms |
+| `FourLine_BuildWidgets` | Builds the pictures of the four-line menu: for each line a mark and two blinking marks, then the frame around them |
+| `TopMenu_DrawEntries` | Draws the words of the top menu's four lines, each centred, with the line under the cursor in the highlight colour (0xF) and the others in the plain colour (0) |
+| `BlinkMark_Update` | Runs one of the moving marks beside a menu line, every frame |
+| `SubMenu_BuildWidgets` | Builds the pictures of the character list's menu from a table (D_005D60F0), each tied to the menu's notes at 0x8D0 of the work, then a second set of pictures ... |
+| `func_00542270` | Draws the text of one saved entry in the character list: its profile's name (or a blank when the entry is empty), a count of at most 99 when it is not 0, and a ... |
+| `AdminMessage_Check` | Shows a message from the server's staff ("administrator") when one is waiting, ahead of whatever screen the player is on |
+| `OverlayDialog_Countdown` | Stage 0 of the staff message: puts the message box up, waits until it is fully open, then keeps it up for 0x12C (300) frames with the seconds left drawn on ... |
+| `AdminMessage_Show` | Stage 1 of the staff message: draws a "press the button" prompt until the player confirms, then closes the box and, 6 frames later, tells the server the ... |
+| `LobbyWork_ClearFlags` | Stage 2 of the staff message: clears its five notes in the work, so no message is waiting any more |
+| `NetFront_ResetBackground` | Clears the front end's notes of what the server asked for in the background (a game starting, a member notice, being moved out of a plaza, lobby or room) and ... |
+| `FrontEnd_HandleRequests` | Acts on something the server asked for in the background while the player was on a screen |
+| `FrontEnd_WaitTimers` | Watches the clocks that can end an online session: the server's silence timer, the time limit, a lost connection, and a server order to leave |
+| `LobbyTimers_CountDown` | Counts two slow lobby clocks |
+| `draw_lobby_text` | Draws a line of lobby text at a place on screen |
+| `Lobby_DrawTextAlignedPlain` | Draws a line of lobby text at x, y on one of three layers (align 0 the furthest back, 1, 2 in front) |
+| `ui_draw_set_color` | Chooses the colour of the lobby text drawn next |
+| `ui_draw_set_size` | Chooses the size of the lobby text drawn next |
+| `fade_screen_in` | Starts fading the picture in |
+| `fade_screen_out` | Starts fading the picture out |
+| `is_fade_idle` | Says whether the fades have finished |
+| `FrontEnd_ClearFade` | Clears the fade's notes, so no fade is running or left on screen |
+| `copy_temp_friends_to_cnfile` | Copies the spare copy of the friend list (0x960 bytes) into the block that is saved to the memory card |
+| `restore_friends_from_temp` | Puts the spare copy of the friend list back as the friend list in use, undoing changes made since the copy |
+| `FriendData_CopyToTemp` | Keeps a spare copy of the friend list, so it can be put back later |
+| `FriendBuffer_Clear` | Wipes the 0x5A0-byte block the friend screens work in |
+| `add_name_to_first_free_slot` | Writes a name into the first empty place of a table of 30 names |
+| `TwoStateWidget_PickPicture` | Chooses the picture of the two-way choice on screen 15, every frame: picture 0x1E while the choice's cursor is on the first answer, 0x1F on the second |
+| `TwoStateScreen_Run` | Screen 15 of the front end: a page of text with a two-way choice the player must make before going on (which of the two ways into the lobby to use) |
+| `SubMenu_RunTwoState` | Runs the two-way choice for one frame: left and right move its cursor between the two answers, confirm takes the answer |
 | `SoftkeyTextureSet` | SoftkeyTextureSet: soft key texture set |
 | `SetBlendingMode` | SetBlendingMode: set blending mode |
 | `Lb_eat_to_eat` | Keeps the lobby's system menu shut for 4 frames, so the button press that closed the keyboard does not open it too (it "eats" the press; Capcom's name, from ... |
-| `read_profile_signed_mode_byte` | Returns the profile's signed mode byte |
-| `cursor_nav_byte` | Moves the cursor of a list of entries 0 to max with the pad (axis 0 and 2: up and down, else left and right; the key codes of gNetUsbKey too): axis 0 and 1 ... |
-| `cursor_nav_short` | cursor_nav_byte for a halfword cursor |
-| `Cursor_NavRepeat` | cursor_nav_byte with auto repeat: a fresh press waits 0x14 frames, a held one steps every 10 (D_0023C038 counts the up and down axis, D_0023C03A the other) |
-| `Cursor_NavRepeatKeyboard` | cursor_nav_byte with its own repeat counters (D_0023C03C, D_0023C03E) that also reads the USB keyboard: the arrow keys, and Tab (with Shift: back) |
-| `Menu_MoveListCursor` |  |
-| `input_confirm_pressed` | 1 when the confirm button (pad 0x20) or the Enter key is pressed |
-| `input_cancel_pressed` | 1 when the cancel button (pad 0x10) or the Escape key is pressed |
-| `input_pressed` | 1 when one of the pad bits in mask was pressed, or the keyboard key that stands for the first of them |
-| `test_requested_held_menu_input_mask` | True when any button of the mask is down on the network pad |
-| `is_typing_key_pressed` | 1 when a typed key is a character: not a control key (below 4), not a function or editing key, or on the pad's 0x200 |
-| `clear_lobby_avatar_slots` | Clears the 8 lobby avatar records and gives each its index as slot and character number |
-| `activate_lobby_avatar_slot` | Starts the lobby avatar id in the given state: in slot, or when slot is negative in the first free slot from 1 to 7 (it stops early when an avatar with that id ... |
-| `init_lobby_avatar` | Clears an avatar record and sets it up: slot, character, scale 1, start position from the lobby spot, a fresh matrix and its model data, and the pad for the ... |
-| `clear_lobby_avatar` | Clears the lobby avatar whose id is kind and keeps its slot number |
-| `update_lobby_avatars` | Runs the lobby's up to 8 characters: moves each, lets the walls push it back (not while step 7 of act 1), and prints its position while the debug flag 0x76 is ... |
-| `publish_avatar_scale_and_root` | For a live avatar, writes its scale into the model's matrix and its root position |
-| `dispatch_avatar_init_or_action` | Runs an avatar by its mode (0 sets it up idle, 1 copies a position and runs its action), then updates its animation and motion |
-| `init_avatar_idle` | Puts an avatar into its idle pose: the first call shows its parts (all but the second), sets its scale and size for its model and the default animation; the ... |
-| `dispatch_avatar_action` | Runs the avatar's control step for its action mode (only mode 0 exists) |
-| `dispatch_eight_lobby_avatar_action_modes` | Runs the step byte 0x54f of o selects |
-| `run_avatar_idle_action` | While the avatar stands: starts an interaction, half turn, walk or turn from the pad, else steers its heading |
-| `run_avatar_walk_action` | Runs an avatar's walk: tries an interaction, a half turn or a walk step first, otherwise goes to a turn or back to idle, and turns its heading |
-| `run_avatar_turn_action` | While the avatar turns: starts an interaction, half turn or walk from the pad, else stops the turn once left and right are released and steers its heading |
-| `run_avatar_half_turn` | Plays an avatar's half turn: starts the turn animation, flips its heading by half a circle and goes back to the idle action when the animation ends |
-| `run_avatar_direction_action` | While the avatar walks: chooses walk action 1 or 2 from the pad, stops it when no direction bit is left and steers its heading |
-| `select_avatar_walk_action` | Starts walk action 1 or 2 when pad bit 1 or 2 is set (in the held bits when held is set, else in the new bits); returns 1 if it did |
-| `select_avatar_turn_action` | Starts the avatar's turn action (3) when a turn button (bits 0xC) is held; returns 1 if it did |
-| `select_avatar_half_turn` | Starts the half-turn action (4) when pad bit 2 is new and bit 0x10 is held; returns 1 if it did |
-| `select_avatar_interaction` | Starts the interaction action (6) when the confirm button is held and an interaction trigger is near; returns 1 if it did |
-| `find_nearby_interaction_trigger` |  |
-| `distance_between_points_ignoring_y` | the distance between a and b in the horizontal plane (y ignored) |
-| `rotate_avatar_heading` | Turns the avatar's heading one step: pad bit 8 turns it one way, bit 4 the other |
-| `change_avatar_anim_default` | Switches the avatar to motion mot (from frame 0, blended over 15 frames) unless it plays it already, and restarts its animation layers |
-| `change_avatar_anim` | Switches the avatar to motion mot from frame a, blended over b frames, unless it plays it already, and restarts its animation layers |
-| `update_avatar_anim_and_motion` | Updates an avatar's animation (frame events, track advance), clears its movement when the flag is up, then applies root motion to its position and commits the ... |
-| `Avatar_RunMotionEvents` | The avatar's motion events: its step sounds, at frames that depend on the motion (0x65, 0x66, 0x85, 0x86) and on the character, and the event latch at frame 30 ... |
-| `latch_anim_target_frame_cross` | Sets the avatar's event latch once its animation passes frame a |
-| `apply_root_motion_to_position` | The same code as GAME.BIN's Char_RotatedDisplacement: turns the character's root travel into the world and adds it to the character's position |
-| `commit_avatar_displacement` | Moves the lobby character by its pending moves: unkD8 turned by its rotation and unkE4 as it is; then rebuilds its matrix and its forward vector (unkA8) |
-| `blend_actor_motion_track` | Advances layer's blend: mixes the motion in (and, on layer 0, the root position) |
-| `consume_model_root_translation_delta` | The same code as consume_model_root_translation_delta, other symbols |
-| `copy_track_node_transforms` | The same code as GAME.BIN's Char_CopyMotionTrackBones (game/not_sorted_yet/motions_shots_and_room_part_tasks.c, built -O4,p) |
-| `Avatar_StartMotionTrack` | Starts motion (in ms) on layer of o from frame start, blending over blend frames |
-| `advance_anim_track_frame` | The same code as Actor_AdvanceTrackFrame, other symbols |
+| `read_profile_signed_mode_byte` | Returns the mode number kept in the player's saved profile (it only calls read_profile_blob_signed_mode_byte) |
+| `cursor_nav_byte` | Moves a menu's cursor one place when the player presses a direction, with the cursor sound |
+| `cursor_nav_short` | The same as cursor_nav_byte for a cursor kept in a bigger number (16 bits), for lists longer than 127 lines |
+| `Cursor_NavRepeat` | The same as cursor_nav_byte, but a held direction keeps moving the cursor: after a first press it waits 0x14 (20) frames, then steps once every 10 |
+| `Cursor_NavRepeatKeyboard` | The same as Cursor_NavRepeat (a cursor that keeps moving while a direction is held), with the Tab key of a USB keyboard added: Tab moves forward and Shift with ... |
+| `Menu_MoveListCursor` | Moves the cursor of a long list that scrolls, when the player presses or holds up or down |
+| `input_confirm_pressed` | Says whether the player confirmed this frame |
+| `input_cancel_pressed` | Says whether the player cancelled this frame |
+| `input_pressed` | Says whether one of the asked-for buttons was pressed this frame, on the controller or as its key on a USB keyboard |
+| `test_requested_held_menu_input_mask` | Says whether any of the asked-for buttons is held down right now |
+| `is_typing_key_pressed` | Says whether the player typed something that should go into a text box: the controller's button 0x200, or a keyboard key that makes a character |
+| `clear_lobby_avatar_slots` | Empties the lobby's eight character places (the "avatars": the little figures that stand for players) and numbers each place 0 to 7 |
+| `activate_lobby_avatar_slot` | Puts a player's character into the lobby |
+| `init_lobby_avatar` | Sets a lobby character's record up from nothing: its place and player number, full size (scale 1), its starting spot on the lobby floor, a fresh position ... |
+| `clear_lobby_avatar` | Takes a lobby character (an "avatar": the little figure that stands for a player) off the floor: wipes the record of the avatar whose player number is kind, ... |
+| `update_lobby_avatars` | Runs the lobby's characters for one frame: up to eight little figures, one for each player in the lobby, walking about its floor |
+| `publish_avatar_scale_and_root` | Gives a lobby character's size and position to its 3D model, so it is drawn at the right place and scale |
+| `dispatch_avatar_init_or_action` | Runs one lobby character for a frame by its mode (byte 8): mode 0 sets it up standing still; mode 1 remembers where it was and runs its action (stand, walk, ... |
+| `init_avatar_idle` | Sets a lobby character up standing still, over two frames |
+| `dispatch_avatar_action` | Runs a lobby character's action for a frame (only one kind exists, kind 0) |
+| `dispatch_eight_lobby_avatar_action_modes` | Runs the action a lobby character is doing (byte 0x54F): 0 standing; 1 and 2 walking forward and back; 3 turning; 4 a quick half turn; 5 moving after a turn; 6 ... |
+| `run_avatar_idle_action` | A lobby character standing still: the player's buttons can start, in this order, looking at something nearby, a quick half turn, a walk, or a turn |
+| `run_avatar_walk_action` | A lobby character walking: looking at something, a half turn or a change of walk come first |
+| `run_avatar_turn_action` | A lobby character turning on the spot: looking at something, a half turn or a walk can start; when left and right (mask 0xC) are let go it stands still |
+| `run_avatar_half_turn` | A lobby character's quick half turn: when the animation it was playing ends, face the other way (0x8000 is half a circle) and play the turn animation (0x86); ... |
+| `run_avatar_direction_action` | A lobby character's action 5: a walk can start from it; when every direction is let go (mask 0xF000F) it stands still; left and right steer |
+| `select_avatar_walk_action` | Starts a lobby character walking when forward (bit 1; action 1) or back (bit 2; action 2) is asked for |
+| `select_avatar_turn_action` | Starts a lobby character turning on the spot (action 3) when left or right (mask 0xC) is held |
+| `select_avatar_half_turn` | Starts a lobby character's quick half turn (action 4) when back (bit 2) is pressed while the run button (bit 0x10) is held |
+| `select_avatar_interaction` | Starts a lobby character looking at something (action 6) when the confirm button (bit 0x20) is held and one of the lobby's points of interest is near |
+| `find_nearby_interaction_trigger` | Looks for a point of interest in the lobby close to a character: goes down the lobby area's list (it ends at a number below 0) and takes the first whose centre ... |
+| `distance_between_points_ignoring_y` | Measures how far apart two points are along the floor, leaving height out |
+| `rotate_avatar_heading` | Turns a lobby character a little this frame: right (bit 8) takes 0x222 off its heading and left (bit 4) adds it (0x10000 is a full circle, so about 3 degrees) |
+| `change_avatar_anim_default` | Changes a lobby character's animation to mot, eased in over 15 frames, unless it is already playing it |
+| `change_avatar_anim` | Changes a lobby character's animation to mot unless it is already playing it |
+| `update_avatar_anim_and_motion` | Moves a lobby character's animation on one frame and moves the character with it: plays the footstep sounds due, advances the animation, then shifts the ... |
+| `Avatar_RunMotionEvents` | Plays a lobby character's footstep sounds at the right moments of its walking animations |
+| `latch_anim_target_frame_cross` | Sets a note in a lobby character (byte 0xB9B) on the frame its animation passes frame a: the animation's key moment has come |
+| `apply_root_motion_to_position` | Moves a lobby character by the distance its animation walked this frame |
+| `commit_avatar_displacement` | Finishes a lobby character's move for the frame: works out which way it faces (unkA8), adds any pushes it was given (one in its own directions, one in the ... |
+| `blend_actor_motion_track` | Eases a character from its old animation into a new one, one frame at a time (a "blend"), on one layer (an animation can run on parts of the body separately; ... |
+| `consume_model_root_translation_delta` | Takes the distance the animation moved the body's central point since last frame, keeps it as this frame's travel for the character, and sets the animation's ... |
+| `copy_track_node_transforms` | Keeps a copy of the pose of every bone on one layer, so that a blend into a new animation has the old pose to start from |
+| `Avatar_StartMotionTrack` | Starts an animation on one layer of a lobby character |
+| `advance_anim_track_frame` | Moves one layer's animation on by speed frames and says whether it reached its end |
 | `Value` | Returns x unchanged |
-| `advance_avatar_anim_track` | The same code as GAME.BIN's advance_track_and_extract_motion: steps layer's motion by speed and, on layer 0, adds the root's travel |
-| `advance_avatar_tracks` | Moves the avatar's animation layers on by speed frames (layer 0 last) and returns layer 0's result |
-| `set_animation_layer_flags` | Sets two flags (bytes 0x1F0 and 0x370 of each 0x20-byte block) on each of the avatar's animation layers |
-| `animation_event_crosses_frame` | The same code as GAME.BIN's Motion_PassesFrame: whether layer's motion passes frame in this step |
-| `play_random_sound_at_frame` | Plays a random actor sound for the avatar when its motion on layer 1 passes frame n |
-| `play_actor_sound_unless_dialog` | Plays sound a0 at the avatar unless gLobbyDialogGrow is 1 or 3 |
-| `func_005469A0` | The same code as get_yaw_between_points, other symbols |
-| `request_avatar_hold` | Sets the request flag and the value a in the task made by create_avatar_hold_task, if there is one |
-| `create_avatar_hold_task` | Creates the overlay task that keeps the avatars' hold action running, unless that task already exists |
-| `run_popup_item_if_chosen` | Runs the popup menu's chosen item once the cursor widget has set byte 0x438 |
-| `run_popup_menu_cursor` | The popup menu's cursor widget (w->unk10 the front work): lets the cursor move over the menu's items (select_popup_menu_items: their count, then each item's ... |
-| `clear_task_busy_flag` | Clears flag 0x42C of the front end work, which is set while the popup menu or one of its message boxes is open |
-| `select_popup_menu_items` | Returns the popup menu's item table for the current lobby screen, from one of two tables chosen by a flag |
-| `MessageBox_Run` | A message box widget: shows its message (at 0xA57C or 0x4BF4 of the work, else create_predefined_modal_text_callback), waits 16 frames, then for button 0x8010 ... |
-| `msgbox_task_yesno` | A yes/no box over the screen (message 0x21, cursor unk435, 1 first): waits 4 frames, then circle answers (unk43F) and cross cancels; with 0 (yes) chosen it ... |
-| `clear_overlay_callback_pool` | Clears the pool of overlay callback tasks and resets the counters that go with it |
-| `allocate_first_free_overlay_callback` | Marks the first unused slot of the 64-entry overlay callback pool as used and returns it, or null when the pool is full |
-| `release_overlay_callback_record` | Clears one overlay callback record so the pool can use it again |
-| `invoke_overlay_callbacks` | Calls the function of every used slot in the overlay callback pool |
-| `draw_overlay_pool_and_avatars` | Draws the menu tasks by layer (0x30: 1, then 0, then 2 over the black cover), the software keyboard and the loading picture; File 2 draws no avatars here |
+| `advance_avatar_anim_track` | Moves one layer of a lobby character's animation on, poses the model, and on layer 0 collects the distance the body travelled, including across the moment a ... |
+| `advance_avatar_tracks` | Moves all of a lobby character's animation layers on by speed frames: the extra layers first, the main one (layer 0, which also moves the body) last |
+| `set_animation_layer_flags` | Marks every animation layer of a lobby character as "just changed" (two bytes in each layer's 0x20-byte record), so the drawing code poses them afresh |
+| `animation_event_crosses_frame` | Says whether an animation passes a given frame during this step, so a sound or event tied to that frame happens exactly once, also across the moment a looping ... |
+| `play_random_sound_at_frame` | Plays one of a lobby character's footstep sounds, picked at random, on the frame its walking animation (layer 1) passes frame n |
+| `play_actor_sound_unless_dialog` | Plays sound a0 at a lobby character's place, except while the lobby's message window is opening or closing (gLobbyDialogGrow 1 or 3) |
+| `func_005469A0` | Works out the direction from point a to point b along the floor, as a heading angle (0x10000 is a full circle) |
+| `request_avatar_hold` | Asks the "hold" job (the small job create_avatar_hold_task made) to act, passing it the value a |
+| `create_avatar_hold_task` | Makes the small job that runs the lobby characters' "hold" action every frame (Avatar_HoldAction), once: nothing happens when it already exists |
+| `run_popup_item_if_chosen` | Runs the item the player chose in the lobby's pop-up menu, once the menu's cursor has noted a choice (byte 0x438 of the work) |
+| `run_popup_menu_cursor` | Runs the lobby's pop-up menu (the small menu a button opens over any lobby screen): its cursor and the highlight that follows it |
+| `clear_task_busy_flag` | Notes that the pop-up menu and its message boxes are closed (byte 0x42C of the work back to 0) |
+| `select_popup_menu_items` | Gives the pop-up menu's list of items for the lobby screen the player is on |
+| `MessageBox_Run` | A message box opened from the pop-up menu: shows a message, waits 0x10 (16) frames, then waits for the cancel button or button 0x8000 with a "press the button" ... |
+| `msgbox_task_yesno` | A yes/no question opened from the pop-up menu (message 0x21): "leave?". The cursor starts on the second answer, No |
+| `clear_overlay_callback_pool` | Takes every small job (overlay callback: a cursor, a window, a picture that runs and draws itself each frame) off the screen at once, and resets the notes that ... |
+| `allocate_first_free_overlay_callback` | Finds a free place in the pool of 64 small jobs and marks it used |
+| `release_overlay_callback_record` | Ends one small job: wipes its record, so its place in the pool is free again |
+| `invoke_overlay_callbacks` | Runs every small job in the pool for this frame: each job in use that has a function gets its function called |
+| `draw_overlay_pool_and_avatars` | Draws everything the lobby screens have put up this frame: the small jobs' pictures in layers, the dark layer, and the on-screen keyboard on top |
 | `draw_overlay_rectangles` | Draws the entries of an overlay's list as textured sprites or solid rectangles |
 | `draw_black_overlay_chain` | Draws the black boxes of the list D_005DA054 |
 | `submit_visible_lobby_avatars` | Sets the render state, then draws each of the eight lobby avatars that is active and visible, unless D_0062E67A is set |

@@ -11,7 +11,7 @@
 
 extern char E02080829_ADXT_GetLpCnt_parameter_error[];
 
-/* Returns how often the sound has looped, or -1 without a handle.
+/* Gives how many times a player's sound has looped; -1 with an error report when no player is given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetLpCnt

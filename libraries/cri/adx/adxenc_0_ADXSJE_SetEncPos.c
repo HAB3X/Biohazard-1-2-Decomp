@@ -62,7 +62,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the encoder's position.
+/* Sets a packer's position in the sound.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetEncPos

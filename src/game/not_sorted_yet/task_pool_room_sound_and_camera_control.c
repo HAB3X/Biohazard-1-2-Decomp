@@ -550,7 +550,7 @@ void Enemy_HideAndSetResetCode(Thing *t) {
     if (t == NULL) {
         return;
     }
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     switch (t->kind) {
     case 1:
         t->unkC2B = 0x11;

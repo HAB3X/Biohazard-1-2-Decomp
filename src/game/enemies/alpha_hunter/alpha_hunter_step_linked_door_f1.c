@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > enemies > alpha hunter > alpha_hunter_step_linked_door_f1.c */
-/* Action 7, step 3: resolves the linked door or trigger-zone endpoint for the hunter's set, steps through the door
-   sequence while reporting periodic updates, and enters idle or roam once inside. */
+/* The alpha hunter, File 1: coming into a room through a door that is linked to a trigger zone.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -11,9 +13,20 @@
 #include "alpha_hunter_step_linked_door_f1_decls.h"
 
 
-/* Action 7, step 3: resolves the linked door or trigger-zone endpoint for the hunter's set, steps through the door
-   sequence while reporting periodic updates, and enters idle or roam once inside.
-   File 1 only. */
+/* Action 7, step 3: the alpha hunter comes in by a linked door.
+
+   What the player sees: the same as AlphaHunter_StepDoor: the hunter comes through at once, waits, or stands at a shut
+   door until it opens.
+   When the game runs it: once a frame while the hunter is in action 7, step 3.
+   In: t, the hunter. Out: nothing; once inside it starts idling or roaming.
+   How it differs from AlphaHunter_StepDoor: the door's number is first looked up as a link (read_zone_link_endpoint). A
+   link to a door is used as a door. A link to a place puts the hunter at that place and tests the trigger zones 55
+   units ahead of it. While it stands at a shut door it (online) sends message 0x22 every third time its animation ends.
+
+   The pieces are numbered as in AlphaHunter_StepDoor.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_StepLinkedDoor(Thing *t) {
     AlphaHunterDoorView *v = (AlphaHunterDoorView *)t;
     u8 bank;
@@ -24,9 +37,10 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
     s32 id;
     s32 status;
 
+    /* Every frame: nothing stops or hits it, and partners ignore it. */
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->noFloor = 0;
     switch (t->act[2]) {
     case 0:
@@ -67,7 +81,7 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
                 t->act[2] = 1;
                 t->timer1 = 30;
                 AlphaHunter_ChangeMotionNoBlend(t, 1);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                 break;
             case 0x1A:
             case 0x29:
@@ -77,24 +91,24 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
                     t->act[2] = 1;
                     t->timer1 = 30;
                     AlphaHunter_ChangeMotionNoBlend(t, 1);
-                    Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                    Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                     break;
                 case 5:
                     t->act[2] = 2;
                     AlphaHunter_ChangeMotionNoBlend(t, 0);
-                    Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                    Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                     break;
                 case 4:
                     t->act[2] = 3;
                     t->timer1 = 30;
                     Actor_StartDoorModelProgram(t, v->doorModel);
                     AlphaHunter_ChangeMotionNoBlend(t, 0);
-                    Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                    Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                     break;
                 default:
                     t->act[2] = 4;
                     AlphaHunter_ChangeMotionNoBlend(t, 0x12);
-                    Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                    Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                     v->contactFlag &= ~1;
                     break;
                 }
@@ -110,14 +124,14 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
                 t->act[2] = 4;
                 t->timer2 = 3;
                 AlphaHunter_ChangeMotionNoBlend(t, 0x12);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
                 v->contactFlag &= ~1;
                 break;
             }
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -129,26 +143,26 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
             t->act[2] = 1;
             t->timer1 = 30;
             AlphaHunter_ChangeMotion(t, 1);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
         case 4:
             t->act[2] = 3;
             t->timer1 = 30;
             Actor_StartDoorModelProgram(t, v->doorModel);
             AlphaHunter_ChangeMotion(t, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
         case 5:
             break;
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->act[2] = 1;
             t->timer1 = 30;
             AlphaHunter_ChangeMotion(t, 1);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 4:
@@ -166,12 +180,12 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
         *(AlphaHunterVec3 *)t->pos = v->doorPos;
         status = Switch_GetStatus((u8)id);
         if (status == 1 || status == 6) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             v->contactFlag |= 1;
         } else if (v->doorActive != 0) {
             switch (v->doorKind) {
             case 7:
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 v->contactFlag |= 1;
                 break;
             }
@@ -179,10 +193,10 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
         break;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 30;
             AlphaHunter_ChangeMotion(t, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 6:
@@ -190,7 +204,7 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
             t->act[2] = 1;
             t->timer1 = 30;
             AlphaHunter_ChangeMotion(t, 1);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     }

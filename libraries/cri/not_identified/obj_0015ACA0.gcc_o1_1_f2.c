@@ -5,7 +5,7 @@
 
 int func_00187A78(int port);
 
-/* Sends the card in a slot request 4 and returns the reply's 8 member.
+/* Passes a memory card slot straight on to func_00187A78 and returns the answer (the reply to card request 4).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0

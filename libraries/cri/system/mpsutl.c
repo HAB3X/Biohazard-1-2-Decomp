@@ -3,7 +3,7 @@
 /* CRI stream splitter (MPS): copying and filling memory in unrolled loops.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpsutl.c. */
 
-/* Copies n bytes: the odd ones first, then blocks of 32.
+/* Copies `n` bytes. The odd bytes go first one at a time; the rest go in blocks of 32, written out longhand for speed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsutl.c UTY_MemcpyByte
@@ -38,7 +38,8 @@ void UTY_MemcpyByte(void *dst, void *src, unsigned int n) {
     }
 }
 
-/* Copies n 32-bit words: the odd ones first, then blocks of 16.
+/* Copies `n` 32-bit numbers. The odd ones go first one at a time; the rest go in blocks of 16, written out longhand
+   for speed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsutl.c UTY_MemcpyDword
@@ -64,7 +65,7 @@ void UTY_MemcpyDword(void *dst, void *src, unsigned int n) {
     }
 }
 
-/* Fills count bytes with a value, backwards from the end: the odd ones first, then blocks of 16.
+/* Fills `count` bytes with one value, working backwards from the end: the odd bytes first, then blocks of 16.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsutl.c UTY_MemsetByte
@@ -83,7 +84,7 @@ void UTY_MemsetByte(void *dst, char value, unsigned int count) {
     }
 }
 
-/* Fills count 32-bit words with a value, backwards from the end: the odd ones first, then blocks of 16.
+/* Fills `count` 32-bit numbers with one value, working backwards from the end: the odd ones first, then blocks of 16.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsutl.c UTY_MemsetDword
@@ -102,14 +103,14 @@ void UTY_MemsetDword(void *dst, int value, unsigned int count) {
     }
 }
 
-/* Nothing to start.
+/* Would start a small helper part of the library; there is nothing to start.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsutl.c mpsutl_Init
 void mpsutl_Init(void) {
 }
 
-/* Nothing to end.
+/* Would end a small helper part of the library; there is nothing to end.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsutl.c mpsutl_Finish

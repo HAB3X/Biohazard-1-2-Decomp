@@ -56,7 +56,8 @@ extern char D_0021EFE8[];
 
 void LSC_CallErrFunc(const Char8* msg, ...);
 
-/* The list's lower flow limit (bufmin). -1, after an error report, when the list is NULL.
+/* Gives how little data may be left in a queue's pipe before reading carries on. -1 with an error report when the
+   queue is missing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME bJRyR.c LSC_GetFlowLimit

@@ -57,7 +57,7 @@ u8 rmspec[39] = {
     0x03, 0x58, 0x57, 0x41, 0x6E, 0x00, 0x00,
 };
 
-/* Returns the character c in upper case.
+/* Gives the capital of a small Latin letter; any other character comes back unchanged.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248E90
@@ -71,8 +71,9 @@ int ToUpper(int c) {
     return c;
 }
 
-/* Looks up the letters from a to b in the list of special spellings (each a length, the letters and their text up to a
-   0 byte). Returns the text, or 0 when they are not there.
+/* Looks typed letters up in the list of special spellings for turning letters into kana. Each list entry holds its
+   length, its letters in capitals, and the kana they give. In: `a`, `b`, the first letter and the place after the
+   last. Out: the entry's kana, or 0 when the letters are not a special spelling.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248EC0
@@ -111,9 +112,9 @@ u8 *getrda2(u16 *a, u16 *b) {
     return 0;
 }
 
-/* Looks up the text of a one- or two-letter input in a table with one list of 11-byte entries per first letter (A-Z,
-   any case): an entry is the second letter, then its 10 bytes of result. Returns the result, or 0 when there is none.
-   An empty input gives a fixed default (D_005E6C91).
+/* Looks one or two typed letters up in the main table for turning letters into kana, which has one group of 11-byte
+   entries for each first letter. In: `a`, `b`, the first letter and the place after the last. Out: the row of kana
+   (one for each vowel) for that consonant or pair; 0 when there is none.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 u8 *func_005A3EC0(u16 *a, u16 *b) {
@@ -123,9 +124,11 @@ u8 *func_005A3EC0(u16 *a, u16 *b) {
     u8 *end;
     int second;
 
+    /* No consonant: the row of plain vowels. */
     if (n == 0) {
         return &rmtbl[1];
     }
+    /* One letter: the first entry of its group. */
     if (n == 1 || n == 2) {
         k = *(u8 *)a;
         if (k >= 'a' && k < '{') {
@@ -139,6 +142,7 @@ u8 *func_005A3EC0(u16 *a, u16 *b) {
         if (n == 1) {
             return p + 1;
         }
+        /* Two letters: search the group for the entry with that second letter. */
         do {
             k++;
             end = D_005E6EA0[k];

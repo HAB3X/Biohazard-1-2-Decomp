@@ -29,6 +29,10 @@ typedef SJMEM_OBJ* SJMEM;
 
 void SJMEM_PutChunk(SJMEM sjmem, Sint32 id, SJCK* ck);
 
+/* Would hand a stretch back into a fixed-memory pipe; this kind of pipe has nowhere to put it, so nothing happens. An
+   unknown line is reported as an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_PutChunk
 void SJMEM_PutChunk(SJMEM sjmem, Sint32 id, SJCK* ck)  {
     if ((ck->len <= 0) || (ck->data == NULL)) {

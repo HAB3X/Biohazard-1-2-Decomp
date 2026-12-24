@@ -184,6 +184,11 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt);
 
 extern char D_0021C9D0[];
 extern char D_0021C9F0[];
+
+/* The first stage of decoding a sound: waits for enough data to arrive, then reads the sound's header. In: `adxt`, the
+   decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_sjd.c fn_80041EF8
 void adxsjd_decode_prep(AdxSjdHandle *adxt) {
     void *adxb;
@@ -195,11 +200,14 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
 
     sj = adxt->input;
     adxb = adxt->decoder;
+    /* Step 1. Look at the data waiting. Under 16 bytes: wait. */
     sj->interface->get_chunk(sj, 1, 0x1000, &ck);
     if (ck.len < 0x10) {
         sj->interface->unget_chunk(sj, 1, &ck);
         return;
     }
+    /* Step 2. Have the unpacker read the header. Not all of it there yet: wait. A format it cannot read: report an
+       error and mark the decoder failed. */
     hdrlen = fn_800455B8(adxb, ck.data, ck.len);
     if (hdrlen == 0 || hdrlen > ck.len) {
         sj->interface->unget_chunk(sj, 1, &ck);
@@ -211,6 +219,7 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
         adxt->status = 4;
         return;
     }
+    /* Step 3. Note the header's length and a few things by format. */
     adxt->header_length = hdrlen;
     if (fn_8004559C(adxb) == 4) {
         adxt->wait_for_input = 1;
@@ -218,6 +227,8 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
     if (fn_8004559C(adxb) == 2) {
         memcpy(adxt->spsd_info, ck.data, (ck.len < 0x40) ? ck.len : 0x40);
     }
+    /* Step 4. For the formats that read their own data, leave everything in the pipe. Otherwise use up the header and
+       keep the rest. */
     fmt = fn_8004559C(adxb);
     if (fmt == 10 || fmt == 11 || fmt == 20 || fmt == 15) {
         sj->interface->unget_chunk(sj, 1, &ck);
@@ -226,5 +237,6 @@ void adxsjd_decode_prep(AdxSjdHandle *adxt) {
         sj->interface->put_chunk(sj, 0, &ck);
         sj->interface->unget_chunk(sj, 1, &ck2);
     }
+    /* Step 5. Move on to the decoding stage. */
     adxt->status = 2;
 }

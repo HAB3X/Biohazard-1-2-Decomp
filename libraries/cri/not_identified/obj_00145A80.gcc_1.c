@@ -7,7 +7,7 @@
 
 float func_00145DA8(float x);
 
-/* The square root of x.
+/* Passes its value straight on to func_00145DA8 and returns the answer: in this copy, a square root.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38

@@ -7,7 +7,8 @@
 extern unsigned int D_001FED4C[];
 extern unsigned int D_001FED50[];
 
-/* Calls the function that func_0012D730 has set, with its object and value. Always 0.
+/* Calls a registered function with its stored value and one more. Part of the ADX sound library's key handling. Out:
+   0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: P4 src/sce/rofs_state_8a80.c func_004f8aa0

@@ -1,8 +1,14 @@
 /* FILE 2 ONLY | game > enemies > crowd > crowd_layout_f2.c */
-/* Crowd positions and sway timing. A hidden zombie can reappear at any of the first four positions. */
+/* Where the crowds stand, File 2. The same places as File 1's table (crowd_layout_f1.c); File 2 has no table of
+   low-detail zombie places.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "crowd_place.h"
 #include "low_detail_zombie.h"
 
+/* The figures' places: three crowds of four. For each figure: where it stands, the size of its sway and the frames one
+   sway takes (0: it stands still). */
 CrowdPlace D_00725C00[3][4] = {
     {
         { { 13852.0f, 300.0f, 7965.0f }, 5, 96 },
@@ -24,7 +30,7 @@ CrowdPlace D_00725C00[3][4] = {
     },
 };
 
-/* Rotation tracks, then translation tracks, for the six nodes in LowZombie_DrawCrowd. */
+/* The movement of the low-detail zombie's six body parts, as in File 1's table. */
 NodeCurves D_006E4930[6] = {
     { NULL, NULL, NULL, NULL, NULL, NULL },
     { NULL, NULL, NULL, NULL, NULL, NULL },

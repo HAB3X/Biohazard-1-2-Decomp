@@ -11,7 +11,8 @@ extern char E02080825_ADXT_SetOutPan_parameter_error[];
 extern char E8101208_ADXT_SetOutPan_parameter_error[];
 extern char E02080870_ADXT_SetOutBalance_parameter_error[];
 
-/* Sets the pan of channel ch. The player keeps it with the header's default added; the output gets pan alone.
+/* Sets how far left or right one of a player's channels plays. In: `adxt`; `ch`, the channel; `pan`, -15 (left) to
+   15 (right). A missing player is reported as an error, as is a channel the player does not have.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutPan
@@ -34,8 +35,8 @@ void ADXT_SetOutPan(AdxtObj *adxt, int ch, int pan) {
     }
 }
 
-/* Passes the balance on to the output and keeps what that gives back, which is always 0: the PS2 version has no
-   balance.
+/* Passes a left-right balance on to a player's sound output and keeps what that reports back, which on this console
+   is always 0. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutBalance

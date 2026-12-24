@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* One server step of every player.
+/* Does one round of work for the whole sound library.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_ExecSvr

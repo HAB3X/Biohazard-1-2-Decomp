@@ -80,9 +80,9 @@ int not_bhead();
 void free_pwmemlist();
 int setu_end();
 
-/* Makes the clauses word ch can start at pos: ch with each run of particles and endings pword_list finds after it,
-   and ch alone when its class can end a clause and the next character can begin one. Returns the first, or -1 when
-   pword_list does.
+/* Makes the clauses one word can start: the word with each chain of endings that can follow it, and the word alone
+   when it may end a clause. In: `pos`, where the word starts; `end`, where the typed text ends; `ch`, the word. Out:
+   the list of clauses; 0 for none; -1 when more typing is needed to decide.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245340
@@ -99,11 +99,13 @@ BS *make_bsmem(int pos, int end, CH *ch) {
     clen = ch->len;
     prev = 0;
     p = pos + clen;
+    /* Step 1. List the chains of endings that can follow the word. */
     l = pword_list(p, end, ch->x02, ch->x03);
     if (l == (PWM *)-1) {
         return (BS *)-1;
     }
     list = l;
+    /* Step 2. Make one clause for each chain: the word's length plus the chain's, with the chain's grammar class. */
     while (l != 0) {
         b = alloc_bsmem();
         if (b == 0) {
@@ -126,6 +128,7 @@ BS *make_bsmem(int pos, int end, CH *ch) {
         prev = b;
     }
     free_pwmemlist(list);
+    /* Step 3. If the word may end a clause, and the next character can begin one, add the word alone as a clause. */
     if (clen > 0 && setu_end(ch->x02, ch->x03) != 0) {
         if (p >= end || not_bhead(kana_ustr[p]) == 0) {
             b = alloc_bsmem();
@@ -149,7 +152,8 @@ BS *make_bsmem(int pos, int end, CH *ch) {
     return first;
 }
 
-/* Frees the clauses at pos that are not len characters long.
+/* Keeps only the clauses of one length at a typed character place and frees the others, once that length has been
+   chosen. In: `pos`, the place; `len`, the chosen length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002455C0
@@ -170,7 +174,8 @@ void unify_bsmem(int pos, int len) {
     }
 }
 
-/* Keeps the first length of the clause at pos in x16, so a later change of it can be learned.
+/* Remembers the length the engine first gave a clause, the first time it is asked, so that a later change of length by
+   the player can be learned. In: `pos`, the clause's place.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002456C0

@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > gamma hunter > gamma_hunter_water_lunge_f2.c */
-/* Action 2, step 1: lunges out of the water at its target. */
+/* The gamma hunter, File 2: lunging out of the water at its target.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -7,13 +10,24 @@
 #include "gamma_hunter_decls.h"
 #include "gamma_hunter_water_lunge_f2_decls.h"
 
-/* Action 2, step 1: lunges out of the water at its target. When something lies between them it comes up 50 units
-   off that surface, 170 below the floor above the target, facing that surface, and lunges (motion 0x11), hitting with
-   bank 0x4E from frame 16 for a few frames more (D_0023A838, by gOptionsHalfRate) and grabbing a target it can take
-   (action 2, step 2). Then it springs back down under the water over 16 game frames (motion 0x12) and goes back to
-   action 1, step 3; with nothing in the way it goes straight back.
-   File 2 hits with bank 0x4F and also sets status bit 0x2000 when it grabs.
-   File 2 only. */
+/* Action 2, step 1: the gamma hunter lunges out of the water.
+
+   What the player sees: the hunter comes up at the edge nearest the character, lunges, and bites or grabs. Then it
+   drops back under the water.
+   When the game runs it: once a frame while the hunter is in action 2, step 1.
+   In: t, the hunter. Out: nothing. Without a target, nothing happens.
+
+   The pieces, by the number in act[2]:
+        0  find the edge between it and the target: come up 50 units out from it, 170 below the floor the target
+           stands on, facing the edge; start the lunge (animation 0x11). With no edge between them, go back to
+           action 1, step 3
+        1  the lunge: from frame 16, for a few frames, its bite can hurt (hit record 0x4F). If it caught someone it
+           can take, it grabs (action 2, step 2)
+        2  set up the drop back: 16 frames of game time to a point 135 below the water's surface (animation 0x12)
+        3  drop back; then action 1, step 3
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy uses hit record 0x4E and does not set enemy flag 0x2000 on a grab. */
 void GammaHunter_LungeFromWaterStepF2(Thing *t) {
     GammaAmbushView *v = (GammaAmbushView *)t;
     GammaReach reach = D_0023A838;
@@ -27,10 +41,10 @@ void GammaHunter_LungeFromWaterStepF2(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (Grid_ShortenSegment(
                 t->pos, target->pos, &hit.x, &normal.x, -1, 0, &type)) {
             Vec3 zero = {0};
@@ -51,9 +65,9 @@ void GammaHunter_LungeFromWaterStepF2(Thing *t) {
         GammaHunter_PlayMotion(t, 0x11, 0.0f);
         break;
     case 1:
-        t->moveFlags |= 5;
+        t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             break;
         }
         if (!(t->layers[0].frame < 16.0f) && t->layers[0].frame < 16.0f + reach.v[gOptionsHalfRate[0]]) {
@@ -69,7 +83,7 @@ void GammaHunter_LungeFromWaterStepF2(Thing *t) {
     case 2: {
         Vec3 d;
 
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 16 / gFrameStep;
         d = D_006D6310;
         flvecRotY(&d, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);

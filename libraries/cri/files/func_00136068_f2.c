@@ -75,8 +75,7 @@ extern char f2_D_002245C0[];
 
 void cvFsError(const char *msg);
 
-/* How much of the file's last request its device has transferred. 0, after an error report, when the handle is NULL or
-   the device has no such function.
+/* Asks how many bytes of the read in progress on a file have arrived. Out: the count, or 0 on an error (reported).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME CNbD4.c cvFsGetNumTr

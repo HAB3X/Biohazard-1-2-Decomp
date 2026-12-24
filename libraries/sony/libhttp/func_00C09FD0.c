@@ -14,11 +14,9 @@ extern s32 sceNetGlueThreadTerminate(s32 thread);
 
 extern s32 TerminateThread(s32 thread), DeleteThread(s32 thread), DeleteSema(s32 semaphore);
 
-/* @bug: after deleting semaphore 3 it writes -1 to slot 2 again, so slot 3 keeps the deleted semaphore's identifier.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Stops and removes a web connection's two helper jobs and deletes its four locks. In: `client`, the connection. Out:
    0.
+   @bug: after deleting semaphore 3 it writes -1 to slot 2 again, so slot 3 keeps the deleted semaphore's identifier.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C09FD0.c func_00C09FD0

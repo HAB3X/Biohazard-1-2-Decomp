@@ -27,7 +27,8 @@ int jiritu_makedisp(KH *k, u16 *buf);
 int sstrtom();
 int roman_makedisp();
 
-/* Writes n to out as three characters with spaces in front: how many candidates are left. Less than 0 shows as 0.
+/* Writes a number as three characters with spaces in place of leading zeros: the count of candidates still to come. A
+   negative number shows as 0. In: `n`; `out`, where to write.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246DA0
@@ -55,8 +56,9 @@ void kouho_set_num(int n, u8 *out) {
     *out = n + 0x30;
 }
 
-/* Puts in buf what the clause of len characters at pos shows with candidate k: the candidate's word and the typed
-   kana after it, or the kana alone when k has no word. Returns the length.
+/* Builds the display codes for a clause shown with one candidate: the candidate's word, then the typed kana the word
+   does not cover (the endings). A clause with no word is shown as typed. In: `pos`, `len`, the clause; `k`, the
+   candidate; `buf`, where to write. Out: how many codes.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246E90
@@ -73,7 +75,8 @@ int kouho_makedisp(int pos, int len, KH *k, u16 *buf) {
     }
 }
 
-/* Puts the word of candidate k in buf from all its nodes and returns the length.
+/* Builds the display codes for a candidate's word, gathering its text from the run-on records. In: `k`, the candidate;
+   `buf`, where to write. Out: how many codes.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246F50
@@ -91,7 +94,8 @@ int jiritu_makedisp(KH *k, u16 *buf) {
     return n;
 }
 
-/* True when c is a two-byte JIS code: both bytes from 0x21 to 0x7E.
+/* Says whether a 16-bit number is a character of the Japanese standard table (JIS): both bytes from 0x21 to 0x7E. Out:
+   1 when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247200
@@ -121,7 +125,7 @@ int is_jis(u16 c) {
     return r;
 }
 
-/* True when c is the first byte of a two-byte Shift JIS character.
+/* Says whether a byte is the first byte of a two-byte Shift-JIS character. Out: 1 when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247270
@@ -133,7 +137,8 @@ int is_kanji(int c) {
     return 1;
 }
 
-/* True when c is a two-byte Shift JIS code.
+/* Says whether a 16-bit number is a two-byte Shift-JIS character: a proper first byte and a proper second byte. Out: 1
+   when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002472B0

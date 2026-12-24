@@ -61,7 +61,7 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     return 0;
 }
 
-/* Back is let go while backing away: turns left (8) or right (4) with the entry of the floor's step set when a
+/* Back is let go while backing away: turns left (4) or right (8) with the entry of the floor's step set when a
    turn button is held, otherwise ends the move (sub-step 1 set to 0xFF). Returns 1 when it acted, 0 while back is
    held.
    File 1 only. */
@@ -92,11 +92,11 @@ s32 Char_CheckBackAwayRelease(DrawObjFull *o) {
             row = 0;
             break;
         }
-        if (o->ctrl.cur & CTRL_LEFT) {
+        if (o->ctrl.cur & CTRL_RIGHT) {
             Char_StartAction(o, 1, gWalkStepSets[row].s[1]);
             return 1;
         }
-        if (o->ctrl.cur & CTRL_RIGHT) {
+        if (o->ctrl.cur & CTRL_LEFT) {
             Char_StartAction(o, 1, gWalkStepSets[row].s[2]);
             return 1;
         }

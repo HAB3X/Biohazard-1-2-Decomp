@@ -83,7 +83,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `draw_collection_costume_preview` | The record window drawn (unk35 1: without its text) |
 | `draw_collection_sound_browser_track_rows` | The record list window (unk35 1: without its list): the picked line lit with its scroll bar, four records with the number of times each was seen, and the ... |
 | `build_network_play_record_page` | Builds the records page of a network-play category and sets its scroll bar from the number of lines |
-| `Records_RunScreen` | The records screen: the menu of the three record kinds (left and right pick, 0x20 opens, Circle (0x10) leaves), then the chosen page: 0x400 and 0x800 change ... |
+| `Records_RunScreen` | Records_RunScreen: the Records screen of the Collection menu, one frame at a time |
 | `open_collection_purchase_modal_animation` | A menu screen's step: plays the purchase modal's opening fade (the cover goes from opaque to clear), then goes on |
 | `close_collection_purchase_modal` | Plays the purchase modal's closing fade (the cover goes from clear to opaque), then hands control back to the collection screen |
 | `draw_collection_catalogue_navigation` | The help line: three texts and three button pictures |

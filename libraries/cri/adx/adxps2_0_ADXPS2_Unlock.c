@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Leaves the critical section.
+/* Gives the sound library's lock back.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_Unlock

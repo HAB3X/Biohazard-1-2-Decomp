@@ -39,13 +39,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_LoadFaceMotion` | Loads the face motion of a message scene's character: its face matrix file (hpNN.mat by character for a player, hnNN.mat by its model for anyone else) into the ... |
+| `Char_LoadFaceMotion` | Loads the face animation of one character for one line of a talking scene |
 
 ### [char_slide_into_spot.c](char_slide_into_spot.c)
 
 | Function | What it does |
 |---|---|
-| `Char_SlideIntoSpotThenEndAction` | Motion kind 0x30 at a spot 10 ahead of it: walks there (unless within 40), then slides into place on motion D_006D5950 |
+| `Char_SlideIntoSpotThenEndAction` | A character walks to a spot, settles onto it while one animation plays, and at frame 130 of that animation goes on to another step |
 
 ### [char_step_door_align_f2.c](char_step_door_align_f2.c)
 
@@ -53,7 +53,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_StepDoorAlignF2` | Walks to the door spot, then eases the character onto it, facing it, before going on to the next state |
+| `Char_StepDoorAlignF2` | A character walks to a set spot, lines itself up there, and goes on to step 0x34 of the normal action |
 
 ### [char_step_sink_to_death_f1.c](char_step_sink_to_death_f1.c)
 
@@ -61,7 +61,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_StepSinkToDeath` | Plays the motion D_006D59B8 of action 0x30, then sinks the model's root (falling faster each frame) for 60 frames (120 at the full frame rate) and dies: health ... |
+| `Char_StepSinkToDeath` | A character sinks and dies |
 
 ### [delayed_render_ramp_and_uv_sequence_f2.c](delayed_render_ramp_and_uv_sequence_f2.c)
 
@@ -158,10 +158,10 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_AlignToSavedGoalF2` | Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways) |
-| `Curve_SetOwnerMatrixF2` | Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve has run out of keys |
-| `Char_WalkThroughDoorForActions42And65` | Action 0x42 or 0x65 at a door (motion kind 7): walks to the door spot (0x65 by the third way), then walks on through it for the door's walk-on distance, 0x42 ... |
-| `Char_SendOwnUpdate` | Online, our own player tells the others its state: kind 1 its action, place, facing, health, status and the rest of what they show (clearing status bit ... |
+| `Char_AlignToSavedGoalF2` | Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. What ... |
+| `Curve_SetOwnerMatrixF2` | Places an object from six animation curves: three for where it is (x, y, z) and three for how it is turned |
+| `Char_WalkThroughDoorForActions42And65` | Normal action, steps 0x42 and 0x65: a character walks out through a door |
+| `Char_SendOwnUpdate` | (Online) tells the other players' machines what our own character is doing |
 
 ### [nearness_lists.c](nearness_lists.c)
 
@@ -181,7 +181,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_AlignAndHoldForPickUpConfirm` | Action one, step 0x1A: (0) walks to its spot (unless within 40), (10) plays motion 0x204A and slides to where its root travel takes it, logging event 0xF when ... |
+| `Char_AlignAndHoldForPickUpConfirm` | Normal action, step 0x1A: a character walks to its spot beside something, bends to it, and waits for the "pick this up?" answer |
 
 ### [player.c](player.c)
 
@@ -1504,8 +1504,8 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `func_00639F40` | Walking from one kind of floor onto the other: a character in action 1 (and without 0x54A bit 1) whose step is in the other floor's table takes the same step ... |
-| `func_0063C500` | File 2's knock-down (0x0063C500): Char_KnockDown with a second argument |
+| `func_00639F40` | Swaps a character's walking step when it walks from dry floor into deep water, or out of it |
+| `Char_KnockDownF2` | Knocks a character down (File 2) |
 
 ### [turn_timer.c](turn_timer.c)
 

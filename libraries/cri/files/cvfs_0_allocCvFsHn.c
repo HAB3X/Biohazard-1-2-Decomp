@@ -5,7 +5,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* A free file handle, 0 when all are taken.
+/* Finds a free record for an open file in CRI's file layer. (The file layer gives the sound and movie code one way to
+   open files wherever they are: on the disc, inside an archive, on the developer's computer.) Out: the record, or 0
+   when all are in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c allocCvFsHn

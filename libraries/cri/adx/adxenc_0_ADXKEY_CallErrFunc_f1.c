@@ -9,7 +9,7 @@
 extern void (*adxkey_err_func)(void *obj, const char *msg);
 extern void *adxkey_err_obj;
 
-/* Passes msg to the registered error function, when there is one.
+/* Hands a message from the key part to the registered error function, if there is one. Out: 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc

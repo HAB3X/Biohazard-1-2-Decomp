@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > items > inventory > char_has_item_matching_selector.c */
-/* Tests whether a character carries an item matching selector 0..7 across its four main slots (and Yoko's 32 extra
-   slots when character == 6): herbs, medicines, keys, special items, weapons or ammo. */
+/* Items: does a character carry an item of a given sort?
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,9 +17,24 @@
 #include "enums/character.h"
 
 
-/* Tests whether a character carries an item matching selector 0..7 across its four main slots (and Yoko's 32 extra
-   slots when character == 6): herbs, medicines, keys, special items, weapons or ammo.
-   Both games. */
+/* Tells whether a character carries at least one item of a given sort.
+
+   In: o, the character; sel, the sort, 0 to 7. Out: 1 when it does; 0 when not. It looks through the character's four
+   pockets and, for Yoko (who has a backpack), her 32 extra places as well. The sorts, by the item's flags in the item
+   table:
+        0  flag 1
+        1  any of flags 0xC02
+        2  flag 4, and a low number (1 to 15) in its "becomes" value
+        3  flag 4, and bit 0x10 of "becomes"
+        4  flag 4, and neither of those
+        5  anything at all in the first extra place
+        6  any of flags 0x208
+        7  flag 0x10
+   (The comment this replaces names the sorts as herbs, medicines, keys, special items, weapons and ammunition; which
+   number is which is not confirmed yet.)
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_HasItemMatchingSelector(DrawObjFull *o, s8 sel) {
     s32 ret = 0;
     s32 i;
@@ -64,7 +81,8 @@ s32 Char_HasItemMatchingSelector(DrawObjFull *o, s8 sel) {
                 break;
             }
         }
-        /* @bug: tests character == 6 && character == 7, which can never both be true. */
+        /* @bug (the original's): the test asks for a character who is Yoko and Cindy at once, which is never true, so
+           sort 2 never looks in the extra places. */
         if (o->character == CHARACTER_YOKO && o->character == CHARACTER_CINDY) {
             for (i = 0; i < 32; i++) {
                 slot = o->extraItems[i];

@@ -16,7 +16,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Neptune_WaitForPlayerStep` | Action 1, step 0 |
+| `Neptune_WaitForPlayerStep` | Waiting, step 0: the shark stays out of sight until a player walks into its trigger box, then leaps |
 
 ### [neptune_shark_f1.c](neptune_shark_f1.c)
 
@@ -24,10 +24,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Neptune_Init` | Sets up Neptune's target, collision spheres, shadow, water height (-1280) and turn speeds, or its floating corpse pose when already dead |
-| `Neptune_LungeAndBite` | Action 2, steps 1 and 2: dives with motion 6, surfaces 400 units from its target to lunge with motion 7, and either bites the grabbed victim (motion 8) or ... |
-| `Neptune_SwimAndSpotTarget` | Action 5, step 1: swims toward its goal, turning around when the goal is behind it, and switches to attack when it spots the target within 500 units |
-| `Neptune_SwimRoute` | Action 1, steps 1 to 3: swims from route node to route node |
+| `Neptune_Init` | Action 0: sets the shark up |
+| `Neptune_LungeAndBite` | Attack, steps 1 and 2: the swimming shark dives, comes up beside its target, lunges and bites |
+| `Neptune_SwimAndSpotTarget` | Chase, step 1: the shark swims at a player who is in the water |
+| `Neptune_SwimRoute` | Action 1, steps 1 to 3: the shark swims its route round the pool |
 
 ### [neptune_shark_actions_f1.c](neptune_shark_actions_f1.c)
 
@@ -35,13 +35,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Neptune_Update` | Runs the shark for one frame: clears its per-frame flags and speed, keeps its last position, picks its target, reacts to a hit, runs the handler for its action ... |
-| `Neptune_Move` | Action 1 (waiting): runs the step in act[1] |
-| `Neptune_Attack` | Action 2 (attacking): switches its floor handling off and runs the step in act[1] |
-| `Neptune_LeapStep` | Action 2, step 0 |
-| `Neptune_RunChaseAction` | Runs the step in act[1] of the shark's fourth action, after copying the target player's position into the shark |
-| `Neptune_Hurt` | Action 3 (hurt): marks its enemy set as hurt and runs the step in act[1] |
-| `Neptune_ResetForNextAttack` | Gets the shark ready for its next attack: forgets its targets, picks its first action and restores its shadow, hit shape and collision sphere |
+| `Neptune_Update` | Runs the shark for one frame |
+| `Neptune_Move` | Action 1: move |
+| `Neptune_Attack` | Action 2: attack |
+| `Neptune_LeapStep` | Attack, step 0: the leap of the hidden shark |
+| `Neptune_RunChaseAction` | Action 5: chase |
+| `Neptune_Hurt` | Action 3: hurt |
+| `Neptune_ResetForNextAttack` | Gets the shark ready for its next attack |
 
 ### [neptune_shark_hit_f1.c](neptune_shark_hit_f1.c)
 
@@ -49,12 +49,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Neptune_Flinch` | Action 3, steps 0 to 2 |
-| `Neptune_StartIdleAction` | Starts action 1 at step 0, or at step 1 for the second kind of shark |
-| `Neptune_StartIdleOrAttackAction` | Starts action 1 at step 0, or action 2 at step 1 for the second kind of shark |
-| `Neptune_TakeHit` | Takes a hit: remembers the attacker and the side it came from (unkB1F, in quarter turns), takes the damage off and starts action 3 at the step for how hard it ... |
-| `Neptune_SendActionOnline` | In an online session, tells the other players about the shark's new action |
-| `Neptune_DieAndFloat` | Action 4: plays its death motion (14 then 15), counts a kill for the target and floats up 20 units after 50 frames |
+| `Neptune_Flinch` | Action 3, steps 0 to 2: the shark flinches from a hit |
+| `Neptune_StartIdleAction` | Puts the shark in action 1 (move): step 0 (wait hidden) for kind 0, step 1 (swim the route) for the other kind |
+| `Neptune_StartIdleOrAttackAction` | Kind 0 goes back to waiting hidden (action 1, step 0); the other kind attacks (action 2, step 1: lunge and bite) |
+| `Neptune_TakeHit` | Answers a hit on the shark |
+| `Neptune_SendActionOnline` | (Online) tells the other players' machines what the shark is doing, when an action asked for that |
+| `Neptune_DieAndFloat` | Action 4: the shark dies and floats |
 
 Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 
@@ -64,7 +64,7 @@ Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 
 | Function | What it does |
 |---|---|
-| `Neptune_TargetPlayerInAction21` | Makes the first of the four players that is in action 21 the shark's target; returns 1 when there is one |
+| `Neptune_TargetPlayerInAction21` | Looks for a player in states 21 to 24 (probably: in the water) and makes the first one found the shark's target |
 
 ### [neptune_shark_start_motions_f1.c](neptune_shark_start_motions_f1.c)
 
@@ -72,7 +72,7 @@ Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 
 | Function | What it does |
 |---|---|
-| `start_motion_and_activate_banks` | Starts a motion |
+| `start_motion_and_activate_banks` | Starts one of the shark's animations from its beginning |
 
 ### [neptune_shark_trigger_box_f1.c](neptune_shark_trigger_box_f1.c)
 
@@ -80,8 +80,8 @@ Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 
 | Function | What it does |
 |---|---|
-| `Neptune_FindPlayerInTriggerBox` | Looks for a player in the shark's trigger box (not in action 21 to 24); the first one found becomes its target |
-| `Neptune_ForceDepth` | Puts the shark at a fixed depth (-1280) when its floor handling is in the state Neptune_Update sets every frame |
+| `Neptune_FindPlayerInTriggerBox` | Looks for a player standing in the shark's trigger box: the strip beside the pool (x 1000 to 1200, z 5700 to 7800) |
+| `Neptune_ForceDepth` | Keeps the shark at the water's surface (height -1280) on every frame where no action took charge of its height |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

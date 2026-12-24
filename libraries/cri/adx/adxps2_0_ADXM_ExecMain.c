@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Runs the server manager's main servers once.
+/* Runs the library's main round once. A game without the library's own jobs calls this from its main loop.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecMain

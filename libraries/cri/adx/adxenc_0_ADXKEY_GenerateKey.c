@@ -146,8 +146,9 @@ extern int adxkey_init_cnt;
 
 int ADXKEY_Init(void);
 
-/* Makes the three 16-bit key values from a text: each starts at its own table entry and is stepped through the table by
-   every character.
+/* Makes the three key numbers for scrambled ADX sound from a text (a password the game's makers chose). Each number
+   starts from its own place in a table and is stepped through the table once for each character of the text. In:
+   `str`, `len`, the text; `k0`, `k1`, `k2`, where to put the key. Out: 0. No text gives a key of zeros.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GenerateKey

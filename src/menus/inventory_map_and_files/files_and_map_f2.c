@@ -8,6 +8,7 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -523,10 +524,10 @@ s32 item_shows_count(s32 flags, s32 id) {
 void draw_menu_border(void) {
     Rect2D r;
 
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_BLEND_OP, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     set_blend_mode(4, 5);
     r.x0 = 0;
     r.y0 = 0;
@@ -552,7 +553,7 @@ void draw_menu_border(void) {
     r.y1 = 0x1C0;
     r.color = 0xFF000000;
     Sprite2D_DrawRectScreen(&r);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 /* Runs draw_menu_backdrop, then draws the 16 pixel border of the screen.

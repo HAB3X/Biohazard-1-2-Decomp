@@ -8,8 +8,8 @@
 
 extern char E02080836_ADXT_IsIbufSafety_parameter_error[];
 
-/* Whether the input buffer holds so much that the player need not read more yet. -1, after an error report, without
-   a handle.
+/* Says whether a player's input area holds enough packed sound that it need not read more yet. Out: 1 when it does;
+   0 when not, or there is no input; -1 with an error report when no player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsIbufSafety

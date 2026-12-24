@@ -54,7 +54,7 @@ static inline void request_6c_command(Npc *t, CommandView *v) {
             v->sub = 0;
         }
         v->mode = 8;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
 }
 

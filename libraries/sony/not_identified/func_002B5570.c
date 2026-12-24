@@ -17,12 +17,10 @@ extern unsigned int strlen(const char *);
 extern int Libc_Strcpy__as_strcpy(char *, char *);
 
 
-/* Starts memory card job 7, which takes a file name and a fixed mode value, and returns at once; likely: creating a
-   file. Out: 0 when started, or an error code.
-   Games: Both games.
-   Versions: Japanese. */
 /* Starts the job of creating an empty file on a memory card (job 7) and returns at once. In: `a`, the card connection;
    `name`, the file. Out: 0 when started; error codes as func_002B5270.
+   Starts memory card job 7, which takes a file name and a fixed mode value, and returns at once; likely: creating a
+   file. Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5570.c func_002B5570

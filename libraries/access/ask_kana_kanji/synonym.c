@@ -54,7 +54,10 @@ static inline int larger(int a, int b) {
 
 #pragma push
 #pragma optimization_level 4
-/* Fills result with the synonyms of the first len bytes of key: 1 when there are some, 0 when there are none, 2 on a
+/* Asks the main dictionary and the short-term word list together whether any word starts with the typed kana, and
+   reports the longest. In: `key`, `len`, the kana; `result`, where to put what was found. Out: 1 when a word was
+   found; 0 when none; 2 when more typing is needed to decide; -3 when no dictionary is open.
+   Fills result with the synonyms of the first len bytes of key: 1 when there are some, 0 when there are none, 2 on a
    read error and -3 with no dictionary.
    match: built at optimization level 4 (the 16-bit length is worked out once and shared); the id is compared as an
    unsigned 64-bit value.
@@ -72,6 +75,7 @@ int func_0059BD30(u8 *key, int len, SYNR *result) {
     if (D_0023B798 == -1) {
         return -3;
     }
+    /* Step 1. Ask the main dictionary, then the short-term list. Either one needing more typing ends here. */
     strncpy(buf, (char *)key, (s16)len);
     buf[(s16)len] = 0;
     if ((status = main_snssyn((u8 *)buf, len, &found)) == 2) {
@@ -86,6 +90,8 @@ int func_0059BD30(u8 *key, int len, SYNR *result) {
     if (status == 0 && other == 0) {
         return 0;
     }
+    /* Step 2. Keep the longer of the two words, or both when they are the same length, and collect the grammar classes
+       of the words kept. */
     result->x12 = 1;
     longest = 0;
     result->x10 = larger(found.x06, temp.x06);
@@ -102,6 +108,7 @@ int func_0059BD30(u8 *key, int len, SYNR *result) {
         count = set_synref(found.ent, result->syn, 0, &longest);
         result->x14 = set_synref(temp.ent, result->syn, count, &longest);
     }
+    /* Step 3. Remember where the entries are, under one number. */
     return (result->id = set_entid_tab(found.page, found.off, temp.off, longest)) != (u64)-1;
 }
 #pragma pop

@@ -12,7 +12,7 @@ extern int adxt_vsync_cnt;
 char adxt_enc_ibuf[1024] = {0};
 char adxt_enc_obuf[64] = {0};
 
-/* Passes an error of the output library on to the ADX error function.
+/* Passes an error from the sound output on to the sound library's error path.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c adxini_rnaerr_cbfn
@@ -20,7 +20,7 @@ void adxini_rnaerr_cbfn(void *unused, char *message) {
     ADXERR_CallErrFunc1(message);
 }
 
-/* Passes an error of the file list library (LSC) on to the ADX error function.
+/* Passes an error from the file queue on to the sound library's error path.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c adxini_lscerr_cbfn
@@ -28,7 +28,8 @@ void adxini_lscerr_cbfn(void *unused, const char *message) {
     ADXERR_CallErrFunc1(message);
 }
 
-/* Counts a vertical sync and runs the server.
+/* Counts a screen refresh and does one round of work for the sound library. A game without the library's own jobs
+   calls this once a frame.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c ADXT_VsyncProc
@@ -37,8 +38,9 @@ void ADXT_VsyncProc(void) {
     ADXT_ExecServer();
 }
 
-/* Puts the ADX header movie sound has into the player's input: an encoder with empty inputs writes it, and it is
-   copied over.
+/* Puts an ADX header into a player's input for a movie's sound track, which arrives without one. A temporary packer
+   writes the header from the track's details and it is copied in. In: `adxt`; `nch`, `sfreq`, `nsmpl`, the track's
+   channels, sampling rate and length.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c ADXT_InsertHdrSfa
@@ -49,15 +51,18 @@ void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     SfdSj *in;
     SfdSj *dst;
     AdxEnc *enc;
+    /* Step 1. Make a temporary packer with empty inputs and one output pipe. */
     ADXSJE_Init();
     in = SJRBF_Create(adxt_enc_ibuf, 1024, 0);
     out[0] = SJMEM_Create(adxt_enc_obuf, 32);
     out[1] = SJMEM_Create(adxt_enc_obuf + 32, 32);
     dst = adxt->sji;
     enc = ADXSJE_Create(2, out, in);
+    /* Step 2. Give it the track's details and run it one round, which writes the header. */
     ADXSJE_SetConfigSfa(enc, nch, sfreq, nsmpl);
     ADXSJE_Start(enc);
     ADXSJE_ExecServer();
+    /* Step 3. Copy the header into the player's input. No header, or no room, halts. */
     in->vtbl->getChunk(in, 1, 1024, &ckIn);
     if (ckIn.len == 0) {
         for (;;) {
@@ -71,6 +76,7 @@ void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     memcpy(ckOut.data, ckIn.data, ckIn.len);
     in->vtbl->putChunk(in, 0, &ckIn);
     dst->vtbl->putChunk(dst, 1, &ckOut);
+    /* Step 4. Free the temporary packer and its pipes. */
     ADXSJE_Stop(enc);
     ADXSJE_Destroy(enc);
     in->vtbl->destroy(in);

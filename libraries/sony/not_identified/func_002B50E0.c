@@ -13,14 +13,12 @@ extern R2B50E0 D_0025BA00;
 extern int test_libmc2_handle_has_device_record(void);
 extern void func_002BC7E8(void);
 
-/* Starts memory card job 3 on a card connection and returns at once. It belongs with libmc2's "...Async" functions
-   (see libraries/sony/libmc2); likely: formatting the card. Out: 0 when started, or an error code (library not
-   started, no such connection, another job running).
-   Games: Both games.
-   Versions: Japanese. */
 /* Starts the job of formatting a memory card (job 3) and returns at once. It belongs with libmc2's job starters (see
    libraries/sony/libmc2). In: `a`, the card connection. Out: 0 when started. 0x81018001 library not started.
    0x81018002 no such connection. 0x81010010 another job is running.
+   Starts memory card job 3 on a card connection and returns at once. It belongs with libmc2's "...Async" functions
+   (see libraries/sony/libmc2); likely: formatting the card. Out: 0 when started, or an error code (library not
+   started, no such connection, another job running).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B50E0.c func_002B50E0

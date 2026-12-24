@@ -30,7 +30,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_LungeFromWaterStep` | Action 2, step 1: lunges out of the water at its target |
 | `GammaHunter_StepSwallowPull` | Action 2, step 2 |
 | `GammaHunter_SwipeStep` | Action 2, step 7: swipes at the target with one attack motion and its hit sound, then goes back to action 1, step 3 |
-| `GammaHunter_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is in |
+| `GammaHunter_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step it is in |
 | `GammaHunter_Flinch` | Action 3, step 0: flinches with one of two motions (a different pair in water), then chooses its next action |
 | `GammaHunter_Down` | Action 4, being down: runs the step the downed gamma hunter is in |
 | `GammaHunter_LieDownStep` | Action 4, step 0: lies on the ground until its wait ends and then gets up (action 4, step 1) |
@@ -96,7 +96,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GammaHunter_KnockbackFlyStep` | Action 3, step 3: launches the gamma hunter backward from its attacker along a ballistic arc until it reaches the floor or water bed, then plays its landing ... |
+| `GammaHunter_KnockbackFlyStep` | Action 3, step 3: the gamma hunter is thrown back by a hit |
 
 ### [gamma_hunter_move_f2.c](gamma_hunter_move_f2.c)
 
@@ -132,7 +132,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GammaHunter_LungeFromWaterStepF2` | Action 2, step 1: lunges out of the water at its target |
+| `GammaHunter_LungeFromWaterStepF2` | Action 2, step 1: the gamma hunter lunges out of the water |
 
 ### [grab_attack_steps.c](grab_attack_steps.c)
 

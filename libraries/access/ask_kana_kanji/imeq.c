@@ -16,7 +16,8 @@ int setmean();
 int srch_ucode();
 int ask_jis2sjis();
 
-/* Sets the top four bits of n display codes at p to kind, the way they are drawn.
+/* Sets how a run of display codes is drawn (plain, converted, selected and so on) by replacing the top four bits of
+   each. In: `p`, `n`, the codes; `kind`.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247440
@@ -30,7 +31,8 @@ void change_kind(u16 *p, int n, int kind) {
     }
 }
 
-/* Returns the length of code x: 1 for 0x80xx, 0x85xx and 0x8600 to 0x869D, else 2.
+/* Says how many columns a character code takes: 1 for three ranges of half-width codes, otherwise 2. In: `x`, the
+   code.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247490
@@ -53,7 +55,8 @@ int shiftlen(int x) {
     }
 }
 
-/* Turns the Shift JIS text s into display codes of the given kind at out; returns how many.
+/* Turns ordinary text (Shift-JIS) into display codes of one drawing kind. In: `out`, where to write; `s`, the text;
+   `kind`. Out: how many codes.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002474F0
@@ -74,8 +77,9 @@ int sstrtom(u16 *out, u8 *s, int kind) {
     return p - out;
 }
 
-/* Returns the one-byte reading code of a JIS character: the low byte of a digit or letter, the low byte with bit 7
-   set of a hiragana, 0 for ASCII and katakana; srch_ucode looks up the rest.
+/* Turns a full-width character into the engine's one-byte code for readings: a digit or letter keeps its low seven
+   bits; a hiragana gets its low bits with the top bit set; a few others come from a table. Out: the code, or 0 for a
+   character that cannot be part of a reading (katakana among them).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002475D0
@@ -99,7 +103,9 @@ int to_ucode(int x) {
 }
 
 /* True for a full-width katakana and, when flag is set, for the long vowel mark. */
-/* match: an old-style definition; with a prototype, is_jiskig cuts the code to 16 bits again before the call.
+/* Says whether a character is a full-width katakana. In: `c`; `flag`, non-zero to count the long vowel mark as one
+   too. Out: 1 when it is.
+   match: an old-style definition; with a prototype, is_jiskig cuts the code to 16 bits again before the call.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247660
@@ -116,7 +122,7 @@ int flag;
     return 0;
 }
 
-/* True for a JIS code from 0x3020 on, the kanji.
+/* Says whether a JIS character is a kanji: its number is 0x3020 or more.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002476B0
@@ -124,7 +130,7 @@ int is_jisknj(int c) {
     return (c & 0xFFFF) >= 0x3020;
 }
 
-/* True for a JIS code before the kanji that is not katakana.
+/* Says whether a JIS character is a symbol or other sign: before the kanji in the table, and not katakana.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002476C0
@@ -140,7 +146,10 @@ int is_jiskig(int x) {
 
 /* Turns the display buffer (16-bit codes: the low nibble of the high byte is 0 for a one-byte character, odd for the
    first half of a two-byte one) into n bytes of Shift JIS at dst; returns the length. */
-/* @bug: a code whose nibble is even and not 0 is never skipped, so the loop does not end.
+/* Turns display codes back into ordinary text (Shift-JIS). A one-byte character is one code; a two-byte character is
+   two codes that carry matching marks. In: `src`, `n`, the codes; `dst`, where to write. Out: the text's length in
+   bytes.
+   @bug: a code whose nibble is even and not 0 is never skipped, so the loop does not end.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247710
@@ -158,11 +167,14 @@ int meantosjis(u16 *src, u8 *dst, int n) {
     while (cnt < n) {
         c = *src;
         hi = (c >> 8) & 0xF;
+        /* A one-byte character. */
         if (hi == 0) {
             d[0] = c;
             src++;
             d++;
             cnt++;
+        /* The first half of a two-byte character: join it with the second half, and turn a JIS number into
+           Shift-JIS. */
         } else if (hi & 1) {
             src++;
             c2 = *src;
@@ -186,7 +198,9 @@ int meantosjis(u16 *src, u8 *dst, int n) {
 }
 
 /* Shift JIS to JIS X 0208: row byte first, cell byte second; 0 for a code outside the table. */
-/* match: c is u16 (the cell byte is cut off it, the result reuses it).
+/* Turns a two-byte Shift-JIS character into its row-and-cell number in the Japanese standard table (JIS). In: `c`.
+   Out: the JIS number, or 0 when the second byte is not a proper one.
+   match: c is u16 (the cell byte is cut off it, the result reuses it).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247830
@@ -198,10 +212,12 @@ int ask_sjis2jis(u16 c) {
     if (c < 0x40 || c >= 0xFD || c == 0x7F) {
         return 0;
     }
+    /* Step 1. Fold the two ranges of first bytes into one, and turn the first byte into an odd row number. */
     if ((hi & 0xFF) >= 0xE0) {
         hi = (hi - 0x40) & 0xFF;
     }
     hi = (((hi & 0xFF) - 0x81) * 2 + 0x21) & 0xFF;
+    /* Step 2. The upper half of the second byte's range belongs to the next (even) row. */
     if (c >= 0x9F) {
         hi = (hi + 1) & 0xFF;
         c -= 0x7E;

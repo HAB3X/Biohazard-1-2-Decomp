@@ -1,8 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > queen leech > queen_leech_choose.c */
-/* Queen leech (type 19): starting a motion (QueenLeech_StartMotion) and choosing its next step (QueenLeech_ChooseNext,
-   QueenLeech_PickRandomAction). */
-/* Queen leech (type 19). */
+/* The Queen Leech (enemy type 19): starting an animation, choosing its next step, and the swaying of its side joints.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,6 +16,7 @@
 #include "game_enemies_queen_leech_decls.h"
 #include "enums/act_queen_leech.h"
 
+/* One row of the table of enemy speeds: how fast this kind of enemy plays its animations. */
 typedef struct {
     f32 speed;
     u8 unk4[8];
@@ -31,10 +33,13 @@ void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
 void QueenLeech_ChooseStep(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/queen_leech/queen_leech_helpers_f2.c. */
-/* Starts a motion with a blend of the given length from a frame (a motion that is playing already plays on) and
-   turns its tracks on.
-   File 1 only. */
-/* match: the empty loop is the original's. */
+/* Starts one of the Queen Leech's animations from its beginning.
+
+   In: t, the Queen Leech; motion, the animation's row in its table; blend, over how many frames to blend into it;
+   start, the frame to start at. Out: nothing. The loop at the top is the original's and does nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy (queen_leech_helpers_f2.c) plays the animation on if it is the one playing. */
 void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, f32 start) {
     for (gQueenLeechLoop = 0; gQueenLeechLoop < t->anims->per; gQueenLeechLoop++) {
     }
@@ -42,13 +47,19 @@ void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, f32 start) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Picks the nearest player as its target and its next step (QueenLeech_ChooseStep), and sets its shadow and
-   collision sphere. Mode 1 also moves its motion on by one frame.
-   Both games. */
+/* Ends a step: picks the nearest player as the target and chooses the next step.
+
+   When the game runs it: when a waiting, attacking or hurt step is over.
+   In: t, the Queen Leech; mode, 1 to also move the animation on by one frame. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     u8 r;
 
-    FIELD(t, u8, VER(0xCF5, 0xD0D)) = 0;
+    FIELD(t, u8, VER(0xCF5, 0xD0D)) = 0; /* no attack picked at random is under way */
+    /* The nearest player becomes the target. (Only an answer of 0 or "none" changes the target number: the switch has
+       no case for players 1 to 3, as in the original.) */
     r = QueenLeech_FindNearestPlayer(t);
     switch (r) {
     case 0:
@@ -60,7 +71,8 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     }
     t->target = &((Character *)gPlayers)[t->targetIndex];
     gQueenLeechTarget = t->target;
-    QueenLeech_ChooseStep(t);
+    QueenLeech_ChooseStep(t); /* choose the next step */
+    /* Stop touching anyone, and put back its shadow, hit shapes and body sphere. */
     t->parts[33] |= 1;
     t->shadowDef = D_0023AFF8[0];
     t->hitShape = VER(D_0023B000, D_24A000)[0];
@@ -72,9 +84,14 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     }
 }
 
-/* Starts one of 16 actions at random from the table, unless it is not ours to run. For the second kind it is always
-   action 2, step 0.
-   Both games. */
+/* Picks an attack at random for a player who came near.
+
+   In: t, the Queen Leech. Out: nothing; one of the 16 choices in D_006FB920 is started. On a machine that does not run
+   the Queen Leech, it is put to rest instead. A Queen Leech of the second kind (unk4 is 1) always takes the wind-up
+   strike.
+
+   Games: Both games.
+   Versions: Japanese. */
 void QueenLeech_PickRandomAction(Thing *t) {
     if (QueenLeech_YieldToRoomOwner(t) == 0) {
         gQueenLeechRandom = random_number(1) & 0xF;
@@ -90,8 +107,14 @@ void QueenLeech_PickRandomAction(Thing *t) {
     }
 }
 
-/* Sets the 16 joint oscillators to their starting angle and frame-rate-scaled speed, with paired start delays.
-   Both games. */
+/* Starts the swaying of the Queen Leech's 16 side joints.
+
+   What the player sees: the joints do not all start together: each pair starts 12 frames after the pair before, so a
+   wave runs down the body.
+   In: t, the Queen Leech (not read). Out: nothing; the 16 entries of gQueenLeechSwings are set.
+
+   Games: Both games.
+   Versions: Japanese. */
 void QueenLeech_InitTailSwing(Enemy *t) {
     u8 rate = gFrameStep;
     s8 delay = 2;
@@ -101,6 +124,8 @@ void QueenLeech_InitTailSwing(Enemy *t) {
     for (i = 0; i < 16; i++) {
         JointSwing *j = &gQueenLeechSwings[i];
 
+        /* Each joint: its bone, its starting angle (0x666, about 9 degrees) and its speed, for the game's frame rate.
+           */
         j->phase = 0;
         j->bone = D_006FB960[i];
         j->angles.v[0] = 0;
@@ -111,6 +136,7 @@ void QueenLeech_InitTailSwing(Enemy *t) {
         j->acceleration.v[2] = 0;
         j->acceleration.v[2] *= scale;
     }
+    /* Each pair waits a little longer than the pair before it. */
     for (i = 0; i < 16; i += 2) {
         JointSwing *j = &gQueenLeechSwings[i];
 
@@ -120,8 +146,20 @@ void QueenLeech_InitTailSwing(Enemy *t) {
     }
 }
 
-/* Steps one joint oscillator through its initial delay, outward swing, deceleration, reversal, and return.
-   Both games. */
+/* Moves one side joint on by one frame of its sway.
+
+   In: t, the Queen Leech (not read); index, which of the 16 joints. Out: nothing; the joint's angle changes.
+
+   The joint's phases:
+        0  wait for its turn to start
+        1  swing out at full speed up to angle 0x71C (10 degrees)
+        2  swing on, slowing, up to 0x18E2 (35 degrees); then turn back
+        3  swing back down to 0x9F4 (14 degrees)
+        4  swing back to 0x666 (9 degrees); then start again at phase 1
+        5  wait, then phase 1
+
+   Games: Both games.
+   Versions: Japanese. */
 void QueenLeech_StepJointSwing(Enemy *t, u8 index) {
     switch (gQueenLeechSwings[index].phase) {
     case 0:
@@ -129,7 +167,7 @@ void QueenLeech_StepJointSwing(Enemy *t, u8 index) {
             break;
         }
         gQueenLeechSwings[index].phase = 1;
-        /* fall through */
+        /* No "break": straight on into phase 1. */
     case 1:
         gQueenLeechSwings[index].angles.v[2] += gQueenLeechSwings[index].speed.v[2];
         if (gQueenLeechSwings[index].angles.v[2] > 0x71C) {

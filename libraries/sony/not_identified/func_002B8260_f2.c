@@ -36,17 +36,15 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    exactly when the 0x81019002 return after the cluster loop stands inside a loop statement (alone, or with the
    cluster loop when the entry loop has a loop round it too), with `goto nf` at the chain's end. Nothing shows what
    loop the original had; ten plain forms, levels and pass switches leave 11 words or more. docs/KNOWN_GAPS.md. */
-/* Looks for a name in one folder of the memory card, reading the folder a cluster at a time and following its chain
-   of clusters. In: `idx`, the card; `name`; `cl`, the folder's first cluster; `n`, how many entries it has. Out: 0
-   with the entry in `out` and its place in `pos`, or an error code when it is not there or the card could not be
-   read.
-   Games: File 2 only.
-   Versions: Japanese. */
 /* Looks for a name in one folder of a memory card, reading the folder a block at a time.
    In: `idx`, the card; `out`, where to put the entry found; `pos`, where to put its place in the folder; `name`; `cl`,
    the folder's first block; `n`, how many entries the folder has.
    Out: 0 when found. 0x81010002 when it is not there. 0x81019002 when the folder is damaged. 0x8101006F on a card
    error.
+   Looks for a name in one folder of the memory card, reading the folder a cluster at a time and following its chain
+   of clusters. In: `idx`, the card; `name`; `cl`, the folder's first cluster; `n`, how many entries it has. Out: 0
+   with the entry in `out` and its place in `pos`, or an error code when it is not there or the card could not be
+   read.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry

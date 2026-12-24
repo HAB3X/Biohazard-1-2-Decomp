@@ -7,7 +7,8 @@
 int ADXB_GetLpInsNsmpl(AdxbObj *adxb);
 
 /* How many samples were put in at the start to make the loop fit the blocks. */
-/* likely: ADXSJD_GetLpInsNsmpl (high; passes on to ADXB_GetLpInsNsmpl, as its neighbours do)
+/* Gives how many silent sound values were put in front of the sound so its loop starts on a block boundary.
+   likely: ADXSJD_GetLpInsNsmpl (high; passes on to ADXB_GetLpInsNsmpl, as its neighbours do)
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB5A30.c func_00BB5A30

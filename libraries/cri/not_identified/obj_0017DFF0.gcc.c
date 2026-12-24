@@ -8,7 +8,8 @@
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sj.h"
 
-/* How many bytes wait in ring buffer index: the sizes of its two pieces together.
+/* Says how many bytes are waiting in one of a movie decoder's ring areas. A ring's contents can lie in two pieces; the
+   answer is both together. In: `sfd`, the decoder; `index`, which ring.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070

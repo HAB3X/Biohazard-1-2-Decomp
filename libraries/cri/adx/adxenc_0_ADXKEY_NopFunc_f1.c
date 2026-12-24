@@ -3,7 +3,7 @@
 /* CRI ADX keys: a function that does nothing.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
 
-/* Returns 0.
+/* Does nothing. Out: 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_NopFunc

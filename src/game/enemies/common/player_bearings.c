@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > common > player_bearings.c */
-/* What enemies share: which way a player is from an object, and whether the object is hidden from that player. */
+/* What enemies share: which way a player is from an enemy, and whether the enemy is hidden from that player.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,9 +22,14 @@
 void Enemy_StartMotionOnAllTracks(DrawObjFull *o, s32 motion, f32 start,
                                                                            f32 blend);
 
-/* The direction from thing o to player k relative to its heading, or to its own target angle when its override flag is
-   set.
-   Both games. */
+/* Returns the direction of a player from an enemy, counted from the way the enemy faces.
+
+   In: o, the enemy (no enemy: 0); k, the player's number. Out: the angle. It comes from the game's table of who is
+   where (gPlayerRelations, worked out once a frame). An enemy with flag 0x80 set gets its own kept target angle
+   instead.
+
+   Games: Both games.
+   Versions: Japanese. The flag word is at 0xC94 in File 1 and 0xCB0 in File 2. */
 u16 Enemy_GetPlayerAngleOrOverride(DrawObjFull *o, s8 k) {
     if (o == NULL) {
         return 0;
@@ -32,8 +40,11 @@ u16 Enemy_GetPlayerAngleOrOverride(DrawObjFull *o, s8 k) {
     return (u16)gPlayerRelations[k & 3][o->index].angle + 0x7FFF + 1 - o->unk92;
 }
 
-/* Whether thing o is hidden from player k; 0 for no thing or one with flag 0x10.
-   Both games. */
+/* Returns 1 when an enemy is hidden from a player (something stands between them), 0 when not. Always 0 for no enemy
+   and for an enemy with flag 0x10.
+
+   Games: Both games.
+   Versions: Japanese. */
 u8 Enemy_IsHiddenFromPlayer(Actor *o, s8 k) {
     if (o == NULL) {
         return 0;
@@ -45,8 +56,12 @@ u8 Enemy_IsHiddenFromPlayer(Actor *o, s8 k) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/common/common_f2.c. */
-/* Starts motion 0x64 and keeps it running.
-   File 1 only. */
+/* Plays animation 0x64 over and over: piece 0 starts it, piece 1 keeps it going.
+
+   In: o, the enemy. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in common_f2.c. */
 void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

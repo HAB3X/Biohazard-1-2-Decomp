@@ -504,7 +504,7 @@ s32 Script_SetPlayerRow(PlayerRowOp *op) {
 #endif
 
 /* Scr_PlaySound: room script command play sound.
-   Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4 means our own) or at the position from
+   Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4: our own) or at the position from
    +8 on (mode 2).
    File 2 only. */
 s32 Scr_PlaySound(s32 *op) {
@@ -733,7 +733,7 @@ s32 func_00671450(s32 *op) {
 }
 #endif
 
-/* Script op: sets where a player stands to go through a door (0xABC) and the heading for it (0xAC8); player 4 means our
+/* Script op: sets where a player stands to go through a door (0xABC) and the heading for it (0xAC8); player 4 is our
    own.
    File 2 only. */
 s32 Scr_SetDoorStandPoint(u32 *op) {

@@ -62,7 +62,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the stream joint the ADX data goes to.
+/* Sets the pipe the packed ADX goes to.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetOutSj

@@ -568,12 +568,12 @@ void Thanatos_StepTurnAround(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[0] = 5;
             t->act[1] = 0;
@@ -808,8 +808,8 @@ void Thanatos_RunSpottedAction(Thing *t) {
    File 2 only. */
 void Thanatos_RunUntouchableAction(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     jtbl_0074C8B8[t->act[1]](t);
 }
 
@@ -1064,12 +1064,12 @@ void Enemy_StepTurnAround(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[0] = 5;
             t->act[1] = 0;
@@ -1149,6 +1149,6 @@ void Char_ResetToStart(ActorF2 *a) {
     a->act[1] = 0xE1;
     a->act[2] = 0;
     a->act[3] = 0;
-    Char_SaveStart(a);
-    Char_SendUpdate(a, 3);
+    Char_SaveStart(a); /* remember where it stands as this begins */
+    Char_SendUpdate(a, 3); /* (online) tell the other players' machines (update kind 3) */
 }

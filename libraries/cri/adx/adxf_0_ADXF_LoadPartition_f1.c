@@ -9,7 +9,7 @@
 
 #include "cri/cri_adxf.h"
 
-/* Loads a partition's file list from a file, with no directory given.
+/* Loads an AFS archive's table of contents and waits for it, with no folder record given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartition

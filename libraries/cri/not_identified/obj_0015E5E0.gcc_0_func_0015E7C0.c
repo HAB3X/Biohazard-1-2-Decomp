@@ -7,7 +7,7 @@
 
 extern int D_005359A8;         /* how often SFA was started */
 
-/* Counts one user of SFA less and returns the count.
+/* Counts one user of a part of the movie library out and returns the count.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/ps2rna/obj_0015E5E0.gcc.c func_0015E7C0

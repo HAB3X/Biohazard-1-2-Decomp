@@ -392,7 +392,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 
 | Function | What it does |
 |---|---|
-| `Zombie_ChooseDoorStep` | Action 7 (door): tests the zone 70 units ahead of it and picks its next step from the door request found there (or from the door's state when none is), then ... |
+| `Zombie_ChooseDoorStep` | Action 7 (the door): the zombie reaches the door and picks its next piece from what the door is doing |
 
 ### [zombie_door_f2.c](zombie_door_f2.c)
 
@@ -407,7 +407,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_GoToPointWalk` | Ticks the actor's animation and, unless f2_func_00687AD0 takes over, turns it toward the point at 0xC60 and routes it to its handler once it is within 50 units ... |
 | `Zombie_LeaveByDoor` | Waits unkE frames at a door (0xAD0), then sends the enemy on by what is behind it: another action when the door leads nowhere, its usual choice for bank 0, ... |
 | `Zombie_ChooseIdleOrWalk` | Picks a random variant, puts the actor in action 1 with its saved substate and publishes the change |
-| `Enemy_PickIdleMotion` | Picks a random id from a fixed list for the actor; a pick is returned 100 lower, 0 means none |
+| `Enemy_PickIdleMotion` | Picks a random id from a fixed list for the actor; a pick is returned 100 lower, 0 is none |
 
 ### [zombie_door_route_and_hiding_f1.c](zombie_door_route_and_hiding_f1.c)
 
@@ -415,8 +415,8 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 
 | Function | What it does |
 |---|---|
-| `Zombie_ComeOutOfDoor` | Comes out of a door: shows itself, sends its door (mode 1, the set's door) and stands at the door's place and heading; then by the door's action it climbs out ... |
-| `Zombie_HideThenReturnToStandSpot` | Waits 300 frames, then hides, sends its door (mode 2, the set's door less 0x10) and moves to its standing place and heading; shows itself there and walks ... |
+| `Zombie_ComeOutOfDoor` | A zombie comes into the room through its door |
+| `Zombie_HideThenReturnToStandSpot` | A zombie leaves, and comes back at its standing place |
 
 ### [zombie_enemy45_f2.c](zombie_enemy45_f2.c)
 
@@ -562,7 +562,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 
 | Function | What it does |
 |---|---|
-| `Zombie_HoldSetOffsetF2` | Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when grabAnswer 1 claims a candidate target |
+| `Zombie_HoldSetOffsetF2` | A zombie stays at its spot, groans now and then, and grabs a character who touches it |
 
 ### [zombie_lie_and_walk_waits.c](zombie_lie_and_walk_waits.c)
 
@@ -750,7 +750,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 
 | Function | What it does |
 |---|---|
-| `Zombie_AlignPoseToSlope` | Samples the floor height under two body bones of the zombie (preserving its own floor fields) and steps its two slope push angles toward the incline between ... |
+| `Zombie_AlignPoseToSlope` | Tilts a lying or crawling zombie to follow the slope of the floor |
 
 ### [zombie_route_starts_f1.c](zombie_route_starts_f1.c)
 

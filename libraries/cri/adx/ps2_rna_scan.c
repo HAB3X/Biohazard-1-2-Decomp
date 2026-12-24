@@ -27,6 +27,10 @@ ADXRNA_OBJ ps2rna_obj[PS2RNA_MAX_OBJ] = {0};
 
 extern ;
 
+/* Switches the flow of sound across to the second processor on or off for a sound output. Switching off stops every
+   channel's transfer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetTransSw
 void PS2RNA_SetTransSw(ADXRNA rna, Sint32 sw)  {
     Sint32 i;
@@ -46,16 +50,26 @@ void PS2RNA_SetTransSw(ADXRNA rna, Sint32 sw)  {
     }
 }
 
+/* Switches a sound output's playing on or off; the change is sent to the second processor with the next message.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetPlaySw
 void PS2RNA_SetPlaySw(ADXRNA rna, Sint32 sw)  {
     rna->unk30 = sw;
 }
 
+/* Sets a sound output's "throw the waiting sound away" switch; sent to the second processor with the next message.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetDiscardSw
 void PS2RNA_SetDiscardSw(ADXRNA rna, Sint32 sw)  {
     rna->unk5F = sw;
 }
 
+/* Does one round of work for a sound output whose flow is switched on. Once every channel's transfer is idle and its
+   pipe across is completely empty, the pipes are put back to one whole piece and the transfers are started again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_ExecHndl
 void PS2RNA_ExecHndl(ADXRNA rna)  {
     SJCK chunk;
@@ -68,6 +82,7 @@ void PS2RNA_ExecHndl(ADXRNA rna)  {
 
     var_s2 = 0;
 
+    /* Step 1. Count the channels that are idle and empty; all of them must be. */
     for (i = 0; i < rna->num_chan; i++) {
         if (DTR_GetStat(rna->dtr[i]) == 1) {
             continue;
@@ -90,6 +105,8 @@ void PS2RNA_ExecHndl(ADXRNA rna)  {
         return;
     }
 
+    /* Step 2. For each channel: join the pipe's free room back into one piece (it must then be the pipe's full size,
+       or the program halts), clear the "throw away" switch, and start the transfer. */
     for (i = 0; i < rna->num_chan; i++) {
         SJ_GetChunk(rna->psj[i]->unk8, 0, SJCK_LEN_MAX, &chunk);
         SJ_PutChunk(rna->psj[i]->unk8, 0, &chunk);
@@ -105,6 +122,10 @@ void PS2RNA_ExecHndl(ADXRNA rna)  {
     }
 }
 
+/* Does one round of work for the sound output part: every output in use, then the transfers and the pipes to the
+   second processor.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_ExecServer
 void PS2RNA_ExecServer()  {
     ADXRNA rna;
@@ -125,6 +146,9 @@ void PS2RNA_ExecServer()  {
     SJX_ExecServer();
 }
 
+/* Sets how many channels a sound output plays.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetNumChan
 void PS2RNA_SetNumChan(ADXRNA rna, Sint32 num_chan)  {
     rna->num_chan = num_chan;
@@ -132,6 +156,10 @@ void PS2RNA_SetNumChan(ADXRNA rna, Sint32 num_chan)  {
 
 extern char D_0021F540[];
 
+/* Sets a sound output's sampling rate. Only rates that divide 48,000 evenly in the right way are accepted (48,000,
+   24,000, 12,000 and so on); any other prints the rate and halts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetSfreq
 void PS2RNA_SetSfreq(ADXRNA rna, Sint32 sfreq)  {
     if ((ADXT_MAX_SFREQ % sfreq) != 0) {
@@ -151,16 +179,22 @@ extern char D_0021F518[];
 extern char D_0021F590[];
 void scePrintf(const char *fmt, ...);
 
+/* Would set where in the sound a sound output starts; not provided here, it only prints a note for developers.
+   Games: Both games.
+   Versions: Japanese. */
 void PS2RNA_SetStartSmpl(void) {
     scePrintf(D_0021F518);
 }
 
+/* Would give where in the sound a sound output starts; not provided here, it prints a note for developers. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 int PS2RNA_GetStartSmpl(void) {
     scePrintf(D_0021F590);
     return 0;
 }
 
-/* Keeps a volume in -999..0 at +0x30.
+/* Sets a sound output's volume, kept within -999 (silent) to 0 (full), in tenths of a decibel.
    Games: Both games.
    Versions: Japanese. */
 void set_PS2RNA_volume_clamped(void *rna, int vol) {
@@ -173,20 +207,32 @@ void set_PS2RNA_volume_clamped(void *rna, int vol) {
     *(int *)((char *)rna + 0x30) = vol;
 }
 
+/* Gives the left-right position of one channel of a sound output.
+   Games: Both games.
+   Versions: Japanese. */
 int get_PS2RNA_channel_pan(void *rna, int n) {
     return *(int *)((char *)rna + n * 4 + 0x38);
 }
 
+/* Gives how many bits each sound value has in the sound output: always 16.
+   Games: Both games.
+   Versions: Japanese. */
 int PS2RNA_GetBitPerSmpl(void) {
     return 16;
 }
 
+/* Gives the pipe on this side that holds one channel's sound before it goes across to the second processor.
+   Games: Both games.
+   Versions: Japanese. */
 int PS2RNA_GetSjtmp(char *rna, int n) {
     int **sj = (int **)(rna + n * 4);
 
     return sj[2][2];
 }
 
+/* Gives the record of one channel's pipe on the second processor's side.
+   Games: Both games.
+   Versions: Japanese. */
 int PS2RNA_GetSjiop(char *rna, int n) {
     int **sj = (int **)(rna + n * 4);
 
@@ -197,8 +243,9 @@ int PS2RNA_GetSjiop(char *rna, int n) {
 
 extern char D_0021F430[], D_0021F458[], D_0021F480[]; /* the three error messages */
 
-/* Takes a free renderer for up to maxnch channels: an IOP stream per channel, the renderer on the IOP and the
-   transfers that feed it from the output joints.
+/* Makes a sound output: the part that carries a player's unpacked sound across to the second processor, which plays
+   it. In: `sjo`, the player's output pipes, one for each channel; `maxnch`, the most channels. Out: the output, or 0
+   when no record is free or a part could not be made.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_Create
@@ -211,6 +258,7 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
     Sint32 k;
     ADXRNA rna;
 
+    /* Step 1. Find a free record. */
     for (i = 0; i < PS2RNA_MAX_OBJ; i++) {
         rna = &ps2rna_obj[i];
 
@@ -226,6 +274,7 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
     memset(rna, 0, sizeof(ADXRNA_OBJ));
     rna->maxnch = maxnch;
 
+    /* Step 2. Take a channel link for each channel; if one is missing, give them all back. */
     for (i = 0; i < maxnch; i++) {
         psj = ps2rna_get_psj();
         rna->psj[i] = psj;
@@ -245,6 +294,7 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         }
     }
 
+    /* Step 3. Ask the second processor to make its side of the output, giving it its ends of the links. */
     snd_buf[0] = maxnch;
     snd_buf[1] = 0;
 
@@ -259,6 +309,7 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         return NULL;
     }
 
+    /* Step 4. Make a transfer for each channel, from the player's pipe to the link. On failure undo everything. */
     for (i = 0; i < maxnch; i++) {
         rna->dtr[i] = DTR_Create(sjo[i], rna->psj[i]->unk8);
 
@@ -284,6 +335,7 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         }
     }
 
+    /* Step 5. Set the starting values: not playing, full volume, centre positions, flow off. */
     for (i = 0; i < maxnch; i++) {
         rna->sjo[i] = sjo[i];
     }
@@ -328,8 +380,10 @@ typedef struct {
 
 extern Sint32 D_00202A18[];             /* ps2rna_dbtbl: the IOP volume for each attenuation */
 
-/* The DTX send callback: writes, for every handle in use, a command for each setting that changed since the last
-   send (pause, play, ..., channels, frequency, volume, pans), at most 128 commands.
+/* Fills in the regular message to the second processor. For every sound output in use it adds one command for each
+   setting that has changed since the last message: throw away, stop playing, extra output, channels, sampling rate,
+   volume, left-right positions, and start playing. A message holds 128 commands at most. Stopping is sent before the
+   other changes and starting after them, so the changes never take effect mid-sound.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c ps2rna_sndcbf
@@ -354,6 +408,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Throw the waiting sound away. */
         if (rna->unk5F != rna->unk5E) {
             items[j].unk0 = 8;
             items[j].unk4 = rna->unk20;
@@ -366,6 +421,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Stop playing. */
         if (rna->unk30 == 0 && rna->unk31 == 1) {
             items[j].unk0 = 2;
             items[j].unk4 = rna->unk20;
@@ -378,6 +434,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Extra (Dolby) output. */
         if (rna->unk54 != rna->unk58) {
             items[j].unk0 = 0xA;
             items[j].unk4 = rna->unk20;
@@ -390,6 +447,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Number of channels. */
         if (rna->num_chan != rna->unk33) {
             items[j].unk0 = 3;
             items[j].unk4 = rna->unk20;
@@ -402,6 +460,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Sampling rate. */
         if (rna->sfreq != rna->unk38) {
             items[j].unk0 = 4;
             items[j].unk8 = rna->sfreq;
@@ -414,6 +473,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Volume, turned from tenths of a decibel into the sound chip's scale by a table. */
         if (rna->out_vol != rna->unk40) {
             int y = D_00202A18[-rna->out_vol];
             items[j].unk0 = 5;
@@ -432,6 +492,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Left-right position of each channel. */
         for (k = 0; k < rna->num_chan; k++) {
             if (rna->pan[k] != rna->unk4C[k]) {
                 items[j].unk0 = 9;
@@ -447,6 +508,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
+        /* Start playing. */
         if (rna->unk30 == 1 && rna->unk31 == 0) {
             items[j].unk0 = 2;
             items[j].unk4 = rna->unk20;
@@ -460,6 +522,7 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
         }
     }
 
+/* Note how many commands the message holds. */
 end:
     head->count = j;
 }

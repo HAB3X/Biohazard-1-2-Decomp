@@ -3,6 +3,7 @@
 /* NETWK.BIN, File 1: the lobby's copy of the select screen's picture drawing (title.c's draw_select_pictures), built
    with the select screen's compiler (3.0b38 at -O3), not the rest of the overlay's. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "demoui.h"
 #include "netwk_char_select.h"
 #include "sprite2d.h"
@@ -23,8 +24,8 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
     s32 i;
 
     begin_render_pass_once();
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
     for (i = 0; i < n; i++, e++) {
         if (e->visible == 0) {
             continue;
@@ -32,30 +33,30 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
         tex = s->tex[e->page];
         switch (e->b) {
         case 0:
-            flSetRenderState(0x63, 0);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_TEX_FILTER, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             set_blend_mode(4, 5);
             break;
         case 1:
-            flSetRenderState(0x63, 0);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_TEX_FILTER, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             set_blend_mode(4, 1);
             break;
         case 2:
-            flSetRenderState(0x6C, 1);
-            flSetRenderState(0x63, 0x10000);
-            flSetRenderState(0x5E, 0x12);
+            flSetRenderState(RS_ZWRITE, 1);
+            flSetRenderState(RS_TEX_FILTER, 0x10000);
+            flSetRenderState(RS_BLEND, 0x12);
             break;
         case 3:
         case 4:
-            flSetRenderState(0x6C, 1);
-            flSetRenderState(0x63, 0x10000);
+            flSetRenderState(RS_ZWRITE, 1);
+            flSetRenderState(RS_TEX_FILTER, 0x10000);
             set_blend_mode(4, 5);
             break;
         }
         if (tex != 0) {
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             sp.color = e->color;
             sp.x = e->bx;
             sp.y = e->by;

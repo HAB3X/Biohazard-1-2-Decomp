@@ -1,6 +1,7 @@
 /* BOTH GAMES | engine > files and disc > nbd_loading.c */
 /* NBD bundles: a room's, a player character's or an NPC's textures and models packed in one file (names like
    R001xxyy.NBD, PL\\P00_00.NBD, NPC\\N00.NBD). Start with load_actor_nbd_textures_and_model. */
+#include "capcom/render_state.h"
 #include "cri.h"
 #include "sce.h"
 #include "fs.h"
@@ -120,13 +121,13 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
     }
     if (hdr.objModel != 0) {
         set_current_asset_registry_key(gRoomAssetBank * 0x30 + 0x2100);
-        flSetRenderState(0x15, 0);
-        flSetRenderState(1, 0);
-        flSetRenderState(0x12, 0);
-        flSetRenderState(0x62, 0);
-        flSetRenderState(0xC, 0);
-        flSetRenderState(0x66, 1);
-        flSetRenderState(2, 0);
+        flSetRenderState(RS_MATERIAL_STATE, 0);
+        flSetRenderState(RS_LIGHTING, 0);
+        flSetRenderState(RS_FOG_ON, 0);
+        flSetRenderState(RS_UV_SCROLL, 0);
+        flSetRenderState(RS_SCISSOR, 0);
+        flSetRenderState(RS_FADE_ON, 1);
+        flSetRenderState(RS_SPECULAR, 0);
         om = (Slot1468 *)D_0038E774;
         om->buf = record_pool_reserve(0x400, 7);
         om->unk818 = NULL;

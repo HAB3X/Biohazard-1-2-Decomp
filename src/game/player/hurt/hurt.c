@@ -321,7 +321,7 @@ void Char_StepFallAndKnockDown(DrawObjFull *o) {
 /* Finished: the character is knocked down from here. */
 #ifdef VERSION_F2
         /* File 2's own knock-down function (not named yet) */
-        func_0063C500(o, 0); /* File 2 knocks it down with its own routine */
+        Char_KnockDownF2(o, 0); /* File 2 knocks it down with its own routine */
 #else
         Char_KnockDown(o);
 #endif
@@ -595,7 +595,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
 
    Games: Both games.
    Versions: Japanese. File 2 also sets movement flag 0x10 and knocks the character down with its own function
-   (func_0063C500, not named yet; the 1 is passed on to it). File 2 has three more copies of this step: func_005A1EA0
+   (Char_KnockDownF2; the 1 is passed on to it). File 2 has three more copies of this step: func_005A1EA0
    below and two in shove_copies_f2.c. */
 void Char_StepShoved(DrawObjFull *o) {
     s16 side; /* which side it staggers to: 0 or 1 */
@@ -669,7 +669,7 @@ void Char_StepShoved(DrawObjFull *o) {
             flmatRotY33((f32 *)((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local, D_00239CDC);
         }
 #ifdef VERSION_F2
-        func_0063C500(o, 1);
+        Char_KnockDownF2(o, 1);
 #else
         Char_KnockDown(o);
 #endif
@@ -753,7 +753,7 @@ void func_005A1EA0(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
         }
-        func_0063C500(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }
@@ -847,7 +847,7 @@ void Actor_StepKnockdownByHitter(DrawObjFull *o) {
             o->rot[1] += 0x4000;
             flmatRotY33((f32 *)(FIELD(o->model, u32, 0x824) + 0x40), D_00239DD8);
         }
-        VER(Char_KnockDown(o), func_0063C500(o, 1));
+        VER(Char_KnockDown(o), Char_KnockDownF2(o, 1));
         break;
     }
 }

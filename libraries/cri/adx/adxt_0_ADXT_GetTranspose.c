@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Empty: this version cannot transpose.
+/* Would give a player's pitch-shift settings; this version cannot shift pitch and does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTranspose

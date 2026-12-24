@@ -81,7 +81,7 @@ void Dog_Setup(Thing *t) {
     Dog *dog = (Dog *)t;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -91,7 +91,7 @@ void Dog_Setup(Thing *t) {
     t->postureQuat = *D_0023ACA0[0];
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 4;
@@ -106,7 +106,7 @@ void Dog_Setup(Thing *t) {
         t->act[1] = t->unkC2B - 1;
         t->act[2] = 0;
         t->act[3] = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     } else if (gEnemySets[t->set].dead & 3) {
         t->act[0] = DOG_ACT_RUN_DOWN_ACTION;
         t->act[1] = 1;
@@ -122,7 +122,7 @@ void Dog_Setup(Thing *t) {
         }
         Dog_StartStepTimers(t);
     }
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
     Dog_StartSetupMotion(t);
 }
 
@@ -136,9 +136,9 @@ void Dog_ChaseStep(Thing *t) {
     if (target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 6, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             break;
         case 1:
             frames = t->timer1 - 1;
@@ -154,7 +154,7 @@ void Dog_ChaseStep(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
             break;
         }
         Dog_UpdateHeadTrack(t, 1);
@@ -168,7 +168,7 @@ void Dog_ChaseStep(Thing *t) {
 void Dog_TumbleOffLedgeStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (Dog_IsDropAheadTowardTarget(t) == 0) {
             Dog_StartDown(t);
             break;
@@ -177,17 +177,17 @@ void Dog_TumbleOffLedgeStep(Thing *t) {
             t->rot[1] += 0x4000;
         }
         Dog_ChangeMotion(t, 0x24, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         Char_FindFloor(&t->actor, t->pos, 0xFF);
         t->pos[1] = t->floorY;
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1 &&
             (Dog_ClassifyFloorAhead(t) == 0 ||
              Dog_IsPathBlocked(t, 60.0f) != 0)) {
-            t->act[2]++;
-            t->skipRootMotion = 1;
+            t->act[2]++; /* on to the next piece */
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             Dog_ChangeMotion(t, 0x25, 0.0f);
         }
         break;
@@ -206,20 +206,20 @@ void Dog_AmbushRestStep(Thing *t) {
     f32 blend;
     s32 frames;
 
-    t->moveFlags |= 5;
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
         t->act[2] = 2;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         Dog_ChangeMotion(t, 0x14, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer3 = random_number(1) & 3;
         t->act[3] = 0;
         break;
     case 1:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->act[3] ^= 1;
         if (t->act[3] != 0) {
             blend = 0.0f;
@@ -229,7 +229,7 @@ void Dog_AmbushRestStep(Thing *t) {
             t->timer1 = random_number(1) & 3;
         }
         Dog_ChangeMotion(t, t->act[3] + 0x14, blend);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -241,7 +241,7 @@ void Dog_AmbushRestStep(Thing *t) {
         }
         if (gGame.playerNo == get_first_room_owner(t->room) && t->act[3] == 0
                 && gEnemySets[t->set].released != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x12, 0.0f);
         }
         break;
@@ -264,13 +264,13 @@ void Dog_HiddenReturnStep(Thing *t) {
     RelocRecord *record;
     s8 step;
 
-    t->moveFlags |= 5;
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         t->color[3] = t->color[0] = t->color[1] = t->color[2] = 0xFF;
         t->hp = t->maxHp;
         t->knockDown = 0;
@@ -442,7 +442,7 @@ s32 Dog_StartWallTurn(Thing *t, s16 *turnStep) {
                 t->timer3 = (0x4000 - diff) / speed + 10;
                 *turnStep = speed;
             }
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             return 2;
         }
         return 1;
@@ -462,9 +462,9 @@ void Dog_MoveStep1(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 5, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->motion != 5) {
             t->timer2 = t->timer1 / 2;
             t->timer1 += (s16)t->motionTracks[0].unk8;
@@ -474,7 +474,7 @@ void Dog_MoveStep1(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         if (--t->timer1 < 0 && t->motionTracks[0].frame == 70.0f) {
             Dog_PickIdleStep(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
@@ -502,7 +502,7 @@ void Dog_MoveStep1(Thing *t) {
         } else {
             t->rot[1] += t->turnStep;
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     }
     if (t->act[2] == 3 || t->act[2] == 4) {

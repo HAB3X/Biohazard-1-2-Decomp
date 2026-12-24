@@ -2558,8 +2558,10 @@ Scenario_PlaySoundAtPosition = 0x00691BD0; // type:func
 // src: BEHAVIOUR BEHAVIOUR: turns the door's model about the vertical axis along the curve of the character's motion group (review-39)
 task_swing_door_slot = 0x00691C10; // type:func
 SceneCurve_StepSlotMatrix = 0x00692480; // type:func guess
-set_bit_in_719628 = 0x006928F0; // type:func
-clear_bit_in_719628 = 0x00692940; // type:func
+// src: BEHAVIOUR switches one bit of gTimerRunningBits on
+TimerRunningBit_Set = 0x006928F0; // type:func
+// src: BEHAVIOUR switches one bit of gTimerRunningBits off
+TimerRunningBit_Clear = 0x00692940; // type:func
 zero_scene_auxiliary_sixteen_record_pool = 0x00692C70; // type:func guess
 Speech_Alloc = 0x00692CF0; // type:func
 Talk_Update = 0x006933E0; // type:func
@@ -3831,7 +3833,7 @@ D_00719574 = 0x0075FB74;
 D_00719578 = 0x0075FB78;
 D_00719590 = 0x0075FB90;
 D_007195A4 = 0x0075FBA4;
-// src: BEHAVIOUR one bit per timer, set while it runs: Scr_IfTimerRunning and TalkCond_TimerRunning test it, set_bit_in_719628 and clear_bit_in_719628 change it (read-names)
+// src: BEHAVIOUR one bit per timer, set while it runs: Scr_IfTimerRunning and TalkCond_TimerRunning test it, TimerRunningBit_Set and TimerRunningBit_Clear change it (read-names)
 gTimerRunningBits = 0x0075FC28;
 D_00719668 = 0x0075FC68;
 D_00719F00 = 0x00760500;

@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > enemies > dog > dog_leap_attack_step_f1.c */
-/* Action 2, step 0: leaps at the target with motion 0x14, rebounds off a hit character or blocking wall in motion
-   0xC, lands in motion 0x15, and returns to chasing in action 1, step 5. */
+/* The dog, File 1: its leaping attack.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,9 +17,23 @@
 #include "dog_leap_attack_step_f1_decls.h"
 
 
-/* Action 2, step 0: leaps at the target with motion 0x14, rebounds off a hit character or blocking wall in motion
-   0xC, lands in motion 0x15, and returns to chasing in action 1, step 5.
-   File 1 only. */
+/* Action 2, step 0: the dog leaps at its target.
+
+   What the player sees: the dog jumps at the character. If it hits them, or a wall, it bounces back and drops to the
+   ground; if it misses, it lands past them. Then it goes back to chasing.
+   When the game runs it: once a frame while the dog is in action 2, step 0.
+   In: enemy, the dog. Out: nothing. Without a target, nothing happens.
+
+   The pieces, by the number in act[2]:
+        0       its bite can hurt; start the leap animation (0x14) with hit record 8
+        1       the leap. Once it is over 122 units off the floor: touching a character, bounce off them (piece 2);
+                a wall within 120 units, bounce off it (piece 3). If the animation ends first: a miss (piece 10)
+        2, 3    the bounce (animation 0xC), sinking back to the floor; in piece 2 nothing can hit it
+        4, 5    land (animation 0x15); then chase again (action 1, step 5)
+        10, 11  the landing after a miss; then chase again
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_LeapAttackStep(Thing *enemy) {
     DogLeapView *t = (DogLeapView *)enemy;
     Vec3 push;
@@ -45,6 +61,8 @@ void Dog_LeapAttackStep(Thing *enemy) {
             t->e.act[2] = 10;
         } else if (boneY - floorY > 122.0f) {
             if (Enemy_HasTouchedCharacter((Thing *)t)) {
+                /* The bounce off a character: its bite stops hurting; it is put just short of the target, turned half
+                   round, and set to sink to the floor over the bounce's 36 frames. */
                 push = D_006DA978;
                 t->e.act[2] = 2;
                 t->hitOff |= 1;
@@ -79,7 +97,7 @@ void Dog_LeapAttackStep(Thing *enemy) {
         break;
     case 2:
         t->e.moveFlags |= 4;
-        /* fallthrough */
+        /* No "break": piece 3 follows at once. */
     case 3:
         t->e.pos[1] += t->dropStepY;
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {

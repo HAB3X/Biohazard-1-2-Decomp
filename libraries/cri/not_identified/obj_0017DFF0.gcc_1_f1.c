@@ -12,7 +12,8 @@ typedef struct {
 
 void SFX_GetMaxAlpha(int sfd, int bufno, Piece *pieces);
 
-/* How many bytes of ring buffer bufno can be written: the sizes of its two free pieces together.
+/* Says how many bytes are waiting in one of a movie decoder's ring areas. A ring's contents can lie in two pieces; the
+   answer is both together. In: `sfd`, the decoder; `index`, which ring.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070

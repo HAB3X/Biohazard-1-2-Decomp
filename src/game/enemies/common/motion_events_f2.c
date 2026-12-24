@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > enemies > common > motion_events_f2.c */
-/* Enemy_RunMotionEvents skips hidden enemies and types with no callback. */
+/* Animation events, File 2: for each enemy type, the function that plays the sounds and effects tied to frames of its
+   animations. Enemy_RunMotionEvents runs the entry for an enemy's type; a type left out here has none.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "enemy_motion_events_f2.h"
 #include "enums/enemy_type.h"
 

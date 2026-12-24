@@ -6,6 +6,10 @@
 
 double __ieee754_atan2(double y, double x);
 
+/* Works out the angle of the direction (x, y) in double precision (the C library's atan2), by passing straight on to
+   the worker.
+   Games: Both games.
+   Versions: Japanese. */
 double atan2(double y, double x) {
     return __ieee754_atan2(y, x);
 }

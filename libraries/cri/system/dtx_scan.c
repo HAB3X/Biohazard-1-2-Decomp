@@ -35,7 +35,8 @@ struct DtxObj {
 extern int dtx_exechndl_cnt;
 extern DtxObj dtx_clnt[8];
 
-/* The handle of transfer number id (0 to 7), 0 for a higher number.
+/* Gives the message link with a given number. (A message link passes small blocks of commands and answers between the
+   two processors.) In: `id`, 0 to 7. Out: the link, or 0 for a number out of range.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Open
@@ -46,13 +47,15 @@ DtxObj *DTX_Open(unsigned int id) {
     return &dtx_clnt[id];
 }
 
-/* One step of a transfer: hands a block that has come back from the IOP to the receive function, then has the send
-   function fill the next one and sends it by DMA.
+/* Does one round of work for a message link. A link works in turns: this side fills in a message and sends it across,
+   then waits for the second processor's answer to come back into the same memory. In: `dtx`, the link.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_ExecHndl
 void DTX_ExecHndl(DtxObj *dtx) {
     dtx_exechndl_cnt++;
+    /* Step 1. Waiting for an answer: the other side's counter shows when it has arrived. Throw away the processor's
+       stale fast copy of the memory, hand the answer to the user's "arrived" function, and go back to rest. */
     if (dtx->state == 1) {
         if (dtx->count < dtx->peer->count) {
             InvalidDCache(dtx->eewk, dtx->eewk + dtx->size - 1);
@@ -61,6 +64,8 @@ void DTX_ExecHndl(DtxObj *dtx) {
             dtx->state = 0;
         }
     }
+    /* Step 2. At rest and switched on: have the user's function fill in the next message, count it, make sure the
+       message is really in memory, and start the copy across. */
     if (dtx->state == 0 && dtx->flag == 1) {
         if (dtx_send_sw == 1) {
             dtx->send(dtx->send_obj, dtx->eewk, dtx->size);

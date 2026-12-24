@@ -7,7 +7,8 @@
 
 extern char cvFsIsExistFile_2_illegal_device_name[];
 
-/* Has the path's device read up to nfile directory entries into work; returns how many it read.
+/* Has a device read the list of files in a folder. In: `path`, the folder; `work`, where to put the entries; `nfile`,
+   the most to read. Out: how many it read, 0 when there is no device.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsLoadDirInfo

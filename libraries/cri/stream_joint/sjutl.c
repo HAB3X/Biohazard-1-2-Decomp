@@ -21,8 +21,8 @@ int sj_hex_value[112] = {
     0, 10, 11, 12, 13, 14, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-/* Splits a chunk: head gets its first nbyte bytes (all if it is shorter), rest what is left, with no data pointer
-   when that is nothing.
+/* Cuts a stretch of data in two. In: `ck`, the stretch; `nbyte`, where to cut; `head`, gets the first `nbyte` bytes
+   (the whole stretch if it is shorter); `rest`, gets what is left, with no address when nothing is left.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_SplitChunk
@@ -40,7 +40,8 @@ void SJ_SplitChunk(SfdSjChunk *ck, int nbyte, SfdSjChunk *head, SfdSjChunk *rest
     }
 }
 
-/* Writes the low 28 bits of value as seven lower-case hexadecimal digits, without an end mark.
+/* Writes a number as seven hexadecimal digits in small letters, with no end mark. The headers of tagged data hold
+   their lengths this way.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c sj_val_to_hexstr
@@ -60,7 +61,7 @@ void sj_val_to_hexstr(int value, char *text) {
     text[0] = sj_hex_digit[value & 15];
 }
 
-/* Reads a number of seven hexadecimal digits.
+/* Reads a number written as seven hexadecimal digits.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c sj_hexstr_to_val
@@ -77,7 +78,8 @@ int sj_hexstr_to_val(signed char *text) {
     return value;
 }
 
-/* Clears a chunk and makes it a tag with the given id whose content is the rest of the chunk.
+/* Turns a stretch of memory into one "tag": a labelled block with a 4-letter name, its content's length as text, and
+   then the content. The memory is cleared first. In: `tag`, the stretch; `id`, the name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_MakeTag
@@ -87,7 +89,8 @@ void SJ_MakeTag(SfdSjChunk *tag, const char *id) {
     sj_val_to_hexstr(tag->len - SJ_TAG_HDR_LEN, tag->data + SJ_TAG_LEN_OFS);
 }
 
-/* The content of a tag.
+/* Gives the content of a tag: where it starts (after the header) and its length (read from the header). In: `tag`;
+   `content`, where to put them.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_GetTagContent
@@ -96,8 +99,9 @@ void SJ_GetTagContent(char *tag, SfdSjChunk *content) {
     content->len = sj_hexstr_to_val((signed char *)tag + SJ_TAG_LEN_OFS);
 }
 
-/* Looks for the tag id in a chunk, up to the end tag endid if one is given; gives back the tag and its content, or
-   0.
+/* Looks through a stretch of tags, one after another, for the one with a given name. In: `ck`, the stretch; `id`, the
+   name; `endid`, a name that ends the search early, or 0; `content`, where to put the found tag's content. Out: the
+   tag, or 0 when it is not there.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_SearchTag

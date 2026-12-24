@@ -15,14 +15,14 @@ void run_enemy_action_handler(Thing *t) {
     t->moveFlags = 0x17;
     t->noHitTimer = 0;
     t->tellOthers = 0;
-    t->enemyFlags |= 0x201;
-    t->noFloor = 1;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->noFloor = 1; /* it is not put on the floor */
     if (Enemy_IsRunByThisMachine(t) != 0 && t->hitPending != 0) {
         t->act[0] = 2;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = 0xFF; /* nothing can hit it */
     }
     gEnemyActionHandlers[t->act[0]](t);
     Enemy_SendChangedMessage(t, t->tellOthers);
@@ -39,5 +39,5 @@ void tick_enemy_wait_step(Thing *t) {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
 }

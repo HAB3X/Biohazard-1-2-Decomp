@@ -49,8 +49,8 @@ void Room_ApplyScriptFlagRow(s32 mode, s32 n) {
    Both games. */
 void set_or_clear_auxiliary_spk_bit(s32 n, s32 on) {
     if (on) {
-        set_bit_in_719628(n);
+        TimerRunningBit_Set(n);
     } else {
-        clear_bit_in_719628(n);
+        TimerRunningBit_Clear(n);
     }
 }

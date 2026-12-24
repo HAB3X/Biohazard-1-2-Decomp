@@ -14,8 +14,9 @@ extern unsigned short adxm_fs_bgcolor;
 
 void adxm_SleepThread(void);
 
-/* The file system thread: runs the file system servers each time it is woken, until it is asked to end. With
-   adxm_fs_bgcolor set, the background colour of the screen (the BGCOLOR register) shows while they run.
+/* The whole life of the library's file job. Each time it is woken (once for every screen refresh) it runs the file
+   round and sleeps again, until told to stop. A developers' setting colours the screen border while it works, to
+   show how long it takes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_fs_proc

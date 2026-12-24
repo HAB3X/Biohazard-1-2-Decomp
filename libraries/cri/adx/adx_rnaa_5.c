@@ -12,7 +12,7 @@
 #endif
 #include "cri/adx_rna.h"
 
-/* Forwards the PCM bit depth.
+/* Passes the bits for each sound value on to this console's sound output, which takes only 16.
    Games: Both games.
    Versions: Japanese. */
 // src: SHADOWCRI src/CRI/adx_rnaa.c ADXRNA_SetBitPerSmpl

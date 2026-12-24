@@ -115,7 +115,7 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj);
 void pflt_calc_coef(PredictFilt *f, int cof, int sfreq);
 int adxsje_write_end_code(AdxEnc *e);
 
-/* The last two decoded samples, the newest first.
+/* Gives a rebuild worker's last two values, the newest first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_get_delay
@@ -125,8 +125,9 @@ void iirflt_get_delay(IirFilt *p, unsigned short *h0, unsigned short *h1) {
     *h1 = p->d1;
 }
 
-/* Takes sample i of a block: stores its residual, what the prediction from the last two samples leaves, and keeps
-   the largest one. Sample 0 clears the block first.
+/* Takes one sound value of a block: stores how far it is from the guess made from the last two values, and keeps
+   track of the block's largest difference. At the first value of a block the old differences are cleared. In: `f`,
+   the worker; `i`, the value's place in the block; `input`, the value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_put_sig
@@ -156,8 +157,8 @@ void pflt_put_sig(PredictFilt *f, int i, short input) {
     }
 }
 
-/* Takes n samples of every channel from the inputs, in as many pieces as they come. Returns how many, 0 when a
-   channel has fewer than n.
+/* Takes `n` plain sound values of every channel from the input pipes, in as many pieces as they come. Out: how many
+   were taken; 0 when a channel does not yet have that many.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_get_pcm_data
@@ -186,8 +187,7 @@ int adxsje_get_pcm_data(AdxEnc *x, int pos, int n, short **bufs) {
     return cnt;
 }
 
-/* Runs channel ch's block through the prediction filter twice: first on the true samples, to find the gain, then
-   with the history the decoder will have, so that the errors of rounding to 4 bits do not build up.
+/* Packs one block of one channel. In: `e`, the packer; `ch`, the channel. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_calc_rsig
@@ -201,6 +201,8 @@ int adxsje_calc_rsig(AdxEnc *e, int ch) {
     int level;
     int i;
 
+    /* Step 1. Run the block through once with the true sound values to find its largest difference, and from that
+       the block's scale. */
     f = e->pflt[ch];
     pred = f->iflt;
     pflt_set_delay(f, e->preblk_d0[ch], e->preblk_d1[ch]);
@@ -209,6 +211,9 @@ int adxsje_calc_rsig(AdxEnc *e, int ch) {
         pflt_put_sig(f, i, *(e->osig[ch] + i));
     }
     pflt_calc_gain(f);
+    /* Step 2. Run it through again as the player will hear it: for each value, guess from the values as rebuilt so
+       far, cut the difference down to 4 bits (rounded, from -8 to 7), and rebuild the value from those 4 bits so the
+       next guess starts from the same place the player's will. */
     iirflt_set_delay(f->iflt, e->preblk_d0[ch], e->preblk_d1[ch]);
     for (i = 0; i < e->nsmpl_blk; i++) {
         sample = *(e->osig[ch] + i);
@@ -227,8 +232,8 @@ int adxsje_calc_rsig(AdxEnc *e, int ch) {
     return 0;
 }
 
-/* Encodes the next block of every channel, with silence after the last sample. Returns its length in samples, 0 when
-   the inputs hold too little.
+/* Packs the next block of every channel. In: `e`, the packer. Out: the block's length in sound values, or 0 when the
+   input pipes do not yet hold a block.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_blk
@@ -242,6 +247,8 @@ int adxsje_encode_blk(AdxEnc *e) {
     PredictFilt *f;
     IirFilt *pred;
 
+    /* Step 1. Take a block of plain sound from each channel; at the end of the sound the block is filled out with
+       silence. */
     bufs[0] = e->osig[0];
     bufs[1] = e->osig[1];
     n = e->total_nsmpl - e->encpos;
@@ -259,6 +266,8 @@ int adxsje_encode_blk(AdxEnc *e) {
         }
     }
     e->encpos += e->nsmpl_blk;
+    /* Step 2. For each channel: pack the block, keep its scale, remember the last two rebuilt values for the next
+       block, and lay the 4-bit values out as bytes. */
     for (ch = 0; ch < e->nch; ch++) {
         adxsje_calc_rsig(e, ch);
         f = e->pflt[ch];
@@ -273,8 +282,9 @@ int adxsje_encode_blk(AdxEnc *e) {
     return e->nsmpl_blk;
 }
 
-/* Writes the encoded block of every channel: 2 bytes of gain, mixed with the key, and 16 bytes of samples. A silent
-   block has 0 for the gain. Returns the bytes written.
+/* Writes the packed block of every channel to the output pipe: 2 bytes of scale, scrambled with the key, then 16
+   bytes of 4-bit values. The key steps on after each block. A block of pure silence is written with a scale of 0.
+   Out: the bytes written.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_output_sdata
@@ -305,7 +315,7 @@ int adxsje_output_sdata(AdxEnc *e) {
     return total;
 }
 
-/* Encodes blocks while the output has room and samples are left; returns the bytes written.
+/* Packs blocks for as long as the output pipe has room and sound is left. Out: the bytes written.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_data
@@ -327,8 +337,8 @@ int adxsje_encode_data(AdxEnc *e) {
     return total;
 }
 
-/* Gets ready once every input has its first sample: that sample is the history to start from. Writes the header,
-   sets the filters and goes on to encoding.
+/* A packer's "getting ready" stage. It waits until every input has its first sound value, which becomes the starting
+   point of the guesses; then writes the header, works out the guess weights, and moves on to packing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_prep
@@ -365,7 +375,8 @@ void adxsje_encode_prep(AdxEnc *e) {
     e->stat = 2;
 }
 
-/* Encodes what the inputs and the output allow, and writes the end code after the last sample.
+/* A packer's packing stage: packs as much as the input and output pipes allow, and once the last sound value is done
+   writes the end block and marks the packer finished.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_exec
@@ -389,7 +400,7 @@ loop:
     }
 }
 
-/* One server step of an encoder.
+/* Does one round of work for a sound packer, by its stage: getting ready, or packing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecHndl
@@ -403,7 +414,10 @@ void ADXSJE_ExecHndl(AdxEnc *e) {
 
 /* Writes n items of size 1, 2 or 4 bytes to the output stream, the 2- and 4-byte ones byte-swapped (big-endian ADX
    files). Returns n, or 0 when the stream has no room. */
-/* match: stands before adxsje_output_header, whose branches get other delay slots when it comes later.
+/* Writes numbers to the packer's output pipe in the byte order ADX files use (highest byte first). In: `src`, the
+   numbers; `size`, 1, 2 or 4 bytes each; `n`, how many; `sj`, the pipe. Out: `n`, or 0 when the pipe has no room.
+   Any other size halts.
+   match: stands before adxsje_output_header, whose branches get other delay slots when it comes later.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_write68
@@ -447,8 +461,8 @@ int adxsje_write68(void *src, int size, int n, SfdSj *sj) {
     return n;
 }
 
-/* Writes the ADX header: the fixed part, the loop records, the AINF chunk (Outbreak has no CINF chunk), zeros and the
-   copyright text. Returns its size, or 0 when the output stream has no room or a write falls short.
+/* Writes an ADX header to the output pipe. In: `e`, the packer; `sj`, the pipe. Out: the bytes written, or 0 when
+   the pipe has no room for the whole header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_output_header
@@ -465,6 +479,7 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
     int len;
     int i;
 
+    /* Step 1. The whole header must fit in one go. */
     crilen = strlen(cri_str);
     sj->vtbl->getChunk(sj, 0, 0x7fffffff, &ck);
     room = ck.len;
@@ -472,6 +487,7 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
     if (room < e->hdinfo_size + 4) {
         return 0;
     }
+    /* Step 2. The mark 0x8000 and the header's length. */
     tag = 0x8000;
     if (adxsje_write68(&tag, 2, 1, sj) != 1) {
         goto err;
@@ -481,6 +497,8 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
         goto err;
     }
     len = 0;
+    /* Step 3. The fixed part: kind of packing, block size, bits, channels, sampling rate, length, frequency setting,
+       version 4, whether a key is used, and each channel's two starting values. */
     i1 = e->code;
     ADXSJE_PUT(&i1, 1, 1);
     i1 = e->blklen;
@@ -513,6 +531,7 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
     ADXSJE_PUT(&i2, 2, 1);
     i2 = e->idly1[1];
     ADXSJE_PUT(&i2, 2, 1);
+    /* Step 4. The loop details, when there is a loop. */
     if (e->nloop > 0) {
         i2 = e->ins_nsmpl;
         ADXSJE_PUT(&i2, 2, 1);
@@ -533,6 +552,7 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
             ADXSJE_PUT(&i4, 4, 1);
         }
     }
+    /* Step 5. The extra information block ("AINF"), when asked for: identity, volume and positions. */
     if (e->ainf_flg == 1) {
         if (e->nloop == 0) {
             i4 = 0;
@@ -552,6 +572,7 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
         i2 = e->outpan[1];
         ADXSJE_PUT(&i2, 2, 1);
     }
+    /* Step 6. Zeros up to the end, where the text "(c)CRI" closes the header. */
     i1 = 0;
     padlen = e->hdinfo_size - crilen;
     while (len < padlen) {

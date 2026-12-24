@@ -44,7 +44,7 @@
 
 /* Bends the caterpillar to the floor: from the floor before and behind it, tells whether it is on a slope and which
    way, turns its pitch to it by at most `most`, and bends its front while it rears up (motions 0x12D, 0x12E and 0x131).
-   @bug: the bend for a slope down is meant to go to -0x400, but is compared with and divided from 0xFC00, so it is set
+   @bug: the bend for a slope down should go to -0x400, but is compared with and divided from 0xFC00, so it is set
    to -0x400 at once.
    File 2 only. */
 void Caterpillar_TiltToFloor(Thing *t, s32 back, s16 most, f32 ahead, f32 behind) {

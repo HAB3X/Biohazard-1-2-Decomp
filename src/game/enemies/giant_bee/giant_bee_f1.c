@@ -122,7 +122,8 @@ void GiantBee_SinkToFloor(Thing *t) {
 }
 
 /* Action 3, step 7: is hit on a wall: lets go of it (motion 0x11), drops to the floor and lands (motion 0x13), then
-   goes to action 4: step 1 alive, else step 0, or step 2 when unk43[1] of its enemy set is 1 (meaning not known).
+   goes to action 4: step 1 alive, else step 0, or step 2 when unk43[1] of its enemy set is 1 (not known what it is
+   for).
    File 1 only. */
 void GiantBee_FallFromWallStep(Thing *t) {
     GiantGiantBee *bee = (GiantGiantBee *)t;
@@ -217,7 +218,7 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
 }
 
 /* Action 3, step 9: dies on the floor: plays motions 0x12, 0x13 and 0x16, then goes to action 4, step 0, or step 2 when
-   unk43[1] of its enemy set is 1 (meaning not known).
+   unk43[1] of its enemy set is 1 (not known what it is for).
    File 1 only. */
 void GiantBee_DieOnFloorStep(Thing *t) {
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
@@ -273,7 +274,7 @@ void GiantBee_GetUpStep(Thing *t) {
 }
 
 /* Action 5, hidden until its set releases it: runs the step it is in, then sets bit 0x100 of its enemy flags
-   (meaning not known).
+   (not known what it is for).
    File 1 only. */
 void GiantBee_Hidden(Thing *t) {
     D_006FC1C0[t->act[1]](t);

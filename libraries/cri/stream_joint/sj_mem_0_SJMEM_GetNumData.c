@@ -29,6 +29,9 @@ typedef SJMEM_OBJ* SJMEM;
 
 Sint32 SJMEM_GetNumData(SJMEM sjmem, Sint32 id);
 
+/* Says how many bytes are waiting on a line of a fixed-memory pipe: the unread data on line 1, always 0 on line 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetNumData
 Sint32 SJMEM_GetNumData(SJMEM sjmem, Sint32 id)  {
     if (id == 1) {

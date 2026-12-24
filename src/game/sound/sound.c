@@ -94,7 +94,7 @@ void RoomPart_SlideZWithAcks(SlideTask *t) {
 }
 
 /* A child task that turns room model `model` around X by curve D_006DA6E0[curve] once its parent sets curve below 3
-   (3 means idle). When curve 1 ends it plays sound 0x18 and puts the matrix back and ends; any other curve starts it
+   (3: idle). When curve 1 ends it plays sound 0x18 and puts the matrix back and ends; any other curve starts it
    over from the model's matrix. unkB is cleared at each curve's end.
    File 1 only. */
 void RoomPart_TurnXOnSignal(SlideTask *t) {

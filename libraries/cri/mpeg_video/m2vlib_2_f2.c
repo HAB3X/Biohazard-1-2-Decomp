@@ -11,7 +11,7 @@ extern M2vLibWork m2vlib_libwork;
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
-/* Frees a decoder handle (state 1); an invalid one is an error.
+/* Gives a movie header reader back. A record that is not a valid reader is an error (0xFF030201).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Destroy
@@ -23,8 +23,9 @@ void m2v_Destroy(M2vObj *hn) {
     hn->stat = 1;
 }
 
-/* Sets condition no of a decoder or, without a handle, of every decoder and of the library. Condition 8 is a
-   function and gets the empty one when fn is 0.
+/* Sets one of a movie header reader's numbered settings, each of which is a function. With no reader given, the
+   setting is changed for the library and every reader in use. In: `hn`, the reader or 0; `no`, which setting; `fn`.
+   Setting 8 with no function gets the stand-in. A record that is not a valid reader is an error (0xFF030202).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond

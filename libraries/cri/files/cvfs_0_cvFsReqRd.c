@@ -8,7 +8,8 @@
 extern char cvFsReqRd_1_handle_error[];
 extern char cvFsReqRd_2_vtbl_error[];
 
-/* Starts reading nsct sectors into buf; returns how many the device took on.
+/* Starts a read on an open file and returns at once; the data arrives later. In: `hdl`, the file; `nsct`, how many
+   blocks; `buf`, where to put them. Out: how many blocks the device took on, or 0 on an error (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsReqRd

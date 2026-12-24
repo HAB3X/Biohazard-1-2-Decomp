@@ -16,7 +16,8 @@
 int func_001799F0(MwsfdPly *ply);
 void SFX_CnvFrmARGB8888(MwsfdPly *ply, int sw);
 
-/* Waits until the decode server has left this player, so that the caller can work on it.
+/* Waits until the library's background round is not working on a movie player, so that the caller can safely change
+   it. In: `ply`, the player.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0017A5E0.gcc.c func_0017A5E0
@@ -29,7 +30,7 @@ void func_0017A5E0(MwsfdPly *ply) {
     func_001799F0(ply);
 }
 
-/* Nothing to start: returns 0.
+/* Does nothing. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0017A5E0.gcc.c func_0017A630
@@ -37,7 +38,7 @@ int func_0017A630(void) {
     return 0;
 }
 
-/* Nothing to start: returns 0.
+/* Does nothing. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0017A5E0.gcc.c func_0017A638

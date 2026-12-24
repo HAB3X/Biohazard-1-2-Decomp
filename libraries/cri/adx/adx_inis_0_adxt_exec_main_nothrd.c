@@ -30,6 +30,10 @@ Sint32 adxt_exec_fssvr(void* object);
 
 Sint32 adxt_exec_main_thrd(void* object);
 
+/* The one round used when the library has no jobs of its own: the timing round, the file round and the main round, one
+   after another. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_nothrd
 Sint32 adxt_exec_main_nothrd(void* object)  {
     adxt_exec_tsvr(NULL);

@@ -12,5 +12,8 @@
 
 extern void SFD_SetOutVol(int a0, int a1);
 
+/* Sets the sound volume of the movie held in a record, by passing it to SFD_SetOutVol.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00349e30.c func_0036CA38
 void func_0036CA38(int *a0, int a1)  { SFD_SetOutVol(*(int *)((char *)a0 + 0x3C), a1); }

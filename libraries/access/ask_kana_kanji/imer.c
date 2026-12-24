@@ -97,7 +97,7 @@ void bs_ctd();
 int ignore_syn();
 int setu_point();
 
-/* Returns a cell for a clause, or 0 when the memory is used up.
+/* Takes a block from the engine's memory for a clause. Out: the block, or 0 when none is free.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247B10
@@ -111,7 +111,7 @@ BS *alloc_bsmem(void) {
     return 0;
 }
 
-/* Returns a cell for a candidate, or 0 when the memory is used up.
+/* Takes a block from the engine's memory for a candidate. Out: the block, or 0 when none is free.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247B70
@@ -125,7 +125,7 @@ KH *alloc_khmem(void) {
     return 0;
 }
 
-/* Frees a list of particle runs.
+/* Frees a list of ending chains (see pword_list).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247BD0
@@ -139,7 +139,8 @@ void free_pwmemlist(PWM *p) {
     }
 }
 
-/* Frees a list of words and gives their dictionary entries back, once for neighbours that share one.
+/* Frees a list of words found for a typed character place, and tells the dictionary their entries are no longer
+   needed. Neighbouring words that share one entry release it once.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247C10
@@ -175,7 +176,7 @@ void free_bsmemlist(BS *b) {
     }
 }
 
-/* Frees a list of candidates.
+/* Frees a list of candidate records.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247CF0
@@ -189,9 +190,9 @@ void free_khmemlist(KH *k) {
     }
 }
 
-/* Rates the clauses that start at pos (only those of length len unless it is negative) and returns the length of the
-   one with the most points, with the clauses after it given their points for following it. -1 when there is none, or
-   when a clause after one is not worked out yet.
+/* Chooses the best clause to start at a typed character place, by scoring each one. In: `pos`, the place; `end`, where
+   the text ends; `len`, a length the clause must have, or negative for any. Out: the chosen clause's length; -1 when
+   there is no clause or more typing is needed to decide.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247D70
@@ -202,6 +203,7 @@ int bs_prefer(int pos, int end, int len) {
     HCHAR *h;
 
     h = &hchar[pos];
+    /* Step 1. Score each clause that qualifies. */
     for (b = h->bs; b != 0; b = b->next) {
         if (len < 0 || b->len == len) {
             if (bs_point(b, pos, end) == -1) {
@@ -209,6 +211,7 @@ int bs_prefer(int pos, int end, int len) {
             }
         }
     }
+    /* Step 2. Take the highest score. */
     if (h == 0 || (best = h->bs) == 0) {
         return -1;
     } else {
@@ -217,14 +220,16 @@ int bs_prefer(int pos, int end, int len) {
                 best = p;
             }
         }
+        /* Step 3. Give the clauses that can follow the winner their scores for standing after it. */
         bs_ctd(best, pos, end);
         return best->len;
     }
 }
 
-/* Returns the points of clause b with next after it: 16 for each of its characters, 17 for each of next's, its own
-   for following the clause before it and the two's for standing together. With nothing after it, 17 a character and
-   50 more.
+/* Scores one clause, on its own or together with a clause that follows it. Longer is better: 16 points for each of its
+   characters and 17 for each of the follower's; a clause with nothing after it gets 17 for each character and 50 more.
+   Added to that are the clause's carried-over score and the grammar score of the pair. In: `pos`; `b`, the clause;
+   `next`, the follower or 0. Out: the score.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247EA0
@@ -247,8 +252,9 @@ int calc_point(int pos, BS *b, BS *next) {
     return f * 0x32 + (pri + (c * 0x10 + a * 0x11) + setu_point(b, next));
 }
 
-/* Gives clause b, at pos, its points: the most it gets with any clause that can follow it before end. Returns -1 when
-   those are not worked out yet (conversion mode 3 and up).
+/* Gives a clause its score: the best it reaches with any of the clauses that can follow it. In: `b`, the clause;
+   `pos`, where it starts; `end`, where the text ends. Out: 0; -1 when the followers are not known yet and more typing
+   is needed.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int bs_point(BS *b, int pos, int end) {
@@ -258,14 +264,17 @@ int bs_point(BS *b, int pos, int end) {
     s32 p;
     s32 len;
 
+    /* A plain clause (see ignore_syn) scores 0. */
     if (ignore_syn(b) != 0) {
         b->x08 = 0;
         return 0;
     }
     len = b->len;
+    /* A clause that ends the text, or ends in punctuation, is scored alone. */
     if (b->x02 == 0xFF || (p = pos + len) >= end) {
         best = calc_point(pos, b, 0);
     } else {
+        /* Otherwise try each follower and keep the best score. */
         n = hchar[p].bs;
         if (n == 0 && henkan_mode >= 3) {
             return -1;

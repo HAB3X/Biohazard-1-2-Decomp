@@ -44,7 +44,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `refresh_session_flag` | Room 1's job kind 7: clears our player's flag args[1], set again while Kevin (0xB98 1) is in action 0x16 with object 0x1D (of type 1) |
 | `ScriptJob_SpinModelWithSound` | Room 1's job kind 0x12: starts ModelSlot_TurnYByFixedCurve for room part args[2], then every 90 frames pokes it (0x10) and plays sound 0x73 or 0x74; step 2 ... |
 | `RoomJob_RunByKind` | Room 1's (and 2's) job: runs its kind's handler |
-| `Zones_ClearKind11Bits` | Clears the bit (clear_bit_in_719628) of each kind-11 zone whose unk4C is 1 |
+| `Zones_ClearKind11Bits` | Clears the bit (TimerRunningBit_Clear) of each kind-11 zone whose unk4C is 1 |
 | `Zone_FindDoor` | The zone of kind 0 or 2 with id `id` (the last one first), or NULL |
 | `Zone_FindDoorSub` | The zone of kind 0 with id `id`, or of kind 2 with id `id` and sub-id `sub` (the last one first), or NULL |
 | `Player_IsBusy` | Whether our player is busy: D_0048BF7E is set or its status has bit 0x80000 |
@@ -224,9 +224,9 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `script_op_word_adapter_5dcb90` | Script command: sets one bit of the upper scene render mask |
 | `script_op_store_global_halfword_49f788` | Script command: stores its first argument in a global halfword; returns 0 |
 | `script_op_store_actor_byte54d` | Script command: stores a byte in one actor's field at 0x54D |
-| `script_op_set_actor_target_transform` | Script command: stores a target position and facing in an actor (4 means the selected one) |
+| `script_op_set_actor_target_transform` | Script command: stores a target position and facing in an actor (4: the selected one) |
 | `script_op_set_selected_actor_flag400` | Script command: sets flag 0x400 on the selected actor and closes the gameplay interface |
-| `script_op_set_bounded_actor_flag80000` | Script command: sets flag 0x80000 on one of the four player actors (4 means the selected one) |
+| `script_op_set_bounded_actor_flag80000` | Script command: sets flag 0x80000 on one of the four player actors (4: the selected one) |
 | `script_op_condition_selected_actor` | Script condition: skips the false branch when the selected actor has flag 0x80 set |
 | `Scr_ArmType33Enemies` | Scr_ArmType33Enemies: room script command, arm type 33 records in two pools |
 | `script_op_set_armed_type33_toggle` | Script command: switches the armed type 0x33 enemies with the given id on or off, in the room's records and in the things placed from them |
@@ -263,7 +263,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Script_SetRoomBit` | Script op: sets bit args[0] in the 12-byte row of D_0048AFB2 for the current area |
 | `script_op_restart_kind5_zone` | Room script command, restart type five byte parameter |
 | `Script_KillPlayer` | Script command: kills the given player |
-| `Scr_PlaySound` | Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4 means our own) or at the position from +8 on (mode 2) |
+| `Scr_PlaySound` | Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4: our own) or at the position from +8 on (mode 2) |
 | `Scr_NewModelCallbackTask` | Creates a callback task bound to the room script model named by args[0] (through the script's byte table at 0x8004), with the task's fields filled from the ... |
 | `func_0066FC30` | Script command: runs a scene routine |
 | `Script_ClearGridFlag10` | Script command: clears flag 0x10 on the active room object with the given id; returns 0 |
@@ -271,7 +271,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `script_op_condition_use_counter` | Room script command, condition consume session counter |
 | `Scr_IfFlagPair` | Script condition on a pair of flag banks (gWorldState and gWorldState.flagBanks[3]): with the second word set both bits must be set and clear respectively to ... |
 | `f2_func_00671430` | Script command: sets the given bit of the upper scene render mask |
-| `Scr_SetDoorStandPoint` | Script op: sets where a player stands to go through a door (0xABC) and the heading for it (0xAC8); player 4 means our own |
+| `Scr_SetDoorStandPoint` | Script op: sets where a player stands to go through a door (0xABC) and the heading for it (0xAC8); player 4 is our own |
 | `Scr_IfTimerRunning` | Script condition: passes when the running bit of timer +0 (gTimerRunningBits) is as the word at +4 says; otherwise, and for a number from 0x200 on, skips the ... |
 | `Script_StartRandomContactZone` | Script op: switches on the kind 5 zones with id args[0], starting their periodic effect when they were off, and sets their three halfwords from args[1] to ... |
 | `Scr_RestartKind5ZoneFull` | Script op: like script_op_restart_kind5_zone with the full parameter set |
@@ -725,7 +725,7 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 
 | Function | What it does |
 |---|---|
-| `Thanatos_ScriptedTryRetarget` | Whether a scripted Thanatos turns on a player now (then it starts action 2, step 3, and this gives 1) |
+| `Thanatos_ScriptedTryRetarget` | Decides whether a script-run Thanatos turns on a player now |
 
 ### [tick_actor_follow_target_f2.c](tick_actor_follow_target_f2.c)
 

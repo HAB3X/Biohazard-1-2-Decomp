@@ -14,7 +14,7 @@ extern volatile long long adxm_fs_exit_request;
 extern volatile long long adxm_mwidle_exit_request;
 extern volatile long long adxm_usridle_exit_request;
 
-/* Asks all six CRI threads to end.
+/* Sets the "stop" mark of all six of the library's background jobs.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownPreProcedure

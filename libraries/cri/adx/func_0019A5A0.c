@@ -10,7 +10,9 @@
 #include "http/types_5.h"
 
 
-/* Cross-match: vetusmagnus/rac3-uya-decomp, src/boot_elf/core/12A948.c, ADXSJD_GetLpEndPos.
+/* Turns a memory address in one of the console's address ranges (top digit 7) into the same place in another range
+   (top digit 8); other addresses pass through unchanged.
+   Cross-match: vetusmagnus/rac3-uya-decomp, src/boot_elf/core/12A948.c, ADXSJD_GetLpEndPos.
  * Original repository: vetusmagnus/rac3-uya-decomp at fc118a0b7442665a2b181055dc352ce5d117c41b.
  * See config/cross_project_matches.json for provenance.
    Games: Both games.

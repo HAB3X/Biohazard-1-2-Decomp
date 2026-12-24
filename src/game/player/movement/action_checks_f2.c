@@ -47,7 +47,7 @@ s32 Char_CheckRun(DrawObjFull *o, u8 set) {
 }
 
 /* Starts backing away when back is held: entry 9 of step set `set`, or entry 5 (a turn) while a status flag is set
-   (File 1 0x80, File 2 0x20, in set 0; what the flag means is not settled). Returns 1 when it started.
+   (File 1 0x80, File 2 0x20, in set 0; what the flag is for is not settled). Returns 1 when it started.
    File 2 only. */
 s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
     if ((o->status & 0x20) && set == 0) {
@@ -64,15 +64,15 @@ s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
     return 0;
 }
 
-/* Starts the turn on the spot (entry 1 for a pressed 8, entry 2 for a pressed 4) of step set `set`. Returns 1 when
-   a turn button was pressed.
+/* Starts the turn on the spot (entry 1 for a pressed left, 4, and entry 2 for a pressed right, 8) of step set
+   `set`. Returns 1 when a turn button was pressed.
    File 2 only. */
 s32 Char_CheckTurnPressed(DrawObjFull *o, u8 set) {
-    if (o->ctrl.pressed & CTRL_LEFT) {
+    if (o->ctrl.pressed & CTRL_RIGHT) {
         Char_StartAction(o, 1, gWalkStepSets[set].s[1]);
         return 1;
     }
-    if (o->ctrl.pressed & CTRL_RIGHT) {
+    if (o->ctrl.pressed & CTRL_LEFT) {
         Char_StartAction(o, 1, gWalkStepSets[set].s[2]);
         return 1;
     }
@@ -89,18 +89,18 @@ s32 resume_turn_step_from_held_button(DrawObjFull *o, u8 dir) {
         return 0;
     }
     f = o->ctrl.cur;
-    if (f & CTRL_LEFT) {
+    if (f & CTRL_RIGHT) {
         Char_StartActionSub(o, 1, gWalkStepSets[dir].s[1], 1);
         return 1;
     }
-    if (f & CTRL_RIGHT) {
+    if (f & CTRL_LEFT) {
         Char_StartActionSub(o, 1, gWalkStepSets[dir].s[2], 1);
         return 1;
     }
     return 0;
 }
 
-/* While running: when forward is let go, turns on the spot to the left (8) or right (4) with the entry of the
+/* While running: when forward is let go, turns on the spot to the left (4) or right (8) with the entry of the
    floor's step set or, with no turn held, ends the move (sub-step 1 set to 0xFF); when only run is let go, goes on
    at walking pace (step 3). Returns 1 when something started or ended. Unlike File 1's, it does not list motion 4.
    File 2 only. */
@@ -128,11 +128,11 @@ s32 Char_CheckStopTurn(DrawObjFull *o) {
             k = 0;
             break;
         }
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartAction(o, 1, gWalkStepSets[k].s[1]);
             return 1;
         }
-        if (c & CTRL_RIGHT) {
+        if (c & CTRL_LEFT) {
             Char_StartAction(o, 1, gWalkStepSets[k].s[2]);
             return 1;
         } else {
@@ -146,7 +146,7 @@ s32 Char_CheckStopTurn(DrawObjFull *o) {
     return 0;
 }
 
-/* Forward is let go while walking: turns on the spot to the left (8) or right (4) with the entry of the floor's
+/* Forward is let go while walking: turns on the spot to the left (4) or right (8) with the entry of the floor's
    step set, unless a status flag is set (File 1 0x2000, File 2 0x800000; then a player goes through
    Char_CheckTurn). With no turn button held the move ends (sub-step 1 set to 0xFF). Returns 1 when it did either.
    Unlike File 1's, it does not list motion 4 and does not call the admission stub before the player check.
@@ -176,11 +176,11 @@ s32 Char_CheckWalkTurn(DrawObjFull *o) {
             break;
         }
         if (!(o->status & 0x800000)) {
-            if (c & CTRL_LEFT) {
+            if (c & CTRL_RIGHT) {
                 Char_StartAction(o, 1, gWalkStepSets[k].s[1]);
                 return 1;
             }
-            if (c & CTRL_RIGHT) {
+            if (c & CTRL_LEFT) {
                 Char_StartAction(o, 1, gWalkStepSets[k].s[2]);
                 return 1;
             }

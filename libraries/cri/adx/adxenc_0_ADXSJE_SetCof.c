@@ -62,7 +62,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the cutoff frequency the prediction is made for.
+/* Sets the frequency setting the packing formula's constants are worked out from.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetCof

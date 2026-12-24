@@ -29,7 +29,7 @@ struct DtrObj {
 extern int dtr_init_cnt;
 DtrObj dtr_obj[32] = {0};
 
-/* The handle's state: 1 while it is copying, 0 when stopped.
+/* Says whether a transfer is copying. Out: 1 while it is, 0 when stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_GetStat
@@ -40,7 +40,8 @@ signed char DTR_GetStat(DtrObj *dtr) {
 extern char D_0021E560[];
 extern char D_0021E578[];
 
-/* Clears the handles when the first user starts the library.
+/* Starts the transfer part of the library. The first caller clears all the transfer records; later callers are only
+   counted.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Init
@@ -53,7 +54,7 @@ void DTR_Init(void) {
     ADXMSG_PrintErr(D_0021E578 /* "DTR_Init: out\n" */);
 }
 
-/* Counts a user of the library out.
+/* Counts one user of the transfer part of the library out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Finish
@@ -61,7 +62,7 @@ void DTR_Finish(void) {
     dtr_init_cnt--;
 }
 
-/* Gives a handle back.
+/* Gives a transfer record back, with the library's lock held.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Destroy
@@ -71,7 +72,7 @@ void DTR_Destroy(DtrObj *dtr) {
     SJCRS_Unlock();
 }
 
-/* Starts copying and sets the count of copied bytes to 0.
+/* Starts a transfer copying, with its count of bytes copied set to 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Start
@@ -80,7 +81,8 @@ void DTR_Start(DtrObj *dtr) {
     dtr->stat = 1;
 }
 
-/* Stops copying: waits for the running DMA and gives both chunks back to their stream joints.
+/* Stops a transfer. If a copy is in flight it waits for it to finish, then hands both pieces of memory back to their
+   pipes: the source's as free room, the destination's as data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Stop

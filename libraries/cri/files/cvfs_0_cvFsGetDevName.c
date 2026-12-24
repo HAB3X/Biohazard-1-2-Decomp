@@ -7,7 +7,8 @@
 
 extern char cvFsGetDevName_1_vtbl_error[];
 
-/* The name of the device a file was opened on.
+/* Gives the name of the device an open file is on, by finding the device whose table the file uses. A missing record
+   is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetDevName

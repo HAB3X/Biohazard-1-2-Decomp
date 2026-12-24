@@ -17,8 +17,9 @@ void cvFsError(const char *msg);
 CvFsDev *getDevice(const char *devname);
 void *memset(void *dst, s32 value, u32 size);
 
-/* Makes a volume the current one of a device: the device's function gets its image handle with command 1. Returns that
-   function's result, or -1.
+/* Chooses which volume of a device is in use, for devices that hold several (such as an archive file opened as a
+   device). In: `devname`, the device; `image`, the volume. Out: the device's result, or -1 on an error (reported) or
+   when the device has no such function.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016BEC8.c func_0016BEC8

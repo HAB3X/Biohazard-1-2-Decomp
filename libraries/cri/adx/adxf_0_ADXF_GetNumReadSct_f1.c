@@ -36,7 +36,7 @@ struct AdxfHandle {
 
 extern char D_0021BE60[];
 
-/* Returns how many sectors the handle has read, or -3 without a handle.
+/* Gives how many blocks an open file has read so far; -3 with an error report when no file is given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetNumReadSct

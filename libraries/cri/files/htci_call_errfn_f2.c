@@ -9,7 +9,7 @@ typedef char Char8;
 extern void (*htg_ci_err_func)(void*, const Char8*, void*);
 extern void* htg_ci_err_obj;
 
-/* Passes an error message and the file it is about to the registered error function, when there is one.
+/* Hands an error message from the developer's-computer file device to the registered error function, if there is one.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME zbeIC.c dvci_call_errfn

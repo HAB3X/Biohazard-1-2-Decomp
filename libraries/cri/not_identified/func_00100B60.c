@@ -9,6 +9,10 @@
 #include "libgcc/types_7.h"
 typedef void (*FuncListFn)(void);
 
+/* Runs every start-up function in a list, in order. C++ programs use this to set up their global objects before the
+   program proper starts. In: `begin`, `end`, the list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/main/func_00100B60.c FunctionList_CallEach
 void __initialize_cpp_rts(FuncListFn* begin, FuncListFn* end) {
     FuncListFn* p;

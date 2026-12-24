@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > targeting > targeting_angles.c */
-/* Angles, distances and choosing who to attack. */
+/* Enemies choosing a target: directions between enemies and players, turn rates, and small helpers.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -17,8 +20,10 @@
 s32 Enemy_GetRawPlayerAngle(Actor *t, s8 p);
 void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang);
 
-/* Queues the enemy for this frame's later work (request 2, 7), unless bit 2 of 0x54A says not.
-   Both games. */
+/* Queues an enemy for this frame's later work (request 2, 7), unless movement flag 4 (nothing can hit it) is set.
+
+   Games: Both games.
+   Versions: Japanese. */
 void enqueue_work_pointer_with_tags2_7(Thing *t) {
     if (!(t->moveFlags & 4)) {
         register_hit_entry(t, 2, 7);
@@ -26,9 +31,13 @@ void enqueue_work_pointer_with_tags2_7(Thing *t) {
     }
 }
 
-/* One of the eight waits in row of D_006F7700 at random, in game frames (at least 1).
-   match: the random number is masked into a u16 before the table is read, and the division is on its own line.
-   Both games. */
+/* Returns a random short wait from one row of the table D_006F7700, in frames of game time (at least 1).
+
+   In: row, which eight waits to pick from. match: the random number is masked into a u16 before the table is read, and
+   the division is on its own line.
+
+   Games: Both games.
+   Versions: Japanese. */
 s16 Enemy_PickRandomWait(u8 row) {
     u16 r = random_number(1) & 7;
     s16 v = D_006F7700[row][r];
@@ -40,14 +49,17 @@ s16 Enemy_PickRandomWait(u8 row) {
     return v;
 }
 
-#ifdef NON_MATCHING   /* 11 of 29 instructions differ: the division's registers (v0 and v1 swapped) and the order of the
-#endif
+#ifdef NON_MATCHING /* 8 of 36 instructions differ: the copy of the difference and the limit's sign test use other
+                       registers (the original keeps the difference in a0 and tests it with bgez) */
+/* Works out one frame's turn from one angle toward another.
 
-#ifdef NON_MATCHING   /* 8 of 36 instructions differ: the copy of the difference and the limit's sign test use other
-                         registers (the original keeps the difference in a0 and tests it with bgez) */
-/* How far to turn from one angle towards another this time: limit, or a single unit once less than limit is left; 0
-   when they are equal.
-   File 1 only. */
+   In: from, the angle now; to, the angle wanted; limit, the most to turn in one frame. Out: limit (with the right sign)
+   while more than that is left; 1 or -1 once less is left; 0 when the angles are equal.
+
+   Not matched yet (see the note above).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 Angle_TurnStepToward(s16 from, s16 to, s16 limit) {
     s16 d = to - from;
     s16 ad;
@@ -73,8 +85,12 @@ s16 Angle_TurnStepToward(s16 from, s16 to, s16 limit) {
 }
 #endif
 
-/* Turns the vector v by three angles into out.
-   Both games. */
+/* Turns a direction by three angles.
+
+   In: ang, the angles; v, the direction. Out: out, the turned direction.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out) {
     Vec3 in;
     f32 res[3];
@@ -86,17 +102,22 @@ void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out) {
     *(Vec3 *)out = *(Vec3 *)res;
 }
 
-/* The direction of player t from o, by the relation table, counted from a quarter turn before o's heading: under
-   0x8000 is in front of it.
-   Both games. */
-/* match: Enemy_GetRawPlayerAngle is declared s32 here, as the original masks its result with andi. */
+/* Returns where a player is, seen from an enemy: the direction to the player, counted from a quarter turn before the
+   way the enemy faces. Under 0x8000: the player is in front of it.
+
+   In: o, the enemy; t, the player. The direction comes from the game's table of who is where (worked out once a frame).
+   match: Enemy_GetRawPlayerAngle is declared s32 here, as the original masks its result with andi.
+
+   Games: Both games.
+   Versions: Japanese. */
 u16 Enemy_BearingToPlayer(DrawObjFull *o, u8 *t) {
     return (s16)(u16)Enemy_GetRawPlayerAngle(&o->actor, (s8)t[3]) - (o->unk92 - 0x4000);
 }
 
-/* The direction from o to t, measured now, counted from a quarter turn before o's heading: under 0x8000 is in front of
-   it.
-   Both games. */
+/* The same answer as Enemy_BearingToPlayer, but measured afresh from the two places instead of read from the table.
+
+   Games: Both games.
+   Versions: Japanese. */
 u16 return_geometric_target_bearing_relative(DrawObjFull *o, DrawObjFull *t) {
     s16 ang[3];
 
@@ -104,17 +125,21 @@ u16 return_geometric_target_bearing_relative(DrawObjFull *o, DrawObjFull *t) {
     return ang[1] - (o->unk92 - 0x4000);
 }
 
-/* The direction of player t from o, by the relation table, counted from an eighth of a turn before o's heading: under
-   0x4000 is within 45 degrees of it.
-   File 1 only. */
+/* Returns where a player is, seen from an enemy, counted from an eighth of a turn before the way the enemy faces. The
+   top two bits give the quarter: 0 front, 1 one side, 2 behind, 3 the other side.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 u16 return_cached_target_bearing_relative(DrawObjFull *o, u8 *t) {
     s16 a = Enemy_GetRawPlayerAngle(&o->actor, (s8)t[3]);
     s16 b = o->unk92 - 0x2000;
     return (s16)(a - b);
 }
 
-/* Starts contact effect 0 at pos, turned by three angles.
-   Both games. */
+/* Starts the plain hit effect (kind 1) at a place, turned by three angles.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_StartContactEffect0(f32 *pos, s16 *angles) {
     Mat44 m;
 
@@ -123,14 +148,20 @@ void Effect_StartContactEffect0(f32 *pos, s16 *angles) {
     Effect_SpawnContactByKind(0, &m, pos, 1);
 }
 
-/* No effect for hit kind zero.
-   Both games. */
+/* Shows nothing: the entry for hit kind 0 in the table of hit effects.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_NoHitEffect(Thing *t, u8 enemyType) {
 }
 
-/* Whether enemy a can pick player idx: 1 when they are in the same room and the player is in the game, without status 8
-   and not in motion 10 or (as character 2) 0x41; otherwise -1.
-   File 1 only. */
+/* Tells whether an enemy may pick a player as its target.
+
+   In: a, the enemy; idx, the player's number. Out: 1 when it may; -1 when not. Not when the player is in another room,
+   out of the game, has status flag 8, or is in state 0x41 or state 10.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Enemy_CanTargetPlayer(DrawObjFull *a, s16 idx) {
     DrawObjFull *p = &gPlayers[idx];
 
@@ -152,9 +183,14 @@ s32 Enemy_CanTargetPlayer(DrawObjFull *a, s16 idx) {
     return 1;
 }
 
-/* How far to turn at once towards something at distance base: half of angle, less factor times a fifth of the distance
-   (kept between 10 and 1000), at least 1.
-   Both games. */
+/* Works out how fast an enemy may turn toward something, from how far away it is: the nearer, the faster.
+
+   In: base, the distance; factor, how much distance slows the turn; angle, twice the fastest turn. Out: the turn rate,
+   at least 1. The distance is divided by 10 and kept between 1 and 100; the rate is half of "angle" less twice that
+   number times the factor.
+
+   Games: Both games.
+   Versions: Japanese. */
 s16 Enemy_GetTurnRate(f32 base, f32 factor, s16 angle) {
     s16 counter;
 

@@ -42,7 +42,8 @@ extern int dtx_sbuf[64];
 extern int dtx_rbuf[64];
 extern char Hello_from_EE_d[];
 
-/* Has the IOP create its side of a transfer; returns the IOP's handle.
+/* Asks the second processor to make its half of a message link. In: `id`, the link's number; `eewk`, `iopwk`, the work
+   memory on each side; `wklen`, its size. Out: the second processor's name for its half.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_create_rmt
@@ -55,7 +56,7 @@ int dtx_create_rmt(unsigned int id, char *eewk, int iopwk, int wklen) {
     return dtx_rbuf[0];
 }
 
-/* Has the IOP end its side of a transfer.
+/* Asks the second processor to end its half of a message link. In: `server`, its name for it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_destroy_rmt
@@ -64,7 +65,7 @@ void dtx_destroy_rmt(int server) {
     sceSifCallRpc(&dtx_rpc_client, 3, 0, dtx_sbuf, 4, dtx_rbuf, 0, 0, 0);
 }
 
-/* Receive function of a transfer without one: counts the calls.
+/* Stands in as a message link's "message arrived" function until the user sets one: it only counts the calls.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_def_rcvcbf
@@ -72,7 +73,8 @@ void dtx_def_rcvcbf(void *obj, void *buf, int size) {
     dtx_def_rcvcbf_cnt++;
 }
 
-/* Send function of a transfer without one: fills the block with 0xAA and a greeting with a running number.
+/* Stands in as a message link's "fill in a message" function until the user sets one: it fills the block with a test
+   pattern and a greeting with a running number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_def_sndcbf
@@ -85,7 +87,7 @@ void dtx_def_sndcbf(void *obj, void *buf, int size) {
     dtx_def_sndcbf_cnt++;
 }
 
-/* Takes the send and receive functions out of a transfer.
+/* Takes the user's "arrived" and "fill in" functions out of a message link.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Close
@@ -96,7 +98,7 @@ void DTX_Close(DtxObj *dtx) {
     dtx->send_obj = 0;
 }
 
-/* Waits until a transfer is at rest, ends the IOP's side and clears the handle.
+/* Ends a message link: waits until it is at rest, ends the second processor's half, and clears the record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Destroy
@@ -115,7 +117,9 @@ int dtx_urpc_obj[64] = {0};
 void SJCRS_Lock(void);
 void SJCRS_Unlock(void);
 
-/* Answers the IOP's DTX calls: creating and destroying transfers, and the user functions 0x400 and up.
+/* Answers calls that come from the second processor about message links. In: `command`, what is asked: 2 make a link,
+   3 end one, 0x400 and up one of 64 functions the user registered; `buf`, `size`, the call's values. Out: `buf`, which
+   carries the answer back.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_rpc_func

@@ -89,7 +89,7 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s32 Model_GetSkinWorkArea(u8 n);
 void Actor_PoseSkeleton(void *p);
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 void flSetSkinTransMatrixList(f32 *out, FlBone *b);
 void flSetMatrixList(s16 *list, f32 *mats);
 s32 flExecuteClay(u32 n, s32 unused);

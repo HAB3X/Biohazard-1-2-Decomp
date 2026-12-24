@@ -8,7 +8,7 @@
 
 extern int adxt_time_resync_cnt;
 
-/* Counts a correction of the time, as a place for a breakpoint.
+/* Counts a correction of a player's playing time. A developers' counter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_time_adjust_trap

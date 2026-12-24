@@ -14,7 +14,7 @@ AdxSjdObj adxsjd_objs[ADXSJD_MAX_OBJ] = {0};
 short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap);
 void adxsjd_clear(AdxSjdObj *sjd);
 
-/* Clears the stream decoders.
+/* Shuts the sound decoders down: clears all the records.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Finish
@@ -22,7 +22,9 @@ void ADXSJD_Finish(void) {
     memset(adxsjd_objs, 0, sizeof(adxsjd_objs));
 }
 
-/* Takes a free stream decoder that reads sji and writes one ring buffer joint per channel; 0 when none is free.
+/* Makes a sound decoder: the worker that takes packed sound from one pipe and puts plain sound into one pipe for
+   each channel. In: `sji`, the input pipe; `nch`, the channels; `sjo`, the output pipes (ring pipes). Out: the
+   decoder, stopped, or 0 when none is free or no unpacker could be made.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Create
@@ -36,6 +38,7 @@ AdxSjdObj *ADXSJD_Create(SfdSj *sji, int nch, SfdSj **sjo) {
     int ch;
 
     sj0 = sjo[0];
+    /* Step 1. Find a free record. */
     for (i = 0; i < ADXSJD_MAX_OBJ; i++) {
         if (adxsjd_objs[i].used == 0) {
             break;
@@ -45,6 +48,7 @@ AdxSjdObj *ADXSJD_Create(SfdSj *sji, int nch, SfdSj **sjo) {
         return 0;
     }
     sjd = &adxsjd_objs[i];
+    /* Step 2. Make its unpacker, which writes straight into the first output pipe's memory. */
     buf = SJRBF_GetBufPtr(sj0);
     bsize = SJRBF_GetBufSize(sj0) / 2;
     xsize = SJRBF_GetXtrSize(sj0) / 2;
@@ -52,6 +56,8 @@ AdxSjdObj *ADXSJD_Create(SfdSj *sji, int nch, SfdSj **sjo) {
     if (sjd->adxb == 0) {
         return 0;
     }
+    /* Step 3. Give the unpacker this decoder's "where does the sound go" function, note the pipes, and clear the
+       state. */
     ADXB_EntryGetWrFunc(sjd->adxb, adxsjd_get_wr, sjd);
     sjd->sji = sji;
     sjd->maxnch = nch;
@@ -68,7 +74,7 @@ AdxSjdObj *ADXSJD_Create(SfdSj *sji, int nch, SfdSj **sjo) {
     return sjd;
 }
 
-/* Frees a stream decoder and its block decoder.
+/* Frees a sound decoder and its unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Destroy
@@ -87,7 +93,7 @@ void ADXSJD_Destroy(AdxSjdObj *sjd) {
     }
 }
 
-/* One server step of every stream decoder in use.
+/* Does one round of work for every sound decoder in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_ExecServer

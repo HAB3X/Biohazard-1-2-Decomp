@@ -7,9 +7,10 @@
 
 int adxsje_nsmpl_to_ofst(int nch, int hdrlen, int nsmpl);
 
-/* For a loop from sample spos to epos: how many samples to insert before the sound so that the loop starts on a whole
-   block, the header length that puts the start of the loop on a 2048-byte sector, and where the loop starts and ends
-   in the file.
+/* Works out the layout of a looping ADX sound before it is packed. A loop must start on a block boundary, and the
+   block must start on a disc-block boundary (2,048 bytes), so that the player can jump straight to it. In: `nch`,
+   the channels; `spos`, `epos`, the loop's start and end in sound values; then where to put the header's length, how
+   many silent values to add in front, and the loop's start and end in bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_CalcLpInfo

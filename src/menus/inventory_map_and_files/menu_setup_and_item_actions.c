@@ -4,6 +4,7 @@
    other players were last seen, for the map). */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "options.h"
 #include "game.h"
@@ -92,13 +93,13 @@ loop: {
         if (tex != 0) {
             set_blend_mode(4, 5);
 #ifdef VERSION_F2
-            flSetRenderState(0x63, 0);
+            flSetRenderState(RS_TEX_FILTER, 0);
 #else
-            flSetRenderState(0x63, 0x10000);
+            flSetRenderState(RS_TEX_FILTER, 0x10000);
 #endif
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             qp->x = s->x;
             qp->y = s->y;
             qp->w = s->w;
@@ -134,7 +135,7 @@ test:
     }
 #ifdef VERSION_F2
     /* File 2 turns state 0x63 back on once, after the sprites. */
-    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
 #endif
 }
 

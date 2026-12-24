@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
-/* Runs the server manager's middleware idle servers once.
+/* Runs the library's own idle round once.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecSvrMwIdle

@@ -118,6 +118,6 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 
 | Function | What it does |
 |---|---|
-| `Item_ReportTransferF2` | Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the item taken from it and the item given to the ... |
+| `Item_ReportTransferF2` | Notes in the game's record of the play that an item changed hands |
 
 Made by `tools/signs.py`.

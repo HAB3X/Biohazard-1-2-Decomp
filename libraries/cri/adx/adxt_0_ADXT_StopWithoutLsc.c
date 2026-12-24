@@ -7,7 +7,8 @@
 #include "cri/adxrna.h"
 #include "cri/adxcrs.h"
 
-/* Stops the output and the decoder, and leaves a seamless file list to the caller.
+/* Stops a player's sound output and decoder but leaves its file queue alone. A pipe made for a sound in memory is
+   freed; the loudness meter is stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StopWithoutLsc

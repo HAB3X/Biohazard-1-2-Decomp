@@ -7,14 +7,16 @@
 #include "cri/string_2.h"
 #include "cri/cri_adxt.h"
 
-/* Empty in this build.
+/* Would put the detail tables back to their defaults; empty in this build.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c resetQuantiserMatrix
 void resetQuantiserMatrix(Mpeg2Ext *h) {
 }
 
-/* Works out the picture's size in macroblocks, its padded size and the colour planes' size.
+/* Works out a movie's picture sizes from its header values: the full width and height (the extension supplies the high
+   bits), the size in 16-by-16 blocks, the size rounded up to whole blocks, and the size of the colour parts, which are
+   stored at half size in most movies.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcHvSize
@@ -41,7 +43,8 @@ void calcHvSize(Mpeg2Ext *h) {
 extern int D_002200E0[]; /* the DC predictor's reset value by intra_dc_precision: 0x80 .. 0x400 */
 extern int D_002200F0[]; /* the intra DC multiplier by intra_dc_precision: 8 .. 1 */
 
-/* Works out the values that follow from the picture coding extension.
+/* Works out the values that follow from a picture's extra header: for a picture stored as two interlaced halves, which
+   half this is; and the starting values for brightness prediction, by the precision the header gives.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcPictureCodingExt
@@ -57,7 +60,8 @@ void calcPictureCodingExt(Mpeg2Ext *h) {
     h->intra_dc_mult = D_002200F0[h->intra_dc_precision];
 }
 
-/* Copies the decoded picture's header fields into the attributes handed to callers.
+/* Copies the details of the picture header just read into the record handed to callers: size, frame rate, the
+   picture's number and kind, its time code, and how it is stored and shown.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_SetPicAtr
@@ -94,7 +98,8 @@ char *parseGsc(M2vObj *hn, char *p);
 char *parsePsc(M2vObj *hn, char *p);
 int MPV_GoNextDelimSj(SfdSj *sj);
 
-/* Parses the headers at the front of the video input, one start code at a time, until the data runs out.
+/* Reads the headers at the front of a pipe of movie data, one after another, until the data runs out or a header is
+   incomplete. In: `ctx`, the reader; `sj`, the pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_ParseSj
@@ -104,9 +109,12 @@ void m2vhdec_ParseSj(M2vObj *ctx, SfdSj *sj) {
     unsigned int code;
     char *end;
 
+    /* Find the next header's marker and see which kind it is. */
     while ((code = MPV_GoNextDelimSj(sj)) != 0) {
         sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, &ck);
         end = 0;
+        /* Call the reader for that kind: the movie's main header, the end marker, user data, an extension, a group of
+           pictures, or a picture. */
         switch (code) {
         case 64:
             end = parseShc(ctx, ck.data);
@@ -127,10 +135,12 @@ void m2vhdec_ParseSj(M2vObj *ctx, SfdSj *sj) {
             end = parsePsc(ctx, ck.data);
             break;
         }
+        /* An incomplete header: put the data back and stop. */
         if (end == 0) {
             sj->vtbl->ungetChunk(sj, 1, &ck);
             break;
         }
+        /* Hand the part that was read back to the pipe as used, and keep the rest. */
         SJ_SplitChunk(&ck, end - ck.data, &ck, &rest);
         sj->vtbl->putChunk(sj, 0, &ck);
         sj->vtbl->ungetChunk(sj, 1, &rest);
@@ -206,7 +216,8 @@ extern const int tbl_block_count[4];
 extern const double val_picrate[];
 extern const double val_dar[];
 
-/* Reads the sequence end code: counts it and clears the extension state. Returns the address after the code.
+/* Reads the marker that ends a movie: counts it and resets what extension is expected next. In: `ctx`, the reader;
+   `buf`, the marker. Out: the place after it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseSec
@@ -236,8 +247,9 @@ char *parseSec(M2vObj *ctx, char *buf) {
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Hands n bytes of user data to the stream the current header level selects, in up to two chunks, and runs
-   its callback; at level 3 they are also copied (as many as fit) into the picture user buffer.
+/* Hands a stretch of user data found in a movie's headers to whoever asked for it: into the pipe set for the present
+   header level (in two pieces when the pipe's free room is split), with the registered function called after; and, for
+   a picture's user data, into the picture's own memory. In: `ctx`, the reader; `src`, `n`, the data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_PutUsrDat
@@ -271,7 +283,8 @@ void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
     }
 }
 
-/* Reads user data up to the next start code and hands it on; returns the address after it.
+/* Reads a block of user data from a movie's headers: everything up to the next marker. In: `ctx`, the reader; `buf`,
+   the block's marker. Out: the place after the block.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseUdsc
@@ -283,6 +296,8 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
     int n;
     int k = 32; /* match: the word width kept in a register */
 
+    /* Step 1. Count the block and read its marker. Data is read a 32-bit word at a time, starting from a word
+       boundary. */
     h->udsc_count++;
     p = (char *)((unsigned int)buf & ~3);
     cnt = (buf - p) << 3;
@@ -297,6 +312,8 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
         acc = nxt;
     }
     READ_WORD(nxt);
+    /* Step 2. Step on a byte at a time until the three bytes 0, 0, 1 of the next marker appear (at most about a
+       million bytes). */
     for (n = 0; n <= 0xFFFFF; n++) {
         v = acc >> 8;
         acc <<= 8;
@@ -313,11 +330,13 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
             READ_WORD(nxt);
         }
     }
+    /* Step 3. Hand the data on. */
     m2vhdec_AnalyUd(ctx, buf, n + 4);
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Decodes the picture header at the front of the stream joint into the handle's picture attributes.
+/* Reads a movie's headers up to the next picture from a pipe, and fills in the picture details for callers. A record
+   that is not a valid reader is an error (0xFF03020C).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_DecodePicAtr
@@ -330,8 +349,8 @@ void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
     m2vhdec_SetPicAtr(hn);
 }
 
-/* Reads a sequence header: size, rate and quantiser matrices (skipped), then the values that follow from the size.
-   This and the next two readers neither check the extension state nor count bad values, which DW4's do.
+/* Reads a movie's main header: picture size, shape, frame rate, data rate and waiting-area size. The two detail tables
+   it may carry are skipped. In: `ctx`, the reader; `buf`, the header's marker. Out: the place after the header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseShc
@@ -341,6 +360,7 @@ char *parseShc(M2vObj *ctx, char *buf) {
     int cnt;
     unsigned int acc, nxt;
 
+    /* Step 1. Note the header level and read the marker. */
     h->header_level = 1;
     h->shc_count++;
     resetQuantiserMatrix(h);
@@ -357,6 +377,7 @@ char *parseShc(M2vObj *ctx, char *buf) {
         acc = nxt;
     }
     READ_WORD(nxt);
+    /* Step 2. Read the fields, each a fixed number of bits. */
     GET_BITS(h->horizontal_size_value, 12);
     GET_BITS(h->vertical_size_value, 12);
     GET_BITS(h->aspect_ratio_information, 4);
@@ -373,6 +394,7 @@ char *parseShc(M2vObj *ctx, char *buf) {
     if (h->load_non_intra_quantiser_matrix) {
         SKIP_MATRIX();
     }
+    /* Step 3. Work out the sizes that follow, and expect the MPEG-2 extension next. */
     calcHvSize(h);
     derive_M2V_aspect_ratios(h);
     calcDarSar(h);
@@ -381,7 +403,8 @@ char *parseShc(M2vObj *ctx, char *buf) {
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Reads a group of pictures header.
+/* Reads the header of a group of pictures: its time code (hours, minutes, seconds, pictures) and the two marks "stands
+   alone" and "cut off by an edit". In: `ctx`, the reader; `buf`, the header's marker. Out: the place after the header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseGsc
@@ -417,7 +440,9 @@ char *parseGsc(M2vObj *ctx, char *buf) {
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Reads a picture header: its coding type and the motion vector codes of the types that have them.
+/* Reads a picture's header: its number in display order, its kind (stored whole, changed from before, or changed from
+   before and after), and for the kinds that have them the ranges of movement. In: `ctx`, the reader; `buf`, the
+   header's marker. Out: the place after the header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parsePsc
@@ -442,9 +467,11 @@ char *parsePsc(M2vObj *ctx, char *buf) {
         acc = nxt;
     }
     READ_WORD(nxt);
+    /* Step 1. The picture's number, kind and delay. */
     GET_BITS(h->temporal_reference, 10);
     GET_BITS(h->picture_coding_type, 3);
     GET_BITS(h->vbv_delay, 16);
+    /* Step 2. Movement ranges, for pictures built from others. */
     if (h->picture_coding_type == 2 || h->picture_coding_type == 3) {
         GET_BITS(h->full_pel_forward_vector, 1);
         GET_BITS(h->forward_f_code, 3);
@@ -453,6 +480,7 @@ char *parsePsc(M2vObj *ctx, char *buf) {
         GET_BITS(h->full_pel_backward_vector, 1);
         GET_BITS(h->backward_f_code, 3);
     }
+    /* Step 3. Skip optional extra bytes, count the picture by kind, and expect the picture's extension next. */
     for (;;) {
         GET_BITS(h->extra_bit_picture, 1);
         if (h->extra_bit_picture == 0) {
@@ -466,9 +494,8 @@ char *parsePsc(M2vObj *ctx, char *buf) {
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Reads one extension: the identifier, then the fields of the sequence (1), display (2), quantiser matrix (3),
-   copyright (4), scalable (5), picture display (7), picture coding (8), spatial scalable (9) or temporal scalable
-   (10) extension.
+/* Reads one MPEG-2 header extension. The first four bits say which kind; each kind has its own fields. In: `ctx`, the
+   reader; `buf`, the extension's marker. Out: the place after the extension.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseEsc
@@ -479,6 +506,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
     unsigned int acc, nxt;
     int i;
 
+    /* Step 1. Read the marker and the extension's kind. */
     h->call_count++;
     READ_WORD(acc);
     READ_WORD(nxt);
@@ -503,6 +531,8 @@ char *parseEsc(M2vObj *ctx, char *buf) {
     }
 
     switch (h->extension_id) {
+    /* Kind 1, the movie extension: profile, whether interlaced, colour layout, the high bits of the sizes and rates.
+       The full sizes and rates are then worked out. */
     case 1:
         GET_BITS(h->profile_and_level_indication, 8);
         GET_BITS(h->progressive_sequence, 1);
@@ -524,6 +554,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         h->unk752 = h->unk744 * (double)(unsigned int)(h->frame_rate_extension_n + 1) /
                     (double)(unsigned int)(h->frame_rate_extension_d + 1);
         break;
+    /* Kind 2, display: the colour system and the size of the display area. */
     case 2:
         GET_BITS(h->video_format, 3);
         GET_BITS(h->colour_description, 1);
@@ -537,6 +568,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         GET_BITS(h->display_vertical_size, 14);
         derive_M2V_aspect_ratios(h);
         break;
+    /* Kind 3: new detail tables, skipped. */
     case 3:
         GET_BITS(h->load_intra_quantiser_matrix, 1);
         if (h->load_intra_quantiser_matrix) {
@@ -556,6 +588,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         }
         calcDarSar(h);
         break;
+    /* Kind 4: copyright details. */
     case 4:
         GET_BITS(h->copyright_flag, 1);
         GET_BITS(h->copyright_identifier, 8);
@@ -568,6 +601,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         GET_BITS(h->marker_bit, 1);
         GET_BITS(h->copyright_number_3, 22);
         break;
+    /* Kind 5: layered coding. */
     case 5:
         h->scalable_seen = 1;
         GET_BITS(h->scalable_mode, 2);
@@ -589,6 +623,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
             GET_BITS(h->picture_mux_factor, 3);
         }
         break;
+    /* Kind 7: screen shifts for this picture. */
     case 7:
         calcNumberOfFrameCentreOffsets(h);
         for (i = 0; i < h->number_of_frame_centre_offsets; i++) {
@@ -598,6 +633,8 @@ char *parseEsc(M2vObj *ctx, char *buf) {
             GET_BITS(h->marker_bit, 1);
         }
         break;
+    /* Kind 8, the picture extension: movement ranges, precision, whether a whole frame or one interlaced half, field
+       order, and several switches for the decoder. */
     case 8:
         GET_BITS(h->f_code00, 4);
         GET_BITS(h->f_code01, 4);
@@ -625,6 +662,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         calcHvSize(h);
         calcPictureCodingExt(h);
         break;
+    /* Kinds 9 and 10: layered coding for one picture. */
     case 9:
         h->spatial_scalable_seen = 1;
         GET_BITS(h->lower_layer_temporal_reference, 10);
@@ -645,16 +683,16 @@ char *parseEsc(M2vObj *ctx, char *buf) {
     default:
         break;
     }
+    /* Step 2. No extension is expected next. */
     h->ext_state = 0;
     h->expected_ext_id = 0;
     return buf + ((cnt + (p - buf) * 8 - 57) / 8);
 }
 
-/* Works out the display aspect ratio (from val_dar by aspect_ratio_information, or the picture's own shape when
-   that is 1, square samples) and the sample aspect ratio (1 for square samples; else the display ratio times the
-   display size's width over its height, or the picture size's when no display size was sent). DW4's build has
-   no such step: its calcDarSar is empty.
-   Both games.
+/* Works out a movie picture's shape on screen and the shape of one of its dots, from the header's shape code. Code 1
+   is "square dots": the picture's shape is its width over its height. Other codes name a screen shape (4:3, 16:9 and
+   so on) from a table; the dot's shape then follows from the display size, or the picture size when no display size is
+   given.
    Games: Both games.
    Versions: Japanese. */
 void derive_M2V_aspect_ratios(Mpeg2Ext *h) {

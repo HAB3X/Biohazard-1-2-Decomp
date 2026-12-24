@@ -6,6 +6,9 @@
 
 void SVM_CallErr1(void *a, int b);
 
+/* Reports a pipe error through the library's error path.
+   Games: Both games.
+   Versions: Japanese. */
 void SJERR_CallErr(void *a, int b) {
     SVM_CallErr1(a, b);
 }

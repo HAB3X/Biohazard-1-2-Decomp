@@ -758,7 +758,7 @@ void Zombie_LieInWaitStart(Thing *t) {
 void Zombie_LieInWaitForTarget(Thing *t) {
     s16 yaw;
 
-    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
     if ((t->enemyFlags & 0x800) && t->target != NULL && t->targetDist <= 150.0f) {
         yaw = t->targetAngle;
         if (yaw <= 0x1000 && yaw >= -0x1000) {
@@ -868,10 +868,10 @@ void Zombie_WaitForSetThenStand(Thing *t) {
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             Enemy_ClearAndSendEvent(t, 0);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 5);
         }

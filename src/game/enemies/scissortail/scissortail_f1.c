@@ -122,12 +122,12 @@ void Scissortail_Update(Thing *t) {
     Scissortail_PitchToSlope(t);
     Scissortail_KeepHidden(t);
     if (t->posture == 1) {
-        t->moveFlags |= 4;
+        t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_006DE6A8, t->unkCD8);
     if (t->posture != 0) {
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
     }
     /* match: steps 6 and 7, and 0xA and 0xB, as ranges; plain tests compile another way. */
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION &&
@@ -167,12 +167,12 @@ void Scissortail_Update(Thing *t) {
 void Scissortail_FadeOut(Thing *t) {
     s32 fade;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = *(s16 *)t->unkC = 0x3C / gFrameStep;
         request_spatial_actor_sound_bank12(t, 0x11, 0);
         break;
@@ -188,7 +188,7 @@ void Scissortail_FadeOut(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
 }
 
 /* Hides it with full health, then, once gEnemySetTimer has no entry for its set, puts it at its respawn point (number
@@ -199,12 +199,12 @@ void Scissortail_Respawn(Thing *t) {
     RelocDescriptor *desc;
     s8 state;
 
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -234,7 +234,7 @@ void Scissortail_Respawn(Thing *t) {
                     Scissortail_SetAction(t, 5, 8);
                     break;
                 default:
-                    t->act[2]++;
+                    t->act[2]++; /* on to the next piece */
                     break;
                 }
                 if (t->act[0] == SCISSORTAIL_ACT_RUN_RETURN_ACTION) {
@@ -244,7 +244,7 @@ void Scissortail_Respawn(Thing *t) {
                     Enemy_SendChangedMessage(t, 0x32);
                 }
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
         }
         break;

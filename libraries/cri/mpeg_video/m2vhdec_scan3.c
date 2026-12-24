@@ -7,7 +7,7 @@
 #include "cri/string_2.h"
 #include "cri/cri_adxt.h"
 
-/* Clears all header values of a handle.
+/* Clears every header value a movie header reader holds, ready for a new movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c M2VHDEC_InitHn
@@ -25,7 +25,8 @@ void M2VHDEC_InitHn(M2vObj *hn) {
     h->field_parity = 0;
 }
 
-/* Sets the stream joint that takes the user data of header level idx, and the function called after each piece.
+/* Sets, for one level of header, the pipe that user data found there is sent to and a function to call after. In:
+   `hn`, the reader; `idx`, the level; `sj`; `fn`, `obj`.
    Games: Both games.
    Versions: Japanese. */
 void set_M2V_user_data_callback_unchecked(M2vObj *hn, int idx,
@@ -38,7 +39,7 @@ void set_M2V_user_data_callback_unchecked(M2vObj *hn, int idx,
     ent->obj = obj;
 }
 
-/* Sets the buffer that takes a copy of each picture's user data.
+/* Sets the memory that gets a copy of each picture's user data. In: `hn`, the reader; `buf`, `size`.
    Games: Both games.
    Versions: Japanese. */
 void set_M2V_user_data_buffer(M2vObj *hn, char *buf, int size) {
@@ -49,7 +50,8 @@ void set_M2V_user_data_buffer(M2vObj *hn, char *buf, int size) {
     usr->len = 0;
 }
 
-/* Gives the picture user data buffer and how many bytes it holds; either pointer may be 0.
+/* Gives the memory for picture user data and how many bytes it holds now. Either place to put an answer may be left
+   out.
    Games: Both games.
    Versions: Japanese. */
 void get_M2V_user_data_buffer(M2vObj *hn, char **buf, int *len) {

@@ -21,7 +21,7 @@ typedef struct {
 
 typedef SJMEM_OBJ* SJMEM;
 
-/* Returns the stream joint type's id.
+/* Gives the fixed mark that says which kind of pipe this is.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetUuid
@@ -29,7 +29,7 @@ UUID* SJMEM_GetUuid(SJMEM sjmem)  {
     return sjmem->uuid;
 }
 
-/* Returns the memory stream joint's buffer.
+/* Gives the address of a fixed-memory pipe's data.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufPtr
@@ -37,7 +37,7 @@ Sint8* SJMEM_GetBufPtr(SJMEM sjmem)  {
     return sjmem->buf_ptr;
 }
 
-/* Returns the size of the memory stream joint's buffer.
+/* Gives the size of a fixed-memory pipe's data.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufSize

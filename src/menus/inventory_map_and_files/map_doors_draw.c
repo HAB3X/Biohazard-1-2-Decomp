@@ -3,6 +3,7 @@
 /* GAME.BIN: draws the doors of a floor of the map. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ver.h"
 #include "options.h"
 #include "object.h"
@@ -49,7 +50,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     f32 angle;
 
     if (gImagePacketBase[0] != 0 && *(u8 *)VER(0x3065D5, 0x3137F5) == 1) {
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         f = map->floors;
         f += floor;
         part = (MapPart *)MAP_FILE_AT(f->parts);
@@ -232,6 +233,6 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 known >>= 1;
             }
         }
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
 }

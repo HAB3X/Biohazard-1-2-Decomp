@@ -27,8 +27,10 @@ struct SjxObj {
 SjxObj sjx_obj[SJX_MAX_OBJ] = {0};
 extern char D_0021F7D0[];
 
-/* Links a line of a joint on the EE with a joint on the IOP, so that its data goes over; 0 when all 32 links are
-   taken or the IOP refuses.
+/* Links a line of a pipe on this side to a pipe on the second processor, so that whatever arrives on the line is
+   carried across. This is how sound data read from the disc reaches the processor that plays it. In: `sj`, the pipe
+   here; `sjrmt`, the pipe there; `line`. Out: the link, or 0 when all 32 are in use or the second processor could not
+   make its half.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Create

@@ -179,17 +179,20 @@ void MotionActor_PlayFrameSounds(Thing *t, f32 speed);
    0xCF turn opposite ways).
    File 1 only. */
 void align_actor_to_saved_goal(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= 0x800000;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -202,32 +205,35 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->act[2]++;
-        o->motionKind = 0x27;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xCE ? 1 : 2) * 8);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         o->rot[1] += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006D57D0 + (o->act[1] == 0xCE ? 3 : 4) * 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 5:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2] = 0xFF;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
         }
         break;
@@ -236,7 +242,7 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
@@ -245,39 +251,45 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
    up.
    Both games. */
 void play_d4_d5_two_motions(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->noHitTimer = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xD4 ? 3 : 4) * 8);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xD4 ? 7 : 8) * 8);
         break;
@@ -287,16 +299,18 @@ void play_d4_d5_two_motions(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 20.0f); /* the standing animation, blended in over 20 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -307,26 +321,27 @@ void play_d4_d5_two_motions(DrawObjFull *o) {
 void play_paired_related_actor_motion(DrawObjFull *o) {
     DrawObjFull *r = Char_GetLinked(o);
 
-    o->moveFlags |= 0x18;
+    o->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
     o->moveFlags |= 0x4000;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     o->status |= VER(0x80000, 0x8000000);
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x16;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC2D8);
         Char_StartMotionRef(r, 0.0f, 10.0f, D_006DC328);
         break;
     case 2:
-        Actor_AdvanceMotionTracks(r, 1.0f);
+        Actor_AdvanceMotionTracks(r, 1.0f); /* move the animation on by one frame */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->status &= ~VER(0x80000, 0x8000000);
             Char_DoZoneAction(o, 0);
@@ -866,7 +881,7 @@ void update_ramp_follow_effect(Obj250L *p, FollowClocks *clocks) {
         break;
     case 2:
         p->act[0]++;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         break;
     case 3:
     default:
@@ -921,7 +936,7 @@ void Eff_StepFollowCurveSix(Obj250L *p, void *clocksIn) {
         break;
     case 2:
         p->act[0]++;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         break;
     case 3:
     default:
@@ -976,7 +991,7 @@ void Eff_StepFollowCurveSeven(Obj250L *p, void *clocksIn) {
         break;
     case 2:
         p->act[0]++;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         break;
     case 3:
     default:
@@ -1299,16 +1314,16 @@ void Player_ForceDead(s32 restore) {
         unk54F = p->motionKind;
     }
     p->status |= 0x40000000;
-    p->hp = 0;
+    p->hp = 0; /* no health left */
     p->status |= 0x120;
     p->itemEvents = 0;
-    Char_DropHeldItems(p, 0);
-    p->motionKind = 0xA0;
+    Char_DropHeldItems(p, 0); /* drop what it holds */
+    p->motionKind = 0xA0; /* what others see it doing: "dying" */
     p->act[0] = 4;
     p->act[1] = 7;
     p->act[2] = 0;
     p->act[3] = 0;
-    Char_SaveStart(p);
+    Char_SaveStart(p); /* remember where it stands as this begins */
     p->status |= 0x1000;
     Char_SendOwnUpdate(p, 1);
     if (p->itemEvents != 0) {
@@ -1354,14 +1369,14 @@ void start_action_one_for_request(DrawObjFull *o, s32 request) {
         o->act[1] = 0x74;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 0x1A:
         o->act[0] = 1;
         o->act[1] = 0x34;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 0x21:
     case 0x22:
@@ -1371,28 +1386,28 @@ void start_action_one_for_request(DrawObjFull *o, s32 request) {
         o->act[1] = 0x4A;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 0x27:
         o->act[0] = 1;
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     case 0x31:
         o->act[0] = 1;
         o->act[1] = 0x81;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     default:
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
@@ -1424,12 +1439,12 @@ s32 Char_UseItemOnCharacter(DrawObjFull *o, DrawObjFull *p,
     if (Char_ItemActionBlocked(o, 9) != 0) {
         return 1;
     }
-    o->motionKind = 0x12;
+    o->motionKind = 0x12; /* what others see it doing: number 0x12 (not named yet) */
     o->act[0] = 1;
     o->act[1] = 0x21;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     get_angles_between_characters(o, p, (s16 *)ang);
     o->timer0 = gOptions.halfRate ? 5 : 10;
     *(s16 *)o->unkC4E = (s16)(ang[1] - (u16)o->rot[1]) / o->timer0;
@@ -1471,6 +1486,7 @@ s32 Char_StartRequestWithNearbyActor(DrawObjFull *o) {
 void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos) {
     *(Vec3 *)o->pos = *pos;
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
+    /* The animation must not move it this frame. */
     o->rootMove[0] = 0;
     o->rootMove[1] = 0;
     o->rootMove[2] = 0;
@@ -1484,20 +1500,23 @@ void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos) {
    out and changes room.
    File 1 only. */
 void func_0063F5D0(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x10000;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0xB;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         o->status |= 0x10000;
         o->moveStart[0] = o->standPos[0];
@@ -1512,9 +1531,9 @@ void func_0063F5D0(DrawObjFull *o) {
         }
         break;
     case 2:
-        o->act[2]++;
-        o->motionKind = 0xB;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, 0x2053, 0.0f, 0.0f);
         break;
     case 3:
@@ -1522,21 +1541,22 @@ void func_0063F5D0(DrawObjFull *o) {
             Char_SetStopStatus(o);
         }
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Char_StartColorFade(o, 0xFF, gOptions.halfRate ? 0xF : 0x1E);
         }
         break;
     case 4:
         if (o->type == ACTOR_TYPE_NPC) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else if (o->fadeTime == 0) {
             Npc_TakePartnerThroughDoor(o);
         }
@@ -1548,28 +1568,32 @@ void func_0063F5D0(DrawObjFull *o) {
    row gives, then fades out and changes room.
    Both games. */
 void Char_GoThroughDoor(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x10000;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->castsShadow = 0;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1A;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
-        o->act[2]++;
+        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        o->act[2]++; /* on to the next piece */
         if (o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         o->status |= VER(0x10000, 0x2000000);
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->timer0 = D_006E78FC[o->doorAction * 4];
         o->timer0 = o->timer0 / (s16)(gOptions.halfRate ? 2 : 1);
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         if (o->act[1] == 0x44) {
             if (o->motion != 0x205D) {
@@ -1578,16 +1602,16 @@ void Char_GoThroughDoor(DrawObjFull *o) {
         } else if (o->motion != 0x205E) {
             Char_StartMotion(o, 0x205E, 0.0f, 6.0f);
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         if (o->timer0 != 0) {
             if (--o->timer0 == 0) {
                 if (o->type == ACTOR_TYPE_PLAYER) {
                     Char_SetStopStatus(o);
                 }
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
                 Char_StartColorFade(o, 0xFF, gOptions.halfRate ? 0xF : 0x1E);
             }
         }
@@ -1598,7 +1622,7 @@ void Char_GoThroughDoor(DrawObjFull *o) {
             o->act[1] = 0x34;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else if (o->fadeTime == 0) {
             Npc_TakePartnerThroughDoor(o);
         }
@@ -1618,6 +1642,7 @@ void Char_StepAction6(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
@@ -1626,7 +1651,7 @@ void Char_StepAction6(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->visible = 1;
+        o->visible = 1; /* drawn */
         (*(s8 *)&o->unkB36[2])++;
         o->act[1] = 0;
         o->act[2] = 0;

@@ -36,8 +36,8 @@ const char D_0021BBC8[] = "E9040813:'sj'is NULL.(ADXF_ReadSj32)";
 
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
 
-/* Starts reading nsct sectors into a stream joint of the caller's. Returns how many sectors will come, 0 while a
-   read is running; -3, after an error report, for a bad argument.
+/* Starts reading blocks of an open file into a pipe the caller supplies. In: `adxf`; `nsct`, how many blocks; `sj`,
+   the pipe. Out: how many blocks will come; 0 while another read is going on; -3 for a missing value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj32

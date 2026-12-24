@@ -2,6 +2,7 @@
 /* File 2's own functions of the engine section (no File 1 twin). The symbol list marks the names that are
    guesses; a function whose role is unknown keeps its address name. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "drawlist.h"
 #include "options.h"
 #include "pad.h"
@@ -292,13 +293,13 @@ void draw_transition_panel_10(void) {
     tex = rescache_lookup_current(0xA);
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(D_0021CC40);
     }

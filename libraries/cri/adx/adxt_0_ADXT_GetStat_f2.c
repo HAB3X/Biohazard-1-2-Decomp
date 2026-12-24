@@ -9,7 +9,8 @@
 
 extern char E02080814_ADXT_GetStat_parameter_error[];
 
-/* The player's state (AdxtStat). -1, after an error report, without a handle.
+/* Gives a player's state: stopped, reading the header, getting ready, playing, finishing or ended, or failed. The
+   game checks it to know when a voice line or tune is over. -1 with an error report when no player is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetStat

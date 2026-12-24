@@ -86,13 +86,13 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind);
    snaps to it; step 5 swaps floor and wall; step 6 swaps wall and ceiling). It cannot be hit meanwhile.
    File 1 only. */
 void Licker_ChangeSurfaceStep(Thing *t) {
-    t->noFloor = 1;
-    t->moveFlags |= 5;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (t->motion == 10) {
             Licker_SetMotion(t, 0xE, 0.0f);
         } else if (t->motion == 11) {
@@ -103,7 +103,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         break;
     case 1:
         t->act[2] = 4;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (t->motion == 10) {
             Licker_SetMotion(t, 0x10, 0.0f);
         } else if (t->motion == 11) {
@@ -114,7 +114,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         break;
     case 2:
         t->act[2] = 5;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         ((Licker *)t)->unkD30 = t->motion;
         if (t->motion == 10) {
             Licker_SetMotion(t, 0xE, 0.0f);
@@ -126,7 +126,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         break;
     case 3:
         t->act[2] = 6;
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (t->motion == 10) {
             Licker_SetMotion(t, 0xE, 0.0f);
         } else if (t->motion == 11) {
@@ -137,7 +137,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -152,7 +152,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         break;
     case 5:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -171,7 +171,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         break;
     case 6:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -206,9 +206,9 @@ void Licker_WalkToGoalStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->pickup = t->act[3];
         t->node = 0xFF;
         t->nextNode = Nav_NextPoint(t->goalPos, (f32 *)(D_006DBCB0 + (t->pickup - 0x85) * 12), t->pos);
@@ -218,7 +218,7 @@ void Licker_WalkToGoalStep(Thing *t) {
         t->timer1 = 0;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         dx = D_006DB674[t->pickup].x - t->pos[0];
         dz = D_006DB67C[t->pickup][0] - t->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
@@ -266,7 +266,7 @@ void Licker_RestWhileFlagStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->prevAct[1] == 0x14) {
             start = 22.0f;
         } else {
@@ -281,7 +281,7 @@ void Licker_RestWhileFlagStep(Thing *t) {
             Licker_SetMotion(t, 5, start);
             break;
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->pickup = t->act[3];
         return;
     case 1:
@@ -296,7 +296,7 @@ void Licker_RestWhileFlagStep(Thing *t) {
                 Licker_PickIdleStep(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         return;
     case 10:
         t->act[2] = 0;
@@ -325,9 +325,9 @@ void Licker_HoldTargetStep(Thing *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x1D, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 4;
         flvecRotY(&off.x, kTwoPi * (f32)(Licker_GetFacingAngle(t) & 0xFFFF) / 65536.0f);
         t->pos[0] = target->pos[0] + off.x;
@@ -336,11 +336,11 @@ void Licker_HoldTargetStep(Thing *t) {
         break;
     case 1:
         if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Licker_SetMotion(t, 0x1E, 0.0f);
         } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 target->unkB1C[2] = 0x63;
                 Licker_SetMotion(t, 0x1E, 0.0f);
             }
@@ -389,13 +389,13 @@ void Licker_KnockedOffSurfaceStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x24, 0.0f);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 8.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             *(s16 *)t->unkC = 16 / gFrameStep;
             Vec3_Scale(licker->fall, licker->normal, 5.0f * (f32)(u32)gFrameStep);
             licker->fall[1] = 0.0f;
@@ -417,10 +417,10 @@ void Licker_KnockedOffSurfaceStep(Thing *t) {
             Quat_AlignToAxis(licker->tilt, licker->normal, 1);
         }
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
-            t->noFloor = 1;
+            t->act[2]++; /* on to the next piece */
+            t->noFloor = 1; /* it is not put on the floor */
             Licker_SetMotion(t, 0x25, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             t->unkC40 = t->pos[1] - (D_00239E80 + licker->floorY);
             if (t->unkC40 == 0.0f) {
                 t->unkC40 = D_00239E14;
@@ -431,13 +431,13 @@ void Licker_KnockedOffSurfaceStep(Thing *t) {
         }
         break;
     case 3:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         licker->fall[1] -= t->unkD0;
         t->pos[1] += licker->fall[1];
         if (--t->timer1 < 0 || t->pos[1] <= D_00239E80 + licker->floorY) {
             Licker_ChangeAction(t, 4, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -451,11 +451,11 @@ void Licker_ReturnFromHidingStep(Thing *t) {
     RelocRecord *record;
     s8 step;
 
-    t->moveFlags |= 5;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         t->color[3] = t->color[0] = t->color[1] = t->color[2] = 0xFF;
         t->hp = t->maxHp;
         t->knockDown = 0;
@@ -492,11 +492,11 @@ void Licker_DropInStep(Thing *t) {
     Licker *licker = (Licker *)t;
     f32 height;
 
-    t->moveFlags |= 5;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->posture = 2;
         Licker_SetMotion(t, 0x13, 0.0f);
         height = t->pos[1] - licker->floorY;
@@ -508,11 +508,11 @@ void Licker_DropInStep(Thing *t) {
         t->timer1 *= gFrameStep;
         break;
     case 1:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         licker->fall[1] -= t->unkD0;
         t->pos[1] += licker->fall[1];
         if (Actor_AdvanceMotionTracks(t, 20.0f / (f32)t->timer1) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->posture = 0;
             Char_BounceHeadingOffWall(&t->actor, licker->normal);
             t->pos[1] = licker->floorY;
@@ -607,7 +607,7 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind) {
         }
         break;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Returns the heading from the licker to a point, as seen on the surface it holds on to.

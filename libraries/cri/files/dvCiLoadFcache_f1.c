@@ -34,8 +34,10 @@ Sint32 analysis_flist_003DC6A0(Sint8*, Sint8*, Sint32, Sint32, Sint32);
 Sint32 load_flist(s8*, s8*);
 Sint32 search_fstate(Sint8*, Sint32);
 
-/* Loads the list of file names flist and fills fcbuf with each file's position and size, for names up to maxflen
-   long. Returns the bytes used, 0 when an argument or the list is missing.
+/* Loads a list of the disc's files ahead of time, so that opening a file later does not need a slow search of the
+   disc. In: `flist`, the name of the list file; `fcbuf`, `fcsize`, memory for the table of names, positions and sizes;
+   `maxflen`, the longest name. Out: the bytes of the table used; 0 when anything is missing or the list cannot be
+   read.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME OapUZ.c dvCiLoadFcache
@@ -43,6 +45,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
     Sint32 maxFiles;
     Sint32 nfiles;
 
+    /* Step 1. Clear the work area and forget any earlier table. */
     memset(D_006BE100, 0, sizeof(D_006BE100));
 
     if (dvg_flist_tbl.unk0 != 0) {
@@ -53,6 +56,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
         dvci_init_flist();
     }
 
+    /* Step 2. Check the three things needed are there. */
     if (flist == NULL) {
         return 0;
     }
@@ -73,6 +77,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
         return 0;
     }
 
+    /* Step 3. Read the list file from the disc. */
     memset(fcbuf, 0, fcsize);
 
     if (load_flist(flist, D_006BE100) == 0) {
@@ -84,6 +89,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
         return 0;
     }
 
+    /* Step 4. Turn its text into table entries, and work out the table's size. */
     maxFiles = (Uint32) fcsize / (maxflen + 9);
     nfiles = analysis_flist_003DC6A0(fcbuf, D_006BE100, 0x1000, maxFiles, maxflen);
     return (((Uint32) fcsize / (maxflen + 9)) * 8) + search_fstate(fcbuf, nfiles) * (maxflen + 1);

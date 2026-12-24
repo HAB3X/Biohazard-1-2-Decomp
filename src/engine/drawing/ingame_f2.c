@@ -3,6 +3,7 @@
 /* SUBMAIN.BIN, File 2: angle and rotation helpers and a render callback, its own copies of File 1 functions in
    src/engine/drawing/ingame.c and src/engine/maths/geom.c. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "model.h"
 #include "item.h"
 #include "drawcb.h"
@@ -70,14 +71,14 @@ void Ingame_RenderFrameF2(void) {
     Camera_SendToRenderer();
     Render_GetState(0xE);
     Lights_SetMode(1);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     if (D_00470090.active != 0 && D_00470090.visible != 0 && disabled_feature_query_zero(0x1C) == 0) {
         Actor_DrawByKindF2(&D_00470090);
     }
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0xD, 0);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_BLEND_OP, 0);
     Lights_SetMode(2);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     if (D_0048BF88[0] == 0) {
         enemy = gEnemyList;
         npc = gNpcList;
@@ -101,24 +102,24 @@ void Ingame_RenderFrameF2(void) {
         }
     }
     Shadow_DrawQueued();
-    flSetRenderState(0x63, 0);
+    flSetRenderState(RS_TEX_FILTER, 0);
     set_model_render_defaults();
     draw_online_players_and_shadows();
     for (i = 0; i < 8; i++) {
         draw_character_and_held_item(&gPlayers[i]);
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     Npcs_Draw();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     Enemies_DrawAll();
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
     set_model_render_defaults();
     f2_func_00564CA0();
     Camera_SendToRenderer();
     Shot_DrawAll();
     Actor_DrawSecondaryList();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     if (D_0048BF88[0] != 0) {
         u8 *q = D_360104[0];
 
@@ -130,10 +131,10 @@ void Ingame_RenderFrameF2(void) {
             }
         }
     }
-    flSetRenderState(0x6C, 1);
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_ZWRITE, 1);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
     Lights_SetMode(1);
     Effect_QueueBothListsF2();
     DrawCb_RunFrame();
@@ -143,7 +144,7 @@ void Ingame_RenderFrameF2(void) {
     }
     set_model_render_defaults();
     Backdrop_DrawBarsAndFade();
-    flSetRenderState(0x5E, 1);
+    flSetRenderState(RS_BLEND, 1);
 }
 
 #define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))

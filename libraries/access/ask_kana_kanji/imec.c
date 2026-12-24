@@ -79,8 +79,9 @@ void kh_learn();
 void add_prevwd();
 KH *take_kouho();
 
-/* Records the word collected by add_prevwd in the temporary dictionary, with the class of kh's word (0x28 when kh has
-   none). Does nothing when no word is being collected.
+/* Stores the word being collected from confirmed clauses in the short-term word list, with the grammar class of the
+   last clause's word (0x28, a plain word, when it has none). Nothing is stored when nothing has been collected. In:
+   `kh`, the last clause's candidate.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023EB50
@@ -104,8 +105,7 @@ void prev_learn(KH *kh) {
     }
 }
 
-/* Learns the chosen candidate of every clause from pos up to end. Clauses whose length changed from the first one
-   (x16) are also joined: the first starts a new collected word, the next unchanged one completes and records it.
+/* Teaches the dictionary every clause the player has just confirmed. In: `pos`, `end`, the stretch of typed text.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void wd_learn(int pos, int end) {
@@ -113,6 +113,7 @@ void wd_learn(int pos, int end) {
     KH *kh;
     int len;
 
+    /* For each clause, take the candidate the player settled on. */
     while (pos < end && (len = bunsetu_len(pos)) != 0) {
         h = &hchar[pos];
         if (pos == cur_pos && (sel_job == 1 || func_mode >= 3)) {
@@ -121,10 +122,13 @@ void wd_learn(int pos, int end) {
             kh = take_kouho(h->kh, 0);
         }
         /* match: the goto keeps one copy of the first block; nested conditions that fall out to it give shorter code */
+        /* In ordinary conversion, learn the clause by itself. */
         if (im_state != 3 && func_mode < 3) {
 learn:
             kh_learn(pos, len, kh, h->bs);
             pos += len;
+        /* When converting as the player types: a clause whose length the player changed starts a collected word and is
+           learned; other clauses are added to the collected word, which is then stored as one word. */
         } else if (h->x16 != 0 && (s8)(s32)h->x16 != h->x15) {   /* match: the casts extend x16 a second time */
             add_prevwd(pos, len, kh, 1);
             kh_learn(pos, len, kh, h->bs);

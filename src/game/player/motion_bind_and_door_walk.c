@@ -1,5 +1,9 @@
 /* BOTH GAMES | game > player > motion_bind_and_door_walk.c */
-/* Binding a whole-model motion, testing a pick-up target, walking through a door and sending the own state. */
+/* Characters: lining up for a quarter-turn move (File 2), placing an object from animation curves (File 2), walking out
+   through a door, and (online, File 1) telling the other players what our character is doing.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,22 +29,32 @@
 #include "enums/actor_type.h"
 
 #ifdef VERSION_F2
-/* Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and
-   0xCF turn opposite ways). File 2 sets status bit 0x2000 instead, and blends the first motion in from 16 frames
-   back for character type 2 and 8 for the others.
-   File 2 only. */
+/* Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a
+   second one, and goes on to step 0xCD.
+
+   What the player sees: the character steps up to something and swings round onto it; 0xCE turns one way, 0xCF the
+   other.
+   When the game runs it: once a frame while the character is in step 0xCE or 0xCF.
+   In: o, the character. standPos and standHeading are the spot. Out: nothing.
+
+   The pieces, by the number in act[2]: 0 and "others" walk to the spot; 1 and 2 play the first animation; 3 turns the
+   character a quarter turn and starts the second; 4 and 5 play it out; 0xFF goes to step 0xCD.
+
+   Games: File 2 only.
+   Versions: Japanese. The first animation blends in by character type; status flag 0x2000 is set meanwhile. */
 void Char_AlignToSavedGoalF2(DrawObjFull *o) {
-    o->moveFlags |= 0x1F;
+    o->moveFlags |= 0x1F; /* for this frame: nothing stops, moves or hits it */
     o->status |= VER(0x800000, 0x2000);
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x27;
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
         o->unkD10[0] = 1;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -53,38 +67,37 @@ void Char_AlignToSavedGoalF2(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->act[2]++;
-        o->motionKind = 0x27;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
-#ifdef VERSION_F2
         /* File 2 blends in from 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
         Char_StartMotionRef(o, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f, (MotRef *)(D_006D57D0
             + (o->act[1] == 0xCE ? 1 : 2) * 8));
-#else
-        Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)(D_006D57D0 + (o->act[1] == 0xCE ? 1 : 2) * 8));
-#endif
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         o->unk92 += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
         Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)(D_006D57D0 + (o->act[1] == 0xCE ? 3 : 4) * 8));
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 5:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2] = 0xFF;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
         }
         break;
@@ -93,17 +106,20 @@ void Char_AlignToSavedGoalF2(DrawObjFull *o) {
         o->act[1] = 0xCD;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
 #endif
 
 #ifdef VERSION_F2
-/* Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve
-   has run out of keys.
-   Both games; File 2 returns 1 when there is no owner.
-   File 2 only. */
+/* Places an object from six animation curves: three for where it is (x, y, z) and three for how it is turned.
+
+   In: owner, the object; curves, the six curves; time, the frame to read them at. Out: 1 once any curve has run out of
+   points, and 1 when there is no object; 0 otherwise.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
     f32 v[6];
     s32 i;
@@ -112,11 +128,9 @@ u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
     s32 end;
 
     end = 0;
-#ifdef VERSION_F2
     if (owner == NULL) {   /* File 2 also checks for no owner */
         return 1;
     }
-#endif
     flmatInit(owner->matrix);
     frame = time;
     for (i = 0; i < 6; i++) {
@@ -132,26 +146,41 @@ u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
 }
 #endif
 
-/* Action 0x42 or 0x65 at a door (motion kind 7): walks to the door spot (0x65 by the third way), then walks on through
-   it for the door's walk-on distance, 0x42 first playing motion 0x2020 and walking in 0x2021. At a door it then fades
-   out and changes rooms; elsewhere it goes on to action 0x7E.
-   File 2 starts the action 0x42 walk with a blend of -16 or -8, by the byte at 0xBB2, and uses its own
-   status bit.
-   Both games. */
+/* Normal action, steps 0x42 and 0x65: a character walks out through a door.
+
+   What the player sees: the character steps to the door (step 0x42 plays one animation there first), walks through, and
+   fades out as the room changes. Used away from a door, it just walks the distance and goes on to step 0x7E.
+   When the game runs it: once a frame while the character is in step 0x42 or 0x65.
+   In: o, the character. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0, 1  note the door spot and walk to it; at a door a player tells the others it is leaving the room
+        2     step 0x42 starts its first animation (0x2020); step 0x65 skips to the walk (piece 5)
+        3, 4  play it, then start the walking-through animation (0x2021)
+        5     a player at a door: after the door's own number of frames, the "stopped" status is set. No
+              "break": piece 6 runs in the same frame
+        6     walk until the door's walk-on distance is covered; at a door, start a half-second fade-out
+        7     a partner (NPC) stands; a player, once the fade is done, changes rooms and takes its partners along
+
+   Games: Both games.
+   Versions: Japanese. File 2 blends the door animation by character type and uses another status flag (0x2000000 in
+   place of 0x10000). */
 void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled, and flag 0x10 */
     o->moveFlags |= 0x1D;
     o->flags |= 0x10000;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->unkD10[0] = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->atDoor && o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         o->status |= VER(0x10000, 0x2000000);
         o->moveStart[0] = o->standPos[0];
@@ -160,7 +189,7 @@ void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
         o->moveHeading = o->standHeading;
         switch (o->act[1]) {
         case 0x42:
-            o->motionKind = 0xA;
+            o->motionKind = 0xA; /* what others see it doing: number 0xA (not named yet) */
             break;
         case 0x65:
             o->motionKind = 7;
@@ -196,10 +225,10 @@ void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
         o->moveSum[0] = 0.0f;
         o->moveSum[1] = 0.0f;
         o->moveSum[2] = 0.0f;
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         switch (o->act[1]) {
         case 0x42:
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Char_StartMotion(o, 0x2020, 0.0f, VER(3.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f));
             break;
         case 0x65:
@@ -211,24 +240,24 @@ void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->timer0 = 0;
         o->moveSum[2] = o->walkOn;
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, 0x2021, 0.0f, 3.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 5:
         if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < D_006E78FC[o->doorAction * 4])) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Char_SetStopStatus(o);
         }
     case 6:
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         o->moveSum[2] -= o->rootMove[2];
         if (o->moveSum[2] <= 0.0f) {
             if (!o->atDoor) {
@@ -237,7 +266,7 @@ void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
                 o->act[1] = 0x7E;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 o->act[2] = 7;
                 Char_StartColorFade(o, 0xFF, gOptions.halfRate ? 15 : 30);
@@ -246,15 +275,16 @@ void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
         break;
     case 7:
         if (o->type == ACTOR_TYPE_NPC) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         } else if (o->fadeTime == 0) {
             Npc_TakePartnerThroughDoor(o);
         }
@@ -263,10 +293,17 @@ void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F1
-/* Online, our own player tells the others its state: kind 1 its action, place, facing, health, status and the
-   rest of what they show (clearing status bit 0x8000000 first), kind 7 what it did with items this frame. Kind 0 and
-   other characters send nothing.
-   File 1 only. */
+/* (Online) tells the other players' machines what our own character is doing.
+
+   When the game runs it: whenever our character changes action, and when it does something with an item.
+   In: o, the character; kind, which message. Out: nothing. Only online, and only for the player this machine plays.
+        kind 1: the character's action and step, room, place, heading, health, status, the item in its hand and in
+                use, its aim, its virus level and a few more bytes (44 bytes in all)
+        kind 7: what it did with items this frame (12 bytes)
+        kind 0, or any other character: nothing is sent
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
     struct {
         u8 kind;

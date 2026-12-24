@@ -8,7 +8,7 @@ typedef struct Ps2Rna {
     int outvol;     /* 0x30 */
 } Ps2Rna;
 
-/* The volume of an output.
+/* Gives a sound output's volume.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC

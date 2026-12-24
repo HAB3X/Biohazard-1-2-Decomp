@@ -91,6 +91,9 @@ const UUID sjrbf_uuid = {
 
 void SJRBF_Error(void* obj, Sint32 ecode);
 
+/* Starts the ring pipes. The first caller clears all the records; later callers are only counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Init
 void SJRBF_Init()  {
     sj_build;
@@ -105,6 +108,9 @@ void SJRBF_Init()  {
     SJCRS_Unlock();
 }
 
+/* Counts one user of the ring pipes out; the last one clears all the records.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Finish
 void SJRBF_Finish()  {
     SJCRS_Lock();
@@ -116,6 +122,12 @@ void SJRBF_Finish()  {
     SJCRS_Unlock();
 }
 
+/* Makes a ring pipe: a block of memory used round and round, the usual way streamed sound and movie data waits between
+   being read from the disc and being played. A spare tail after the block holds a copy of the block's start, so a
+   stretch that crosses the end can still be handed out in one piece. In: `buf`, the memory; `bsize`, the ring's size;
+   `xsize`, the tail's size. Out: the pipe, or 0 when all the records are in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Create
 SJ SJRBF_Create(Sint8* buf, Sint32 bsize, Sint32 xsize)  {
     SJRBF sjrbf;
@@ -148,6 +160,9 @@ SJ SJRBF_Create(Sint8* buf, Sint32 bsize, Sint32 xsize)  {
     return sjrbf;
 }
 
+/* Gives a ring pipe's record back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Destroy
 void SJRBF_Destroy(SJRBF sjrbf)  {
     SJCRS_Lock();
@@ -160,17 +175,26 @@ void SJRBF_Destroy(SJRBF sjrbf)  {
     SJCRS_Unlock();
 }
 
+/* Gives the fixed mark that says which kind of pipe this is.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetUuid
 UUID* SJRBF_GetUuid(SJRBF sjrbf)  {
     return sjrbf->uuid;
 }
 
+/* Sets the function a ring pipe calls on an error, and a value handed to it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_EntryErrFunc
 void SJRBF_EntryErrFunc(SJRBF sjrbf, void (*func)(void* obj, Sint32 ecode), void* obj)  {
     sjrbf->err_func = func;
     sjrbf->err_obj = obj;
 }
 
+/* Empties a ring pipe: no data waiting, all of it free room, and the counts back to 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Reset
 void SJRBF_Reset(SJRBF sjrbf)  {
     SJCRS_Lock();
@@ -185,6 +209,10 @@ void SJRBF_Reset(SJRBF sjrbf)  {
     SJCRS_Unlock();
 }
 
+/* Says how many bytes are on a line of a ring pipe: data waiting (line 1) or free room (line 0). An unknown line is
+   reported as an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetNumData
 Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id)  {
     if (id == 1) {
@@ -200,16 +228,24 @@ Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id)  {
     }
 }
 
+/* Takes a stretch out of a ring pipe: free room to write into (line 0) or waiting data to use (line 1). The stretch is
+   one piece of memory; it stops at the ring's end plus the spare tail. In: `id`, the line; `nbyte`, the most wanted;
+   `ck`, where to put the stretch's address and length.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetChunk
 void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     SJCRS_Lock();
 
+    /* Free room: as much as is free, fits before the end of the tail, and was asked for. Move the write point round
+       the ring. */
     if (id == 0) {
         ck->len = MIN(MIN(sjrbf->unk10, sjrbf->bsize - sjrbf->unk14 + sjrbf->xsize), nbyte);
         ck->data = sjrbf->buf + sjrbf->unk14;
         sjrbf->unk14 = (sjrbf->unk14 + ck->len) % sjrbf->bsize;
         sjrbf->unk10 -= ck->len;
         sjrbf->unk28 += ck->len;
+    /* Waiting data: the same from the read point. */
     } else if (id == 1) {
         ck->len = MIN(MIN(sjrbf->unkC, sjrbf->bsize - sjrbf->unk18 + sjrbf->xsize), nbyte);
         ck->data = sjrbf->buf + sjrbf->unk18;
@@ -228,6 +264,10 @@ void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     SJCRS_Unlock();
 }
 
+/* Hands a stretch back into a ring pipe on the other line: room that has been filled becomes waiting data (line 1);
+   data that has been used becomes free room (line 0). In: `id`, the line it goes onto; `ck`, the stretch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_PutChunk
 void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     ptrdiff_t temp_a2_4;
@@ -239,6 +279,8 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
 
     SJCRS_Lock();
 
+    /* Filled room becomes data. Keep the tail and the ring's start as copies of each other: data written at the ring's
+       start is copied into the tail, and data written into the tail is copied to the ring's start. */
     if (id == 1) {
         temp_a3 = ck->data - sjrbf->buf;
         sjrbf->unkC += ck->len;
@@ -255,6 +297,7 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
         }
 
         sjrbf->unk34 += ck->len;
+    /* Used data becomes free room. */
     } else if (id == 0) {
         sjrbf->unk10 += ck->len;
         sjrbf->unk2C += ck->len;
@@ -270,6 +313,10 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     SJCRS_Unlock();
 }
 
+/* Puts back a stretch just taken from a ring pipe, onto the line it came from, as if it had not been taken. Only the
+   stretch taken last can go back; anything else is reported as an error. In: `id`, the line; `ck`, the stretch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_UngetChunk
 void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     Sint32 a;
@@ -321,6 +368,11 @@ void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     SJCRS_Unlock();
 }
 
+/* Says whether a stretch of a given size could be taken from a line of a ring pipe right now, in one piece, without
+   taking it. In: `id`, the line; `nbyte`, the size; `rbyte`, where to put how much could be had. Out: 1 when the full
+   size could.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_IsGetChunk
 Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte)  {
     Sint32 unk;
@@ -346,6 +398,9 @@ Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte)  {
     return unk == nbyte;
 }
 
+/* Gives the address of a ring pipe's memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetBufPtr
 void* SJRBF_GetBufPtr(SJ sj)  {
     SJRBF sjrbf = (SJRBF)sj;
@@ -354,6 +409,9 @@ void* SJRBF_GetBufPtr(SJ sj)  {
 
 extern ;
 
+/* Gives the size of a ring pipe's ring.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetBufSize
 Sint32 SJRBF_GetBufSize(SJ sj)  {
     SJRBF sjrbf = (SJRBF)sj;

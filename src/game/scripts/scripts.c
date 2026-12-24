@@ -1743,7 +1743,7 @@ s32 Scr_SetZoneSwitchValue(u32 *args) {
 /* Scr_ArmZoneRandom: room script command arm zone random.
    Scr_ArmZoneRandom: room script command, random filtered type five.
    Op 0x135: The kind-5 zone with id args[0] armed with one of args[1..4] (picked at random by the
-   difficulty's table): none when it's -1, already among the scene's (up to 8) or meant for
+   difficulty's table): none when it's -1, already among the scene's (up to 8) or intended for
    another character (high half: 8 any).
    File 1 only. */
 s32 Scr_ArmZoneRandom(u32 *args) {

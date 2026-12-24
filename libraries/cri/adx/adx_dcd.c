@@ -21,6 +21,12 @@
 
 Sint32 ADX_DecodeInfoExVer(ADXHeader* hdr, Sint32 arg1, Sint8* version, Sint8* flags);
 
+/* Reads the extra information block ("AINF") some ADX headers carry: a default volume and left-right positions. In:
+   `hdr`, `arg1`, the header and how much of it is in hand; `arg2`, where to put the block's length; `arg3`, a 16-byte
+   part copied out; `arg4`, the volume; `arg5`, the two positions. Out: 0; -1 when more of the header is needed; -2
+   when there is no such block.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_dcd.c ADX_DecodeInfoAinf
 Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, Sint16* arg4, Sint16* arg5)  {
     Uint8 version;
@@ -31,6 +37,7 @@ Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, 
     Uint32 magic;
 
     *arg2 = 0;
+    /* Step 1. Read the header's version; version 4 headers are longer. */
     err = ADX_DecodeInfoExVer(hdr, arg1, &version, &flags);
 
     if (err != 0) {
@@ -47,6 +54,7 @@ Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, 
         return -1;
     }
 
+    /* Step 2. Check the header's own mark and that it is long enough. */
     if (BSWAP_U16(((Uint16*)hdr)[0]) != 0x8000) {
         return -2;
     }
@@ -55,6 +63,7 @@ Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, 
         return -1;
     }
 
+    /* Step 3. The block must start with the letters AINF. */
     temp_t1 = (version != 4) ? 0x14 : 0x20;
     temp_t1 += 4;
 
@@ -66,6 +75,7 @@ Sint32 ADX_DecodeInfoAinf(Uint8* hdr, Sint32 arg1, Sint32* arg2, ADX_UNK* arg3, 
         return -2;
     }
 
+    /* Step 4. Read its values, which are stored highest byte first. */
     *arg2 = BSWAP_S32(((Sint32*)(hdr + temp_t1))[0]);
     temp_t1 += 4;
 

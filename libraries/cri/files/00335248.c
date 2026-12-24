@@ -10,7 +10,7 @@
 
 extern void *memcpy(void *dst, const void *src, unsigned int n);
 
-/* Set the device name prefix; a null name restores the default "host:".
+/* Sets the device name put in front of file names on the developer's computer. No name puts back the usual "host:".
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00335248.c setDevName

@@ -37,6 +37,9 @@ extern Sint32 adxm_cur_prio;
 
 Sint32 adxm_SuspendThread(Sint32 tid);
 
+/* Gives the sound library's lock back. When the last nested call lets go, the caller returns to its own priority.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_unlock
 void adxm_unlock()  {
     if (--adxm_lock_level == 0) {

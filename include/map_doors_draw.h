@@ -22,6 +22,6 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r);
 s32 emit_flat_screen_triangle(FlatTri2D *t);
 void *get_or_mark_marker_group(s32 index, s32 *countOut);
 void flvecRotZ(f32 *vec, f32 angle);
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 
 #endif

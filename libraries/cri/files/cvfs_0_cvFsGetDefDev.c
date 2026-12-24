@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* The default device's name, empty when none is set.
+/* Gives the name of the usual device, used for paths that name none. Empty when none is set.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetDefDev

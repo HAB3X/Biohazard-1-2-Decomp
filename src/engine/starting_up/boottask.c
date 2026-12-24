@@ -4,6 +4,7 @@
 #define run_boot_sequence Boot_RunStep
 #define load_demo_shared_textures load_init_tex_pictures
 #endif
+#include "capcom/render_state.h"
 #include "task.h"
 #include "actor_step.h"
 #include "gamedecl.h"
@@ -57,7 +58,7 @@ void init_boot_task(Task *t) {
     select_font6_reset_text_workspace();
     load_common_sound_bank();
 #ifdef VERSION_F2
-    flSetRenderState(0x14, 0xFF000000);
+    flSetRenderState(RS_BG_COLOR, 0xFF000000);
 #endif
 }
 
@@ -129,7 +130,7 @@ void run_boot_sequence(Task *t) {
             if (t->count == 20) {
                 AreaFade_Start(7);
             }
-            flSetRenderState(0x14, 0xFF000000);
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);
             Logo_Draw(3);
             Backdrop_DrawBarsAndFade();
         } else {
@@ -143,13 +144,13 @@ void run_boot_sequence(Task *t) {
             if (t->count == 20) {
                 AreaFade_Start(7);
             }
-            flSetRenderState(0x14, 0xFF000000);
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);
             Logo_Draw(1);
             Backdrop_DrawBarsAndFade();
         } else {
             t->sub++;
             t->count = 0x80;
-            flSetRenderState(0x14, -1);
+            flSetRenderState(RS_BG_COLOR, -1);
             AreaFade_Start(8);
         }
         break;
@@ -158,11 +159,11 @@ void run_boot_sequence(Task *t) {
             if (t->count == 20) {
                 AreaFade_Start(7);
             }
-            flSetRenderState(0x14, -1);
+            flSetRenderState(RS_BG_COLOR, -1);
             Logo_Draw(2);
             Backdrop_DrawBarsAndFade();
         } else {
-            flSetRenderState(0x14, 0xFF000000);
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);
             t->sub++;
         }
         break;
@@ -172,7 +173,7 @@ void run_boot_sequence(Task *t) {
             return;
         }
         start_session_options();
-        flSetRenderState(0x14, 0xFF000000);
+        flSetRenderState(RS_BG_COLOR, 0xFF000000);
         Fade_ResetAll();
         start_front_end_task();
         remove_resident_callback_slot(0);

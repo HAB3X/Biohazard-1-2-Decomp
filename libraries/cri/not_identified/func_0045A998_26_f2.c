@@ -3,7 +3,7 @@
 /* main: Sony and C runtime library code (lib). */
 #define sceNetGlueThreadInit func_00178BB0
 
-/* The Destroy entry of Sofdec's SFVOM module table: does nothing and returns 0.
+/* Does nothing and returns 0. Here it fills the "pause" place in the movie library's table of functions.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit

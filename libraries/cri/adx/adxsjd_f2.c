@@ -11,7 +11,7 @@
 
 extern AdxSjdObj adxsjd_objs[ADXSJD_MAX_OBJ];
 
-/* Starts the ADX decoder library and clears the stream decoders.
+/* Starts the sound decoders: the unpackers underneath, and all decoder records cleared.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Init

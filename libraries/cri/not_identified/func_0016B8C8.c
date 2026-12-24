@@ -83,6 +83,10 @@ extern size_t func_001C80F0__as_strlen(const char *);
 extern int func_001C83D8__as_strncmp(const char *, const char *, size_t);
 extern int sfmpv_IsVbvEnough(const char *devname);
 
+/* Asks a device how many files it holds. In: `devname`, the device. Out: the count, 0 when the device is unknown or
+   cannot say. Which of the device's two ways of asking is used depends on a check by sfmpv_IsVbvEnough.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016B8C8.c func_0016B8C8
 int func_0016B8C8(const char *devname) {
     CvFsOptPrm arg;

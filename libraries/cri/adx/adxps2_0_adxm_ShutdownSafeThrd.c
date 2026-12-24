@@ -12,7 +12,8 @@ extern volatile int adxm_safe_thid;
 extern volatile long long adxm_safe_exit_request;
 extern volatile long long adxm_safe_exited;
 
-/* Ends the safe thread: asks it to end, at a high priority and awake, until it has.
+/* Stops the library's guard job: sets its "stop" mark and keeps waking it, at a high priority, until it reports it
+   has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownSafeThrd

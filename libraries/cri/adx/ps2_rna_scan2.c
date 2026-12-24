@@ -23,6 +23,9 @@
 
 extern ;
 
+/* Tells the second processor's sound program to shut down.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd
 void PS2RNA_FinishIopSnd()  {
     DTX_CallUrpc(12, /* Outbreak's request number */  NULL, 0, NULL, 0);

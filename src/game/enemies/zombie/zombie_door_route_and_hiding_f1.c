@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_door_route_and_hiding_f1.c */
-/* A zombie walking its route to the next door, replaying a roster action, and hiding before it returns. */
+/* The zombie, File 1: coming out of a door, and going away to come back at its standing place.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -10,23 +13,36 @@
 #include "enemy_ai.h"
 #include "zombie_door_route_and_hiding_f1_decls.h"
 
-/* Comes out of a door: shows itself, sends its door (mode 1, the set's door) and stands at the door's place and
-   heading; then by the door's action it climbs out (0x57, then 0x58 and 0x59 and walks for the set's D_006E5650
-   wait), goes through it (0x1A and 0x29: runs the door's program for 30 frames, then walks 60), walks for the set's
-   wait (7), or plays motion 5 until its wait runs out, then ends the action.
-   File 1 only. */
+/* A zombie comes into the room through its door.
+
+   What the player sees: the zombie appears at the door and walks in. Through a window or other gap it climbs in (three
+   animations) first.
+   When the game runs it: once a frame while the zombie is in this step.
+   In: t, the zombie. The room's record says which door. Out: nothing; at the end its action ends.
+
+   The pieces, by the number in act[2]:
+        0  show it at the door's place and heading, then by the kind of way in:
+             7            walk in (piece 2) for the time the table D_006E5650 gives this zombie
+             0x1A, 0x29   run the door's own program for 30 frames (piece 3), then walk 60 frames (piece 4)
+             1 to 6, 0x27, 0x28   climb in: animations 0x57, 0x58, 0x59 (pieces 5 to 7), then walk (piece 2)
+             any other   animation 5, over and over, until its wait runs out (piece 1)
+        1 to 7  as listed above
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ComeOutOfDoor(Thing *t) {
     DoorEntryView *z = (DoorEntryView *)t;
 
+    /* Every frame: nothing stops or hits it, and partners ignore it. */
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (t->act[2]) {
     case 0:
         t->moveFlags = 0x1F;
-        t->noHitTimer = 0xFF;
-        t->act[2]++;
-        t->visible = 1;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->doorPending = 0;
         t->doorAction = 0;
         Char_StartDoorOrPose(1, D_0071A054[t->set].v, (DrawObjFull *)t);
@@ -43,7 +59,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
             z->cameThrough = 1;
             t->timer1 = D_006E5650[D_0071A06E[t->set].v];
             Zombie_SetMotionBlend(t, 8, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
         case 0x1A:
         case 0x29:
@@ -52,7 +68,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
             t->timer1 = 0x1E;
             Actor_StartDoorModelProgram(t, t->doorModel);
             Zombie_SetMotionBlend(t, 0, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
         case 1:
         case 3:
@@ -64,10 +80,10 @@ void Zombie_ComeOutOfDoor(Thing *t) {
         case 0x28:
             t->act[2] = 5;
             Zombie_SetMotionBlend(t, 0x57, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
         }
-        /* fall through: any other action plays motion 5 */
+        /* No "break": piece 1 follows at once. */
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (--t->timer1 <= 0) {
@@ -78,35 +94,35 @@ void Zombie_ComeOutOfDoor(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = 0x3C;
             Zombie_SetMotionBlend(t, 8, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
         break;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x58, 0);
         }
         break;
     case 6:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x59, 0);
         }
         break;
@@ -115,35 +131,45 @@ void Zombie_ComeOutOfDoor(Thing *t) {
             t->act[2] = 2;
             t->timer1 = D_006E5650[D_0071A06E[t->set].v];
             Zombie_SetMotionBlend(t, 8, 0);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     }
 }
 
-/* Waits 300 frames, then hides, sends its door (mode 2, the set's door less 0x10) and moves to its standing place and
-   heading; shows itself there and walks (flat, uphill or downhill by the slope under it) for the set's D_006E5650
-   wait, then ends the action.
-   File 1 only. */
+/* A zombie leaves, and comes back at its standing place.
+
+   What the player sees: after 5 seconds the zombie is gone; it then appears at its standing place and walks from there,
+   with the walk that suits the slope it is on.
+   When the game runs it: once a frame while the zombie is in this step.
+   In: t, the zombie. Out: nothing; at the end its action ends.
+
+   The pieces, by the number in act[2]:
+        0  count 300 frames; then hide it and move it to its standing place (through the door system, mode 2)
+        1  show it and start walking: animation 8 on the flat, 0xC uphill, 0xE downhill
+        2  walk for the time the table D_006E5650 gives; change the walk when the slope changes
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_HideThenReturnToStandSpot(Thing *t) {
     HiddenInclineView *z = (HiddenInclineView *)t;
 
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         if (++t->timer1 >= 300) {
-            t->act[2]++;
-            t->visible = 0;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 0; /* not drawn */
             Char_StartDoorOrPose(2, (u8)(D_0071A054[t->set].v - 0x10), (DrawObjFull *)t);
             t->rot[1] = t->standHeading;
             *(Vec3 *)t->pos = *(Vec3 *)t->standPos;
         }
         break;
     case 1:
-        t->act[2]++;
-        t->visible = 1;
-        t->noHitTimer = 0xFF;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (t->unkD45 == 1) {
             z->slopeStep = 1;
             Zombie_SetMotionBlend(t, 0xC, 0);
@@ -154,12 +180,12 @@ void Zombie_HideThenReturnToStandSpot(Thing *t) {
             z->slopeStep = 0;
             Zombie_SetMotionBlend(t, 8, 0);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->timer1 = D_006E5650[D_0071A06E[t->set].v];
         break;
     case 2:
         t->moveFlags = 0xC;
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->noHitTimer = 0;
             Enemy_SaveOldActionAndEnd(t);
@@ -170,33 +196,33 @@ void Zombie_HideThenReturnToStandSpot(Thing *t) {
             if (t->unkD45 == 1) {
                 z->slopeStep = 1;
                 Zombie_SetMotionBlend(t, 0xC, 0);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else if (t->unkD45 == -1) {
                 z->slopeStep = 2;
                 Zombie_SetMotionBlend(t, 0xE, 0);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             }
             break;
         case 1:
             if (t->unkD45 == 0) {
                 z->slopeStep = 0;
                 Zombie_SetMotionBlend(t, 8, 0);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else if (t->unkD45 == -1) {
                 z->slopeStep = 2;
                 Zombie_SetMotionBlend(t, 0xE, 0);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             }
             break;
         case 2:
             if (t->unkD45 == 0) {
                 z->slopeStep = 0;
                 Zombie_SetMotionBlend(t, 8, 0);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else if (t->unkD45 == 1) {
                 z->slopeStep = 1;
                 Zombie_SetMotionBlend(t, 0xC, 0);
-                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             }
             break;
         }

@@ -7,7 +7,8 @@
 
 extern void (*m2vapi_SetPicUsrBuf)(M2vObj *hn, char *buf, int size);
 
-/* Sets the buffer for the user data of a picture, when the M2V decoder is installed.
+/* Sets memory to receive the user data attached to each movie picture. It only passes the call on to the movie header
+   reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx
@@ -17,7 +18,7 @@ void M2V_SetPicUsrBuf(M2vObj *hn, char *buf, int size) {
     }
 }
 
-/* Memory input element: nothing to end.
+/* Would end the movie library's "data from memory" input; there is nothing to end. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl

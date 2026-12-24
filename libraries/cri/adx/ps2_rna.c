@@ -35,6 +35,10 @@ extern DTX ps2rna_dtx;
 
 void ps2rna_finish_psj();
 
+/* Takes a free channel link: the pair of pipes that carries one channel's sound across to the second processor. Out:
+   the link, marked in use, or 0 when all are taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c ps2rna_get_psj
 PS2PSJ ps2rna_get_psj()  {
     PS2PSJ psj = NULL;
@@ -56,6 +60,9 @@ PS2PSJ ps2rna_get_psj()  {
     return psj;
 }
 
+/* Gives a channel link back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c ps2rna_release_psj
 void ps2rna_release_psj(PS2PSJ psj)  {
     psj->used = 0;
@@ -63,6 +70,10 @@ void ps2rna_release_psj(PS2PSJ psj)  {
 
 extern ;
 
+/* Runs when the second processor's regular reply arrives. It walks over the reply's items and does nothing with
+   them. A missing reply halts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c ps2rna_rcvcbf
 void ps2rna_rcvcbf(void* object, void* arg1, Sint32 arg2)  {
     Sint32 i;
@@ -79,11 +90,18 @@ void ps2rna_rcvcbf(void* object, void* arg1, Sint32 arg2)  {
     }
 }
 
+/* Tells the second processor's sound program to shut down.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd
 void PS2RNA_FinishIopSnd()  {
     DTX_CallUrpc(13, NULL, 0, NULL, 0);
 }
 
+/* Counts one user of the sound output part out. The last one frees the memory on the second processor, closes the
+   message link, gives the channel links back, and shuts down the parts it started.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_Finish
 void PS2RNA_Finish()  {
     if (--ps2rna_init_cnt == 0) {
@@ -101,6 +119,9 @@ void PS2RNA_Finish()  {
     }
 }
 
+/* Frees a sound output: its transfers, its counterpart on the second processor, and its channel links.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_Destroy
 void PS2RNA_Destroy(ADXRNA rna)  {
     intptr_t snd_buf[1];
@@ -124,11 +145,18 @@ void PS2RNA_Destroy(ADXRNA rna)  {
     rna->used = 0;
 }
 
+/* Says how many sound values are waiting in a sound output's first channel to be sent across (its pipe holds 16,384
+   bytes).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_GetNumData
 Sint32 PS2RNA_GetNumData(ADXRNA rna)  {
     return (0x4000 - SJ_GetNumData(rna->psj[0]->unk8, 0)) / 2;
 }
 
+/* Says how many more sound values a sound output's first channel has room for.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_GetNumRoom
 Sint32 PS2RNA_GetNumRoom(ADXRNA rna)  {
     return SJ_GetNumData(rna->psj[0]->unk8, 0) / 2;
@@ -137,7 +165,7 @@ Sint32 PS2RNA_GetNumRoom(ADXRNA rna)  {
 extern char D_0021F4A8[];
 void scePrintf(const char *fmt, ...);
 
-/* Not provided on the PS2: prints its message.
+/* Not provided on this console: only prints a note for developers.
    Games: Both games.
    Versions: Japanese. */
 void PS2RNA_Start(void) {
@@ -146,6 +174,9 @@ void PS2RNA_Start(void) {
 
 extern int ps2rna_dolby_flg;
 
+/* Tells the second processor to switch the extra (Dolby) sound output on, once.
+   Games: Both games.
+   Versions: Japanese. */
 void PS2RNA_SetupDolby(void) {
     if (ps2rna_dolby_flg != 1) {
         DTX_CallUrpc(0xE, 0, 0, 0, 0);
@@ -155,6 +186,9 @@ void PS2RNA_SetupDolby(void) {
 
 extern int ps2rna_dolby_flg;
 
+/* Tells the second processor to switch the extra (Dolby) sound output off, if it is on.
+   Games: Both games.
+   Versions: Japanese. */
 void PS2RNA_ShutdownDolby(void) {
     if (ps2rna_dolby_flg != 0) {
         DTX_CallUrpc(0xF, 0, 0, 0, 0);
@@ -162,6 +196,10 @@ void PS2RNA_ShutdownDolby(void) {
     }
 }
 
+/* Sets whether a sound output's sound goes to the extra (Dolby) output. Switching it on is refused while that output
+   is off.
+   Games: Both games.
+   Versions: Japanese. */
 void PS2RNA_SetAuxSw(char *rna, int sw) {
     if (*(int *)(rna + 0x48) != sw) {
         if (ps2rna_dolby_flg != 0 || sw != 1) {

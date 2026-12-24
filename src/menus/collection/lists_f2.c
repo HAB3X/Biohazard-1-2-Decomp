@@ -3,6 +3,7 @@
 /* DEMO.BIN, File 2 only: helpers of its list screens (from 0x551FC0 on): picked lists, unlock files, saved
    options and music. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "collection.h"
 #include "demopages.h"
 #include "demoui.h"
@@ -1499,7 +1500,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
     draw_select_pictures(s, e, 1);
     s->elems[223].visible = 1;
     draw_select_pictures(s, &s->elems[223], 1);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     if (s->sel != 2 && gBootInfo.file != 0) {
         /* match: the original makes the first test twice */
         if ((s->extraEntry == -1 || w->cursor < s->extraEntry) && (s->extraEntry == -1 || w->cursor < s->extraEntry)
@@ -1777,7 +1778,7 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
     draw_select_pictures(s, e, 1);
     s->elems[223].visible = 1;
     draw_select_pictures(s, &s->elems[223], 1);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     if (s->sel != 2 && gBootInfo.file != 0) {
         s32 tx;
         s32 ty;
@@ -4704,13 +4705,13 @@ void draw_screen_pieces(void) {
     tex = rescache_lookup_current(0xC);
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         for (p = D_0056A030, i = 0; i < 15; i++) {
             s = *p;

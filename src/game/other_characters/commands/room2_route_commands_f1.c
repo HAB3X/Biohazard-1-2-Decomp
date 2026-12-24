@@ -71,7 +71,7 @@ void classify_command_admission_or_tick_room(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);
@@ -94,7 +94,7 @@ void idle_until_global_bit_then_advance(Actor *t) {
                 v->heldB = 0;
             }
             v->held = 0;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
         v->phase++;
     case 1:
@@ -174,7 +174,7 @@ void classify_command_admission_or_tick(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);

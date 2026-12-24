@@ -12,7 +12,7 @@
 
 extern u8 temp_updated;
 
-/* Marks the temporary pages as changed, so flush_temp writes them.
+/* Marks the short-term word list as changed, so flush_temp writes it back.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002440D0

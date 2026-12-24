@@ -57,10 +57,10 @@ void approach_fixed_exit_then_deactivate(Actor *t) {
             g->sub = 0;
         }
         g->mode = 1;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
     if (!(50.0f <= Char_GetDistance(t, &g->goal.x)) || (D_00477970[gGamePlayerNo[0]][0] & 0x10000)) {
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->room = 2;
         *(Vec3 *)t->pos = dest;
         t->rot[1] = -0x4000;
@@ -100,7 +100,7 @@ void Npc_WalkInToWaitPoint(Actor *t) {
                 g->sub = 0;
             }
             g->mode = 1;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
         g->step++;
         *(Vec3 *)t->pos = pos;
@@ -119,7 +119,7 @@ void Npc_WalkInToWaitPoint(Actor *t) {
                 g->sub = 0;
             }
             g->mode = 1;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
         if (!(50.0f <= Char_GetDistance(t, &g->goal.x))) {
             g->wait = 0;
@@ -135,7 +135,7 @@ void Npc_WalkInToWaitPoint(Actor *t) {
                     g->sub = 0;
                 }
                 g->mode = 0;
-                t->visible = 1;
+                t->visible = 1; /* drawn */
             }
             save_actor_6d6de0_transform(t);
         }
@@ -164,7 +164,7 @@ void rotate_then_relocate_actor(Npc *n) {
                 n->wayStep[0] = 0;
             }
             n->way = 3;
-            n->visible = 1;
+            n->visible = 1; /* drawn */
         }
         n->scriptStep[2]++;
         n->unkFCC = 1;
@@ -173,7 +173,7 @@ void rotate_then_relocate_actor(Npc *n) {
     case 1:
         if (n->scriptKind == 0) {
             n->scriptStep[2]++;
-            n->visible = 0;
+            n->visible = 0; /* not drawn */
             return;
         }
         break;

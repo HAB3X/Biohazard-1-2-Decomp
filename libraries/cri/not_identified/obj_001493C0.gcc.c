@@ -7,7 +7,7 @@
 
 void func_0015DCA8(void *rna, int sw);
 
-/* Turns the transfer of samples to the IOP on or off.
+/* Switches the sending of sound values to the second processor on or off, by passing straight on to func_0015DCA8.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493C0.gcc.c func_001493F8

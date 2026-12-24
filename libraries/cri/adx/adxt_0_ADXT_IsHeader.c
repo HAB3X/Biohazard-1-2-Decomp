@@ -6,7 +6,8 @@
 #include "cri/cri_adxt.h"
 #include "cri/adxdcd.h"
 
-/* Whether the data starts with an ADX header (0x8000); *hdrlen is then its length.
+/* Says whether data starts with a readable ADX header (mark 0x8000). In: `buf`, `len`; `hdrlen`, where to put the
+   header's length. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsHeader

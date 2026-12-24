@@ -22,7 +22,7 @@
 #include "cri/mpv.h"
 #include "cri/mpvhook.h"
 
-/* Says whether a decoder has been hooked in.
+/* Says whether a movie header reader has been installed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_IsInstalled
@@ -30,7 +30,7 @@ int mpvhook_IsInstalled(void) {
     return mpvhook_installed;
 }
 
-/* Returns the decoder's version text, or 0 with no decoder.
+/* Gives the installed movie header reader's version text, or 0 when none is installed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_GetVersionStr
@@ -41,7 +41,8 @@ char *mpvhook_GetVersionStr(void) {
     return 0;
 }
 
-/* Starts the decoder with room for nobj handles.
+/* Starts the movie header reader with room for `nobj` readers. It only passes the call on to the installed movie
+   header reader, when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Init
@@ -51,7 +52,8 @@ void mpvhook_Init(int nobj, char *work, unsigned int size) {
     }
 }
 
-/* Shuts the decoder down.
+/* Shuts the movie header reader down. It only passes the call on to the installed movie header reader, when there is
+   one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Finish
@@ -61,7 +63,8 @@ void mpvhook_Finish(void) {
     }
 }
 
-/* Makes a decoder handle, or returns 0 with no decoder.
+/* Makes a movie header reader. It only passes the call on to the installed movie header reader, when there is one.
+   Out: the reader, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Create
@@ -72,7 +75,7 @@ M2vObj *mpvhook_Create(void) {
     return 0;
 }
 
-/* Frees a decoder handle.
+/* Frees a movie header reader. It only passes the call on to the installed movie header reader, when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Destroy
@@ -82,7 +85,8 @@ void mpvhook_Destroy(M2vObj *lower) {
     }
 }
 
-/* The macroblock callback.
+/* Calls the reader's function for each block of a picture. It only passes the call on to the installed movie header
+   reader, when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_MbCbFn
@@ -92,7 +96,8 @@ void mpvhook_MbCbFn(void) {
     }
 }
 
-/* Sets one decoding condition of a handle.
+/* Sets one numbered setting of a movie header reader. It only passes the call on to the installed movie header reader,
+   when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_SetCond
@@ -102,7 +107,8 @@ void mpvhook_SetCond(M2vObj *lower, int no, M2vCondFn fn) {
     }
 }
 
-/* Sets the function a handle reports its errors to.
+/* Sets the function a movie header reader reports errors to. It only passes the call on to the installed movie header
+   reader, when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_SetErrFunc
@@ -112,7 +118,8 @@ void mpvhook_SetErrFunc(M2vObj *lower, int (*func)(void *obj), void *obj) {
     }
 }
 
-/* Copies out a handle's error record.
+/* Copies out a movie header reader's error record. It only passes the call on to the installed movie header reader,
+   when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_GetErrInf
@@ -122,7 +129,7 @@ void mpvhook_GetErrInf(M2vObj *lower, M2vErrInf *inf) {
     }
 }
 
-/* Decodes a frame.
+/* Would decode a picture. It only passes the call on to the installed movie header reader, when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_DecodeFrm
@@ -132,7 +139,8 @@ void mpvhook_DecodeFrm(void) {
     }
 }
 
-/* Skips a frame of the stream sj.
+/* Skips to the next picture in a pipe of movie data. It only passes the call on to the installed movie header reader,
+   when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_SkipFrm

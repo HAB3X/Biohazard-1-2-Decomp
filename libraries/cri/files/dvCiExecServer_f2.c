@@ -22,7 +22,8 @@ extern DVG_CI_OBJ dvg_ci_obj[DVG_CI_MAX_OBJ];
 s32 SVM_TestAndSet(s32*);
 void dvCiExecHndl(DVG_CI);
 
-/* Runs the step of every open file. Does nothing when it is already running.
+/* Does one round of work for every open file on the game disc. If it is called again while a round is running, the
+   second call does nothing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Uip4u.c dvCiExecServer

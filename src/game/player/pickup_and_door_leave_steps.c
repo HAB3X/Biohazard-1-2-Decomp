@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > player > pickup_and_door_leave_steps.c */
-/* Character steps: aligning for a pick-up, the scripted pick-up, and walking through a door to leave. */
+/* Characters: getting into place to pick something up and waiting for the player's answer.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,18 +16,34 @@
 #include "pickup_and_door_leave_steps_decls.h"
 
 
-/* Action one, step 0x1A: (0) walks to its spot (unless within 40), (10) plays motion 0x204A and slides to where its
-   root travel takes it, logging event 0xF when it is ours, (12) turns a quarter left, tells the others and (20)
-   holds motion 0x2025. From step 30 it waits for the pickup confirmation (only ours online) and then holds 0x2025.
-   A motion change goes back to step 0, or to 20 from step 20 on.
-   File 2 sets status bit 0x800, clears unkD10, starts the align with a blend of -16 or -8 and asks its own copies
-   of 2 pi and the pickup confirmation.
-   Both games. */
+/* Normal action, step 0x1A: a character walks to its spot beside something, bends to it, and waits for the "pick this
+   up?" answer.
+
+   What the player sees: the character steps up to the item, reaches for it and holds that pose while the question is on
+   screen.
+   When the game runs it: once a frame while the character is in action 1, step 0x1A.
+   In: o, the character. standPos and standHeading are the spot. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0        note the spot; within 40 units of it, skip the walk
+        (others) walk to the spot
+        1, 10    start the reaching animation (0x204A); work out where it will carry the character; note event 0xF
+                 in the record of the play if this machine plays the character
+        11       ease onto that place and heading over 20 frames of game time while the animation plays
+        12, 20   turn a quarter turn, tell the other players, start the holding animation (0x2025)
+        21       hold
+        30, 31   wait for the answer to the pick-up question (online: only on the machine that plays the character)
+        32, 33   start the holding animation again and hold
+   A change of animation ordered from outside goes back to piece 0, or to piece 20 from piece 20 on.
+
+   Games: Both games.
+   Versions: Japanese. File 2 sets status flag 0x800 in place of 0x20000000, clears unkD10, blends the reach by
+   character type, and uses its own copies of two pi and of the question function. */
 void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    o->moveFlags |= 0xD;
+    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
     o->flags |= 0x40;
     o->unk31[1] = 0xFF;
     o->status |= VER(0x20000000, 0x800);
@@ -37,10 +56,10 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0xD;
+        o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
         o->unkD10[0] = VER(1, 0); /* File 2 clears it */
         Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -59,9 +78,10 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
     case 1:
         o->act[2] = 10;
     case 10:
-        o->act[2]++;
-        o->motionKind = 0xD;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x204A, 0.0f, VER(-10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f));
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
@@ -91,26 +111,26 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
             }
         }
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 12:
         o->act[2] = 20;
         o->rot[1] += 0x4000;
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     case 20:
-        o->act[2]++;
-        o->motionKind = 0xD;
-        o->motionSpeed = 1.0f;
-        Char_SaveStart(o);
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         Char_StartMotion(o, 0x2025, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 21:
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     case 30:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->motionKind = 9;
         break;
     case 31:
@@ -119,18 +139,18 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
         }
         /* File 2 asks its own copy */
         if (VER_LABEL(pickup_confirmation_ui_service(o, 0), pickup_confirmation_ui_service(o))) {
-            o->act[2]++;
-            o->motionKind = 0xD;
-            Char_SendUpdate(o, 1);
+            o->act[2]++; /* on to the next piece */
+            o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         }
         break;
     case 32:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Char_StartMotion(o, 0x2025, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 33:
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     }
 }

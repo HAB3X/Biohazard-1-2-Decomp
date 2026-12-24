@@ -13,7 +13,8 @@ extern char cvFsOptFn2_1_handle_error[];
 
 extern char cvFsOptFn2_2_vtbl_error[];
 
-/* Calls the device's second optional function for the file; 0 without a handle or when the device has none.
+/* Calls a device's second "anything else" function for an open file. In: `hdl`; `code`; `arg`. Out: the device's
+   answer, or 0 on an error (reported).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsOptFn2

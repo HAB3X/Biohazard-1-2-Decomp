@@ -77,7 +77,7 @@ s8 Enemy_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
         f32 blend);
 
-/* In an online game, tells the other players about an enemy (event se; 0 means none) when its message has something
+/* In an online game, tells the other players about an enemy (event se; 0: none) when its message has something
    new.
    Both games. */
 void Enemy_SendChangedMessage(Thing *t, s32 se) {
@@ -180,7 +180,7 @@ void Enemy_SendScenarioMessageOnce(Thing *t, s32 mode) {
 }
 
 /* Sets up an enemy's two knockbacks to wait 2 frames, with arguments from one of four pairs picked at random (0xFF
-   means none).
+   is none).
    Both games. */
 void Knockback_StartRandomPair(u8 *args, Knock *ks) {
     s8 i;

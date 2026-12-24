@@ -11,7 +11,7 @@
 
 extern int adxcrs_lock_cnt;
 
-/* Clears the lock count.
+/* Starts the sound library's lock: clears its count.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxcrs.c ADXCRS_Init
@@ -19,7 +19,7 @@ void ADXCRS_Init(void) {
     adxcrs_lock_cnt = 0;
 }
 
-/* Enters the critical section.
+/* Takes the sound library's lock.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxcrs.c ADXCRS_Lock
@@ -27,7 +27,7 @@ void ADXCRS_Lock(void) {
     SVM_Lock();
 }
 
-/* Leaves the critical section.
+/* Gives the sound library's lock back.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxcrs.c ADXCRS_Unlock

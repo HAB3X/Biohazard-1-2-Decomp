@@ -10,7 +10,8 @@ typedef char Char8;
 
 Sint32 dvci_charicmp(s8, s8);
 
-/* Compares two file names, with case and kind of slash ignored. 0 when they are the same, -1 when not.
+/* Says whether two file names count as the same (capitals and slash direction aside). Out: 0 when the same, -1 when
+   not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME qYgNt.c dvci_stricmp

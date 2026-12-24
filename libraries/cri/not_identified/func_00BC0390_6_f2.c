@@ -4,7 +4,7 @@
 
 extern int htci_open_mode;
 
-/* The open mode that htCiSetOpenMode sets.
+/* Gives the mode files on the developer's computer are opened in.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390

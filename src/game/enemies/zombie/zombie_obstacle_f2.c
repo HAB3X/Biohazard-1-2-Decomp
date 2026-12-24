@@ -222,7 +222,7 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotion(t, 0x14, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
@@ -273,7 +273,7 @@ void Zombie_GetUpBlendF2(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotionBlend(t, 0x14, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;

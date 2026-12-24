@@ -50,10 +50,18 @@ const char D_0021E640[] = "illeagal ID (%d) \n";
 
 const char D_0021E658[] = "DTX_Create: can't create DTX of server\n";
 
+/* Makes a message link between the two processors. Each side has a block of work memory; messages are written into one
+   and copied across to the other. In: `id`, the link's number, 0 to 7; `eewk`, `iopwk`, the work memory on this side
+   and on the second processor's; `wklen`, its size. Out: the link, or 0 when a value is wrong, the number is taken, or
+   the second processor could not make its half.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Create
 DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
     DTX dtx;
 
+    /* Step 1. Check the values: this side's memory on a 64-byte boundary, the other side's on a 32-byte one, the size
+       a multiple of 64, the number in range and free. */
     if ((uintptr_t)eewk & 0x3F) {
         scePrintf(D_0021E5E8 /* "eewk is not alignment 64 byte\n" */);
         return NULL;
@@ -80,6 +88,7 @@ DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
         return NULL;
     }
 
+    /* Step 2. Ask the second processor to make its half. */
     dtx->unk4 = dtx_create_rmt(id, eewk, iopwk, wklen);
 
     if (dtx->unk4 == NULL) {
@@ -87,6 +96,7 @@ DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
         return NULL;
     }
 
+    /* Step 3. Fill in the record: the sizes, the two memories, nothing sent yet. */
     dtx->unk10 = wklen - 0x40;
     dtx->unk1C = wklen;
     dtx->unk18 = iopwk;
@@ -94,9 +104,11 @@ DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
     dtx->unk8 = 0;
     dtx->unkC = eewk;
     dtx->unk1 = 0;
+    /* Step 4. Clear this side's memory and make sure the processor's fast copy of it holds nothing stale. */
     memset(eewk, 0, dtx->unk10);
     SyncDCache(dtx->unkC, dtx->unkC + dtx->unk10 + 0x3F);
     InvalidDCache(dtx->unkC, dtx->unkC + dtx->unk10 + 0x3F);
+    /* Step 5. Start with the stand-in functions, and mark the link as in use. */
     dtx->rcvcbf = dtx_def_rcvcbf;
     dtx->sndcbf = dtx_def_sndcbf;
     dtx->rcvcbf_obj = NULL;
@@ -109,12 +121,18 @@ DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
 
 void DTX_Destroy(DTX dtx);
 
+/* Sets the function a message link calls when a message has arrived, and a value handed to it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_SetRcvCbf
 void DTX_SetRcvCbf(DTX dtx, RcvCbf func, void* object)  {
     dtx->rcvcbf = func;
     dtx->rcvcbf_obj = object;
 }
 
+/* Sets the function a message link calls to fill in the next message to send, and a value handed to it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_SetSndCbf
 void DTX_SetSndCbf(DTX dtx, SndCbf func, void* object)  {
     dtx->sndcbf = func;
@@ -125,6 +143,10 @@ void DTX_ExecHndl(DTX dtx);
 
 const char D_0021E680[] = "E0092101: DTX_Init bind errr\n";
 
+/* Starts the message-link part of the library. The first caller connects to the matching service on the second
+   processor, trying again after a short pause until the service is there; later callers are only counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Init
 void DTX_Init()  {
     Sint32 x;
@@ -153,6 +175,9 @@ void DTX_Init()  {
     dtx_init_cnt += 1;
 }
 
+/* Counts one user of the message-link part out. When the last one leaves, every link still in use is ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_Finish
 void DTX_Finish()  {
     DTX dtx;
@@ -173,10 +198,17 @@ void DTX_Finish()  {
     }
 }
 
+/* Calls one of the user functions on the second processor and waits for its answer. In: `call_id`, which function;
+   `snd_buf`, `snd_buf_len`, the values to send; `rcv_buf`, `rcv_buf_len`, where to put the answer. Out: the first
+   value of the answer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_CallUrpc
 intptr_t DTX_CallUrpc(Uint32 call_id, intptr_t* snd_buf, Sint32 snd_buf_len, intptr_t* rcv_buf, Sint32 rcv_buf_len)  {
     Sint32 i;
 
+    /* With the library's lock held: copy the values into the shared send area, make the call, and copy the answer
+       out. */
     SVM_Lock();
 
     for (i = 0; i < snd_buf_len; i++) {
@@ -201,6 +233,9 @@ intptr_t DTX_CallUrpc(Uint32 call_id, intptr_t* snd_buf, Sint32 snd_buf_len, int
     return dtx_rpc_rcv_buf[0];
 }
 
+/* Does one round of work for every message link in use, with the library's lock held.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtx.c DTX_ExecServer
 void DTX_ExecServer()  {
     DTX dtx;

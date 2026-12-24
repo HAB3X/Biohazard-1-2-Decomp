@@ -20,6 +20,7 @@
    folder. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -1110,26 +1111,26 @@ s32 count_found_files(void) {
    with its render states.
    Both games. */
 void draw_menu_backdrop(void) {
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     Sprite2D_FillScreenRect(0, 0);
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_BLEND_OP, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_ZWRITE, 0);
 #ifdef VERSION_F2
     queue_menu_background((s32)gUiScreen);
 #else
     queue_menu_background((s32)gUiScreen);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 #endif
     Loading_Request();
 #ifdef VERSION_F2
-    flSetRenderState(0xD, 0);
+    flSetRenderState(RS_BLEND_OP, 0);
 #endif
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
 #ifdef VERSION_F2
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 #endif
 }

@@ -32,6 +32,10 @@ typedef SJMEM_OBJ* SJMEM;
 
 void SJMEM_UngetChunk(SJMEM sjmem, Sint32 id, SJCK* ck);
 
+/* Puts back a stretch of data just taken from a fixed-memory pipe, so it will be given out again. Only the stretch
+   taken last can go back; anything else is reported as an error. In: `id`, the line (1); `ck`, the stretch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_UngetChunk
 void SJMEM_UngetChunk(SJMEM sjmem, Sint32 id, SJCK* ck)  {
     if ((ck->len <= 0) || (ck->data == NULL)) {

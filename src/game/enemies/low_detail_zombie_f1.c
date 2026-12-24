@@ -43,7 +43,7 @@ void LowZombie_UpdateCrowd(Enemy *t) {
     switch (t->act[0]) {
     case 0:
         t->act[0]++;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->moveFlags = 7;
         t->hitShape = NULL;
         t->enemyFlags |= 1;

@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > dog > dog_recoil_and_twitch_f2.c */
-/* The dog thrown back by a hit, and lying down twitching. File 2's copies. */
+/* The dog, File 2: lying on the ground and twitching after it is knocked down.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -17,17 +20,31 @@
 #include "actord.h"
 #include "dog_recoil_and_twitch_f2_decls.h"
 
-/* File 2's copy of Dog_LieDownAndTwitch: lies down (motion 0x24, turned by the motion it fell with), twitching now
-   and then (0x20) until its timer runs out, when it gets up (action 4, step 2). Dead (no time left) it stays down
-   until its set's timer ends, and only the room's owner ends it, unless the set is of kind 2.
-   File 2 only. */
+/* A dog lies on the ground and twitches.
+
+   What the player sees: the dog lies where it fell. Now and then it twitches. A dog that is only stunned gets up when
+   its time is over; a dead dog stays down.
+   When the game runs it: once a frame while the dog is in this step.
+   In: t, the dog. timer1 is how long it stays down; below 0 it is dead. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0     turn the body to suit the animation it fell with, start the lying animation (0x24), forget its targets
+        1     stunned: count down; at 0 get up (action 4, step 2); now and then a twitch (piece 3)
+        2     dead: now and then a twitch (piece 4). It gets up again only when the room's timer for it has ended,
+              on the machine that owns the room, and not when its record is of kind 2
+        3, 4  the twitch (animation 0x20); then back to piece 1 or 2, with 1 to 3 seconds to the next twitch
+        5     back to lying, as piece 2
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy is Dog_LieDownAndTwitch. */
 void Dog_LieDownAndTwitchF2(ActorD *actor) {
     Thing *t = (Thing *)actor;
+    /* Every frame: partners ignore it and nothing can hit it. */
     t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->motion == 0x1A) {
             t->rot[1] -= 0x4000;
         } else if (t->motion == 0x1E) {
@@ -40,7 +57,7 @@ void Dog_LieDownAndTwitchF2(ActorD *actor) {
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
             t->act[2] = 2;
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         t->timer3 = ((random_number(1) % 30) + 30) / gFrameStep;
         break;
@@ -51,7 +68,7 @@ void Dog_LieDownAndTwitchF2(ActorD *actor) {
             t->act[2] = 3;
             Dog_ChangeMotion(t, 0x20, 0.0f);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (--t->timer3 < 0) {
@@ -64,7 +81,7 @@ void Dog_LieDownAndTwitchF2(ActorD *actor) {
                 Dog_StartAction(t, 4, 2);
             }
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
         break;
     case 3:
     case 4:

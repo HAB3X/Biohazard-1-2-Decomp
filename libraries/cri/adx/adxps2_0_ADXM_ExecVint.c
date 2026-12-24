@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* What the CRI libraries do in the vertical blank interrupt.
+/* Does what the library needs at each screen refresh; see ADXPS2_ExecVint.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecVint

@@ -3664,8 +3664,8 @@ game	00684930	207	CurveTask_StepSlotMatrix	C	5A7A60 5436F0
 game	00684C70	212	SceneCurve_StepSlotMatrix	C	5A7A60 5436F0
 game	00684FC0	37	bind_actor_or_common_spk_subtables	C	
 game	00685060	33	lookup_scene_auxiliary_resource_index	C	
-game	006850F0	19	set_bit_in_719628	C	
-game	00685140	20	clear_bit_in_719628	C	
+game	006850F0	19	TimerRunningBit_Set	C	
+game	00685140	20	TimerRunningBit_Clear	C	
 game	00685190	60	Talk_GetEntry	C	
 game	00685280	62	Talk_ResetTables	C	685470
 game	00685380	57	reset_scene_auxiliary_work_pools	C	685470

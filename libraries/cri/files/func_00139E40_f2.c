@@ -12,9 +12,9 @@ Sint32 dvci_filesize_upper(DVG_CI handl);
 Sint32 dvci_getnumtr_lower(DVG_CI handl);
 Sint32 dvci_getnumtr_upper(DVG_CI handl);
 
-/* Answers a request about an open file: the upper or lower half of the 64-bit count of bytes transferred (0xC8, 0xC9)
-   or of the file size (0xCA to 0xCD), or 1 when asked whether the device has 64-bit sizes (0x12B). 0 for anything
-   else.
+/* The game disc device's "anything else" function. In: `obj`, the file or path; `code`, which request: the halves of
+   the 64-bit byte count, the halves of a 64-bit file size, or "do you handle 64-bit sizes" (answer 1). Out: the
+   answer, 0 for an unknown request or no `obj`.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME W1ey5.c dvCiOptFn1

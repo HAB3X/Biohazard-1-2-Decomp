@@ -6,7 +6,8 @@
 typedef int Sint32;
 typedef long int Sint64;
 
-/* value * factor / divident; the largest or smallest number, by sign, when divident is 0.
+/* Works out value times factor divided by divident, with the fraction dropped; the product is held in 64 bits so it
+   cannot overflow. Dividing by 0 gives the largest or the smallest number there is, by the sign the answer would have.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Cuit8.c UTY_MulDiv

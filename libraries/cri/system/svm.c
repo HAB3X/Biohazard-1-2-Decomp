@@ -81,6 +81,10 @@ extern SvmTasFunc svm_tas_func;
 
 void svm_reset_variable(void);
 
+/* Takes CRI's library lock through the function the game registered for that, and counts how deep the lock is held.
+   The kind of lock is noted at the first level, for checking at unlock. In: `type`, the kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c svm_lock
 void svm_lock(int type)  {
     if (svm_cblock.func != 0) {
@@ -92,6 +96,10 @@ void svm_lock(int type)  {
     }
 }
 
+/* Gives CRI's library lock back through the game's registered function. When the last level is given back, the kind
+   must be the kind it was first taken with; a mix-up is reported as an error. In: `type`, the kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c svm_unlock
 void svm_unlock(int type)  {
     if (svm_cbunlock.func != 0) {
@@ -108,21 +116,33 @@ void svm_unlock(int type)  {
 
 void SVM_Lock(void);
 
+/* Gives back the library lock of the ordinary kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_Unlock
 void SVM_Unlock(void)  {
     svm_unlock(SVM_LOCK);
 }
 
+/* Takes the library lock for changing shared values.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_LockVar
 void SVM_LockVar(void)  {
     svm_lock(SVM_LOCK_VAR);
 }
 
+/* Takes the library lock of the "resource" kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_LockSync
 void SVM_LockSync(void)  {
     svm_lock(SVM_LOCK_RSC);
 }
 
+/* Gives back the library lock of the "resource" kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_UnlockSync
 void SVM_UnlockSync(void)  {
     svm_unlock(SVM_LOCK_RSC);
@@ -131,25 +151,41 @@ void SVM_UnlockSync(void)  {
 // src: DW4 src/cri/svm.c SVM_UnlockDev
 void SVM_UnlockDev(void) __asm__("SVM_UnlockRsc");
 
+/* Gives back the library lock taken for using a device.
+   Games: Both games.
+   Versions: Japanese. */
 void SVM_UnlockDev(void)  {
     svm_unlock(SVM_LOCK_DEV);
 }
 
+/* Gives back the library lock of the "other" kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_UnlockThrd
 void SVM_UnlockThrd(void)  {
     svm_unlock(SVM_LOCK_ETC);
 }
 
+/* Gives back the library lock of the "user" kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_UnlockUsr
 void SVM_UnlockUsr(void)  {
     svm_unlock(SVM_LOCK_USR);
 }
 
+/* Says which kind of library lock is held now.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_GetLockType
 int SVM_GetLockType(void)  {
     return svm_lock_type;
 }
 
+/* Reports a library error: builds the message from a format text and values, and hands it to the error function the
+   game registered. The game's function decides what happens next.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_CallErr
 void SVM_CallErr(const char *format, ...)  {
     va_list args;
@@ -163,6 +199,9 @@ void SVM_CallErr(const char *format, ...)  {
     va_end(args);
 }
 
+/* Reports a library error with a ready-made message, through the game's registered error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_CallErr1
 void SVM_CallErr1(const char *msg)  {
     strncpy(svm_errmsg, msg, sizeof(svm_errmsg) - 1);
@@ -171,6 +210,9 @@ void SVM_CallErr1(const char *msg)  {
     }
 }
 
+/* Reports a library error whose message is two texts joined, through the game's registered error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_CallErr2
 void SVM_CallErr2(const char *msg1, const char *msg2)  {
     strncpy(svm_errmsg, msg1, sizeof(svm_errmsg) - 1);
@@ -182,7 +224,8 @@ void SVM_CallErr2(const char *msg1, const char *msg2)  {
 
 void SVM_ItoA(long value, char *buf, long size);
 
-/* Writes "<value1> <value2>"; the second number is limited by a size of 4 less what is written.
+/* Writes two numbers as text with a space between. In: `value1`, `value2`; `buf`, `size`, where to write and the room
+   there.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ItoA2
@@ -195,7 +238,9 @@ void SVM_ItoA2(long value1, long value2, char *buf, long size)  {
     SVM_ItoA(value2, end, 4 - strlen(buf));
 }
 
-/* Registers a server function in the first free slot of its type; returns the slot or -1.
+/* Registers a function for the library to call on each of its regular rounds of one kind (for example, on every screen
+   refresh). In: `svtype`, the kind of round; `func`, `obj`, the function and a value handed to it. Out: the slot it
+   was given, or -1 with an error report when all slots of that kind are taken.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_SetCbSvr
@@ -219,6 +264,10 @@ int SVM_SetCbSvr(int svtype, SvmSvrFunc func, void *obj)  {
     return id == SVM_SVR_NUM ? -1 : id;
 }
 
+/* Takes a registered round function out of its slot. In: `svtype`, the kind of round; `id`, the slot. A slot number
+   out of range is reported as an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_DelCbSvr
 void SVM_DelCbSvr(int svtype, unsigned int id)  {
     if (id >= SVM_SVR_NUM) {
@@ -230,6 +279,11 @@ void SVM_DelCbSvr(int svtype, unsigned int id)  {
     SVM_Unlock();
 }
 
+/* Registers a round function in a slot chosen by the caller. A slot out of range, or one already holding a function,
+   is reported as an error; the function is stored all the same. In: `svtype`, the kind of round; `id`, the slot;
+   `func`, `obj`.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_SetCbSvrId
 void SVM_SetCbSvrId(int svtype, unsigned int id, SvmSvrFunc func, void *obj)  {
     SvmSvr *svr;
@@ -251,6 +305,10 @@ void SVM_SetCbSvrId(int svtype, unsigned int id, SvmSvrFunc func, void *obj)  {
     SVM_Unlock();
 }
 
+/* Registers a function to call at one of the marked points between the library's rounds. In: `id`, the point; `func`,
+   `obj`.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_SetCbBdr
 void SVM_SetCbBdr(int id, SvmFunc func, void *obj)  {
     SVM_Lock();
@@ -259,6 +317,9 @@ void SVM_SetCbBdr(int id, SvmFunc func, void *obj)  {
     SVM_Unlock();
 }
 
+/* Calls the function registered for one of the marked points between rounds, if there is one. In: `id`, the point.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_GotoSvrBorder
 void SVM_GotoSvrBorder(int id)  {
     if (svm_bdr[id].func != 0) {
@@ -266,6 +327,9 @@ void SVM_GotoSvrBorder(int id)  {
     }
 }
 
+/* Registers the game's function for library errors, and a value handed to it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_SetCbErr
 void SVM_SetCbErr(SvmErrFunc func, void *obj)  {
     SVM_Lock();
@@ -274,20 +338,26 @@ void SVM_SetCbErr(SvmErrFunc func, void *obj)  {
     SVM_Unlock();
 }
 
+/* Registers the game's function for taking the library lock.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_SetCbLock
 void SVM_SetCbLock(SvmFunc func, void *obj)  {
     svm_cblock.func = func;
     svm_cblock.obj = obj;
 }
 
+/* Registers the game's function for giving the library lock back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_SetCbUnlock
 void SVM_SetCbUnlock(SvmFunc func, void *obj)  {
     svm_cbunlock.func = func;
     svm_cbunlock.obj = obj;
 }
 
-/* Runs every server function of a type, flagging the type busy around each; returns their results
- * or-ed together.
+/* Runs every function registered for one kind of round, marking that kind as busy around each, and counts the round.
+   In: `svtype`, the kind. Out: the functions' results combined; non-zero when any still has work.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrFunc
@@ -309,6 +379,10 @@ int SVM_ExecSvrFunc(int svtype)  {
     return busy;
 }
 
+/* Runs the one round function in a given slot. A slot out of range is reported as an error. In: `svtype`, the kind of
+   round; `id`, the slot. Out: the function's result, 0 when the slot is empty.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrFuncId
 int SVM_ExecSvrFuncId(int svtype, unsigned int id)  {
     SvmSvr *svr;
@@ -329,47 +403,74 @@ int SVM_ExecSvrFuncId(int svtype, unsigned int id)  {
     return busy;
 }
 
+/* Runs the functions registered for the round made on every screen refresh.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrVint
 int SVM_ExecSvrVint(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_VINT);
 }
 
+/* Runs the functions the game registered for its own round on every screen refresh.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrUsrVsync
 int SVM_ExecSvrUsrVsync(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_USRVSYNC);
 }
 
+/* Runs the library's functions registered for the screen-refresh round.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrVsync
 int SVM_ExecSvrVsync(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_VSYNC);
 }
 
+/* Runs the file system's functions registered for the screen-refresh round.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrVsync1
 int SVM_ExecSvrVsync1(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_FSVSYNC);
 }
 
+/* Runs the functions registered for the file system's round.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrFs
 int SVM_ExecSvrFs(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_FS);
 }
 
+/* Runs the functions registered for the round made from the game's main loop.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrMain
 int SVM_ExecSvrMain(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_MAIN);
 }
 
+/* Runs the library's functions registered for the round made when nothing else needs doing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrMwIdle
 int SVM_ExecSvrMwIdle(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_MWIDLE);
 }
 
+/* Runs the game's functions registered for the round made when nothing else needs doing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrUsrIdle
 int SVM_ExecSvrUsrIdle(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_USRIDLE);
 }
 
-/* matching construct: hand search — the bounds test and the element address are computed before the branch, as retail does
+/* Gives how many rounds of one kind have been run. In: `svtype`, the kind, 0 to 6. Out: the count, 0 for a kind out of
+   range.
+   matching construct: hand search — the bounds test and the element address are computed before the branch, as retail
+   does. In plain words: the code checks the kind and finds the counter first, and only then decides which to return.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_GetExecCount
@@ -384,6 +485,10 @@ int SVM_GetExecCount(int svtype)  {
 
 void svm_reset_variable(void);
 
+/* Starts the part of the library that runs the regular rounds and holds the locks. The first caller clears its
+   records; later callers are only counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_Init
 void SVM_Init(void)  {
     if (svm_init_cnt == 0) {
@@ -392,7 +497,9 @@ void SVM_Init(void)  {
     svm_init_cnt++;
 }
 
-/* Sets *flag to 1 and returns 1 if it was not 1 already, through the host's function when one is set.
+/* Raises a flag and says whether it was down before, as one step no other job can break into. It is how one job claims
+   something. Uses the game's own function for this when one is registered, otherwise the library lock. In: `flag`.
+   Out: 1 when the flag was down (the caller now holds it), 0 when it was already up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_TestAndSet
@@ -414,7 +521,8 @@ int SVM_TestAndSet(int *flag)  {
 
 int SVM_SetCbTestAndSet(SvmTasFunc func);
 
-/* Only clears a function that is not set, so it changes nothing.
+/* Is meant to take away the game's registered flag-claiming function. It calls the setter with 0, and the setter
+   refuses while a function is set, so it changes nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_DelCbTestAndSet
@@ -422,22 +530,38 @@ void SVM_DelCbTestAndSet(void)  {
     SVM_SetCbTestAndSet(0);
 }
 
+/* Takes the library lock of the ordinary kind.
+   Games: Both games.
+   Versions: Japanese. */
+// src: DW4 src/cri/svm.c SVM_Lock
 void SVM_Lock(void) {
     svm_lock(1);
 }
 
+/* Takes the library lock of the "resource" kind.
+   Games: Both games.
+   Versions: Japanese. */
 void SVM_LockRsc(void) {
     svm_lock(4);
 }
 
+/* Takes the library lock of the "thread" kind.
+   Games: Both games.
+   Versions: Japanese. */
 void SVM_LockThrd(void) {
     svm_lock(5);
 }
 
+/* Takes the library lock of the "other" kind.
+   Games: Both games.
+   Versions: Japanese. */
 void SVM_LockEtc(void) {
     svm_lock(1000);
 }
 
+/* Gives back the library lock taken for changing shared values.
+   Games: Both games.
+   Versions: Japanese. */
 void SVM_UnlockVar(void) {
     svm_unlock(2);
 }

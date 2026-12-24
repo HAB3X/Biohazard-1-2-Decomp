@@ -48,7 +48,7 @@ void Enemy30_Init(Enemy *t) {
     FlightView *v = (FlightView *)t;
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->shadow = 1;
     t->unkF0 = 1.0f;
     t->unkC80 = 0;
@@ -58,7 +58,7 @@ void Enemy30_Init(Enemy *t) {
     t->postureQuat = *D_0023AC40[0];
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->unk190 = 0x20FFFF;
     t->unk194 = 0;
     t->unk551 = 3;
@@ -80,14 +80,14 @@ void Enemy30_Init(Enemy *t) {
         t->act[0] = 5;
         t->act[1] = 0;
         v->entered = 0;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
     }
     Enemy_StartMotion(t, 0, 0.0f, 0.0f);
     t->act[2] = 0;
     t->act[3] = 0;
     Enemy_ForgetTargets(t);
     Enemy30_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* The height above the landing threshold and then the playback rate share a field.
@@ -123,7 +123,7 @@ static inline void start_flight(Enemy *t, FlightView *v, Vec3 *step) {
    dead, and records the change.
    Both games. */
 static inline void reset_flight_record(Enemy *t, FlightView *v) {
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     set_category_scale(t);
     t->hp = t->maxHp;
     t->knockDown = 0;
@@ -147,10 +147,10 @@ void Type30_BallisticEntry(Enemy *t) {
     FlightView *v = (FlightView *)t;
     Vec3 step = D_006DAD50;
 
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 6);
         start_flight(t, v, &step);
         set_flight_rate(t, v);
@@ -159,11 +159,11 @@ void Type30_BallisticEntry(Enemy *t) {
     case 1:
         move_in_flight(t, v);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->unk170;
             switch_motion_with_action_blend(t, 7);
         } else {
-            Actor_AdvanceMotionTracks(t, v->rate);
+            Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
         }
         break;
     case 2:
@@ -186,10 +186,10 @@ void Type30_JumpAndAttach(Enemy *t) {
     if (!t->target) {
         return;
     }
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->contactFlags &= 0xFE;
         switch_motion_with_action_blend(t, 6);
         Sound_StartFromBank(t, 0x15, 1);
@@ -200,7 +200,7 @@ void Type30_JumpAndAttach(Enemy *t) {
     case 1:
         move_in_flight(t, v);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->unk170;
             t->contactFlags |= 1;
             switch_motion_with_action_blend(t, 7);
@@ -209,7 +209,7 @@ void Type30_JumpAndAttach(Enemy *t) {
                 (s8)Type30_PickFreeSlot(t)) {
                 set_action_and_step_keeping_previous(t, 2, 1);
             }
-            Actor_AdvanceMotionTracks(t, v->rate);
+            Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
         }
         break;
     case 2:
@@ -229,20 +229,20 @@ void Enemy30_PlaceSlotsOnBones(Enemy *t);
    Both games. */
 static inline void update_attachment(Enemy *t, Enemy *target) {
     if ((u8)Char_CannotBeDisturbed(target)) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
     } else if (target->act[0] == 3 && target->act[1] == 0x41) {
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         set_action_and_step_keeping_previous(t, 3, 2);
         t->act[2] = 10;
         t->attacker = target;
     } else if (FIELD(target, u8, VER(0x54F, 0x54B)) == 0xA0 ||
                (FIELD(target, u8, VER(0x54F, 0x54B)) == 0x90 && target->hitStrength == 2)) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
     } else if (t->timer0 < 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
     } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         } else if (t->timer1 % 5 == 0) {
             t->contactFlags &= 0xFE;
             Sound_StartFromBank(t, 0x14, 1);
@@ -264,15 +264,15 @@ void Type30_LatchAndRelease(Enemy *t) {
         return;
     }
     if (t->act[2] < 2) {
-        t->moveFlags |= 1;
+        t->moveFlags |= 1; /* for this frame: walls do not stop it */
     }
-    t->noFloor = 1;
-    t->enemyFlags |= 0x201;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 8);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 10;
         t->timer0 = 25;
         v->targetKindPlusOne = (t->act[3] >> 4) & 0xF;
@@ -283,7 +283,7 @@ void Type30_LatchAndRelease(Enemy *t) {
         update_attachment(t, target);
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->rot[1] += 0x8000;
         t->rot[0] = 0;
         switch_motion_with_action_blend(t, 6);
@@ -299,11 +299,11 @@ void Type30_LatchAndRelease(Enemy *t) {
     case 3:
         move_in_flight(t, v);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->unk170;
             switch_motion_with_action_blend(t, 7);
         } else {
-            Actor_AdvanceMotionTracks(t, v->rate);
+            Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
         }
         break;
     case 4:
@@ -562,19 +562,19 @@ void Type30_LeapAtTarget(Enemy *t) {
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(t, 5);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2: {
         f32 dur;
 
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         t->timer3 = 0;
         dur = derive_ballistic_duration_and_step(t, (&heights.x)[t->act[3]],
                                                                                            7.0f);
@@ -589,12 +589,12 @@ void Type30_LeapAtTarget(Enemy *t) {
         break;
     }
     case 3:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         Vec3_Add(t->pos, t->pos, &v->velocity.x);
         v->velocity.y -= t->accel[1];
         floorY = t->floorY;
         if (Actor_AdvanceMotionTracks(t, v->rate) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         } else if (t->motionTracks[0].frame >= 14.0f) {
             if (t->timer3 == 0) {
                 t->timer3 = 1;
@@ -608,13 +608,13 @@ void Type30_LeapAtTarget(Enemy *t) {
                     return;
                 }
                 if (25.0f + floorY >= t->pos[1]) {
-                    t->act[2]++;
+                    t->act[2]++; /* on to the next piece */
                 }
             }
         }
         break;
     case 4:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->pos[1] = t->floorY;
         t->contactFlags |= 1;
         switch_motion_with_action_blend(t, 7);
@@ -639,12 +639,12 @@ void Type30_FallFromTarget(Enemy *t) {
 
     switch (t->act[2]) {
     case 10:
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         t->act[2] = 0;
         /* fall through */
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         if (partner != NULL) {
             t->rot[1] = Enemy_GetBearingToPlayer(t, partner->kind);
             PointToPoint(&diff.x, t->pos, partner->pos);
@@ -678,14 +678,14 @@ void Type30_FallFromTarget(Enemy *t) {
         switch_motion_with_action_blend(t, 13);
         break;
     case 1:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         v->velocity.y -= t->accel[1];
         Vec3_Add(t->pos, t->pos, &v->velocity.x);
         if (--t->timer1 < 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks(t, v->rate);
+        Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {

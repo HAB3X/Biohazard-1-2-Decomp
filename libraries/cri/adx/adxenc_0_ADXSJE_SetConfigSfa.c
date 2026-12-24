@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 
-/* Sets the channels, the sample rate and the sample count, and the 284-byte header movie sound has.
+/* Sets a packer up for a movie's sound track: the channels, sampling rate and length, and the 284-byte header movie
+   sound uses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetConfigSfa

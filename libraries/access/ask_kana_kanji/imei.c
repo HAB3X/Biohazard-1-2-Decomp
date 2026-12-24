@@ -11,7 +11,7 @@
 
 #define ELEN(p) (((p)[0] + ((p)[1] << 8)) & 0xFFFF)
 
-/* Returns the end of the page's entries: the first one of length 0.
+/* Finds the end of a dictionary page's entries: the first entry whose length is 0. In: `p`, the page. Out: that place.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002419B0
@@ -26,7 +26,9 @@ u8 *end_page(u8 *p) {
     return p;
 }
 
-/* Moves the bytes from from up to end by d, up or down.
+/* Moves a stretch of bytes inside a dictionary page up or down, to open a gap or close one. In: `from`, `end`, the
+   stretch; `d`, how far (positive is up). Moving up copies from the last byte backwards, so nothing is overwritten
+   before it is copied.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241A00

@@ -3,6 +3,7 @@
 /* DEMO.BIN, File 2 only: the movie subtitles of the Collection (loading their files and showing them frame by frame)
    and the card message box. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "options.h"
 #include "collection.h"
 #include "demoui.h"
@@ -336,13 +337,13 @@ void CardMessageBox_Draw(CardMsgWork *w) {
     tex = rescache_lookup_current(0xC);
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         for (p = D_00568AE0, i = 0; i < 15; i++) {
             s = *p;

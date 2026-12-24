@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > player > push and scripted > align_wait_then_move_f2.c */
-/* Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands. */
+/* Characters, File 2: walk to a spot, wait there, then walk on.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,11 +19,23 @@
 #include "task.h"
 #include "align_wait_then_move_f2_decls.h"
 
-/* Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands.
-   File 2 blends motion 0x2051 in from 16 frames back for character type 2 and 8 for the others.
-   File 2 only. */
+/* A character walks to a set spot and heading, waits there, then walks on a set distance and stands.
+
+   What the player sees: the character steps into place, pauses, walks forward a little and stops.
+   When the game runs it: once a frame while the character is in this step.
+   In: o, the character. standPos and standHeading are the spot; unkAEA the wait in frames (0: no wait); walkOn the
+   distance to walk after. Out: nothing; at the end it stands in the normal action.
+
+   The pieces, by the number in act[3]:
+        0, 1  walk to the spot (Char_StepToDoorSpot)
+        2     snap exactly onto the spot; with a wait, start the standing animation
+        3     wait
+        4     walk on until the distance is covered; then stand
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
-    o->moveFlags |= 0xD;
+    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[3] = 0;
@@ -28,9 +43,9 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
     switch (o->act[3]) {
     case 0:
         o->act[3]++;
-        o->motionKind = 0x38;
+        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
         o->unkD10[0] = 1;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -41,14 +56,15 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
     case 1:
         if (Char_StepToDoorSpot(o, 0)) {
             o->act[3] = 2;
-            o->motionKind = 0x40;
+            o->motionKind = 0x40; /* what others see it doing: number 0x40 (not named yet) */
         }
         break;
     case 2:
-        o->motionKind = 0x40;
+        o->motionKind = 0x40; /* what others see it doing: number 0x40 (not named yet) */
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
         o->unk92 = o->moveHeading;
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2] = 0;
         o->moveSum[2] = o->walkOn;
@@ -58,9 +74,9 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
             break;
         }
         o->act[3]++;
-        /* File 2 blends in from 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
+        /* The standing animation starts 16 frames back for character type 2 and 8 for the others. */
         Char_StartMotion(o, 0x2051, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 3:
         if (o->timer0 == 0) {
@@ -68,21 +84,22 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
         } else {
             o->timer0--;
         }
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     case 4:
         Char_StepWalk(o);
         o->moveSum[2] -= o->rootMove[2];
         if (o->moveSum[2] <= 0.0f) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
     }

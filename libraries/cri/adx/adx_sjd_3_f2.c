@@ -11,7 +11,7 @@
 #include "cri/adx_bahx.h"
 #include "cri/adx_bsc.h"
 
-/* Sets the stream joint the data comes from, also for the AHX and AC-3 parts.
+/* Sets the pipe a sound decoder takes its packed data from, and tells the AHX and AC-3 parts about it too.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_SetInSj
@@ -21,7 +21,7 @@ void ADXSJD_SetInSj(ADXSJD sjd, SJ sj) {
     ADXB_SetAc3InSj(sjd->adxb, sj);
 }
 
-/* The sample rate of the data.
+/* Gives the sampling rate of the sound a decoder is working on.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetSfreq
@@ -29,7 +29,7 @@ Sint32 ADXSJD_GetSfreq(ADXSJD sjd) {
     return ADXB_GetSfreq(sjd->adxb);
 }
 
-/* How many samples of one channel a block holds.
+/* Gives how many sound values of one channel a block of the decoder's sound holds.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetBlkSmpl

@@ -5,7 +5,7 @@
 
 int dvci_getfilesize32(const char *fname);
 
-/* The size of a file on the disc, as a 32-bit number.
+/* Gives the size of a file on the disc as a 32-bit number, by asking the disc device.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/ax_rna.c AXRNA_EntryErrFunc

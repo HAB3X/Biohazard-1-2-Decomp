@@ -25,10 +25,10 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 /* Starts motion 0x2A and clears the actor's counters, then picks its next action when the animation ends.
    File 1 only. */
 void Licker_ReviveA(Thing *o) {
-    o->moveFlags |= 4;
+    o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x2A, 0.0f);
         gEnemySetTimer[o->set] = 0xFF;
         if (o->hp <= 0) {
@@ -48,10 +48,10 @@ void Licker_ReviveA(Thing *o) {
 /* Starts motion 0x2E and clears the actor's counters, then picks its next action when the animation ends.
    File 1 only. */
 void Licker_ReviveB(Thing *o) {
-    o->moveFlags |= 4;
+    o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x2E, 0.0f);
         gEnemySetTimer[o->set] = 0xFF;
         if (o->hp <= 0) {
@@ -71,12 +71,12 @@ void Licker_ReviveB(Thing *o) {
 /* Starts motion 0x2B, then moves the actor to action 4, substate 8 or 3 by a saved flag when the animation ends.
    File 1 only. */
 void Licker_CollapseA(Thing *o) {
-    o->noHitTimer = 0xFF;
-    o->enemyFlags |= 0x201;
-    o->moveFlags |= 4;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    o->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x2B, 0.0f);
         break;
     case 1:
@@ -94,12 +94,12 @@ void Licker_CollapseA(Thing *o) {
 /* Starts motion 0x2F, then moves the actor to action 4, substate 8 or 7 by a saved flag when the animation ends.
    File 1 only. */
 void Licker_CollapseB(Thing *o) {
-    o->noHitTimer = 0xFF;
-    o->enemyFlags |= 0x201;
-    o->moveFlags |= 4;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    o->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x2F, 0.0f);
         break;
     case 1:
@@ -122,9 +122,9 @@ void Licker_ChaseWithMotion6(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 6, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (o->prevAct[0] != 1 || o->prevAct[1] != 5) {
             Enemy_UpdateChaseGoal(o, 0);
         } else {
@@ -144,7 +144,7 @@ void Licker_ChaseWithMotion6(Thing *o) {
                 Enemy_UpdateChaseGoal(o, 1);
             }
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -161,9 +161,9 @@ void Licker_ChaseWithMotion7(Thing *o) {
 
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 7, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         if (o->prevAct[0] != 1 || o->prevAct[1] != 6) {
             Enemy_UpdateChaseGoal(o, 0);
         } else {
@@ -183,7 +183,7 @@ void Licker_ChaseWithMotion7(Thing *o) {
                 Enemy_UpdateChaseGoal(o, 1);
             }
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:

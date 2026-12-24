@@ -19,7 +19,7 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Frees a filter entry by clearing it.
+/* Frees a rebuild worker by clearing it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_destroy

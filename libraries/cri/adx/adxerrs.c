@@ -13,7 +13,7 @@ char adxerr_msg[256] = {0};
 extern char adxerr_digits[32];
 extern char D_0021B8A8[];
 
-/* Clears the message and the error function.
+/* Starts the sound library's error path: no message, no error function.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_Init
@@ -23,7 +23,7 @@ void ADXERR_Init(void) {
     adxerr_obj = 0;
 }
 
-/* Clears the message and the error function.
+/* Shuts the sound library's error path down: no message, no error function.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_Finish
@@ -33,7 +33,8 @@ void ADXERR_Finish(void) {
     adxerr_obj = 0;
 }
 
-/* Registers the function errors go to, for the server manager (SVM) as well.
+/* Registers the game's function for sound library errors, and a value handed to it. The round-and-lock part's errors
+   go to the same function.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_EntryErrFunc
@@ -43,7 +44,8 @@ void ADXERR_EntryErrFunc(AdxErrFunc func, void *obj) {
     SVM_SetCbErr(func, obj);
 }
 
-/* Reports an error: to the registered function and to the server manager.
+/* Reports a sound library error: keeps the message (up to 255 characters) and hands it to the game's registered
+   function and to the round-and-lock part's error path.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_CallErrFunc1
@@ -55,7 +57,7 @@ void ADXERR_CallErrFunc1(const char *msg) {
     SVM_CallErr(adxerr_msg);
 }
 
-/* Reports an error made of two texts, one after the other.
+/* Reports a sound library error whose message is two texts joined.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_CallErrFunc2
@@ -68,7 +70,8 @@ void ADXERR_CallErrFunc2(const char *code, const char *msg) {
     SVM_CallErr(adxerr_msg);
 }
 
-/* Meant to write value in decimal to dst.
+/* Is meant to write a number as decimal text for an error message. Because of the bug noted inside, the text comes
+   out empty.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_ItoA
@@ -96,7 +99,8 @@ void ADXERR_ItoA(int value, char *dst, int size) {
     dst[i] = 0;
 }
 
-/* Meant to write two numbers with a space between them.
+/* Is meant to write two numbers with a space between, for an error message. See the bug notes inside and in
+   ADXERR_ItoA.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_ItoA2

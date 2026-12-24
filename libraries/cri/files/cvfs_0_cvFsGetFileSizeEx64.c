@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* The size of a file in 64 bits, with an argument passed on to the device.
+/* Asks how big a file is as a 64-bit number, with one extra value passed on to the device. Out: the size, 0 when the
+   device is not found or cannot say.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeEx64

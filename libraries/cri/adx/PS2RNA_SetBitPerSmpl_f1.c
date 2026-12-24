@@ -10,7 +10,8 @@ extern char D_0021F560[];
 
 void scePrintf(const char *fmt, ...);
 
-/* Reports any sample size other than 16 bits as not supported.
+/* Would set how many bits each sound value has. This output handles only 16; anything else is reported for developers
+   as not supported.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME sK107.c PS2RNA_SetBitPerSmpl

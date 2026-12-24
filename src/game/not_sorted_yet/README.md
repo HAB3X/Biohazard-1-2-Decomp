@@ -125,13 +125,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_FloorUnder` | Puts o's floor under the spot at, keeping o where it is |
-| `Vec_AddTo` | Adds two vectors into d |
-| `Char_WalkToSpotThenSlideActions13And47` | Action 0x13 or 0x47 at a door spot, like Char_WalkToSpotThenSlideWithDoorMotion: (0) walks to its stand spot (unless within 40), (1) plays the door motion for ... |
-| `Char_WalkToSpotThenSlideWithDoorMotion` | Action 0x3B or 0x14 at a door spot (motion kind 0xB): (0) walks to its stand spot (unless within 40), (1) plays the door motion for the action, works out where ... |
-| `Char_FallDownLieAndGetUp` | Being knocked down (motion kind 0x28): (0-2) falls with the motion for its condition, unless already lying in 0x1043 or 0x1044, and then lies in 0x1043; (10) ... |
-| `Char_ClimbToDoorLevelThenPlayAction` | Actions 0x35, 0x5E and 0x63 (motion kind 0x1A): from the door spot it climbs or drops to 50 above it for door action 0xE, cycling motion 0x205D up or 0x205E ... |
-| `Char_WalkToSpotThenPlayThreeMotions` | Action one, step 0x12 (motion kind 7): walks to its spot (unless within 40), plays D_006FBAD0 sliding where its root travel takes it, then D_006FBAD8 until it ... |
+| `Char_FloorUnder` | Looks up the floor under another place for a character, without moving the character |
+| `Vec_AddTo` | Adds two sets of three numbers: d = a + b |
+| `Char_WalkToSpotThenSlideActions13And47` | Normal action, steps 0x13 and 0x47: the character walks to its spot and plays one long animation there |
+| `Char_WalkToSpotThenSlideWithDoorMotion` | Normal action, steps 0x14 and 0x3B: the character walks to its spot and plays one long animation there, with no shadow |
+| `Char_FallDownLieAndGetUp` | A character falls down, lies there, and gets up |
+| `Char_ClimbToDoorLevelThenPlayAction` | Normal action, steps 0x35, 0x5E and 0x63: the character climbs up or down to the level of a door spot, then plays the step's animation |
+| `Char_WalkToSpotThenPlayThreeMotions` | Normal action, step 0x12: the character walks to its spot and plays three animations in a row |
 
 ### [character_common_work.c](character_common_work.c)
 
@@ -212,7 +212,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Coll_CellTriangleBlocksSegment` | Tells whether a triangle of a cell's list (of the wanted kinds) blocks the segment from-to; gives the blocker's kind (0xFF for none) |
 | `Coll_GetPairKind` | What kind of pair a and b are: 0 player on enemy, 1 enemy on player, 2 two players, 3 two enemies; 0x63 anything else |
 | `Coll_Grid1CellsOnSegment` | The cells of grid 1 the segment from-to crosses (in x/z), in order, without repeats; out ends with 0 |
-| `Coll_AnyTriangleBlocksSegment` | Tells whether any triangle of a cell's list blocks the segment from-to; kind 0xFF means any kind and skip is a kind to ignore |
+| `Coll_AnyTriangleBlocksSegment` | Tells whether any triangle of a cell's list blocks the segment from-to; kind 0xFF is any kind and skip is a kind to ignore |
 | `Grid_FirstTriangleHit` | Casts the segment from-to through the second collision grid and stops at the first cell that has a hit; returns how many cells hit |
 | `Coll_IsLineBlocked` | Whether anything of kind (0xFF: any) other than skip blocks the line from-to |
 | `Zone_FindFacedBoxSide` | Which side of zone's box (its corners' x and z extent) a character at pos facing yaw reaches first: 2 or 8 for the high or low x side, 1 or 4 for the high or ... |
@@ -261,7 +261,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 | Function | What it does |
 |---|---|
-| `Effect_SpawnTableHitWithSound` | Makes the hit effect D_006D7BD0 gives a contact kind (below 0x44, in File 2 0x48) at pos, following arg1 as a matrix: none for -1; 0x2F moved up to 32 across ... |
+| `Effect_SpawnTableHitWithSound` | Shows the effect for one kind of contact (a hit, a splash) and plays its sound |
 
 ### [contact_sweep_segment_f1.c](contact_sweep_segment_f1.c)
 
@@ -458,11 +458,11 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_SendChangedMessage` | In an online game, tells the other players about an enemy (event se; 0 means none) when its message has something new |
+| `Enemy_SendChangedMessage` | In an online game, tells the other players about an enemy (event se; 0: none) when its message has something new |
 | `EnemySet_MoveThroughLinkAndTell` | Moves an enemy's set entry to the room and place a door link leads to (a point of that room's route, or where it was when there is none) and tells the other ... |
 | `Enemy_TellOthersFlag` | In an online game, queues a four-byte message (3, m) about an enemy set for this machine's player, unless the enemy is scripted |
 | `Enemy_SendScenarioMessageOnce` | Once for each enemy (when its enemy set is run by this machine), tells the other players one of four messages (0 to 3) taken from a table for the scenario |
-| `Knockback_StartRandomPair` | Sets up an enemy's two knockbacks to wait 2 frames, with arguments from one of four pairs picked at random (0xFF means none) |
+| `Knockback_StartRandomPair` | Sets up an enemy's two knockbacks to wait 2 frames, with arguments from one of four pairs picked at random (0xFF is none) |
 | `Quat_AlignToAxis` | Builds the turn that lines a direction up with a fixed axis: kind 1 is one turn, kind 2 two turns multiplied together, any other kind is no turn |
 | `Quat_FromDirections` | Builds the turn that carries direction a onto direction b (from the normalised sum of the two, their outer and inner products) |
 | `Enemy_HasTouchedCharacter` | Tells whether the character that an enemy has touched still exists (the second one it touched, or the first when there is no second) |
@@ -641,7 +641,7 @@ Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereO
 | `InteractionJob_ResumeOrCancel` | Moves an interaction job on to its saved step while the character is still valid; otherwise clears its flag, releases its claim and ends the job (in File 2's ... |
 | `InteractionJob_FinishForPlayer` | Finishes this player's interaction job when it is the one of kind 6 in the third job slot, marking it as answered |
 | `Job_SpawnPoseShot` | Creates a pose shot at a fixed place and ends the job |
-| `Job_SpawnListedEffects` | Makes the effects that the job's five numbers name (0 means none) from three tables, then ends the job |
+| `Job_SpawnListedEffects` | Makes the effects that the job's five numbers name (0: none) from three tables, then ends the job |
 | `Job_FinishPose` | Ends a pose job: starts reaction 0 for the character when needed, clears the job's two player flags and frees the job |
 | `PoseJob_FinishForPlayer` | Finishes this player's pose job when it is the one of kind 12 in the first job slot, marking it as answered |
 | `PoseJob_ResumeOrCancel` | Moves a pose job on to its saved step while the character is still valid; otherwise clears the job's two flags and ends it |
@@ -904,7 +904,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Char_RemoveFromPlayC` | The same as Char_RemoveFromPlayA (the third of three identical copies) |
 | `Effect_FindByKind` | Finds the first effect with the given kind in the list; NULL when there is none |
 | `Characters_StepMoveAll` | Runs the collision step on the eight players' characters and every computer-run character, then puts the enemies onto the floor |
-| `Actor_ClearContactsAndQueueShape` | Clears a character's hits for the frame and, unless it is still in its no-hit wait (255 means never), lists it among the hit targets when it has a hit shape |
+| `Actor_ClearContactsAndQueueShape` | Clears a character's hits for the frame and, unless it is still in its no-hit wait (255: never), lists it among the hit targets when it has a hit shape |
 | `func_005B14E0` | Calls func_005B1210 with 1.0 |
 | `Effect_SpawnWithCounter` | Spawns an effect by id with the given matrix, offset and counter |
 | `Enemy_StepWithInterest10` | Updates the enemy's interest in the players (reach 10), then runs the function for its current step |
@@ -1056,7 +1056,7 @@ Drafts that do not match the game yet: `Job_AskThenSwapCameras`, `Job_AskYesNoSe
 
 | Function | What it does |
 |---|---|
-| `Job_SpawnShotAndEffectsFromTables` | Places the job's first pose shot and its four optional effects from fixed tables (0xFF means none), then ends the job |
+| `Job_SpawnShotAndEffectsFromTables` | Places the job's first pose shot and its four optional effects from fixed tables (0xFF: none), then ends the job |
 | `Job_SlideTwoDoorSlots` | A job that slides two room models (door slots) in two moves each: it starts one child task per model, waits for each move to end (with a render-mask bit set ... |
 | `Job_ReturnPlayerFromZone` | A job for six rooms: it takes the room's kind-1 zone, remembers the zone's facing, position and scale as the character's return spot (reaction 29); once the ... |
 

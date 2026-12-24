@@ -6,7 +6,7 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* 1 when an added device's name starts with the len characters of devname.
+/* Says whether an added device's name starts with the first `len` characters of a name. Out: 1 when one does.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c isExistDev

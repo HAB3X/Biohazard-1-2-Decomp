@@ -8,16 +8,14 @@
 
 /* Enables redirection (up to count times) through option 3, or 4 if flag
    is set. */
-/* Points a connection at a new address after the server answered "this page has moved". In: `uri`, the new address;
-   `flag`, set when it is a proxy's address. Out: 0, or -1.
-   Detail: Returns a NULL-terminated array with copies of the values of the "Location" headers (case-insensitive) of
-   the response.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Points a connection at a new address, for following a server's "this page has moved" answer. It also marks the
    connection so the next request asks for a fresh copy (see prepare_headers). In: `conn`; `uri`, the new address;
    `flag`, which of two address settings to change (3 when 0, 4 otherwise; likely: the page's address and the proxy's).
    Out: 0, or -1 on failure.
+   Points a connection at a new address after the server answered "this page has moved". In: `uri`, the new address;
+   `flag`, set when it is a proxy's address. Out: 0, or -1.
+   Detail: Returns a NULL-terminated array with copies of the values of the "Location" headers (case-insensitive) of
+   the response.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPSetRedirection

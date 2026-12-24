@@ -9,8 +9,8 @@ typedef struct M2vObj M2vObj;
 
 extern void (*m2vapi_DecodePicAtr)(M2vObj *hn, struct SfdSj *sj);
 
-/* Reads the headers up to the next picture from the stream sj, when the M2V decoder is installed. (DW4's header
-   gives it an int result; no caller here uses one, and without the decoder none is set.)
+/* Reads a movie's headers up to the next picture from a pipe of movie data. It only passes the call on to the movie
+   header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx

@@ -31,8 +31,9 @@ struct AdxfHandle {
 
 void adxf_CloseSjStm(AdxfHandle *adxf);
 
-/* One server step of a file: takes over the state of its stream, counts the sectors read, and tidies up when the
-   read ends or a requested stop has happened.
+/* Does one round of work for an open file: takes over the state of its disc reader, counts the blocks read so far,
+   and tidies up when the read has ended or failed. A "stop without waiting" request is finished off here once the
+   reader has stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ExecOne

@@ -70,6 +70,10 @@ void SVM_SetCbLock(void (*func)(void*), void* object);
 
 void SVM_SetCbUnlock(void (*func)(void*), void* object);
 
+/* Clears the round-and-lock part's records: the busy marks, the game's lock functions, the round counts and the
+   flag-claiming function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/svm.c svm_reset_variable
 void svm_reset_variable()  {
     Sint32 i;
@@ -88,6 +92,10 @@ void svm_reset_variable()  {
     svm_test_and_set_callback = NULL;
 }
 
+/* Counts one user of the round-and-lock part out. When the last one leaves, its records are cleared, the error
+   function included.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/svm.c SVM_Finish
 void SVM_Finish()  {
     svm_init_level -= 1;
@@ -98,6 +106,10 @@ void SVM_Finish()  {
     }
 }
 
+/* Registers the game's own function for claiming a flag in one unbreakable step. Out: 1 when registered; 0 when one is
+   already set, which is left as it is.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/svm.c SVM_SetCbTestAndSet
 Sint32 SVM_SetCbTestAndSet(Sint32 (*callback)())  {
     if (svm_test_and_set_callback != NULL) {

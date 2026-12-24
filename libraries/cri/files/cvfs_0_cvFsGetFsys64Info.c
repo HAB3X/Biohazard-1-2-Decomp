@@ -7,7 +7,8 @@
 
 extern char cvFsGetFsys64Info_1_handle_error[];
 
-/* Asks a file's device about its 64-bit support; 0 when the device cannot tell.
+/* Asks an open file's device whether it handles 64-bit file positions. Out: the device's answer, 0 when it cannot say
+   or there is no record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFsys64Info

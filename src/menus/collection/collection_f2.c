@@ -8,6 +8,7 @@
    CollectionChoice_RunTask is the earlier choice screen. Unlocks and subtitles are in collection_unlocks_f2.c and
    collection_subtitles_f2.c. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "options.h"
 #include "collection.h"
 #include "demoui.h"
@@ -216,13 +217,13 @@ void CollectionChoice_Draw(void) {
         }
         tex = rescache_lookup_current(0xC);
         if (tex != 0) {
-            flSetRenderState(0xD, 0);
-            flSetRenderState(0x5F, 5);
-            flSetRenderState(0x60, 0);
-            flSetRenderState(0x63, 0);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_BLEND_OP, 0);
+            flSetRenderState(RS_ALPHA_TEST, 5);
+            flSetRenderState(RS_ALPHA_REF, 0);
+            flSetRenderState(RS_TEX_FILTER, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             set_blend_mode(4, 5);
             for (p = D_005685E0, i = 0; i < 15; i++) {
                 s = *p;
@@ -969,17 +970,17 @@ void CollectionEntry_DrawText(void);
    step 4 the entry's 3D parts, the arrows and the entry's text, and unless hidden the frame.
    File 2 only. */
 void CollectionPreview_Draw(void) {
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_collection_layout_spritesF2(D_0056734A, D_00567250, 1, 0x40FFFFFF);
     Shop_DrawTitle(gShopWork);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     draw_collection_layout_spritesF2(D_00567480, D_00567250, 4, 0xFF000000);
     if (gCollectionWork->step == 4) {
         Viewer_DrawCharacters();
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     Sprite2D_FillScreenRect(0, 0);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     if (gCollectionWork->unk3D != 2) {
         draw_collection_layout_spritesF2(D_00567320, D_00567250, 3, -1);
         switch (gCollectionWork->unk3C) {
@@ -1311,14 +1312,14 @@ static void CollectionPicture_PrepareSlot(s32 slot) {
 void CollectionPicture_DrawPackets(void) {
     if (gCollectionWork->unk2240 != 0) {
         begin_render_pass_once();
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x6C, 0);
-        flSetRenderState(0xD, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_ZWRITE, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
         set_blend_mode(4, 5);
         flPS2DmaAddQueue(gCollectionWork->queue[gCollectionWork->queueSide] & 0x0FFFFFFF, flPs2VIF1Control);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
         gCollectionWork->queueSide ^= 1;
         flPS2DmaWait();
     }

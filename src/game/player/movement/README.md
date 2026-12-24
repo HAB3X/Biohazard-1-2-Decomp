@@ -29,7 +29,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_CheckMarkRunAim` | For Mark (character 1) when he is our own player: starts action 2 at step 0x15 (File 2: 0x1F), sub-step 1 set to 10, when run and an aim button (0x40 or 0x400) ... |
 | `Char_CheckObstacle` | File 2 still differs |
 | `Char_CheckZonesAndIdle` | What a character does where it stands: touches the zones around it, starts a pending reaction or door (a pending door in motion 0x16 starts step 0xDD when it ... |
-| `Char_CheckTurn` | Starts a turn from the turn buttons (8 turns left, 4 right) with the entries of step set `set`. Standing: turns while a button is held |
+| `Char_CheckTurn` | Starts a turn from the turn buttons (4 turns left, 8 right) with the entries of step set `set`. Standing: turns while a button is held |
 | `Char_CheckStandActions` | Step table entries 0 and 0x46 (standing): the first of a player's possible actions that starts |
 | `Char_CheckConditionChange` | Starts step 0x62 (the change of condition) when the character's condition is not the one its motion started with |
 | `Char_HandleJointRequest` | Takes a pending joint action request (unkC64 2; unkC65 says which of kinds 1 to 4) and reacts |
@@ -38,11 +38,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_ChooseActionTurningWalking` | Step table entries 4 and 5 (turning while walking): the checks of walking, with the turn while walking before turning and the resume of walking last |
 | `Char_ChooseActionRunning` | Step table entry 6 (running) |
 | `Char_ChooseActionTurningRunning` | Step table entries 7 and 8 (turning while running): the checks of running, with the stop before turning and the resume of running last |
-| `Char_CheckWalkTurn` | Forward is let go while walking: turns on the spot to the left (8) or right (4) with the entry of the floor's step set, unless a status flag is set (File 1 ... |
+| `Char_CheckWalkTurn` | Forward is let go while walking: turns on the spot to the left (4) or right (8) with the entry of the floor's step set, unless a status flag is set (File 1 ... |
 | `Char_CheckResumeWalk` | With forward held, goes on walking: action 1, step 3 at sub-step 1 |
 | `Char_CheckResumeRun` | With forward held, goes on running: action 1, step 6 at sub-step 1 |
-| `Char_CheckStopTurn` | While running: when forward is let go, turns on the spot to the left (8) or right (4) with the entry of the floor's step set or, with no turn held, ends the ... |
-| `Char_CheckTurnPressed` | Starts the turn on the spot (entry 1 for a pressed 8, entry 2 for a pressed 4) of step set `set`. Returns 1 when a turn button was pressed |
+| `Char_CheckStopTurn` | While running: when forward is let go, turns on the spot to the left (4) or right (8) with the entry of the floor's step set or, with no turn held, ends the ... |
+| `Char_CheckTurnPressed` | Starts the turn on the spot (entry 1 for a pressed left, 4, and entry 2 for a pressed right, 8) of step set `set`. Returns 1 when a turn button was pressed |
 | `Char_CheckTurnReleased` | With both turn buttons (4 and 8) let go, ends the move: sub-step 1 set to 0xFF. Returns 1 when it did |
 | `Char_CheckZonesInStep16` | Step table entry 0x16: for a player, runs Char_CheckZonesAndIdle |
 | `Char_ChooseActionQuickTurning` | Step table entry 0x15 (the quick turn that Char_CheckQuickTurn starts), from frame 6 of motion 0x200B on: obstacles, the action button, zones and idle, two ... |
@@ -59,17 +59,17 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | `Char_CheckWalk` | How a player character decides what to do next, File 2's own copies of the checks in action_checks.c |
 | `Char_CheckRun` | Starts running when forward and run are held, unless a status flag of mask 0x28 is set (File 1 tests only flag 8 here): the running step of step set `set`. ... |
 | `Char_CheckBackAway` | Starts backing away when back is held: entry 9 of step set `set`, or entry 5 (a turn) while a status flag is set (File 1 0x80, File 2 0x20, in set 0; what the ... |
-| `Char_CheckTurnPressed` | Starts the turn on the spot (entry 1 for a pressed 8, entry 2 for a pressed 4) of step set `set`. Returns 1 when a turn button was pressed |
+| `Char_CheckTurnPressed` | Starts the turn on the spot (entry 1 for a pressed left, 4, and entry 2 for a pressed right, 8) of step set `set`. Returns 1 when a turn button was pressed |
 | `resume_turn_step_from_held_button` | With a status flag set (File 1 0x2000, File 2 0x800000), a held turn button (8 or 4) starts the turn on the spot of step set `dir` at sub-step 1 |
-| `Char_CheckStopTurn` | While running: when forward is let go, turns on the spot to the left (8) or right (4) with the entry of the floor's step set or, with no turn held, ends the ... |
-| `Char_CheckWalkTurn` | Forward is let go while walking: turns on the spot to the left (8) or right (4) with the entry of the floor's step set, unless a status flag is set (File 1 ... |
+| `Char_CheckStopTurn` | While running: when forward is let go, turns on the spot to the left (4) or right (8) with the entry of the floor's step set or, with no turn held, ends the ... |
+| `Char_CheckWalkTurn` | Forward is let go while walking: turns on the spot to the left (4) or right (8) with the entry of the floor's step set, unless a status flag is set (File 1 ... |
 | `Char_CheckZonesAndIdle` | What a character does where it stands: touches the zones around it, starts a pending reaction or door (a pending door in motion 0x16 starts step 0xDD when it ... |
 
 ### [char_step_lift_zones.c](char_step_lift_zones.c)
 
 | Function | What it does |
 |---|---|
-| `Char_StepLiftZones` | Steps 0xF, 0x10 and 0x34 on lift floors: checks forward and back against Zone_CheckLiftFloor to move between steps 0xF, 0x10, 0x34, 0x35 and 0x63 or run a ... |
+| `Char_StepLiftZones` | Handles the up and down buttons while a character is on a lift floor |
 
 ### [control_priority.c](control_priority.c)
 
@@ -88,7 +88,7 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | `Char_ChooseActionSteps0D0E` | Step table entries 13 and 14 (turns of step 0xC): the checks of step 0xC, then back to it while forward is held (Char_ResumeStep0C) |
 | `Char_CheckNothingInStep19` | Step table entry 0x19: its only check is an empty one, so this always returns 0 |
 | `Char_CheckZonesInStep39` | Step table entry 0x39: for a player, runs Char_CheckZonesAndIdle |
-| `turn_actor_yaw_to_stick_heading` | Turns the character's heading (rot[1]) by 0x800 a frame while a turn button is held (8 one way, 4 the other), and snaps it to the stick's heading once it is ... |
+| `turn_actor_yaw_to_stick_heading` | Turns the character's heading (rot[1]) by 0x800 a frame while a turn button is held (left, 4, takes it off; right, 8, adds it), and snaps it to the stick's ... |
 | `Char_CheckStep2CInterrupt` | Step table entry 0x2C: in sub-step 2 equal to 1, when the motion has covered the move left (moveSum against rootMove) and any direction or button (0xF3F) is ... |
 | `Char_ChooseActionStopping` | Step table entry 0x32 (the stop after a run that Char_CheckStep0CEnd ends): obstacles, the action button, zones and idle, two empty checks, aiming, the quick ... |
 | `Char_ChooseActionSteps0F1034` | Step table entries 0xF, 0x10 and 0x34, for players only: the action button, zones and idle, then one more check (Char_StepLiftZones) |
@@ -115,7 +115,7 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | Function | What it does |
 |---|---|
 | `Char_WaitForServerAnswer` | Step table entry 0x36: takes the server's answer (serverAnswer, for request requestId) |
-| `Char_CheckBackAwayRelease` | Back is let go while backing away: turns left (8) or right (4) with the entry of the floor's step set when a turn button is held, otherwise ends the move ... |
+| `Char_CheckBackAwayRelease` | Back is let go while backing away: turns left (4) or right (8) with the entry of the floor's step set when a turn button is held, otherwise ends the move ... |
 
 ### [step_check_chains_f2.c](step_check_chains_f2.c)
 

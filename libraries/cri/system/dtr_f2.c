@@ -18,7 +18,10 @@ extern DTR_OBJ dtr_obj[DTR_MAX_OBJ];
 
 extern char D_00225188[];
 
-/* Takes a free transfer handle for two stream joints out of the 32 there are; returns NULL when none is free.
+/* Makes a "transfer": a worker that carries sound data from the main processor's memory to the second processor, which
+   plays the sound. (This is part of CRI's sound and movie library; the game's music and voices go through it.) In:
+   `sj`, the pipe the data comes from; `arg1`, the pipe on the second processor's side it goes to. Out: the transfer,
+   or 0 when all 32 are in use.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_Create
@@ -28,6 +31,7 @@ DTR DTR_Create(SJ sj, SJ arg1)  {
 
     SJCRS_Lock();
 
+    /* Step 1. With the library's lock held, find a transfer record that is not in use. */
     for (i = 0; i < DTR_MAX_OBJ; i++) {
         dtr = &dtr_obj[i];
 
@@ -36,10 +40,12 @@ DTR DTR_Create(SJ sj, SJ arg1)  {
         }
     }
 
+    /* Step 2. None free: say so on the developers' console. */
     if (i == DTR_MAX_OBJ) {
         scePrintf(D_00225188 /* "i:%d DTR_MAX_OBJ:%d\n" */, i, DTR_MAX_OBJ);
         dtr = NULL;
     } else {
+        /* Step 3. Clear the record and set it up: the two pipes, blocks of 64 bytes, not copying yet. */
         memset(dtr, 0, sizeof(DTR_OBJ));
         dtr->unk1 = 0;
         dtr->unk38 = 0x40;

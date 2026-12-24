@@ -25,7 +25,7 @@ extern Sint32 dvci_execserver_enter_flg;
 
 extern DVG_CI_OBJ dvg_ci_obj[DVG_CI_MAX_OBJ];
 
-/* Hands an error message to the function the application registered, if any.
+/* Hands an error message from the game disc device to the registered error function, if there is one.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_call_errfn
@@ -35,7 +35,8 @@ void dvci_call_errfn(void* obj, const Char8* msg)  {
     }
 }
 
-/* Moves every open disc file handle on one step; does nothing when it is already running.
+/* Does one round of work for every open file on the game disc. If it is called again while a round is running, the
+   second call does nothing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiExecServer
@@ -60,7 +61,8 @@ void dvCiExecServer()  {
 
 extern char D_00225468[];
 
-/* Returns a handle's status; reports an error and returns 0 without a handle.
+/* Gives the state of an open file on the game disc: 0 idle, 1 read finished, 2 reading, 3 failed. A missing record is
+   reported as an error and gives 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiGetStat

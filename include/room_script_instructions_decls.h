@@ -10,7 +10,7 @@ extern s16 D_006D6800[];
 extern PicRects D_006D6820;
 DrawObjFull *Char_GetLinked(DrawObjFull *o);
 void ModelSlot_TurnYByFixedCurve(TurnTask *t);
-void clear_bit_in_719628(s32 n);
+void TimerRunningBit_Clear(s32 n);
 s32 Sprite2D_DrawTexRectScreen();
 
 #endif

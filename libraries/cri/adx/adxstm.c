@@ -14,7 +14,8 @@ extern int adxstmf_rtim_num;
 extern int adxstm_max_retry;
 extern int adxstmf_nosj_cnt;
 
-/* Sets how many of the handles are for normal streams.
+/* Sets how many of the file readers are of the ordinary kind. The name says "real-time", but the value stored is the
+   ordinary readers' count.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXT_SetupRtimeNumStm
@@ -22,7 +23,8 @@ void ADXT_SetupRtimeNumStm(int num) {
     adxstmf_nrml_num = num;
 }
 
-/* Reserves the last `num` handles of the table for real-time streams.
+/* Keeps the last `num` file readers of the table for the real-time kind. The name says "normal", but the values
+   stored are the real-time readers' count and starting place.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXT_SetupNrmlNumStm
@@ -31,21 +33,23 @@ void ADXT_SetupNrmlNumStm(int num) {
     adxstmf_rtim_num = num;
 }
 
-/* Empty.
+/* Does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Reset
 void ADXSTM_Reset(void) {
 }
 
-/* Empty: there is nothing to end.
+/* Would shut the file readers down; there is nothing to do.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Finish
 void ADXSTM_Finish(void) {
 }
 
-/* Takes a stream that reads into sj: a normal handle for under 256 sectors at a time, a real-time handle for more.
+/* Makes a file reader: the worker that reads a stretch of a disc file, a piece at a time, into a pipe. Readers for
+   small requests (under 256 blocks at a time) and for large ones come from separate groups. In: `sj`, the pipe;
+   `maxsct`, the most blocks at a time. Out: the reader, or 0 when none is free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Create
@@ -60,7 +64,7 @@ AdxStmObj *ADXSTM_Create(SfdSj *sj, int maxsct) {
     return stm;
 }
 
-/* Counts an error found in a stream joint.
+/* Counts an error in a file reader's pipe. A developers' counter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstm_sj_internal_error
@@ -68,7 +72,7 @@ void adxstm_sj_internal_error(void) {
     adxstmf_nosj_cnt++;
 }
 
-/* The stream's position in *nsct; returns 1.
+/* Gives a file reader's position in blocks. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetCurSct
@@ -77,7 +81,7 @@ int ADXSTM_GetCurSct(AdxStmObj *stm, int *nsct) {
     return 1;
 }
 
-/* The joint the stream reads into.
+/* Gives the pipe a file reader puts its data into.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetSj
@@ -85,7 +89,7 @@ SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
     return stm->sj;
 }
 
-/* The size of the part of the file the stream reads, in bytes.
+/* Gives the size in bytes of the stretch of file a reader reads.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetFileLen
@@ -93,7 +97,7 @@ int ADXSTM_GetFileLen(AdxStmObj *stm) {
     return stm->fsize;
 }
 
-/* The state of the open file, from the CRI file system.
+/* Gives the state of a reader's open file, as the file layer reports it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetCvdfsStat
@@ -101,7 +105,7 @@ void ADXSTM_GetCvdfsStat(AdxStmObj *stm, int *stat) {
     *stat = cvFsGetStat(stm->fd);
 }
 
-/* PS2 discs have no frame address to report.
+/* Would give a disc address used on another console; here it is always 0. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetFad
@@ -110,7 +114,7 @@ int ADXSTM_GetFad(AdxStmObj *stm, int *fad) {
     return 1;
 }
 
-/* The size of a file in sectors, rounded up, asked by name; returns 1.
+/* Gives a file's size in 2,048-byte blocks, rounded up, asked by name. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetFsizeSct
@@ -125,7 +129,7 @@ int ADXSTM_GetFsizeSct(const char *fname, int *nsct) {
     return 1;
 }
 
-/* The size of a file in bytes, asked by name; returns 1.
+/* Gives a file's size in bytes, asked by name. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetFsizeByte
@@ -134,7 +138,7 @@ int ADXSTM_GetFsizeByte(const char *fname, int *nbyte) {
     return 1;
 }
 
-/* Sets the sector of the file the stream starts from and goes back to its start.
+/* Sets the block of the file a reader's stretch starts at, and goes back to the stretch's start.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetOfst
@@ -143,7 +147,7 @@ void ADXSTM_SetOfst(AdxStmObj *stm, int ofst) {
     ADXSTM_Seek(stm, 0);
 }
 
-/* Sets how often a failed read is tried again.
+/* Sets how many times a failed disc read is tried again before the reader gives up; a negative number for no limit.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXT_SetNumRetry

@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > common > enemy_fall_and_reappear_f2.c */
-/* GAME.BIN (File 2): enemy actions: a zombie pause that ends at zero, dropping in from above, and coming back. */
+/* Three enemy actions, File 2: a zombie's pause, dropping to the floor, and coming back after being killed.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,8 +18,14 @@ void Enemy_PlayOrContinueMotion(ActorF2 *a, s32 x);
 
 void Enemy_ChooseStepNearPoint(ActorF2 *a, s32 slot, Vec3 *pos);
 
-/* The same as Zombie_PauseTick, but the second timer ends at zero instead of below it.
-   File 2 only. */
+/* A zombie's pause: it stands and plays its animation until the pause is over.
+
+   In: a, the zombie. Out: nothing; when timer1 runs out the action ends. If the animation ends first and timer0 has run
+   out, f2_func_00687AD0 picks what follows.
+   How it differs from Zombie_PauseTick: timer1 ends the pause at 0, not below 0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PauseTickEndAtZero(ActorF2 *a) {
     s16 left;
 
@@ -36,9 +45,16 @@ void Zombie_PauseTickEndAtZero(ActorF2 *a) {
     }
 }
 
-/* Action handler for an enemy that drops in: step 0 starts motion 1, step 1 plays it until frame 16 and step 2
-   lowers the enemy by 5 a frame until it reaches the floor, then goes to action 4, step 1.
-   File 2 only. */
+/* An enemy drops down to the floor.
+
+   What the player sees: the enemy plays its dropping animation, then falls 5 units a frame until it lands.
+   When the game runs it: once a frame while the enemy is in this action.
+   In: a, the enemy. Out: nothing; on landing it goes to action 4, step 1.
+
+   The pieces, by the number in act[2]: 0 starts animation 1; 1 plays it up to frame 16; 2 is the fall.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_FallToFloorAction(ActorF2 *a) {
     f32 y;
     f32 lim;
@@ -47,7 +63,7 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->contactFlags |= 1;
+        a->contactFlags |= 1; /* it stops hurting what it touches */
         Enemy_PlayOrContinueMotion(a, 1);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
@@ -70,10 +86,21 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
     }
 }
 
-/* Action handler that brings an enemy back: steps 0 and 1 play motion 2, step 2 fades it out by 8 a frame, and step
-   3 puts it at a fixed spot with full health, clears its set's dead flag and lets the next action be picked. Step 5
-   hides it and goes on to step 3.
-   File 2 only. */
+/* An enemy that was killed comes back.
+
+   What the player sees: the enemy plays an animation and fades away; later it is back at a set place, whole again.
+   When the game runs it: once a frame while the enemy is in this action.
+   In: a, the enemy. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0, 1  play animation 2 to its end
+        2     fade out, 8 steps of 255 a frame; then not drawn
+        3     back: drawn, at the place D_0074E9C8, with full health; the room's record no longer says dead; its
+              next step is chosen
+        5     hidden at once, then piece 3
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ReappearAction(ActorF2 *a) {
     Vec3 pos;
     u8 val;
@@ -98,6 +125,7 @@ void Enemy_ReappearAction(ActorF2 *a) {
         } else {
             a->unkCE4 -= 8;
         }
+        /* The same level goes into all four bytes of its colour (three colours and how solid it is). */
         val = a->unkCE4;
         a->unkCE6 = val;
         a->unkCE5 = val;

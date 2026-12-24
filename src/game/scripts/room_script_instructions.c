@@ -142,7 +142,7 @@ void RoomJob_RunByKind(Job *j) {
     D_006D5CD0[j->kind](j);
 }
 
-/* Clears the bit (clear_bit_in_719628) of each kind-11 zone whose unk4C is 1.
+/* Clears the bit (TimerRunningBit_Clear) of each kind-11 zone whose unk4C is 1.
    Both games. */
 void Zones_ClearKind11Bits(void) {
     Zone *z;
@@ -150,7 +150,7 @@ void Zones_ClearKind11Bits(void) {
     if (gFreeZoneCount != 0x80) {
         for (z = gZoneList; z != NULL; z = z->next) {
             if (z->kind == 11 && z->unk4C == 1) {
-                clear_bit_in_719628(z->unk48);
+                TimerRunningBit_Clear(z->unk48);
             }
         }
     }

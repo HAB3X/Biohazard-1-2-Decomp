@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Takes the Pro Logic II encoder off a player, when that part is installed.
+/* Takes the surround-sound (Pro Logic II) part off a player, when that part is installed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachPl2

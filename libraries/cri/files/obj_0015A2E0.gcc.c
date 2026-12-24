@@ -7,7 +7,7 @@
 
 extern int D_0052C274;
 
-/* Sets how much debug text the host device prints.
+/* Sets how much the developer's-computer file device prints for developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A368
@@ -15,7 +15,7 @@ void func_0015A368(int level) {
     D_0052C274 = level;
 }
 
-/* How much debug text the host device prints.
+/* Gives how much the developer's-computer file device prints for developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c htCiGetOutputDebugLevel

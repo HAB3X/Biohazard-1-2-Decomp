@@ -9,7 +9,8 @@
 
 extern char D_0021C018[];
 
-/* Plays the files in the player's list one after the other without a gap.
+/* Starts playing the files in a player's queue one after another with no gap between them. A missing player is
+   reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsml.c ADXT_StartSeamless

@@ -3,7 +3,7 @@
 /* CRI MPV movie decoder: starting the frame part.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c. */
 
-/* Nothing to start.
+/* Would start the picture-decoding part; there is nothing to start.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPVFRM_Init

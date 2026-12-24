@@ -227,10 +227,10 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->ctrl.cur & CTRL_BACK) {
             GO_TO(o, PAIR_BACK);
         }
-        if (o->ctrl.cur & CTRL_LEFT) {
+        if (o->ctrl.cur & CTRL_RIGHT) {
             GO_TO(o, PAIR_TURN_LEFT);
         }
-        if (o->ctrl.cur & CTRL_RIGHT) {
+        if (o->ctrl.cur & CTRL_LEFT) {
             GO_TO(o, PAIR_TURN_RIGHT);
         }
         break;
@@ -246,7 +246,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->ctrl.cur & CTRL_BACK) {
             GO_TO(o, PAIR_BACK);
         }
-        if (!(o->ctrl.cur & CTRL_LEFT)) {
+        if (!(o->ctrl.cur & CTRL_RIGHT)) {
             GO_TO(o, PAIR_STAND);
         }
         break;
@@ -262,7 +262,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->ctrl.cur & CTRL_BACK) {
             GO_TO(o, PAIR_BACK);
         }
-        if (!(o->ctrl.cur & CTRL_RIGHT)) {
+        if (!(o->ctrl.cur & CTRL_LEFT)) {
             GO_TO(o, PAIR_STAND);
         }
         break;
@@ -275,10 +275,10 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (!(o->ctrl.cur & CTRL_FORWARD)) {
             GO_TO(o, PAIR_STAND);
         }
-        if (o->ctrl.cur & CTRL_LEFT) {
+        if (o->ctrl.cur & CTRL_RIGHT) {
             GO_ON_TO(o, PAIR_FORWARD_LEFT);
         }
-        if (o->ctrl.cur & CTRL_RIGHT) {
+        if (o->ctrl.cur & CTRL_LEFT) {
             GO_ON_TO(o, PAIR_FORWARD_RIGHT);
         }
         break;
@@ -294,7 +294,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->ctrl.cur & CTRL_BACK) {
             GO_TO(o, PAIR_BACK);
         }
-        if (!(o->ctrl.cur & CTRL_LEFT)) {
+        if (!(o->ctrl.cur & CTRL_RIGHT)) {
             GO_ON_TO(o, PAIR_FORWARD);
         }
         break;
@@ -310,7 +310,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->ctrl.cur & CTRL_BACK) {
             GO_TO(o, PAIR_BACK);
         }
-        if (!(o->ctrl.cur & CTRL_RIGHT)) {
+        if (!(o->ctrl.cur & CTRL_LEFT)) {
             GO_ON_TO(o, PAIR_FORWARD);
         }
         break;
@@ -323,10 +323,10 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (!(o->ctrl.cur & CTRL_BACK)) {
             GO_TO(o, PAIR_STAND);
         }
-        if (o->ctrl.cur & CTRL_LEFT) {
+        if (o->ctrl.cur & CTRL_RIGHT) {
             GO_ON_TO(o, PAIR_BACK_LEFT);
         }
-        if (o->ctrl.cur & CTRL_RIGHT) {
+        if (o->ctrl.cur & CTRL_LEFT) {
             GO_ON_TO(o, PAIR_BACK_RIGHT);
         }
         break;
@@ -342,7 +342,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->ctrl.cur & CTRL_FORWARD) {
             GO_TO(o, PAIR_FORWARD);
         }
-        if (!(o->ctrl.cur & CTRL_LEFT)) {
+        if (!(o->ctrl.cur & CTRL_RIGHT)) {
             GO_ON_TO(o, PAIR_BACK);
         }
         break;
@@ -358,7 +358,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->ctrl.cur & CTRL_FORWARD) {
             GO_TO(o, PAIR_FORWARD);
         }
-        if (!(o->ctrl.cur & CTRL_RIGHT)) {
+        if (!(o->ctrl.cur & CTRL_LEFT)) {
             GO_ON_TO(o, PAIR_BACK);
         }
         break;

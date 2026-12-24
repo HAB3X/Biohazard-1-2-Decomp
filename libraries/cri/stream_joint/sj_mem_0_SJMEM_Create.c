@@ -41,11 +41,17 @@ extern const UUID sjmem_uuid;
 
 void SJMEM_Error(void* obj, Sint32 ecode);
 
+/* Makes a fixed-memory pipe: a pipe over a block of data that is already complete, such as a sound held whole in
+   memory. The data can be taken out once, from start to end. In: `data`, `bsize`, the block. Out: the pipe, or 0 when
+   all the records are in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Create
 SJ SJMEM_Create(Sint8* data, Sint32 bsize)  {
     SJMEM sjmem;
     Sint32 i;
 
+    /* Find a free record, fill it in, and set it to "all the data is waiting". */
     for (i = 0; i < SJMEM_MAX_OBJ; i++) {
         if (sjmem_obj[i].used == 0) {
             break;

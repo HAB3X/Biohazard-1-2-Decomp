@@ -129,8 +129,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Licker_TakeHit` | Takes a hit, as Dog_TakeHit: frees a player it holds, applies the damage and marks its set dead, then picks the reaction |
-| `Licker_StepOntoWallAhead` | Probes ahead along the licker's velocity vector; when a climbable wall blocks the segment, aligns its heading and position to the wall normal and enters ... |
+| `Licker_TakeHit` | Answers a hit on a licker |
+| `Licker_StepOntoWallAhead` | Lets a moving licker step onto a wall it runs into |
 
 ### [licker_jump_down.c](licker_jump_down.c)
 

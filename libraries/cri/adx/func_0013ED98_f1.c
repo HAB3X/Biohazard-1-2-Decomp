@@ -42,7 +42,7 @@ typedef struct ps2rna_obj { /* 0x54 bytes */
 
 typedef PS2RNA_OBJ *PS2RNA;
 
-/* Sets a channel's pan, kept within -15 to 15.
+/* Sets how far left or right one channel of a sound output plays, kept within -15 (left) to 15 (right).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME ZNG8x.c PS2RNA_SetOutPan

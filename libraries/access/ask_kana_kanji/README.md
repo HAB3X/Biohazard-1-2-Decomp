@@ -25,9 +25,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [imeh.c](imeh.c) | Both games | `exist_synref`, `next_wd`, `main_getsyn`, `get1wd`, `getallwd` and 4 more |
 | [imeh_2.c](imeh_2.c) | Both games | `dic_getsyn`, `dic_get1wd`, `dic_getallwd`, `dic_learn`, `clear_rtime` |
 | [imei.c](imei.c) | Both games | `end_page`, `shiftpage` |
-| [imei_2.c](imei_2.c) | Both games | `dic_delete` |
+| [imei_2.c](imei_2.c) | Both games | `dic_delete`, `delwd` |
 | [imej.c](imej.c) | Both games | `dic_freeentid`, `ask_strncmp`, `page_fix`, `calc_pulen`, `prefix` and 15 more |
-| [imej_2.c](imej_2.c) | Both games | `dic_tmptouroku`, `dic_newlearn`, `isnum`, `dic_getgaku`, `dic_get1num` and 34 more |
+| [imej_2.c](imej_2.c) | Both games | `dic_tmptouroku`, `dic_newlearn`, `isnum`, `dic_getgaku`, `dic_get1num` and 35 more |
 | [imek.c](imek.c) | Both games | `setkbuflen`, `setkbuf`, `getkbuflen`, `getkbuf`, `iskanji` and 10 more |
 | [imek_2.c](imek_2.c) | Both games | `update_nowtmp` |
 | [imen.c](imen.c) | Both games | `make_bsmem`, `unify_bsmem`, `save_fst_bslen` |
@@ -36,7 +36,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [imeo_2.c](imeo_2.c) | Both games | `not_bhead`, `all_kouho`, `get_kouholist`, `khmem_raw`, `kh_mergesort` and 4 more |
 | [imep.c](imep.c) | Both games | `kouho_set_num`, `kouho_makedisp`, `jiritu_makedisp`, `is_jis`, `is_kanji` and 1 more |
 | [imep_2.c](imep_2.c) | Both games | `inc_gun`, `next_gun`, `back_gun` |
-| [imeq.c](imeq.c) | Both games | `change_kind`, `shiftlen`, `sstrtom`, `to_ucode`, `is_jisknj` and 2 more |
+| [imeq.c](imeq.c) | Both games | `change_kind`, `shiftlen`, `sstrtom`, `to_ucode`, `is_jisknj` and 3 more |
 | [imer.c](imer.c) | Both games | `alloc_bsmem`, `alloc_khmem`, `free_pwmemlist`, `free_chmemlist`, `free_bsmemlist` and 4 more |
 | [imer_2.c](imer_2.c) | Both games | `init_univmem`, `alloc_mem`, `free_mem`, `alloc_klmem`, `free_klmemlist` |
 | [imes.c](imes.c) | Both games | `bs_prefix`, `bs_ctd`, `ignore_syn`, `setu_point`, `josi_match` |

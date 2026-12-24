@@ -7,10 +7,8 @@
 
 /* Removes and frees every node whose name matches (case-insensitive).
    Returns the new head. */
-/* Takes a header out of its list and frees it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Takes one header out of its list, by linking its neighbours to each other, and frees it. In: `node`, the header.
+   Takes a header out of its list and frees it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c delete

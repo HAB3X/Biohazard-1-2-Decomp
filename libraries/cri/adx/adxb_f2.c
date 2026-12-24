@@ -12,7 +12,7 @@
 
 extern AdxbObj adxb_obj[16];
 
-/* Starts the expander and key parts and clears the 16 decoders.
+/* Starts the unpackers: the expanding workers, the key maker, and all 16 unpacker records cleared.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Finish

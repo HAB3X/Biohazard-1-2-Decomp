@@ -197,7 +197,7 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 |---|---|
 | `EnemySet_FindRouteList` | Returns the route list of an enemy slot's type and room for the current scenario, or NULL when there is none |
 | `find_signed_byte` | Returns the position of a room in a list that ends at a negative value, or -1 when it is not in it |
-| `build_previous_current_next_route_node` | The rooms either side of `at` in ring (out[0] before, out[2] after, out[1] o's own 0x22), with wrap-around and 0 meaning o's own |
+| `build_previous_current_next_route_node` | The rooms either side of `at` in ring (out[0] before, out[2] after, out[1] o's own 0x22), with wrap-around and 0 for o's own |
 | `seed_record_route_work_timer` | Sets t's countdown (unk12) to ten times the slot's unk3C, or 150 when that is not positive |
 | `EnemySet_RouteWaitValue` | The slot's type's entry in D_006FD620 |
 | `test_record_byte44_equals_one` | Whether the slot's unk44 is 1 |

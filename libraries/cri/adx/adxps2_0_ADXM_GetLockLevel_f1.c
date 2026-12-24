@@ -11,7 +11,7 @@
 
 extern int adxm_lock_level;
 
-/* Returns the ADX manager's lock level.
+/* Gives how many times over the library's lock is held now.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_GetLockLevel

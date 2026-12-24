@@ -9,7 +9,8 @@ extern char D_0021F630[]; /* "PS2RNA_SetTotalNumSmpl: not implemented\n" */
 void scePrintf(const char *fmt, ...);
 int MPVERR_SetCode(MpvHn *mpv, int code);
 
-/* Only prints that it is not implemented. DW4's mpv_InitLibErr has the same code.
+/* Would tell a sound output the sound's length; this console's output has no use for it and only prints a note for
+   developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_InitLibErr
@@ -17,7 +18,9 @@ void PS2RNA_SetTotalNumSmpl(void) {
     scePrintf(D_0021F630);
 }
 
-/* Skips data in a stream joint up to the next picture, group, sequence header or sequence end.
+/* Skips forward in a pipe of movie data to the next place a picture can start: a picture, a group of pictures, or a
+   sequence's start or end. Out: 0 when one was found; an error code for a bad decoder record or when the data ran
+   out first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrmSj

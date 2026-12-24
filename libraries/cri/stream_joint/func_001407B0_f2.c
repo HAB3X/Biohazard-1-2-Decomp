@@ -29,7 +29,10 @@ extern Sint32 sjrmt_sbuf[4];
 
 Sint32 DTX_CallUrpc(Sint32 fno, Sint32 *in, Sint32 nin, Sint32 *out, Sint32 nout);
 
-/* Has the IOP make a ring buffer joint on buf, bsize bytes with xsize extra ones, and returns its handle there.
+/* Asks the second processor to make a ring pipe in its own memory, and gives its name for it. (A "stream joint", here
+   called a pipe, is how CRI's library hands sound and movie data from one part to the next: one part puts data in,
+   another takes it out.) In: `buf`, `bsize`, `xsize`, the pipe's memory there, its size and the size of its spare
+   tail.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME ahEF8.c SJRBF_CreateRmt

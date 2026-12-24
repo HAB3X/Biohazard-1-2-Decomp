@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Registers the user's error function and its argument; 0 takes it out.
+/* Registers the game's function for file-layer errors and a value handed to it; 0 takes it out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsEntryErrFunc

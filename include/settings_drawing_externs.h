@@ -11,7 +11,7 @@
 
 extern char *D_005EBD18[]; /* the devices: the PlayStation BB Unit and the two memory card slots */
 int printf();
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 void func_001A83F0(void);
 int sceGsSyncPath(s32 mode, u16 timeout);
 extern char *D_005EBD30[]; /* the button legends */

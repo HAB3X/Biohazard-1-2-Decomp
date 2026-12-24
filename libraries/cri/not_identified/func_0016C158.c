@@ -80,6 +80,10 @@ const char D_0021DFB8[] = "cvFsGetVolumeInfo #3:device not found";
 extern void func_0016A550(const char *msg);
 extern CvFsVtbl *func_0016A8B0(const char *devname);
 
+/* Asks a device for the details of one of its volumes. In: `devname`; `volume`, the volume's name; `info`, where to
+   put the details. Out: the device's result, or -1 on an error (reported).
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C158.c func_0016C158
 int func_0016C158(const char *devname, const char *volume, void *info) {
     CvFsOptPrm arg;

@@ -17,7 +17,8 @@ typedef ADXB_OBJ *ADXB;
 
 extern void (*ac3execfunc)();
 
-/* Runs the AC-3 decoder once, when the stream has one.
+/* Does one round of unpacking Dolby Digital sound, through the registered AC-3 function, when this unpacker has an
+   AC-3 part.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_ExecOneAc3

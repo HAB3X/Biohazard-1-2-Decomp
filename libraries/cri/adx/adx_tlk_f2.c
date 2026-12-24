@@ -8,7 +8,7 @@
 
 extern Sint32 adxt_time_adjust_cnt;
 
-/* Counts a correction of the playing time.
+/* Counts a correction of a player's playing time. A developers' counter.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c adxt_time_adjust_trap

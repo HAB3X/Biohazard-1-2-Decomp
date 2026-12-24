@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Empty: this version has no effects. (DW4's ADXT_SetFilter has the same code.)
+/* Would set a player's effect; this version has no effects and does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetFilter

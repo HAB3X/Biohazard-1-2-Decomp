@@ -50,8 +50,8 @@ extern char D_0021F058[];
 
 void LSC_CallErrFunc(const Char8 *format, ...);
 
-/* The file name of the stream with the id stm_id. NULL, after an error report, when the list is NULL or has no such
-   stream.
+/* Gives the file name of the entry with a given number in a file queue. Out: the name; 0 with an error report when
+   the queue is missing or has no such entry.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME tfuGw.c LSC_GetStmFname

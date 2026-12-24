@@ -2345,3 +2345,5 @@ Char_EndInteractionAndWaitF2 = 0x00607640; // type:func
 Char_EndInteractionAndHoldF2 = 0x00607FA0; // type:func
 // src: BEHAVIOUR A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 units a frame, 24 or 20 up, slowed by 4 or 3 a frame) until it lands on its floor, plays motion 0x
 Thanatos_JumpInRoomStepF2 = 0x006D2B90; // type:func
+// src: BEHAVIOUR File 2 knock-down: Char_KnockDown with a second argument
+Char_KnockDownF2 = 0x0063C500; // type:func

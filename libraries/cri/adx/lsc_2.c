@@ -18,6 +18,9 @@
 #include "cri/sj_3.h"
 #include "cri/string_5.h"
 
+/* Finds a free file queue record. Out: the record, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c lsc_Alloc
 LSC lsc_Alloc()  {
     LSC lsc = NULL;
@@ -39,6 +42,9 @@ LSC lsc_Alloc()  {
 
 extern char D_0021EFE8[];
 
+/* Pauses a file queue (1) or lets it carry on (0). A missing queue is reported as an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_Pause
 void LSC_Pause(LSC lsc, Sint32 sw)  {
     if (lsc == NULL) {
@@ -53,6 +59,9 @@ void LSC_Pause(LSC lsc, Sint32 sw)  {
     }
 }
 
+/* Does one round of work for every file queue in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_ExecServer
 void LSC_ExecServer()  {
     LSC lsc;
@@ -69,6 +78,10 @@ void LSC_ExecServer()  {
 
 extern char D_0021EFE8[];
 
+/* Gives a queue's state: stopped, waiting for a file, working or failed. -1 with an error report when the queue is
+   missing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_GetStat
 Sint8 LSC_GetStat(LSC lsc)  {
     if (lsc == NULL) {
@@ -81,6 +94,9 @@ Sint8 LSC_GetStat(LSC lsc)  {
 
 extern char D_0021EFE8[];
 
+/* Gives how many entries are in a queue. -1 with an error report when the queue is missing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_GetNumStm
 Sint32 LSC_GetNumStm(LSC lsc)  {
     if (lsc == NULL) {
@@ -95,6 +111,10 @@ extern char D_0021EFE8[];
 
 extern char D_0021F038[];
 
+/* Gives the number of the entry at a given place in a queue, counted from the one being read. -1 with an error
+   report when the queue is missing or the place is outside it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_GetStmId
 Sint32 LSC_GetStmId(LSC lsc, Sint32 no)  {
     Sint32 stream_index;
@@ -117,6 +137,10 @@ extern char D_0021EFE8[];
 
 extern char D_0021F058[];
 
+/* Gives the file name of the entry with a given number in a file queue. Out: the name; 0 with an error report when
+   the queue is missing or has no such entry.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_GetStmFname
 const Char8* LSC_GetStmFname(LSC lsc, Sint32 stm_id)  {
     Sint32 i;

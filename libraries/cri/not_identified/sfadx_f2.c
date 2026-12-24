@@ -5,7 +5,7 @@
    Games: File 2 only. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Moves the read position of the audio part's input buffer n bytes on.
+/* Moves the read point of a movie's sound input area on by `n` bytes, after they have been used.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_RingAddRead

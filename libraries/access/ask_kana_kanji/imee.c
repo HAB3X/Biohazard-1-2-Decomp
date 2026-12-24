@@ -21,14 +21,15 @@ void init_hchar();
 void init_edit0();
 int nwin_length();
 
-/* Clears the input method's work for a new text; mode 1 also starts typing, with room for the characters that fit the
-   edit window.
+/* Gets the typing engine ready for a new text. In: `mode`, 1 to also start typing, with room for as many kana as fit
+   the typing line.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F6C0
 void into_editing(int mode) {
     int n;
 
+    /* Note whether learning is switched on, then clear the engine's memory, lists and typing areas. */
     learn_on = dic_getgaku();
     init_univmem();
     init_hchar();

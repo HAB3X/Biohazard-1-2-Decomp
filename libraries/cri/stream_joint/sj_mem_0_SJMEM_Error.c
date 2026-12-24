@@ -15,6 +15,9 @@
 
 extern char D_0021F698[];
 
+/* The error function a fixed-memory pipe starts with: reports "SJMEM Error" through the library's error path.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Error
 void SJMEM_Error(void* obj, Sint32 ecode)  {
     SJERR_CallErr(D_0021F698 /* "SJMEM Error" */);

@@ -3,6 +3,7 @@
    versions have another layout. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ctrl_bits.h"
 #include "world_state.h"
 #include "uiscreen.h"
@@ -253,11 +254,11 @@ void Inventory_DrawVirusPercent(void) {
     s8 c;
 
     if (D_0048C024[0] == 0 && !(D_00477974[gGamePlayerNo[0]].flags & 0x1000)) {
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
         if (gMenuDrawRegistered[0] == 0) {
             queue_menu_background(1);
         }
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         set_blend_mode(4, 5);
         D_00723EB4[0] = rescache_lookup_current(0x2600);
         D_00723EB8[0] = rescache_lookup_current(0x2601);
@@ -312,7 +313,7 @@ void Inventory_DrawVirusPercent(void) {
         s.id = 0x31;
         *px = x;
         draw_ui_sprites(&s, 1, -1);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
 }
 
@@ -551,6 +552,6 @@ void draw_special_item_list_page(void) {
         }
     }
     draw_menu_border();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }

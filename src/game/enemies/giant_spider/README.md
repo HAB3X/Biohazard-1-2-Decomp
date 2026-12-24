@@ -47,7 +47,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `GiantSpider_Move` | Action 1, moving about: updates how interested the spider is in each player, looks for a target in steps 3 to 6, and runs the step it is in |
 | `GiantSpider_WalkAboutStep` | Action 1, step 1: walks about, steering clear of walls, until its wait is over (then it picks a new step), it sees a target, or a wall close by makes it turn ... |
-| `GiantSpider_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is in |
+| `GiantSpider_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step it is in |
 | `GiantSpider_Flinch` | Action 3, step 0: flinches from a hit (motion 0xD) |
 | `GiantSpider_Down` | Action 4, being down: lets go of what it held on to and runs the step it is in |
 | `GiantSpider_FallDownStep` | Action 4, step 0: goes down with motion 0xF, then lies there (step 1) or is dead (step 2) |
@@ -73,7 +73,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_Move` | Action 1, moving about: updates how interested the spider is in each player, looks for a target in steps 3 to 6, and runs the step it is in |
 | `GiantSpider_StandStep` | Action 1, step 3: stands still (motion 0) until its wait is over, then picks its next action |
 | `GiantSpider_TurnToTargetStep` | Action 1, step 5: turns on the spot toward its target until it nearly faces it or its wait ends |
-| `GiantSpider_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is in; without health it cannot be hit ... |
+| `GiantSpider_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step it is in; without health it cannot be hit ... |
 | `GiantSpider_Down` | Action 4, being down: lets go of what it held on to and runs the step it is in; without health it cannot be hit (noHitTimer 0xFF) |
 | `GiantSpider_FallDownStep` | Action 4, step 0: goes down with motion 0xF, then lies there (step 1) or is dead (step 2) |
 | `GiantSpider_GetUpStep` | Action 4, step 1: gets up with motion 0x11, then picks its next action |
@@ -120,7 +120,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GiantSpider_Update` | Runs the giant spider for one frame: keeps its floor and ceiling heights, remembers where it was, measures its target, answers a hit, runs its action, moves it ... |
+| `GiantSpider_Update` | Runs the giant spider for one frame |
 
 ### [giant_spider_walk_and_die_f2.c](giant_spider_walk_and_die_f2.c)
 

@@ -3,6 +3,7 @@
    screen and the cursor movement over single and double cells. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "effect.h"
@@ -71,17 +72,17 @@ void send_item_icon_packets(void) {
     if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
         gMapScreen.shown = 0;
     } else if (d->shown != 0 && d->npackets != 0) {
-        flSetRenderState(0x63, 0x10000);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_TEX_FILTER, 0x10000);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         p = (u32 *)d->cursor;
         p[0] = 0xF0000000;
         p[1] = 0;
         p[2] = 0;
         p[3] = 0;
         flPS2DmaAddQueue((u32)d->pkt[d->side] & 0x0FFFFFFF, flPs2VIF1Control);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
     d->side ^= 1;
     d->cursor = d->pktEnd[d->side];
@@ -98,17 +99,17 @@ void enqueue_file_icon_packet(void) {
     if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
         gMapScreen.shown = 0;
     } else if (d->fileReady != 0) {
-        flSetRenderState(0x63, 0x10000);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_TEX_FILTER, 0x10000);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         p = d->fileCursor;
         p[0] = 0xF0000000;
         p[1] = 0;
         p[2] = 0;
         p[3] = 0;
         flPS2DmaAddQueue((u32)d->filePkt[d->fileSide] & 0x0FFFFFFF, flPs2VIF1Control);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
     d->fileReady = 0;
     d->fileSide ^= 1;
@@ -232,19 +233,30 @@ s32 close_menu_if_not_usable(void) {
     return 0;
 }
 
-/* Draws the player status screen: rebuilds its list and draws the page the screen is on.
-   Both games. */
+/* update_item_page: runs the item screen (the bag the player opens during play) for one frame.
+
+   What the player sees: their bag of items, and beside it the bags of the other players in the same room.
+   When the game runs it: every frame while the in-game menu is on its items page.
+   In and out: nothing; it works on the menu's notes (gUiScreen, gMenu).
+
+   Games: Both games.
+   Versions: Japanese. */
 void update_item_page(void) {
     u8 *page = &gMenu.step;
     s32 i;
 
+    /* First check the player may still have the bag open. If not, close_menu_if_not_usable has closed it and
+       there is nothing to do. */
     if (close_menu_if_not_usable() != 1) {
+        /* Work out again which players' bags are shown (up to four; 0xFF marks an empty place), and fetch each
+           one's items so the screen shows what they hold right now. */
         rebuild_menu_player_list();
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
                 Menu_LoadPlayerItems(gUiScreen, gUiScreen->players[i], 0);
             }
         }
+        /* gMenu.step 0: the item screen is in use, so run its controls and drawing. Step 1 does nothing here. */
         switch (page[0]) {
         case 0:
             ItemMenu_Run();
@@ -252,6 +264,8 @@ void update_item_page(void) {
         case 1:
             break;
         }
+        /* Turn the angle that spins the item's 3D picture (unk6) a little: 0x100 a frame, where 0x10000 is a full
+           turn (draw code in menu_sprite_packets_f1.c turns the picture by it). */
         gUiScreen->unk6 += 0x100;
     }
 }

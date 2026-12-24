@@ -37,9 +37,9 @@ void Licker_WalkRouteStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 6, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] != 1 || t->prevAct[1] != 1) {
             Enemy_UpdateRouteGoal(t, 0, t->unkB9D);
         } else {
@@ -65,7 +65,7 @@ void Licker_WalkRouteStep(Thing *t) {
                 t->rot[1] += S16_ClampAbs(Geom_HeadingTo(t->pos, t->goalPos) - t->rot[1], t->turnSpeed);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     case 10:
     case 11:

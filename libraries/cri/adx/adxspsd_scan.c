@@ -20,18 +20,22 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
                        short *pcm_fmt);
 
-/* Reads an SPSD header into the decoder and returns its length. These files have no loop.
+/* Reads the header of a sound in the SPSD format (an older console's) and sets the unpacker up for it, with no loop.
+   In: `adxb`, the unpacker; `ibuf`, `ibuflen`, the data. Out: the header's length, or 0 when it cannot be read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd
 int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;
 
+    /* Step 1. Read the header's values straight into the unpacker's record. */
     adxb->hdcdflag = 1;
     if (ADX_DecodeInfoSpsd((AdxbSpsdHeader *)hdr, size, &hdrlen, &adxb->code, &adxb->bps, &adxb->blklen,
                            &adxb->nch, &adxb->sfreq, &adxb->total_nsmpl, &adxb->blknsmpl, &adxb->cdctype) < 0) {
         return 0;
     }
+    /* Step 2. No loop and no frequency setting; pass the layout on to the working record, and start from the
+       beginning. */
     adxb->cof = 0;
     adxb->lp_type = 0;
     adxb->lp_eofst = 0;

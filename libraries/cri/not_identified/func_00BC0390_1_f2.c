@@ -4,7 +4,7 @@
 
 extern int D_002021BC;
 
-/* The word D_002021BC.
+/* Gives the value stored at D_002021BC. What it stands for is not shown here.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390

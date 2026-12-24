@@ -3,6 +3,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "scene.h"
 #include "actor_step.h"
 
@@ -37,8 +38,8 @@ void publish_secondary_scene_color(void) {
     g = clamp_color(gSceneLights.color2[1], gSceneLights.offset2[1]);
     b = clamp_color(gSceneLights.color2[2], gSceneLights.offset2[2]);
     a = clamp_color(gSceneLights.color2[3], gSceneLights.offset2[3]);
-    flSetRenderState(0xE, b | (g << 8 | (a << 24 | r << 16)));
-    flSetRenderState(0x5A, (u32)&gSceneLights.b[0]);
-    flSetRenderState(0x5B, (u32)&gSceneLights.b[1]);
-    flSetRenderState(0x5C, (u32)&gSceneLights.b[2]);
+    flSetRenderState(RS_COLOR, b | (g << 8 | (a << 24 | r << 16)));
+    flSetRenderState(RS_LIGHT(0), (u32)&gSceneLights.b[0]);
+    flSetRenderState(RS_LIGHT(1), (u32)&gSceneLights.b[1]);
+    flSetRenderState(RS_LIGHT(2), (u32)&gSceneLights.b[2]);
 }

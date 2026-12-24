@@ -163,7 +163,7 @@ s8 find_signed_byte(s8 room, s8 *list) {
 }
 
 /* The rooms either side of `at` in ring (out[0] before, out[2] after, out[1] o's own 0x22), with
-   wrap-around and 0 meaning o's own.
+   wrap-around and 0 for o's own.
    Both games. */
 void build_previous_current_next_route_node(u8 *o, s8 *ring, s8 at, s8 *out) {
     s8 i;

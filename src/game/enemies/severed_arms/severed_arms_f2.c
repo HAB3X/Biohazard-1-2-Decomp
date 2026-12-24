@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > severed arms > severed_arms_f2.c */
-/* Pair of severed arms (type 59). */
+/* The pair of severed arms (enemy type 59), File 2: the grab, and the waits each step starts with.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,14 +22,22 @@ void SeveredArms_StartAction(ActorF2 *a, s32 x, s32 y);
 void SeveredArms_SetMotion();
 s16 Enemy_RandomWaitFrames();
 
-/* Runs the handler for the current phase of the action. In phases 2 to 4 it first drops to state 3 when the target has
-   left state 0xB0 (byte 0x54B).
-   File 2 only. */
+/* Attack, step 1: the grab. Runs the current piece.
+
+   What the player sees: the arms take hold of a character, hold, and let go (see the pieces in step_tables_f2.c).
+   When the game runs it: once a frame in action 2, step 1.
+   In: a, the arms. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's is SeveredArms_GrabStep; File 2 also keeps enemy flag 0x2000 set for as long as the grab
+   lasts. */
 void SeveredArms_HoldStep(ActorF2 *a) {
     ActorF2 *target = a->target;
 
-    a->moveFlags = 0x2C;
+    a->moveFlags = 0x2C; /* movement flags 0x2C: nothing can hit it (4), with 8 and 0x20 */
     a->enemyFlags |= 0x2000;
+    /* In pieces 2 to 4 the victim must be in its "being held" state (0xB0). If it has left it, the arms draw back
+       (action 3). */
     if (target->motionKind != 0xB0 && a->act[2] > 1 && a->act[2] < 5) {
         SeveredArms_StartAction(a, 3, 0);
         a->enemyFlags &= ~0x2000;
@@ -34,12 +45,17 @@ void SeveredArms_HoldStep(ActorF2 *a) {
     D_00740DD0[a->act[2]](a);
 }
 
-/* When the actor's target is in state 0xB0, moves the actor two action steps on with a 3 frame wait and starts its
-   animation banks; otherwise counts down and, at zero, hands over and drops the actor's flag 0x2000.
-   File 2 only. */
+/* Piece 1 of the grab: wait for the victim to go into its "being held" state.
+
+   In: a, the arms. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's is SeveredArms_WaitForHold. */
 void SeveredArms_WaitForHoldStep(ActorF2 *a) {
     ActorF2 *target = a->target;
 
+    /* The victim is held: skip to piece 3 (holding), with the holding animation for the side grabbed from, to be played
+       3 times, and tell the victim (answer 0x62). */
     if (target->motionKind == 0xB0) {
         a->act[2] += 2;
         a->timer1 = 3;
@@ -52,14 +68,17 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
         target->unkB36 = 0x62;
         return;
     }
+    /* Not held within the second allowed: the arms draw back (action 3). */
     if (--a->timer2 <= 0) {
         SeveredArms_StartAction(a, 3, 0);
         a->enemyFlags &= ~0x2000;
     }
 }
 
-/* Does nothing for this kind except read the target and action bytes.
-   File 2 only. */
+/* Does nothing in the game: it only reads the arms' piece number.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static void SeveredArms_UnusedStepRead(ActorF2 *a) {
     if (a->target != NULL) {
         /* match: a switch on the step whose one case returns: only the step's load is left */
@@ -70,9 +89,14 @@ static void SeveredArms_UnusedStepRead(ActorF2 *a) {
     }
 }
 
-/* Sets the timers of the action and step it has just entered (the same set-up as Enemy_ResetTimersForAction): a
-   random wait in action 1 step 0, 90 frames in step 1; then SeveredArms_UnusedStepRead.
-   File 2 only. */
+/* Sets the wait a new step starts with.
+
+   When the game runs it: each time the arms start an action or step.
+   In: t, the arms. Out: nothing; timer1 is a random wait for action 1 step 0 and 90 frames for action 1 step 1; 0 for
+   everything else.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void SeveredArms_SetStepTimers(Thing *t) {
     ActorF2 *a = (ActorF2 *)t;
 
@@ -98,8 +122,10 @@ void SeveredArms_SetStepTimers(Thing *t) {
     SeveredArms_UnusedStepRead(a);
 }
 
-/* Puts the actor in action 3 and returns 1.
-   File 2 only. */
+/* After a hit: puts the arms in action 3 (hurt), step 0. Returns 1 always.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's (severed_arms_start_action.c) looks at how strong the hit was. */
 s32 enter_action_3_and_test_part(Thing *t) {
     t->act[0] = SEVERED_ARMS_ACT_HURT;
     t->act[1] = 0;

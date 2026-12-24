@@ -307,7 +307,7 @@ void tick_surface_mark(Obj250L *e) {
     switch (e->act[0]) {
     case 0:
         e->act[0]++;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->unk1F8 = ((RenderWorkView *)e->unk1F4)->unk18;
         e->timer0 = VER(0xF0, 0x96);
     case 1:
@@ -348,7 +348,7 @@ void Effect_RunStepOrEndIfTargetGone(Obj250L *e) {
    File 1 only. */
 void Effect_ShowAndRunStep1(Obj250L *e) {
     e->act[0] = 1;
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     func_005426E0(e);
 }
 
@@ -420,7 +420,7 @@ void Effect_RunStepByType(Obj250L *e) {
 /* Shows an effect, clears its movement, loads its time from its data and runs step 1.
    Both games. */
 void Effect_StartWithNoMotion(Obj250L *e) {
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     e->act[0] = 1;
     e->act[2] = 0;
     e->act[3] = 0;
@@ -528,7 +528,7 @@ void Shot_FreeWhenHit(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        o->visible = 1;
+        o->visible = 1; /* drawn */
     case 1:
         if (o->hitPending != 0) {
             o->act[0]++;
@@ -672,7 +672,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (!(f & CTRL_AIM_ANY)) {
@@ -680,7 +680,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (gRoomItems[o->handItem].count == 0) {
@@ -688,7 +688,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
@@ -717,7 +717,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (!(f & CTRL_AIM_ANY)) {
@@ -725,7 +725,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (gRoomItems[o->handItem].count == 0) {
@@ -733,7 +733,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
             o->act[1] = 8;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
     }
@@ -768,7 +768,7 @@ s32 Char_ItemStepLeaveOnControl(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             Char_RunAction(o);
             return 1;
         }
@@ -786,28 +786,28 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
         o->act[1] = VER(0x14, 0x1E);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_MARK:
         o->act[0] = 2;
         o->act[1] = VER(0x15, 0x1F);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_JIM:
         o->act[0] = 2;
         o->act[1] = VER(0x16, 0x20);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_GEORGE:
         o->act[0] = 2;
         o->act[1] = VER(0x17, 0x21);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_DAVID:
         if (Char_HasItem198(o)) {
@@ -815,7 +815,7 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
             o->act[1] = VER(0x18, 0x22);
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
@@ -824,14 +824,14 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
         o->act[1] = VER(0x19, 0x23);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case CHARACTER_YOKO:
         o->act[0] = 2;
         o->act[1] = VER(0x1A, 0x24);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
 #ifdef VERSION_F2
         o->act[3] = 0;
 #endif
@@ -841,7 +841,7 @@ s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
         o->act[1] = VER(0x1B, 0x25);
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -857,21 +857,21 @@ void Char_EndItemUse(DrawObjFull *o) {
             o->act[1] = 1;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             Player_UpdateGunElevation(o, 1);
             o->act[0] = 2;
             o->act[1] = 9;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
     } else {
         o->act[0] = 2;
         o->act[1] = 7;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
 }
 
@@ -1016,7 +1016,7 @@ void Job_SpawnPoseShot(Job *j) {
     }
 }
 
-/* Makes the effects that the job's five numbers name (0 means none) from three tables, then ends the job.
+/* Makes the effects that the job's five numbers name (0: none) from three tables, then ends the job.
    File 1 only. */
 void Job_SpawnListedEffects(Job *job) {
     s32 i;
@@ -1415,7 +1415,7 @@ void Job_SpawnEffectOnRoomPlayers(Job *j) {
         *py += m[13];
         *pz += m[14];
         if ((e = Effect_SpawnStandard(0, &at, 0, 0x1F, 0, 0x1A193)) != NULL) {
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->target = p;
             e->kind = 0x16;
             e->unk4 = 0;
@@ -1782,7 +1782,7 @@ void Effect_NewHiddenPerPlayer(void) {
         e = Effect_Alloc(NULL, 0, 1);
         if (e != NULL) {
             e->active = 1;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->update = func_005B9E50;
 #ifdef VERSION_F2
             e->draw = Actor_DrawByKind;
@@ -1820,7 +1820,7 @@ void Effect_SpawnCeilingDebris(DrawObjFull *o) {
 
             Effect_SelectVariant(e, 0x7E, 0);
             e->active = 1;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->update = Effect_UpdateTumblingFragment;
             e->draw = D_00341EB0;
             e->kind = 0x24;

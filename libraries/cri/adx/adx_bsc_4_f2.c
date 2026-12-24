@@ -9,7 +9,8 @@ typedef struct AdxEnc {
 } AdxEnc;
 
 /* The encoder's position, which ADXSJE_SetEncPos sets: the same code as func_0012FA70. */
-/* likely: ADXSJE_GetEncPos (medium; stands right after ADXSJE_SetEncPos)
+/* Gives a sound packer's position, as set earlier. The same code as func_0012FA70.
+   likely: ADXSJE_GetEncPos (medium; stands right after ADXSJE_SetEncPos)
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC

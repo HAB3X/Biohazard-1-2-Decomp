@@ -23,7 +23,9 @@ void sfxcnv_MakeYuv422ColAdjTbl(SfxCnvTbl *tbl, SfxFrame *frm);
 void sfxcnv_MakeAlpFull(SfxCnvTbl *tbl, SfxFrame *frm);
 void SFXLIB_Error();
 
-/* Builds the colour table of kind `compo` when the handle's table is not already of that kind.
+/* Builds the look-up table a picture-conversion worker needs for one kind of output, unless it already holds that
+   kind. In: `tbl`, the table; `frm`, the picture; `compo`, the kind: depth values in 16 or 32 bits, three kinds of
+   see-through values, or two kinds of colour adjustment. An unknown kind is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeTable

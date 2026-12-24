@@ -8,7 +8,8 @@
 
 extern char E02080837_ADXT_GetNumSmplObuf_parameter_error[];
 
-/* How many decoded samples of channel ch wait to be played. -1, after an error report, for a bad argument.
+/* Gives how many unpacked sound values of one channel are waiting to be played; -1 with an error report for a bad
+   value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetNumSmplObuf

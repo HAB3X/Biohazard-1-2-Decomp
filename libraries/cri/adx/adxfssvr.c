@@ -8,7 +8,7 @@
 
 extern volatile int adxt_fssvr_step;
 
-/* Whether a pass of the file system server is running.
+/* Says whether a round of the library's file work is running right now.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxfssvr.c ADXT_IsActiveFsSvr

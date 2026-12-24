@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 
-/* Resumes a thread when it is suspended. Returns what the kernel returns, 0 when there was nothing to do.
+/* Lets a job that was put on hold carry on, if it is on hold. Out: the system's result, 0 when there was nothing to
+   do.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ResumeThread

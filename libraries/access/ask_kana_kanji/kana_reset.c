@@ -84,7 +84,9 @@ extern void *hash_tab[80];
 
 void *memset(void *, int, u32);
 
-/* Clears the engine's state, work buffers and dictionary tables before it is set up.
+/* Clears all of the typing engine's memory before it is set up: its settings, the dictionary's header, index and held
+   pages, the short-term word list, the typed text and every work area. No dictionary is open afterwards.
+   Clears the engine's state, work buffers and dictionary tables before it is set up.
    match: two words that have no name of their own are set through the variable before them: the word after
    entry2code (D_0023B7A0) and the 16-bit word after roman_japan (D_0023B7B4). The compiler keeps two stores in
    source order only when they go through one name and reach past its declared size; the game keeps exactly these
@@ -101,6 +103,7 @@ void *memset(void *, int, u32);
 void func_0059A980(void) {
     s32 i;
 
+    /* The engine's settings and counters. */
     dic_fd = -1;
     D_0023B7C0 = 1;
     dic_rw = 0x8002;
@@ -124,6 +127,7 @@ void func_0059A980(void) {
     D_0023C130 = 0;
     D_0023C160 = 0;
     D_0023C164 = 0;
+    /* The dictionary's areas: header, index, held pages, list nodes, hash table and short-term pages. */
     memset(yomi_buf, 0, 80);
     memset(D_0023C108, 0, 2);
     memset(tango_buf, 0, 80);
@@ -147,6 +151,7 @@ void func_0059A980(void) {
     D_0023C150 = 0;
     D_0023C14C = 0;
     memset(temp_pages, 0, 0x2000);
+    /* The conversion's areas: the typed character places, the word work area and the engine's block memory. */
     memset(hchar, 0, 0x8C0);
     memset(D_00694580, 0, 0xD8);
     memset(D_00693CC0, 0, 0x8C0);
@@ -158,6 +163,7 @@ void func_0059A980(void) {
     D_0023C170 = 0;
     memset(mem, 0, 72000);
     D_0023C180 = 0;
+    /* The typing areas: letters typed, kana formed, reading codes, display codes and output text. */
     memset(inpc_buf, 0, 200);
     pinpc_buf = 0;
     qinpc_buf = 0;

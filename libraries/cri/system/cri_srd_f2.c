@@ -39,8 +39,9 @@ void srd_wait();
 
 extern char D_00224D48[];
 
-/* Waits until the read request on the host's file has ended; gives up with a message after 0x9000 rounds, and sets
-   the status to 9 on an error.
+/* Waits until a read from a file on the developer's computer has ended. (Development consoles could read files from a
+   connected computer in place of the disc.) In: `srd`, the reader. It asks the file system again and again; an error
+   is stored in the reader, and after 36,864 rounds it gives up with a message.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/cri_srd.c srd_wait_hst

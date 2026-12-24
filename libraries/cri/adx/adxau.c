@@ -62,7 +62,9 @@ extern char D_0021AFA8[];
 
 void ADXB_ExecOneAu8(AdxbObj *adxb);
 
-/* Reads the big-endian header words, sets the sample format and returns the start of the sample data.
+/* Reads the header of a sound in the AU format (a Unix workstation format). In: `buf`, `len`, the data; then where
+   to put the sampling rate, channels, bits, length and the kind of sound values. Out: where the sound data starts,
+   or 0 when the data is not AU or of a kind not handled.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c AU_GetInfo
@@ -77,11 +79,13 @@ unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int
     int ch;
 
     p = buf;
+    /* Step 1. The file must begin ".snd" (or ".sd"). Numbers are stored highest byte first. */
     magic = GET32(p);
     p += 4;
     if (magic != 0x0064732E && magic != 0x646E732E) {
         return 0;
     }
+    /* Step 2. Where the sound starts, and how many bytes of it there are. */
     ofst = GET32(p);
     ofst = SWAP32(ofst);
     p += 4;
@@ -91,6 +95,7 @@ unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int
     size = GET32(p);
     size = SWAP32(size);
     p += 4;
+    /* Step 3. The kind of sound values: 8-bit in a telephone-style packed form, plain 8-bit, or plain 16-bit. */
     enc = GET32(p);
     enc = SWAP32(enc);
     p += 4;
@@ -110,6 +115,7 @@ unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int
     default:
         return 0;
     }
+    /* Step 4. The sampling rate and channels; the length follows from the size. */
     *sfreq = GET32(p);
     p += 4;
     *sfreq = SWAP32(*sfreq);
@@ -129,7 +135,7 @@ unsigned char *AU_GetInfo(unsigned char *buf, int len, int *sfreq, int *nch, int
     return buf + ofst;
 }
 
-/* 1 when the data starts as an AU file does.
+/* Says whether data starts the way an AU sound file does. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_CheckAu
@@ -140,7 +146,8 @@ int ADXB_CheckAu(unsigned char *hdr) {
     return 0;
 }
 
-/* The header's values in ADX_DecodeInfo's form, plus the sample format; -1 when the data holds no AU header.
+/* Reads an AU sound's header into the common set of values the unpacker wants, plus the kind of sound values. In:
+   `buf`, `len`, the data; then where to put each value. Out: 0, or -1 when there is too little data or it is not AU.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADX_DecodeInfoAu
@@ -174,8 +181,8 @@ int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hd
     return 0;
 }
 
-/* One decode step of 16-bit samples: swaps their bytes from big-endian. Samples of two channels go to their own
-   buffers.
+/* Does one round of "unpacking" 16-bit AU sound, which only needs its byte order turned round. Two-channel sound is
+   also split into its left and right areas. In: `adxb`, the unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu16
@@ -190,6 +197,8 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
 
     buf = &adxb->dp;
     src = (unsigned short *)buf->ibuf;
+    /* Step 1. When the unpacker has data to work on: ask the caller where the sound should go and how much room
+       there is, and take the smallest of the room, the space to the end of the sound memory, and the data in hand. */
     if (adxb->stat == 1) {
         if (ADXPD_GetStat(adxb->xpd) == 0) {
             adxb->getwrfunc(adxb->getwrobj, &buf->wpos, &buf->nroom, &buf->lp_nsmpl);
@@ -201,6 +210,7 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
                 n = buf->niblk;
             }
             dst = buf->pcmbuf + buf->wpos;
+            /* Step 2. Copy that many sound values, each with its two bytes swapped. */
             if (adxb->nch == 2) {
                 dst2 = buf->pcmbuf + (buf->pcmbdist + buf->wpos);
                 for (i = 0; i < n; i++) {
@@ -220,13 +230,15 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
             adxb->ndeclen = n * adxb->nch * 2;
         }
     }
+    /* Step 3. Tell the caller how much was produced, and mark the round as finished. */
     if (adxb->stat == 2) {
         adxb->addwrfunc(adxb->addwrobj, adxb->ndeclen, adxb->ndecsmpl);
         adxb->stat = 3;
     }
 }
 
-/* One decode step of 8-bit AIFF samples; the same code as ADXB_ExecOneAu8 (adxau_1.c), the name in DW4's file.
+/* Does one round of "unpacking" 8-bit AIFF sound: each 8-bit value is widened to 16 bits. Two-channel sound is also
+   split into its left and right areas. In: `adxb`, the unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
@@ -240,6 +252,8 @@ void ADXB_ExecOneAiff8(AdxbObj *adxb) {
 
     buf = &adxb->dp;
     src = (unsigned char *)buf->ibuf;
+    /* Step 1. When the unpacker has data to work on: ask the caller where the sound should go and how much room
+       there is, and take the smallest of the room, the space to the end of the sound memory, and the data in hand. */
     if (adxb->stat == 1) {
         if (ADXPD_GetStat(adxb->xpd) == 0) {
             adxb->getwrfunc(adxb->getwrobj, &buf->wpos, &buf->nroom, &buf->lp_nsmpl);
@@ -251,6 +265,7 @@ void ADXB_ExecOneAiff8(AdxbObj *adxb) {
                 n = buf->niblk;
             }
             dst = buf->pcmbuf + buf->wpos;
+            /* Step 2. Copy that many sound values, each shifted up 8 bits. */
             if (adxb->nch == 2) {
                 dst2 = buf->pcmbuf + (buf->pcmbdist + buf->wpos);
                 for (i = 0; i < n; i++) {
@@ -267,13 +282,15 @@ void ADXB_ExecOneAiff8(AdxbObj *adxb) {
             adxb->ndeclen = n * adxb->nch;
         }
     }
+    /* Step 3. Tell the caller how much was produced, and mark the round as finished. */
     if (adxb->stat == 2) {
         adxb->addwrfunc(adxb->addwrobj, adxb->ndeclen, adxb->ndecsmpl);
         adxb->stat = 3;
     }
 }
 
-/* One decode step of mu-law samples: each byte is looked up as a 16-bit sample.
+/* Does one round of unpacking AU sound stored in the telephone-style packed form (mu-law): each byte is looked up in
+   a table to give a 16-bit sound value. Two-channel sound is also split into its left and right areas.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAuUlaw
@@ -287,6 +304,8 @@ void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
 
     buf = &adxb->dp;
     src = (unsigned char *)buf->ibuf;
+    /* Step 1. When the unpacker has data to work on: ask the caller where the sound should go and how much room
+       there is, and take the smallest of the room, the space to the end of the sound memory, and the data in hand. */
     if (adxb->stat == 1) {
         if (ADXPD_GetStat(adxb->xpd) == 0) {
             adxb->getwrfunc(adxb->getwrobj, &buf->wpos, &buf->nroom, &buf->lp_nsmpl);
@@ -298,6 +317,7 @@ void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
                 n = buf->niblk;
             }
             dst = buf->pcmbuf + buf->wpos;
+            /* Step 2. Look up that many sound values. */
             if (adxb->nch == 2) {
                 dst2 = buf->pcmbuf + (buf->pcmbdist + buf->wpos);
                 for (i = 0; i < n; i++) {
@@ -314,13 +334,15 @@ void ADXB_ExecOneAuUlaw(AdxbObj *adxb) {
             adxb->ndeclen = n * adxb->nch;
         }
     }
+    /* Step 3. Tell the caller how much was produced, and mark the round as finished. */
     if (adxb->stat == 2) {
         adxb->addwrfunc(adxb->addwrobj, adxb->ndeclen, adxb->ndecsmpl);
         adxb->stat = 3;
     }
 }
 
-/* One decode step, by the sample format.
+/* Does one round of handling AU sound, by its kind of sound values: telephone-style packed, plain 8-bit or plain
+   16-bit.
    Games: Both games.
    Versions: Japanese. */
 void ADXB_ExecOneAu(AdxbObj *adxb) {

@@ -24,8 +24,10 @@ extern int (*adxm_old_cbf)(int arg);
 int adxm_IsSetupThrdEx(void);
 void adxm_iWakeupThread(int threadId);
 
-/* The vertical blank interrupt: wakes the vertical sync, file system and user vertical sync threads that are not
-   busy, runs the interrupt servers, and then calls the handler that was there before.
+/* Runs at every screen refresh, as a signal handler. It wakes the library's screen-refresh job, file job and (if
+   there is one) the game's screen-refresh job, unless each is still busy from last time; runs the rounds registered
+   for the refresh itself; then calls whatever refresh handler was in place before the library's. Out: that handler's
+   result, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ExecVint

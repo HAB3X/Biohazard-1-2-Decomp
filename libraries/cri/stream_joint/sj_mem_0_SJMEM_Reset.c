@@ -31,6 +31,9 @@ void SJMEM_Reset(SJMEM sjmem);
 
 void SJMEM_Reset(SJMEM sjmem);
 
+/* Puts a fixed-memory pipe back to the start: all of its data is waiting again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Reset
 void SJMEM_Reset(SJMEM sjmem)  {
     sjmem->unk10 = 0;

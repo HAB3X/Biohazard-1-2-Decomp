@@ -15,7 +15,8 @@ typedef struct LscCrs {
    tail call: return;, an inner block, if (1), crs = crs;, (void)crs;, (void)&crs, unused, register or initialised
    locals, an int return, K&R forms, inline, -O3, -g, -freorder-blocks; a dead store after the call (Code Veronica
    X's lsc_crs.c, marked FAKE there) also matches but is a trick. */
-/* Holds off other threads while a list is taken; crs is not used.
+/* Takes the pipes' lock, holding other jobs off while a queue is set up. The value passed in is not used.
+   Holds off other threads while a list is taken; crs is not used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_LockCrs

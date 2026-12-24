@@ -17,7 +17,7 @@ typedef struct Ps2Rna {
     int sfreq;      /* 0x28 */
 } Ps2Rna;
 
-/* The stream joint a file stream reads into.
+/* Gives the pipe a file reader puts its data into.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045414
@@ -25,7 +25,7 @@ SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
     return stm->sj;
 }
 
-/* The position set by ADXSJD_SetDecPos.
+/* Gives the decoding position set earlier on a sound decoder.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454D4
@@ -33,7 +33,7 @@ int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
     return sjd->decpos;
 }
 
-/* How many bytes of ADX data have been decoded.
+/* Gives how many bytes of packed data a sound decoder has unpacked so far.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC
@@ -41,7 +41,7 @@ int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
     return sjd->total_decdtlen;
 }
 
-/* The sample rate of an output.
+/* Gives a sound output's sampling rate.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454FC
@@ -49,7 +49,7 @@ int func_0013EDA0(Ps2Rna *rna) {
     return rna->sfreq;
 }
 
-/* How many samples of one channel a block holds.
+/* Gives how many sound values of one channel a block holds.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045514
@@ -57,7 +57,7 @@ int ADXB_GetBlkSmpl(AdxbObj *adxb) {
     return adxb->blknsmpl;
 }
 
-/* The sample rate of the data.
+/* Gives the sound's sampling rate: how many sound values a second.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045594

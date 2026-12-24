@@ -19,6 +19,9 @@
 #include "cri/sj_3.h"
 #include "cri/string_5.h"
 
+/* Puts a sound decoder's counts and its "reached this point" settings back to their starting values.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c adxsjd_clear
 void adxsjd_clear(ADXSJD sjd)  {
     sjd->trap_num_samples = -1;
@@ -50,6 +53,11 @@ void adxsjd_decexec_extra(ADXSJD sjd);
 
 #endif
 
+/* The second stage of decoding a sound: one round of unpacking. If the unpacker is idle it is handed the next data; it
+   does a round; if it has finished its data the results are collected. Formats that read their own data get an extra
+   step.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c adxsjd_decode_exec
 void adxsjd_decode_exec(ADXSJD sjd)  {
     ADXB adxb = sjd->adxb;
@@ -72,6 +80,9 @@ void adxsjd_decode_exec(ADXSJD sjd)  {
     }
 }
 
+/* Does one round of work for a sound decoder, by its stage: reading the header, or unpacking.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_ExecHndl
 void ADXSJD_ExecHndl(ADXSJD sjd)  {
     Sint8 state = sjd->state;

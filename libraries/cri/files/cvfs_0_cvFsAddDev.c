@@ -9,8 +9,9 @@ const char cvFsAddDev_1_illegal_device_name[] = "cvFsAddDev #1:illegal device na
 const char cvFsAddDev_2_illegal_I_F_func_name[] = "cvFsAddDev #2:illegal I/F func name";
 const char cvFsAddDev_3_failed_added_a_device[] = "cvFsAddDev #3:failed added a device";
 
-/* Adds a device by name with the function that gives its table, and passes its errors on to the user's error
-   function.
+/* Adds a device (a place files can come from) to CRI's file layer. In: `devname`, its name; `get_if`, the function
+   that gives the device's table of file functions. A missing name or function, or a full device list, is reported as
+   an error. The device's errors are routed to the game's error function.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsAddDev

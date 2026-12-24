@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Empty: this version has no filter. (DW4's ADXT_SetSurround has the same code.)
+/* Would set a player's filter; this version has no filter and does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetSurround

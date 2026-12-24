@@ -9,7 +9,7 @@
 
 MwsfdWork D_0053D7D0 = {0};
 
-/* The library's work area: its settings and the 8 players.
+/* Gives the movie player library's work record: its settings and its 8 players.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/sofdec/obj_00173C60.gcc.c func_00173FF8

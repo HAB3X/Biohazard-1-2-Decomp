@@ -75,7 +75,7 @@ void AlphaHunter_IdleWatchForTarget(Thing *t) {
                 t->act[3] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -88,17 +88,17 @@ void AlphaHunter_BackAwayStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_GetRandomLongWait(0x16); /* match: the original passes a stray 0x16 in a0 */
         AlphaHunter_ChangeMotion(t, 1);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         t->pos[0] -= 5.0f * Angle_Sin16(t->rot[1]);
         t->pos[2] -= 5.0f * Angle_Cos16(t->rot[1]);
         AlphaHunter_TurnTowardPoint(t, tgt->pos, 0x600);
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Enemy_DripBlood(t, (u8 *)t + 0xC38);
         break;
     }
@@ -109,15 +109,15 @@ void AlphaHunter_BackAwayStep(Thing *t) {
 void AlphaHunter_TurnInPlaceStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 0x1E;
         AlphaHunter_ChangeMotion(t, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
         }
         break;
@@ -127,7 +127,7 @@ void AlphaHunter_TurnInPlaceStep(Thing *t) {
             t->timer1 = 0x1E;
             t->rot[1] += -0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 0);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     }
@@ -149,7 +149,7 @@ void AlphaHunter_AttackStep0(Thing *t) {
     case 0:
         t->timer2 = t->targetAngle + t->rot[1];
         if (t->targetAngle >= 0x5000 || t->targetAngle < -0x4FFF) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
         } else {
             t->act[2] += 2;
@@ -159,14 +159,14 @@ void AlphaHunter_AttackStep0(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->rot[1] += -0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 0);
         }
         break;
     case 2:
         if (Enemy_TurnBy(&t->actor, t->timer2 - t->rot[1], 0x800)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x12);
         }
         break;
@@ -192,7 +192,7 @@ void AlphaHunter_RunHurtAction(Thing *t) {
 void AlphaHunter_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         AlphaHunter_ChangeMotion(
             t, t->hitWhere != 0 ? 9 : random_number(1) % 3 + 6);
         break;
@@ -216,7 +216,7 @@ void AlphaHunter_FallAfterHit(Thing *t) {
     t->moveFlags = 4;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
 #ifdef VERSION_F2
         AlphaHunter_ChangeMotionF2(t, t->hitWhere ? 0xD : 0xC);
 #else
@@ -250,7 +250,7 @@ void AlphaHunter_FallAfterStrongHit(Thing *t) {
     t->enemyFlags |= 1;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->hitWhere == 0) {
             AlphaHunter_ChangeMotion(t, 0x1E);
         } else {
@@ -284,17 +284,17 @@ void AlphaHunter_LieDownPosture2(Thing *t) {
     t->enemyFlags |= 1;
     t->moveFlags = 4;
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 2;
         AlphaHunter_ChangeMotion(t, 0xF);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySetTimer[t->set] == 0xFF) {
             gEnemySets[t->set].dead = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];
@@ -312,17 +312,17 @@ void AlphaHunter_LieDownPosture1(Thing *t) {
     t->enemyFlags |= 1;
     t->moveFlags = 4;
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->posture = 1;
         AlphaHunter_ChangeMotion(t, 0xE);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySetTimer[t->set] == 0xFF) {
             gEnemySets[t->set].dead = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];
@@ -342,11 +342,11 @@ void AlphaHunter_RunHiddenAction(Thing *t) {
 /* Hides the alpha hunter: invisible, off the floor, and unhittable.
    File 1 only. */
 void AlphaHunter_Hide(Thing *t) {
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->moveFlags = 0x1F;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->enemyFlags |= 8;
 }
 

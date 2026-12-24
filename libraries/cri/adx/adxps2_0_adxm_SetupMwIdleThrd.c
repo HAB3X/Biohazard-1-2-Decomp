@@ -25,7 +25,8 @@ int adxm_SuspendThread(int threadId);
 void adxm_mwidle_thrd(void *arg);
 void adxm_usridle_proc(void *arg);
 
-/* Creates the middleware idle thread with a 0x2000-byte stack, starts it, gives it its own priority and suspends it.
+/* Makes and starts the library's idle job, with 8,192 bytes of memory of its own, and gives it its priority. It is
+   then put on hold until first needed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupMwIdleThrd
@@ -44,7 +45,8 @@ void adxm_SetupMwIdleThrd(void) {
     adxm_mwidle_thid; /* match: as above */
 }
 
-/* As adxm_SetupMwIdleThrd, for the user idle thread.
+/* Makes and starts the job that runs the game's own idle functions, with 8,192 bytes of memory of its own, and gives
+   it its priority. It is then put on hold until first needed.
    Games: Both games.
    Versions: Japanese. */
 void adxm_SetupUsrIdleThrd(void) {

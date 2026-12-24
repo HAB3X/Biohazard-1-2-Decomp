@@ -6,7 +6,7 @@
 #include "cri/cri_adxf.h"
 #include "sdk/libkernl.h"
 
-/* Throws away the cache's copy of a buffer, so that it is read from memory again.
+/* Throws away the processor's fast copy of a stretch of memory, so that what a disc read puts there is seen fresh.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Ocbi

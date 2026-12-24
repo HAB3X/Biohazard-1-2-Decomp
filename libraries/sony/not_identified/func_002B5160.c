@@ -13,12 +13,10 @@ extern R2B5160 D_0025BA00;
 extern int test_libmc2_handle_has_device_record(void);
 extern void func_002BC7E8(void);
 
-/* Starts memory card job 4 on a card connection and returns at once; likely: wiping the card's formatting. Out: 0
-   when started, or an error code.
-   Games: Both games.
-   Versions: Japanese. */
 /* Starts the job of wiping a memory card's formatting (job 4) and returns at once. In: `a`, the card connection. Out:
    0 when started; error codes as func_002B50E0.
+   Starts memory card job 4 on a card connection and returns at once; likely: wiping the card's formatting. Out: 0
+   when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5160.c func_002B5160

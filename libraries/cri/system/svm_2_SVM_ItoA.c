@@ -14,10 +14,12 @@
 extern char svm_itoa_work[SVM_ITOA_DIGITS];
 
 // src: DW4 src/cri/svm.c SVM_ItoA
-/* Writes value in decimal, at most size - 1 characters. The digit loop stores the digit values into buf
+/* Writes a number as decimal text. In: `value`; `buf`, `size`, where to write and the room there.
+   Writes value in decimal, at most size - 1 characters. The digit loop stores the digit values into buf
  * itself, and the text copied out reversed is whatever svm_itoa_work holds.
    Games: Both games.
    Versions: Japanese. */
+// src: DW4 src/cri/svm.c SVM_ItoA
 void SVM_ItoA(long value, char *buf, long size)
 {
     long i;

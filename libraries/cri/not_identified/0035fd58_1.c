@@ -25,4 +25,8 @@
  */
 // src: GODHAND src/cod/0035fd58.c Forward36CC80_35FD58
 int Forward36CC80_35FD58(int *a0) __asm__("SFX_GetALumiPrm");
+
+/* Passes the brightness setting held at entry 12 of a record on to SFXA_SetLumiPrm and returns its result.
+   Games: Both games.
+   Versions: Japanese. */
 int Forward36CC80_35FD58(int *a0) { return SFXA_SetLumiPrm(a0[0xC]); }

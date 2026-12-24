@@ -64,7 +64,7 @@ void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
             break;
         }
     }
-    Actor_AdvanceMotionTracks(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
     if (v->trackFlags & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
@@ -91,7 +91,7 @@ void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
             break;
         }
     }
-    Actor_AdvanceMotionTracks(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
     if (v->trackFlags & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
@@ -223,12 +223,12 @@ s32 func_00652820(s32 who) {
     }
     Enemy_CopyPoseAndAdvanceStep(a, b);
     func_006511E0(a);
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->act[0] = 7;
     a->act[1] = 0;
     a->act[2] = 0;
     a->act[3] = 0;
-    Char_SaveStart(a);
+    Char_SaveStart(a); /* remember where it stands as this begins */
     return 0;
 }
 
@@ -275,7 +275,7 @@ void dispatch_class64_script_phases(Thing *t) {
         }
     } else {
         FIELD(t, s32, 0xBA0) |= 0x400000;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         Npc_StepMotionEightIdle(t);
     }
 }
@@ -287,6 +287,6 @@ void enter_actor_action_one_step_e1(Thing *t) {
     t->act[1] = 0xE1;
     t->act[2] = 0;
     t->act[3] = 0;
-    Char_SaveStart(t);
-    Char_SendUpdate(t, 3);
+    Char_SaveStart(t); /* remember where it stands as this begins */
+    Char_SendUpdate(t, 3); /* (online) tell the other players' machines (update kind 3) */
 }

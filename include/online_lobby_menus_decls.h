@@ -143,7 +143,7 @@ void clear_frame_callbacks(void);
 extern s8 gLobbyScreenStep[];
 extern s32 gNetPadPressed[];
 s32 cnLBS_Get_FileDownloadInfo();
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 void clear_overlay_callback_pool(void);
 void spawn_room_header_widget(s32);
 void enable_special_black_overlay_pass(void);
@@ -157,7 +157,6 @@ s32 is_fade_idle(void);
 void clear_task_busy_flag(u8 *);
 void set_blend_mode(s32 a, s32 b);
 void begin_render_pass_once(void);
-void flSetRenderState(s32 cmd, u32 arg);
 extern u8 D_002F88B8[];
 extern u8 D_002F88B3[];
 void AreaFade_Start(s32);

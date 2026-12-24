@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_leap_and_grab.c */
-/* The scissortail's leap down at its target and its grab. */
+/* The scissortail: leaping down at its target from a wall or ceiling, and clinging to a character it has caught.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,18 +17,30 @@
 #include "job.h"
 #include "vu0.h"
 #ifdef VERSION_F2
-/* File 2's own versions of these. */
+/* File 2 takes the touched character with its own function. */
 #define Enemy_TakeCandidateTarget Enemy_TakeCachedTarget
 #endif
 #include "scissortail_leap_and_grab_decls.h"
 
 
-/* Attack step 2, as func_00626050 from a wall or ceiling: waits out its crouch plus the motion's length,
-   then springs off (motion 0x14) at 15.625 units a frame times gFrameStep, falling ever faster and turning its back
-   to the floor for 22 game frames, after which it is upright (posture 0). It grabs a target on the way like the
-   floor leap, lands at 0xD28 (motion 0x15) and picks its response.
-   File 2 has no empty-target test, marks the grab in enemyFlags (0x2000), and its fields sit 0x18 further on.
-   Both games. */
+/* Attack, step 2: the scissortail leaps down from a wall or ceiling.
+
+   What the player sees: the scissortail crouches, springs off the wall, turns in the air to land feet first, and grabs
+   a character it touches on the way. Otherwise it lands and picks what to do next.
+   When the game runs it: once a frame while the scissortail is in action 2, step 2.
+   In: t, the scissortail. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0  the crouch (animation 0x13); the wait is its timer plus the animation's length
+        1  wait; then spring off (animation 0x14) at 15.625 units a frame of game time, straight ahead
+        2  the flight. For 22 frames it falls faster and faster and its body turns from the wall's slope to upright;
+           after that it counts as on the floor. High enough and early in the animation, its attack can hurt (hit
+           record 0x19); late and low, it stops. If it caught someone it can take: grab (step 3)
+        3  land at the floor height noted before the leap (animation 0x15)
+        4  when the landing ends, pick its response to the target
+
+   Games: Both games.
+   Versions: Japanese. File 1 does nothing without a target. File 2 sets enemy flag 0x2000 on a grab. */
 void Scissortail_LeapDownAttack(Thing *t) {
     ScissortailLeapView *v = (ScissortailLeapView *)t;
     WallLeapView *w = (WallLeapView *)t;
@@ -38,9 +53,9 @@ void Scissortail_LeapDownAttack(Thing *t) {
 #endif
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x13);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         v->canGrab = 0;
         t->timer0 = 0;
         t->timer1 += (s16)((s16)w->endFrame / (s16)gFrameStep);
@@ -49,7 +64,7 @@ void Scissortail_LeapDownAttack(Thing *t) {
         if (--t->timer1 < 0) {
             Vec3 dir = {0};
 
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Scissortail_StartMotion(t, 0x14);
             t->timer0 = 22 / gFrameStep;
             dir.z = 15.625f * gFrameStep;
@@ -57,15 +72,15 @@ void Scissortail_LeapDownAttack(Thing *t) {
             *(Vec3 *)v->leap = dir;
             w->fallAccel = gFrameStep;
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         Vec3_Add(t->pos, t->pos, v->leap);
         if (--t->timer0 > 0) {
             Vec3 at = D_006DE6F0;
 
-            t->skipRootMotion = 1;
+            t->skipRootMotion = 1; /* its animation does not move it this frame */
             v->leap[1] -= w->fallAccel;
             w->normal[1] += D_00239D7C;
             flvecNormalize(w->normal);
@@ -95,12 +110,12 @@ void Scissortail_LeapDownAttack(Thing *t) {
             break;
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             v->bits |= 1;
         }
         break;
     case 3:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->pos[1] = v->landY;
         Scissortail_StartMotion(t, 0x15);
         break;
@@ -112,12 +127,28 @@ void Scissortail_LeapDownAttack(Thing *t) {
     }
 }
 
-/* Attack step 3: grabs its target. It springs onto the target from in front or behind (motion 0x16 or 0x17), sits
-   on it at an offset turned with its own heading, then holds on (motion 0x18) and marks the target's byte 0xB1E 0x62.
-   It lets go (0x63) when the hold ends or the target breaks free, gets thrown when the target's byte asks (4 or 5),
-   falls off when the target dies (health 1), lands (motion 0x15) and picks its response, or action 4 at no health.
-   File 2 marks the grab in enemyFlags (0x2000) until step 10.
-   Both games. */
+/* Attack, step 3: the scissortail clings to a character it caught.
+
+   What the player sees: the scissortail jumps onto the character from the front or from behind and holds on. It comes
+   off when the hold runs out, when the character shakes it off or throws it, or when the character is nearly dead; then
+   it drops to the floor.
+   When the game runs it: once a frame while the scissortail is in action 2, step 3.
+   In: t, the scissortail. Out: nothing. Without a target, nothing happens.
+
+   The pieces, by the number in act[2]:
+        0   jump on (animation 0x16 from behind, 0x17 from the front), at a set offset from the character
+        1   when on: hold (animation 0x18); the character is told it is held (answer 0x62)
+        2   holding. In order: one of the two is on floor that does not allow it: let go (answer 0x63; piece 3). The
+            character has 1 health point left: drop off (piece 5). The character answers 5: thrown off (piece 4).
+            The character answers 4 or has left its "being held" state: shaken off (piece 3). The hold's animation
+            has been played out: let go (piece 3)
+        3   one second; then the dropping animation (0x1A)
+        4   100 frames; then the thrown-off animation (0x1B)
+        5   play that animation to its end
+        10, 11  land (animation 0x15); then pick its response, or die (action 4) with no health
+
+   Games: Both games.
+   Versions: Japanese. File 2 keeps enemy flag 0x2000 set until piece 10. */
 void Scissortail_GrabTarget(Thing *t) {
     ScissortailLeapView *v = (ScissortailLeapView *)t;
     Thing *target = t->target;
@@ -125,7 +156,7 @@ void Scissortail_GrabTarget(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC;
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, and its animation moves it unscaled */
 #ifdef VERSION_F2
     if (t->act[2] < 10) { /* File 2 marks the grab until step 10 */
         t->enemyFlags |= 0x2000;
@@ -135,34 +166,34 @@ void Scissortail_GrabTarget(Thing *t) {
     case 0: {
         Vec3 ofs;
 
-        t->noFloor = 1;
-        t->act[2]++;
+        t->noFloor = 1; /* it is not put on the floor */
+        t->act[2]++; /* on to the next piece */
         t->posture = 0;
         if (v->inFront == 0) {
             Scissortail_StartMotion(t, 0x16);
         } else {
             Scissortail_StartMotion(t, 0x17);
         }
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         ofs = D_006DE700;
         flvecRotY(&ofs, VER(kTwoPi, D_00239D30) * (s32)(u16)t->rot[1] / 65536.0f);
         Vec3_Add(t->pos, target->pos, &ofs.x);
         break;
     }
     case 1:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             *(Vec3 *)t->pos = *(Vec3 *)target->pos;
             Scissortail_StartMotion(t, 0x18);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->timer1 = 1;
             ((ScissortailLeapView *)target)->canGrab = 0x62;
         }
         break;
     case 2:
         if (test_actor_target_floor_bit_clear(t) == 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             ((ScissortailLeapView *)target)->canGrab = 0x63;
             t->timer0 = 60 / gFrameStep;
             break;
@@ -185,7 +216,7 @@ void Scissortail_GrabTarget(Thing *t) {
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 ((ScissortailLeapView *)target)->canGrab = 0x63;
                 t->timer0 = 60 / gFrameStep;
             }
@@ -197,14 +228,14 @@ void Scissortail_GrabTarget(Thing *t) {
             t->unkC40 = 156.0f;
             Scissortail_StartMotion(t, 0x1A);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 4:
         if (--t->timer0 < 0) {
             t->act[2] = 5;
             Scissortail_StartMotion(t, 0x1B);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -212,7 +243,7 @@ void Scissortail_GrabTarget(Thing *t) {
         }
         break;
     case 10:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x15);
         break;
     case 11:

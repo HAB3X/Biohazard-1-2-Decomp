@@ -7,7 +7,9 @@
 
 extern char E02080823_ADXT_SetOutVol_parameter_error[];
 
-/* Sets the volume, which is added to the one the header asks for.
+/* Sets a player's volume. The game calls it for fades and for the volume options. The value is added to the volume
+   the sound's own header asks for. In: `adxt`; `vol`, in tenths of a decibel (0 is full volume; negative is
+   quieter). A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutVol

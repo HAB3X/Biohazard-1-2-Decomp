@@ -48,7 +48,7 @@ extern LSC_OBJ lsc_obj[];
 
 void lsc_ExecHndl(LSC);
 
-/* Runs the step of every stream list in use.
+/* Does one round of work for every file queue in use.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME PEp1M.c LSC_ExecServer

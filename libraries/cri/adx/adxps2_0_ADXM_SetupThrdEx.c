@@ -28,9 +28,8 @@ void adxm_SetupMwIdleThrd(void);
 void adxm_SetupUsrVsyncThrd(void);
 void adxm_SetupUsrIdleThrd(void);
 
-/* Sets up the six CRI threads on the first call, with the priorities given or the defaults, and counts the calls.
-   ADXM_SetupThrd makes only four: not the user vertical sync and user idle threads. (In DW4 the caller also gives the
-   stacks of those two.)
+/* Sets up the sound library's background jobs in the fuller form: six jobs, two of them for the game's own
+   screen-refresh and idle functions. In: `tprm`, the eight priorities, or nothing for the defaults.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetupThrdEx
@@ -38,10 +37,13 @@ void ADXM_SetupThrdEx(AdxmThreadPrmEx *tprm) {
     struct ThreadParam param;
 
     adxps2_build; /* CRI's version text; reading it keeps it in the program */
+    /* Everything below runs only for the first caller. */
     if (adxm_init_level == 0) {
+        /* Step 1. Start the round-and-lock part and give it this part's lock functions. */
         SVM_Init();
         SVM_SetCbLock(adxm_lock, 0);
         SVM_SetCbUnlock(adxm_unlock, 0);
+        /* Step 2. Note the priorities: the defaults, or the caller's. */
         if (tprm == 0) {
             adxm_save_tprm.mainPrio = 24;
             adxm_save_tprm.lockPrio = 1;
@@ -61,15 +63,18 @@ void ADXM_SetupThrdEx(AdxmThreadPrmEx *tprm) {
             adxm_save_tprm.mwIdlePrio = tprm->mwIdlePrio;
             adxm_save_tprm.usrIdlePrio = tprm->usrIdlePrio;
         }
+        /* Step 3. Remember the game's main job and its priority. */
         adxm_id_main = GetThreadId();
         ReferThreadStatus(adxm_id_main, &param);
         adxm_main_prio_def = param.currentPriority;
+        /* Step 4. Start the six jobs. */
         adxm_SetupSafeThrd();
         adxm_SetupUsrVsyncThrd();
         adxm_SetupVsyncThrd();
         adxm_SetupFsThrd();
         adxm_SetupMwIdleThrd();
         adxm_SetupUsrIdleThrd();
+        /* Step 5. Give the main job its new priority and register the two idle jobs' handover points. */
         ChangeThreadPriority(adxm_id_main, adxm_save_tprm.mainPrio);
         SVM_SetCbBdr(6, adxm_goto_mwidle_border, 0);
         SVM_SetCbBdr(7, adxm_goto_usridle_border, 0);

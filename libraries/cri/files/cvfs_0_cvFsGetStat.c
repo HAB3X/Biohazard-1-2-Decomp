@@ -8,7 +8,8 @@
 extern char cvFsGetStat_1_handle_error[];
 extern char cvFsGetStat_2_vtbl_error[];
 
-/* The state of a file (CVFS_STAT_*).
+/* Asks an open file's device for the file's state: idle, reading, done or failed. Out: the state; "failed" on an error
+   (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetStat

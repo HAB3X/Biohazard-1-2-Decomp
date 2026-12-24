@@ -7,7 +7,8 @@
 
 extern char cvFsGetNumTr64_1_handle_error[];
 
-/* How much of the running read has arrived, in 64 bits, asked from the device in two halves.
+/* Asks how many bytes of the read in progress have arrived, as a 64-bit number, from the device in two halves. Out:
+   the count, 0 on an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetNumTr64

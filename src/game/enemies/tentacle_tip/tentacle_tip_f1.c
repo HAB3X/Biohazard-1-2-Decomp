@@ -246,7 +246,7 @@ void TentacleTip_FadeOut(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
 }
 
 /* Answers a hit: takes the damage it was dealt and, when that kills the tip, marks its enemy set as dead, starts

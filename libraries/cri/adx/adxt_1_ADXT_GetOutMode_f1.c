@@ -14,6 +14,9 @@
 // src: DW4 src/cri/adxt.c ADXT_GetOutMode
 int ADXT_GetOutMode(void) __asm__("ADXT_GetStatPauseAll");
 
+/* Gives the output mode, by asking the sound output.
+   Games: File 1 only.
+   Versions: Japanese. */
 int ADXT_GetOutMode(void)  {
     return ADXRNA_GetOutMode();
 }

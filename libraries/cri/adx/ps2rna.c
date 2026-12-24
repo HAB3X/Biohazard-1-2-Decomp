@@ -44,8 +44,9 @@ const char E0110104_ps2rna_init_psj_can_t_creat_SJUNI_Creaet[] =
     "E0110104: ps2rna_init_psj: can't creat SJUNI_Creaet\n";
 const char E0110105_ps2rna_init_psj_can_t_creat_SJX_Create[] = "E0110105: ps2rna_init_psj: can't creat SJX_Create\n";
 
-/* Sets how many stereo and mono voices the renderer makes when it starts, instead of 16 in all; reports a negative
-   count or more than 32 voices.
+/* Sets how many channel links the sound output part makes when it starts, in place of the usual 16: two for each
+   stereo player and one for each mono player. In: `nste`, `nmono`. A negative number, or more than the most allowed,
+   is reported and nothing changes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c PS2RNA_SetupVoice
@@ -72,8 +73,9 @@ void PS2RNA_SetupVoice(int nste, int nmono) {
     ps2rna_setup_voice = 1;
 }
 
-/* Allocates the IOP memory once and makes each voice's path: a joint on the IOP, one on the EE and the link between
-   them. Hangs when a step fails.
+/* Builds every channel link when the sound output part starts. Memory is taken on the second processor once; then
+   each link gets a pipe on the second processor, a pipe on this side, and the mover that carries data from one to
+   the other. Any failure prints an error for developers and halts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c ps2rna_init_psj
@@ -82,10 +84,12 @@ void ps2rna_init_psj(void) {
     int work;
     int i;
 
+    /* Step 1. With no set-up call made, use the usual number of links and amount of memory. */
     if (ps2rna_setup_voice == 0) {
         ps2rna_nvoice = PS2RNA_DEF_NVOICE;
         ps2rna_iop_wksize = PS2RNA_DEF_IOP_WKSIZE;
     }
+    /* Step 2. Take the memory on the second processor, starting on a 64-byte boundary. */
     if (ps2rna_iop_heap == 0) {
         ps2rna_iop_heap = sceSifAllocIopHeap(ps2rna_iop_wksize + 64);
         if (ps2rna_iop_heap == 0) {
@@ -99,6 +103,8 @@ void ps2rna_init_psj(void) {
     }
     memset(ps2rna_psj, 0, sizeof(ps2rna_psj));
     work = ps2rna_iop_work;
+    /* Step 3. For each link: make the far pipe in that memory, make the near pipe, give the near pipe its data area
+       (also in that memory), and make the mover between them. */
     for (i = 0; i < ps2rna_nvoice; i++) {
         psj = &ps2rna_psj[i];
         psj->used = 0;
@@ -138,7 +144,7 @@ void ps2rna_init_psj(void) {
     }
 }
 
-/* Frees every voice's path and the IOP memory.
+/* Frees every channel link (far pipe, near pipe and mover) and the memory on the second processor.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c ps2rna_finish_psj

@@ -15,18 +15,21 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
 void ADXB_ExecOneAiff16(AdxbObj *adxb);
 void ADXB_ExecOneAiff8(AdxbObj *adxb);
 
-/* Reads an AIFF header into the decoder, without a loop; returns where the samples start, 0 for a bad header.
+/* Reads an AIFF sound's header and sets the unpacker up for it, with no loop. Out: where the sound data starts, or 0
+   for a bad header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_DecodeHeaderAiff
 int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;
 
+    /* Step 1. Read the header's values straight into the unpacker's record. */
     adxb->hdcdflag = 1;
     if (ADX_DecodeInfoAiff(hdr, size, &hdrlen, &adxb->code, &adxb->bps, &adxb->blklen, &adxb->nch,
                            &adxb->sfreq, &adxb->total_nsmpl, &adxb->blknsmpl) < 0) {
         return 0;
     }
+    /* Step 2. No loop; pass the layout on to the working record and start from the beginning. */
     adxb->lp_eofst = 0;
     adxb->lp_epos = 0;
     adxb->lp_sofst = 0;
@@ -44,6 +47,7 @@ int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
     adxb->dp.pcmbsize = adxb->pcmbsize;
     adxb->total_ndecsmpl = 0;
     adxb->dp.pcmbdist = adxb->pcmbdist;
+    /* Step 3. Note whether the sound is 8-bit or 16-bit. */
     if (adxb->bps == 8) {
         adxb->cdctype = ADXB_AIFF_PCM_8;
     } else {
@@ -52,7 +56,7 @@ int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
     return hdrlen;
 }
 
-/* One decode step, by the sample size.
+/* Does one round of handling AIFF sound, by its sound-value size: 8 or 16 bits.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff

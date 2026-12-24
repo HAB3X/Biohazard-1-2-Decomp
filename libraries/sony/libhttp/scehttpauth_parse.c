@@ -179,13 +179,13 @@ fail:
 // src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo
 #line 909
 
-/* @bug: a reply is rejected only when both the nonce count and the client nonce differ; either difference alone
-   passes.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Checks the server's own proof, sent back after a "digest" login, that it too knows the password. In: `conn`; `info`,
    what the server sent back; `au`, the login details used; `flags`, bit 0 set to check the proof itself.
    Out: 1 when the reply is accepted; 0 when it is not; -1 when something needed is missing.
+   @bug: a reply is rejected only when both of these differ:
+   the nonce count (how many requests have used this login), and
+   the client nonce (the one-time number this side made up).
+   Either difference alone passes.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo

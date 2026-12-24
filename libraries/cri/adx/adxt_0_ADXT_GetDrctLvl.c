@@ -6,7 +6,7 @@
 #define ADXRNA_GetOutBalance func_0012C5D0
 #include "cri/adxrna.h"
 
-/* The balance of an output, which is always 0: the PS2 version has none. (DW4's ADXT_GetDrctLvl has the same code.)
+/* Gives a sound output's left-right balance, which is always 0: this console's output has none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl
@@ -14,7 +14,7 @@ int ADXRNA_GetOutBalance(Ps2Rna *rna) {
     return 0;
 }
 
-/* The bits per sample the output plays.
+/* Gives how many bits each sound value has in the sound output.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl

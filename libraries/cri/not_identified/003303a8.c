@@ -18,6 +18,11 @@ extern struct DEVENT { void *dev; char name[12]; };
 extern struct DEVENT D_00755E80[32];
 
 
+/* Adds a device to the file layer's list of 32. In: `name`, its name (turned to capitals in place); `openfn`, the
+   function that gives its table of file functions. Out: the table; also when the name is already listed, in which case
+   nothing is added; 0 when the list is full.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/003303a8.c addDevice
 void *addDevice(char *name, void *(*openfn)(void)) {
     void *d;

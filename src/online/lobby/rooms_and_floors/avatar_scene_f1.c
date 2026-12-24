@@ -8,6 +8,7 @@
    Avatar_ShowTextLines shows its text. AvatarScene_MoveDebugCamera is a developer camera on
    the pad. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "object.h"
 #include "model.h"
@@ -82,7 +83,7 @@ void AvatarScene_LoadFog(s32 scene) {
         memcpy(fog.color, rec, 0x10);
         Mtx_SetAngles(*(s32 *)(rec + 0x30), *(s32 *)(rec + 0x34), 0, &mat);
         flvecApplyMat33(fog.dir, &axis.x, &mat);
-        flSetRenderState(0x5A, (u32)&fog);
+        flSetRenderState(RS_LIGHT(0), (u32)&fog);
     }
 }
 

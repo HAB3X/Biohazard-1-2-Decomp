@@ -5,6 +5,7 @@
    lights where it stands (a smaller copy of the game's select_top_two_eligible_lights). AvatarGrid_SlideStep keeps a
    walking avatar inside the scene's fifty-unit grid. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "object.h"
 #include "capcom/sk_g.h"
@@ -131,8 +132,8 @@ void LobbyLights_PickTwo(u8 *p, u32 pool) {
             lights[n].w[20] = c[11];
         }
     }
-    flSetRenderState(0x5B, (u32)&lights[0]);
-    flSetRenderState(0x5C, (u32)&lights[1]);
+    flSetRenderState(RS_LIGHT(1), (u32)&lights[0]);
+    flSetRenderState(RS_LIGHT(2), (u32)&lights[1]);
 }
 
 /* Where an avatar that wants to step from prev to want ends up on the fifty-unit grid g: want itself when the step

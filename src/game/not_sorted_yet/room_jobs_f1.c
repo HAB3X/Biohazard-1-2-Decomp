@@ -145,7 +145,7 @@ s32 Zone_Contains(void *zone, f32 *pos);
 ProxyZone *Zone_FindKind1ById(u8 id);
 void set_actor_xyz_and_clear_delta(void *ch, f32 *pos);
 
-/* Places the job's first pose shot and its four optional effects from fixed tables (0xFF means none), then ends the
+/* Places the job's first pose shot and its four optional effects from fixed tables (0xFF: none), then ends the
    job.
    File 1 only. */
 void Job_SpawnShotAndEffectsFromTables(s32 *j) {

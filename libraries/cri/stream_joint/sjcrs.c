@@ -13,7 +13,7 @@ extern int sjcrs_svr_cnt;
 extern int sjcrs_word;
 int *SJCRS_ClearWord(void) __asm__("SJCRS_Init");
 
-/* Closes the lock: clears the count of servers at work.
+/* Ends the pipes' locking part: clears its count of rounds in progress.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjcrs.c SJCRS_Finish
@@ -21,7 +21,7 @@ void SJCRS_Finish(void) {
     sjcrs_svr_cnt = 0;
 }
 
-/* Counts one more server at work.
+/* Counts one more library round in progress.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjcrs.c SJCRS_BeginSvr
@@ -29,7 +29,7 @@ void SJCRS_BeginSvr(void) {
     sjcrs_svr_cnt++;
 }
 
-/* Counts one server less at work.
+/* Counts one library round in progress fewer.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjcrs.c SJCRS_EndSvr
@@ -40,12 +40,15 @@ void SJCRS_EndSvr(void) {
 /* Sets up the lock: clears one word. The symbol lists call it SJCRS_Init. */
 // src: DW4 src/cri/sjcrs.c SJCRS_ClearWord
 
+/* Starts the pipes' locking part by clearing its one stored value. CRI's own name for it is SJCRS_Init.
+   Games: Both games.
+   Versions: Japanese. */
 int *SJCRS_ClearWord(void) {
     sjcrs_word = 0;
     return &sjcrs_word; /* match: the game leaves the address in the result register; no caller reads it. */
 }
 
-/* Keeps other threads out of the stream joints.
+/* Takes the library lock around a change to a pipe, so two jobs cannot change it at once.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjcrs.c SJCRS_Lock
@@ -53,7 +56,7 @@ void SJCRS_Lock(void) {
     SVM_Lock();
 }
 
-/* Lets other threads at the stream joints again.
+/* Gives back the lock taken by SJCRS_Lock.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjcrs.c SJCRS_Unlock

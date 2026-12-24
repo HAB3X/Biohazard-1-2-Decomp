@@ -1,8 +1,14 @@
 /* FILE 1 ONLY | game > enemies > crowd > crowd_layout_f1.c */
-/* Crowd positions and sway timing. A hidden zombie can reappear at any of the first four positions. */
+/* Where the crowds stand, File 1.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "crowd_place.h"
 #include "low_detail_zombie.h"
 
+/* The figures' places: three crowds of four. For each figure: where it stands (left-right, up-down, front-back), the
+   size of its sway (5 units) and the frames one sway takes (0: it stands still). A hidden zombie can come back at any
+   of the first four places. */
 CrowdPlace D_006E3F30[3][4] = {
     {
         { { 13852.0f, 300.0f, 7965.0f }, 5, 96 },
@@ -24,7 +30,8 @@ CrowdPlace D_006E3F30[3][4] = {
     },
 };
 
-/* Position and heading for each of the twelve low-detail zombies in a group. */
+/* The low-detail zombies' places: two groups of twelve. For each: where it stands and which way it faces (0x10000 is a
+   full turn). */
 LowZombiePlace D_006E3FF0[2][12] = {
     {
         { { 14100.0f, 300.0f, 4590.0f }, 0xA000 },
@@ -56,7 +63,8 @@ LowZombiePlace D_006E3FF0[2][12] = {
     },
 };
 
-/* Rotation tracks, then translation tracks, for the six nodes in LowZombie_DrawCrowd. */
+/* The movement of the low-detail zombie's six body parts (LowZombie_DrawCrowd plays them): for each part, three lists
+   of turns and three of moves, as "value at frame" pairs; NULL where a part does not move that way. */
 NodeCurves D_006E4930[6] = {
     { NULL, NULL, NULL, NULL, NULL, NULL },
     { NULL, NULL, NULL, NULL, NULL, NULL },

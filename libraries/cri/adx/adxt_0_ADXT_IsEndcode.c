@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Whether the data starts with an ADX footer (0x8001); *ftrlen is then all of len.
+/* Says whether data starts with the mark that ends an ADX sound (0x8001). In: `buf`, `len`; `ftrlen`, set to `len`
+   when it does. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsEndcode

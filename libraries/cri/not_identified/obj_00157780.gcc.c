@@ -12,7 +12,7 @@ extern int D_0052BCB8;
 
 int func_00157948(void *sfd, int err);
 
-/* Sets how much debug text the disc device prints.
+/* Sets how much the game disc device prints for developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_001578F8
@@ -20,7 +20,7 @@ void func_001578F8(int level) {
     D_0052BCB8 = level;
 }
 
-/* Nothing to do: returns 0.
+/* Does nothing. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_00157A10
@@ -28,7 +28,7 @@ int func_00157A10() {
     return 0;
 }
 
-/* Reports an error of the MPS demultiplexer as an error of the player.
+/* Passes an error from the movie library's stream splitter on as an error of the movie player.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_00157A18

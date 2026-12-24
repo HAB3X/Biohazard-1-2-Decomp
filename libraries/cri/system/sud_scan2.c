@@ -21,11 +21,18 @@ extern long long utytmr_unit;
 
 int sud_GetSudDatSize(char *header);
 
+/* Gives the size of a small block of user data in a movie's header: 21 bytes when there is a header, 0 when there is
+   none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c sud_GetSudDatSize
 int sud_GetSudDatSize(char *header)  {
     return header ? 0x15 : 0; /* Outbreak's SUD data size */
 }
 
+/* Turns a count of CRI's clock into whole seconds.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c UTY_TmrToSec
 long long UTY_TmrToSec(long long ticks)  {
     return ticks / utytmr_unit;

@@ -35,7 +35,8 @@ extern HCHAR hchar[80];
 extern int im_state;
 extern int kana_len;
 
-/* Returns the length of the clause at pos; 0 past the typed text, and 0 in input state 2 when x14 is not set.
+/* Gives the length of the clause that starts at a typed character place. Out: the length; 0 past the end of the typed
+   text, and 0 while typing (input state 2) for a clause not yet final.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245650

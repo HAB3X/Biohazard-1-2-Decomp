@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Waits until the user idle thread (server type 7) is at the end of a server step.
+/* Lets the game's idle job run up to its next handover point.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_GotoUsrIdleBdr

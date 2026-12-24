@@ -1,15 +1,32 @@
 /* BOTH GAMES | game > enemies > gamma hunter > gamma_hunter_knockback_fly.c */
-/* Action 3, step 3: launches the gamma hunter backward from its attacker along a ballistic arc until it reaches the
-   floor or water bed, then plays its landing motion and enters action 4 (or action 1 in water when alive). */
+/* The gamma hunter: thrown back through the air by a hard hit.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "gamma_hunter_actions.h"
 #include "gamma_hunter_knockback_fly_decls.h"
 #include "enums/floor_kind.h"
 
 
-/* Action 3, step 3: launches the gamma hunter backward from its attacker along a ballistic arc until it reaches the
-   floor or water bed, then plays its landing motion and enters action 4 (or action 1 in water when alive).
-   Both games. */
+/* Action 3, step 3: the gamma hunter is thrown back by a hit.
+
+   What the player sees: the hunter flies backwards away from whoever hit it, in an arc, and lands on the floor or
+   splashes into the water.
+   When the game runs it: once a frame while the hunter is in action 3, step 3.
+   In: actor, the hunter. Out: nothing. Without an attacker noted, nothing happens.
+
+   The pieces, by the number in act[2]:
+        0  face the attacker, lift 70 units, and set a speed of 10 a frame straight away from them; start the
+           flying animation (0x29)
+        1  fly: gravity pulls it down each frame; the sideways move lasts 10 frames. When it reaches the floor (or,
+           in water, the bed 135 below the surface): on land, the landing animation (piece 2); in water, alive, it
+           swims off under the surface (piece 3); in water, dead, the sinking animation
+        2  on land: play the landing, lying along the slope; then lie down (action 4, step 0), or lie dead (step 2)
+        3  in water: play the animation; alive, back to action 1; dead, action 4, step 6
+
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_KnockbackFlyStep(Thing *actor) {
     GammaBallisticView *t = (GammaBallisticView *)actor;
     Vec3 dir;
@@ -41,10 +58,10 @@ void GammaHunter_KnockbackFlyStep(Thing *actor) {
         t->grav = gFrameStep;
         t->e.timer3 = 10;
         GammaHunter_PlayMotion((Thing *)t, 0x29, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         floorKind = t->e.floorKind;
         floorY = t->e.floorY;
         if (t->e.inWater != 0) {

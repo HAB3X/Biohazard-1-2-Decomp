@@ -13,7 +13,7 @@
 #include "cri/adx_ps2.h"
 #include "cri/dvci.h"
 
-/* Whether the disc has a file of this name.
+/* Says whether a file is in the loaded table of disc files.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_IsExistFileDvd
@@ -21,7 +21,7 @@ int ADXPS2_IsExistFileDvd(const char *fname) {
     return dvCiIsExistFcache(fname);
 }
 
-/* Picks the disc layer that files are looked up on.
+/* Chooses the layer of a two-layer disc that files are looked up on.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
@@ -29,7 +29,7 @@ void ADXPS2_SetDvdLayer(unsigned int layer) {
     dvCiSetDvdLayer(layer);
 }
 
-/* The disc layer that files are looked up on.
+/* Gives the layer of a two-layer disc that files are looked up on.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_GetDvdLayer
@@ -37,7 +37,7 @@ int ADXPS2_GetDvdLayer(void) {
     return dvCiGetDvdLayer();
 }
 
-/* Moves the drive to a sector ahead of a read.
+/* Moves the disc drive's head to a block ahead of time.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SeekDvd
@@ -45,7 +45,7 @@ int ADXPS2_SeekDvd(int lsn) {
     return dvCiSetSeekPos(lsn);
 }
 
-/* Sets the switch adxt_vsync_svr_flag.
+/* Stores a read-mode switch for the disc reader.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw

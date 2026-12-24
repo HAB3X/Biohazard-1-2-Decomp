@@ -67,7 +67,7 @@ extern AdxEnc adxsje_obj[8];
 
 int ADXKEY_Init(void);
 
-/* Starts the key part and clears the eight encoders.
+/* Starts the sound packers: the key part, and all 8 packer records cleared.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Init

@@ -2,6 +2,8 @@
 /* FILE 1 ONLY | menus > collection > collection_f1.c */
 /* The collection menu (File 1): its backgrounds, layout sprites and reward points. */
 #include "common.h"
+#include "capcom/render_state.h"
+#include "ctrl_bits.h"
 #include "syssave.h"
 #include "demopages.h"
 #include "options.h"
@@ -302,10 +304,10 @@ void draw_collection_layout_sprites(MenuText *t, MenuFont *font, s32 n, u32 colo
                 continue;
             }
             set_blend_mode(4, 5);
-            flSetRenderState(0x63, 0x10000);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_TEX_FILTER, 0x10000);
+            flSetRenderState(RS_ZWRITE, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             sp->x = t->x;
             sp->y = t->y;
             sp->w = t->w;
@@ -897,9 +899,9 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     s16 *y1;
     u32 *c;
 
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
         if (t->kind == 0) {
             f = &D_00559690[t->id];
@@ -912,10 +914,10 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
                 continue;
             }
             set_blend_mode(4, 5);
-            flSetRenderState(0x63, 0x10000);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_TEX_FILTER, 0x10000);
+            flSetRenderState(RS_ZWRITE, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             sp->x = t->x;
             sp->y = t->y;
             sp->w = t->w;
@@ -3989,25 +3991,49 @@ void build_network_play_record_page(MenuList *l, s32 kind) {
 
 #define RECORDS (&gDemoWork->records)
 
-/* The records screen: the menu of the three record kinds (left and right pick, 0x20 opens, Circle (0x10) leaves),
-   then the chosen page: 0x400 and 0x800 change the category, up and down scroll, Circle returns to the menu.
-   File 1 only. */
+/* Records_RunScreen: the Records screen of the Collection menu, one frame at a time.
+
+   What the player sees: first a small menu of record kinds (single play, network play). Choosing one opens its
+   page: a long list of the player's numbers (times, counts) in five categories. The player flips between the
+   categories and scrolls the list, then goes back.
+   When the game runs it: every frame while the Records screen is open.
+   In: w, the Collection menu's task; pressed, the buttons that went down this frame; held, the buttons that repeat
+   while held. Each button is one bit (an on/off switch inside the number); "& CTRL_..." tests one.
+   Out: nothing.
+
+   The steps (RECORDS->step):
+     0  the first frame; runs straight on into step 1
+     1  the menu of record kinds
+     2  the single play page
+     3  the network play page (the same controls as step 2, with its own list)
+     4  a third page that only goes back. The menu's cursor stops at kind 1, so the player cannot reach kind 2 or
+        this step.
+   The sounds (request_bank_twelve_sound_by_event): 1 is "back", 2 is "cursor", 4 is "confirm".
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's screen is Records_RunScreenF2 (collection_f2.c), which has two lists and no
+   categories. */
 void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     s32 pad;
     u8 *step = &RECORDS->step;
 
     switch (*step) {
     case 0:
+        /* Step 0: nothing to set up. Go to step 1 in this same frame. */
         (*step)++;
         /* falls through */
     case 1:
-        if (pressed & 0x10) {
+        /* Step 1: the menu of record kinds. RECORDS->kind is the row the cursor is on. */
+        if (pressed & CTRL_MENU_CANCEL) {
+            /* Cancel: leave for the Collection's main menu, with the back sound and the plain font put back. */
             request_bank_twelve_sound_by_event(1);
             set_active_font_no_shadow(0);
             return_to_main_menu(w);
             break;
         }
-        if (pressed & 0x20) {
+        if (pressed & CTRL_CONFIRM) {
+            /* Confirm: open the chosen kind's page at its first category, scrolled to the top, with the confirm
+               sound. Each kind has a step of its own and builds its list of lines now. */
             request_bank_twelve_sound_by_event(4);
             RECORDS->page = 0;
             RECORDS->scroll = 0;
@@ -4025,21 +4051,28 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
                 build_single_play_record_page(&gDemoWork->list, RECORDS->page);
                 break;
             }
-        } else if ((held & 1) && RECORDS->kind != 0) {
+        } else if ((held & CTRL_MENU_UP) && RECORDS->kind != 0) {
+            /* Up: the cursor moves to the row above, with the cursor sound. It stops at the top row. */
             RECORDS->kind--;
             request_bank_twelve_sound_by_event(2);
-        } else if ((held & 2) && RECORDS->kind != 1) {
+        } else if ((held & CTRL_MENU_DOWN) && RECORDS->kind != 1) {
+            /* Down: the row below. It stops at the second row. */
             request_bank_twelve_sound_by_event(2);
             RECORDS->kind++;
         }
+        /* Draw the menu. */
         RecordsMenu_Draw(gDemoWork);
         break;
     case 2:
-        if (pressed & 0x10) {
+        /* Step 2: the single play page. RECORDS->page is the category on show (0 to 4) and RECORDS->scroll is the
+           first line shown; a screenful is 13 lines. */
+        if (pressed & CTRL_MENU_CANCEL) {
+            /* Cancel: back to the menu of kinds, with the back sound. */
             *step = 1;
             request_bank_twelve_sound_by_event(1);
         }
-        if (pressed & 0x400) {
+        if (pressed & CTRL_MENU_NEXT_PAGE) {
+            /* Next category (after the fifth comes the first again): build its lines and show them from the top. */
             request_bank_twelve_sound_by_event(2);
             RECORDS->page++;
             if (RECORDS->page >= 5) {
@@ -4047,7 +4080,8 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
             }
             build_single_play_record_page(&gDemoWork->list, RECORDS->page);
             RECORDS->scroll = 0;
-        } else if (pressed & 0x800) {
+        } else if (pressed & CTRL_MENU_PREV_PAGE) {
+            /* Previous category (before the first comes the fifth). */
             request_bank_twelve_sound_by_event(2);
             if (RECORDS->page == 0) {
                 RECORDS->page = 4;
@@ -4057,23 +4091,28 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
             build_single_play_record_page(&gDemoWork->list, RECORDS->page);
             RECORDS->scroll = 0;
         } else {
+            /* Up or down, pressed or held: scroll one line, stopping at the top and when the last line is at the
+               bottom of the 13 shown. */
             pad = pressed | held;
-            if ((pad & 1) && RECORDS->scroll != 0) {
+            if ((pad & CTRL_MENU_UP) && RECORDS->scroll != 0) {
                 request_bank_twelve_sound_by_event(2);
                 RECORDS->scroll--;
-            } else if ((pad & 2) && RECORDS->scroll + 13 != RECORDS->lines) {
+            } else if ((pad & CTRL_MENU_DOWN) && RECORDS->scroll + 13 != RECORDS->lines) {
                 request_bank_twelve_sound_by_event(2);
                 RECORDS->scroll++;
             }
         }
+        /* Draw the page (func_00552840 draws the records page). */
         func_00552840(gDemoWork);
         break;
     case 3:
-        if (pressed & 0x10) {
+        /* Step 3: the network play page. The same as step 2, but its lines come from
+           build_network_play_record_page. */
+        if (pressed & CTRL_MENU_CANCEL) {
             request_bank_twelve_sound_by_event(1);
             RECORDS->step = 1;
         }
-        if (pressed & 0x400) {
+        if (pressed & CTRL_MENU_NEXT_PAGE) {
             request_bank_twelve_sound_by_event(2);
             RECORDS->page++;
             if (RECORDS->page >= 5) {
@@ -4081,7 +4120,7 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
             }
             build_network_play_record_page(&gDemoWork->list, RECORDS->page);
             RECORDS->scroll = 0;
-        } else if (pressed & 0x800) {
+        } else if (pressed & CTRL_MENU_PREV_PAGE) {
             request_bank_twelve_sound_by_event(2);
             if (RECORDS->page == 0) {
                 RECORDS->page = 4;
@@ -4092,10 +4131,10 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
             RECORDS->scroll = 0;
         } else {
             pad = pressed | held;
-            if ((pad & 1) && RECORDS->scroll != 0) {
+            if ((pad & CTRL_MENU_UP) && RECORDS->scroll != 0) {
                 request_bank_twelve_sound_by_event(2);
                 RECORDS->scroll--;
-            } else if ((pad & 2) && RECORDS->scroll + 13 != RECORDS->lines) {
+            } else if ((pad & CTRL_MENU_DOWN) && RECORDS->scroll + 13 != RECORDS->lines) {
                 request_bank_twelve_sound_by_event(2);
                 RECORDS->scroll++;
             }
@@ -4103,7 +4142,9 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
         func_00552840(gDemoWork);
         break;
     case 4:
-        if (pressed & 0x10) {
+        /* Step 4 (not reachable, see above): a page that is only drawn. Cancel goes back to the menu, without a
+           sound. */
+        if (pressed & CTRL_MENU_CANCEL) {
             *step = 1;
         }
         func_00552840(gDemoWork);

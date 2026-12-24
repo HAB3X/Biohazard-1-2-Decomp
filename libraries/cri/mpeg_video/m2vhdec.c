@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* How many frame centre offsets a picture display extension holds: 1, 2 or 3, by the picture's structure.
+/* Works out how many screen-shift values a picture's display extension carries: 1, 2 or 3, by whether the movie is
+   interlaced and whether a field is shown twice.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcNumberOfFrameCentreOffsets
@@ -19,7 +20,7 @@ void calcNumberOfFrameCentreOffsets(Mpeg2Ext *h) {
     }
 }
 
-/* Empty in this build.
+/* Would work out the picture's shape values; empty in this build.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcDarSar

@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > scripts > thanatos_scripted_steps.c */
-/* Thanatos under a script: patrolling, retargeting, following its route, chasing and jumping at its target. */
+/* Thanatos while the room's script runs it: deciding to turn on a player.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,14 +23,16 @@
 #endif
 #include "thanatos_scripted_steps_decls.h"
 
-/* Whether a scripted Thanatos turns on a player now (then it starts action 2, step 3, and this gives 1). Only the
-   machine that runs it decides, and not while unk_D50 is set. Half the time it goes for its current target
-   (D_0023C028) when that one can be picked (Enemy_CanTargetPlayer) and is more than 100 above or below it. Otherwise,
-   with a
-   chance of 8 in 16 (1 in 16 once it is interested in any player), it takes the first player in its unkBB6 order
-   that it can pick.
-   File 2 asks its own copies of the room-owner check and the target check.
-   Both games. */
+/* Decides whether a script-run Thanatos turns on a player now.
+
+   In: t, Thanatos. Out: 1 when it does (it starts action 2, step 3); 0 when not. Only the machine that runs Thanatos
+   decides, and not while its unk_D50 is set. Two chances, each one in two:
+        its present target, if that player may be targeted and is more than 100 units above or below it
+        the first player in its own order (unkBB6) that may be targeted, who becomes its target. This chance drops
+        to 1 in 16 once it has any interest in a player.
+
+   Games: Both games.
+   Versions: Japanese. File 2 uses its own copies of the two tests (func_006DE5A0 and Enemy_CanTargetPlayerF2). */
 s32 Thanatos_ScriptedTryRetarget(Thing *t) {
     s8 r;
     s32 k;

@@ -13,14 +13,15 @@ int sfadxt_GetTermDst(SfdPly *h);
 void sfadxt_SetAdxtHd(SfdPly *h);
 void sfadxt_SetSvrFreq(SfdPly *h);
 
-/* One server step of the audio: moves data on, updates the prepared and ended marks and reads the header's values.
-   Nothing when the movie plays no audio or the audio has ended.
+/* Does one round of work for a movie's sound: moves data on to the sound decoder, updates the "ready" and "ended"
+   marks, and picks up values from the sound's header. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ExecServerSub
 int sfadxt_ExecServerSub(SfdPly *h) {
     int out;
     int r;
+    /* Nothing to do when the movie has no sound or the sound has ended. */
     if (SFSET_GetCond(h, SFD_COND_AUDIO) == 0) {
         return 0;
     }

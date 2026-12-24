@@ -105,7 +105,7 @@ void Licker_RunMovingAction(Thing *t) {
         Enemy_PickTarget(t, 250);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -126,9 +126,9 @@ void Licker_BackAwayStep(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         n = t->timer1 - 1;
@@ -139,7 +139,7 @@ void Licker_BackAwayStep(Thing *t) {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle + 0x8000, t->turnSpeed2);
             Licker_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x); /* move the animation on by one frame */
         break;
     }
 }
@@ -150,15 +150,15 @@ void Licker_BackAwayStep(Thing *t) {
 void Licker_WalkOntoCeilingStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->posture == 2) {
             Licker_PickIdleStep(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -173,7 +173,7 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
 void Licker_RecoilStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x22, 0.0f);
         break;
     case 1:
@@ -190,7 +190,7 @@ void Licker_RecoilStep(Thing *t) {
 void Licker_RecoilFallStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x23, 0.0f);
         break;
     case 1:
@@ -208,19 +208,19 @@ void Licker_RecoilFallStep(Thing *t) {
 void Licker_LieStep(Thing *t) {
     s16 n;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x2C, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0 || t->hp <= 0) {
             Enemy_StartReactionTimer(t);
             t->act[2] = 2;
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         break;
     case 1:
@@ -229,18 +229,18 @@ void Licker_LieStep(Thing *t) {
         if (n < 0) {
             Licker_ChangeAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             Licker_ChangeAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
         Licker_SetMotion(t, 0x2C, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
 }
@@ -251,7 +251,7 @@ void Licker_LieStep(Thing *t) {
 void Licker_LieDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x2D, 0.0f);
         break;
     case 1:
@@ -269,19 +269,19 @@ void Licker_LieDownStep(Thing *t) {
 void Licker_LieOtherSideStep(Thing *t) {
     s16 n;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Licker_SetMotion(t, 0x30, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0 || t->hp <= 0) {
             Enemy_StartReactionTimer(t);
             t->act[2] = 2;
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         break;
     case 1:
@@ -290,18 +290,18 @@ void Licker_LieOtherSideStep(Thing *t) {
         if (n < 0) {
             Licker_ChangeAction(t, 4, 5);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             Licker_ChangeAction(t, 4, 5);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
         Licker_SetMotion(t, 0x30, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
 }
@@ -310,10 +310,12 @@ void Licker_LieOtherSideStep(Thing *t) {
 /* Action 5, step 5. Hides the licker and takes it out of play.
    File 1 only. */
 void Licker_HideStep(Thing *t) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
-    t->visible = 0;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
+    t->visible = 0; /* not drawn */
 }
 
 /* Goes on from falling down (action 4, step 0 or 4): to step 2 or 6 when it has no health left, else to step 3 or 7.
@@ -602,5 +604,5 @@ void Licker_StartFirstMotion(Thing *t) {
     } else {
         Enemy_StartMotion(t, 0, z, z);
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }

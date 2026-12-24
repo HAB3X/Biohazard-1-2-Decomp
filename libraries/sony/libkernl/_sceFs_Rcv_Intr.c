@@ -46,13 +46,11 @@ int iSignalSema(int);
    signalled.
    Both games. */
 // src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
-/* match: the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two sizes are
-   tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
-   Games: Both games.
-   Versions: Japanese. */
 /* Runs when the second processor answers a file request (open, read, list a folder and so on). Copies the answer to
    where the asker wanted it and wakes the asker. Every file the game reads through the file library finishes here.
    In: `pkt`, the arriving message; `data` is not used.
+   match: the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two sizes are
+   tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr

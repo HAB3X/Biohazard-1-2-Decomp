@@ -137,7 +137,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_RespawnF2` | Hides it with full health and, after a wait, puts it at its respawn point (number 0xBB5), or 400 above the floor when the room has none, and starts action 5, ... |
+| `TentacleTip_RespawnF2` | A killed tentacle tip waits out of sight, then comes back at its respawn point |
 
 ### [tentacle_tip_turn_wait.c](tentacle_tip_turn_wait.c)
 

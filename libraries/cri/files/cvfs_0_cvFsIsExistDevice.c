@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* 1 when a device with this name has been added.
+/* Says whether a device with this name has been added to the file layer. Out: 1 when it has.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsIsExistDevice

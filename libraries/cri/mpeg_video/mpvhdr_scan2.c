@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* Sets the buffer that takes a copy of each picture's user data.
+/* Sets the memory that gets a copy of each picture's user data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_SetPicUsrBuf

@@ -122,6 +122,11 @@ extern struct fn_8004AEE4_Arg0 {
     s8 unk_1;
 };
 
+/* Ties a file reader to a stretch of a file, without waiting: stores the file's name and folder record, where the
+   stretch starts, and its size (given in 2,048-byte blocks), and marks the reader as having a file to open. The
+   library's lock is held meanwhile.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_stmc.c fn_8004B180
 void ADXSTM_BindFileNw(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     u32 v0;

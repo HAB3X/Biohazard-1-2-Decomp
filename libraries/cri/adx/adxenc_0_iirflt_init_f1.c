@@ -21,7 +21,7 @@ typedef struct IirFilt {
 
 extern IirFilt adxsje_iirflt_obj[16];
 
-/* Clears the 16 filter entries.
+/* Clears all 16 rebuild workers.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_init

@@ -6,7 +6,7 @@
 #define ADXM_ExecVsyncFrame ADXM_WaitVsync
 #include "cri/adx_ps2.h"
 
-/* Waits for the next vertical sync.
+/* Waits for the next screen refresh.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_WaitVsync

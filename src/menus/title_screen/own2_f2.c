@@ -1,6 +1,7 @@
 /* FILE 2 ONLY | menus > title screen > own2_f2.c */
 /* DEMO.BIN, File 2 only: two draw callbacks for the picture under key 9, and the 2D code's filled rectangle. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "system.h"
 #include "ps2mem.h"
 #include "sprite2d.h"
@@ -26,13 +27,13 @@ void draw_scrolling_menu_background(void) {
     tex = rescache_lookup_current(9);
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         Sprite_DrawScrollStrip(D_0024B098, (Sprite2D *)D_00568710);
         Sprite_DrawScrollStrip(D_0024B09C, (Sprite2D *)D_00568710);
@@ -52,13 +53,13 @@ void draw_scrolling_menu_background_part(void) {
     tex = rescache_lookup_current(9);
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         Sprite_DrawScrollStrip(D_0024B098, (Sprite2D *)D_00568710);
         Sprite_DrawScrollStrip(D_0024B09C, (Sprite2D *)D_00568710);

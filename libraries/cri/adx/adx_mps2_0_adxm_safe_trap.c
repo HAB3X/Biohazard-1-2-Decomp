@@ -27,6 +27,9 @@ extern Sint64 adxm_safe_cnt;
 #else
 #endif
 
+/* Counts one turn of the guard job.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_safe_trap
 void adxm_safe_trap()  {
     adxm_safe_cnt += 1;

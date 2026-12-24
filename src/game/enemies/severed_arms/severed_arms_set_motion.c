@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > severed arms > severed_arms_set_motion.c */
-/* GAME.BIN: an enemy's short motion, another kind's motion start, and the room's default lights. */
+/* The pair of severed arms (enemy type 59): starting or carrying on an animation.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -8,15 +11,21 @@
 #include "regis_licker.h"
 #include "enums/act_severed_arms.h"
 
-/* File 2 has this function at 0x57CB50. */
+/* File 2's function for starting an animation has another name. */
 #ifdef VERSION_F2
 #define Enemy_StartMotion Enemy_StartMotionLayers
 #endif
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 
-/* Starts the given motion (with a blend unless the actor is in action 0) or ticks it when it is already playing.
-   Both games. */
+/* Plays one of the arms' animations: starts it if it is not the one playing, otherwise moves it on by one frame.
+
+   In: t, the arms; motion, the animation's number (0 to 2 waving, 4 and 7 holding, 5 and 8 letting go, 9 bursting out,
+   0xA flinching). Out: nothing. A new animation blends in over 10 frames of game time, except during set-up (action 0),
+   where it starts at once.
+
+   Games: Both games.
+   Versions: Japanese. */
 void SeveredArms_SetMotion(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)gFrameStep;
 

@@ -74,7 +74,7 @@ extern char D_0021E400[];
 extern char D_0021E420[];
 void srd_exec_hst(SrdObj *srd);
 
-/* Clears the request.
+/* Clears the disc reader's one request record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_reset_obj
@@ -83,7 +83,8 @@ void srd_reset_obj(void) {
     memset(&srd_obj, 0, sizeof(srd_obj));
 }
 
-/* Takes the one request handle, or 0 when it is in use.
+/* Takes the disc reader's one request record. (The reader fetches blocks of the disc for CRI's sound and movie files
+   without making the game wait.) Out: the record, or 0 when it is already taken.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_Create
@@ -104,7 +105,8 @@ SrdObj *SRD_Create(void) {
     return srd;
 }
 
-/* Frees the handle; complains when it is another one or a read is still going on.
+/* Gives the disc reader's request record back. It complains on the developers' console when handed a different record
+   or when a read is still going on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_Destroy
@@ -123,7 +125,9 @@ void SRD_Destroy(SrdObj *h) {
     SVM_UnlockVar();
 }
 
-/* Asks for sectors of the disc; 0 when the drive or the handle is busy.
+/* Asks the disc reader to read blocks from the game disc. The read itself is started later by the reader's regular
+   round. In: `srd`, the request record; `lsn`, the first block; `sectors`, how many; `buf`, where to put them; `mode`,
+   the drive's read settings. Out: 1 when the request was taken; 0 when the drive or the record is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_ReqRdDvd
@@ -153,7 +157,9 @@ int SRD_ReqRdDvd(SrdObj *srd, int lsn, int sectors, void *buf, sceCdRMode *mode)
     return ret;
 }
 
-/* Asks for sectors of an open file on the host; 0 when the handle is busy.
+/* Asks the disc reader to read from an open file on the developer's computer in place of the disc. In: `srd`, the
+   request record; `fd`, the file; `sector`, `size`, where and how much; `buf`, where to put it. Out: 1 when taken; 0
+   when the record is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_ReqRdHst
@@ -175,7 +181,7 @@ int SRD_ReqRdHst(SrdObj *srd, int fd, long long sector, long long size, void *bu
     return queued;
 }
 
-/* The state of the request: 0 none, 1 asked for, 2 reading, 3 done, 9 error.
+/* Gives the state of the read request: 0 none, 1 asked for, 2 reading, 3 done, 9 failed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetStat
@@ -183,7 +189,7 @@ char SRD_GetStat(SrdObj *srd) {
     return srd->stat;
 }
 
-/* Waits a short while.
+/* Waits a very short while by counting.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait
@@ -194,7 +200,7 @@ void srd_wait(void) {
     }
 }
 
-/* Waits until the drive is done.
+/* Waits until the disc drive has finished what it is doing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait_dvd
@@ -204,7 +210,9 @@ void srd_wait_dvd(SrdObj *srd) {
     SRD_SetHistory(0x1301);
 }
 
-/* Waits until the host's read is done, fails or takes too long.
+/* Waits until a read from a file on the developer's computer has ended. (Development consoles could read files from a
+   connected computer in place of the disc.) In: `srd`, the reader. It asks the file system again and again; an error
+   is stored in the reader, and after 36,864 rounds it gives up with a message.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait_hst
@@ -235,7 +243,7 @@ void srd_wait_hst(SrdObj *f) {
     }
 }
 
-/* Waits until the read that is going on is done.
+/* Waits until the read in progress is done, and marks the request as done. In: `h`, the request record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_WaitComplete
@@ -244,6 +252,7 @@ void SRD_WaitComplete(SrdObj *h) {
     int stat;
     SrdObj *srd;
 
+    /* Step 1. Take the reader's "at work" mark, so the regular round stays out; try up to 1,000 times. */
     for (i = 0; i < 1000; i++) {
         SVM_Lock();
         if (srd_enter_fg == 1) {
@@ -255,6 +264,8 @@ void SRD_WaitComplete(SrdObj *h) {
         SVM_Unlock();
         break;
     }
+    /* Step 2. If a read is going on, wait for the disc or for the developer's computer, whichever it reads from.
+       Unless it failed, mark it done. */
     stat = h->stat;
     if (stat == 2) {
         srd = &srd_obj;
@@ -269,10 +280,11 @@ void SRD_WaitComplete(SrdObj *h) {
             srd_debug_rded_cnt++;
         }
     }
+    /* Step 3. Give the mark back. */
     srd_enter_fg = 0;
 }
 
-/* The same for the one request there is.
+/* Waits until the read in progress is done, for the reader's one request.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_WaitCompleteVoid
@@ -280,7 +292,8 @@ void SRD_WaitCompleteVoid(void) {
     SRD_WaitComplete(&srd_obj);
 }
 
-/* Asks for the read to be given up.
+/* Asks for the read in progress to be given up. The reader's next round carries it out. It complains on the
+   developers' console when there is no record or when giving up was already asked for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_Break
@@ -296,8 +309,7 @@ void SRD_Break(SrdObj *object) {
     SVM_UnlockVar();
 }
 
-/* One step of a read from the disc: gives a read up when asked to, starts one that was asked for, or looks whether it
-   is done.
+/* Does one round of work on a read from the game disc. In: `srd`, the request record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_exec_dvd
@@ -305,6 +317,8 @@ void srd_exec_dvd(SrdObj *srd) {
     int busy;
     int result;
 
+    /* Step 1. Asked to give up: a read in flight is stopped at the drive and waited out; a request not yet started,
+       done or failed is simply dropped. */
     if (srd->abort_request == 1) {
         switch (srd->stat) {
         case 2:
@@ -335,6 +349,7 @@ void srd_exec_dvd(SrdObj *srd) {
         }
         srd->abort_request = 0;
     }
+    /* Step 2. A request waiting to start: tell the drive to read. If the drive refuses, the request has failed. */
     if (srd->stat == 1) {
         SRD_SetHistory(0x1800);
         busy = sceCdRead(srd->lsn, srd->sectors, srd->buf, &srd->rmode);
@@ -347,6 +362,8 @@ void srd_exec_dvd(SrdObj *srd) {
             srd->error = -1;
         }
     }
+    /* Step 3. A read in flight: ask whether the drive has finished, and check for a drive error. Finished: mark the
+       request done, or failed. */
     if (srd->stat == 2) {
         SRD_SetHistory(0x1900);
         busy = sceCdSync(1);
@@ -359,7 +376,7 @@ void srd_exec_dvd(SrdObj *srd) {
     }
 }
 
-/* Whether the server is at work.
+/* Says whether the disc reader's round is running right now.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_IsExecute
@@ -367,7 +384,8 @@ int SRD_IsExecute(void) {
     return srd_enter_fg;
 }
 
-/* One step of the request, unless the server is at work already.
+/* Does one round of work on the disc reader's request, unless a round is already running. The library calls it
+   regularly. A round on the disc or on the developer's computer can be made to hold the device lock, by two switches.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_ExecServer
@@ -398,7 +416,7 @@ void SRD_ExecServer(void) {
     srd_enter_fg = 0;
 }
 
-/* Where the last request reads from: 1 the disc, 2 the host.
+/* Says where the last request reads from: 1 the game disc, 2 the developer's computer.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetDevTypeNow
@@ -406,7 +424,7 @@ signed char SRD_GetDevTypeNow(void) {
     return srd_obj.devtype;
 }
 
-/* The error of the last request.
+/* Gives the error number of the last request.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetErrCode
@@ -414,7 +432,8 @@ int SRD_GetErrCode(void) {
     return srd_obj.error;
 }
 
-/* Waits until the server is not at work, for about ten seconds at most.
+/* Waits until the disc reader's round is not running, by counting. It gives up with a message after what the library
+   takes to be about ten seconds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_WaitForExecServer
@@ -429,7 +448,8 @@ void SRD_WaitForExecServer(void) {
     }
 }
 
-/* Sets whether the server holds the device lock during a step from the disc.
+/* Sets the switch for whether a round on the game disc holds the device lock. It waits for a running round to end
+   first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_LockedForDvdExec
@@ -438,7 +458,8 @@ void SRD_LockedForDvdExec(int value) {
     srd_dvd_exec_locked = (signed char)value;
 }
 
-/* The same for a step from the host.
+/* Sets the switch for whether a round on the developer's computer holds the device lock. It waits for a running round
+   to end first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_LockedForHstExec
@@ -447,7 +468,8 @@ void SRD_LockedForHstExec(int value) {
     srd_hst_exec_locked = (char)value;
 }
 
-/* Sets whether asking for the drive's error holds the lock.
+/* Sets the switch for whether asking the drive for its error holds the lock. It waits for a running round to end
+   first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_LockedForGetError
@@ -456,7 +478,7 @@ void SRD_LockedForGetError(int value) {
     srd_geterror_locked = (char)value;
 }
 
-/* Sets whether the drive is asked for its error.
+/* Sets the switch for whether the drive is asked for its error at all. It waits for a running round to end first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_CallForGetError
@@ -465,7 +487,7 @@ void SRD_CallForGetError(int value) {
     srd_geterror_call = (char)value;
 }
 
-/* Marks the request as failed.
+/* Marks the disc reader's request as failed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetError
@@ -473,7 +495,7 @@ void SRD_SetError(void) {
     srd_obj.stat = 9;
 }
 
-/* Whether the drive is busy.
+/* Says whether the disc drive is busy. Out: 1 when it is.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetReadStatusDvd
@@ -486,7 +508,7 @@ int SRD_GetReadStatusDvd(void) {
     return busy;
 }
 
-/* Whether a read from the host is going on.
+/* Says whether a read from the developer's computer is still going on. Out: 1 when it is.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetReadStatusHost
@@ -510,7 +532,7 @@ int SRD_GetReadStatusHost(void) {
     return 0;
 }
 
-/* Whether a read is going on: 2 from the disc, 1 from the host, 0 none.
+/* Says whether a read is going on: 2 from the game disc, 1 from the developer's computer, 0 none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetReadStatus
@@ -524,7 +546,8 @@ int SRD_GetReadStatus(void) {
     return 0;
 }
 
-/* Prints the state of the reader.
+/* Prints the disc reader's state for developers: whether a round is running, the last error, the request's state and
+   where it reads from. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_DebugPrint
@@ -543,7 +566,7 @@ int SRD_DebugPrint(void) {
     return 0;
 }
 
-/* How many reads have ended.
+/* Gives how many reads have ended since the reader started. A developers' counter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetReadEndCount
@@ -551,7 +574,7 @@ int SRD_GetReadEndCount(void) {
     return srd_debug_rded_cnt;
 }
 
-/* How many reads have begun.
+/* Gives how many reads have begun since the disc reader started. A developers' counter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetReadBeginCount
@@ -559,7 +582,8 @@ int SRD_GetReadBeginCount(void) {
     return srd_debug_rdbg_cnt;
 }
 
-/* Notes a number for the place in the code, and keeps the one before it, for finding hangs.
+/* Notes a number that stands for a place in the disc reader's code, keeping the one before it. If the console hangs in
+   a disc call, developers can see from the two numbers which call it was.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetHistory
@@ -568,7 +592,7 @@ void SRD_SetHistory(int value) {
     srd_history = value;
 }
 
-/* The number noted last.
+/* Gives the place number noted last by SRD_SetHistory.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetHistory
@@ -576,7 +600,7 @@ int SRD_GetHistory(void) {
     return srd_history;
 }
 
-/* Sets whether seeks in host files take 64-bit positions.
+/* Sets whether positions in files on the developer's computer are 64-bit, for files over 2 gigabytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetFilesystem64
@@ -587,7 +611,7 @@ void SRD_SetFilesystem64(int mode) {
     }
 }
 
-/* Whether seeks in host files take 64-bit positions.
+/* Says whether positions in files on the developer's computer are 64-bit.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetFilesystem64
@@ -595,7 +619,7 @@ int SRD_GetFilesystem64(void) {
     return srd_filesystem64;
 }
 
-/* Sets whether calls to the host hold the device lock.
+/* Sets whether calls to the developer's computer hold the device lock.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetLockHost
@@ -607,7 +631,7 @@ void SRD_SetLockHost(int value) {
     }
 }
 
-/* Whether calls to the host hold the device lock.
+/* Says whether calls to the developer's computer hold the device lock.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetLockHost
@@ -615,7 +639,7 @@ int SRD_GetLockHost(void) {
     return srd_host_lock;
 }
 
-/* Takes the device lock, if calls to the host hold it.
+/* Takes the device lock, if the switch says calls to the developer's computer hold it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_sw_lock
@@ -625,7 +649,7 @@ void srd_sw_lock(void) {
     }
 }
 
-/* Gives back what srd_sw_lock took.
+/* Gives the device lock back, if srd_sw_lock took it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_sw_unlock
@@ -635,8 +659,9 @@ void srd_sw_unlock(void) {
     }
 }
 
-/* Moves the drive's head to a sector ahead of a read; gives the drive's error if it refuses, and 0 without doing
-   anything when the server is at work.
+/* Moves the disc drive's reading head to a block ahead of time, so a later read there starts sooner. In: `lsn`, the
+   block. Out: 0 when done, or when the reader's round was running and nothing was done; otherwise the drive's error
+   number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetDvdSeekPos
@@ -660,7 +685,8 @@ int SRD_SetDvdSeekPos(int lsn) {
     return ret;
 }
 
-/* Sony's seek in a file, 64-bit if set so, with the lock and an error message.
+/* Moves the position in a file through Sony's file call (the 64-bit one when that is switched on), holding the device
+   lock if set to, and printing a message for developers on an error. Out: the new position, or a negative error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceLseek
@@ -683,7 +709,8 @@ long long SRD_SceLseek(int fd, long long offset, int whence) {
     return ret;
 }
 
-/* Sony's device call, with the lock and an error message.
+/* Makes a special request of a file's device through Sony's call, holding the device lock if set to, and printing a
+   message for developers on an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceIoctl
@@ -699,7 +726,8 @@ int SRD_SceIoctl(int fd, int cmd, int *result) {
     return ret;
 }
 
-/* Sony's file open, with the lock and an error message.
+/* Opens a file through Sony's call, holding the device lock if set to, and printing a message for developers on an
+   error. Out: the file number, or a negative error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceOpen
@@ -715,7 +743,8 @@ int SRD_SceOpen(const char *name, int flags) {
     return ret;
 }
 
-/* Sony's file close, with the lock and an error message.
+/* Closes a file through Sony's call, holding the device lock if set to, and printing a message for developers on an
+   error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceClose
@@ -731,7 +760,8 @@ int SRD_SceClose(int fd) {
     return ret;
 }
 
-/* Sony's file read, with the lock and an error message.
+/* Reads from a file through Sony's call, holding the device lock if set to, and printing a message for developers on
+   an error. Out: the bytes read, or a negative error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceRead

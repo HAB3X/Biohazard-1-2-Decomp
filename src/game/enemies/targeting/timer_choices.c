@@ -1,9 +1,13 @@
 /* BOTH GAMES | game > enemies > targeting > timer_choices.c */
-/* Each row holds eight choices. Repeated values come up more often. */
+/* Enemy timers: tables of waits to pick from at random. Each row holds eight choices with equal chances, so a number
+   that appears more often is picked more often.
+
+   Games: Both games.
+   Versions: Japanese. Two of the tables hold other numbers in File 2. */
 #include "common.h"
 
-/* Enemy_StartSetTimerByDifficulty picks a timer for the enemy set by difficulty and kind.
-   D_006F7617 is the last choice for kind 6 on the first difficulty. */
+/* The timer Enemy_StartSetTimerByDifficulty gives an enemy's room record: by difficulty, then by kind. (D_006F7617 is
+   the last choice for kind 6 on the first difficulty.) */
 u8 gSetTimerByDifficulty[4][8][8] = {
 #ifdef VERSION_F2
     {
@@ -110,7 +114,7 @@ s8 D_006F7700[8][8] = {
     { 15, 15, 15, 16, 16, 16, 17, 17 },
 };
 
-/* Wait after a hit, in seconds, chosen by difficulty and kind before applying the weapon's percentage. */
+/* The wait after a hit, in seconds: by difficulty, then by kind. The weapon's percentage (below) is applied after. */
 u8 D_006F7740[4][8][8] = {
 #ifdef VERSION_F2
     {
@@ -197,7 +201,8 @@ u8 D_006F7740[4][8][8] = {
 #endif
 };
 
-/* The weapon that hit the enemy selects one percentage. Most leave the wait unchanged. */
+/* A percentage for each weapon that can hit an enemy: it scales the wait above. Most weapons leave it as it is (100).
+   */
 #define NORMAL_EIGHT 100, 100, 100, 100, 100, 100, 100, 100
 #define NORMAL_SIXTEEN NORMAL_EIGHT, NORMAL_EIGHT
 

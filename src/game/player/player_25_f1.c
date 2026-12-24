@@ -191,7 +191,7 @@ s32 override_hit_reaction(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
@@ -200,14 +200,14 @@ s32 override_hit_reaction(DrawObjFull *o) {
         o->act[1] = 0x15;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case 0x27:
         o->act[0] = 3;
         o->act[1] = 0x14;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     case 0x30:
         if (o->act[1] == 0xC5) {
@@ -215,7 +215,7 @@ s32 override_hit_reaction(DrawObjFull *o) {
             o->act[1] = 0xC7;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         if (o->act[1] == 0xC8) {
@@ -223,19 +223,19 @@ s32 override_hit_reaction(DrawObjFull *o) {
             o->act[1] = 0xCA;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             return 1;
         }
         break;
     case 0x28:
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         return 1;
     case 0x1A:
         o->act[0] = 3;
         o->act[1] = 0x12;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -404,22 +404,22 @@ void Player_BecomeZombie(DrawObjFull *o) {
         }
         if (o->room == gOptions.room) {
             if (o->flags & 0x100) {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 o->status |= 0x1000;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 8;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->status |= 0x1000;
             }
         } else {
@@ -439,23 +439,23 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 case 10:
                 case 11:
                 case 21:
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                     break;
                 default:
                     o->status |= 0x1000;
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
                     o->act[0] = 4;
                     o->act[1] = 8;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                     o->status |= 0x1000;
                     break;
                 }
@@ -464,19 +464,19 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 break;
             default:
                 o->status |= 0x1000;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 8;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->status |= 0x1000;
                 break;
             }
         }
         if (is_locally_controlled_actor(o) == 1) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
             Char_SendOwnUpdate(o, 1);
             Char_SendOwnUpdate(o, 7);
         }
@@ -609,7 +609,7 @@ void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
             break;
         }
     }
-    Actor_AdvanceMotionTracks(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
     if (v->unk211 & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
@@ -751,7 +751,7 @@ void Npc64_UpdateNormal(Npc *n) {
         n->state = 3;
     } else {
         n->state = 4;
-        n->hp = 0;
+        n->hp = 0; /* no health left */
         queue_actor_message_with_zero_payload(n->slot);
     }
     Npc_SendActionToOthers(n, 0);

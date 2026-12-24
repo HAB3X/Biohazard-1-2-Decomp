@@ -21,7 +21,8 @@ typedef struct {
 
 
 /* Action 3, step 7: is hit on a wall: lets go of it (motion 0x11), drops to the floor and lands (motion 0x13), then
-   goes to action 4: step 1 alive, else step 0, or step 2 when unk43[1] of its enemy set is 1 (meaning not known).
+   goes to action 4: step 1 alive, else step 0, or step 2 when unk43[1] of its enemy set is 1 (not known what it is
+   for).
    File 2 only. */
 void GiantBee_FallFromWallStep(Thing *t) {
     WallGiantBee *bee = (WallGiantBee *)t;

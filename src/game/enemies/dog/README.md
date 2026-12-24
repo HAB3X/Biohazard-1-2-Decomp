@@ -152,7 +152,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_LeapAttackStep` | Action 2, step 0: leaps at the target with motion 0x14, rebounds off a hit character or blocking wall in motion 0xC, lands in motion 0x15, and returns to ... |
+| `Dog_LeapAttackStep` | Action 2, step 0: the dog leaps at its target |
 
 ### [dog_motion_and_actions.c](dog_motion_and_actions.c)
 
@@ -172,7 +172,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_LieDownAndTwitchF2` | File 2's copy of Dog_LieDownAndTwitch: lies down (motion 0x24, turned by the motion it fell with), twitching now and then (0x20) until its timer runs out, when ... |
+| `Dog_LieDownAndTwitchF2` | A dog lies on the ground and twitches |
 
 ### [dog_rush_target_step_f1.c](dog_rush_target_step_f1.c)
 
@@ -180,7 +180,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_RushTargetStep` | Action 1, step 5: rushes toward the target in motion 8, steering around walls or turning around when the target is behind it, and chooses the next action once ... |
+| `Dog_RushTargetStep` | Action 1, step 5: the dog runs at its target |
 
 ### [dog_update_f1.c](dog_update_f1.c)
 
@@ -210,7 +210,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Dog_UpdateHeadTrack` | Aims the dog's upper body straight ahead (0), toward its target (1), or 34 degrees left/right (2/3), sets the interpolation frame count when switching, and ... |
+| `Dog_UpdateHeadTrack` | Aims the dog's head and neck for this frame |
 
 ### [dog_wait_and_glide.c](dog_wait_and_glide.c)
 

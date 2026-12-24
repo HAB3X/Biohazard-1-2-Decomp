@@ -36,7 +36,7 @@ extern AdxfHandle adxf_obj[ADXF_HANDLE_COUNT];
 
 void adxf_ExecOne(AdxfHandle *adxf);
 
-/* One server step of every open file.
+/* Does one round of work for every open file, with the library's lock held.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ExecServer

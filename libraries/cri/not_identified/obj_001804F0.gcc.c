@@ -16,7 +16,7 @@ int func_0016C9E8(int nhn, void *work);
 int func_00180180(void *sfd, int err);
 int scePad2GetSide() __asm__("sfmps_ChkFatal");
 
-/* Not supported: reports error 0xFF000501.
+/* Stands in for a movie-decoder function this version does not support: reports error 0xFF000501.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180518
@@ -24,13 +24,15 @@ int func_00180518(void *sfd) {
     return func_00180180(sfd, 0xff000501);
 }
 
-/* Starts the MPS library with 8 handles; stops for good if sfmps_ChkFatal finds a fault.
+/* Starts the part of the movie library that splits a movie file into its picture and sound streams, with room for 8
+   movies. Out: 0, or an error number (0xFF000D01) when it could not start.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180640
 int func_00180640() {
     int err;
 
+    /* A self-check that always passes in this build; if it failed the code would halt here. */
     if (scePad2GetSide() != 0) {
         for (;;) {
         }
@@ -43,7 +45,7 @@ int func_00180640() {
     return err;
 }
 
-/* No fault to find: returns 0.
+/* Answers 0. Here it serves as a self-check that finds nothing wrong.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c scePad2GetSide

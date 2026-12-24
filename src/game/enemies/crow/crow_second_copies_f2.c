@@ -145,7 +145,7 @@ void Crow_WaitReleaseTakeOff2(Thing *t) {
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             t->visible = 1; /* drawn */
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         t->skipRootMotion = 1; /* its animation does not move it this frame */

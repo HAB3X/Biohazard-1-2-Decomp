@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_FinishGrab` | Steps the interaction animation and, when it ends, puts the actor in action 3 |
+| `SeveredArms_FinishGrab` | The last pieces of the grab: the arms play their letting-go animation to its end, then draw back (action 3) |
 
 ### [hit_shapes.c](hit_shapes.c)
 
@@ -22,27 +22,27 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_HiddenIdleStep` | Hides the actor, sets its flags and byte 0x32 to 0xFF, then runs the handler for its current phase |
-| `SeveredArms_StartIdlePhase` | Moves to the next phase, sets a 30-frame wait and starts a random motion from 0 to 2 |
-| `SeveredArms_IdleUntilNear` | Plays a random sound on a timer and starts the actor's reaction when a target comes within 500 units |
-| `SeveredArms_HiddenWaitStep` | Hides the actor, sets its flags and byte 0x32 to 0xFF, then runs the handler for its current phase |
-| `SeveredArms_StartWaitPhase` | Moves to the next phase |
-| `SeveredArms_WaitUntilNear` | Counts down the actor's wait and, once it is over and a target is within 500 units, puts the actor in action 2 |
-| `SeveredArms_RunAttackAction` | Runs the handler for the actor's current substate when it has a target |
-| `SeveredArms_ReachOutStep` | Runs the handler for the actor's current phase |
-| `SeveredArms_AppearPhase` | Moves to the next phase, shows the actor and starts its response |
-| `SeveredArms_SettlePhase` | When the animation ends, moves to the next phase, clears the actor's link and stop bit and starts a random motion from 0 to 2 |
-| `SeveredArms_StartGrabWait` | Moves to the next phase, sets a one-second wait and sets the actor's stop bit |
-| `SeveredArms_PlayHoldEntry` | Plays the actor's entry motion to its end and starts the next one; an actor whose 0xB1E is 6 goes straight to step 5 |
-| `SeveredArms_HoldVictim` | Starts the actor's motion by its link state and moves it on when its animation and wait end |
-| `SeveredArms_Hurt` | Sets bit 4 of byte 0x45 of the actor's enemy set and runs the handler for its current substate |
-| `SeveredArms_HurtStep` | Starts motion 0xA and a flag, then moves the actor to action 4 or action 1 by a flag in its record when the animation ends |
-| `SeveredArms_RunStep` | Runs the handler for the actor's current substate |
-| `SeveredArms_HideStep` | Hides the actor and puts 0xFF in its byte 0x32 |
-| `SeveredArms_Reset` | Runs the handler for the actor's current substate |
-| `SeveredArms_ResetStep` | Hides the actor and starts motion 0, then puts it in action 1 |
-| `SeveredArms_RunWaitAction` | Action 1: keeps track of its target and runs the function of its current step |
-| `SeveredArms_ReachUntilTouch` | Plays its motion until it touches someone, whom it then grabs (action 2, step 1) |
+| `SeveredArms_HiddenIdleStep` | Waiting, step 0: the arms stay out of sight and listen for a player |
+| `SeveredArms_StartIdlePhase` | Piece 0 of waiting: start one of the three idle animations at random, and set half a second before the first sound |
+| `SeveredArms_IdleUntilNear` | Piece 1 of waiting: the arms make a sound now and then, and attack when a player comes within 500 units |
+| `SeveredArms_HiddenWaitStep` | Waiting, step 1 (after an attack): out of sight again, for a set time before the arms may attack again |
+| `SeveredArms_StartWaitPhase` | Piece 0 of the wait after an attack: nothing to set up; on to piece 1 |
+| `SeveredArms_WaitUntilNear` | Piece 1 of the wait after an attack: counts the wait down (90 frames); after it, attacks when a player comes within 500 units |
+| `SeveredArms_RunAttackAction` | Action 2: attack |
+| `SeveredArms_ReachOutStep` | Attack, step 0: the arms reach out |
+| `SeveredArms_AppearPhase` | Piece 0 of reaching out: the arms come into view, with their bursting-out animation (9) |
+| `SeveredArms_SettlePhase` | Piece 1 of reaching out: when the bursting-out animation ends, the arms start waving (one of three animations, at random) and can now grab and be hit |
+| `SeveredArms_StartGrabWait` | Piece 0 of the grab: allow one second for the victim to answer, and stop the arms touching anyone else |
+| `SeveredArms_PlayHoldEntry` | Piece 2 of the grab: the arms play their taking-hold animation |
+| `SeveredArms_HoldVictim` | Piece 3 of the grab: the arms hold their victim |
+| `SeveredArms_Hurt` | Action 3: hurt |
+| `SeveredArms_HurtStep` | Hurt, step 0: the arms flinch and draw back out of sight |
+| `SeveredArms_RunStep` | Action 4: dead |
+| `SeveredArms_HideStep` | Dead, step 0: the arms are not drawn and nothing can hit them |
+| `SeveredArms_Reset` | Action 5: put away (the arms belong to another room, or the room's script holds them back) |
+| `SeveredArms_ResetStep` | Put away, step 0: hides the arms, then sends them to waiting (action 1) |
+| `SeveredArms_RunWaitAction` | Action 1: wait |
+| `SeveredArms_ReachUntilTouch` | Piece 2 of reaching out: the arms wave until they touch someone, then grab them |
 
 ### [severed_arms_f1.c](severed_arms_f1.c)
 
@@ -50,9 +50,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_GrabStep` | Action 2, step 1, the grab: runs the function of its current sub-step, and gives up (action 3) when its target leaves motion 0xB0, being held, during sub-steps ... |
-| `SeveredArms_WaitForHold` | Waits for its target to start motion 0xB0, being held, then starts its own motion 4 or 7 by the side it grabbed from |
-| `SeveredArms_SetStepTimers` | Sets how long the step it is starting waits: at random for action 1 step 0, 90 frames for step 1 |
+| `SeveredArms_GrabStep` | Attack, step 1: the grab |
+| `SeveredArms_WaitForHold` | Piece 1 of the grab: wait for the victim to go into its "being held" state |
+| `SeveredArms_SetStepTimers` | Sets the wait a new step starts with |
 
 ### [severed_arms_f2.c](severed_arms_f2.c)
 
@@ -60,11 +60,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_HoldStep` | Runs the handler for the current phase of the action |
-| `SeveredArms_WaitForHoldStep` | When the actor's target is in state 0xB0, moves the actor two action steps on with a 3 frame wait and starts its animation banks; otherwise counts down and, at ... |
-| `SeveredArms_UnusedStepRead` | Does nothing for this kind except read the target and action bytes |
-| `SeveredArms_SetStepTimers` | Sets the timers of the action and step it has just entered (the same set-up as Enemy_ResetTimersForAction): a random wait in action 1 step 0, 90 frames in step ... |
-| `enter_action_3_and_test_part` | Puts the actor in action 3 and returns 1 |
+| `SeveredArms_HoldStep` | Attack, step 1: the grab |
+| `SeveredArms_WaitForHoldStep` | Piece 1 of the grab: wait for the victim to go into its "being held" state |
+| `SeveredArms_UnusedStepRead` | Does nothing in the game: it only reads the arms' piece number |
+| `SeveredArms_SetStepTimers` | Sets the wait a new step starts with |
+| `enter_action_3_and_test_part` | After a hit: puts the arms in action 3 (hurt), step 0 |
 
 ### [severed_arms_let_go_f2.c](severed_arms_let_go_f2.c)
 
@@ -72,35 +72,35 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_LetGoStep` | Sets the actor's byte 0x32 to 0xFF and, when the animation ends, puts it in action 3 and clears flag 0x2000 |
-| `SeveredArms_StartAction` | Saves the actor's action and moves it to the given action and substate with fresh counters |
+| `SeveredArms_LetGoStep` | The last pieces of the grab: the arms play their letting-go animation to its end, then draw back (action 3) and clear enemy flag 0x2000 |
+| `SeveredArms_StartAction` | Starts an action and step from their beginning |
 
 ### [severed_arms_set_motion.c](severed_arms_set_motion.c)
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_SetMotion` | Starts the given motion (with a blend unless the actor is in action 0) or ticks it when it is already playing |
+| `SeveredArms_SetMotion` | Plays one of the arms' animations: starts it if it is not the one playing, otherwise moves it on by one frame |
 
 ### [severed_arms_start_action.c](severed_arms_start_action.c)
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_StartAction` | Starts action act at step step, keeping the old pair in unkBE8, with that step's wait, and tells the others (unkC36 1) |
-| `enter_action_four` | Starts action 4, step 0 |
-| `enter_action_3_and_test_part` | Starts action 3 after a hit, at step 0 when the hit was of kind 0 to 2 (byte 0x140); then it returns 1 |
+| `SeveredArms_StartAction` | Starts an action and step from their beginning |
+| `enter_action_four` | Puts the arms in action 4 (dead), step 0 |
+| `enter_action_3_and_test_part` | After a hit: puts the arms in action 3 (hurt) |
 
 ### [severed_arms_take_hit.c](severed_arms_take_hit.c)
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_TakeHit` | Resolves hit damage on the severed arms, interrupts any active grab, plays a hit sound, and starts the reaction or knockdown |
+| `SeveredArms_TakeHit` | Answers a hit on the arms |
 
 ### [severed_arms_update.c](severed_arms_update.c)
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_Update` | Runs the severed arms for one frame: they answer a hit, run their action, move by their motion and tell the other players when their action changed |
-| `SeveredArms_Init` | Sets up an enemy when its room is entered: rebuilds its matrix, clears its fields and enters the state its record and the room's scenario select |
+| `SeveredArms_Update` | Runs the arms for one frame |
+| `SeveredArms_Init` | Action 0: sets the arms up when their room is entered |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

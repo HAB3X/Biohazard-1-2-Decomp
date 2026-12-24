@@ -11,7 +11,7 @@
 #define func_0014A9B0 ADXSJD_GetSfreq
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Sets the byte count kept for the trap function.
+/* Stores a byte count that an ADX sound decoder keeps for its "reached this point" function.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A8A0.gcc.c func_0014A958
@@ -19,7 +19,7 @@ void func_0014A958(AdxSjdObj *sjd, int len) {
     sjd->dtrpdtlen = len;
 }
 
-/* The byte count kept for the trap function.
+/* Gives the byte count an ADX sound decoder keeps for its "reached this point" function.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A8A0.gcc.c func_0014A960
@@ -27,7 +27,7 @@ int func_0014A960(AdxSjdObj *sjd) {
     return sjd->dtrpdtlen;
 }
 
-/* The sound's format (ADXB_FORMAT_*).
+/* Gives the format of the sound an ADX decoder is working on.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A8A0.gcc.c func_0014A998
@@ -35,7 +35,7 @@ int func_0014A998(AdxSjdObj *sjd) {
     return func_00141980(sjd->adxb);
 }
 
-/* The sound's sampling rate.
+/* Gives the sampling rate of the sound an ADX decoder is working on.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A8A0.gcc.c func_0014A9B0

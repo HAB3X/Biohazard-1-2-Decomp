@@ -767,18 +767,18 @@ void Player_StepHeldStill(DrawObjFull *o) {
         return;
     }
     if (f & ST_HOLD_HIDE) {
-        o->visible = 0;
+        o->visible = 0; /* not drawn */
         return;
     }
-    o->visible = 1;
+    o->visible = 1; /* drawn */
     if (o->act[0] != 4 || o->act[1] != 1) {
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 1;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
 }
 
@@ -1473,15 +1473,15 @@ void Char_SetUpPush(Person *o) {
 void Char_PickEndAction(DrawObjFull *o, s32 step) {
     if ((o->status & 0x800) || (o->hitFlags & 8)) {
         o->status |= 0x40000800;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = step;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
-        Char_DropHeldItems(o, 0);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
     } else {
         o->status &= ~0xA8;
         o->status |= 0x18;
@@ -1489,8 +1489,8 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[1] = 0x60;
         o->act[2] = step;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
 }
 
@@ -1766,7 +1766,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         if (!(o->flags & 0x100)) {
             return 0;
         }
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         if (is_locally_controlled_actor(o) == 1 && !(o->flags & 0x10000000)) {
             o->flags |= 0x10000000;
             Log_EventRecordWithValues(0x24, 0, 0);
@@ -1786,13 +1786,13 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #else
                     o->status |= 0x60;
 #endif
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
                     o->act[0] = 4;
                     o->act[1] = 1;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
 #ifdef VERSION_F2
                     func_7DC7A0(o);
 #else
@@ -1811,13 +1811,13 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
                         o->status |= 0x40000000;
 #endif
                     }
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                 }
                 break;
             case 1:
@@ -1826,13 +1826,13 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #else
                 o->status |= 0x40;
 #endif
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 break;
             }
         } else {
@@ -1945,24 +1945,25 @@ void Char_KnockDown(DrawObjFull *o) {
 
     if (o->hp == 0 && !(o->status & 0x80)) {
         if (o->type == 1) {
-            Char_DropHeldItems(o, 0);
-            o->motionKind = 0xA0;
+            Char_DropHeldItems(o, 0); /* drop what it holds */
+            o->motionKind = 0xA0; /* what others see it doing: "dying" */
             o->act[0] = 4;
             o->act[1] = 0;
             o->act[2] = 10;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             Char_PickEndAction(o, 10);
         }
         switch (o->motion) {
         case 0x1043:
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         case 0x1044:
-            Actor_AdvanceMotionTracks(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         default:
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
             if (front) {
                 Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
@@ -1976,9 +1977,9 @@ void Char_KnockDown(DrawObjFull *o) {
         o->act[1] = front ? 0x11 : 0x10;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
-    Char_SendUpdate(o, 1);
+    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
 }
 
 /* Char_TickTimedItems for o, unless it's ours and the map's
@@ -2000,13 +2001,13 @@ void Player_UpdateDyingInfection(DrawObjFull *o) {
             if (o->turnTime != 0) {
                 if (--o->turnTime == 0) {
                     o->status |= VER(0x40000000, 0x10000);
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                 }
             } else {
                 o->turnTime = gOptions.halfRate ? 10800 : 21600;
@@ -2042,7 +2043,7 @@ void Char_GuardBlockFrontHit(DrawObjFull *o) {
             hitter = o->partner;
             break;
         default:
-            hitter = Char_Get(o->hitterType, o->hitterIndex);
+            hitter = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
             break;
         }
         if (hitter == NULL) {
@@ -2074,12 +2075,12 @@ s32 Char_StartUseItem(DrawObjFull *o, u8 item) {
         return 1;
     }
     o->useItem = item;
-    o->motionKind = 0x17;
+    o->motionKind = 0x17; /* what others see it doing: number 0x17 (not named yet) */
     o->act[0] = 1;
     o->act[1] = 0x2F;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     return 0;
 }
 
@@ -2105,7 +2106,7 @@ s32 Char_StartPickUp(DrawObjFull *o, u8 item) {
     o->act[1] = 0x16;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->pickUpItem = item;
     if ((u16)gRoomItems[item].owner != 0) {
         o->pickUpHeight = 2;
@@ -2222,7 +2223,7 @@ s32 Char_TiltToGround(DrawObjFull *o) {
             return 0;
         }
     }
-    o->actionFlags &= ~1;
+    o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
     o->tilt = 0.0f;
     return 0;
 }
@@ -2264,7 +2265,7 @@ void Char_RemapStep(DrawObjFull *o) {
                 o->act[1] = gWalkStepSets[0].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->motionPassed |= 0x20;
                 break;
             case 3:
@@ -2285,7 +2286,7 @@ void Char_RemapStep(DrawObjFull *o) {
                 o->act[1] = gWalkStepSets[1].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->motionPassed |= 0x20;
                 break;
             }
@@ -2307,7 +2308,7 @@ void Char_RemapStep(DrawObjFull *o) {
                 o->act[1] = gWalkStepSets[0].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->motionPassed |= 0x20;
                 break;
             case 3:
@@ -2323,7 +2324,7 @@ void Char_RemapStep(DrawObjFull *o) {
                 o->act[1] = gWalkStepSets[1].s[i];
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
                 o->motionPassed |= 0x20;
                 break;
             }
@@ -2552,7 +2553,7 @@ void Char_Recover(DrawObjFull *o, s32 what) {
         o->status &= ~2;
         break;
     }
-    Char_SendUpdate(o, 0xE);
+    Char_SendUpdate(o, 0xE); /* (online) tell the other players' machines (update kind 0xE) */
 }
 
 /* Out of health, standing or walking (action 1, 2): NPCs die at once (action 4/0); players
@@ -2569,13 +2570,13 @@ void Char_CheckDeath(DrawObjFull *o) {
             f = o->status;
             if (!(f & VER(0x1F0, 0x1E8))) {
                 if (o->type == 1) {
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                 } else if (o->flags & 0x100) {
                     Char_PickEndAction(o, 0);
                 }
@@ -2585,23 +2586,23 @@ void Char_CheckDeath(DrawObjFull *o) {
                 }
                 if (o->deathWait == 0 && (o->flags & 0x100)) {
                     o->status |= VER(0x120, 0x140);
-                    Char_DropHeldItems(o, 0);
-                    o->motionKind = 0xA0;
+                    Char_DropHeldItems(o, 0); /* drop what it holds */
+                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
                     o->act[0] = 4;
                     o->act[1] = 3;
                     o->act[2] = 0;
                     o->act[3] = 0;
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                 }
             } else if (!(f & VER(0x10, 0x8))) {
                 o->status = f | VER(0x120, 0x140);
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 3;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             }
             break;
         }
@@ -2824,7 +2825,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
                 return 0;
             }
             if (--o->pushTime != 0) {
-                o->moveFlags |= 1;
+                o->moveFlags |= 1; /* for this frame: walls do not stop it */
                 return 2;
             }
             *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
@@ -2966,7 +2967,7 @@ void Char_StartReaction(DrawObjFull *o) {
    4 and 8 turning; 0x10 running), by the stick's angle against the camera and the heading:
    8 ways for the motions that use them, otherwise by sectors (D_006DEBF0). */
 /* What Player_SetStickButtons reads where the games differ: the status bits (unkBA0) for the stick being out and for
-   (meaning not known yet) the free turn on a held back button, the computer-partner flag, and the nearest-target
+   (not known yet what it is for) the free turn on a held back button, the computer-partner flag, and the nearest-target
    search (File 2's own, as Char_FindEnemyInView). File 2 also waits out a floor of kind 3, keeps the stick's heading
    (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32. */
 #ifdef VERSION_F2
@@ -3398,7 +3399,7 @@ void send_own_actor_message_every_30_ticks(DrawObjFull *o) {
             case 0x81:
             case 0x82:
             case 0x83:
-                Char_SendUpdate(o, 2);
+                Char_SendUpdate(o, 2); /* (online) tell the other players' machines (update kind 2) */
                 break;
             }
             break;
@@ -3453,17 +3454,17 @@ void Player_Step(DrawObjFull *o) {
             }
             if (o->act[0] != D_0023BF14 || o->act[1] != D_0023BF10 || o->act[2] == 0xFF) {
                 if (o->act[2] == 0xFF) {
-                    Char_SaveStart(o);
+                    Char_SaveStart(o); /* remember where it stands as this begins */
                 }
                 switch (o->act[0]) {
                 case 3:
                 case 4:
                 case 5:
-                    Char_SendUpdate(o, 5);
+                    Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
                     break;
                 default:
                     if (!Char_IsActionFree(o, D_0023BF14, D_0023BF10)) {
-                        Char_SendUpdate(o, 1);
+                        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     }
                     break;
                 }
@@ -3552,17 +3553,17 @@ void Char_TakePendingHit(DrawObjFull *o) {
     h->f115 |= 1;
     if (o->type == 0 && h->f150 == 2 && h->f13D == 9) {
         o->status |= 0x40000800;
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         o->status |= 0x20;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         h->f115 |= 1;
-        Char_SendUpdate(o, 5);
+        Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         return;
     }
     if (o->status & 0x200008) {
@@ -3587,7 +3588,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[1] = h->f13D;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         h->f115 |= 1;
         return;
     }
@@ -3654,7 +3655,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[1] = (s8)h->f13D - 0x80;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         memset(&o->grabHeld, 0, 0x18);
     } else {
         hp = o->hp;
@@ -3662,7 +3663,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
             Player_StartVibration(o, 3);
         }
         if (Char_ChangeHealthIfOurs(o, h->f138, 0) != 0) {
-            o->hp = 0;
+            o->hp = 0; /* no health left */
             if (override_hit_reaction(o) != 0) {
                 return;
             }
@@ -3673,8 +3674,8 @@ void Char_TakePendingHit(DrawObjFull *o) {
             o->act[1] = h->f13D;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 5);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         } else {
             if (override_hit_reaction(o) != 0) {
                 return;
@@ -3683,14 +3684,14 @@ void Char_TakePendingHit(DrawObjFull *o) {
             o->act[1] = h->f13D;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 5);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         }
     }
     h->f115 |= 1;
     if (is_session_submode_1_or_2() == 1 && o->type == 1) {
         o->status |= 0x10000000;
-        Char_SendUpdate(o, 5);
+        Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         o->status &= ~0x10000000;
     }
 }
@@ -3705,7 +3706,7 @@ void Char_RunSecondaryAction(DrawObjFull *o) {
    Both games. */
 void Char_ActAppear(DrawObjFull *o) {
     o->act[0]++;
-    o->visible = 1;
+    o->visible = 1; /* drawn */
     func_005E91A0(o);
     o->flags |= 0x8000000;
     if (o->type == 0) {
@@ -3874,15 +3875,16 @@ void Char_StepTurn(DrawObjFull *o) {
 
     o->flags |= 0x100;
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     if (o->act[1] == 1) {
@@ -3892,20 +3894,21 @@ void Char_StepTurn(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0;
-        o->unk_D10 = 1;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->status & 8) {
-            o->motionSpeed = 1.0f;
+            o->motionSpeed = 1.0f; /* animations play at normal speed */
         }
         if (o->status & VER(0x80, 0x20)) {
             o->motionSpeed = kOnePointTwo;
         }
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (!(o->status & VER(0x2000, 0x800000))) {
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
             switch (o->motion) {
             case 0x2003:
@@ -3920,35 +3923,36 @@ void Char_StepTurn(DrawObjFull *o) {
             }
             if (o->motion != m) {
                 Char_StartMotion(o, m, Char_GetMotionLoopFrame(o, m, 0), 14.0f);
-                Actor_SetTrackRestartMarks(o);
+                Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             } else {
-                Actor_AdvanceMotionTracks(o, o->motionSpeed);
-                Actor_SetTrackRestartMarks(o);
+                Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
+                Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             }
         } else {
-            Actor_AdvanceMotionTracks(o, o->motionSpeed);
+            Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         }
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         break;
     case 2:
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         break;
     case 0xFF:
     default:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 12.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 12.0f); /* the standing animation, blended in over 12 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -4077,11 +4081,12 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
             frame = 0.0f;
             memset((u8 *)o + 0x364, 0, 0x20);
         }
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionSpeed *= o->walkScale;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, *id, frame, 30.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->motionKind = kind;
         o->act[2] = 2;
         return;
@@ -4097,11 +4102,12 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
         frame = Char_MapFrameToMotion(o, *id, 0);
         *(MotTrack32 *)((u8 *)o + 0x364) = *(MotTrack32 *)((u8 *)o + 0x1E4);
         Model_CopyPartParameters(o, 0);
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionSpeed *= o->walkScale;
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, *id, frame, 30.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->motionKind = kind;
         o->act[2] = 2;
         break;
@@ -4118,15 +4124,16 @@ void Char_StepWalk(DrawObjFull *o) {
     f32 tmp[4];
 
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         Char_StartMotion(o, 0x2050, start, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[1]) {
@@ -4150,7 +4157,7 @@ void Char_StepWalk(DrawObjFull *o) {
     Char_StartWalkMotion(o, 0);
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (r != 1) {
             switch (o->motionKind) {
             case 3:
@@ -4163,7 +4170,7 @@ void Char_StepWalk(DrawObjFull *o) {
             }
         }
         o->motionKind = 1;
-        o->unk_D10 = 1;
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         if (o->motion != 0x2003) {
             Char_StartMotion(o, 0x2003, start, 10.0f);
         }
@@ -4175,9 +4182,9 @@ void Char_StepWalk(DrawObjFull *o) {
             o->unk4E4[2] = 0;
             Char_StartMotion(o, 0x2003, 0.0f, 10.0f);
         }
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->motionKind = 1;
-        o->unk_D10 = 1;
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         switch (o->act[1]) {
         case 3:
         case 4:
@@ -4188,11 +4195,11 @@ void Char_StepWalk(DrawObjFull *o) {
             Char_ClearStart(o);
             break;
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
 #ifdef VERSION_F2
     case 2:
 #endif
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->status & VER(0x80, 0x20)) {
             o->motionSpeed *= kOnePointTwo;
         }
@@ -4201,19 +4208,20 @@ void Char_StepWalk(DrawObjFull *o) {
     case 2:
 #endif
         Char_StepWalkTrack(o);
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     case 0xFF:
     default:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
     Char_TakeStepMove(o);
@@ -4224,45 +4232,47 @@ void Char_StepWalk(DrawObjFull *o) {
    Both games. */
 void Char_StepTurnRound(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     o->flags |= 0x100;
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->motionKind = 5;
-        o->unk_D10 = 1;
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, 0x200A, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             Char_StartMotion(o, 0x200B, 0.0f, 0.0f);
             o->rot[1] += 0x8000;
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 12.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 12.0f); /* the standing animation, blended in over 12 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
     }
@@ -4278,15 +4288,16 @@ void Char_StepRun(DrawObjFull *o) {
 
     o->flags |= 0x100;
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         Char_StartMotion(o, 0x2050, start, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[1]) {
@@ -4310,7 +4321,7 @@ void Char_StepRun(DrawObjFull *o) {
     Char_StartWalkMotion(o, 2);
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         if (r != 1) {
             switch (o->motionKind) {
             case 1:
@@ -4323,6 +4334,7 @@ void Char_StepRun(DrawObjFull *o) {
         o->unk_D10 = 2;
         if (o->motion != 0x2005) {
             if (o->character == 0 && o->motion != 0x2003 && start < 1.0f) {
+                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                 or_primary_motion_track_flags_82(o);
                 Char_StartMotion(o, 0x2005, start, -10.0f);
             } else {
@@ -4334,7 +4346,7 @@ void Char_StepRun(DrawObjFull *o) {
         if (r != 1 && o->motion != 0x2005) {
             Char_StartMotion(o, 0x2005, 0.0f, 10.0f);
         }
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->motionKind = 3;
         o->unk_D10 = 2;
         switch (o->act[1]) {
@@ -4348,10 +4360,10 @@ void Char_StepRun(DrawObjFull *o) {
             break;
         }
 #ifdef VERSION_F2
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     case 2:
 #endif
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->status & VER(0x80, 0x20)) {
             o->motionSpeed *= kOnePointTwo;
         }
@@ -4362,23 +4374,24 @@ void Char_StepRun(DrawObjFull *o) {
             o->motionSpeed *= D_00239D80;
         }
 #else
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     case 2:
 #endif
         Char_StepWalkTrack(o);
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     case 0xFF:
     default:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
     Char_TakeStepMove(o);
@@ -4441,7 +4454,7 @@ void Char_StepScriptedOffset(Character *o) {
         o->act[2] = 0;
     }
     if (v->scaleMove == 0) {
-        o->moveFlags |= 8;
+        o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
     }
     if (v->inFrames != 0) {
         Char_LerpBreathNodes(o, v->inFrames, 0);
@@ -4503,7 +4516,7 @@ void Char_StepPickUp(DrawObjFull *o) {
     if (o->status & 8) {
         cond = 3;
     }
-    o->moveFlags |= 0xC;
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
     o->unk31[1] = 0xFF;
     if (o->flags & 0x400) {
         if (o->kind == gGame.playerNo) {
@@ -4516,13 +4529,13 @@ void Char_StepPickUp(DrawObjFull *o) {
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
-                Char_SendUpdate(o, 1);
+                Char_SaveStart(o); /* remember where it stands as this begins */
+                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                 TAKE_ITEM_DONE(o);
                 return;
             }
             o->act[2] = 6;
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         }
     }
     if (Char_TakeMotionChange(o) != 0) {
@@ -4531,21 +4544,22 @@ void Char_StepPickUp(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->motionKind = 9;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->timer1 = gOptions.halfRate != 0 ? 900 : 1800;
         if (o->type == 0 && is_session_offline() == 1 && o->isNpc != 0) {
             o->timer1 = gOptions.halfRate != 0 ? 15 : 30;
         }
         /* fall through */
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         /* fall through */
     case 2:
-        o->act[2]++;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         if ((u16)gRoomItems[o->pickUpItem].owner != 0) {
             o->pickUpHeight = 2;
@@ -4562,19 +4576,19 @@ void Char_StepPickUp(DrawObjFull *o) {
     case 3:
         if (Motion_PassesFrame(o, 0, D_006E76F0[(u8)o->motionGroup][cond][o->act[3]],
                 o->motionSpeed) != 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             o->timer0 = gOptions.halfRate != 0 ? 600 : 1200;
             if (is_session_submode_1_or_2() == 1) {
                 if (o->kind == gGame.playerNo) {
                     clear_answer_and_send_item_message(o, 1, o->pickUpItem);
                 } else {
-                    o->act[2]++;
+                    o->act[2]++; /* on to the next piece */
                 }
             } else {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
             }
         }
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     case 4:
         if (is_session_submode_1_or_2() != 1) {
@@ -4585,7 +4599,7 @@ void Char_StepPickUp(DrawObjFull *o) {
             if (own < 5) {
                 if (gPlayers[own - 1].motionKind != 0x15) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4596,7 +4610,7 @@ void Char_StepPickUp(DrawObjFull *o) {
                 q = (Character *)Npc_FindByModel(own - 1);
                 if (q == NULL) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4605,7 +4619,7 @@ void Char_StepPickUp(DrawObjFull *o) {
                 }
                 if (q->motionKind != 0x15) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1);
+                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4628,7 +4642,7 @@ void Char_StepPickUp(DrawObjFull *o) {
             if (o->timer0 == 0) {
                 clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             }
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         }
         break;
     case 5:
@@ -4638,7 +4652,7 @@ void Char_StepPickUp(DrawObjFull *o) {
                 o->timer1--;
                 break;
             }
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             if ((s8)apply_inventory_admission(o, o->wantItem, o->itemPlace,
                     o->itemFound) == 0) {
                 clear_answer_and_send_item_message(o, 2, o->wantItem);
@@ -4661,12 +4675,13 @@ void Char_StepPickUp(DrawObjFull *o) {
             o->ctrl.prev[0] = 0;
         }
         if (PICK_UP_ANSWERED(o)) {
-            o->act[2]++;
-            Char_SendUpdate(o, 1);
+            o->act[2]++; /* on to the next piece */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         }
         break;
     case 6:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, D_006E77E0[o->act[3]], D_006E76F0[(u8)o->motionGroup][cond][o->act[3]], 10.0f);
         /* fall through */
@@ -4689,26 +4704,27 @@ void Char_StepTakeInHand(DrawObjFull *o) {
     s16 *e;
     s32 n;
 
-    o->moveFlags |= 0xC;
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
     if (Char_TakeMotionChange(o) != 0) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x17;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x17; /* what others see it doing: number 0x17 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Char_StartMotion(o, 0x2055, 0.0f, 10.0f);
         if (is_session_submode_1_or_2() == 1 && o->kind != gGame.playerNo) {
@@ -4744,7 +4760,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         o->weaponKind = 0;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         if (*(f32 *)&o->unk204[0] < *(f32 *)&o->unk204[4]) {
             break;
         }
@@ -4757,7 +4773,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
             o->act[1] = 0x3E;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             break;
 #endif
         case 0x40:
@@ -4765,14 +4781,14 @@ void Char_StepTakeInHand(DrawObjFull *o) {
             o->act[1] = 0x40;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             break;
         default:
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
             break;
         }
         break;
@@ -4792,7 +4808,7 @@ void Char_StepDoor(DrawObjFull *o) {
     f32 m[16];
     f32 v[4];
 
-    o->moveFlags |= 0xD;
+    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
     o->flags |= 0x10000;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o) != 0) {
@@ -4800,11 +4816,11 @@ void Char_StepDoor(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionKind = 0x38;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -4818,13 +4834,14 @@ void Char_StepDoor(DrawObjFull *o) {
         }
         break;
     case 4:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->motionKind = 10;
         o->pos[0] = o->moveStart[0];
         o->pos[1] = o->moveStart[1];
         o->pos[2] = o->moveStart[2];
         o->unk92 = o->moveHeading;
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         if (o->motion == 0x201C || o->motion == 0x201B) {
             Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, -10.0f);
@@ -4832,12 +4849,12 @@ void Char_StepDoor(DrawObjFull *o) {
             Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, 2.0f);
         }
         if (o->atDoor != 0 && o->type == 0) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         o->status |= 0x10000;
         break;
     case 5:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->moveSum[0] = 0;
         o->moveSum[1] = 0;
         o->moveSum[2] = 0;
@@ -4859,7 +4876,7 @@ void Char_StepDoor(DrawObjFull *o) {
             o->pos[0] += v[0];
             o->pos[1] += v[1];
             o->pos[2] += v[2];
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             Char_StartColorFade(o, 0xFF, gOptions.halfRate != 0 ? 15 : 30);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
@@ -4875,15 +4892,16 @@ void Char_StepDoor(DrawObjFull *o) {
             }
             break;
         }
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 20.0f); /* the standing animation, blended in over 20 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -4985,7 +5003,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
                 return 1;
             }
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;

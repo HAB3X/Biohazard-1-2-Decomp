@@ -75,17 +75,15 @@ extern int _sceMcCoreWritePage(int, int, int, int);
 
 extern void Libc_Strcpy(char *, char *);
 
-/* The library's worker thread: waits for a request, runs it and signals that it is done.
+/* The whole life of the memory card library's worker job. It sleeps until the game asks for a card job, does it,
+   stores the result and goes back to sleep. Doing the slow card work here is what lets the game keep drawing during a
+   save or load. It never returns.
+   The library's worker thread: waits for a request, runs it and signals that it is done.
    match: the name of the worker-thread data matters. ee-gcc 2.96's gcse pass numbers the registers it makes in the
    order of its expression hash table, and a symbol's hash comes from the characters of its name; two hoisted
    addresses tie in the allocator and the tie goes to the lower number. The original's name is unknown; any name
    that hashes above bucket 68 of 121 gives the original's registers (Mc2ThreadInfo: 105; the placeholder D_0025BF20:
    32, which swaps s2 and s3).
-   Games: File 1 only.
-   Versions: Japanese. */
-/* The whole life of the memory card library's worker job. It sleeps until the game asks for a card job, does it,
-   stores the result and goes back to sleep. Doing the slow card work here is what lets the game keep drawing during a
-   save or load. It never returns.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread

@@ -98,7 +98,7 @@ void initialize_room_route_reset(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
 }
 
@@ -106,7 +106,7 @@ void initialize_room_route_reset(Npc *n) {
    File 1 only. */
 void Npc_SetCommandStep2(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
 }
 
 /* Calls Npc_StepRestoreSavedPose with its arguments.
@@ -162,11 +162,11 @@ void start_motion_six_then_wait_fcc(Npc *n) {
                 n->wayStep[0] = 0;
             }
             n->way = 6;
-            n->visible = 1;
+            n->visible = 1; /* drawn */
         }
         n->scriptStep[2]++;
         n->unkFCC = 1;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
         Camera_ForceRoomCamera(7, 0xFFFF);
     case 1:
         if (n->scriptKind == 0 && query_sound_bank_request_state(0xC) >= 0) {
@@ -283,7 +283,7 @@ void Npc_StepRoom8DemoExit(Npc *n) {
         if (!(gPlayers[gGamePlayerNo[0]].status & 0x10000)) {
             if (n->scriptKind == 0) {
                 n->scriptStep[2]++;
-                n->visible = 0;
+                n->visible = 0; /* not drawn */
             }
             break;
         }
@@ -415,7 +415,7 @@ void Npc26_Update(Npc *n) {
    File 1 only. */
 void Npc26_Start(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 

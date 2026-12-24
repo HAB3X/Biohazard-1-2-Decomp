@@ -20,7 +20,7 @@ extern volatile char adxps2_rt_ver4;
 extern volatile char adxps2_rt_ver5[29];
 extern char D_0021CAC0[]; /* "CDV" */
 
-/* Passes an error of the file system on to the ADX error function.
+/* Passes an error from the file layer on to the sound library's error path.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c adxps2_err_dvd
@@ -28,7 +28,9 @@ void adxps2_err_dvd(void *obj, const char *msg, int code) {
     ADXERR_CallErrFunc1(msg);
 }
 
-/* Registers the DVD file system as the default device and sets how it reads.
+/* Sets the sound library up to read its files from the game disc: adds the disc device to the file layer, makes it
+   the usual device, and applies the caller's read settings and starting folder (or the defaults). The game calls it
+   once at start-up.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sudv.c ADXPS2_SetupDvdFs
@@ -53,7 +55,8 @@ void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm) {
     }
 }
 
-/* Loads the file list, so that its files open without a search; returns its size. Without prm, drops the list.
+/* Loads the list of disc files ahead of time, so sounds open without a search of the disc. In: `prm`, the list
+   file's name and the memory for the table; nothing drops the table. Out: the bytes of the table used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvd
@@ -68,7 +71,8 @@ int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
     return size;
 }
 
-/* As above, with the file list already in memory.
+/* Builds the table of disc files from a list already in memory. In: `prm`, the memory for the table; `list`,
+   `listlen`, the list. Out: the bytes of the table used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetFcacheDvd
@@ -83,7 +87,7 @@ int ADXPS2_SetFcacheDvd(AdxFcachePrm *prm, char *list, int listlen) {
     return size;
 }
 
-/* Sets how the DVD is read and the root folder; without prm, the defaults.
+/* Sets how the disc is read and the starting folder; with nothing given, the defaults.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetRdModeDvd
@@ -97,7 +101,7 @@ void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
     dvCiSetRootDir(0);
 }
 
-/* Whether a file is in the loaded file list.
+/* Says whether a file is in the loaded table of disc files.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_IsExistFileDvd
@@ -105,7 +109,7 @@ int ADXPS2_IsExistFileDvd(const char *fname) {
     return dvCiIsExistFcache(fname);
 }
 
-/* Chooses the layer of a two-layer disc.
+/* Chooses the layer of a two-layer disc that files are looked up on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
@@ -113,7 +117,7 @@ void ADXPS2_SetDvdLayer(unsigned int layer) {
     dvCiSetDvdLayer(layer);
 }
 
-/* The chosen layer of a two-layer disc.
+/* Gives the layer of a two-layer disc that files are looked up on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_GetDvdLayer
@@ -121,7 +125,7 @@ int ADXPS2_GetDvdLayer(void) {
     return dvCiGetDvdLayer();
 }
 
-/* Moves the drive to a sector.
+/* Moves the disc drive's head to a block ahead of time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SeekDvd
@@ -129,7 +133,7 @@ int ADXPS2_SeekDvd(int lsn) {
     return dvCiSetSeekPos(lsn);
 }
 
-/* Switches the vertical blank server. (DW4's function with the same code sets its read mode switch.)
+/* Sets the switch for whether the sound library registers its rounds as three separate ones (see ADXT_Init).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw

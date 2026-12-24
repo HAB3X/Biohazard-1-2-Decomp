@@ -9,7 +9,7 @@
 
 #include "cri/adx_ps2.h"
 
-/* Runs the server manager's user vertical blank servers once.
+/* Runs the game's screen-refresh round once.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecSvrUsrVsync

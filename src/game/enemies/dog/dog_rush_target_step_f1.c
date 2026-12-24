@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > enemies > dog > dog_rush_target_step_f1.c */
-/* Action 1, step 5: rushes toward the target in motion 8, steering around walls or turning around when the target is
-   behind it, and chooses the next action once close and facing it. */
+/* The dog, File 1: rushing at its target.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,9 +19,26 @@
 #include "dog_rush_target_step_f1_decls.h"
 
 
-/* Action 1, step 5: rushes toward the target in motion 8, steering around walls or turning around when the target is
-   behind it, and chooses the next action once close and facing it.
-   File 1 only. */
+/* Action 1, step 5: the dog runs at its target.
+
+   What the player sees: the dog runs at the character, steering toward them, turning aside at walls, and turning round
+   when they are behind it. Close and facing them, it picks its attack.
+   When the game runs it: once a frame while the dog is in action 1, step 5.
+   In: enemy, the dog. Out: nothing. Without a target, nothing happens.
+
+   The pieces, by the number in act[2]:
+        0  start the running animation (8); a dog coming out of animations 0xE or 0xF turns half round first; one
+           second before it may choose again
+        1  run. In order: time up, choose the next action; target in sight, within an eighth of a turn and 500 units,
+           choose the next action; target behind and over 300 away, turn (pieces 3 or 4); a wall, turn along it
+           (piece 5) or give up when its interest is low; otherwise steer at the target
+        3  turn to the side until the target is within a sixteenth of a turn; then run again
+        4  the about-turn animation; then face the other way and run again
+        5  turn along a wall until its timer runs out; then run again
+   Every frame the dog looks at its target (Dog_UpdateHeadTrack).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_RushTargetStep(Thing *enemy) {
     DogRushView *t = (DogRushView *)enemy;
     s16 turnStep;
@@ -36,11 +55,12 @@ void Dog_RushTargetStep(Thing *enemy) {
             t->e.rot[1] += -0x8000;
         }
         Dog_ChangeMotion((Thing *)t, 8, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->seqByte = (u32)t->trackEndFrame;
         t->e.timer0 = 60 / gFrameStep;
         break;
     case 1:
+        /* move the animation on by one frame */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->e.speedRow].unk4);
         if (--t->e.timer0 > 0) {
             break;
@@ -97,9 +117,9 @@ void Dog_RushTargetStep(Thing *enemy) {
         if (!(t->e.targetAngle >= 0x1000 || t->e.targetAngle <= -0x1000)) {
             t->e.act[2] = 1;
             Dog_ChangeMotion((Thing *)t, 8, 30.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 4:
@@ -108,7 +128,7 @@ void Dog_RushTargetStep(Thing *enemy) {
             t->e.rot[1] += -0x8000;
             t->pushActive = 1;
             Dog_ChangeMotion((Thing *)t, 8, 30.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 5:
@@ -116,9 +136,9 @@ void Dog_RushTargetStep(Thing *enemy) {
         if (--t->e.timer3 < 0) {
             t->e.act[2] = 1;
             Dog_ChangeMotion((Thing *)t, 8, 30.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
-            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         }
         break;
     }

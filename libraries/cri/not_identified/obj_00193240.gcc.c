@@ -8,7 +8,7 @@
 #define func_00193428 AHXSJD_GetTrapDtLen
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Sets the offset added to the Z values of the handle's output.
+/* Stores an offset used in a picture-conversion worker's output.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193328
@@ -16,7 +16,7 @@ void func_00193328(SfxHn *hn, int value) {
     hn->zoffset = value;
 }
 
-/* Sets which kind of colour table the handle holds.
+/* Stores which kind of colour table a picture-conversion worker holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193420
@@ -24,7 +24,7 @@ void func_00193420(SfxHn *hn, int ptn) {
     hn->tblPtn = ptn;
 }
 
-/* Which kind of colour table the handle holds.
+/* Gives which kind of colour table a picture-conversion worker holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193428

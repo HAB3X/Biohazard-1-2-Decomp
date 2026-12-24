@@ -13,7 +13,8 @@ extern char cvFsReqWr_1_handle_error[];
 
 extern char cvFsReqWr_2_vtbl_error[];
 
-/* Asks the file's device to write sectors from a buffer; 0 without a handle or when the device cannot write.
+/* Starts a write on an open file. In: `hdl`; `nsct`, how many blocks; `buf`, the data. Out: how many blocks the device
+   took on, or 0 on an error (reported).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsReqWr

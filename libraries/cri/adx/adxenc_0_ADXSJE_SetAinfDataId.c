@@ -63,7 +63,8 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the data ID of the header; the first such value adds a 36-byte part to the header.
+/* Sets the 16-byte identity text written into the header. The first such setting adds a 36-byte extra information
+   block to the header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetAinfDataId

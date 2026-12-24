@@ -15,7 +15,7 @@ void mpvlib_AllocLc(void *p, int size);
 MpvHn *mpvlib_SearchFreeHn(void);
 MpvHn *mpvlib_InitHn(MpvHn *hn);
 
-/* Marks every handle as free.
+/* Marks every picture decoder record as free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitObjTbl
@@ -29,7 +29,7 @@ void mpvlib_InitObjTbl(void) {
     }
 }
 
-/* Ends the library, its MPEG-2 decoder first.
+/* Shuts the picture decoder library down, its movie header reader first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Finish
@@ -38,7 +38,7 @@ void MPV_Finish(void) {
     mpvlib_FreeLc(mpv_lib.pool, MPV_POOL_SIZE);
 }
 
-/* Takes a free handle, sets it up and gives it an MPEG-2 decoder of its own; 0 when all are taken.
+/* Makes a picture decoder with a movie header reader of its own. Out: the decoder, or 0 when all are taken.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Create
@@ -55,7 +55,7 @@ MpvHn *MPV_Create(void) {
     return hn;
 }
 
-/* A free handle, 0 when all are taken.
+/* Finds a picture decoder record that is not in use. Out: the record, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_SearchFreeHn
@@ -72,7 +72,8 @@ MpvHn *mpvlib_SearchFreeHn(void) {
     return 0;
 }
 
-/* Ends a handle's MPEG-2 decoder and gives the handle back.
+/* Ends a picture decoder: frees its header reader and gives the record back. Out: 0, or error 0xFF030201 for a record
+   that is not a valid decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Destroy
@@ -86,14 +87,14 @@ int MPV_Destroy(MpvHn *hn) {
     return 0;
 }
 
-/* Empty in this build.
+/* Would release memory; empty in this build.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_FreeLc
 void mpvlib_FreeLc(void *p, int size) {
 }
 
-/* Sets condition no in every handle in use.
+/* Sets one numbered setting in every picture decoder in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_SetCondAll

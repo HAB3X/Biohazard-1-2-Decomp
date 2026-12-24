@@ -10,7 +10,7 @@
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 
-/* Reads sectors into a stream joint.
+/* Starts reading blocks of an open file into a pipe the caller supplies; see ADXF_ReadSj32.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj

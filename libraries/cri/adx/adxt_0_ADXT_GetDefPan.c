@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* The pan the header asks for; -128 without one.
+/* Gives the left-right position the sound's header asks for, for one channel; -128 ("not set") when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDefPan

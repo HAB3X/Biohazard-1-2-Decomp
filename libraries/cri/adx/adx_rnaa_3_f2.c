@@ -8,7 +8,7 @@ typedef struct Ps2Rna Ps2Rna;
 void func_0012C5A8(void);
 void PS2RNA_SetBitPerSmpl(Ps2Rna *rna, int bps);
 
-/* Calls func_0012C5A8, which is empty.
+/* Calls func_0012C5A8, which does nothing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED3C
@@ -16,7 +16,7 @@ void func_00132C70(void) {
     func_0012C5A8();
 }
 
-/* Passes the bits per sample on to the PS2 output, which takes only 16.
+/* Passes the bits for each sound value on to this console's sound output, which takes only 16.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED84

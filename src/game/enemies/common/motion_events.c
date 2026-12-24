@@ -1,6 +1,11 @@
 /* BOTH GAMES | game > enemies > common > motion_events.c */
-/* What enemies do on certain frames of their motions: sounds, splashes and effects. The first function picks the enemy
-   type's own list; the others are the things such a list can ask for. */
+/* Animation events: what enemies do on certain frames of their animations (a footstep sound, a splash, a shot).
+
+   Enemy_RunMotionEvents picks the list for the enemy's type. The other functions here are the things such a list can
+   ask for; each one acts only on the frame the animation passes a given frame number.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,11 +19,12 @@
 #include "game_enemies_common_decls.h"
 #include "enums/enemy_type.h"
 
+/* Sixteen numbers: an enemy's place and turn as the drawing code keeps them (a matrix). */
 typedef struct {
     f32 m[16];
 } ActorMat;
 
-/* The shot origin in the enemy's local coordinates. */
+/* Where an enemy's shot starts, measured from the enemy: 100 up and 90 forward. */
 f32 D_006F4D80[3] = { 0.0f, 100.0f, 90.0f };
 
 void request_651350_clip_sounds(Actor *t, f32 speed);
@@ -36,7 +42,7 @@ void MotionEvents_006C5480(Thing *t, f32 speed);
 void func_005EA8B0(Thing *t, f32 speed);
 void SeveredArms_PlayMotionEvents(Thing *t, f32 speed);
 
-/* Whether a step of speed takes the motion of a layer past frame. */
+/* Returns 1 when moving the animation on by "speed" takes one of its layers past frame number "frame". */
 s32 Motion_PassesFrame(Thing *t, s32 layer, f32 frame, f32 speed);
 
 void Shot_Create();
@@ -47,9 +53,14 @@ void Effect_SpawnSurfaceEffectAtBone(Actor *t, s32 part, s32 a, f32 *size, s32 b
 s32 test_actor_sound_selector_not_one(Actor *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/common/common_f2.c. */
-/* Does what the enemy's type has for the frames its motion passes in this step of speed; nothing while it is hidden.
+/* Runs the animation events of one enemy, by its type.
 
-   File 1 only. */
+   When the game runs it: once a frame for each enemy.
+   In: t, the enemy; speed, how fast its animation is playing. Out: nothing. An enemy that is not drawn is skipped, and
+   a type not listed below has no events.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy (common_f2.c) uses a table of functions in place of this list. */
 void Enemy_RunMotionEvents(Thing *t, f32 speed) {
     if (t->visible != 0) {
         switch (t->kind) {
@@ -126,8 +137,13 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* Plays sound, or one of the range sounds from it on at random, when the motion passes frame.
-   Both games. */
+/* Plays a sound from the enemy when its animation passes a frame.
+
+   In: frame; t, the enemy; sound, the sound's number; range, more than 1 to pick at random among that many sounds from
+   "sound" on; speed, the animation's speed. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
     f32 speed) {
     if (Motion_PassesFrame(t, 0, frame, speed)) {
@@ -138,7 +154,7 @@ void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
     }
 }
 
-/* File 2's version of the next function also says whether the sound played. */
+/* File 2's copy of the next function also returns whether the sound played (1 or 0); File 1's returns nothing. */
 #ifdef VERSION_F2
 #define PLAYED_T s32
 #define PLAYED(v) return v
@@ -147,9 +163,13 @@ void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
 #define PLAYED(v)
 #endif
 
-/* Plays sound or a variation of it when the motion passes frame: vary 1 takes turns between two by the frame count,
-   more picks one of vary at random.
-   Both games. */
+/* Plays a sound from the enemy, or a variation of it, when its animation passes a frame.
+
+   In: frame; t, the enemy; sound; vary: 0 always the same sound, 1 two sounds by turns (odd and even frames of play),
+   more picks one of that many at random; speed. Out: File 2 only: 1 when the sound played, 0 when not.
+
+   Games: Both games.
+   Versions: Japanese. */
 PLAYED_T Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound,
     s32 vary, f32 speed) {
     if (Motion_PassesFrame(t, 0, frame, speed)) {
@@ -169,8 +189,17 @@ PLAYED_T Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound,
     PLAYED(0);
 }
 
-/* Makes a splash or another floor effect under part of the enemy's model, by kind, when the motion passes frame.
-   Both games. */
+/* Makes a splash, or another effect on the floor, under one part of the enemy's body when its animation passes a frame.
+
+   In: frame; t, the enemy; kind, which effect (below); unused; part, the bone of its skeleton; speed. Out: nothing.
+        0  effect 0x89 on the floor under the bone
+        1  floor effect 0 at three times the size
+        2  floor effect 1 at three times the size
+        3  an effect at the bone itself, at three times the size
+        4  floor effect 1 at twice the size, shifted sideways by the next of eight offsets (D_0023A828)
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed) {
     f32 size[3];
     FlBone *b;
@@ -215,9 +244,13 @@ void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s3
     }
 }
 
-/* Plays one of two sounds when the motion passes frame: sound2 when test_actor_sound_selector_not_one says so, else
-   sound. With alt, the one after it every other two frames.
-   Both games. */
+/* Plays one of two sounds from the enemy when its animation passes a frame.
+
+   In: frame; t, the enemy; sound2 and sound, the two sounds: test_actor_sound_selector_not_one picks (0: sound); alt,
+   not 0 to use the next sound up on two frames in every four; speed. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_PlayEitherSoundAtFrame(s32 frame, Thing *t, s32 sound2, s32 sound,
                                                                       s32 alt, f32 speed) {
     if (Motion_PassesFrame(t, 0, frame, speed)) {
@@ -229,8 +262,13 @@ void Enemy_PlayEitherSoundAtFrame(s32 frame, Thing *t, s32 sound2, s32 sound,
     }
 }
 
-/* Fires a shot (Shot_Create) at a fixed point of the enemy's own space when the motion passes frame.
-   Both games. */
+/* Fires a shot from the enemy when its animation passes a frame.
+
+   In: frame; t, the enemy; speed. Out: nothing. The shot starts 100 up and 90 forward of the enemy, turned the way the
+   enemy faces.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_FireShotAtFrame(s32 frame, Thing *t, f32 speed) {
     f32 p[4];
     ActorMat m;
@@ -245,9 +283,15 @@ void Enemy_FireShotAtFrame(s32 frame, Thing *t, f32 speed) {
     }
 }
 
-/* When the motion passes frame: mode 2 sets its contact flag; mode 0 clears it, attaches contact
-   descriptor `sound` to the enemy and returns 1. Returns 0 otherwise.
-   Both games. */
+/* Switches an enemy's attack on or off when its animation passes a frame.
+
+   In: frame; t, the enemy; mode; sound, the number of the attack's hit record (its strength and its sound); speed.
+   Out: 1 when mode 0 switched the attack on this frame; 0 otherwise.
+        mode 0  the enemy can now hurt what it touches, with hit record "sound"
+        mode 2  the enemy stops hurting what it touches (bit 0 of parts[33])
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 set_flag_or_sound_on_frame_crossing(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed) {
     if (Motion_PassesFrame(t, 0, frame, speed)) {
         switch (mode) {
@@ -263,26 +307,34 @@ s32 set_flag_or_sound_on_frame_crossing(s32 frame, Thing *t, s8 mode, s32 sound,
     return 0;
 }
 
-/* Passes the enemy's door model number to the scene function when the
-   motion passes frame.
-   Both games. */
+/* Starts the program of the enemy's door model when its animation passes a frame (for an enemy that opens a door).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_SelectDoorModelAtFrame(s32 frame, Thing *t, f32 speed) {
     if (Motion_PassesFrame(t, 0, frame, speed)) {
         Actor_StartDoorModelProgram(t, (u8)t->doorModel);
     }
 }
 
-/* Attaches contact descriptor `sound` to the enemy when the motion passes frame, unless it is hurt or down (action 3
-   or 4).
-   Both games. */
+/* Switches an enemy's attack on (hit record "sound") when its animation passes a frame, unless the enemy is hurt or
+   down (action 3 or 4).
+
+   Games: Both games.
+   Versions: Japanese. */
 void start_bank_sound_unless_action_3_or_4(s32 frame, Thing *t, s32 sound, f32 speed) {
     if (Motion_PassesFrame(t, 0, frame, speed) && t->act[0] != 3 && t->act[0] != 4) {
         Sound_StartFromBank(t, sound, 1);
     }
 }
 
-/* Plays sound at pos, or one of the range sounds from it on at random, when the motion passes frame.
-   Both games. */
+/* Plays a sound at a place in the room when the enemy's animation passes a frame.
+
+   In: frame; t, the enemy; pos, the place; sound; range, more than 1 to pick at random among that many sounds from
+   "sound" on; speed. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_PlaySoundAtPointAtFrame(s32 frame, Thing *t, f32 *pos, s32 sound,
     s32 range, f32 speed) {
     if (Motion_PassesFrame(t, 0, frame, speed)) {

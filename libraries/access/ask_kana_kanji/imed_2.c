@@ -32,7 +32,7 @@ extern KANA *ekana_buf, *pkana_buf;
 extern u8 *e_ustr, *p_ustr;
 extern int kana_len;
 
-/* Returns the width of the edit window.
+/* Gives the width of the typing line: 72 (0x48) half-width characters.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F1B0
@@ -40,7 +40,7 @@ int nwin_length() {
     return 0x48;
 }
 
-/* Empties the typing buffers: every pointer into them goes back to the start.
+/* Empties the typing areas: every marker into the letters typed and the kana formed goes back to the start.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F1C0

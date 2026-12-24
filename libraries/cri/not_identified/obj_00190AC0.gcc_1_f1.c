@@ -7,7 +7,7 @@
 
 void func_00180180(int sfd, int err);
 
-/* Not supported: reports error 0xFF000701.
+/* Stands in for a movie-decoder function this version does not support: reports error 0xFF000701.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BE8

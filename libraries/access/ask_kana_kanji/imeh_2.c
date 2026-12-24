@@ -70,8 +70,9 @@ void update_nowtmp();
 void update_nowpage();
 int update_entid_rtime();
 
-/* Looks the reading key up in the dictionary's pages and its temporary pages. Puts the classes of the words found in r
-   and a handle to the entry in r->id; 1 when found, 0 when not, -3 when no dictionary is open.
+/* Looks a reading up in the main dictionary and the short-term word list together, and lists the grammar classes of
+   the words found. In: `key`, `len`, the reading; `r`, where to put the result. Out: 1 when found; 0 when not; -3 when
+   no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240A60
@@ -87,6 +88,7 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
     if (dic_fd == -1) {
         return -3;
     }
+    /* Step 1. Copy the reading and look it up in both places. */
     strncpy(buf, key, (s16)len);
     buf[(int)(s16)len] = 0;   /* match: without the int cast one instruction is missing */
     n = main_getsyn(buf, len, &a);
@@ -94,6 +96,7 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
     if (n == 0 && m == 0) {
         return 0;
     }
+    /* Step 2. Fill in the result's lengths and collect the grammar classes from whichever entries were found. */
     r->x00 = len;
     r->x10 = len;
     r->x12 = 1;
@@ -105,6 +108,7 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
     if (m == 1) {
         r->x14 = set_synref(b.ent, r->syn, r->x14, &cnt);
     }
+    /* Step 3. Remember where the entries are under one number, which later calls use to fetch the words. */
     id = set_entid_tab(a.page, a.off, b.off, cnt);
     r->id = id;
     if (id == -1) {
@@ -113,8 +117,9 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
     return 1;
 }
 
-/* Copies to out the most recently learned word of class (a, b) of entry id; 1 when there is one, 0 when not, -3 when
-   no dictionary is open.
+/* Fetches the best word of a given grammar class from an entry found earlier: the one used most recently, looking in
+   both the main dictionary and the short-term list. In: `id`, the entry's number from dic_getsyn; `a`, `b`, the class
+   and form; `out`, where to put the word. Out: 1 when there is one; 0 when not; -3 when no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240D50
@@ -145,7 +150,10 @@ int dic_get1wd(s64 id, int a, int b, u8 *out) {
     return 1;
 }
 
-/* Copies every word of class (a, b) of entry id to buf and their number to out; returns as dic_get1wd does.
+/* Fetches every word of a given grammar class from an entry found earlier, from both the main dictionary and the
+   short-term list: the choices the player steps through. In: `id`, the entry's number from dic_getsyn; `a`, `b`, the
+   class and form; `buf`, where to put the list; `out`, where to put how many. Out: 1 when there is at least one; 0
+   when none; -3 when no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240FE0
@@ -177,10 +185,10 @@ int dic_getallwd(s64 id, int a, int b, u8 *buf, int *out) {
     return 1;
 }
 
-/* Makes the word at offset code of entry id the most recently learned of the n entries in list: its counter goes one
-   above their highest, and all start again when that reaches 0xFF. Bit 0x8000 of code selects the temporary pages. With
-   id -1 the word is a number, and codes 0 to 3 are the style to write numbers in. Returns 3 when done or when learning
-   is off.
+/* Records that the player chose one word, so it comes first next time. The word's "recently used" value is set one
+   above the highest among the words that were on offer. In: `id`, the entry's number; `code`, the word's place in its
+   entry (bit 0x8000 set for the short-term list); `list`, `n`, the entries that were on offer. Out: 3 when done (also
+   when learning is off); 0 when the entry or word is gone; -3 when no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241390
@@ -193,12 +201,15 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
     u8 *base;
     u8 *p;
 
+    /* Step 1. Learning must be on and a dictionary open. */
     if (gaku_mode == 0) {
         return 3;
     }
     if (dic_fd == -1) {
         return -3;
     }
+    /* A choice among ways of writing a number (no entry, code 0 to 3) is remembered as a setting, and the marks of the
+       offered words are cleared. */
     if (id == -1) {
         c = code & 0xFFFF;
         if (c >= 0 && c < 4) {
@@ -208,6 +219,7 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
             return 3;
         }
     }
+    /* Step 2. Find the word: in the short-term list or in the main dictionary's page. */
     page = get_entid_tab(id, &off, &tmp, &rt);
     if (page == -1) {
         return 0;
@@ -225,6 +237,7 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
         }
         base = load_page(page) + off;
     }
+    /* Step 3. Already the most recent: nothing to change. */
     rt = get_maxtime(list, n);
     p = base + (c & ~0x8000) + 1;
     if (*p != 0 && (*p & 0xFF) == rt) {   /* match: the mask keeps a second andi */
@@ -234,11 +247,13 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
         }
         return 3;
     }
+    /* Step 4. Give it the next higher value. When the values reach 255, clear them all and start again at 1. */
     if (++rt == 0xFF) {
         clear_allrtime(list, n);
         rt = 1;
     }
     *p = rt;
+    /* Step 5. Mark the page as changed, and note the new highest value for the offered entries. */
     if (code != 0) {
         shift_temp(tmp);
         update_nowtmp();
@@ -249,7 +264,7 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
     return 3;
 }
 
-/* Sets the learning counter of every word of entry p back to 0.
+/* Sets the "recently used" value of every word of a dictionary entry back to 0. In: `p`, the entry.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void clear_rtime(u8 *p) {

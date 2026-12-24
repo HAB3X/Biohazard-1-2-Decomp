@@ -19,7 +19,7 @@ extern void (*adxkey_err_func)(void *obj, const char *msg);
 extern void *adxkey_err_obj;
 extern const char CRI_MW[];    /* "CRI-MW" */
 
-/* Registers the function errors go to.
+/* Registers the function the key part reports errors to, and a value handed to it. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
@@ -29,7 +29,7 @@ int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
     return 0;
 }
 
-/* Passes msg to the registered error function, when there is one.
+/* Hands a message from the key part to the registered error function, if there is one. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc
@@ -40,7 +40,7 @@ int ADXKEY_CallErrFunc(const char *msg) {
     return 0;
 }
 
-/* Counts one more user of the library; returns 0.
+/* Counts one more user of the key part. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_Init
@@ -49,7 +49,7 @@ int ADXKEY_Init(void) {
     return 0;
 }
 
-/* Counts one user of the library less; returns 0.
+/* Counts one user of the key part out. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_Finish
@@ -58,8 +58,9 @@ int ADXKEY_Finish(void) {
     return 0;
 }
 
-/* Makes the three 16-bit key values from a text: each starts at its own table entry and is stepped through the table
-   by every character.
+/* Makes the three key numbers for scrambled ADX sound from a text (a password the game's makers chose). Each number
+   starts from its own place in a table and is stepped through the table once for each character of the text. In:
+   `str`, `len`, the text; `k0`, `k1`, `k2`, where to put the key. Out: 0. No text gives a key of zeros.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GenerateKey
@@ -97,7 +98,7 @@ int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned sh
     return 0;
 }
 
-/* The key of sounds without a key text of their own, made from "CRI-MW".
+/* Gives the key used for scrambled sounds when the game set none: the one made from the text "CRI-MW". Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetDefKey
@@ -109,7 +110,7 @@ int ADXKEY_GetDefKey(unsigned short *k0, unsigned short *k1, unsigned short *k2)
     return 0;
 }
 
-/* Steps the key value: multiplies it by *mul and adds *add.
+/* Steps a key number on for the next block: multiplies it by one number and adds another. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetNextKey

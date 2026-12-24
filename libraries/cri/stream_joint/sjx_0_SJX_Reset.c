@@ -14,7 +14,8 @@ struct SjxObj {
     int iopsjx;
 };
 
-/* Starts a link anew: chunks sent from now on carry the next number.
+/* Starts a pipe link afresh: stretches sent from now on carry the next sequence number, so older ones still on their
+   way can be told apart.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Reset

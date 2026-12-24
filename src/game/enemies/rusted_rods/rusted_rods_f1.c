@@ -1,24 +1,33 @@
 /* FILE 1 ONLY | game > enemies > rusted rods > rusted_rods_f1.c */
-/* Cluster of rusted steel rods (type 56). */
+/* The rusted steel rods (enemy type 56), File 1: the effect where a falling cluster lands.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_ai.h"
 
-/* The rods as this function sees them. */
+/* The rods as this file sees them: where they are, and the landing effect's wait and step. */
 typedef struct LandingFx {
     u8 pad0[0x38];
     f32 pos[3];         /* 0x38 */
     u8 pad44[0xCE4 - 0x44];
-    s16 timer;          /* 0xCE4 */
+    s16 timer;          /* 0xCE4 */ /* frames left before the effect */
     u8 padCE6[2];
-    u8 step;            /* 0xCE8 */
+    u8 step;            /* 0xCE8 */ /* 0: nothing to do; 1: waiting; 2: done */
 } LandingFx;
 
-void Actor_RotateVector(void *t, f32 *v, f32 *out);
+/* Turns a direction the way an actor faces: v goes in, out comes back. */
 
-/* In step 1 counts the timer down; when it runs out, starts the effect for floor kind 0x81 120 units ahead of the rods
-   and goes on to step 2.
-   File 1 only. */
+/* Starts the effect on the floor where falling rods land.
+
+   What the player sees: 10 frames after the rods appear, an effect (number 6 of the floor effects) shows on the floor
+   just ahead of them.
+   When the game runs it: once a frame from RustedRods_FallAndStrike.
+   In: t, the rods. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RustedRods_SpawnLandingEffect(LandingFx *t) {
     f32 off[3];
     f32 out[3];
@@ -27,8 +36,10 @@ void RustedRods_SpawnLandingEffect(LandingFx *t) {
 
     switch (t->step) {
     case 0:
-        return;
+        return; /* nothing asked for */
     case 1:
+        /* Step 1: count down. At 0, take the point 120 units ahead of the rods, at height -800 (up is positive; the
+           search for the floor starts there), and start the effect there at full size. */
         if (--t->timer <= 0) {
             *(Vec3 *)at = *(Vec3 *)t->pos;
             off[0] = 0;
@@ -46,6 +57,6 @@ void RustedRods_SpawnLandingEffect(LandingFx *t) {
         }
         return;
     case 2:
-        break;
+        break; /* step 2: done */
     }
 }

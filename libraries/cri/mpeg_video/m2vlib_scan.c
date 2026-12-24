@@ -7,7 +7,7 @@
 
 extern M2vLibWork m2vlib_libwork;
 
-/* Marks every handle as free.
+/* Marks every movie header reader as free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_InitObjTbl
@@ -22,7 +22,7 @@ void m2vlib_InitObjTbl(void) {
     }
 }
 
-/* A free handle, 0 when all are taken.
+/* Finds a movie header reader that is not in use. Out: the reader, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SearchFreeHn
@@ -38,7 +38,7 @@ M2vObj *m2vlib_SearchFreeHn(void) {
     return 0;
 }
 
-/* Sets condition no in every handle in use.
+/* Sets one numbered setting in every movie header reader in use. In: `no`, which setting; `fn`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SetCondAll

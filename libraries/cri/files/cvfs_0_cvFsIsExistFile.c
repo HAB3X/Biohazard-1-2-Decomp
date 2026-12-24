@@ -9,7 +9,8 @@ extern char cvFsIsExistFile_1_illegal_file_name[];
 extern char cvFsIsExistFile_3_device_not_found[];
 extern char cvFsIsExistFile_4_vtbl_error[];
 
-/* Whether the file exists, asked from the device in its path; 0 on an error.
+/* Asks whether a file exists, from the device named in its path. In: `path`. Out: the device's answer (1 when it
+   exists), or 0 on an error (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsIsExistFile
@@ -18,16 +19,19 @@ int cvFsIsExistFile(const char *path) {
     char fname[CVFS_PATH_SIZE];
     CvFsVtbl *vtbl;
 
+    /* Step 1. Split the path into device and file name. */
     getDevName(devname, fname, path);
     if (fname[0] == 0) {
         cvFsError(cvFsIsExistFile_1_illegal_file_name);
         return 0;
     }
+    /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
         /* @bug: a missing device is reported, but its table is read all the same. */
         cvFsError(cvFsIsExistFile_3_device_not_found);
     }
+    /* Step 3. Ask the device. */
     if (vtbl->is_exist_file != 0) {
         return vtbl->is_exist_file(fname);
     }

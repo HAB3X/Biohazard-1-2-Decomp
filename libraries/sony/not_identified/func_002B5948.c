@@ -17,12 +17,10 @@ extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
 
-/* Starts memory card job 13, which takes a name and a 16-bit value, and returns at once; likely: changing a file's
-   mode bits. Out: 0 when started, or an error code.
-   Games: Both games.
-   Versions: Japanese. */
 /* Starts the job of changing an entry's mode bits on a memory card (job 13) and returns at once. In: `a`, the card
    connection; `name`, the entry; `c`, the new bits. Out: 0 when started; error codes as func_002B5270.
+   Starts memory card job 13, which takes a name and a 16-bit value, and returns at once; likely: changing a file's
+   mode bits. Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5948.c func_002B5948

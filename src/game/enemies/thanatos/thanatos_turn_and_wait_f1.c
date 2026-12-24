@@ -39,12 +39,12 @@ void Thanatos_TurnAndWaitStep(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[0] = THANATOS_ACT_WAIT;
             t->act[1] = 0;
@@ -248,14 +248,14 @@ void Thanatos_JumpInRoomStep(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 36.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        t->noFloor = 1;
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
         t->pos[1] += JUMP_RAW(t)[2];
         JUMP(t)[1] += t->accel[1];
@@ -264,29 +264,29 @@ void Thanatos_JumpInRoomStep(Thing *t) {
         t->pos[2] += JUMP_RAW(t)[3];
         JUMP(t)[2] += t->accel[2];
         if (JUMP(t)[1] < 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        t->noFloor = 1;
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
         t->pos[1] += JUMP_RAW(t)[2];
         JUMP(t)[1] += t->accel[1];
         t->pos[2] += JUMP_RAW(t)[3];
         if (t->pos[1] < t->floorY) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
             Thanatos_SetMotion(t, 0xF, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(t);
         }
         break;
     case 4:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Effect_SpawnWithCounter(0x81, t->mtx, NULL, 0);
         /* fall through */
     case 5:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             Thanatos_ChooseNext(t);
         }

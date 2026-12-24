@@ -33,7 +33,7 @@ struct AdxfHandle {
 
 extern AdxfHandle adxf_obj[ADXF_HANDLE_COUNT];
 
-/* The first free handle, or 0.
+/* Finds a free open-file record. Out: the record, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_AllocAdxFs

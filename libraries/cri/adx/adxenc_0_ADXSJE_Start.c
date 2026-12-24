@@ -63,8 +63,8 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Puts the silent samples that go before the sound into every input, clears the counts and starts. Stops for good
-   when an input has no room for them.
+/* Starts a packer: puts the silent sound values that go in front into every input pipe, clears the counts, and moves
+   to "getting ready". If an input pipe has no room for the silence, it halts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Start

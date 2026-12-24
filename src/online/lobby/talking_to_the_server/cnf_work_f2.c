@@ -3,6 +3,7 @@
  * asks before joining, connects, passes the DNAS check, opens KDDI's start page and then runs the lobby. Its work is
  * net_common_w, reached through gNetCnfWork; work.mode picks the step. Start at CnfWork_Start; the mode runner
  * (NetFront_RunModes) runs one mode a frame and moves to the next. */
+#include "capcom/render_state.h"
 #include "netwk_cnfwork.h"
 #include "actor_step.h"
 #include "mcjob.h"
@@ -79,13 +80,13 @@ void CnfWork_DrawBackground(void) {
             gNetCnfWork->scroll1 -= 512.0f;
         }
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         Prim_ScrollSprite((Sprite *)f2_D_005E5730, gNetCnfWork->scroll0);
         Prim_ScrollSprite((Sprite *)f2_D_005E5730, gNetCnfWork->scroll1);

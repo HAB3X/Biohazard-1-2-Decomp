@@ -1,6 +1,7 @@
 /* FILE 2 ONLY | menus > inventory map and files > file_screen_pages_f2.c */
 /* The file pages (File 2): draw_file_reader_page, draw_special_item_list_page and the virus percentage. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "inventory_screens_f2.h"
 #include "ver.h"
 #include "object.h"
@@ -123,11 +124,11 @@ void Inventory_DrawVirusPercent(void) {
     s8 c;
 
     if (D_00491364[0] == 0 && !(gPlayers[gGamePlayerNo[0]].flags & 0x1000)) {
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
         if (gMenuDrawRegistered[0] == 0) {
             queue_menu_background(1);
         }
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         set_blend_mode(4, 5);
         D_00723EB4[0] = rescache_lookup_current(0x2600);
         D_00723EB8[0] = rescache_lookup_current(0x2601);
@@ -181,7 +182,7 @@ void Inventory_DrawVirusPercent(void) {
         s.id = 0x31;
         *px = x;
         draw_ui_sprites(&s, 1, -1);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
 }
 
@@ -257,6 +258,6 @@ void draw_special_item_list_page(void) {
         }
     }
     draw_menu_border();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }

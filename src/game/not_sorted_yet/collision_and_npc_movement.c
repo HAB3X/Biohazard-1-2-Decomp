@@ -543,7 +543,7 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
 }
 
 /* Coll_AnyTriangleBlocksSegment: collision, any triangle blocks segment.
-   Tells whether any triangle of a cell's list blocks the segment from-to; kind 0xFF means any kind and skip is a
+   Tells whether any triangle of a cell's list blocks the segment from-to; kind 0xFF is any kind and skip is a
    kind to ignore.
    Both games. */
 s32 Coll_AnyTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to, s32 kind, s32 skip) {
@@ -935,21 +935,21 @@ void Char_StepComputerRun(DrawObjFull *o) {
         default:
             if (o->flags & 2) {
                 o->status |= 0x60;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             }
             break;
         }
@@ -1050,15 +1050,16 @@ void Npc_WayStand(DrawObjFull *o) {
                 break;
             }
         default:
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             Char_RunKindStep(o);
             break;
         case 3:

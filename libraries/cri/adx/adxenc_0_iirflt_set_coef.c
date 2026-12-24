@@ -13,7 +13,7 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Sets the two prediction coefficients.
+/* Sets a rebuild worker's two guess weights.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_set_coef

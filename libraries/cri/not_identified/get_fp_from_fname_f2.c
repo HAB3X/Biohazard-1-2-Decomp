@@ -34,8 +34,8 @@ extern DVG_FLIST_TBL dvg_flist_tbl;
 
 Sint32 dvci_stricmp(const Char8 *a, const Char8 *b);
 
-/* Looks fname up in a file list: unk8 places and sizes of 8 bytes, then the names, unkC + 1 bytes each. Sets the
-   place and size in fp, or 0 and 0 when the name is not there.
+/* Finds a file by name in the table of disc files. In: `fp`, where to put its position and size (both 0 when it is not
+   there); `fname`; `flist`, `nfile`, the table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME zq8nD.c get_fp_from_fname

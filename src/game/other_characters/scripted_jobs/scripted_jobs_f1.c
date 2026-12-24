@@ -59,7 +59,7 @@ static inline void SetActorMode(Thing *t, MotionView *v, u8 mode) {
             v->step = 0;
         }
         v->mode = mode;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
 }
 
@@ -132,7 +132,7 @@ void Npc_WalkToScriptPosition(Thing *t, s32 idx) {
             v->heldB = 0;
         }
         v->held = 1;
-        t->visible = 1;
+        t->visible = 1; /* drawn */
     }
 }
 

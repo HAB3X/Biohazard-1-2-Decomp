@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > enemies > queen leech > queen_leech_saved_place_f1.c */
-/* Queen leech (type 19), File 1: telling whether it can glide back to its saved place
-   (QueenLeech_CanGlideToSavedPlace). */
+/* The Queen Leech (enemy type 19), File 1: whether it can glide back to its saved place.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -9,23 +11,27 @@
 void Vec3_Sub();
 s32 QueenLeech_HasSavedPlace(Thing *t);
 
-/* An actor as the distance tests read it: the saved target and the yaw, distance and range worked out from it. */
+/* The Queen Leech as this file reads it: which way it faces, the saved place, and what is worked out from them. */
 typedef struct {
     u8 pad0[0x92];
-    s16 yaw;
+    s16 yaw; /* which way it faces */
     u8 pad1[0xCA4 - 0x94];
-    Vec3 target;
-    Vec3 delta;
+    Vec3 target; /* the saved place */
+    Vec3 delta; /* the line from here to the saved place */
     u8 pad2[0xCBE - 0xCBC];
-    s16 targetYaw;
-    s16 turn;
+    s16 targetYaw; /* which way it faced at the saved place */
+    s16 turn; /* how far it must turn */
     u8 pad3[0xCCA - 0xCC2];
-    u8 band;
+    u8 band; /* 1 when the place is over 200 units away */
 } NearView;
 
-/* When the saved action is 1, works out the way and the turn to the saved place and whether it is far. Returns 1
-   when it is less than 500 away.
-   File 1 only. */
+/* Works out the way back to the Queen Leech's saved place.
+
+   In: t, the Queen Leech. Out: 1 when it has a saved place less than 500 units away; 0 when not. Also kept in its work
+   area: the line to the place, how far it must turn, and whether the place is over 200 units away (band 1) or not (0).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 QueenLeech_CanGlideToSavedPlace(Thing *t) {
     NearView *v = (NearView *)t;
     f32 d;

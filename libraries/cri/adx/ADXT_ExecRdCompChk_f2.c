@@ -29,8 +29,9 @@ Sint32 ADXT_GetStat(ADXT adxt);
 void ADXSJD_TermSupply(ADXSJD sjd);
 Sint32 ADXSTM_GetStat(ADXSTM stm);
 
-/* Tells the decoder that no more data comes: in play modes 0 and 1 when the stream has read everything (status 3),
-   in mode 2 at once.
+/* Tells a sound player's decoder that no more data is coming, at the right moment: for sound read from a file, once
+   the file has been read to its end; for sound played from memory, at once. In: `adxt`, the player. (The player, ADXT,
+   is what the game uses to play one piece of music or one voice line.)
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME yHHqA.c ADXT_ExecRdCompChk

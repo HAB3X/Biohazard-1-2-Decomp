@@ -41,7 +41,7 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Stores the library's seek flag.
+/* Stores the movie library's "jumping to another place" flag.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME GITdW.c MWSFLIB_SetSeekFlg

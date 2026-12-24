@@ -10,7 +10,7 @@ char htci_prefix[40] = {0};
 int htci_is_inc_colon(const char *path);
 extern char D_0021EDC8[];
 
-/* 1 when the name starts with "host", the disk of the development PC.
+/* Says whether a name starts with "host", the name of the developer's computer's disk. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME NDaCW.c htci_is_bgn_host
@@ -23,8 +23,9 @@ int htci_is_bgn_host(const char *str) {
     return strcmp(copy, D_0021EDC8 /* "host" */) == 0;
 }
 
-/* Builds the path to open from a file name: the device prefix unless the name carries one, the root directory on
-   the host disk, and slashes for backslashes.
+/* Makes the full path to open for a file name on the developer's computer: the device name in front unless the name
+   already has one, the starting folder after "host", and slashes in place of backslashes. In: `name`; `out`, where to
+   write.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_conv_fname

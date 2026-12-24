@@ -12,7 +12,7 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* 1 when any open file is being read (state 2), else 0.
+/* Says whether any open file on the developer's computer is being read right now. Out: 1 when one is.
    Games: File 2 only.
    Versions: Japanese. */
 // src: GODHAND src/cod/00334038.c htci_is_exec_hn

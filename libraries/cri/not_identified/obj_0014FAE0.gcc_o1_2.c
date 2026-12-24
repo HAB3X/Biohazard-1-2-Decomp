@@ -7,7 +7,8 @@
 #define func_0014FC30 ADXSJD_GetTotalNumSmpl
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* The total number of samples of the decoder's ADXB.
+/* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through func_0014AAE8: in this
+   copy, the sound values in one block.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30

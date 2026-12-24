@@ -15,6 +15,9 @@
 // src: DW4 src/cri/adxt.c ADXT_SetDefKeyString
 void ADXT_SetDefKeyString(char *str) __asm__("ADXT_SetOutputMono");
 
+/* Sets the key text used for scrambled sounds that have none of their own.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ADXT_SetDefKeyString(char *str)  {
     ADXSJD_SetDefExtString(str);
 }

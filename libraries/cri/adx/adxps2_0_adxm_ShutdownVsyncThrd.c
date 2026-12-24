@@ -11,7 +11,7 @@ extern volatile int adxm_vsync_thid;
 extern volatile long long adxm_vsync_exit_request;
 extern volatile long long adxm_vsync_exited;
 
-/* Ends the vertical sync thread: asks it to end, at a high priority and awake, until it has.
+/* Stops the library's screen-refresh job: sets its "stop" mark and keeps waking it until it reports it has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownVsyncThrd

@@ -24,7 +24,8 @@ KH *take_kouho();
 void init_kouho();
 void disp_kouho();
 
-/* Returns how many candidates from k on fit in the window, at most 9 and at least 1; 0 when there is none.
+/* Works out how many candidates, starting from one, fit in the candidate window as one group: at most 9 and at least
+   1. ("gun" is Japanese for group.) In: `k`, the first candidate. Out: the count; 0 when there is no candidate.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246FD0
@@ -55,8 +56,8 @@ int inc_gun(KH *k) {
     return n;
 }
 
-/* Shows the next group of candidates. After the last one, starts again at the first when wrap is set; else it stays
-   and returns 0.
+/* Moves the candidate window on to the next group. In: `disp`, 1 to redraw the window; `wrap`, non-zero to go round to
+   the first group after the last. Out: 1 when it moved; 0 when it was on the last group and `wrap` is 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247080
@@ -83,8 +84,9 @@ int next_gun(int disp, int wrap) {
     return 1;
 }
 
-/* Shows the group of candidates before this one. Before the first one, goes to the last when wrap is set; else it
-   stays and returns 0.
+/* Moves the candidate window back to the group before. Groups can only be counted forwards, so it starts again from
+   the first group and steps on until the next group would be the old one. In: `disp`, 1 to redraw; `wrap`, non-zero to
+   go round to the last group from the first. Out: 1 when it moved; 0 when it was on the first group and `wrap` is 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247130

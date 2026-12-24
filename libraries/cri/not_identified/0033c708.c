@@ -27,4 +27,7 @@
 // src: GODHAND src/cod/0033c708.c SetField_4_35FC78
 void SetField_4_35FC78(int *a0, int a1) __asm__("SFX_SetUnitWidth");
 
+/* Stores a value in the fifth number of a record. What the number stands for is not shown here.
+   Games: Both games.
+   Versions: Japanese. */
 void SetField_4_35FC78(int *a0, int a1)  { a0[4] = a1; }

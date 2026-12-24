@@ -100,7 +100,7 @@ struct AdxEnc {
     int cinf_len;
 };
 
-/* Returns the encoder's position; ADXSJE_GetEncPos returns the same member.
+/* Gives a packer's position in the sound. It returns the same value as ADXSJE_GetEncPos.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_GetEncNumSmpl

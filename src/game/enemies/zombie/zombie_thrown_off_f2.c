@@ -113,7 +113,7 @@ void Zombie_WaitThenTurnAround(ActorF2 *a) {
         Zombie_SetMotionBlend(a, 0x18, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySets[a->set].released != 0) {
             a->act[2]++; /* on to the next piece */
             delay = gEnemySets[a->set].startDelay;
@@ -122,7 +122,7 @@ void Zombie_WaitThenTurnAround(ActorF2 *a) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
         if (--a->timer1 <= 0) {
             a->act[2]++; /* on to the next piece */
         }

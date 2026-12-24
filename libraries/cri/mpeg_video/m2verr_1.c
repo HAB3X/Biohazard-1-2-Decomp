@@ -10,14 +10,14 @@ extern M2vErrInf mpverrinf;
 
 // src: DW4 src/cri/m2verr.c M2VERR_Init
 
-/* Clears the library's own error record.
+/* Clears the picture decoder library's shared error record.
    Games: Both games.
    Versions: Japanese. */
 void MPVERR_Init(void) {
     MPVERR_InitErrInf(&mpverrinf);
 }
 
-/* Takes the error function out of an error record and clears its code.
+/* Empties an error record: no error function, no error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c M2VERR_InitErrInf

@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > severed arms > severed_arms_take_hit.c */
-/* Pair of severed arms (type 59). */
+/* The pair of severed arms (enemy type 59): what a hit does to them.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "severed_arms.h"
@@ -10,14 +13,20 @@
 
 void Enemy_StartReactionTimerAtStep(Thing *t, s32 step);
 
-/* Resolves hit damage on the severed arms, interrupts any active grab, plays a hit sound, and starts the reaction or
-   knockdown.
+/* Answers a hit on the arms.
 
-   Both games. */
+   What the player sees: the arms are struck; a held character is freed; the arms flinch and draw back, or die.
+   When the game runs it: from SeveredArms_Update, on a frame in which the arms were hit.
+   In: t, the arms; unused is not read. Out: 1 always.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     DrawObjFull *attacker;
     u8 death;
 
+    /* Who hit them. If the arms had just touched someone (answer 1), that touch is off, and a player or partner who hit
+       them is told the grab is broken (answer 6). */
     attacker = Enemy_FindAttacker(t);
     t->partner = attacker;
     if (t->grabAnswer == 1) {
@@ -26,12 +35,15 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
             ((Thing *)attacker)->grabAnswer = 6;
         }
     }
+    /* Which side the hit came from: 1 when the attacker is more than a quarter turn away from straight ahead of the
+       arms (behind them); 0 when in front. */
     if (attacker != NULL) {
         t->hitWhere = (((Geom_HeadingTo(t->pos, attacker->pos) - t->rot[1]) & 0xFFFFU) + 0x4000 & 0xFFFFU) >> 15;
     } else {
         t->hitWhere = 0;
     }
-    gHitEffects[t->hitKind](t, 0x3B);
+    gHitEffects[t->hitKind](t, 0x3B); /* the effect for this kind of hit */
+    /* Take the damage off their health. "death" is 1 when this hit killed them. */
     if (t->damage > 0) {
         Player_ClearFrameCounterD2C(attacker);
     }
@@ -41,11 +53,15 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
+    /* the arms' hit sound: 48 or 49, at random */
     request_spatial_actor_sound_bank12(t, (s32)random_number(1) % 2 + 48, 0);
+    /* While attacking: stop touching anyone (contact flag 1). */
     if (t->act[0] == SEVERED_ARMS_ACT_RUN_ATTACK_ACTION) {
         t->contactFlags |= 1;
         switch (t->act[1]) {
         case 1:
+            /* Before letting go (pieces 0 to 4 of the grab): free the victim (answer 6 to both), (online) report the
+               hit, then die or flinch. */
             if (t->act[2] < 5) {
                 if (t->found != NULL) {
                     ((Thing *)t->found)->grabAnswer = 6;
@@ -57,6 +73,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
                 } else {
                     enter_action_3_and_test_part(t);
                 }
+            /* Already letting go: die, or just shake from the blow. */
             } else if (death) {
                 enter_action_four(t);
             } else {
@@ -72,6 +89,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
             }
             break;
         }
+    /* Already hurt or dead: just shake from the blow. Waiting: die or flinch. */
     } else if (t->act[0] == SEVERED_ARMS_ACT_HURT) {
         Knockback_StartRandomPair(
             D_0023B260, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
@@ -83,6 +101,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     } else {
         enter_action_3_and_test_part(t);
     }
+    /* Killed: start the timer for what follows a death, and write "dead" in the room's record of this enemy. */
     if (death == 1) {
         Enemy_StartReactionTimerAtStep(t, 0);
         gEnemySets[t->set].dead = 1;

@@ -24,8 +24,9 @@ extern char E02080815_ADXT_GetTime_parameter_error[];
 void ADXT_GetTimeSfreq2(AdxtObj *adxt, int *ncount, int *tscale);
 void adxt_time_adjust_trap(void);
 
-/* The time played, as a count and how many of it make a second. In a vertical sync mode it counts vertical syncs
-   while the sound plays, and is set right again when it and the sample time are more than 60 ms apart.
+/* Says how far a sound has played, as a count and how many of that count make a second. The library can keep time in
+   two ways: by counting sound values played, or by counting screen refreshes, which gives a steadier clock for
+   keeping pictures in step. In: `adxt`, the player; `ncount`, `tscale`, where to put the two numbers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTime
@@ -39,10 +40,13 @@ void ADXT_GetTime(AdxtObj *adxt, int *ncount, int *tscale) {
         ADXERR_CallErrFunc1(E02080815_ADXT_GetTime_parameter_error);
         return;
     }
+    /* The plain way: count sound values. */
     if (adxt_time_mode == ADXT_TMODE_STD) {
         ADXT_GetTimeSfreq2(adxt, ncount, tscale);
         return;
     }
+    /* The screen-refresh way, while playing: time since the last check point, counted in refreshes. If that has
+       drifted too far from the true count of sound values, the check point is moved to the true time. */
     adxt_time_diff = 0;
     if (adxt->stat == ADXT_STAT_PLAYING || adxt->stat == ADXT_STAT_DECEND) {
         if (adxt->pause_flag == 0) {
@@ -64,6 +68,7 @@ void ADXT_GetTime(AdxtObj *adxt, int *ncount, int *tscale) {
             adxt->vtime = (float)nsmpl / (float)sfreq * (float)adxt_time_unit;
             adxt->vbase = adxt_vsync_cnt;
         }
+    /* After the end: the sound's full length. */
     } else if (adxt->stat == ADXT_STAT_PLAYEND) {
         nsmpl = ADXSJD_GetTotalNumSmpl(adxt->sjd);
         sfreq = ADXSJD_GetSfreq(adxt->sjd);
@@ -73,6 +78,7 @@ void ADXT_GetTime(AdxtObj *adxt, int *ncount, int *tscale) {
     } else {
         *ncount = 0;
     }
+    /* Add the player's time offset. */
     *ncount += adxt->time_ofst;
     *tscale = adxt_time_unit;
 }

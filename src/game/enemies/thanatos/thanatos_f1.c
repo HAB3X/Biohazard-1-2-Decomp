@@ -72,9 +72,9 @@ void Thanatos_SetUp(Thing *t) {
 /* Action 10: hides it and takes it out of play.
    File 1 only. */
 void Thanatos_Hidden(Thing *t) {
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
 }
 
 /* Action 1, walking its route: runs the function of its current step.
@@ -102,13 +102,14 @@ void Thanatos_WanderStep(Thing *t) {
                 if (speed) {
                     t->act[1] = 1;
                     t->parts[33] = 0;
+                    /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
                     or_primary_motion_track_flags_82(t);
                     Thanatos_SetMotion(t, 4, 0, speed, 10.0f);
                     return;
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         return;
     }
     switch (t->act[2]) {
@@ -122,7 +123,7 @@ void Thanatos_WanderStep(Thing *t) {
         if ((u16)t->layers[0].motion != 0xC8) {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         if (Enemy_IsInView(&t->actor, &g->goal.x, 0x7FF8) == 0) {
             t->act[2] = 2;
@@ -137,11 +138,11 @@ void Thanatos_WanderStep(Thing *t) {
         t->tellOthers = 0x3B;
         return;
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if ((u16)t->layers[0].motion != 0x6E) {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 1:
@@ -155,7 +156,7 @@ void Thanatos_WanderStep(Thing *t) {
                 t->act[1] = gThanatosRandom & 1;
                 t->act[2] = 0xFF;
                 t->act[3] = 0;
-                Actor_AdvanceMotionTracks(t, 1.0f);
+                Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
                 return;
             }
             from = t->node;
@@ -177,7 +178,7 @@ void Thanatos_WanderStep(Thing *t) {
             t->rot[1] += Enemy_TurnTowardPos(t, &g->goal,
                 t->turnSpeed, 0x6AA4, t->unkC84);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (Thanatos_ShouldLeaveForTarget(t) != 0) {
             t->act[0] = THANATOS_ACT_ROAM;
             t->act[1] = 4;
@@ -188,13 +189,13 @@ void Thanatos_WanderStep(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 4 / gFrameStep;
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 1;
             t->rot[1] ^= 0x8000;
@@ -243,8 +244,8 @@ void Thanatos_GoToNextRoom(Thing *t) {
    File 1 only. */
 void Thanatos_ComeIntoRoom(Thing *t) {
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     jtbl_00707B38[t->act[1]](t);
 }
 
@@ -304,9 +305,9 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
 void Thanatos_BurstIntoRoom(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 26.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             switch (t->room) {
             case 0x53:
                 EvFlag_PutAsOurs(0x3E, 1);
@@ -320,15 +321,15 @@ void Thanatos_BurstIntoRoom(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 120 / gFrameStep;
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             Thanatos_ChooseNext(t);
             Enemy_ForgetTargets(t);
@@ -415,7 +416,7 @@ void Thanatos_SlideToSavedSpot(Thing *t) {
     s16 n;
 
     t->moveFlags = 5;
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     step = t->act[2];
     switch (step) {
     case 0:
@@ -427,14 +428,14 @@ void Thanatos_SlideToSavedSpot(Thing *t) {
         t->slideTurn /= Identity_S16(t->slideTime);
         if (((SavedTargetThing *)t)->farBand != 0) {
             Thanatos_SetMotion(t, 4, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         } else {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         n = t->slideTime - 1;

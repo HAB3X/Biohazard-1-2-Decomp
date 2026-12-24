@@ -1,12 +1,13 @@
 /* FILE 2 ONLY | game > enemies > common > enemy_action_steps_f2.c */
-/* Four steps that one family of File 2 enemies share (which enemies they are is not known; they are told apart by a
-   variant byte, unk5, of 0, 1 or 2): the per-frame action step, the choice of the next action, a walk to a nearby item
-   and the waking of a hidden enemy.
+/* Four functions that one family of File 2 enemies share. Which enemies they are is not known yet; they come in three
+   variants (the byte unk5: 0, 1 or 2).
 
-   Enemy_RunAction runs every frame and calls the handler for the enemy's current step from its table (D_007201D0);
-   Enemy_PickActionByTarget chooses the next action from where the player is; Enemy_GoToNearestItem is called by the
-   other enemies' state steps (player_36_f2.c) and Enemy_WakeHiddenEnemy by the action handler Enemy_WakeUp in
-   player_9_f2.c. */
+   Enemy_RunAction runs every frame and runs the current step from the table D_007201D0. Enemy_PickActionByTarget
+   chooses the next action from where the player is. Enemy_GoToNearestItem is used by other enemies' steps
+   (player_36_f2.c), and Enemy_WakeHiddenEnemy by Enemy_WakeUp (player_9_f2.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -16,10 +17,15 @@
 #include "gamedecl.h"
 #include "vu0.h"
 
-/* Sends an enemy of variant 0 after the nearest item lying on the floor: to action 1 step 7 when the item is more than
-   200 units away, step 8 when more than 50, step 9 when closer. Returns 1 when it found an item. Enemies of any other
-   variant, and enemies whose unk4 is 1, do not look.
-   File 2 only. */
+/* Sends an enemy to the nearest item lying on the floor.
+
+   What the player sees: the enemy heads for an item on the ground.
+   In: a, the enemy. Out: 1 when an item was found and the enemy sent after it; 0 when not. Only variant 0 looks, and
+   not when its unk4 is 1. The step depends on how far the item is: over 200 units, action 1 step 7; over 50, step 8;
+   nearer, step 9.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_GoToNearestItem(ActorF2 *a) {
     f32 dist;
 
@@ -43,17 +49,22 @@ s32 Enemy_GoToNearestItem(ActorF2 *a) {
     return 0;
 }
 
-/* The enemy's main step each frame: marks it unhittable (noHitTimer 0xFF) and without a floor, and runs the handler for
-   its step (act[1]) from D_007201D0. On the first step it first shows the enemy at its type's size, gives variant 0 its
-   shadow definition from D_00720940 and, offline and for any variant but 2, sets its weight (from
-   the weight function, the one in actor_pushing.c).
-   File 2 only. */
+/* Runs the enemy's action for one frame.
+
+   When the game runs it: once a frame while the enemy is in this action.
+   In: a, the enemy. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunAction(ActorF2 *a) {
     f32 size;
 
+    /* Every frame: nothing can hit it, it is not put on the floor, and partners ignore it (enemy flags 0x301). */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->noFloor = 1; /* it is not put on the floor */
     a->enemyFlags |= 0x301;
+    /* The first frame only: it casts a shadow, is drawn at its type's size, and, offline and unless it is variant 2,
+       gets its weight for being pushed. Variant 0 also gets its shadow shape. */
     if (a->act[2] == 0) {
         a->castsShadow = 1;
         a->motion = -1;
@@ -67,13 +78,19 @@ void Enemy_RunAction(ActorF2 *a) {
             a->shadowDef = D_00720940[a->unk5];
         }
     }
-    D_007201D0[a->act[1]](a);
+    D_007201D0[a->act[1]](a); /* run the current step */
 }
 
-/* Picks the enemy's next action. Action 2 when the player passes the interaction test within the distance unkBD4.
-   Otherwise action 1: step 4 when the target is more than a quarter turn (0x4000) to either side, step 3 when the
-   target is nearer than unkBD4, else step 6 one time in three and step 4 the rest of the time.
-   File 2 only. */
+/* Chooses the enemy's next action from where its target is.
+
+   In: a, the enemy; p, the player. Out: nothing; act[0] and act[1] are set:
+        the player is within reach (distance unkBD4) and in front: action 2 (attack)
+        the target is more than a quarter turn to either side: action 1, step 4
+        the target is nearer than unkBD4: action 1, step 3
+        otherwise: action 1, step 6 one time in three, step 4 the rest
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PickActionByTarget(ActorF2 *a, void *p) {
     if (Npc_MayInteractWith(a, p, 0x8000, 0x11, a->unkBD4) != 0) {
         a->act[0] = 2;
@@ -95,10 +112,15 @@ void Enemy_PickActionByTarget(ActorF2 *a, void *p) {
     }
 }
 
-/* Called for an enemy of variant 2: finds the first live enemy of kind 0x12 that has unkBD2 equal to 1 and waits in
-   action state 4 while its enemy set's timer is off, marks it as woken (its set's hiddenStep becomes 5), tells the
-   other players so over the network (the conditionally_encode... call) and sends it to action 5 step 4.
-   File 2 only. */
+/* A variant 2 enemy wakes a hidden one.
+
+   What the player sees: an enemy that was lying hidden comes to life.
+   In: a, the enemy doing the waking; only variant 2 does anything. Out: nothing. It takes the first enemy of type 0x12
+   in use whose unkBD2 is 1, that waits hidden (hidden step 4) and whose room timer is off. That enemy's hidden step
+   becomes 5 in the room's record, the other players are told (message 0x32), and it goes to action 5, step 4.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WakeHiddenEnemy(ActorF2 *a) {
     ActorF2 *n;
     u8 slot;

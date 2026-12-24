@@ -30,7 +30,7 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Frees a prediction filter.
+/* Frees a guess-and-difference worker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_destroy

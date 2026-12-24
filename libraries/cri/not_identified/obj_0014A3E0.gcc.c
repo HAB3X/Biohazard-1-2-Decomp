@@ -7,7 +7,7 @@
 #define func_0014A858 SFX_GetColAdj
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Sets the handle's colour adjustment.
+/* Stores a picture-conversion worker's colour adjustment.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A3E0.gcc.c func_0014A850
@@ -15,7 +15,7 @@ void func_0014A850(SfxHn *hn, int value) {
     hn->colAdj = value;
 }
 
-/* The handle's colour adjustment.
+/* Gives a picture-conversion worker's colour adjustment.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A3E0.gcc.c func_0014A858

@@ -18,7 +18,8 @@ extern int adxm_main_init_prio;
 int adxm_SuspendThread(int threadId);
 void adxm_safe_proc(void *arg);
 
-/* Creates the safe thread with a 0x800-byte stack, starts and suspends it, and gives it its own priority.
+/* Makes and starts the library's guard job, with 2,048 bytes of memory of its own, and gives it its priority. It is
+   put on hold straight away.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupSafeThrd

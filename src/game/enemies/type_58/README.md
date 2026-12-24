@@ -14,20 +14,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy58_Update` | Its frame: runs the function of its current action and queues it for this frame's later work, unless it has no shadow or no health left |
-| `Enemy58_InitRespawning` | Sets variant 0 up: visible, without a shadow, and back 60, 60, 90 or 120 seconds after it is destroyed, by the difficulty |
-| `Enemy58_InitHidden` | Sets variant 1 up: hidden, with event flag 0x2D and its two room objects not looked up yet |
-| `Enemy58_InitShown` | Sets variant 2 up: visible, without a shadow, with event flag 0x2C |
-| `Enemy58_RunIntactAction` | Action 1, whole: runs its variant's function, and the one for a hit when it was hit; without health left it starts action 2 |
-| `Enemy58_ShowIntactModel` | Variant 1, whole: looks up the room's object models 0 and 1 once, then keeps the first at 1 and the second at 0 in D_00470930 |
-| `Enemy58_TakeHit` | Answers a hit: a weapon (0x142) with flag 0x10 that does any damage (0x138) destroys it, and the others are told |
-| `Enemy58_RunDestroyAction` | Action 2, being destroyed: runs its variant's function |
-| `Enemy58_DestroyStep` | Variant 0, being destroyed: an effect and the sound of byte 0xBAD, then action 3 once the sound's time is over (half as many frames when gOptionsHalfRate is ... |
-| `Enemy58_RunDestroyedAction` | Action 3, destroyed: runs its variant's function |
-| `Enemy58_RestoreStep` | Variant 0, destroyed: gets its health back after the seconds of byte 0xBAC, tells the others and goes back to action 1; with 0 seconds it stays destroyed |
-| `Enemy58_ShowBrokenModel` | Variant 1, destroyed: hidden without health; keeps the room's object model 0 at 0 and model 1 at 1 in D_00470930 |
-| `Enemy58_HideDestroyed` | Variant 2, destroyed: hidden without health |
-| `actor_6d75d0_variant_callback_original` | For the variants that have nothing to do in an action |
+| `Enemy58_Update` | Runs the object for one frame |
+| `Enemy58_InitRespawning` | Sets up variant 0: drawn, with no shadow, and back some time after it is destroyed |
+| `Enemy58_InitHidden` | Sets up variant 1: not drawn, with no shadow |
+| `Enemy58_InitShown` | Sets up variant 2: drawn, with no shadow |
+| `Enemy58_RunIntactAction` | Action 1: the object is whole |
+| `Enemy58_ShowIntactModel` | Variant 1 while whole: shows the room's "whole" model and hides the "broken" one |
+| `Enemy58_TakeHit` | Answers a hit: only a weapon with flag 0x10 in the weapon table destroys the object |
+| `Enemy58_RunDestroyAction` | Action 2: the object is being destroyed |
+| `Enemy58_DestroyStep` | Variant 0 being destroyed: an effect and a sound, then on to action 3 (destroyed) |
+| `Enemy58_RunDestroyedAction` | Action 3: the object is destroyed |
+| `Enemy58_RestoreStep` | Variant 0 once destroyed: waits, then comes back whole |
+| `Enemy58_ShowBrokenModel` | Variant 1 once destroyed: shows the room's "broken" model and hides the "whole" one |
+| `Enemy58_HideDestroyed` | Variant 2 once destroyed: not drawn, with no health |
+| `actor_6d75d0_variant_callback_original` | Does nothing: for the variants that have nothing to do in an action |
 
 ### [hit_shapes_f1.c](hit_shapes_f1.c)
 
@@ -43,8 +43,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy58_Init` | Action 0, setting up: its matrix, flags and timers, then its variant's own part, its shadow and collision sphere by two bytes of its set; it starts destroyed ... |
-| `Enemy58_BreakWithLight` | Variant 1, being destroyed: an effect, a light, the sound of byte 0xBAD and its event flag, then action 3 once the sound's time is over (half as many frames ... |
+| `Enemy58_Init` | Action 0: sets the object up |
+| `Enemy58_BreakWithLight` | Variant 1 being destroyed: a burst, a flash of light and a sound; the room's "broken" model takes the place of the "whole" one |
 
 ### [type_58_variant_two_f1.c](type_58_variant_two_f1.c)
 
@@ -52,6 +52,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy58_BreakWithLightB` | Variant two of the 0x6D75D0 actor: on entry spawns its death effect and light, arms the timer of its contact descriptor and sets the event flag; then counts ... |
+| `Enemy58_BreakWithLightB` | Variant 2 being destroyed: a burst, a flash of light and a sound; then it is gone |
 
 Made by `tools/signs.py`.

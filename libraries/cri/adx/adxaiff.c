@@ -24,8 +24,10 @@ enum AiffChunk {
 extern char FORM[];
 extern char AIFF[];
 
-/* Walks the chunks: COMM gives the channel count, sample count, bit depth and the 80-bit sample rate, SSND the
-   start of the samples, which is returned (0 when the file is no AIFF).
+/* Reads the header of a sound in the AIFF format (an Apple format; plain, unpacked sound). An AIFF file is a row of
+   labelled pieces: "COMM" gives the channels, length, bits and sampling rate; "SSND" holds the sound itself. In:
+   `buf`, the file's start; then where to put the sampling rate, channels, bits and length. Out: where the sound data
+   starts, or 0 when the file is not AIFF.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c AIFF_GetInfo
@@ -44,6 +46,7 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
     int have_ssnd;
     int have_comm;
 
+    /* Step 1. The file must begin "FORM" ... "AIFF". */
     p = buf;
     id = GET32(p);
     p += 4;
@@ -62,6 +65,7 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
         return 0;
     }
     end = p + size - 4;
+    /* Step 2. Walk the pieces. Numbers are stored highest byte first. */
     while (p < end) {
         id = GET32(p);
         p += 4;
@@ -69,6 +73,8 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
         size = SWAP32_LEN(size);
         p += 4;
         switch (id) {
+        /* COMM: the sound's details. The sampling rate is stored as an 80-bit decimal number; only its top digits
+           and exponent are used. */
         case AIFF_COMM:
             if (!have_comm) {
                 if (size < 18) {
@@ -94,6 +100,7 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
                 }
             }
             break;
+        /* SSND: note where the sound starts. */
         case AIFF_SSND:
             /* @bug: a chunk that comes before COMM is not stepped over, so the walk goes on inside the samples. */
             if (!have_ssnd) {
@@ -107,6 +114,7 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
                 }
             }
             break;
+        /* Any other piece is stepped over. */
         default:
             p += (size + 1) & ~1;
             break;
@@ -115,7 +123,7 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
     return data;
 }
 
-/* 1 when the data starts as an AIFF file does.
+/* Says whether data starts the way an AIFF sound file does. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_CheckAiff
@@ -126,7 +134,9 @@ int ADXB_CheckAiff(unsigned char *hdr) {
     return 0;
 }
 
-/* The header's values in ADX_DecodeInfo's form. Needs at least 4096 bytes; returns -1 when they hold no AIFF header.
+/* Reads an AIFF sound's header into the common set of values the unpacker wants: header length, bits, block size,
+   channels, sampling rate and length. In: `buf`, `len`, the data (at least 4,096 bytes); then where to put each
+   value. Out: 0, or -1 when there is too little data or it is not AIFF.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADX_DecodeInfoAiff
@@ -160,7 +170,8 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
     return 0;
 }
 
-/* One decode step of 16-bit samples: swaps their bytes from big-endian and spreads two channels to their buffers.
+/* Does one round of "unpacking" 16-bit AIFF sound, which only needs its byte order turned round. Two-channel sound
+   is also split into its left and right areas. In: `adxb`, the unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff16
@@ -175,6 +186,8 @@ void ADXB_ExecOneAiff16(AdxbObj *adxb) {
 
     buf = &adxb->dp;
     src = (unsigned short *)buf->ibuf;
+    /* Step 1. When the unpacker has data to work on: ask the caller where the sound should go and how much room
+       there is, and take the smallest of the room, the space to the end of the sound memory, and the data in hand. */
     if (adxb->stat == 1) {
         if (ADXPD_GetStat(adxb->xpd) == 0) {
             adxb->getwrfunc(adxb->getwrobj, &buf->wpos, &buf->nroom, &buf->lp_nsmpl);
@@ -186,6 +199,7 @@ void ADXB_ExecOneAiff16(AdxbObj *adxb) {
                 n = buf->niblk;
             }
             dst = buf->pcmbuf + buf->wpos;
+            /* Step 2. Copy that many sound values, each with its two bytes swapped. */
             if (adxb->nch == 2) {
                 dst2 = buf->pcmbuf + (buf->pcmbdist + buf->wpos);
                 for (i = 0; i < n; i++) {
@@ -205,6 +219,7 @@ void ADXB_ExecOneAiff16(AdxbObj *adxb) {
             adxb->ndeclen = n * adxb->nch * 2;
         }
     }
+    /* Step 3. Tell the caller how much was produced, and mark the round as finished. */
     if (adxb->stat == 2) {
         adxb->addwrfunc(adxb->addwrobj, adxb->ndeclen, adxb->ndecsmpl);
         adxb->stat = 3;

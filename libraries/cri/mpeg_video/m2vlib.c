@@ -45,12 +45,18 @@ void m2vlib_InitObjTbl(void);
 
 void m2vlib_InitWork(int nobj, char *work, unsigned int size);
 
+/* Gives the movie header reader's version text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_GetVersionStr
 char *M2V_GetVersionStr(void)  {
     return M2VLIB_version_str;
 }
 
-/* matching construct: manual — the byte-order check is a do-while(0) macro; as a bare if its load is hoisted into the prologue
+/* Starts the movie header reader: checks the processor's byte order is the one the library was built for, clears the
+   error record, and sets up room for the readers. In: `nobj`, how many readers; `work`, `size`, their memory.
+   matching construct: manual — the byte-order check is a do-while(0) macro; as a bare if its load is hoisted into the
+   prologue
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Init
@@ -65,6 +71,10 @@ void m2v_Init(int nobj, char *work, unsigned int size)  {
 
 void m2vlib_InitObjTbl(void);
 
+/* Lays out the memory for the movie header readers: as many as fit, starting on a 64-byte boundary, all cleared. In:
+   `nobj`, how many are wanted; `work`, `size`, the memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_InitWork
 void m2vlib_InitWork(int nobj, char *work, unsigned int size)  {
     while (size < nobj * M2V_OBJ_WORK_SIZE + 64) {
@@ -78,10 +88,16 @@ void m2vlib_InitWork(int nobj, char *work, unsigned int size)  {
 
 void m2vlib_InitPicAtr(M2vPicAtr *picatr);
 
+/* Would shut the movie header reader down; there is nothing to do.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_Finish
 void M2V_Finish(void)  {
 }
 
+/* Makes a movie header reader. Out: the reader, set up and marked in use, or 0 when all are taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_Create
 M2vObj *M2V_Create(void)  {
     M2vObj *hn = m2vlib_SearchFreeHn();
@@ -96,6 +112,10 @@ M2vObj *m2vlib_SearchFreeHn(void);
 
 typedef struct M2vCondTbl { M2vCondFn fn[16]; } M2vCondTbl;
 
+/* Sets a movie header reader up for use: copies the library's current settings into it, clears its header values and
+   picture details, and marks it in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_InitHn
 M2vObj *m2vlib_InitHn(M2vObj *hn)  {
     *(M2vCondTbl *)hn->cond = *(M2vCondTbl *)m2vlib_libwork.cond;
@@ -105,6 +125,9 @@ M2vObj *m2vlib_InitHn(M2vObj *hn)  {
     return hn;
 }
 
+/* Gives a movie header reader back. A record that is not a valid reader is an error (0xFF030201).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Destroy
 void m2v_Destroy(M2vObj *hn)  {
     if (M2VLIB_CheckHn(hn) != 0) {
@@ -114,10 +137,18 @@ void m2v_Destroy(M2vObj *hn)  {
     hn->stat = 1;
 }
 
+/* Does nothing: the stand-in for a function called for each block of a picture.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_MbCbFn
 void M2V_MbCbFn(void)  {
 }
 
+/* Sets one of a movie header reader's numbered settings, each of which is a function. With no reader given, the
+   setting is changed for the library and every reader in use. In: `hn`, the reader or 0; `no`, which setting; `fn`.
+   Setting 8 with no function gets the stand-in. A record that is not a valid reader is an error (0xFF030202).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond
 void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn)  {
     M2vCondFn *cond;
@@ -140,6 +171,10 @@ void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn)  {
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
+/* Checks that a record is a movie header reader in use, and notes it as the one being worked on. Out: 0 when valid, -1
+   when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2VLIB_CheckHn
 int M2VLIB_CheckHn(M2vObj *hn)  {
     m2vlib_m2vobj = hn;
@@ -149,6 +184,10 @@ int M2VLIB_CheckHn(M2vObj *hn)  {
     return hn->stat == 2 ? 0 : -1;
 }
 
+/* Puts a picture-details record back to its starting values: everything 0, apart from four entries that start at 3, 1,
+   1 and 1.
+   Games: Both games.
+   Versions: Japanese. */
 void m2vlib_InitPicAtr(M2vPicAtr *picatr) {
     int *atr = (int *)picatr;
 

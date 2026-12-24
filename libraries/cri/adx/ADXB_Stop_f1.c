@@ -73,7 +73,7 @@ typedef ADX_BASIC *ADXB;
 
 void ADXPD_Stop(ADXPD xpd);
 
-/* Stops the decoder and its data expander.
+/* Stops a sound unpacker and the worker that expands its data.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME TeW2R.c ADXB_Stop

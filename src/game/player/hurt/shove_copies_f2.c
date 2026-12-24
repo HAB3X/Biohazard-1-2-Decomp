@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | game > player > hurt > shove_copies_f2.c */
-/* File 2's second, third and fourth copies of the shove step (Char_StepShoved in hurt.c), the same code at other
-   addresses, each with its own table of shove motions. */
+/* File 2: three more copies of the step in which a character is shoved, staggers and is knocked flat. The first copy,
+   Char_StepShoved in hurt.c, explains every piece; these do the same, each with its own table of stagger animations.
+   Why the game has four is not known.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,17 +37,27 @@
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 
-/* Character fields these handlers share, named by what they hold. */
+/* A second, older set of names for some of a character's fields (see hurt.c). */
 #define V(o) ((CharView *)(o))
 #define CHAR_KIND(o) ((u8)(o)->motionGroup)
 
-/* The shove step again (0x005A19E0).
-   File 2 only. */
+/* A character is shoved by someone, staggers and falls over: the second copy (its table is D_007190A0).
+
+   What the player sees: the character turns to face whoever shoved it (or turns its back, if they are behind it),
+   staggers to one side, then is knocked flat.
+   When the game runs it: once a frame while the character is in this step of the hurt action.
+   In: o, the character. Out: nothing; at the end File 2's knock-down function takes over.
+
+   The pieces, by the number in o->act[2]: 0 find who did it, turn, pick the side, start the stagger; 1 play it; 2 turn
+   the body a quarter turn and knock it down.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StepShoved2(DrawObjFull *o) {
-    s16 side;
-    s16 yaw;
-    u8 *t;
-    s16 idx;
+    s16 side; /* which side it staggers to: 0 or 1 */
+    s16 yaw; /* the direction to whoever shoved it */
+    u8 *t; /* whoever shoved it */
+    s16 idx; /* which animation in the table */
 
     o->moveFlags |= 0x18; /* for this frame: its animation moves it unscaled, flag 0x10 (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -71,6 +85,8 @@ void Char_StepShoved2(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
+        /* Side 1 unless the hit record's "from behind" bit (0x80) is set. In front (within a quarter turn): face them
+           and swap the side. Behind: turn its back to them. */
         side = !(V(o)->facingFlags & 0x80);
         yaw = Geom_HeadingTo(o->pos, (f32 *)(t + 0x38));
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
@@ -88,11 +104,14 @@ void Char_StepShoved2(DrawObjFull *o) {
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
+    /* Piece 1: play the stagger to its end. */
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 2: turn the heading a quarter turn (0x4000) and the body's root bone back by the same (D_00239DD8 is minus
+       a quarter turn in radians, D_00239CDC plus), so the picture does not jump; then knock it down. */
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
@@ -101,14 +120,19 @@ void Char_StepShoved2(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
         }
-        func_0063C500(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }
 
-/* A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives
-   bone 1 in that bone's posed rotation.
-   File 2 only. */
+/* The fourth copy (its table is D_00718F30). One difference from the others: besides turning the body's root bone, it
+   also notes the quarter turn in that bone's posed rotation.
+
+   What the player sees: the same shove, stagger and fall.
+   In: o, the character. Out: nothing; at the end File 2's knock-down function takes over.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StepShoved4(DrawObjFull *o) {
     s16 side;
     s16 yaw;
@@ -141,6 +165,7 @@ void Char_StepShoved4(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
+        /* Side 1 unless the "from behind" bit is set; in front, face them and swap the side; behind, turn its back. */
         side = !(V(o)->facingFlags & 0x80);
         yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
@@ -158,11 +183,14 @@ void Char_StepShoved4(DrawObjFull *o) {
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
+    /* Piece 1: play the stagger to its end. */
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 2: the quarter turn of the heading, the same turn back on the root bone, and the note of it in the bone's
+       posed rotation; then knock it down. */
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
@@ -173,12 +201,16 @@ void Char_StepShoved4(DrawObjFull *o) {
             flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
             ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = D_00239CDC;
         }
-        func_0063C500(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }
-/* The shove step again (0x005A2130).
-   File 2 only. */
+/* The third copy (its table is D_00719100). The same as Char_StepShoved2 above.
+
+   In: o, the character. Out: nothing; at the end File 2's knock-down function takes over.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StepShoved3(DrawObjFull *o) {
     s16 side;
     s16 yaw;
@@ -211,6 +243,7 @@ void Char_StepShoved3(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
+        /* Side 1 unless the "from behind" bit is set; in front, face them and swap the side; behind, turn its back. */
         side = !(V(o)->facingFlags & 0x80);
         yaw = Geom_HeadingTo(o->pos, (f32 *)(t + 0x38));
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
@@ -228,11 +261,13 @@ void Char_StepShoved3(DrawObjFull *o) {
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
+    /* Piece 1: play the stagger to its end. */
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 2: the quarter turn of the heading and the same turn back on the root bone; then knock it down. */
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
@@ -241,7 +276,7 @@ void Char_StepShoved3(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
         }
-        func_0063C500(o, 1);
+        Char_KnockDownF2(o, 1);
         break;
     }
 }

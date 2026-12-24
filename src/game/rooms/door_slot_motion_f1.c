@@ -25,7 +25,7 @@ static inline f32 Offset(f32 base, f32 by) {
 }
 
 /* Claims the slot of the door model for the character going through it and starts the program the character's door
-   action asks for. It does nothing when the room's state bit for this door is set (what that bit means is not known)
+   action asks for. It does nothing when the room's state bit for this door is set (what that bit is for is not known)
    or when the slot is busy; a player takes a busy slot over when it is this machine's own player.
    @bug: a door action that no case lists leaves the slot's program as it was and the script then runs from it; the
    draft's switch has no default, as the original's seems not to (not checked in the assembly).

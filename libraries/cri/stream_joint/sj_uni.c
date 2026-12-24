@@ -73,6 +73,9 @@ const UUID sjuni_uuid = {
 void SJUNI_Error(void* obj, Sint32 ecode);
 
 
+/* Starts the list pipes. The first caller clears all the records; later callers are only counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Init
 void SJUNI_Init() {
     if (sjuni_init_cnt == 0) {
@@ -83,6 +86,9 @@ void SJUNI_Init() {
 }
 
 
+/* Counts one user of the list pipes out; the last one clears all the records.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Finish
 void SJUNI_Finish() {
     if (--sjuni_init_cnt == 0) {
@@ -91,6 +97,11 @@ void SJUNI_Finish() {
 }
 
 
+/* Makes a list pipe: a pipe that owns no data memory, only lists of stretches that live elsewhere. It has four lines,
+   each a chain of stretches. In: `mode`, how stretches are joined; `work`, `wksize`, memory for the chain links (16
+   bytes each). Out: the pipe, or 0 when all the records are in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Create
 SJ SJUNI_Create(Sint32 mode, Sint8* work, Sint32 wksize) {
     SJUNI sjuni;
@@ -120,6 +131,9 @@ SJ SJUNI_Create(Sint32 mode, Sint8* work, Sint32 wksize) {
 }
 
 
+/* Gives a list pipe's record back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Destroy
 void SJUNI_Destroy(SJUNI sjuni) {
     if (sjuni != NULL) {
@@ -129,12 +143,18 @@ void SJUNI_Destroy(SJUNI sjuni) {
 }
 
 
+/* Gives the fixed mark that says which kind of pipe this is.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetUuid
 UUID* SJUNI_GetUuid(SJUNI sjuni) {
     return sjuni->uuid;
 }
 
 
+/* Sets the function a list pipe calls on an error, and a value handed to it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_EntryErrFunc
 void SJUNI_EntryErrFunc(SJUNI sjuni, void (*func)(void* obj, Sint32 ecode), void* obj) {
     sjuni->err_func = func;
@@ -142,6 +162,9 @@ void SJUNI_EntryErrFunc(SJUNI sjuni, void (*func)(void* obj, Sint32 ecode), void
 }
 
 
+/* Empties a list pipe: every chain link goes back on the spare chain, and the four lines are empty.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_Reset
 void SJUNI_Reset(SJUNI sjuni) {
     Sint32 i;
@@ -165,6 +188,10 @@ void SJUNI_Reset(SJUNI sjuni) {
 }
 
 
+/* Adds up the bytes of all the stretches on one line of a list pipe. In: `id`, the line, 0 to 3. An unknown line is
+   reported as an error and gives 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetNumData
 Sint32 SJUNI_GetNumData(SJUNI sjuni, Sint32 id) {
     SJUNI_CK* chunk;
@@ -190,12 +217,17 @@ Sint32 SJUNI_GetNumData(SJUNI sjuni, Sint32 id) {
 }
 
 
+/* Takes the first stretch off one line of a list pipe. In: `id`, the line, 0 to 3; `nbyte`, the most wanted; `ck`,
+   where to put the stretch's address and length (empty when there is none).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetChunk
 void SJUNI_GetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, SJCK* ck) {
     SJCK sjck0;
     SJCK sjck1;
     SJUNI_CK* cur;
 
+    /* An unknown line is reported as an error. */
     if ((Uint32)id >= 4) {
         if (sjuni->err_func != NULL) {
             sjuni->err_func(sjuni->err_obj, SJ_ERR_PRM);
@@ -209,6 +241,7 @@ void SJUNI_GetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, SJCK* ck) {
     SJCRS_Lock();
     cur = sjuni->unk18[id];
 
+    /* The first stretch fits: hand it out whole and put its chain link back on the spare chain. */
     if (cur != NULL) {
         sjck0 = cur->ck;
 
@@ -217,6 +250,8 @@ void SJUNI_GetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, SJCK* ck) {
             sjuni->unk18[id] = cur->next;
             cur->next = sjuni->chain_pool;
             sjuni->chain_pool = cur;
+        /* It is longer than wanted: in "join" mode, cut off the front and leave the rest on the line; otherwise hand
+           out nothing. */
         } else if (sjuni->mode == SJUNI_MODE_JOIN) {
             SJ_SplitChunk(&sjck0, nbyte, &sjck0, &sjck1);
             *ck = sjck0;
@@ -234,6 +269,10 @@ void SJUNI_GetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, SJCK* ck) {
 }
 
 
+/* Adds a stretch to the end of one line of a list pipe. In "join" mode a stretch that follows straight on in memory
+   from the line's last one is simply joined to it. In: `id`, the line; `ck`, the stretch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_PutChunk
 void SJUNI_PutChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
     SJUNI_CK* last;
@@ -257,12 +296,15 @@ void SJUNI_PutChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
     cur = *next_of_last;
     last = NULL;
 
+    /* Find the line's last stretch. */
     while (cur != NULL) {
         last = cur;
         cur = cur->next;
         next_of_last = &last->next;
     }
 
+    /* Join when possible; otherwise take a spare chain link and hang the stretch on the end. No spare link left is
+       reported as an error. */
     if (sjuni->mode == SJUNI_MODE_JOIN && last != NULL && (last->ck.data + last->ck.len == ck->data)) {
         last->ck.len += ck->len;
     } else {
@@ -284,6 +326,10 @@ void SJUNI_PutChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
 }
 
 
+/* Puts a stretch back at the front of one line of a list pipe, as if it had not been taken. In "join" mode a stretch
+   that ends where the line's first one begins is joined to it. In: `id`, the line; `ck`, the stretch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_UngetChunk
 void SJUNI_UngetChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
     SJUNI_CK* temp;
@@ -326,6 +372,11 @@ void SJUNI_UngetChunk(SJUNI sjuni, Sint32 id, SJCK* ck) {
 }
 
 
+/* Says whether a stretch of a given size could be taken from a line of a list pipe right now. In: `id`, the line;
+   `nbyte`, the size; `rbyte`, where to put the first stretch's length. Out: 1 when it could: in "join" mode the first
+   stretch must be at least that long; otherwise exactly that long.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_IsGetChunk
 Sint32 SJUNI_IsGetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, Sint32* rbyte) {
     SJCK ck;
@@ -359,6 +410,9 @@ Sint32 SJUNI_IsGetChunk(SJUNI sjuni, Sint32 id, Sint32 nbyte, Sint32* rbyte) {
 }
 
 
+/* Counts the stretches on one line of a list pipe.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetNumChunk
 Sint32 SJUNI_GetNumChunk(SJ sj, Sint32 id) {
     SJUNI sjuni = (SJUNI)sj;
@@ -374,6 +428,9 @@ Sint32 SJUNI_GetNumChunk(SJ sj, Sint32 id) {
 }
 
 
+/* Counts the spare chain links a list pipe has left: how many more stretches it could hold.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_uni.c SJUNI_GetNumChainPool
 Sint32 SJUNI_GetNumChainPool(SJ sj) {
     SJUNI sjuni = (SJUNI)sj;

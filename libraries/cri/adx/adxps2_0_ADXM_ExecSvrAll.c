@@ -5,8 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Runs the user vertical sync, vertical sync, main and both idle servers once; the file system servers are not among
-   them.
+/* Runs five of the library's rounds once, one after another: the two screen-refresh rounds, the main round and the
+   two idle rounds. The file round is not among them. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecSvrAll

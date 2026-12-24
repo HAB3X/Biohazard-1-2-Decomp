@@ -16,7 +16,8 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
-/* Tells the decoder that no more data comes once the player's file stream has been read to its end.
+/* Once a movie's file has been read to its end, tells the movie decoder that no more data is coming, so it can finish
+   with what it has. In: `ply`, the player.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001750D8
@@ -29,7 +30,7 @@ void func_001750D8(MwsfdPly *ply) {
     }
 }
 
-/* Sets the player's output volume.
+/* Sets a movie player's sound volume.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001753D8
@@ -37,7 +38,7 @@ void func_001753D8(MwsfdPly *ply, int vol) {
     func_0017C638(ply->sfd, vol);
 }
 
-/* The player's output volume.
+/* Gives a movie player's sound volume.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001753F0
@@ -45,7 +46,7 @@ int func_001753F0(MwsfdPly *ply) {
     return func_0017C4B0(ply->sfd);
 }
 
-/* Sets the pan of the player's channel ch.
+/* Sets how far left or right one sound channel of a movie plays. In: `ply`, the player; `ch`, the channel; `pan`.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_00175408

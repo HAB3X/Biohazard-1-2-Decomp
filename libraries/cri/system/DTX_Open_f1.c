@@ -64,7 +64,8 @@ typedef DTX_OBJ *DTX;
 
 extern DTX_OBJ dtx_clnt[8];
 
-/* The client with the given number, or NULL when it is not 0 to 7.
+/* Gives the message link with a given number. (A message link passes small blocks of commands and answers between the
+   two processors.) In: `id`, 0 to 7. Out: the link, or 0 for a number out of range.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME pnKT1.c DTX_Open

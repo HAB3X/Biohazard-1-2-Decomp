@@ -12,7 +12,7 @@
 #include "cri/cri_adxt.h"
 #include "cri/adxcrs.h"
 
-/* Stops the stream and asks the server to close its file, without waiting.
+/* Stops a file reader and asks for its file to be closed, without waiting.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ReleaseFileNw
@@ -29,7 +29,7 @@ void ADXSTM_ReleaseFileNw(AdxStmObj *stm) {
     SVM_Unlock();
 }
 
-/* Stops the stream and waits until its file is closed.
+/* Stops a file reader and waits until its file is closed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ReleaseFile
@@ -41,7 +41,7 @@ void ADXSTM_ReleaseFile(AdxStmObj *stm) {
     }
 }
 
-/* The stream's state (AdxStmStat).
+/* Gives a file reader's state: stopped, reading, finished or failed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetStat
@@ -49,7 +49,7 @@ int ADXSTM_GetStat(AdxStmObj *stm) {
     return stm->stat;
 }
 
-/* The next sector to read; 0 without an open file.
+/* Gives the next block a file reader will read; 0 when it has no open file.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Tell
@@ -60,7 +60,8 @@ int ADXSTM_Tell(AdxStmObj *stm) {
     return stm->curpos;
 }
 
-/* Clears the read counts and sets the stream to reading, or to its end when the file is empty.
+/* Sets a file reader going: clears its counts and marks it as reading, or as finished straight away when its stretch
+   is empty.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstm_start_sub
@@ -78,7 +79,8 @@ void adxstm_start_sub(AdxStmObj *stm) {
     stm->start_req = 1;
 }
 
-/* A stream with a read in flight stops once the read ends; any other stops at once.
+/* Asks a file reader to stop, without waiting. A reader with a disc read in flight stops when that read ends; any
+   other stops at once.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_StopNw
@@ -95,7 +97,7 @@ void ADXSTM_StopNw(AdxStmObj *stm) {
     SVM_Unlock();
 }
 
-/* Registers the function that is called at the end sector (ADXSTM_SetEos).
+/* Registers the function a file reader calls when it reaches its "end" block (see ADXSTM_SetEos).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_EntryEosFunc
@@ -104,7 +106,8 @@ void ADXSTM_EntryEosFunc(AdxStmObj *stm, void (*func)(void *obj), void *obj) {
     stm->eosobj = obj;
 }
 
-/* How full the joint may be when a read starts, and the most one read takes, in bytes; returns 1.
+/* Gives a file reader's two limits in bytes: how much free room its pipe must have before a read starts, and the
+   most one read takes. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetBufSize
@@ -114,7 +117,8 @@ int ADXSTM_GetBufSize(AdxStmObj *stm, int *min, int *max) {
     return 1;
 }
 
-/* Sets how full the joint may be when a read starts, and the most one read takes, in bytes; returns 1.
+/* Sets a file reader's two limits in bytes: how much free room its pipe must have before a read starts, and the most
+   one read takes. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetBufSize
@@ -124,7 +128,7 @@ int ADXSTM_SetBufSize(AdxStmObj *stm, int min, int max) {
     return 1;
 }
 
-/* Sets how many sectors one read takes at most; returns 1.
+/* Sets the most blocks a file reader asks the disc for at a time. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetReqRdSize
@@ -133,7 +137,7 @@ int ADXSTM_SetReqRdSize(AdxStmObj *stm, int nsct) {
     return 1;
 }
 
-/* Pauses the reading (1) or lets it go on (0).
+/* Pauses a file reader's reading (1) or lets it carry on (0).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetPause
@@ -141,7 +145,7 @@ void ADXSTM_SetPause(AdxStmObj *stm, int sw) {
     stm->pause = sw;
 }
 
-/* Sets the joint the stream reads into, and takes its size as the size of a read.
+/* Sets the pipe a file reader reads into, and takes the pipe's whole size as both of the reader's limits.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetSj
@@ -156,21 +160,21 @@ void ADXSTM_SetSj(AdxStmObj *stm, SfdSj *sj) {
     stm->minrdsz = stm->maxrdsz = stm->buflen;
 }
 
-/* Whether the stream's file is open.
+/* Says whether a file reader's file is open.
    Games: Both games.
    Versions: Japanese. */
 int ADXSTM_IsOpenedFile(AdxStmObj *stm) {
     return stm->opened;
 }
 
-/* Whether the reading is paused.
+/* Says whether a file reader's reading is paused.
    Games: Both games.
    Versions: Japanese. */
 int ADXSTM_GetPause(AdxStmObj *stm) {
     return stm->pause;
 }
 
-/* Sets the length of the part of the file the stream reads, in sectors.
+/* Sets the length of the stretch of file a reader reads, in blocks.
    Games: Both games.
    Versions: Japanese. */
 void ADXSTM_SetRdSct(AdxStmObj *stm, int nsct) {

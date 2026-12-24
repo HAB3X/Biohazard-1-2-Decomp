@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_route_slope_and_init.c */
-/* A zombie's random route point, its pose on a slope, and File 2's start-up. */
+/* The zombie: lying along a slope.
+
+   Games: Both games.
+   Versions: Japanese. The one function here is File 1's. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -14,9 +17,14 @@
 
 
 #ifdef VERSION_F1
-/* Samples the floor height under two body bones of the zombie (preserving its own floor fields) and steps its two
-   slope push angles toward the incline between those bones and its origin.
-   File 1 only. */
+/* Tilts a lying or crawling zombie to follow the slope of the floor.
+
+   What the player sees: on stairs or a ramp, the zombie's front and back halves tip to lie on the slope.
+   In: t, the zombie; reverse, not 0 when it faces down the body the other way. Out: nothing; its two tilt angles (pushA
+   for the front half, pushB for the back) each move up to 200 units a call toward the slope's angle.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_AlignPoseToSlope(Thing *t, s8 reverse) {
     Vec3 frontPos;
     Vec3 backPos;
@@ -24,6 +32,8 @@ void Zombie_AlignPoseToSlope(Thing *t, s8 reverse) {
     s16 backAng[4];
     ZombieSavedFloor saved;
 
+    /* Find the floor under one bone at the front and one at the back (other bones for the zombie's second body type).
+       Finding a floor changes the zombie's own floor values, so they are kept and put back. */
     saved = *(ZombieSavedFloor *)&t->floorY;
     if (Zombie_HasAltBody(t)) {
         frontPos = *(Vec3 *)((FlBone **)((Slot1468 *)t->model)->blockTable)[7]->world[3];
@@ -57,6 +67,7 @@ void Zombie_AlignPoseToSlope(Thing *t, s8 reverse) {
         backPos.y = t->floorY;
     }
     *(ZombieSavedFloor *)&t->floorY = saved;
+    /* The slope from each of those points to the zombie's middle. */
     if (reverse == 0) {
         Geom_PitchAndHeadingTo(frontAng, &frontPos.x, t->pos);
         Geom_PitchAndHeadingTo(backAng, t->pos, &backPos.x);

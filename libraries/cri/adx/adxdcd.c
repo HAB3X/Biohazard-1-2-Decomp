@@ -25,8 +25,8 @@ extern const int adx_nibble_tbl[16];      /* a 4-bit value with its sign */
 extern int adx_decode_output_mono_flag;
 extern char D_0021B860[];
 
-/* Finds the next ADX mark (0x8000, big-endian) on an even place; sets *pos to it and returns 0, or -1 when there is
-   none.
+/* Looks through data for the two-byte mark that starts an ADX header, on even positions only. In: `buf`, `size`;
+   `pos`, where to put the mark's position. Out: 0 when found, -1 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_ScanInfoCode
@@ -54,8 +54,9 @@ int ADX_ScanInfoCode(unsigned char *buf, int size, short *pos) {
     return -1;
 }
 
-/* 1 when the buffer holds an ADX header that ends with the (c)CRI mark; the data offset then goes to *ofst. Needs
-   0x8000 bytes of data.
+/* Says whether data is a real ADX sound: it must start with the ADX mark and its header must end with the text
+   "(c)CRI". At least 32,768 bytes must be in hand. In: `hdr`, `size`; `ofst`, where to put where the sound data
+   starts. Out: 1 when it is ADX.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_IsAdxFmt
@@ -84,8 +85,10 @@ int ADX_IsAdxFmt(unsigned char *hdr, int size, short *ofst) {
     return 1;
 }
 
-/* Reads the fixed part of an ADX header: where the data starts, the type, the bits per sample, the block length, the
-   channels, the sample rate and the samples in all and in a block. -1 for too little data, -2 for no ADX mark.
+/* Reads the fixed first 16 bytes of an ADX header: where the sound data starts, the kind of packing, the block size,
+   the bits for each sound value, the channels, the sampling rate and the total length. How many sound values a block
+   holds is worked out from these. Out: 0; -1 when more of the header is needed; -2 when the data does not start with
+   the ADX mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfo
@@ -112,7 +115,8 @@ int ADX_DecodeInfo(unsigned char *hdr, int len, short *ofst, signed char *type, 
     return 0;
 }
 
-/* Reads the cutoff frequency of the prediction.
+/* Reads the frequency setting from an ADX header, from which the unpacking formula's constants are worked out. Out:
+   0; -1 when more of the header is needed; -2 when the data does not start with the ADX mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExADPCM2
@@ -131,7 +135,8 @@ int ADX_DecodeInfoExADPCM2(unsigned char *hdr, int size, short *cof) {
     return 0;
 }
 
-/* Reads the header version and the flags, which tell whether the sound has a key.
+/* Reads an ADX header's version number and its flags byte, which says whether the sound is scrambled with a key.
+   Out: 0; -1 when more of the header is needed; -2 when the data does not start with the ADX mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExVer
@@ -151,7 +156,9 @@ int ADX_DecodeInfoExVer(unsigned char *hdr, int size, unsigned char *ver, unsign
     return 0;
 }
 
-/* Reads the two samples before the start of each channel, in headers of version 4 and up; 0 in older ones.
+/* Reads the two starting sound values of each channel from an ADX header, which the unpacking formula begins from.
+   Headers before version 4 do not carry them; they are then 0. Out: 0; -1 when more of the header is needed; -2 when
+   the data does not start with the ADX mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExIdly
@@ -186,9 +193,9 @@ int ADX_DecodeInfoExIdly(unsigned char *hdr, int size, unsigned short *dly1, uns
     return 0;
 }
 
-/* Reads the loop part of a version 3 (at 0x14) or version 4 (at 0x20) header: the samples inserted before the loop, the
-   loop count (only a single loop is accepted, else -2), the loop type and the loop's start and end in samples and in
-   bytes.
+/* Reads the loop details from an ADX header: where the loop starts and ends, in sound values and in bytes, and how
+   many values were added in front. Version 3 and version 4 headers keep them at different places. Out: 0; -1 when
+   more of the header is needed; -2 when the data is not ADX or the sound has no single loop.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExLoop
@@ -201,6 +208,7 @@ int ADX_DecodeInfoExLoop(unsigned char *hdr, int size, int *ins_nsmpl, short *nl
     int need;
     int pos;
 
+    /* Step 1. Read the version, which decides where the loop details sit and how long the header must be. */
     *nloop = 0;
     ret = ADX_DecodeInfoExVer(hdr, size, &ver, &flag);
     if (ret != 0) {
@@ -219,6 +227,7 @@ int ADX_DecodeInfoExLoop(unsigned char *hdr, int size, int *ins_nsmpl, short *nl
     if ((short)((words[1] << 8) & 0xFF00 | hdr[3]) < need - 4) {
         return -1;
     }
+    /* Step 2. Read the details, stored highest byte first. Only a sound with exactly one loop is accepted. */
     pos = 20;
     if (ver == 4) {
         pos = 32;
@@ -243,7 +252,8 @@ int ADX_DecodeInfoExLoop(unsigned char *hdr, int size, int *ins_nsmpl, short *nl
     return 0;
 }
 
-/* Reads the length of the end block (mark 0x8001).
+/* Reads the length of the block that ends an ADX sound (it starts with the mark 0x8001). Out: 0; -1 when there is
+   too little data; -2 when the mark is not there.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeFooter
@@ -259,8 +269,9 @@ int ADX_DecodeFooter(unsigned char *hdr, int size, short *ofst) {
     return 0;
 }
 
-/* The length of a header, padded so that header and ofst together fill whole units of blk; type 0 is the one without a
-   loop part.
+/* Works out how long an ADX header must be made so that the sound data after it starts on a whole unit of `blk`
+   bytes. In: `type`, 0 for the shorter kind of header; `len`, extra length; `ofst`, what comes before the header;
+   `blk`, the unit.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_CalcHdrInfoLen
@@ -271,9 +282,12 @@ int ADX_CalcHdrInfoLen(int type, int len, int ofst, unsigned int blk) {
     return ((len + (ofst + blk) + 57) / blk) * blk - ofst;
 }
 
-/* Decodes nblk 18-byte blocks of 4-bit ADX into obuf; dly holds the two previous samples, and the scale is scrambled
-   with the key stream in *seed (mul, add). Stops early at the first end block (scale top bit set) and returns the
-   blocks done.
+/* Unpacks blocks of one-channel ADX sound into 16-bit sound values, in whole-number arithmetic. Each block is 18
+   bytes: a 2-byte scale and 32 values of 4 bits. Every value is a guess from the two values before, plus the stored
+   4 bits times the scale. The scale may be scrambled with a key that changes from block to block. In: `ibuf`,
+   `nblk`, the blocks; `obuf`, where the sound goes; `dly`, the two carried-over values, updated; `k0`, `k1`, the
+   guess's weights; `seed`, `mul`, `add`, the key and how it steps. Out: the blocks done; fewer when the end-of-data
+   mark is met.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeMono4
@@ -292,9 +306,11 @@ int ADX_DecodeMono4(unsigned char *ibuf, int nblk, short *obuf, short *dly, shor
     int d2;
 
     p = ibuf;
+    /* Step 1. Take up the two carried-over values. */
     d1 = dly[0];
     d2 = dly[1];
     for (i = 0; i < nblk; i++) {
+        /* Step 2. For each block: read the scale (a set top bit marks the end), unscramble it, and step the key. */
         hdr = (short)(((*(short *)p & 0xFF00) >> 8) | ((*(short *)p << 8) & 0xFF00));
         if (hdr & 0x8000) {
             return i;
@@ -303,6 +319,8 @@ int ADX_DecodeMono4(unsigned char *ibuf, int nblk, short *obuf, short *dly, shor
         key = *seed * mul + add;
         *seed = key & 0x7FFF;
         p += 2;
+        /* Step 3. For each byte, two values: the guess plus the 4 bits times the scale, kept within the 16-bit
+           range. */
         for (j = 0; j < 32; j += 2) {
             b = (signed char)*p;
             nib = b >> 4;
@@ -320,13 +338,15 @@ int ADX_DecodeMono4(unsigned char *ibuf, int nblk, short *obuf, short *dly, shor
             *obuf++ = d1;
         }
     }
+    /* Step 4. Keep the last two values for the next block. */
     dly[0] = d1;
     dly[1] = d2;
     return nblk;
 }
 
-/* Stereo 4-bit ADX mixed down to mono: decodes both channels like ADX_DecodeSte4AsSte does and writes (l + r) * 0.7 to
-   both outputs.
+/* Unpacks blocks of two-channel ADX sound and mixes the channels into one: each output value is left plus right,
+   times 0.7, written to both outputs. In: as ADX_DecodeMono4, with output and carried-over values for both channels.
+   Out: the blocks done; fewer when the end-of-data mark is met.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4AsMono
@@ -350,12 +370,15 @@ int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dly
     int r1;
     int r2;
 
+    /* Step 1. Take up each channel's two carried-over values. */
     p = ibuf;
     l1 = dlyl[0];
     l2 = dlyl[1];
     r1 = dlyr[0];
     r2 = dlyr[1];
     n = nblk / 2;
+    /* Step 2. The channels' blocks alternate, 18 bytes each. Read and unscramble both scales, stepping the key after
+       each; a set top bit in either marks the end. */
     for (i = 0; i < n; i++) {
         hdr = (short)(((*(short *)p & 0xFF00) >> 8) | ((*(short *)p << 8) & 0xFF00));
         if (hdr & 0x8000) {
@@ -371,6 +394,7 @@ int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dly
         scale_r = ((hdr ^ key) & 0x1FFF) + 1;
         *seed = (mul * key + add) & 0x7FFF;
         p += 2;
+        /* Step 3. For each byte of each channel, two values: unpack both, mix, keep within range, and write. */
         for (j = 0; j < 32; j += 2) {
             bl = (signed char)p[0];
             nibl = bl >> 4;
@@ -404,6 +428,7 @@ int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dly
         }
         p += 18;
     }
+    /* Step 4. Keep each channel's last two values for the next block. */
     dlyl[0] = l1;
     dlyl[1] = l2;
     dlyr[0] = r1;
@@ -411,9 +436,9 @@ int ADX_DecodeSte4AsMono(unsigned char *ibuf, int nblk, short *obufl, short *dly
     return nblk;
 }
 
-/* Stereo 4-bit ADX: each block pair is a left block followed by a right block, both scales scrambled with the key
-   stream in *seed. Writes the two channels to obufl and obufr; returns early (with the blocks done) at an end
-   block.
+/* Unpacks blocks of two-channel ADX sound into two channels of 16-bit sound values, in whole-number arithmetic. In:
+   as ADX_DecodeMono4, with output and carried-over values for both channels. Out: the blocks done; fewer when the
+   end-of-data mark is met.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4AsSte
@@ -437,12 +462,15 @@ int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl
     int r1;
     int r2;
 
+    /* Step 1. Take up each channel's two carried-over values. */
     p = ibuf;
     l1 = dlyl[0];
     l2 = dlyl[1];
     r1 = dlyr[0];
     r2 = dlyr[1];
     n = nblk / 2;
+    /* Step 2. The channels' blocks alternate, 18 bytes each. Read and unscramble both scales, stepping the key after
+       each; a set top bit in either marks the end. */
     for (i = 0; i < n; i++) {
         hdr = (short)(((*(short *)p & 0xFF00) >> 8) | ((*(short *)p << 8) & 0xFF00));
         if (hdr & 0x8000) {
@@ -458,6 +486,8 @@ int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl
         scale_r = ((hdr ^ key) & 0x1FFF) + 1;
         *seed = (mul * key + add) & 0x7FFF;
         p += 2;
+        /* Step 3. For each byte of each channel, two values: the guess plus the 4 bits times the scale, kept within
+           range. */
         for (j = 0; j < 32; j += 2) {
             bl = (signed char)p[0];
             nibl = bl >> 4;
@@ -489,6 +519,7 @@ int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl
         }
         p += 18;
     }
+    /* Step 4. Keep each channel's last two values for the next block. */
     dlyl[0] = l1;
     dlyl[1] = l2;
     dlyr[0] = r1;
@@ -496,7 +527,8 @@ int ADX_DecodeSte4AsSte(unsigned char *ibuf, int nblk, short *obufl, short *dlyl
     return nblk;
 }
 
-/* Decodes stereo blocks, as stereo or mixed down to mono by the switch below.
+/* Unpacks blocks of two-channel ADX sound: to two channels, or mixed down to one when the library's "mono output"
+   switch is on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeSte4
@@ -508,7 +540,8 @@ int ADX_DecodeSte4(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, sho
     return ADX_DecodeSte4AsMono(ibuf, nblk, obufl, dlyl, obufr, dlyr, k0, k1, seed, mul, add);
 }
 
-/* Switches the mix of stereo sounds down to mono.
+/* Sets the "mono output" switch: whether two-channel sounds are mixed down to one. A game would set it for a player
+   who chose mono in the sound options.
    Games: Both games.
    Versions: Japanese. */
 void ADX_SetDecodeSteAsMonoSw(int sw) {

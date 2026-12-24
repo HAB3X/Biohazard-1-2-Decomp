@@ -53,6 +53,11 @@ Sint32 adxm_IsSetupThrdEx();
 
 void adxm_SleepThread();
 
+/* The whole life of the library's screen-refresh job. Each time it is woken (once for every screen refresh) it puts
+   the idle jobs to sleep, wakes the game's main job if it is waiting, runs the rounds registered for the refresh, and
+   sleeps again. It ends when told to.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_vsync_proc
 void adxm_vsync_proc()  {
     while (adxm_vsync_loop == 0) {

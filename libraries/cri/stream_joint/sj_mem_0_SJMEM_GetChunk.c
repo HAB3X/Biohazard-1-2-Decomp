@@ -31,6 +31,11 @@ typedef SJMEM_OBJ* SJMEM;
 
 void SJMEM_GetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, SJCK* ck);
 
+/* Takes the next stretch of data out of a fixed-memory pipe. A pipe has two lines: line 1 is data waiting to be used,
+   line 0 is free room; this kind of pipe never has free room. In: `sjmem`, the pipe; `id`, the line; `nbyte`, the most
+   wanted; `ck`, where to put the stretch's address and length. An unknown line is reported as an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetChunk
 void SJMEM_GetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, SJCK* ck)  {
     Sint32 len;

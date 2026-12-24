@@ -12,13 +12,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy60_Update` | Saves the actor's previous pose, updates its target relation and runs the handler for its action |
-| `Enemy60_Init` | Sets up an enemy when its room is entered: rebuilds its matrix, clears the shape and motion fields and enters the state the room's scenario selects |
-| `Enemy60_Move` | Runs the handler for the actor's current substate |
-| `Enemy60_CountDownStep` | Counts the actor's timer down and, when it runs out, enters its next state |
-| `Enemy60_RunMainAction` | Runs the handler for the actor's current substate |
-| `Enemy60_HideStep` | Hides the actor and sets the flags that keep it out of play |
-| `Enemy60_StartAction` | Starts action act at step step, keeping the old pair in unkBE8, with that step's wait, and tells the others (unkC36 1) |
+| `Enemy60_Update` | Runs one enemy of type 60 for one frame |
+| `Enemy60_Init` | Action 0: sets the enemy up when its room is entered |
+| `Enemy60_Move` | Action 1: runs the step, picked from a list by act[1] |
+| `Enemy60_CountDownStep` | Action 1's waiting step: counts the wait down, then starts action 2, step 0 |
+| `Enemy60_RunMainAction` | Action 2: runs the step, picked from a list by act[1] |
+| `Enemy60_HideStep` | The hidden step: the enemy is not drawn and is out of play |
+| `Enemy60_StartAction` | Starts an action at a step, from its first piece |
 
 ### [enemy60_steps_f1.c](enemy60_steps_f1.c)
 

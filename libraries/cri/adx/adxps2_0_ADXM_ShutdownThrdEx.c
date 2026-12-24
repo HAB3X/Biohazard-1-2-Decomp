@@ -23,8 +23,8 @@ void adxm_ShutdownPreProcedure(void);
 void adxm_delete_usridle_thrd(void);
 void adxm_delete_usrvsync_thrd(void);
 
-/* Counts one user of the threads less; with the last one, ends all six threads, gives the main thread its old
-   priority back and ends the server manager.
+/* Counts one user of the background jobs out. The last one stops all six jobs, puts the game's main job back to its
+   old priority, and takes the lock functions away.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ShutdownThrdEx

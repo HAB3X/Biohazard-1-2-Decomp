@@ -798,7 +798,7 @@ void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
             *(Vec3 *)a->pos = *(Vec3 *)spot->pos;
             a->timer0 = 2;
         }
-        Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 6:
         if (--a->timer0 < 0) {
