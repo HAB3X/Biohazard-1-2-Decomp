@@ -24,7 +24,13 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    nf label). The donor's form, a do/while(0) round the body (5 differ), keeps a barrier after the loop away from
    loop.c, which otherwise moves the loop's return blocks out (the nf form: 33 differ). Earlier note: the original
    keeps the entry count in s5 and the position pointer in s6; one more loop level round the entry loop gives that
-   order with the do/while(0). */
+   order with the do/while(0).
+   Draft note (nm-1b, 2026-12-24): 26 more forms at this compiler (g_se.py: for(;;) or while (read), the first-name
+   failure as break / return / goto, the chain end as return / goto nf / break, both label orders): this draft stays
+   best. With `goto nf` after the loop's `return 0x81019002` (12 aligned) every word is the game's but two blocks:
+   loop.c moves `return err` and `return 0x8101006F` out of the loop after that return's barrier. The game shows
+   `return err` moved too (its branch goes straight to the epilogue with the value in the delay slot: reorg took it
+   from the moved block) but the read failure left in place; what keeps that one block from moving is not found. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n) {
     MC2Dirent buf[2];

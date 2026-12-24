@@ -403,7 +403,9 @@ void Viewer_Start(s32 all) {
 }
 
 #ifdef NON_MATCHING   /* first draft (ng-D, landed by big-noc): 221 of 222 instructions, the stores in another order;
-   a shorter copy of GAME.BIN's Lights_Init (itself a draft) */
+   a shorter copy of GAME.BIN's Lights_Init (itself a draft). 2026-12-24 (nm-4): 105 -> 77 aligned by moving two
+   stores (stmtdesc.py), then 7 by moving stores (stmtclimb.py: fogFar, b[1].w[16] = 425, -575 and
+   enable[3] earlier, b[0].w[13] later); the store order here is the source's */
 /* Sets up the viewer's lights: the second light set, fog and colours, light mode 2.
    File 2 only. */
 void func_00549650(void) {
@@ -413,22 +415,22 @@ void func_00549650(void) {
     gSceneLights.b[0].w[2] = 0.5f;
     gSceneLights.b[0].w[1] = 0.5f;
     gSceneLights.b[0].w[5] = 0;
+    gSceneLights.b[1].w[16] = 425;
+    gSceneLights.b[2].w[16] = -575;
     gSceneLights.b[1].w[17] = 560.0f;
-    gSceneLights.b[0].w[13] = 0;
     gSceneLights.b[1].w[18] = 250.0f;
-    gSceneLights.b[0].w[14] = 0;
     gSceneLights.b[2].w[17] = -340.0f;
     gSceneLights.b[2].w[18] = -250.0f;
-    gSceneLights.b[1].w[16] = 425;
     gSceneLights.enable[3] = 1;
-    gSceneLights.b[0].w[15] = -1.0f;
     gSceneLights.b[0].w[0] = 0;
+    gSceneLights.b[0].w[15] = -1.0f;
+    gSceneLights.b[0].w[13] = 0;
     gSceneLights.b[1].w[11] = 0;
     gSceneLights.b[1].w[10] = 0;
     gSceneLights.b[1].w[9] = 0;
     gSceneLights.b[1].w[3] = 0.5f;
-    gSceneLights.b[2].w[16] = -575;
     gSceneLights.b[1].w[2] = 0.5f;
+    gSceneLights.b[0].w[14] = 0;
     gSceneLights.b[1].w[1] = 0.5f;
     gSceneLights.b[1].w[7] = 0;
     gSceneLights.b[1].w[6] = 0;
@@ -465,6 +467,7 @@ void func_00549650(void) {
     gSceneLights.fogColor[0] = 0;
     gSceneLights.unk31D = -1;
     gSceneLights.fogNear = 100.0f;
+    gSceneLights.fogFar = 4300;
     gSceneLights.fogColor[1] = 0;
     gSceneLights.fogColor[2] = 0;
     gSceneLights.ambient[0] = 7;
@@ -472,7 +475,6 @@ void func_00549650(void) {
     gSceneLights.ambient[2] = 0x14;
     gSceneLights.ambient[3] = 0x80;
     gSceneLights.color1[0] = 0xFF;
-    gSceneLights.fogFar = 4300;
     gSceneLights.color1[1] = 0xFF;
     gSceneLights.color1[2] = 0xFF;
     gSceneLights.color1[3] = 0xFF;

@@ -227,26 +227,28 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
 }
 
 #ifdef NON_MATCHING   /* first draft (nm-3, 24 Dec), from m2c's reading of the asm and File 1's MailList_DrawTexts:
-   561 of 559 instructions, 141 aligned differences (152 before a declaration climb). Left: the original keeps seven
-   saved registers (here six): the widget in s5 (the list's line number takes it in case 0), the work in s4, the
-   dialog in s3, and in case 0 a second pointer to the name column (s6) next to the column pointer (s1); `x++`
-   before the name column changes nothing. Cases 2 and 3 work out the target's address once (s1); here it is worked
-   out again after the strlen call. */
+   10 aligned differences (141 before nm-3b, 24 Dec). What moved it: the name column read from the column table
+   itself (gMailListColumnX[on][1]), which gives the original's seventh saved register; the button text's length in
+   its own statement and local (len: the original reads e->ptr again after strlen); the texts' lengths in len, not
+   n; the declarations in the order a climb found. Left: the targets' loop: the original works out w + k * 29 once
+   at the id test and keeps it (s1) for the whole body; here the body works it out again (continue form, a target
+   pointer at the top, inside the test or inside the body: 10 to 27). */
 
 /* Widget task of the mail screens' texts, by the widget's number: 0 the received list (number, sender's id and name,
    the unread count and the two rows below), 1 the mail being read, 2 the mail being written (its targets, its body
    and the send row), 3 its targets and the next row, 4 each target's lobby.
    File 2 only. */
 void func_005CDE80(NetWidget *o) {
-    NetF2Work *w = (NetF2Work *)gNetFront;
     char buf[128];
     s32 k;
+    NetF2Work *w = (NetF2Work *)gNetFront;
     NetF2Dialog *d = o->unk10;
-    DrawItem *e;
     s16 *y;
     s16 *x;
     s32 on;
     s32 n;
+    s32 len;
+    DrawItem *e;
     s32 i;
     s32 line;
 
@@ -269,7 +271,7 @@ void func_005CDE80(NetWidget *o) {
                 }
                 sprintf(buf, D_005FD0F0, k + 1);
                 y = &f2_D_005EBE00[on][k];
-                x = D_005EBDE8[on];
+                x = gMailListColumnX[on];
                 draw_lobby_text(x[2], *y, 0, buf);
                 ui_draw_set_size(0x14);
                 ui_draw_set_color(0x15);
@@ -277,9 +279,9 @@ void func_005CDE80(NetWidget *o) {
                 ui_draw_set_color(0x10);
                 draw_lobby_text(x[0] + 0x28, *y, 0, w->line[k].id);
                 ui_draw_set_color(0x15);
-                draw_lobby_text(x[1], *y, 0, *D_005DCDEC[0]);
+                draw_lobby_text(gMailListColumnX[on][1], *y, 0, *D_005DCDEC[0]);
                 ui_draw_set_color(0xD);
-                draw_lobby_text(x[1] + 0x28, *y, 0, w->line[k].name);
+                draw_lobby_text(gMailListColumnX[on][1] + 0x28, *y, 0, w->line[k].name);
             }
         }
         ui_draw_set_size(0x12);
@@ -299,7 +301,8 @@ void func_005CDE80(NetWidget *o) {
             } else {
                 ui_draw_set_color(0);
             }
-            draw_lobby_text(0x140 - (s32)(strlen(e->ptr) / 2 * 18) / 2, f2_D_005EBE00[0][i + 8], 0, e->ptr);
+            len = strlen(e->ptr);
+            draw_lobby_text(0x140 - (s32)((u32)len / 2 * 18) / 2, f2_D_005EBE00[0][i + 8], 0, e->ptr);
             e++;
         }
         break;
@@ -315,18 +318,18 @@ void func_005CDE80(NetWidget *o) {
         draw_lobby_text(D_005EBDD8[1][0] + 0x28, D_005EBDD8[1][1], 0, w->edit.name);
         ui_draw_set_size(0x14);
         ui_draw_set_color(0);
-        n = strlen(w->edit.text);
+        len = strlen(w->edit.text);
         for (i = 0; i < 4; i++) {
             memset(buf, 0, sizeof(buf));
-            if (n <= 0) {
+            if (len <= 0) {
                 break;
             }
-            if (n < 0x30) {
-                strncpy(buf, &w->edit.text[i * 0x30], n);
+            if (len < 0x30) {
+                strncpy(buf, &w->edit.text[i * 0x30], len);
             } else {
                 strncpy(buf, &w->edit.text[i * 0x30], 0x30);
             }
-            n -= 0x30;
+            len -= 0x30;
             draw_lobby_text(D_005EBDD8[2][0], D_005EBDD8[2][1] + 22.0f * i, 0, buf);
         }
         break;
@@ -349,18 +352,18 @@ void func_005CDE80(NetWidget *o) {
         if (o->unk3 == 2) {
             ui_draw_set_size(0x14);
             ui_draw_set_color(0);
-            n = strlen(w->unkF6C);
+            len = strlen(w->unkF6C);
             for (i = 0; i < 4; i++) {
                 memset(buf, 0, sizeof(buf));
-                if (n <= 0) {
+                if (len <= 0) {
                     break;
                 }
-                if (n < 0x30) {
-                    strncpy(buf, &w->unkF6C[i * 0x30], n);
+                if (len < 0x30) {
+                    strncpy(buf, &w->unkF6C[i * 0x30], len);
                 } else {
                     strncpy(buf, &w->unkF6C[i * 0x30], 0x30);
                 }
-                n -= 0x30;
+                len -= 0x30;
                 draw_lobby_text(D_005EBDD8[2][0], D_005EBDD8[2][1] + 22.0f * i, 0, buf);
             }
             sprintf(buf, f2_D_005FD100);

@@ -1034,7 +1034,17 @@ s32 func_001873B0();
 s32 func_00182C38();
 
 #ifdef NON_MATCHING /* 12 differ: the original branches likely to the shared "*err = 0" tail for skip, keeps the
-                       0x81010017 store and the second write's failure out of the shared tails (see six-2.md) */
+                       0x81010017 store and the second write's failure out of the shared tails (see six-2.md).
+   Draft note (nm-1b, 2026-12-24): Syphon's exact _CreateEntry with this file's names is 113 aligned; with count
+   declared before root, `*err = r; if (r) return -1;` twice in the update and no_parent inline it is 13 aligned and
+   every word is the game's but two places: the skip test (the game's bnel steals `*err = 0`) and the no_parent block,
+   which the game puts at the end before the shared 0x8101006F tail. That end order ([no_parent][*err = 0x8101006F]
+   [return -1]) is what loop.c's find_and_verify_loops gives when it moves no_parent's block and the second write's
+   failure block out of the loop after a barrier at function depth; here there is no such barrier (the loop never
+   exits), so nothing moves. Tried: no_parent as a goto to the end (11), plus a `fail: return -1;` label after it
+   reached by the *err tests and/or the update tests (71-77: the barrier appears, but loop.c then also moves the
+   0x81010017 block, which the game keeps inline, and the 0x8101006F constant is no longer kept in s7), the three
+   0x8101006F failures as gotos to an io_error label at the end, any subset (77+). gen: scratch/nm-1b/g_ce.py. */
 
 /* Puts entry into the first unused place among a directory's entries (after the first skip of them), adding a
    cluster to the directory when it is full, and raises the count of its parent's entry; returns the place, -1 with

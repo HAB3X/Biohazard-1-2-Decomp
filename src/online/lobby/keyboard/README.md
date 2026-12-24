@@ -100,11 +100,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `sk_yn_check` | True in the name input modes, where each character is checked |
 | `sk_set_yn_kigou_f` | In a name, the symbol boards (full-width and half-width) offer their symbols as candidates: sets the mark that says so, or clears it on any other board |
 | `sk_yn_kigou_func` | Enter on a name's symbol board: shows the symbol candidates, or while choosing, enters the symbol chosen |
+| `kbd_disp_input` | Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a password with '\*', then draws the letters not yet ... |
 | `hk_kbd_input` | A newly pressed key of the USB keyboard: takes the keyboard over from the pad, then runs the function for that key |
 | `IsAsciiLetter` | IsAsciiLetter: is the byte an ASCII letter (A to Z or a to z) |
 | `hk_kbd_input_sub` | hk_kbd_input_sub: hard keyboard, keyboard input, sub |
-
-Drafts that do not match the game yet: `kbd_disp_input`.
 
 ### [palettes_and_boards.c](palettes_and_boards.c)
 
