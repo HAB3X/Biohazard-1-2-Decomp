@@ -1,6 +1,10 @@
 /* FILE 1 ONLY | game > enemies > knockback_pairs_f1.c */
-/* Enemy_RunKnockbacks uses one definition per slot. Each gives the push
-   along x and z and the number of frames over which it decays. */
+/* Enemies shaking from a blow, File 1: the tables Enemy_RunKnockbacks reads, one per enemy type. Each table has two
+   entries (one per "shake" slot of an enemy); an entry gives the push sideways, the push forwards, and the number of
+   frames over which it dies away.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "enemy_knock.h"
 
 KnockDef D_006D62D8[2] __attribute__((aligned(8))) = {

@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > enemies > regis licker > regis_licker_actions_f2.c */
-/* Regis Licker (type 20), File 2: its collapse when it dies, and File 2's own start of a motion and of its first
-   motion. */
+/* The Regis Licker (enemy type 20), File 2: its collapse when it dies, and starting its animations.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -20,8 +22,14 @@
 void RegisLicker_StartMotion(Thing *o, s32 motion, f32 start);
 
 
-/* Action 4, step 0. Plays motion 0x14 to its end, then stays in motion 0x11 (lying dead).
-   File 2 only. */
+/* Down, step 0: the Regis Licker collapses.
+
+   What the player sees: it plays its dying animation (0x14) to the end, then lies dead (0x11).
+   When the game runs it: once a frame while it is in action 4, step 0.
+   In: t, the licker. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RegisLicker_CollapseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -44,9 +52,15 @@ void RegisLicker_CollapseStep(Thing *t) {
     }
 }
 
-/* Starts a motion from a frame, blending -16 into motion 6 and 10 frames in action 1; a motion that is playing
-   already plays on.
-   File 2 only. */
+/* Plays one of the Regis Licker's animations: starts it if it is not the one playing, otherwise moves it on by one
+   frame.
+
+   In: t, the licker; motion, the animation's number; start, the frame to start at. Out: nothing. The holding animation
+   (6) starts 16 frames back; while idling (action 1) a new animation blends in over 10 frames; otherwise it starts at
+   once.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -63,9 +77,11 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
     }
 }
 
-/* Starts the motion of a Regis Licker that has just been set up: lying dead (motion 0x11) in action 4, else motion
-   0.
-   File 2 only. */
+/* Starts the first animation of a Regis Licker that has just been set up: lying dead (0x11) if it starts dead (action
+   4), else its resting animation (0).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotionF2(t, 0x11, 0.0f, 0.0f);

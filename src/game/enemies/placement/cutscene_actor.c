@@ -1,11 +1,23 @@
 /* BOTH GAMES | game > enemies > placement > cutscene_actor.c */
-/* Updating an enemy node driven by a room cutscene script. */
+/* An enemy that a scripted scene plays with: its frame.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "enemy_placement.h"
 
-/* Runs an actor owned by a cutscene: shows it on step 1, switches to action 0x23 when flagged, steps its scripted
-   translation and yaw over moveFrames, and advances its motion matrix.
-   Both games. */
+/* Runs an enemy that belongs to a scripted scene, for one frame.
+
+   What the player sees: during the scene the enemy appears, moves and turns as the scene's script tells it, and plays
+   the animation the script gave it.
+   When the game runs it: once a frame for such an enemy; it does nothing unless a scene is playing.
+   In: a, the enemy. Out: nothing.
+   In action 6: script step 1 shows the enemy (and runs on into step 2). Step 2: when the script flagged a new
+   animation, switch to action step 0x23; while the script's move has frames left, move the enemy that far along the
+   script's direction and turn it by the script's step; in step 0x23 play the scripted animation and move by it.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ScriptedEnemy_Update(CutsceneActor *a) {
     f32 mat[16];
     f32 moved[3];

@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > items > items_f2.c */
-/* Items. */
+/* Items and weapons, File 2: how much damage an attack does to an enemy, a draft for special pick-ups, and reading a
+   value off an animation curve.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -21,13 +25,20 @@ void Actor_EnterStepB6(DrawObjFull *a);
 void Actor_EnterStepB8(DrawObjFull*);
 #endif
 
-/* A value and the time it is reached. */
 
-/* The damage character b's attack `rec` does to enemy a: the attack's own value from weapon 0xC8 up, nothing from 0x90,
-   otherwise the weapon's power (D_00740E90) times the enemy kind's percentage for the weapon and the distance (under
-   140, under 600, further), times unkBC4 and mult. out gets the reaction, one stronger when mult is over 1; enemy a
-   also keeps the weapon's D_0074C710 value in 0xC52 when it is higher.
-   File 2 only. */
+/* Works out the damage a character's attack does to an enemy.
+
+   In: a, the enemy; b, the attacker; rec, the attack's record (byte 0x13 is the weapon's number); mult, a multiplier.
+   Out: the damage; and in *out, how hard the enemy reacts (0 to 2).
+        weapon numbers 0xC8 and up: the attack's own damage, times the attacker's damage scale
+        weapon numbers 0x90 to 0xC7: no damage
+        any other: the weapon's power (table D_00740E90) times a percentage from the enemy type's table, which has
+        three columns by distance (under 140 units, under 600, further), times the attacker's damage scale and mult
+   A mult over 1 makes the reaction one step harder. The enemy also keeps the highest value any weapon that hit it has
+   in the table D_0074C710 (at 0xC52).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult) {
     f32 f;
     f32 dist;
@@ -83,10 +94,12 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
 }
 #ifdef NON_MATCHING /* registers: the original masks the id into a2 and keeps a1 for the call; 14 words off */
 
-/* Handles an item pickup by the kind of the item (the half word at 0x3967D6 + 0x3C a row): kind 0x193 runs
-   Actor_EnterStepB6, kind 0xA0 also marks the local player, and the kinds 0x2CF4, 0x2B02 and 0x3201 call
-   Actor_EnterStepB8. Returns 1 when it handled the kind.
-   File 2 only. */
+/* Handles picking up one of a few special items, by the item's kind. Returns 1 when the kind was one of them.
+
+   Not matched yet (see the note above).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0061FFC0(ActorD *a, s32 id) {
     switch (*(u16 *)(gRoomItemId + (id & 0xFF) * 0x3C)) {
     case 0x193:
@@ -109,9 +122,13 @@ s32 func_0061FFC0(ActorD *a, s32 id) {
 }
 #endif
 
-/* Linear interpolation over n (value, time) pairs at time t; past the last pair it returns the last value and sets
-   *end.
- * File 2 only. */
+/* Reads a value off a curve made of points (value, time), joined by straight lines.
+
+   In: k, the points; t, the time; n, how many points; end, a flag to set. Out: the value at time t. Before the first
+   point: the first value. Past the last point: the last value, and *end is set to 1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end) {
     s32 i;
     s32 j;

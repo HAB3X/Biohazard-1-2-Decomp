@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_anchor_task.c */
-/* The task the Regis Licker starts while it holds a victim: it copies the licker's anchor to its target each
-   frame of the holding motions. */
+/* The Regis Licker (enemy type 20): the small task that keeps a caught victim on the end of its tongue.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "contact_basis.h"
@@ -25,17 +27,31 @@
 #include "game_not_sorted_yet_decls.h"
 #include "prompt_jobs_and_helpers_decls.h"
 
-/* match: IdU32 is an identity inline around the model pointers (the pointer joins the slot address after the index,
+/* Returns the number it is given. It is only here to make the compiler lay the code out as the original does.
+
+   match: IdU32 is an identity inline around the model pointers (the pointer joins the slot address after the index,
    like the original).
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline u32 IdU32(u32 v) { return v; }
 
-/* A task the Regis Licker starts while it holds a victim: each frame of the owner's motion 0x15F or 0x160 it copies
-   the target's anchor matrix into the owner's model slot (0x820 + kind * 4), scaled up and back down over the
-   motion's frames, and once its delay runs out also into the slot at 0x81C + kind * 4, moved by an offset turned to
-   the target's facing. It ends when the motion window is over. The matrix copies go through src and dst locals to
-   match.
-   Both games. */
+/* Keeps a caught victim fixed to the Regis Licker's tongue while the holding animations play.
+
+   What the player sees: the character hangs from the tongue; the tongue's tip swells and shrinks as the licker takes
+   hold and lets go.
+   When the game runs it: once a frame as a task (a small job the game keeps running), started by the licker when it has
+   caught someone.
+   In: o, the task. Its owner is the licker; its target the victim. Out: nothing; the task ends itself.
+
+   Each frame of the licker's animations 0x15F and 0x160: the victim's anchor point (place and turn) is copied onto one
+   bone of the licker's tongue. The copy is scaled up and back down over frames 10 to 16 of the first animation and
+   frames 28 to 34 of the second. After a wait of 16 frames a second bone gets the same anchor, shifted by an offset
+   turned the way the victim faces. The task ends when the licker leaves those animations, at the edge frames, or when
+   the licker's "let go" byte is set. On ending it sets that byte and hides the tongue part.
+
+   Games: Both games.
+   Versions: Japanese. The "let go" byte is at 0xD32 in File 1 and 0xD4A in File 2. */
 void Task_CopyTargetAnchor(DrawObjFull *o) {
     f32 scale = 1.0f;
     Vec3 v = D_006D54A0;

@@ -1,7 +1,14 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > items > items.c */
-/* The room's items: placements (item%03d%02d.tbl, by difficulty and a random pick), the item
-   types and spots (item%03d.dat) and what the NPCs carry. */
+/* Items lying in the room: the pool of "item things" (the objects drawn for items on the ground), and reserving an item
+   for the player who is picking it up.
+
+   An item on the ground has a slot in the room's list of items (gRoomItems, 256 slots). While a player reaches for it,
+   the slot is "reserved" for that player (reservedBy: the player's number plus 1; 0 for nobody), so two players cannot
+   take the same item.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,15 +20,20 @@
 #include "gamedecl.h"
 #include "collection_f2.h"
 
-extern ItemObj D_003C51B0[0x40];
+extern ItemObj D_003C51B0[0x40]; /* the pool: 64 item things */
 extern ItemObj *D_00386950[0x40];   /* the free ones */
 extern ItemObj *D_0023BDB4;         /* the list's first */
 extern ItemObj *gLastItemObj;         /* its last */
 
 void ItemSlot_ClearReservations(u8 p);
 
-/* A new (cleared) item thing, put last in the list (first when at != 0); NULL when none is free.
-   Both games. */
+/* Takes a free item thing from the pool, cleared, and adds it to the list of item things in use.
+
+   In: at, 0 to add it at the end of the list, anything else at the front. Out: the item thing; NULL when all 64 are in
+   use.
+
+   Games: Both games.
+   Versions: Japanese. */
 ItemObj *ItemActor_Alloc(s32 at) {
     ItemObj *o;
 
@@ -51,14 +63,19 @@ ItemObj *ItemActor_Alloc(s32 at) {
     return o;
 }
 
-/* Gives an item thing back (0 when the pool is full).
-   Both games. */
+/* Gives an item thing back to the pool and takes it out of the list.
+
+   In: o, the item thing. Out: 1 when done; 0 when the pool is already full.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemActor_Free(ItemObj *o) {
     if (D_0023BDB0 == 0x40) {
         return 0;
     }
     D_00386950[D_0023BDB0] = o;
     D_0023BDB0++;
+    /* Unhook it from the list: it may be the last, the first, or in the middle. */
     if (gLastItemObj == o) {
         if (o->prev == NULL) {
             D_0023BDB4 = NULL;
@@ -87,8 +104,10 @@ s32 ItemActor_Free(ItemObj *o) {
     return 1;
 }
 
-/* Clears every room item's unk2A.
-   Both games. */
+/* Clears every reservation in the room: no item is being picked up by anyone.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_ClearAllReservations(void) {
     s32 i;
     ItemSlot *e;
@@ -100,8 +119,10 @@ void ItemSlot_ClearAllReservations(void) {
     }
 }
 
-/* Player who reserves slot i (being picked up).
-   File 1 only. */
+/* Reserves item slot i for player "who", who is picking it up.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's is reserve_item_slot_for_player. */
 void ItemSlot_Reserve(u8 i, u8 who) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -110,8 +131,10 @@ void ItemSlot_Reserve(u8 i, u8 who) {
     }
 }
 
-/* Player who (0xFF: anyone) lets go of slot i's reservation.
-   Both games. */
+/* Ends a reservation of item slot i: player "who" lets go of it; 0xFF clears it whoever holds it.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_Release(u8 i, u8 who) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -125,8 +148,10 @@ void ItemSlot_Release(u8 i, u8 who) {
     }
 }
 
-/* Whether slot i is reserved by someone other than who.
-   Both games. */
+/* Returns 1 when item slot i is reserved by a player other than "who"; 0 when free, reserved by "who", or empty.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemSlot_IsReservedByOther(u8 i, u8 who) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -139,8 +164,10 @@ s32 ItemSlot_IsReservedByOther(u8 i, u8 who) {
     return e->reservedBy != who + 1;
 }
 
-/* Clears player p's reservation (unk2A: player + 1) on every item slot in use.
-   Both games. */
+/* Clears every reservation player p holds.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_ClearReservations(u8 p) {
     s32 i;
     ItemSlot *e;

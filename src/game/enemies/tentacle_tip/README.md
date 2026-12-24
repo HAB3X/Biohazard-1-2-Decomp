@@ -116,8 +116,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_HideInScenario1C` | In scenario 0x1C, room 0x21, at stage 6 of the timer, hides the enemy (action 5 step 0xA) and tells the others |
-| `TentacleTip_GlideToSentPose` | Glides an enemy to the pose another player sent over 20 frames, walking with motion 1 (2 when it is more than 200 away), then takes over the action and timers ... |
+| `TentacleTip_HideInScenario1C` | Hides the tentacle tip when, in "The Hive", room 0x21, the room's camera number 6 is in use |
+| `TentacleTip_GlideToSentPose` | Move, step 9: the tentacle tip glides to the place and heading another player's machine sent |
 
 ### [tentacle_tip_motions.c](tentacle_tip_motions.c)
 
@@ -143,15 +143,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_TurnInPlace` | A variant F actor turning on the spot: it starts the left or right turn motion (by act[3]) and turns 364 (2 degrees) per 60th of a second until its wait runs ... |
+| `TentacleTip_TurnInPlace` | Move, step 2: the tentacle tip turns on the spot |
 
 ### [tentacle_tip_turns.c](tentacle_tip_turns.c)
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_WalkToTarget` | Variant F walking (motion 1) towards its target; picks the next action when the timer ends or the target is within 100 |
-| `TentacleTip_WalkToTargetB` | As TentacleTip_WalkToTarget, with motion 2 and its speed |
-| `TentacleTip_TurnToTarget` | Variant F turning on the spot (motion 3 or 4 by the side) until it nearly faces its target or the timer ends, then the action step kept in act[3] |
+| `TentacleTip_WalkToTarget` | Move, step 4: the tentacle tip walks toward its target |
+| `TentacleTip_WalkToTargetB` | Move, step 5: the tentacle tip walks toward its target the faster way (animation 2, at the second speed of its speed row) |
+| `TentacleTip_TurnToTarget` | Move, step 6: the tentacle tip turns on the spot to face its target |
 
 ### [tentacle_tip_wait_step_f2.c](tentacle_tip_wait_step_f2.c)
 
@@ -159,6 +159,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_WaitStep` | Starts motion 0, counts down the tentacle tip's wait and then chooses its next action or turn toward its target |
+| `TentacleTip_WaitStep` | Move, step 3: the tentacle tip stands (animation 0) until its wait runs out, then chooses its next action |
 
 Made by `tools/signs.py`.

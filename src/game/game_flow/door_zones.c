@@ -1,9 +1,18 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > game flow > door_zones.c */
-/* What a door does when someone steps up to it: which action the character takes (open it, find it locked, unlock it,
-   pick the lock and so on), where it stands for that, and what the door tells the other players. Door actions are
-   counted from the door type's first one (D_0023A8F0): 1 open, 3 unlock with a key, 5 locked, 9 unlock without one,
-   0x18 open together, 0x21 to 0x25 pick the lock, 0x27 in use. */
+/* Doors: what happens when someone steps up to one.
+
+   The two functions here decide which move the character makes at the door (open it, find it locked, unlock it with a
+   key, pick the lock and so on), where the character stands for that move, and what is noted for the other players. The
+   move is written as a "door action" number, counted from the door type's first one (the table D_0023A8F0): 1 open, 3
+   unlock with a key, 5 locked, 9 unlock without a key, 0x18 open together, 0x21 to 0x25 pick the lock, 0x27 the door is
+   in use. Doors that are walked through without a move use 0x1A and 0x29.
+
+   Each room keeps six words of door flags, one bit per door (ROOM_WORD): word 0 locked; word 3 in use by someone; word
+   1 set by the machine whose player is using the door; words 2 and 5 are not known yet.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,16 +30,37 @@
 #define CALL_ARG(p) VER((p)->callArg, (p)->callArg2)
 #define WALK_ON VER(168.0f, 140.0f)
 
-/* Tells whether a word of door flags has a door's bit.
-   Both games. */
+/* Returns not 0 when a word of door flags has a door's bit set.
+
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 has_bit(u16 w, s32 bit) {
     return w & (1 << bit);
 }
 
-/* Works out what a door without another side does when someone touches it: the character's action, whether the door
-   opens, and where the character stands. A player with a key, a lock-pick or without either gets the matching answer;
-   NPCs and enemies only an action and a place.
-   Both games. */
+/* Decides what happens when someone steps up to a door that has no other side (one that does not lead to another room).
+
+   What the player sees: the character opens the door, finds it locked (with a line of text), unlocks it with the
+   right key, or works on it with a lock-pick.
+   When the game runs it: when a character touches the door's trigger.
+   In: p, the door and who touched it. Out: nothing; the character gets its door action, the place and heading to stand
+   at, and "doorPending" to start the move.
+
+   A player:
+        nothing happens if the door is already open (or, for a door in mode 2, already shut), or flagged in word 2
+        a kind 5 door (opened together): our own player starts action 0x18, if nobody is using the door
+        a locked door: with a lock-pick in hand (items 0x19E to 0x1A1) start picking (0x21); with the right key,
+        unlock (3); kind 6, each try takes some of the lock's strength, and at 0 it opens (0x25), else the try
+        fails with a sound (0x23); any other kind: unlock without a key when the door asks for none (9), else
+        "locked" (5) with the door's line of text
+        an unlocked door, by its mode: 0 open it (1), or "in use" (0x27) when someone else is at it; 1 and 3 walk
+        through (0x1A, 0x29); 2 shut or open it (0x1D, 0x1E) and note the lock for the other players
+   A partner (NPC): "locked" or "open" only. An enemy: by whether the door is open and locked, with its own places to
+   stand for a few enemy types (zombie and others).
+
+   Games: Both games.
+   Versions: Japanese. File 2 also notes which door part was touched (doorSide) in several places, and has one more
+   enemy type in the list. */
 void Zone_OnDoorTouched(DoorPanel *p) {
     f32 pos[3];
     f32 dir[3];
@@ -223,11 +253,14 @@ void Zone_OnDoorTouched(DoorPanel *p) {
             o->doorSide = p->id;
         }
         flmatGetTrans(pos, &D_00470090.partMtx[p->part].m[0][0]);
+        /* Where to stand: the door part's place, plus an offset for this door type turned the way the door faces (one
+           set of offsets for walking through, one for standing at the door). */
         if (o->doorAction == 0x1A || o->doorAction == 0x29) {
             flvecApplyMat33(dir, &gDoorWalkOffsets[p->door].x, &D_00470090.partMtx[p->part].m[0][0]);
         } else {
             flvecApplyMat33(dir, &gDoorStandOffsets[p->door].x, &D_00470090.partMtx[p->part].m[0][0]);
         }
+        /* The door asked for a call to the session code when used for the first time: do it once. */
         if (told != 0 && p->call == 1) {
             p->call = -1;
             set_missing_session_flag((CALL_ARG(p) & 0xF000) >> 12, CALL_ARG(p) & 0x1FF);
@@ -332,10 +365,19 @@ void Zone_OnDoorTouched(DoorPanel *p) {
     o->doorModel = p->part;
 }
 
-/* Works out what a door between two rooms does when someone steps up to it: like Zone_OnDoorTouched, but the lock is
-   changed on both sides, and a player who opens it has the next room and door noted for the room change. File 2 has no
-   doors of state 2, and a door that is broken down answers with an action of its own.
-   Both games. */
+/* Decides what happens when someone steps up to a door between two rooms.
+
+   What the player sees: the same moves as at any door; a player who opens it goes through into the next room.
+   When the game runs it: when a character touches the door's trigger.
+   In: z, the door and who touched it. Out: nothing; the character gets its door action, the place and heading to stand
+   at, and "doorPending" to start the move.
+   How it differs from Zone_OnDoorTouched: a change to the lock is noted for the door's other side too (in the next
+   room); our own player who opens it has the next room and its door noted for the room change (atDoor 1); a partner who
+   opens it gets the next room and door as well.
+
+   Games: Both games.
+   Versions: Japanese. File 2 has no doors of state 2 here, and a door that has been broken down gets an action of its
+   own (0x33). */
 void Zone_StepDoor(DoorZone *z) {
     DrawObjFull *o = z->who;
     f32 v[4];

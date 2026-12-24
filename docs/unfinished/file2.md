@@ -12,7 +12,7 @@ The camera: the room's fixed cameras, rails and paths, which one is in use, and 
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `RoomCam_ChooseAndUpdate` | `game` 00594F00 | 231 | [draft](../../src/game/camera/room_cameras.c#L559) | Once a frame: picks the camera (the one held by unk6, else the highest-priority one whose zone our player is in, keeping the current one among equals); a new camera waits up to 8 frames when it ranks ... |
+| `RoomCam_ChooseAndUpdate` | `game` 00594F00 | 231 | [draft](../../src/game/camera/room_cameras.c#L644) | Chooses the room camera for this frame and points the game's camera with it |
 
 ## Game: combat
 
@@ -115,8 +115,8 @@ One folder or file per enemy, and what they share.
 | `func_00612E00` | `game` 00612E00 | 120 | [targeting_interest_and_waits.c](../../src/game/enemies/targeting/targeting_interest_and_waits.c) | Called by func\_00604870. Calls Char\_IsOutOfGame, Enemy\_MeasurePlayerDistance, Enemy\_DecayInterest |
 | `func_0069C690` | `game` 0069C690 | 120 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Calls Caterpillar\_TryCloseAttack, Caterpillar\_FindPlayerToCatch, Actor\_AdvanceMotionTracks |
 | `func_006EC070` | `game` 006EC070 | 120 | [common_update_f2.c](../../src/game/enemies/common_update/common_update_f2.c) | Called by Enemy\_ApplyMessage. Calls decode\_int\_xyz, read\_low\_order\_integer\_bits, Enemy\_FindActiveOfSet |
-| `Enemy_LoadTargetPriorities` | `game` 00697200 | 122 | [the other game's C](../../src/game/enemies/placement/placement.c#L346) | Copies the four numbers that say which players an enemy prefers to target from the table, by its enemy set's row and its choice |
-| `Enemy_UpdateAll` | `game` 006973F0 | 122 | [draft](../../src/game/enemies/placement/placement.c#L472) | Runs every enemy of the room for one frame: its step function, its move and its hit, in list order |
+| `Enemy_LoadTargetPriorities` | `game` 00697200 | 122 | [the other game's C](../../src/game/enemies/placement/placement.c#L383) | Gives an enemy the order in which it tries the four players as targets, from the table D\_006FB4E0 |
+| `Enemy_UpdateAll` | `game` 006973F0 | 122 | [draft](../../src/game/enemies/placement/placement.c#L525) | Runs every enemy in the room for one frame |
 | `func_0058B7E0` | `game` 0058B7E0 | 123 | [dog_update_f2.c](../../src/game/enemies/dog/dog_update_f2.c) | Calls Actor\_StartFollowEffect, func\_0058D640, func\_0058DA60 |
 | `func_005E6450` | `game` 005E6450 | 123 | [zombie_enemy45_f2.c](../../src/game/enemies/zombie/zombie_enemy45_f2.c) | Calls Enemy\_TurnYawLimited, Actor\_AdvanceMotionTracks, Enemy45\_SetStep |
 | `func_005E7090` | `game` 005E7090 | 123 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls Actor\_SetTrackRestartMarks, move\_actor\_by\_rotated\_offset, Actor\_AdvanceMotionTracks |
@@ -216,7 +216,7 @@ One folder or file per enemy, and what they share.
 | `func_005DBEC0` | `game` 005DBEC0 | 315 | [dog_wait_and_glide.c](../../src/game/enemies/dog/dog_wait_and_glide.c) | Calls Dog\_ChangeMotion, Sound\_StartFromBank, Actor\_AdvanceMotionTracks |
 | `func_005B71A0` | `game` 005B71A0 | 364 | [perch_and_landing.c](../../src/game/enemies/crow/perch_and_landing.c) | Calls Crow\_SetMotion, Actor\_SetTrackRestartMarks, flGetHierarchySI |
 | `func_006F45C0` | `game` 006F45C0 | 364 | [fall_fade_wait_f2.c](../../src/game/enemies/common/fall_fade_wait_f2.c) | Calls Crow\_SetMotionCopyF2, Actor\_SetTrackRestartMarks, flGetHierarchySI |
-| `Placement_LoadEnemyList` | `game` 00695FB0 | 383 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L125) | Loads the scenario's list of enemies from the disc (e%03d.emd, or sgl\_e%03d.emd offline) and copies the enemies of this difficulty and game variant into the table of enemy sets, noting where each ... |
+| `Placement_LoadEnemyList` | `game` 00695FB0 | 383 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L140) | Loads the scenario's list of enemies and fills the room's record from it |
 | `func_005B66F0` | `game` 005B66F0 | 391 | [crow_idle_and_take_off_f2.c](../../src/game/enemies/crow/crow_idle_and_take_off_f2.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_PickTarget, Crow\_SetMotion |
 | `AlphaHunter_TryStartAttackF2` | `game` 005F1230 | 411 | [alpha_hunter_steps_f2.c](../../src/game/enemies/alpha_hunter/alpha_hunter_steps_f2.c) | Its name says: AlphaHunter TryStartAttackF2 |
 | `func_005E8310` | `game` 005E8310 | 415 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls read\_zone\_link\_endpoint, Char\_StartDoorOrPose, Char\_FindPosePlace |
@@ -267,7 +267,7 @@ Items in the room and in the inventory.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `func_0061FFC0` | `game` 0061FFC0 | 57 | [draft](../../src/game/items/items_f2.c#L90) | Handles an item pickup by the kind of the item (the half word at 0x3967D6 + 0x3C a row): kind 0x193 runs Actor\_EnterStepB6, kind 0xA0 also marks the local player, and the kinds 0x2CF4, 0x2B02 and ... |
+| `func_0061FFC0` | `game` 0061FFC0 | 57 | [draft](../../src/game/items/items_f2.c#L103) | Handles picking up one of a few special items, by the item's kind |
 | `func_00566280` | `game` 00566280 | 73 | [room_items.c](../../src/game/items/room_items/room_items.c) | Called by Item\_ReloadRoom. Calls Char\_GetItemRoom, ItemSlot\_New, Char\_AddItem |
 | `ItemSlot_UseUpShots` | `game` 00586650 | 84 | [inventory_10_f2.c](../../src/game/items/inventory/inventory_10_f2.c) | Its name says: ItemSlot UseUpShots |
 | `func_00567390` | `game` 00567390 | 98 | [item_can_take_f2.c](../../src/game/items/room_items/item_can_take_f2.c) | Calls test\_zone\_who\_matches, TimedText\_ShowMode0WithPriority, Item\_CanTake |
@@ -459,7 +459,7 @@ Characters the computer plays.
 | `Npc67_WalkToSpot` | `game` 006B4800 | 70 | [draft](../../src/game/other_characters/commands/npc_model_0x67_walk_f2.c#L41) | Draft (59 against 70 instructions): the original copies the target vector with an 8-byte move and a word; a local array copied to the actor first would do the same |
 | `func_00713080` | `game` 00713080 | 70 | [other_characters_npc_update_f2.c](../../src/game/other_characters/other_characters_npc_update_f2.c) | Called by func\_00712FF0. Calls Npc\_EnterIdle, Npc\_Hide, func\_007133F0 |
 | `func_006FA100` | `game` 006FA100 | 73 | [scripted_jobs_walk_f2.c](../../src/game/other_characters/scripted_jobs/scripted_jobs_walk_f2.c) | Calls Effect\_Free |
-| `func_006A0AB0` | `game` 006A0AB0 | 87 | [draft](../../src/game/other_characters/npc_states_f2.c#L88) | Step 0 enters state 9 and, when its remembered actor is near (under 300) and that actor's row flag 1 is clear, copies that actor's position and enters state 0xC with step 1; step 1 sends the ... |
+| `func_006A0AB0` | `game` 006A0AB0 | 87 | [draft](../../src/game/other_characters/npc_states_f2.c#L109) | An NPC goes to someone it is looking for, when they are near |
 | `func_006F87C0` | `game` 006F87C0 | 137 | [scripted_jobs_f2.c](../../src/game/other_characters/scripted_jobs/scripted_jobs_f2.c) | Called by func\_006F8410. Calls Npc\_GetFollowedPlayer, Npc\_LetGoOfPlayerF2, Char\_GetDistance |
 | `func_006F9420` | `game` 006F9420 | 147 | [scripted_jobs_f2.c](../../src/game/other_characters/scripted_jobs/scripted_jobs_f2.c) | Called by func\_006F87C0. Calls Coll\_IsBlockedOnGrid0, Nav\_NearestNodeFacing, Nav\_GetNodePos |
 | `func_006CA7A0` | `game` 006CA7A0 | 178 | [npc_models_0x65_0x67_f2.c](../../src/game/other_characters/commands/npc_models_0x65_0x67_f2.c) | Called by Npc65\_RunScenarioScript. Calls Npc\_WalkTo, Char\_GetDistance |

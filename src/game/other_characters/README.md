@@ -22,8 +22,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_00713BB0` | Sets up the actor's record and returns it to state 0; the first transition's length depends on its mode |
-| `func_00713D80` | Waits for global flag 0x40 to start the actor's single transition (pose 0x65E), then hides the actor once the flag 0x10 it set is seen |
+| `func_00713BB0` | State 0 of the third kind of NPC: sets it up |
+| `func_00713D80` | The third kind of NPC waits for a signal, plays one scene, and is then hidden |
 
 ### [npc_small_f2.c](npc_small_f2.c)
 
@@ -31,10 +31,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006A0A10` | State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to state 4 with no health |
-| `func_00712D10` | Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it |
-| `func_00713AC0` | Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it |
-| `func_00713EA0` | Clears the actor's bytes 0xFEC, 0xFEE and 0xFEF and adds one to its counter at 0x1168 |
+| `func_006A0A10` | State 2 of the first kind of NPC: alive |
+| `func_00712D10` | Runs the second kind of NPC for one frame: the function for its state, then the parts every NPC shares (its reduced character step, any queued scene message, ... |
+| `func_00713AC0` | Runs the third kind of NPC for one frame: the function for its state, then the parts every NPC shares |
+| `func_00713EA0` | Moves the third kind of NPC on to its next step: adds one to its step counter (0x1168) and clears three of its step bytes |
 
 ### [npc_states_f2.c](npc_states_f2.c)
 
@@ -42,18 +42,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006A08C0` | Resets an NPC: sets flags 9 on its record, clears its action and state bytes, enters state 0 and sets the value at 0x1168 by the word at 0x105C (40 for 9, 20 ... |
-| `func_006A09C0` | State 5 of an NPC: steps its return to the saved place |
-| `func_006A09D0` | State 6 of an NPC: steps its walk to the end of its route and into the next room |
-| `func_006A09E0` | State 3 of an NPC (dying): looks for a change of its command |
-| `func_006A0A00` | Empty function |
-| `func_00712FB0` | State 6 of an NPC: steps its walk to the end of its route and into the next room |
-| `func_00712FC0` | State 3 of an NPC (dying): looks for a change of its command |
-| `func_00712FE0` | Empty function |
-| `Npc_Hide` | Marks the NPC's record as not placed, puts it into state 0 unless it is frozen, and hides it |
-| `func_00713CB0` | State 5 of an NPC: steps its return to the saved place |
-| `func_00713CD0` | State 3 of an NPC (dying): looks for a change of its command |
-| `func_00713CF0` | Empty function |
+| `func_006A08C0` | State 0 of the first kind of NPC: sets it up |
+| `func_006A09C0` | State 5 of the first kind of NPC: it goes back to its saved place |
+| `func_006A09D0` | State 6 of the first kind of NPC: it walks to the end of its route and into the next room |
+| `func_006A09E0` | State 3 of the first kind of NPC (dying): waits to see whether it recovers or dies |
+| `func_006A0A00` | State 4 of the first kind of NPC (dead): nothing to do |
+| `func_00712FB0` | State 6 of the second kind of NPC: it walks to the end of its route and into the next room |
+| `func_00712FC0` | State 3 of the second kind of NPC (dying): waits to see whether it recovers or dies |
+| `func_00712FE0` | State 4 of the second kind of NPC (dead): nothing to do |
+| `Npc_Hide` | Takes an NPC out of the scene: its record says "not placed", it goes back to state 0, and it is not drawn |
+| `func_00713CB0` | State 5 of the third kind of NPC: it goes back to its saved place |
+| `func_00713CD0` | State 3 of the third kind of NPC (dying): waits to see whether it recovers or dies |
+| `func_00713CF0` | State 4 of the third kind of NPC (dead): nothing to do |
 
 Drafts that do not match the game yet: `func_006A0AB0`.
 
@@ -63,27 +63,27 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 
 | Function | What it does |
 |---|---|
-| `Job_RunHandler` | Runs the job's handler for its kind; offline (is_session_offline) the partners' jobs have a table of their own |
-| `func_00601D80` | Ends in action 1 step 0x6E. An offline partner waits out the timer at 0x12; a player waits for flag 0x20 in the buttons pressed, and any press sets byte 0xD14 ... |
-| `func_006A07D0` | Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it |
-| `func_006A09A0` | Shows the actor, sets its state to 2 and steps its conversation turn |
-| `func_006A09F0` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_006A0A90` | Sets flag 0x10000000 on the actor and runs func_006A0AB0 |
-| `func_00712E00` | Flags the actor's slot record, clears its counters and puts it in action 0 |
-| `func_00712EB0` | State 1 of this NPC kind: on to state 2 (in the network modes once Room_ActorIsOurs allows it and the NPC's record byte 3 is clear) |
-| `func_00712FA0` | Sets unk32 to 0xFF and steps its saved-position restore sequence |
-| `func_00712FD0` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_007131A0` | Clears the actor's transition bytes and counts one more transition |
-| `func_007131C0` | Holds the actor in state 0 facing its link, and starts the next transition once the linked actor has settled |
-| `func_00713260` | Walks the actor to the first route point; within 20 units it hides, returns to state 0 and starts the next transition |
-| `func_007133F0` | When the local player owns the actor's registry entry, steers it to the next route node and sends the new transition (1 when a node was found, 2 when the route ... |
-| `func_007134E0` | Walks the actor to the current route node; within 40 units it moves on to the next node and sends the transition |
-| `func_007135B0` | Walks the actor to the fixed point D_00750EB8; within 40 units it starts the next transition and sends it |
-| `Npc_EnterIdle` | Puts an NPC into state 0 |
-| `func_00713C90` | Shows the actor, sets its state to 2 and steps its conversation turn |
-| `func_00713CC0` | Calls func_00600A70 |
-| `func_00713CE0` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_00714160` | Moves the job to step 2 when func_0058EBD0 passes, sets D_0048C019 to 3 for a player who is not a partner, then runs the job's handler for its step |
+| `Job_RunHandler` | Runs the function for a job's kind |
+| `func_00601D80` | Waits for a character to finish with something, then sends it to step 0x6E of the normal action |
+| `func_006A07D0` | Runs the first kind of NPC for one frame: the function for its state, then the parts every NPC shares (its reduced character step, any queued scene message, ... |
+| `func_006A09A0` | State 1 of the first kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the conversation |
+| `func_006A09F0` | State 7 of the first kind of NPC: it only takes its turn in the conversation |
+| `func_006A0A90` | The first kind of NPC's own step while alive: sets status flag 0x10000000 and runs func_006A0AB0 (going to the one it is looking for) |
+| `func_00712E00` | State 0 of the second kind of NPC: sets it up |
+| `func_00712EB0` | State 1 of the second kind of NPC: it is shown and goes to state 2 (alive) |
+| `func_00712FA0` | State 5 of the second kind of NPC: it goes back to its saved place; nothing can hit it meanwhile |
+| `func_00712FD0` | State 7 of the second kind of NPC: it only takes its turn in the conversation |
+| `func_007131A0` | Moves the second kind of NPC on to its next step: adds one to its step counter (0x1168) and clears three of its step bytes |
+| `func_007131C0` | The second kind of NPC stands and waits for the player it is looking for (within 800 units) |
+| `func_00713260` | The second kind of NPC walks to a fixed first point (D_00750E90) |
+| `func_007133F0` | The second kind of NPC picks the next point of its route |
+| `func_007134E0` | The second kind of NPC walks to the present point of its route |
+| `func_007135B0` | The second kind of NPC walks to its last, fixed point (D_00750EB8) |
+| `Npc_EnterIdle` | Makes an NPC stand still (its pose state 0) |
+| `func_00713C90` | State 1 of the third kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the conversation |
+| `func_00713CC0` | State 6 of the third kind of NPC: it walks to the end of its route and into the next room (func_00600A70) |
+| `func_00713CE0` | State 7 of the third kind of NPC: it only takes its turn in the conversation |
+| `func_00714160` | Runs one frame of a job that has steps: the function for its step, from the table D_00750FA0 |
 
 ### [other_characters_npc_update_f2.c](other_characters_npc_update_f2.c)
 
@@ -91,7 +91,7 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 
 | Function | What it does |
 |---|---|
-| `func_00712FF0` | While the NPC is well, runs its own step and its conversation turn; otherwise sets its state (3 hurt, 4 dead, with event flag 0x50 and its health cleared) and ... |
+| `func_00712FF0` | State 2 of the second kind of NPC: alive |
 
 ### [run_npc_commands_while_alive_f2.c](run_npc_commands_while_alive_f2.c)
 
@@ -99,6 +99,6 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 
 | Function | What it does |
 |---|---|
-| `run_npc_commands_while_alive` | Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change |
+| `run_npc_commands_while_alive` | State 2 of the third kind of NPC: alive |
 
 Made by `tools/signs.py`.

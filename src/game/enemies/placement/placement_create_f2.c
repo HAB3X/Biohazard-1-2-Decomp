@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > placement > placement_create_f2.c */
-/* File 2: creating the enemies of the room the players have entered. */
+/* Putting enemies into a room, File 2: creating the enemies of the room the players have just come into.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,18 +27,30 @@
 #include "enums/actor_type.h"
 #include "world_state.h"
 
-/* Whether the event flag an enemy set waits for is set.
-   File 2 only. */
+/* Returns not 0 when flag n of the room's record is set: the enemy with that flag takes part.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline u32 is_set_wanted(u32 n) {
     u32 w = gWorldState.setFlags[n >> 5];    /* match: the word is read into a local first */
 
     return w & (1 << (n & 0x1F));
 }
 
-/* Creates the enemies of the room the players have entered from its enemy sets, loading their assets and sounds, and
-   the enemies of the types that go from room to room, hidden when their set is of another room. As in File 1, but the
-   Dogs' looks (type 2) and the leeches' are counted apart, for the sounds.
-   File 2 only. */
+/* Creates the enemies of the room the players have just come into.
+
+   When the game runs it: when a room has loaded (not while a scripted scene is playing).
+   Out: nothing; the enemies are in the list, set up and loaded.
+
+   The steps are those of File 1's copy in placement.c:
+        1  the rows of the room's record that belong to this room: each row whose flag is set gets an enemy
+        2  the rows of the types that follow the players from room to room: each gets an enemy, hidden when its row
+           is for another room
+        3  the sounds for the enemy types that were created are loaded
+
+   Games: File 2 only.
+   Versions: Japanese. File 2 counts the dogs' looks and the leeches' apart when it picks the sound sets, and can leave
+   the alpha hunter out (feature 0x23). */
 void Placement_CreateRoomEnemies(void) {
     Thing *t;
     u8 types[8];

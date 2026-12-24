@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > items_2.c */
-/* The per-frame passes over the object lists. */
+/* Items: the moving parts of a weapon lying in the room (a draft), and loading a weapon's data file.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,9 +27,16 @@
 
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end);
 void Item_StepWeaponParts(ItemObj *o);
-/* regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address */
+/* Not matched yet: the original reads v[1..3] through address registers and does not fold w - 1 into the address. */
 #ifdef NON_MATCHING
-/* File 1 only. */
+/* Runs the moving parts of a weapon item for one frame.
+
+   In: o, the item thing. Out: nothing. While a player holds the item with status flag 0x200, or nobody owns it, every
+   part sits in its rest place. While its animation runs (anim 1), each of up to six parts is placed from its six
+   animation curves; the frame goes up by 2 a call, and the animation ends when all six parts have run out of curve.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Item_StepWeaponParts(ItemObj *o) {
     s32 b;
     s32 c;
@@ -128,8 +138,11 @@ void Item_StepWeaponParts(ItemObj *o) {
 }
 #endif
 
-/* Loads weapon w's data for player kind (when it holds something).
-   Both games. */
+/* Loads the data file of weapon w for one player, into that player's 0x800-byte area. A player with nothing in its hand
+   gets an empty area.
+
+   Games: Both games.
+   Versions: Japanese. */
 void func_00682750(s32 kind, s32 w) {
     char name[256];
     u8 *buf = D_00713FC0[kind];

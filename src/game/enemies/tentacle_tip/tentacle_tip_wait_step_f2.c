@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > enemies > tentacle tip > tentacle_tip_wait_step_f2.c */
-/* File 2 code that has no folder of its own yet: one step of the tentacle tip (it waits, then chooses its next
-   action). */
+/* The tentacle tip (enemy type 55), File 2: the step in which it waits.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "thing.h"
 #include "vu0.h"
@@ -9,8 +11,10 @@
 
 void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 
-/* Starts motion 0, counts down the tentacle tip's wait and then chooses its next action or turn toward its target.
-   File 2 only. */
+/* Move, step 3: the tentacle tip stands (animation 0) until its wait runs out, then chooses its next action.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void TentacleTip_WaitStep(Thing *t) {
     switch (t->act[2]) {
     case 0:

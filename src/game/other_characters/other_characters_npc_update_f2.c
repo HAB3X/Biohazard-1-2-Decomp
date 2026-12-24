@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > other characters > other_characters_npc_update_f2.c */
-/* An NPC's update while it lives: its step and its conversation turn, and its action when it is hurt or dead
-   (File 2). */
+/* Story characters run by the computer (NPCs), File 2: the "alive" state of the second kind of NPC.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "thing.h"
 #include "object.h"
@@ -12,9 +14,16 @@ s32 Npc_StepConversationTurn(Npc *n, void *turn);
 void queue_actor_message_with_zero_payload(u8 slot);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
 
-/* While the NPC is well, runs its own step and its conversation turn; otherwise sets its state (3 hurt, 4 dead,
-   with event flag 0x50 and its health cleared) and tells the others.
-   File 2 only. */
+/* State 2 of the second kind of NPC: alive.
+
+   In: n, the NPC. Out: nothing.
+        well: run its own step and its turn in the conversation
+        dying: go to state 3
+        dead: set event flag 0x50, go to state 4 with no health, and queue the message that says so
+   A change of state is sent to the other players.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00712FF0(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 

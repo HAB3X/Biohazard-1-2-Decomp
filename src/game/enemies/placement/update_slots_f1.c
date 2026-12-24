@@ -1,6 +1,10 @@
 /* FILE 1 ONLY | game > enemies > placement > update_slots_f1.c */
-/* Room placement maps the enemy type to a slot in D_006D7110.
-   Unlisted types use the default update in slot zero. */
+/* Putting enemies into a room, File 1: which function runs each enemy type every frame. The first table gives, for each
+   enemy type, a place in the second; the second holds the functions. A type not listed uses place 0, the do-nothing
+   enemy.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "enums/enemy_type.h"
 #include "enemy_room_update.h"

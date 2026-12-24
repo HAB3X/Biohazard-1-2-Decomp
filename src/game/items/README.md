@@ -20,13 +20,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `ItemActor_Alloc` | A new (cleared) item thing, put last in the list (first when at != 0); NULL when none is free |
-| `ItemActor_Free` | Gives an item thing back (0 when the pool is full) |
-| `ItemSlot_ClearAllReservations` | Clears every room item's unk2A |
-| `ItemSlot_Reserve` | Player who reserves slot i (being picked up) |
-| `ItemSlot_Release` | Player who (0xFF: anyone) lets go of slot i's reservation |
-| `ItemSlot_IsReservedByOther` | Whether slot i is reserved by someone other than who |
-| `ItemSlot_ClearReservations` | Clears player p's reservation (unk2A: player + 1) on every item slot in use |
+| `ItemActor_Alloc` | Takes a free item thing from the pool, cleared, and adds it to the list of item things in use |
+| `ItemActor_Free` | Gives an item thing back to the pool and takes it out of the list |
+| `ItemSlot_ClearAllReservations` | Clears every reservation in the room: no item is being picked up by anyone |
+| `ItemSlot_Reserve` | Reserves item slot i for player "who", who is picking it up |
+| `ItemSlot_Release` | Ends a reservation of item slot i: player "who" lets go of it; 0xFF clears it whoever holds it |
+| `ItemSlot_IsReservedByOther` | Returns 1 when item slot i is reserved by a player other than "who"; 0 when free, reserved by "who", or empty |
+| `ItemSlot_ClearReservations` | Clears every reservation player p holds |
 
 ### [items_f1.c](items_f1.c)
 
@@ -34,7 +34,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `interpolate_key_pairs_and_mark_end` | Linear interpolation over n (value, time) pairs at time t; past the last pair it returns the last value and sets end |
+| `interpolate_key_pairs_and_mark_end` | Reads a value off a curve made of points (value, time), joined by straight lines |
 
 ### [items_f2.c](items_f2.c)
 
@@ -42,8 +42,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Attack_CalcEnemyDamage` | The damage character b's attack `rec` does to enemy a: the attack's own value from weapon 0xC8 up, nothing from 0x90, otherwise the weapon's power (D_00740E90) ... |
-| `interpolate_key_pairs_and_mark_end` | Linear interpolation over n (value, time) pairs at time t; past the last pair it returns the last value and sets end |
+| `Attack_CalcEnemyDamage` | Works out the damage a character's attack does to an enemy |
+| `interpolate_key_pairs_and_mark_end` | Reads a value off a curve made of points (value, time), joined by straight lines |
 
 Drafts that do not match the game yet: `func_0061FFC0`.
 
@@ -51,7 +51,7 @@ Drafts that do not match the game yet: `func_0061FFC0`.
 
 | Function | What it does |
 |---|---|
-| `func_00682750` | Loads weapon w's data for player kind (when it holds something) |
+| `func_00682750` | Loads the data file of weapon w for one player, into that player's 0x800-byte area |
 
 Drafts that do not match the game yet: `Item_StepWeaponParts`.
 
@@ -61,12 +61,12 @@ Drafts that do not match the game yet: `Item_StepWeaponParts`.
 
 | Function | What it does |
 |---|---|
-| `reserve_item_slot_for_player` | Reserves item slot `slot` for the player (player + 1) when the slot is in use and the player's flags do not have 0x2000000 |
+| `reserve_item_slot_for_player` | Reserves an item slot for a player who is picking the item up, unless the player has flag 0x2000000 |
 
 ### [reset_pool_of_64_records.c](reset_pool_of_64_records.c)
 
 | Function | What it does |
 |---|---|
-| `reset_pool_of_64_records` | Clears a pool of 64 records and lists each one in its free table, last first |
+| `reset_pool_of_64_records` | Empties the pool of 64 item things (the objects drawn for items on the ground): clears them all, marks all 64 free, and empties the list of those in use |
 
 Made by `tools/signs.py`.

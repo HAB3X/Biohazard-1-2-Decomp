@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > tentacle tip > tentacle_tip_turns.c */
-/* GAME.BIN: action states of several enemy kinds, a motion layer's step and a fading effect. */
+/* The tentacle tip (enemy type 55): walking to its target and turning to face it.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -9,7 +12,7 @@
 #include "gamma_hunter_f1.h"
 #include "regis_licker.h"
 
-/* File 2 names these callees by its own addresses. */
+/* File 2 has its own copies of these four functions, under other names. */
 #ifdef VERSION_F2
 #define Licker_SetMotion \
     Licker_SetMotionF2
@@ -29,9 +32,15 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 void TentacleTip_ChooseAction(Thing *t);
 
-/* Variant F walking (motion 1) towards its target; picks the next action when the timer ends or the target is within
-   100.
-   Both games. */
+/* Move, step 4: the tentacle tip walks toward its target.
+
+   What the player sees: it walks at the character (animation 1), steering 2 degrees a frame.
+   When the game runs it: once a frame while it is in action 1, step 4.
+   In: t, the tentacle tip. Out: nothing; when its time runs out or the target is within 100 units, it chooses its next
+   action.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_WalkToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -55,8 +64,11 @@ void TentacleTip_WalkToTarget(Thing *t) {
     }
 }
 
-/* As TentacleTip_WalkToTarget, with motion 2 and its speed.
-   Both games. */
+/* Move, step 5: the tentacle tip walks toward its target the faster way (animation 2, at the second speed of its speed
+   row). Otherwise the same as TentacleTip_WalkToTarget.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_WalkToTargetB(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -80,9 +92,15 @@ void TentacleTip_WalkToTargetB(Thing *t) {
     }
 }
 
-/* Variant F turning on the spot (motion 3 or 4 by the side) until it nearly faces its target or the timer ends, then
-   the action step kept in act[3].
-   Both games. */
+/* Move, step 6: the tentacle tip turns on the spot to face its target.
+
+   What the player sees: it turns left or right (animation 3 or 4) until the character is within about 11 degrees of
+   straight ahead, or its time runs out.
+   When the game runs it: once a frame while it is in action 1, step 6.
+   In: t, the tentacle tip. act[3] holds the move step to go on to. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_TurnToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:

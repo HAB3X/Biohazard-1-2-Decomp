@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > placement > placement_enemy_list.c */
-/* Reading the scenario's list of enemies from the disc into gEnemySets, the table of enemy sets. */
+/* Reading the scenario's list of enemies from the disc into the room's record (gEnemySets).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -9,11 +12,11 @@
 #include "game_enemies_placement_decls.h"
 #include "actor_steps_f2.h"
 
-/* Offline and online placements for the selected scenario. */
+/* The list's file name: one file for offline play, one for online play; %03d is the scenario's number. */
 char D_0070BFB0[] = "data/rom/scene/em_set/sgl_e%03d.emd";
 char D_0070BFE0[] = "data/rom/scene/em_set/e%03d.emd";
 
-/* An enemy in the list file (em_set/e%03d.emd). */
+/* One enemy as the list file holds it (0x60 bytes). The names with numbers are values whose use is not known yet. */
 typedef struct {
     u8 unk0[2];
     u8 type;            /* 0x02: 0xFF ends the file */
@@ -54,7 +57,8 @@ typedef struct {
     u8 unk4C[0x60 - 0x4C];
 } EnemyEnemyRec;             /* 0x60 */
 
-/* An enemy set as it is filled in here (enemy.h's EnemySet is the same record). */
+/* One row of the room's record as this file fills it in. It is the same record as EnemySet in enemy.h, written out
+   again here with older names. */
 typedef struct {
     s8 index;           /* 0x00 */
     u8 unk1;
@@ -108,7 +112,7 @@ typedef struct {
     u8 unk5E[2];
 } EnemySlot;            /* 0x60 */
 
-extern u8 gEnemySetTimer[0x100];
+extern u8 gEnemySetTimer[0x100]; /* one timer per row: 0xFF is "off" */
 extern s8 D_007200B0[0x80];         /* each room's first slot */
 extern s8 D_00720030[0x80];         /* each room's number of slots */
 
@@ -118,10 +122,21 @@ s8 find_signed_byte(s8 room, s8 *list);
 
 #ifdef NON_MATCHING /* 363 instructions against 369, 204 differ: the record pointer is in s0 (s5 in the original), the
                        other locals are in shifted registers and the stores are in another order */
-/* Loads the scenario's list of enemies from the disc (e%03d.emd, or sgl_e%03d.emd offline) and copies the enemies
-   of this difficulty and game variant into the table of enemy sets, noting where each room's enemies start and how
-   many there are.
-   Both games. */
+/* Loads the scenario's list of enemies and fills the room's record from it.
+
+   When the game runs it: when a scenario starts.
+   Out: nothing; gEnemySets holds one row for each enemy that takes part, and two tables say where each room's rows
+   start (D_007200B0) and how many each room has (D_00720030).
+
+   Which enemies take part: the file holds several variants of the placement; one is picked at random (offline: by the
+   difficulty). Of that variant, only the enemies marked for the current difficulty are taken. Each row gets the enemy's
+   type, place, room and behaviour numbers from the file, its health from a table by type and difficulty (one table
+   offline, one online), and one of eight target orders in turn.
+
+   Not matched yet (see the note above).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Placement_LoadEnemyList(void) {
     char name[256];
     EnemyEnemyRec *r;
@@ -135,6 +150,7 @@ void Placement_LoadEnemyList(void) {
     u8 diff;
     s16 hp;
 
+    /* Start clean: every row empty, every row's timer off. */
     memset(gEnemySets, 0, 0x100 * sizeof(EnemySet));
     for (i = 0; i < 256; i++) {
         gEnemySetTimer[i] = 0xFF;
@@ -143,6 +159,7 @@ void Placement_LoadEnemyList(void) {
     for (i = 0; i < 256; i++) {
         name[i] = 0;
     }
+    /* Read the file into the work memory. */
     if (is_session_offline() == 1) {
         sprintf(name, D_0070BFB0, gOptions.scenario);
     } else {
@@ -160,6 +177,7 @@ void Placement_LoadEnemyList(void) {
     n = 0;
     count = 0;
     room = 0xFF;
+    /* Pick the variant of the placement, and the first of the eight target orders. */
     slot8 = random_number(0) & 7;
     variant = random_number(2) & 3;
     if (is_session_offline() == 1) {
@@ -199,6 +217,8 @@ void Placement_LoadEnemyList(void) {
         for (i = 0; i < 10; i++) {
             s->unk2F[i] = r->unk27[i];
         }
+        /* Its health: from the table for its type and the difficulty; a health index of 8 or more is "cannot be killed"
+           (0x7FFF). */
         hp = 0x7FFF;
         if (r->hpIndex < 8) {
             if (Session_IsOfflineGame()) {
@@ -246,6 +266,7 @@ void Placement_LoadEnemyList(void) {
         s->unk5B = r->difficulties;
         s->unk5C = D_0023AFD0[r->unk4A];
         s->unk5D = r->unk4B;
+        /* The first enemy of a new room: note where that room's rows start. */
         if (r->room != room) {
             room = r->room;
             D_007200B0[room] = n;
@@ -259,6 +280,7 @@ void Placement_LoadEnemyList(void) {
         D_00720030[room]++;
         s->unk42 = slot8;
         slot8 = (slot8 + 1) & 7;
+        /* An enemy that follows the players between rooms: find where its room is on its route. */
         if (s->unk26 != 0) {
             Enemy_FindRouteIndex(s);
         }
@@ -269,8 +291,11 @@ void Placement_LoadEnemyList(void) {
 }
 #endif
 
-/* Stores the position of the enemy's room in its route list, or -1 when it has no route.
-   Both games. */
+/* Finds where an enemy's own room comes in the list of rooms of its route, and keeps the answer in its row (unk40); -1
+   when it has no route or the room is not on it.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_FindRouteIndex(EnemySlot *s) {
     s8 *list;
     s8 r = -1;

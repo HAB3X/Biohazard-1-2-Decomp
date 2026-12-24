@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_choose_next_action.c */
-/* GAME.BIN: character action states: the long-running states of a character (an action and its step in act[0..3]) and
-   the record-event writers that pass a changed byte on to the other players. */
+/* The Regis Licker (enemy type 20): choosing what it does next.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,9 +20,21 @@ void RegisLicker_ChooseAttackOrMove(Thing *t);   /* File 2 calls this where File
 void RegisLicker_ResumeAfterHit(Thing *o);
 #endif
 
-/* Chooses the Regis Licker's next action from its damage threshold counter, target height, facing angle and range.
-   File 2 tests other bits of the target's flags, as Licker_ChooseCloseAttack does.
-   Both games. */
+/* Chooses the Regis Licker's next action and step.
+
+   When the game runs it: when one of its steps ends.
+   In: t, the licker. Out: nothing; act[0] and act[1] are set, the step's wait is set, and (online) the other players
+   are told. Without a target, nothing changes.
+        its interest in the target has dropped under 250: go on as after a hit (idle, or the three slashes when its
+        timer says so)
+        its timer0 is running: the three slashes (action 2, step 3)
+        the target cannot be attacked, or is above its head: idle
+        the target is within an eighth of a turn of straight ahead: within 100 units, the tongue (step 1); within
+        400, the aimed slash (step 0); further, idle
+        otherwise: turn to face the target (action 1, step 1)
+
+   Games: Both games.
+   Versions: Japanese. The "cannot be attacked" flags are 0x02000000 in File 1 and 0x8DC8 in File 2. */
 void RegisLicker_ChooseNextAction(Thing *t) {
     DrawObjFull *target = t->target;
 
