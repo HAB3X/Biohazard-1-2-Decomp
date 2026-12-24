@@ -16,10 +16,10 @@ See also:
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [character_select/](character_select) | Character select: the lookups behind the select screen and the record pages | 26 |
-| [collection/](collection) | The Collection menu, its list screens and unlock flags | 260 |
+| [collection/](collection) | The Collection menu, its list screens and unlock flags | 262 |
 | [in_game/](in_game) | The map screen's code and File 2's code entry, from GAME.BIN, not yet sorted by screen | 5 |
 | [inventory_map_and_files/](inventory_map_and_files) | The file, map, message and inventory screens | 222 |
 | [results/](results) | The results and stats screens, and the collected text pages (offline) | 19 |
-| [title_screen/](title_screen) | The title screen, the menus before a game, the demos | 183 |
+| [title_screen/](title_screen) | The title screen, the menus before a game, the demos | 187 |
 
 Made by `tools/signs.py`.

@@ -973,3 +973,5 @@ gHddIdleTime = 0x0024ADD0; // guess
 Gs_FinishInitPhaseF2 = 0x001A0970; // type:func guess
 gStallLimitFrames = 0x0024955C; // guess
 gStallLimitSeconds = 0x00249558; // guess
+// src: BEHAVIOUR File 2s screen 2, saving: case 2 of SaveScreen_RunF2, the twin of File 1s SaveScreen_Saving
+SaveScreen_SavingF2 = 0x001C4810; // type:func

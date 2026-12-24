@@ -57,7 +57,7 @@ void func_005D3170(void);
 void func_005D31C0(void);
 void QuickEntry_OnRoomMadeAnswer(void);            /* File 2's answers for the same two requests */
 void QuickEntry_OnRoomSettingsAnswer(void);
-extern u8 D_005FFF41[], D_005FFF94[], D_005FFF52[];
+extern u8 gNetPasswordBoxOn[], gNetAreaCount[], D_005FFF52[];
 void fade_screen_in(s32, s32);
 s32 input_pressed(s32);
 extern u8 gNetFrontAwaitedRequest[];

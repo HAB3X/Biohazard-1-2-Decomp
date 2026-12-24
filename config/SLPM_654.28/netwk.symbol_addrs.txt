@@ -5490,3 +5490,10 @@ reset_typing_engine = 0x0059A980; // type:func
 pwordmap_next = 0x005E8172;
 // src: MH1
 prmtab = 0x005E6EA0;
+PageObj_DoNothing = 0x00560F80; // type:func guess
+gNetAreaCount = 0x005FFF94; // guess
+gNetPasswordBoxOn = 0x005FFF41; // guess
+gMatchEntryId = 0x008B90A8; // guess
+gMatchEntryKind = 0x008B90AA; // guess
+gMatchEntrySub = 0x008B90A7; // guess
+gMatchRule = 0x008B90AB; // guess

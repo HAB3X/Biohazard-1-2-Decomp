@@ -13746,3 +13746,4 @@ func_mode = 0x0023C1B0;
 gAskRomDictionaryAddress = 0x0023C110;
 // src: BEHAVIOUR AskRom_SetDictionary stores the dictionary's size here; FAskRom_Open starts the bytes-left count from it
 gAskRomDictionarySize = 0x0023C10C;
+gVersionStamp = 0x002F87F0; // guess

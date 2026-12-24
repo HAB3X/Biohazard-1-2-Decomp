@@ -326,7 +326,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
         w->step3++;
         if (*(u8 *)gNetAreaList == 0) {
             strcpy((char *)D_005FFF52, (char *)PlazaInfo[gLobbyFloor[0] - 1].name);
-            if (D_005FFF41[0] == 0) {
+            if (gNetPasswordBoxOn[0] == 0) {
                 w->unk8D0[BY_GAME(7, 8)] = 2;
             } else {
                 w->unk8D0[BY_GAME(7, 8)] = 1;
@@ -485,7 +485,7 @@ void Room_Make(NetFrontWork *w) {
         w->awaitedRequest = 0xC;
         strcpy(make.name, (char *)D_005FFF52);
         strcpy(make.pass, (char *)D_005FFF42);
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
         create_slot_sm_arm(&make, RoomMake_OnRoomMadeAnswer);
@@ -533,7 +533,7 @@ void Room_Make(NetFrontWork *w) {
         w->awaitedRequest = 0xB;
         strcpy(make.name, (char *)D_005FFF52);
         strcpy(make.pass, (char *)D_005FFF42);
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
         create_slot_sm_arm(&make, RoomSettings_OnResult);
@@ -592,7 +592,7 @@ static void RoomSearch_UpdateRanges(void) {
         }
         a->hi = last;
     }
-    for (i = 0; i < D_005FFF94[0]; i++) {
+    for (i = 0; i < gNetAreaCount[0]; i++) {
         a = &gNetAreaList[i];
         cur = a->cur;
         if ((count = a->linkCount[cur]) != 0) {
@@ -734,9 +734,9 @@ void ChosenRoom_Open(NetFrontWork *w) {
         w->step3++;
         snapshot_area_data_block(cnLbc_CheckInFloorOrder(2), &list);
         *(u8 *)gNetAreaList = list.data[0];
-        D_005FFF41[0] = list.data[1];
-        D_005FFF94[0] = list.data[2];
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        gNetPasswordBoxOn[0] = list.data[1];
+        gNetAreaCount[0] = list.data[2];
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
             r = &gNetAreaList[i];
             strcpy(r->name, s->name);

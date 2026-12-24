@@ -223,7 +223,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `UserSearch_TakeAnswerF2` | UserSearch_TakeAnswerF2: takes the lobby server's answer to "where is this player?". If the search worked, it reads where the player is (which plaza, lobby and ... |
 | `UserSearch_RequestByIdF2` | UserSearch_RequestByIdF2: asks the lobby server to find a player by their id (server request 0x6707) |
-| `func_00557770` | func_00557770: sends server message 0x61A1, which carries nothing but its number |
+| `Cnet_SendAfterEchoTest` | Cnet_SendAfterEchoTest: sends lobby server message 0x61A1, which carries nothing but its number |
 | `Cnet_GetPlazaCountF2` | Cnet_GetPlazaCountF2: gives the number of plazas (the lobby's top-level areas) the server reported |
 
 ### [cnlbsd.c](cnlbsd.c)
@@ -465,7 +465,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `_cnet_RecvFromLbs_AnswerRegurationData` | The answer with the server's regulation data |
 | `_cnet_RecvFromLbs_AnswerRegurationAgree` | The answer to request 0x6112: nothing to do |
 | `cnLBS_Send_ChatMessage` | Sends a chat line: its kind, its text and the text's length |
-| `func_00560F80` | An empty step |
+| `PageObj_DoNothing` | An empty step |
 
 ### [lobby_connect.c](lobby_connect.c)
 

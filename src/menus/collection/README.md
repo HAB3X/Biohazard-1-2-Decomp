@@ -23,90 +23,92 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `draw_collection_background_and_heading` | Draws the collection menu's background sprites and its heading text |
-| `return_collection_to_interactive` | A menu cursor's reset: state 2, step 2, frame 0 |
-| `draw_collection_reward_points_decimal` | value as decimal digits (strings 0x15 on), right to left from the place of gCollectionLayout[22] |
-| `draw_collection_layout_sprites` | Draws n menu items: pictures from font, or boxes, in color |
-| `DemoWork_Release` | Lets go of the demo work (gDemoWork = NULL) and stops the three stream channels |
-| `Demo_MoveListCursor` | A menu cursor moved by up (4) or down (8) step at a time within 0..max-1; a sound when it moves |
-| `run_collection_menu_task` | Collection menu task: clears the text queue and runs the menu's current state |
-| `Menu_ClearSubScreen` | Clears the sub-screen's step and cursor, back to the menu (static, defined before its callers: they keep v0 free of their own temporaries across the call) |
-| `step_disc_source_screen` | The disc or hard disk screen (where the game reads its files): fades in, Circle (0x10) takes the choice, left and right (4, 8) switch it, fades out and leaves; ... |
-| `RecordsMenu_Draw` | The records menu drawn: its boxes, the picked line lit, title and prompts (as File 2's draw_records_menu) |
-| `func_00552840` | The record page drawn: its boxes with the page's tab lit, the scroll bar (pieces of 16 down its length), the title for the kind of play, the prompts, and the ... |
-| `clear_collection_menu_context` | Clears the collection menu's state |
-| `begin_collection_catalogue_ten_update` | Steps of the menu's state machine |
-| `finish_collection_catalogue_delay` | Counts a wait down and moves the collection menu to its next step when it ends |
-| `initialize_collection_purchase_dialogue` | Moves the collection menu to the next step and sets a one-frame wait |
-| `finish_collection_purchase_delay` | Counts a wait down and, when it ends, moves the purchase dialogue on with "no" as the default answer |
-| `finish_collection_insufficient_points` | Counts a wait down and then returns the menu to step 3 once the not-enough-points notice has been shown |
-| `finish_collection_purchase_close_delay` | Counts a wait down and moves the purchase dialogue on to its next step |
-| `tick_collection_cursor_blink_countdown` | Counts the cursor's blink timer down to zero |
-| `animate_collection_modal_open_or_close` | One frame of the collection modal's cover fade, with sound: opening (closing 0) takes the cover's alpha from 0xFF down to 0, closing (closing 1) takes it from ... |
-| `MenuText_DrawList` | Draws n menu texts in color: the textured ones from their font entry (D_00559690), the others as filled boxes |
-| `Options_RunScreen` | The options screen: sets its work up from the task (picking itemCount and extended by flag 0x52 and D_003065A1), runs it (step_options_menu); while unk15C is ... |
-| `step_pad_settings_screen` | The controller settings screen: Circle (0x10) accepts, 0x4000 restores the defaults, up and down pick a line, left and right change it (turning vibration on ... |
-| `MarkerTravel` | How far the brightness marker moves for v steps |
-| `step_brightness_screen` | The brightness screen: left and right (4, 8) set the brightness (two a step below 0x80 and from it, one above), shown as it goes; Circle (0x10) keeps it, ... |
-| `step_position_screen` | The screen position screen: the directions (held: 8 right, 4 left, 2 down, 1 up) move the picture, 0x4000 centres it, Circle (0x10) keeps it |
-| `step_save_data_screen` | The save data screen: save, load, or auto save on and off (left and right on the third line); Circle (0x10) leaves |
-| `HddInstall_RunScreen` | The demo screen's pages: sets its work up, runs the pages (HddInstall_RunPage) until page 100, then goes back to the title |
-| `HddInstall_DrawFrame` | Draws the page's boxes (6 once past page 10, 15 before) and its heading centred |
-| `HddInstall_DrawProgress` | A page of the demo: its boxes, the bar (page 10 has none), the two prompts and the heading |
-| `PageCount` | A count as a page shows it (at most 9999) |
-| `PlayPage` | The record pages, each filling gRecordPageLines's lines for one file's block of the save and returning how many there are |
-| `Collection_FirstPlayPage` | Returns the first play-record page (calls PlayPage with 1) |
-| `ScenarioPage` | Each of the five scenarios' two counts, its records' nine counts in four columns, and its items |
-| `format_single_play_scenario_clear` | Returns the single-player scenario clear records page |
-| `ItemPage` | The use of items (func_0034D3C0's shares) and the file's six counts |
-| `format_single_play_battle` | Returns the single-player battle records page |
-| `format_single_play_special_achievement` | Page 4 of file 1's records: the scenarios with either set of flags, their four times and four amounts |
-| `FoundPage` | The descriptions found: each scenario's 20 (from 160), then the first 160 in eight groups |
-| `format_single_play_special_item` | Returns the single-player special item records page |
-| `Records_FormatNetworkPlay` | File 0's pages |
-| `format_network_play_scenario_clear` | Returns the network-play scenario clear records page |
-| `format_network_play_battle` | Returns the network-play battle records page |
-| `format_network_play_special_records` | Page 4 of file 0's records: as format_single_play_special_achievement, with each time and amount in two columns |
-| `format_network_play_special_item` | Returns the network-play special item records page |
-| `test_collection_entry_available_bit` | 1 when who (-1: the first) has bit in D_00305DF4 |
-| `handle_collection_grid_category` | The records list's controls: up and down move the entry (a page of 16 from unk10), left and right jump eight, L1 and R1 change the list; 0x20 opens the record ... |
-| `run_collection_purchased_soundtrack` | The record window: opens, picks a record (unk2D from unk2E) and turns its pages (D_005A4082), shows one (a movie or a picture) with 0x20, and closes |
-| `apply_purchased_collection_unlocks` | Leaving the records: marks what the records seen unlock (the second and fifth lists), then saves |
-| `test_collection_entry_purchased_bit` | The same in gSystemSaveSeen (the records seen) |
-| `MenuText_DrawGradientBoxes` | Draws a coloured rectangle for each of n menu text boxes |
-| `draw_collection_return` | The yes/no window over the records (unk35 2: with the cursor and the question) |
-| `draw_collection_animated_modal_frame` | Draws the collection screen's popup frame, growing it from a thin line to its full size as it opens |
-| `build_single_play_record_page` | Builds the records page of a single-play category and sets its scroll bar from the number of lines |
-| `draw_collection_segmented_scrollbar` | Draws the collection screen's scrollbar as a stack of segments at the scroll position |
-| `draw_record_page_fraction` | A record's page drawn, with the page's number and the pages in all |
-| `draw_collection_purchase_yes_no_price` | The record's window over the records (unk35 2: with the yes/no cursor, the question, the record's text and cost), and the not-enough-points message (unk36) |
-| `draw_collection_costume_preview` | The record window drawn (unk35 1: without its text) |
-| `draw_collection_sound_browser_track_rows` | The record list window (unk35 1: without its list): the picked line lit with its scroll bar, four records with the number of times each was seen, and the ... |
-| `build_network_play_record_page` | Builds the records page of a network-play category and sets its scroll bar from the number of lines |
-| `Records_RunScreen` | Records_RunScreen: the Records screen of the Collection menu, one frame at a time |
-| `open_collection_purchase_modal_animation` | A menu screen's step: plays the purchase modal's opening fade (the cover goes from opaque to clear), then goes on |
-| `close_collection_purchase_modal` | Plays the purchase modal's closing fade (the cover goes from clear to opaque), then hands control back to the collection screen |
-| `draw_collection_catalogue_navigation` | The help line: three texts and three button pictures |
-| `update_collection_catalogue` | The record's page: its step, the menu's drawing, the record's text when it is bought or seen, a note when seen, and otherwise its cost in full width digits (up ... |
-| `dispatch_collection_state` | Runs the screen's step, and while it shows the records (screens 2-7) restarts the movie every 30 minutes |
-| `initialize_collection_menu_points` | Screen 0: starts the records: 30 frames, the save's number, sound and movie |
-| `advance_collection_opening_delay` | Screen 1: draws while the wait runs |
-| `dispatch_collection_purchase_dialogue` | Runs the purchase dialogue's current step and draws the menu: background, heading, entry grid, points and, from step 2, the yes/no price box |
-| `animate_collection_points_deduction` | Counts value down to low (button 0x20 at once); then marks the record picked as seen |
-| `handle_collection_purchase_yes_no` | The records' buying question: left/right moves, 0x20 buys the entry when the points cover it (setting the count down's speed) or says they don't, 0x20 on "no" ... |
-| `run_collection_costume_information_modal` | The records' message window: opens, waits for 0x10, closes, then back to screen 2 |
-| `draw_collection_movie_group_or_clip_list` | The grouped records' window (unk35 2): while picking a group (steps 3 and 10), four groups' names, the cursor and the two prompts; while picking a record (step ... |
-| `run_collection_purchased_movie_group` | The records' list window: opens, picks a list (recordList, shown from firstList), then one of its records (listRecord from firstRecord), plays it ... |
-| `run_collection_prerecorded_movie` | The records' sound and movie player: stops the menu's movie, plays record recordList/listRecord's, waits for it (or buttons 0x10 or 0x20), then restarts the ... |
-| `run_collection_exit_yes_no_modal` | The records' yes/no screen: opens, moves between the answers, on "yes" goes on (else plays the leaving sound and goes back to screen 9 after 30 frames), closes ... |
-| `run_collection_purchased_picture_viewer` | The records list: up (8) and down (4) move, 0x10 goes back |
-| `set_collection_entry_purchased_bit` | Marks record bit as seen by who (-1: all three) |
-| `build_purchased_picture_page_counts` | Counts the pages of the records seen (unk20), and places the page shown (unk22) and record (unk24) on entry unk6, or on the first one seen |
-| `step_purchased_picture_pages` | Turns to the page before (up) or after, moving to the next record seen when the record's pages run out |
-| `build_purchased_movie_groups` | Groups the unlocked entries of D_0055BA50, and places the cursor on entry pick's line, four groups and four lines shown |
-| `build_purchased_sound_collection_rows` | Lists the unlocked entries of D_0055BEF0 and places the cursor on unk6, four lines shown |
-| `draw_collection_grid_of_sixteen` | The pictures list's page: sixteen cells (two rows of eight) from entry unk10, each with its picture (a lock until it is open), its number and its price, under ... |
-| `draw_collection_category_tabs` | The list tabs: all five dim, then the picked list's two pictures lit |
+| `draw_collection_background_and_heading` | Draws the COLLECTION screen's top bar (five pictures) and its heading "COLLECTION" |
+| `return_collection_to_interactive` | Puts the COLLECTION screen back to choosing: screen 2, step 2, sub-step 0 (c is the menu state's bytes) |
+| `draw_collection_reward_points_decimal` | Draws the player's points (m->value) in the COLLECTION screen's corner, one digit picture at a time from the right (digit pictures are font entries 0x15 to ... |
+| `draw_collection_layout_sprites` | Draws n pictures of the COLLECTION screen's layout in one colour: each one a piece of a prize texture (resource 0x2600 on, from its font entry), mirrored when ... |
+| `DemoWork_Release` | Lets go of the demo work (gDemoWork back to none) and stops the three music streams, when a screen closes |
+| `Demo_MoveListCursor` | Changes a value by `step` with left (button 4, lower) and right (button 8, higher), staying inside 0 to max - 1 |
+| `run_collection_menu_task` | The COLLECTION screen's job, once a frame: clears last frame's texts and runs the screen while its state is 0 |
+| `Menu_ClearSubScreen` | Closes an options sub-screen and returns to the options list: clears its step, cursor and counters |
+| `step_disc_source_screen` | The options' "HDD SETTINGS" screen (only when the game is installed on the hard disk): the player picks whether the game reads its files from the DVD-ROM or ... |
+| `RecordsMenu_Draw` | Draws the records screen's first menu: its frame, the two choices (SINGLE PLAY DATA and NETWORK PLAY DATA) with the chosen one lit, the heading and the help ... |
+| `func_00552840` | Draws a records page: its frame with the tab of the page shown lit (five tabs), the scroll bar (drawn in pieces 16 dots long), the kind of play as its title, ... |
+| `clear_collection_menu_context` | Clears the COLLECTION screen's state (gCollectionMenuState) before it opens, so it starts at its first screen |
+| `begin_collection_catalogue_ten_update` | A COLLECTION step: goes to the next step with a wait of 10 frames |
+| `finish_collection_catalogue_delay` | A COLLECTION step: counts the wait down, then goes to the next step |
+| `initialize_collection_purchase_dialogue` | A COLLECTION step: goes to the next step with a wait of 1 frame and the pop-up window's mode cleared |
+| `finish_collection_purchase_delay` | A COLLECTION step: counts the wait down, then goes on to the "Obtain it?" question with No chosen (unk5 1) |
+| `finish_collection_insufficient_points` | A COLLECTION step: counts the wait down while "Not enough points" shows, then goes back to choosing (step 3) |
+| `finish_collection_purchase_close_delay` | A COLLECTION step: counts the wait down, then goes to the next step at its start |
+| `tick_collection_cursor_blink_countdown` | Counts the COLLECTION screen's timer (m->timer) down by one a frame until it reaches 0 |
+| `animate_collection_modal_open_or_close` | One frame of a COLLECTION pop-up window's cover, with a sound |
+| `MenuText_DrawList` | Draws n pictures of a screen's layout in one colour, from the options and records screens' own texture pieces (D_00559690; textures from the demo work's list) |
+| `Options_RunScreen` | Main menu entry 4, the options screen, once a frame |
+| `step_options_menu` | The options list, once a frame: CONTROLLER SETTINGS, SOUND SETTINGS, BRIGHTNESS ADJUST, SCREEN ADJUST, SAVE/LOAD, (HDD SETTINGS,) EXIT. Up and down move; O ... |
+| `step_pad_settings_screen` | The CONTROLLER SETTINGS screen, once a frame: up and down pick a line; on line 0 left and right pick one of the six button layouts (A to F, the picture shows ... |
+| `step_sound_settings_screen` | The SOUND SETTINGS screen, once a frame, with the select music playing: up and down pick a line; left and right change it at once so the player hears it: line ... |
+| `MarkerTravel` | How far the brightness marker moves for v steps of brightness (D_00239CC4 dots a step) |
+| `step_brightness_screen` | The BRIGHTNESS ADJUST screen, once a frame: left and right make the picture darker or brighter, and the new brightness shows at once on a grid of colours |
+| `step_position_screen` | The SCREEN ADJUST screen, once a frame: holding a direction moves the whole picture, 1 dot sideways or 2 lines up and down a frame, at most 10 each way; the ... |
+| `step_save_data_screen` | The SAVE/LOAD screen, once a frame: up and down pick SAVE, LOAD or AUTO SAVE. O on SAVE or LOAD runs the memory card screen; on AUTO SAVE, right turns auto ... |
+| `HddInstall_RunScreen` | Main menu entry 5, the hard disk install screen, once a frame |
+| `HddInstall_DrawFrame` | Draws the hard disk install screen's frame (15 pieces up to page 10, then only the top bar's 6) and its heading, centred |
+| `HddInstall_DrawProgress` | Draws the hard disk install screen while it copies: the frame, the progress bar (as long as the percentage done), the sliding puzzle, its two help lines, and ... |
+| `PageCount` | A count as the records pages show it: at most 9999 |
+| `PlayPage` | Writes the records' first page, BASIC DATA (overall), into gRecordPageLines for one block of the save (file 1 single play, 0 network play): the play time ... |
+| `Collection_FirstPlayPage` | Writes the single play BASIC DATA page (PlayPage of block 1) |
+| `ScenarioPage` | Writes the records' SCENARIO PLAY DATA page for one block of the save (1 single play, 0 network play): for each scenario the player has opened, its two clear ... |
+| `format_single_play_scenario_clear` | Writes the single play SCENARIO PLAY DATA page (ScenarioPage of block 1) |
+| `ItemPage` | Writes the records' BATTLE AND TEAMWORK DATA page for one block of the save: healing items used, the share of each kind of weapon (blunt, firearms, bare hands, ... |
+| `format_single_play_battle` | Writes the single play BATTLE AND TEAMWORK DATA page (ItemPage of block 1) |
+| `format_single_play_special_achievement` | Writes the single play SPECIAL DATA page: the scenarios cleared without using a weapon (flags 0xF), and without taking damage (flags 0xF0), then the fastest ... |
+| `FoundPage` | Writes the records' SP ITEM DATA page for one block of the save: the special items found in each opened scenario (20 each, from item 160), then the ones found ... |
+| `format_single_play_special_item` | Writes the single play SP ITEM DATA page (FoundPage of block 1) |
+| `Records_FormatNetworkPlay` | Writes the network play BASIC DATA page (PlayPage of block 0) |
+| `format_network_play_scenario_clear` | Writes the network play SCENARIO PLAY DATA page (ScenarioPage of block 0) |
+| `format_network_play_battle` | Writes the network play BATTLE AND TEAMWORK DATA page (ItemPage of block 0) |
+| `format_network_play_special_records` | Writes the network play SPECIAL DATA page: as the single play one, but each fastest time and highest score is given twice, for free mode and for scenario mode |
+| `format_network_play_special_item` | Writes the network play SP ITEM DATA page (FoundPage of block 0) |
+| `test_collection_entry_available_bit` | Out: 1 when COLLECTION entry `bit` can be bought by save slot `who` (-1 counts as slot 0), from the save's "on sale" bits (D_00305DF4); else 0 |
+| `handle_collection_grid_category` | The COLLECTION's grid, one frame of the player's buttons: left and right move one cell, up and down one row of eight (the page shows 16 cells and scrolls by a ... |
+| `run_collection_purchased_soundtrack` | COLLECTION screen 7, the sound player: a window lists the music and voices the player has bought |
+| `apply_purchased_collection_unlocks` | COLLECTION screen 9, leaving: turns what the player bought into the game's unlocks |
+| `test_collection_entry_purchased_bit` | Out: 1 when COLLECTION entry `bit` has been bought by save slot `who` (-1 counts as slot 0), from gSystemSaveSeen; else 0 |
+| `MenuText_DrawGradientBoxes` | Draws a box for each of n layout items with a colour at each corner (c0 to c3), so the colour fades across it |
+| `draw_collection_return` | Draws the COLLECTION's "Return to top menu?" window: the frame (mode 1), or the frame with the question, Yes, No and the cursor (mode 2) |
+| `draw_collection_animated_modal_frame` | Draws a COLLECTION window's white cover while it opens or closes: it starts as a thin line and grows (or shrinks) in width and height with the cover's ... |
+| `build_single_play_record_page` | Writes single play records page `kind` (0 basic, 1 battle and teamwork, 2 scenario, 3 special, 4 SP items) and sizes the scroll bar: 13 lines fit on screen; ... |
+| `draw_collection_segmented_scrollbar` | Draws a scroll bar's handle as a stack of 8-dot pieces at (x, y): `shown` lines fit, `total` more are hidden, and `pos` is how far it is scrolled; the handle ... |
+| `draw_record_page_fraction` | COLLECTION screen 4, drawn: the picture being viewed (its pieces), the arrows, and "page / pages" |
+| `draw_collection_purchase_yes_no_price` | Draws the COLLECTION's "Obtain it?" window: the entry's description, its price in points, Yes and No with the cursor |
+| `draw_collection_costume_preview` | COLLECTION screen 5, drawn: the window with the costume's picture and its description lines |
+| `draw_collection_sound_browser_track_rows` | Draws the sound player's window: up to four lines from the first shown, each with its name and the track chosen, the chosen line glowing red, the scroll bar, ... |
+| `build_network_play_record_page` | Writes network play records page `kind` (0 basic, 1 battle and teamwork, 2 scenario, 3 special, 4 SP items) and sizes the scroll bar: 13 lines fit on screen; ... |
+| `Records_RunScreen` | Main menu entry 3, the records screen (the player's play records from the memory card), one frame at a time |
+| `open_collection_purchase_modal_animation` | An "Obtain it?" step: opens the window (its cover goes from solid to clear), then goes to the next step |
+| `close_collection_purchase_modal` | The last "Obtain it?" step: closes the window (its cover goes from clear to solid), then back to the grid |
+| `draw_collection_catalogue_navigation` | Draws the COLLECTION grid's help line: three button pictures and their three words |
+| `update_collection_catalogue` | COLLECTION screen 2, the grid: runs its step (D_0055FB68), draws the screen, and, for an entry on sale or bought, its description, "(obtained)" when bought, ... |
+| `dispatch_collection_state` | The COLLECTION, one frame: counts the cursor's timer down and runs the current screen |
+| `initialize_collection_menu_points` | COLLECTION screen 0: takes the player's points from the save, starts the menu music, the message drawing and the movie, fades in, and waits 30 frames (screen 1) |
+| `advance_collection_opening_delay` | COLLECTION screen 1: draws the grid while the 30 frames of the fade in run, then goes to the grid (screen 2) |
+| `dispatch_collection_purchase_dialogue` | COLLECTION screen 3, "Obtain it?": runs its step (D_0055FB80: wait, open, the question, pay, short of points, close) and draws the grid with the window over it |
+| `animate_collection_points_deduction` | An "Obtain it?" step: the points count down by m->rate a frame (O skips to the end) to what is left after paying |
+| `handle_collection_purchase_yes_no` | An "Obtain it?" step, the question: left and right move between Yes and No |
+| `run_collection_costume_information_modal` | COLLECTION screen 5, a costume bought: opens a window with its picture and description, waits for X, closes it |
+| `draw_collection_movie_group_or_clip_list` | Draws the movie player's window: while choosing a scenario (steps 3 and 10), four scenario names with the cursor and scroll bar; while choosing a movie (step ... |
+| `run_collection_purchased_movie_group` | COLLECTION screen 6, the movie player: the movies bought, grouped by scenario (opening, Outbreak, Below Freezing Point, The Hive, Hellfire, Decisions ... |
+| `run_collection_prerecorded_movie` | Plays the movie the player chose in the movie player: stops the menu's movie and music, starts the cut scene (DemoCut_Start), waits for it to start (150 frames ... |
+| `run_collection_exit_yes_no_modal` | COLLECTION screen 8, "Return to top menu?": a window with Yes and No (No chosen first) |
+| `run_collection_purchased_picture_viewer` | COLLECTION screen 4, the picture viewer: shows the pictures bought, one page at a time |
+| `set_collection_entry_purchased_bit` | Marks COLLECTION entry `bit` as bought for save slot `who` (-1: for all three) |
+| `build_purchased_picture_page_counts` | Counts the pages of all the pictures bought (some have more than one) for "page / pages", and opens the viewer on the entry the cursor was on (or the first one ... |
+| `step_purchased_picture_pages` | Turns the picture viewer one page back (`up` set) or on |
+| `build_purchased_movie_groups` | Builds the movie player's lists: the scenarios that have movies bought (up to seven groups), each with its movies, and puts the cursor on the movie the grid's ... |
+| `build_purchased_sound_collection_rows` | Builds the sound player's list of the music and voices bought, and puts the cursor on the one the grid's cursor was on, with four lines shown |
+| `draw_collection_grid_of_sixteen` | Draws the COLLECTION grid: the list's tabs, its name, the scroll bar, the blinking cursor, and sixteen cells (two rows of eight) from the first row shown |
+| `draw_collection_category_tabs` | Draws the five list tabs, dim, then the chosen list's tab lit |
 
 ### [collection_f2.c](collection_f2.c)
 

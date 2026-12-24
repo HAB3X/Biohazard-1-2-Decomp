@@ -8,7 +8,7 @@
 #include "netwk_front.h"
 #include "syssave.h"
 
-extern u8 D_005FFF41[], D_005FFF94[];
+extern u8 gNetPasswordBoxOn[], gNetAreaCount[];
 extern s8 D_0062E243[];
 extern s8 D_0062E244[];
 extern s8 D_0062E659[];

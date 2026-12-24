@@ -252,9 +252,9 @@ void refresh_joined_room_directory(u8 *b) {
         w->step3++;
         snapshot_area_data_block(cnLbc_CheckInFloorOrder(2), &list);
         *(u8 *)gNetAreaList = list.data[0];
-        D_005FFF41[0] = list.data[1];
-        D_005FFF94[0] = list.data[2];
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        gNetPasswordBoxOn[0] = list.data[1];
+        gNetAreaCount[0] = list.data[2];
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
             r = &gNetAreaList[i];
             strcpy(r->name, s->name);
@@ -1776,7 +1776,7 @@ void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
             o->x = 0x28;
             o->y = D_005E9C60[i];
         }
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             o = (NetWidget *)Widget_SpawnPicture(BY_GAME(0x49, 0x4D));
             if (o == NULL) {
                 return;
@@ -1891,7 +1891,7 @@ void JoinedRoom_DrawText(NetWidget *w) {
             } else {
                 draw_lobby_text(0x130, 0x72, 0, D_005DE264[D_005FFF92[0]][0]);
             }
-            for (i = 0, n = D_005FFF94[0], k = 0; k < n; k++, i++) {
+            for (i = 0, n = gNetAreaCount[0], k = 0; k < n; k++, i++) {
                 memset(buf, 0, sizeof(buf));
                 r = &gNetAreaList[i];
                 y = (k + 2) * 0x1C + 0x56;

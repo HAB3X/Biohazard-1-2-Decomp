@@ -10,7 +10,7 @@ void RoomPlayers_TakeCount(NetResult res);
 void ChatLog_AddMessage(char *, char *, char *, s32, s32, s32, s32);
 extern s32 D_0064C69E[];
 extern u8 D_0064C6E0[];
-void func_00557770(void);
+void Cnet_SendAfterEchoTest(void);
 extern u8 D_0064C4E8[];
 void Lbs_AnswerMatchRecord(void);
 extern s8 D_0064C69C[];

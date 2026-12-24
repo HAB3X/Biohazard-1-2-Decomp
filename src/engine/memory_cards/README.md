@@ -94,19 +94,19 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `Card_SetUpScreenF2` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
-| `Card_SetUpScreen` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
-| `SaveScreen_Overwrite` | Saves over what is on the card: takes the card's extra sections over first, asks before writing or formatting |
-| `SaveScreen_LoadTakeOver` | Loads the save from the card and, after asking, takes its extra sections over |
+| `Card_SetUpScreen` | Opens a memory card screen (File 1): clears the card screens' work (in a part of the work memory that depends on whether a game is running), splits it into its ... |
+| `SaveScreen_Overwrite` | File 2's save that writes over what is on the card |
+| `SaveScreen_LoadTakeOver` | File 2's load that takes over the card's extra sections: it reads the save from the card and, after asking, takes its extra sections into the game |
 | `SaveScreen_RunF2` | File 2's save screen runner, once a frame: first picks the screen for the work's mode (0 to 5) and kind and shows the card message and the yes/no choice, then ... |
-| `SaveScreen_Run` | File 1's save screen runner, once a frame: first picks the screen for the work's mode (0 to 4) and kind, then runs it; returns 0 when the screen ends |
-| `SaveScreen_CheckMemoryCard` | Save-data screen, mode 0 (boot): check the memory card in slot 1 |
-| `SaveScreen_Loading` | Screen 3: loading: reads the save, asks, loads it and takes it in |
-| `SaveScreen_LoadAndRewrite` | File 1's screen 7: checks the card and loads the save |
-| `SaveScreen_LoadFromSelect` | File 1's screen 6: loads the save from the select screen |
+| `SaveScreen_Run` | File 1's memory card screens, once a frame |
+| `SaveScreen_CheckMemoryCard` | The memory card check when the game starts (screen 1): it looks at the card in slot 1 and, when a save is there, loads it ("loaded" shows for 60 frames) |
+| `SaveScreen_Loading` | Screen 3 (both games), loading: checks the card, asks before loading, loads the save and takes it into the game (restore_loaded_save) |
+| `SaveScreen_LoadAndRewrite` | File 1's screen 7, from the select screen's suspended game question: checks the card and loads the save |
+| `SaveScreen_LoadFromSelect` | File 1's screen 6: the select screen's load |
 | `decide_button_pressed` | 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own |
-| `func_001C4810` | File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving): checks the card, asks, formats as needed, writes and signs the save ... |
-| `SaveScreen_LoadFlags` | Loads the flag block from the card and takes its flag sets over |
-| `SaveScreen_Rewrite` | Loads the save block from the card, asks, and writes it back |
+| `SaveScreen_SavingF2` | File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving) |
+| `SaveScreen_LoadFlags` | File 2: loads the flag block from the card and takes its flag sets into the game |
+| `SaveScreen_Rewrite` | File 2: loads the save block from the card, asks, and writes it back |
 | `draw_card_screen_message` | File 2's form of draw_card_message, for the card screen on show: it also takes the %t mark, and draws every line of the text that follows |
 | `draw_save_summary_panel` | Draws the panel about the save being asked about: who, what it holds, three comment lines and the play time |
 | `SaveScreen_AskQuitUnsaved` | File 1's screen 8: asks whether to leave without saving |

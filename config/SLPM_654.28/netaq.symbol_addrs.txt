@@ -156,3 +156,7 @@ gRoomPlayers = 0x00825810;
 gChosenAccount = 0x008B8EE0; // guess
 gBadLobbyServers = 0x008B8F00; // guess
 gSignInUrl = 0x008B5BCC; // guess
+gMatchEntryId = 0x008B90A8; // guess
+gMatchEntryKind = 0x008B90AA; // guess
+gMatchEntrySub = 0x008B90A7; // guess
+gMatchRule = 0x008B90AB; // guess

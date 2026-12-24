@@ -8899,7 +8899,7 @@ D_002F87D1 = 0x00307F91;
 D_002F87DC = 0x00307F9C;
 D_002F87DE = 0x00307F9E;
 D_002F87E0 = 0x00307FA0;
-D_002F87F0 = 0x00307FB0;
+gVersionStamp = 0x00307FB0;
 // src: BEHAVIOUR fade.c declares Fade; FullFade_Step steps its level and is_fullscreen_fade_advancing tests .state
 gFullscreenFade = 0x00307FC0;
 // src: BEHAVIOUR fade.c declares AlphaFade; advance_both_fades steps it and Fade_StartColour sets its .active and .target

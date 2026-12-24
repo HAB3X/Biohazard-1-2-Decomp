@@ -15,7 +15,8 @@
 
 /* File 2's Menu_StartMovieIfEnabled: starts the main menu's background movie loop (Movie_StartOptionsLoop)
    unless feature 0xE is disabled.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Menu_StartMovieIfEnabledF2(void) {
     if (disabled_feature_query_zero(0xE) == 0) {
         Movie_StartOptionsLoop();
@@ -24,7 +25,8 @@ void Menu_StartMovieIfEnabledF2(void) {
 
 /* A screen's task step: step 0 clears the effect work and sets the screen up (func_00551840), step 1 runs it every
    frame (run_select_state_machineF2). The same shape as the select screen's load_then_run_select_screen.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Title_RunSelectTask(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -40,7 +42,8 @@ void Title_RunSelectTask(TitleWork *w) {
 
 /* A task step like Title_RunSelectTask's for another screen: step 0 sets it up (Title_ClearScreenWork), step 1
    runs it every frame (func_0055BC70).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00550C90(TitleWork *w) {
     switch (w->step) {
     case 0:
@@ -57,7 +60,8 @@ void func_00550C90(TitleWork *w) {
 /* The select screen, every frame: reads the pad, goes back to the title after 9000 idle frames, runs the step the
    screen is on (set-up, the scenario, character, partner, mode and difficulty steps, leaving) and restarts the
    background movie when it has run its length.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_select_state_machineF2(TitleWork *w) {
     SelectWork *s = *(SelectWork **)&D_0024B080;
 
@@ -112,8 +116,8 @@ void run_select_state_machineF2(TitleWork *w) {
         break;
     case 6:
         build_select_listsF2(w);
-        gBootInfoTitleCursor[0] = s->unk8550;
-        gBootInfo.flags = s->unk8554;
+        gBootInfoTitleCursor[0] = s->titleCursor;
+        gBootInfo.flags = s->bootFlags;
         load_event_list_to_addr(gOptionsWorkMemory[0] + 0x33F000);
         s->state++;
         s->sel = 0;
@@ -222,7 +226,8 @@ static void Wheel_Layout(SelectWork *w);
 /* Select step 8: choose a scenario on the wheel. File 2's twin of run_scenario_step: it draws through a render
    callback (draw_scenario_stepF2) instead of after each step, and its item list has a second page (state 6) for the
    scenarios Scenario_IsSpecial does not refuse.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 k;
@@ -408,7 +413,8 @@ turn:
 
 /* Lays the wheel out from the picked entry (those off screen hidden, the picked one in its own colour), and
    shows the entry before it when it reaches onto the screen. Static: Wheel_ShowEntries keeps w in t9 over it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Wheel_Layout(SelectWork *w) {
     UiElem *e;
     s32 i;
@@ -461,7 +467,8 @@ static void Wheel_Layout(SelectWork *w) {
 
 /* Fades element 0x24 or 0x25 (the scenario wheel's arrows) in, holds it and fades it out again, over and over; File
    2's twin of ScenarioWheel_FadeArrow.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x24 || n == 0x25) {
         switch (e->anim) {
@@ -504,7 +511,8 @@ void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
 
 /* Lays the wheel out, then shows entries 0x24 on for as many as there are, 0x23-0x3D, and hides 0x3E-0x63
    and the two fading ones (0x24, 0x25).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Wheel_ShowEntries(SelectWork *w) {
     s32 i;
     UiElem *e;
@@ -535,7 +543,8 @@ void Wheel_ShowEntries(SelectWork *w) {
 
 /* Fades element 0x18 or 0x19 (the character wheel's arrows) in, holds it and fades it out again, over and over; File
    2's twin of CharWheel_FadeArrow (whose elements are 0x17 and 0x18 in File 1).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x18 || n == 0x19) {
         switch (e->anim) {
@@ -579,7 +588,8 @@ void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
 /* Moves cursor cur back by step on pad bit 1 and forward on bit 2, within 0 to n - 1, and sounds when it moved; the
    same code
    as File 1's Title_MoveListCursor.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 
@@ -597,7 +607,8 @@ s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
 
 /* Moves cursor cur back by step on pad bit 4 and forward on bit 8, within 0 to n - 1, and sounds when it moved. File 1
    has no such function (its Title_MoveListCursorWrap wraps round at the ends).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cursor_MoveClamped(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 

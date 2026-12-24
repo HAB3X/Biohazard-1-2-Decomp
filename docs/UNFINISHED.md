@@ -54,7 +54,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,416 of the games' own 12,412 finished functions are readable (51.7%).
+Over the whole game: 6,423 of the games' own 12,412 finished functions are readable (51.7%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 
