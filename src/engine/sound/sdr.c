@@ -577,7 +577,12 @@ s32 makebuff_ext(u32 cmd, s32 len, s32 total) {
    2026-12-23 (ng-B): Code: Veronica X's sending_req (recvx-decomp ps2_snddrv.c, MIT; matched there) written with
    Outbreak's opcodes: the command re-read as s->id at each use, no group local, ranges as || chains: 299 aligned
    differences (300 before). The original keeps the command in v0 and lays its tests out in another order (the
-   0x30/0x70 group's ranges are compiler ranges, op - 0x39 < 3). */
+   0x30/0x70 group's ranges are compiler ranges, op - 0x39 < 3).
+   2026-12-24 (nm-2): the last test of each group as `if (...) return A; else return B;` (CVX's form: it gives the
+   original's join blocks) and s->id at each use: 235 of 243 words, every register the other way round (s in v1,
+   the command in a0; the original keeps s in a0 and copies the command from v0 before each call). Not changed by:
+   a command local (s32/u32), `op = s->id; op >>= 24;`, op as u32/s8/u8/s16, a copy of s, the callees static,
+   seven compiler builds x -O3/-O4, the optimiser switches (up to three of nine). */
 /* sending_req: sending request.
    Pack one queued command; its opcode says how many bytes it takes.
    Both games. */

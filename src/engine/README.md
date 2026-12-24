@@ -16,12 +16,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | [maths/](maths) | Angles, vectors and matrices | 109 |
 | [memory/](memory) | Handing out memory | 44 |
 | [memory_cards/](memory_cards) | Saving to and loading from memory cards | 83 |
-| [models_and_animation/](models_and_animation) | 3D models and how they move | 274 |
+| [models_and_animation/](models_and_animation) | 3D models and how they move | 276 |
 | [movies/](movies) | Playing the movies (CRI Sofdec) | 48 |
 | [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 195 |
-| [pictures_and_textures/](pictures_and_textures) | Pictures, textures and video memory | 79 |
+| [pictures_and_textures/](pictures_and_textures) | Pictures, textures and video memory | 80 |
 | [sound/](sound) | Sound effects and music | 107 |
-| [starting_up/](starting_up) | Starting the game, the options and running each frame | 315 |
+| [starting_up/](starting_up) | Starting the game, the options and running each frame | 316 |
 | [text/](text) | Fonts and writing text on the screen | 107 |
 
 Made by `tools/signs.py`.

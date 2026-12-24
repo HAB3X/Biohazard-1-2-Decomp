@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-131 bugs are marked so far.
+132 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -15,7 +15,8 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`engine/files_and_disc/hdd_install.c:373`](../src/engine/files_and_disc/hdd_install.c#L373) | `install_load_two_disc_files` | both | when hddrc.bin cannot be opened the step neither fails nor moves on (gcres.bin's failure ends the install with an error), so the install tries again every frame and its screen waits for ever. A real disc always has the file, so players never see it. Both games. |
 | [`engine/memory_cards/save_data.c:35`](../src/engine/memory_cards/save_data.c#L35) | `pack_card_timestamp` | both | the weekday formula needs January and February counted as months 13 and 14 of the year before; they aren't, so their weekdays come out wrong. File 1 only. |
 | [`engine/models_and_animation/enemyload.c:235`](../src/engine/models_and_animation/enemyload.c#L235) | `load_model_textures` | both | the texture array holds 6 entries, so a seventh id and the end mark -1 are written past its end. Both games. |
-| [`engine/models_and_animation/mesh_packets.c:1040`](../src/engine/models_and_animation/mesh_packets.c#L1040) | `flPS2SetMaterialData_sub_mult` | both | with a second texture, its mipmap addresses go to context 1's registers (0x34, 0x36) instead of context 2's (0x35, 0x37), so they replace the first texture's. Both games. |
+| [`engine/models_and_animation/mesh_packets.c:1039`](../src/engine/models_and_animation/mesh_packets.c#L1039) | `flPS2SetMaterialData_sub_mult` | both | with a second texture, its mipmap addresses go to context 1's registers (0x34, 0x36) instead of context 2's (0x35, 0x37), so they replace the first texture's. Both games. |
+| [`engine/models_and_animation/motionload.c:687`](../src/engine/models_and_animation/motionload.c#L687) | `load_door_skeleton_matrices` | both | the world matrix again, not b->pose: both outputs get the same 0x40 bytes |
 | [`engine/movies/movie_f2.c:173`](../src/engine/movies/movie_f2.c#L173) | `Msg_InsertTwoHeaders` | File 2 | the copy loop runs one time too many, so it also copies rest[j], which nothing set (the stack's old bytes), to the entry after the last moved one. The count is then set to 2, so the moved messages are not counted either. File 2 only. |
 | [`engine/movies/movie_f2.c:226`](../src/engine/movies/movie_f2.c#L226) | `Msg_InsertThreeHeaders` | File 2 | the same extra copy of the unset rest[j] as in Msg_InsertTwoHeaders, and a count of 3 below that leaves the moved messages out. |
 | [`engine/not_sorted_yet/helpers_own1_f2.c:759`](../src/engine/not_sorted_yet/helpers_own1_f2.c#L759) | `get_count_percents` | File 2 | meant to find the largest share, it keeps the last one larger than its neighbour before it. |

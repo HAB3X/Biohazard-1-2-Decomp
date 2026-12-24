@@ -458,7 +458,9 @@ void draw_sorted_skinned_part(DrawCb *cb);
 #ifdef NON_MATCHING   /* register allocation; logic follows the asm (172 aligned differences at level 4, 133 after a
    declaration climb; big-noc). 2026-12-24 (nm-4): 133 -> 124 with the part-range tests written `lo <= i && i < hi`
    (`i >= lo` puts the compare in a register; the original branches on $at as this form does); 96 with `glowed =
-   1` set after the glow part is queued */
+   1` set after the glow part is queued. nm-2: no part pointer (the original keeps i * 0x98 in $s5 and indexes the
+   parts each time) and the group's -1 test a statement of its own (with `|| == 0` the compiler merges both into one
+   unsigned compare). All of these together: 61. Left: obj and anim swap $s4/$s2, and what follows from it. */
 #include "ingame_decls.h"
 #pragma push
 /* match: level 4 is this draft's closest (172 aligned differences before the climb; 195 at the file's level 3) */
@@ -476,7 +478,6 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
     s32 h;
     u8 glowed;
     s32 k;
-    ModelPart *part;
     FlBone *b;
 
     flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
@@ -491,8 +492,10 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         flSetSkinTrans((FlBone *)*model->blocks);
     }
     for (i = 0; i < model->nparts; i++) {
-        part = &((ModelPart *)model->buf)[i];
-        if (part->group == -1 || part->group == 0 || shown[i] == 0) {
+        if (((ModelPart *)model->buf)[i].group == -1) {
+            continue;
+        }
+        if (((ModelPart *)model->buf)[i].group == 0 || shown[i] == 0) {
             continue;
         }
         if (anim != NULL && anim->alpha <= i && i < anim->alpha + anim->nalpha) {
@@ -554,11 +557,11 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             D_0023BCC8++;
             continue;
         }
-        for (k = 0; k < part->nmats; k++) {
-            flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[model->ids[part->mats[k]]]);
+        for (k = 0; k < ((ModelPart *)model->buf)[i].nmats; k++) {
+            flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[model->ids[((ModelPart *)model->buf)[i].mats[k]]]);
         }
-        if (part->lit) {
-            apply_part_render_state((RoomPart *)part, (s32 *)&color);
+        if (((ModelPart *)model->buf)[i].lit) {
+            apply_part_render_state((RoomPart *)&((ModelPart *)model->buf)[i], (s32 *)&color);
         } else {
             set_model_render_defaults();
         }
@@ -2144,7 +2147,9 @@ void Effect_Draw(void *e0);
 #ifdef NON_MATCHING   /* 200 aligned differences (big-noc; 273 before a declaration climb; builds and levels: 266 at
    best). No donor above 0.23. 2026-12-24 (nm-4): 191 with the frame's part read through def->model again (the
    original keeps def in s0 for it). Left: the original keeps 0.0f in $f20 across the calls (saved in the prologue)
-   and its frame is 0x10 bigger; a `zero` local, propagation or common subs off: no. */
+   and its frame is 0x10 bigger; a `zero` local, propagation or common subs off: no. nm-2: 0.0f is held from the
+   texture-matrix if/else down to the d[] = 0 stores, &d[1]/&d[2] in $s0/$s2; a `zero` local is folded away, with
+   opt_propagation off kept but used everywhere (250); level 4 and the switches: no. Both together: 182. */
 /* Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with
    its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the
    camera for 0x800 (upright for 0x1000), in the room's space for 0x4000.

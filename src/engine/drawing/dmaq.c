@@ -228,6 +228,16 @@ static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inIn
    The game also works out b * 4 again after the call and never shares &q->rd[b] between blocks. What in the
    source held the optimiser back is not found (not the asm form, not 3 compiler builds at 8 levels); the pragmas
    alone would be a trick. */
+/* 16 aligned differences (nm-2; 47 before): opt_propagation and opt_lifetimes off (a sweep over levels 3 and 4 and
+   up to three of nine optimiser switches; level 4 with the same switches 19). Left: b * 4 is kept in a saved register
+   across flPS2GetSystemBuffAdrs and &q->rd[b] and the 0xF0000000 mask are shared between blocks; the original works
+   them out again. A declaration climb: no better. 2026-12-24 (nm-2b): count[] volatile (as Monster Hunter 2's
+   DmaQueue has it) with levels 3/4 x the switches: 16 at best; MH2's flags (-O3,p, level 4, no switches): 61; every
+   MWCC build x 7 levels without the switches: 122. */
+#pragma push
+/* match: propagation and lifetimes off are this draft's closest */
+#pragma opt_propagation off
+#pragma opt_lifetimes off
 /* flPS2DmaInterrupt: Capcom's PS2 hardware code, DMA copy interrupt.
    The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry.
    Both games. */
@@ -307,6 +317,7 @@ s32 flPS2DmaInterrupt(s32 channel) {
     SYNC_EI();
     return 0;
 }
+#pragma pop
 
 #endif
 

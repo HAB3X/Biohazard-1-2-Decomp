@@ -104,18 +104,16 @@ void decode_movie_next_picture(u8 *dec) {
     }
 }
 
+/* match: one variable walks the buffers (the file's end, then each buffer aligned to 64 bytes in turn) */
 /* Loads picture id's file (gEffectMovieFileFmt) into the work area and lays out the movie's buffers after it.
    Both games. */
-#ifdef NON_MATCHING /* 51 words off, registers only: the movie pointer and the alignment mask swap */
 void load_effect_movie(s32 id) {
     char path[256];
     u8 *file;
-    u32 chain;
-    u32 out;
+    u32 next;
     s32 size;
-    u32 n;
     u32 work;
-    u32 b, c, d;
+    u32 n;
 
     gMovie = &gMovieWork;
     gMovie->textureAsset = D_0023BCB8;
@@ -125,8 +123,6 @@ void load_effect_movie(s32 id) {
     sprintf(path, gEffectMovieFileFmt, id);
     size = flFileLength(path);
     gfx_decode_image_dispatch(path, file, 1, size);
-    chain = ((u32)file + size + 0x3F) & ~0x3F;
-    out = (chain + 0x7F) & ~0x3F;
     gEffectMovieDecoder->stream = (u32)file;
     gEffectMovieDecoder->size = *(u32 *)(file + 4) - 8;
     gEffectMovieDecoder->pictureWidth = *(s16 *)(file + 8);
@@ -135,19 +131,21 @@ void load_effect_movie(s32 id) {
     gEffectMovieDecoder->frame = 0;
     gEffectMovieDecoder->width = gEffectMovieDecoder->pictureWidth >> 4;
     gEffectMovieDecoder->height = gEffectMovieDecoder->pictureHeight >> 4;
-    gEffectMovieDecoder->chain = chain;
-    gEffectMovieDecoder->out = out;
+    next = (u32)file + size;
+    next = (next + 0x3F) & ~0x3F;
+    gEffectMovieDecoder->chain = next;
+    next = (next + 0x7F) & ~0x3F;
+    gEffectMovieDecoder->out = next;
     n = gEffectMovieDecoder->pictureWidth * gEffectMovieDecoder->pictureHeight * 4;
     gEffectMovieDecoder->unk0 = 0;
-    b = (out + n + 0x3F) & ~0x3F;
-    gEffectMovieDecoder->unk30 = b;
-    c = (b + n + 0x3F) & ~0x3F;
-    d = (c + n + 0x3F) & ~0x3F;
-    gEffectMovieDecoder->unk34 = c;
-    gEffectMovieDecoder->unk3C = d;
+    next = (next + n + 0x3F) & ~0x3F;
+    gEffectMovieDecoder->unk30 = next;
+    next = (next + n + 0x3F) & ~0x3F;
+    gEffectMovieDecoder->unk34 = next;
+    next = (next + n + 0x3F) & ~0x3F;
+    gEffectMovieDecoder->unk3C = next;
     gMovieWork.active = 1;
 }
-#endif
 
 /* Starts DMA channel 4 (to the IPU) in chain mode from the tag at addr.
    File 1 only. */

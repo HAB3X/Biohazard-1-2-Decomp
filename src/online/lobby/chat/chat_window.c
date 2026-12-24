@@ -216,8 +216,12 @@ void Text_CensorEntry(u8 *text, s32 size) {
     }
 }
 
-/* 10 words short: the original leaves the delay slots after the kind tests empty (beqz/beq on kind followed by nop),
-   this compile moves the next instruction into them */
+/* 10 words short, 24 aligned differences (28 before nm-3b, 24 Dec: a match at the start of the text jumps straight
+   to the length step, `goto found`, which leaves the first kind test's delay slot empty as the original does). Left:
+   the second kind test's delay slot (the original leaves it empty too); the end loop's and the masking loop's
+   counters take each other's registers (j and i swapped, or j for the masking loop: 24); the original enters the
+   outer loop through a copy of its test after the epilogue's first load (orig 0x19c; for, while, do-while in an if,
+   the load in the test: 24 to 36). */
 #ifdef NON_MATCHING
 #include "chat_window_decls.h"
 
@@ -240,15 +244,16 @@ void mask_dictionary_terms(char *text) {
             kind = 0;
             if (hit == text) {
                 kind = 2;
-            } else {
-                for (i = 0; D_00218290[i] != 0; i += 2) {
-                    if (hit[-2] == D_00218290[i] && hit[-1] == D_00218290[i + 1]) {
-                        kind = 1;
-                        break;
-                    }
+                goto found;
+            }
+            for (i = 0; D_00218290[i] != 0; i += 2) {
+                if (hit[-2] == D_00218290[i] && hit[-1] == D_00218290[i + 1]) {
+                    kind = 1;
+                    break;
                 }
             }
             if (kind != 0) {
+            found:
             len = strlen(word);
             textLen = strlen(text);
             if (kind != 2) {

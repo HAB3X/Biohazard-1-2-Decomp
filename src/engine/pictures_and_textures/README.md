@@ -73,14 +73,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `decode_effect_movie_picture` | Decodes the next picture of the playing movie when one is loaded |
 | `decode_movie_next_picture` | Decodes the movie's next picture through the IPU (first feeding the whole stream), waits for the picture's DMA, hands it on (store_decoded_picture_in_texture) ... |
+| `load_effect_movie` | Loads picture id's file (gEffectMovieFileFmt) into the work area and lays out the movie's buffers after it |
 | `start_movie_ipu_input_chain` | Starts DMA channel 4 (to the IPU) in chain mode from the tag at addr |
 | `release_effect_movie` | Releases the effect movie: frees its texture asset and clears its work |
 | `build_movie_ipu_ref_dma_chain` | A DMA chain at tag (written uncached) that sends size bytes from addr, at most 0xFFFF0 a link |
 | `start_movie_ipu_output_dma` | Starts DMA channel 3 (from the IPU) into addr for size bytes (counted in 16-byte quadwords) |
 | `peek_movie_ipu_byte` | Peeks the next byte of the IPU's input (an FDEC of no bits), then takes its eight bits off (File 1 only) |
 | `store_decoded_picture_in_texture` | Writes the decoded picture to the movie's texture, then flips the flag the next picture waits on |
-
-Drafts that do not match the game yet: `load_effect_movie`.
 
 ### [packet_tim2.c](packet_tim2.c)
 
