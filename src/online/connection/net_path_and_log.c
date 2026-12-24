@@ -26,8 +26,8 @@ s32 SlashToBackslash(char *path) {
 }
 
 /* InetDbgPrint: does nothing. It was the network code's log for the developers, emptied for the finished game; the
-   calls to it are still there. In: three numbers (seen: 1, 26 or 27, 1, and 1, 7, 0), then a text pattern and its
-   values.
+   calls to it are still there. In: three numbers (the calls seen pass 1, 26, 1 or 1, 27, 1 or 1, 7, 0; their use is
+   not known), then a text pattern and its values.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0030E460

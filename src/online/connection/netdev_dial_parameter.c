@@ -11,7 +11,8 @@
 
 
 /* _reset_dialtype: after a telephone modem call has failed, switches to the other way of dialling (tones or pulses)
-   for one more try. MyDialType is the way the player chose; Ppp_dial_param.flag is the way in use. Out: 0 when it
+   for one more try. MyDialType is the way the player chose; Ppp_dial_param.flag is the way in use. The ways are
+   numbered as in Sony's network settings (dialing_type): 0 tones, 1 pulses. Out: 0 when it
    switched; -1 when the other way has already been tried, so there is nothing left to try.
    Games: Both games.
    Versions: Japanese. */

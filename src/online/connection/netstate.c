@@ -6,9 +6,9 @@
 #include "capcom/net_state.h"
 #include "netstate_decls.h"
 
-/* CpInetTcpConnected: network layer, TCP connected.
-   Says whether the console is connected to the network right now. Out: 1 when connected, 0 when
-   not. The game's main loop asks it every frame, and the online screens before they send anything.
+/* CpInetTcpConnected: says whether the console is connected to the network right now (CpInet: network layer). Out: 1
+   when connected, 0 when not. The game's main loop asks it every frame, and the online screens before they send
+   anything.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235330

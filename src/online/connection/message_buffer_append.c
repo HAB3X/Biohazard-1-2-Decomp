@@ -11,10 +11,9 @@
 
 
 
-/* CngNet_MSG_Write: in-game network library, message write.
-   Adds bytes to the end of a network message that is being built. In: m, the message; src, the
-   bytes; n, how many. If they do not fit in the message's memory, it reports error 4, which ends the online game,
-   and adds nothing.
+/* CngNet_MSG_Write: adds bytes to the end of a network message that is being built (CngNet: in-game network library).
+   In: m, the message; src, the bytes; n, how many. If they do not fit in the message's memory, it reports error 4,
+   which ends the online game, and adds nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C760

@@ -106,15 +106,15 @@ extern CCnNetMsg mcs_recv_que[];
 /* stallFrames at which the session ends with error 0x10: 900 frames in File 1; in File 2 a variable that the
    server's timing message sets (450 until then). */
 #ifdef VERSION_F2
-extern s32 D_0024955C;
-#define MCSLS_STALL_LIMIT D_0024955C
+extern s32 gStallLimitFrames;
+#define MCSLS_STALL_LIMIT gStallLimitFrames
 #else
 #define MCSLS_STALL_LIMIT 900
 #endif
 /* The seconds a player may stay silent before mcsls_recv drops them: 20 in File 1; a variable in File 2. */
 #ifdef VERSION_F2
-extern f32 D_00249558;
-#define MCSLS_DROP_TIMEOUT D_00249558
+extern f32 gStallLimitSeconds;
+#define MCSLS_DROP_TIMEOUT gStallLimitSeconds
 #else
 #define MCSLS_DROP_TIMEOUT 20.0f
 #endif

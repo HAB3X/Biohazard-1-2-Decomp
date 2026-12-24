@@ -12,25 +12,28 @@
 #include "lb_bz23_decls.h"
 
 
-/* cnLbc_Set_NgServerId: notes that the lobby server just tried did not work, so it is not picked again. ("Ng" is "no
-   good".) The server's 20-byte id (D_008B8EE0) is added to the list of bad servers (D_008B8F00; D_0023C1E0 counts
-   them). The list holds 10; later ones are not kept.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* cnLbc_Set_NgServerId: notes that the lobby server just tried did not work, so it is not tried again ("Ng" is "no
+   good"; the name is Monster Hunter's). It adds the first 20 bytes of the chosen account's record (gChosenAccount:
+   the account screens copy the picked account there, its name first) to the list of ones that failed
+   (gBadLobbyServers; gBadLobbyServerCount counts them). The list holds 10; later ones are not kept.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005B5D70
 void cnLbc_Set_NgServerId(void) {
-    if (D_0023C1E0 < 0xA) {
-        memcpy(D_008B8F00[D_0023C1E0], D_008B8EE0, 0x14);
-        D_0023C1E0++;
+    /* Room in the list (10 at most): add this one. */
+    if (gBadLobbyServerCount < 0xA) {
+        memcpy(gBadLobbyServers[gBadLobbyServerCount], gChosenAccount, 0x14);
+        gBadLobbyServerCount++;
     }
 }
 
 /* Lobby_StartOver: takes the player back to the start of the online lobby after the link to the lobby server is lost
    or dropped on purpose. It resets the connection, stops the lobby's per-frame jobs, wipes the lobby screens' notes
-   (0xB8B4 bytes in File 1, 0x79F4 in File 2), and goes to lobby screen 3, the screen that connects to the lobby
-   server again. The mail screens, the results and rankings screens and the account screens call it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   (0xB8B4 bytes in File 1, 0x79F4 in File 2), goes to lobby screen 3, the screen that connects to the lobby
+   server again, and clears any fade of the screen (FrontEnd_ClearFade). The mail screens, the results and rankings
+   screens and the account screens call it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Lobby_StartOver(void) {
     LobbyConnect_Reset();
     clear_overlay_callback_pool();

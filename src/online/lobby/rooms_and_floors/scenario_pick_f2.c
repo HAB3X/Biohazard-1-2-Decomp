@@ -18,7 +18,11 @@
    There are 11 scenarios. A scenario is offered when the player's own records say it is unlocked and the lobby
    allows it, or when the lobby forces it on (two tables of bits, one bit a scenario). In: w, the lobby's notes:
    pick[1..11] gets the scenario's number or -1, picks the count, picked the cursor. The loop after it looks for the
-   first offered scenario; if none is found in 16 tries the cursor goes to 1.
+   first offered scenario, from scenario 1 up; if none is found in 17 tries the cursor goes to 1.
+
+   @bug: with no scenario offered, the search runs on past scenario 11 (to place 18), reading whatever the lobby's
+   notes hold after the list, and may put the cursor there. Its wrap-round (back to 11 below 1) can never happen,
+   as the place only counts up.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -30,6 +34,7 @@ void ScenarioPick_Fill(NetF2Work *w) {
 
     memset(w->pick, -1, sizeof(w->pick));
     w->picks = 0;
+    /* Offered: unlocked in the player's records and allowed here, or forced on by the lobby. */
     mask = D_00312758[0] >> 1;
     mask &= PlazaTable_GetScenarioMask(ClassInfo_by39[0] - 1);
     mask |= PlazaTable_GetScenarioMask2(ClassInfo_by39[0] - 1);
@@ -39,6 +44,7 @@ void ScenarioPick_Fill(NetF2Work *w) {
             w->picks++;
         }
     }
+    /* Find the first offered scenario (see the @bug above). */
     for (j = 1, k = 0; w->pick[j] < 0; ) {
         j++;
         if (j <= 0) {

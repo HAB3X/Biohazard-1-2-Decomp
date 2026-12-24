@@ -14,7 +14,7 @@ s32 input_confirm_pressed(void);
 s32 input_cancel_pressed(void);
 extern u8 gNetUsbKey[], gNetUsbMods[];
 typedef struct { u8 unk0[8]; u8 on; u8 unk9; s16 frames; } F2Timer;
-extern F2Timer f2_D_006AE420[];
+extern F2Timer gFriendTimers[];
 
 /* func_005CDE80's (the mail screens' texts) */
 void draw_tagged_text_default_font(u8 *text, f32 x, f32 y, f32 z);

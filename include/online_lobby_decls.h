@@ -24,7 +24,7 @@ extern u8 D_0062EBB0[];
 extern u8 gRoomMembers[];
 extern s16 gNetCountdown[];
 extern u8 D_008B5440[];
-extern char D_008B8EE0[];
+extern char gChosenAccount[];
 extern s32 D_008B90EC[];
 extern s8 f2_D_0062E23E[];
 extern s32 gBrowserResult;

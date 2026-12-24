@@ -14,6 +14,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `flPS2VramFullClear` | Wipes all of the graphics chip's memory to black, so nothing left over can flash up |
 | `flPS2DmaAddEndTag` | Starts a list of drawing commands by writing its heading (a "DMA tag") |
+| `flPS2VSyncCallback` | Declared to give back a number, as the console's code that calls it expects, though it gives back nothing |
 
 ### [dma_packets.c](dma_packets.c)
 
@@ -83,7 +84,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `flPS2CheckUV` | flPS2CheckUV: keeps a position inside a picture |
 | `flPS2ConvScreenY` | flPS2ConvScreenY: turns a height on the screen into the line the graphics chip uses |
-| `flPS2ConvScreenFY` | flPS2ConvScreenFY: the same as flPS2ConvScreenY for a height with a decimal point |
+| `flPS2ConvScreenFY` | flPS2ConvScreenFY: the same as flPS2ConvScreenY for a height with a decimal point: takes off the screen's offset, and halves the answer when the TV picture is ... |
 
 ### [flps2dma.c](flps2dma.c)
 
@@ -103,7 +104,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Gs_InitRenderState` | Puts the drawing settings back to their starting values |
+| `Gs_InitRenderState` | Puts the drawing settings (the "render state": how the graphics chip draws, such as how see-through things mix and what hides what) back to their starting ... |
 
 ### [flps2render_f2.c](flps2render_f2.c)
 
@@ -111,7 +112,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Gs_InitRenderState` | Puts the drawing settings back to their starting values |
+| `Gs_InitRenderState` | Puts the drawing settings (the "render state": how the graphics chip draws, such as how see-through things mix and what hides what) back to their starting ... |
 
 ### [gfxstate.c](gfxstate.c)
 
@@ -223,7 +224,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `Logo_Draw` | Logo_Draw: draws one of the three start-up pictures over the whole screen (the notices shown when the console is switched on) |
 | `Loading_DrawPictureThrice` | Loading_DrawPictureThrice: shows the small "Now Loading" picture in the bottom right corner (256 by 128 dots at 368, 320) and keeps it there for three frames, ... |
-| `Loading_DrawPicture` | Loading_DrawPicture: draws the "Now Loading" picture into the frame being built, once |
+| `Loading_DrawPicture` | Loading_DrawPicture: draws the "Now Loading" picture once, into the picture the game is drawing for the next frame, the same way and in the same place as ... |
 
 ### [ordering_table.c](ordering_table.c)
 

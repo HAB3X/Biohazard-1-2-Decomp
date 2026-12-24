@@ -47,14 +47,14 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: weapons | 0 | [2](unfinished/file2.md#game-weapons) | 0 | 22 | 14% |
 | Menus: in game | 0 | [4](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
 | Menus: inventory map and files | [22](unfinished/file1.md#menus-inventory-map-and-files) | [40](unfinished/file2.md#menus-inventory-map-and-files) | 23 | 228 | 40% |
-| Online: game session, keeping players in step | [1](unfinished/file1.md#online-game-session-keeping-players-in-step) | [12](unfinished/file2.md#online-game-session-keeping-players-in-step) | 2 | 55 | 27% |
+| Online: game session, keeping players in step | [1](unfinished/file1.md#online-game-session-keeping-players-in-step) | [12](unfinished/file2.md#online-game-session-keeping-players-in-step) | 2 | 55 | 29% |
 
 Another 10 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
 to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,371 of the games' own 12,412 finished functions are readable (51.3%).
+Over the whole game: 6,400 of the games' own 12,412 finished functions are readable (51.6%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

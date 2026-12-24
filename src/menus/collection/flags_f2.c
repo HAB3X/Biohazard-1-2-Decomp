@@ -9,8 +9,10 @@
 #include "menus_collection_f2_decls.h"
 #include "menus_title_screen_types.h"
 
-/* CollectionFlagsA_IsSet: says whether a mark is on in the first table of marks (D_003130D8). In: row, the table's
-   row; n, which mark. Out: 1 when on, 0 when off.
+/* CollectionFlagsA_IsSet: says whether a mark is on in the first table of marks (D_003130D8). Which unlocks the
+   marks stand for is not known yet. Each row is a run of 32-bit numbers, and each number holds 32 marks (one per
+   bit): mark n is in number n / 32, bit n & 31 (the remainder). In: row, the table's row; n, which mark. Out: 1 when
+   on, 0 when off.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionFlagsA_IsSet(s32 row, s32 n) {

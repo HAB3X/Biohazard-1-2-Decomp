@@ -370,7 +370,7 @@ extern unsigned int D_0023B218[];
 extern unsigned int D_0023B590[];
 extern unsigned int D_0023B598[];
 extern unsigned int D_0023B5A8[];
-extern char D_0023B5F8[];
+extern char gUrlSchemeList[];
 extern unsigned int D_0023B7C0[];
 extern unsigned int D_0023B7C8[];
 extern unsigned int D_0023B838[];
@@ -442,7 +442,7 @@ extern unsigned int D_00249518[];
 extern unsigned int D_00249540[];
 extern unsigned int D_00249548[];
 extern unsigned int D_00249550[];
-extern unsigned int D_00249558[];
+extern unsigned int gStallLimitSeconds[];
 extern unsigned int D_00249570[];
 extern unsigned int D_00249578[];
 extern unsigned int D_00249580[];
@@ -3538,7 +3538,7 @@ unsigned int D_00249550[2] = {
     (unsigned int)D_00242968, (unsigned int)D_002435C0,
 };
 
-unsigned int D_00249558[2] = {
+unsigned int gStallLimitSeconds[2] = {
     0x41F80000U, 0x000001C2U,
 };
 
@@ -3732,7 +3732,7 @@ unsigned int D_0024A7F8[16] = {
     0x0000A682U,
 };
 
-char D_0023B5F8[8] = "H%_";
+char gUrlSchemeList[8] = "H%_";
 
 unsigned int D_0023B7C0[2] = {
     0x00000001U, 0x005F85C0U,

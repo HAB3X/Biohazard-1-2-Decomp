@@ -18,7 +18,8 @@
    cutscenes ("messages" in this code) have up to 16 actors of their own, besides the players and enemies of the
    room. Each has a full actor record (0x11A0 bytes: everything the game keeps about one actor).
    `o` is the memory for 16 such records. When a cutscene is playing, the function tells the cutscene where they are
-   (gMsgWork.things), wipes each one, and sets each one's type byte to 10. When no cutscene
+   (gMsgWork.things), wipes each one, and sets each one's type byte to 10 (what kind
+   of actor type 10 is has not been read yet). When no cutscene
    is playing it does nothing. Nothing comes out.
    Games: Both games.
    Versions: Japanese. */

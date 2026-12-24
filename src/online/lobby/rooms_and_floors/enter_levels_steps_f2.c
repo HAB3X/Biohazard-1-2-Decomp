@@ -15,14 +15,15 @@
 
    What the player sees: an "entering" message for a moment, then the list of areas, or an error. When the game runs
    it: once a frame during this step. The steps (w->step3):
-     0  put the message up and start a 46-frame countdown
+     0  put the message up and start a countdown from 46 (0x2E), which lasts 47 frames
      1  count down
      2  ask the server to let the player in, and start the clock that gives up on a silent server
      3  wait for the answer (Levels_TakeEnterAnswer puts it in unk98F and moves to step 4)
      4  answer 1: go back to the lobby's first screen with every step at 0; answer 2: go on to screen mode 4
 
+   File 1 runs its plaza list here instead (PlazaList_RunTask).
    Games: File 2 only.
-   Versions: Japanese. File 1 runs its plaza list here instead (PlazaList_RunTask). */
+   Versions: Japanese. */
 void Lobby_StepEnterLevels(NetF2Work *w) {
     switch (w->step3) {
     case 0:

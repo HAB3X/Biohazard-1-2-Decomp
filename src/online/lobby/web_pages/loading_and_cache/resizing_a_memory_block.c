@@ -24,9 +24,9 @@ void BsMemFree(u8 *p);
    when it already divides by 16). It gets a new piece, copies the old contents across (as much as fits) and gives
    the old piece back. Out: the new piece; 0 when p is not one of the viewer's pieces or no memory is left.
 
-   @bug: the old piece is given back before its contents are copied. The copy still works because nothing else takes
-   the memory in between, so the player sees no fault. @bug: the size is rounded up before the test for size 0, so
-   that test can never be true: a size of 0 gets a 16-byte piece instead of giving p back.
+   @bug (a fault in the original code): the old piece is given back before its contents are copied. The copy still works
+   because nothing else takes the memory in between, so the player sees no fault. @bug: the size is rounded up before
+   the test for size 0, so that test can never be true: a size of 0 gets a 16-byte piece instead of giving p back.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

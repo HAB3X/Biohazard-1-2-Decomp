@@ -9,10 +9,9 @@
 #include "capcom/lbsys_g.h"
 
 
-/* Lb_shop_init: lobby code from Monster Hunter, shop set up.
-   Wipes the record of the four players of an online game before a new game is set up. The name is
-   Monster Hunter's, where this memory (lbShop) belongs to the lobby's shop; Outbreak keeps the game's four players
-   there (aq_shop.h).
+/* Lb_shop_init: wipes the record of the four players of an online game before a new game is set up (Lb: lobby code from
+   Monster Hunter). The name is Monster Hunter's, where this memory (lbShop) belongs to the lobby's shop; Outbreak keeps
+   the game's four players there (aq_shop.h).
    Games: File 1 JP/US only.
    Versions: Japanese. */
 // src: MH1 0x00536710

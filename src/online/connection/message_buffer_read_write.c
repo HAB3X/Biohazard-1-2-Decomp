@@ -12,12 +12,11 @@
 
 
 
-/* CngNet_MSG_Read: in-game network library, message read.
-   Reads the next bytes from a network message. In: m, the message; dst, where to put them; n, how
-   many. If fewer than n are left, the message is broken: it reports a serious error, which ends the online game (the
-   bytes are still copied).
+/* CngNet_MSG_Read: reads the next bytes from a network message (CngNet: in-game network library). In: m, the message;
+   dst, where to put them; n, how many. If fewer than n are left, the message is broken: it reports a serious error,
+   which ends the online game (the bytes are still copied). The error's number is 4 in File 1 and 3 in File 2.
    Games: Both games.
-   Versions: Japanese. the error's number is 4 in File 1 and 3 in File 2. */
+   Versions: Japanese. */
 // src: MH1 0x0022C7D0
 void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n) {
     if (m->wr < m->rd + n) {
@@ -31,8 +30,8 @@ void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n) {
     m->rd = m->rd + n;
 }
 
-/* CngNet_MSG_ReadTop: in-game network library, message read top.
-   Goes back to the start of a network message, so it can be read again from the beginning.
+/* CngNet_MSG_ReadTop: goes back to the start of a network message, so it can be read again from the beginning (CngNet:
+   in-game network library).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C850

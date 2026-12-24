@@ -14,11 +14,12 @@
 typedef struct { u8 unk0; u8 unk1; u8 unk2[2]; s8 unk4; u8 unk5[0x1D]; s16 unk22; } ObMark;
 
 /* switch_account_marker: picks the picture for the marker beside the chosen account in the lobby's account lists. It
-   runs every frame for the marker. In: m, the marker. The first frame (step 0) switches the marker on (unk1) and
-   moves to step 1 at once. Step 1 then chooses picture 0x1F or 0x1E each frame, by whether the chosen account's
-   entry in the table D_006A7CD0 is 0.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   runs every frame for the marker. In: m, the marker. The first frame (step 0, in unk4) switches the marker on
+   (unk1) and runs on into step 1 at once. Step 1 then chooses its picture (unk22) each frame: picture 31 (0x1F)
+   when the chosen account's entry in the table D_006A7CD0 is 0, else picture 30 (0x1E). What the table's entries
+   and the two pictures stand for is not known yet.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void switch_account_marker(ObMark *m) {
     NetLobbySel *sel = gLobbySelection;
 
@@ -26,6 +27,7 @@ void switch_account_marker(ObMark *m) {
     case 0:
         m->unk4++;
         m->unk1 = 1;
+        /* fallthrough: on into step 1 */
     case 1:
         if (D_006A7CD0[sel->unk6][0] == 0) {
             m->unk22 = 0x1F;

@@ -38,10 +38,11 @@ typedef struct BSSPRITE {
    x0, y0 and x1, y1, two opposite corners in screen dots; color, the colour.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
-// src: MH1 0x005E5E20 (BsDrawRectangle, which MH1 has and Outbreak does not link)
+// src: MH1 0x005E5E20 (Monster Hunter's BsDrawRectangle; Outbreak has the code but not that function)
 void Prim_DrawRect(f32 x0, f32 y0, f32 x1, f32 y1, u32 color) {
     BSQUAD q;
-    BsSetRenderState(1, 0);
+    /* Lights off, then fill the box. */
+    BsSetRenderState(RS_LIGHTING, 0);
     q.x = (s16)x0;
     q.y = (s16)y0;
     q.x2 = (s16)x1;
@@ -59,10 +60,10 @@ void Prim_DrawSprite(s32 color, s32 tex, s32 x0, s32 y0, s32 x1, s32 y1, s32 u0,
     BSSPRITE s;
 
     set_blend_mode(4, 5);
-    Render_ApplyState(0x63, 0x10000);
-    Render_ApplyState(0x6C, 0);
+    Render_ApplyState(RS_TEX_FILTER, RF_TEX_NEAREST);
+    Render_ApplyState(RS_ZWRITE, 0);
     flReloadTexture(1, &tex);
-    Render_ApplyState(4, tex);
+    Render_ApplyState(RS_TEXTURE, tex);
     s.color = color;
     s.x = x0;
     s.y = y0;

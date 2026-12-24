@@ -31,7 +31,7 @@ void decode_ff_xor_message_string(u8 *src, u8 *dst);
 void split_text_at_tag(u8 *a, u8 *b, u8 *c);
 void Char_PlayVoiceStream(DrawObjFull *o);
 char *get_inventory_action_help_text_unchecked(s32 n);
-char *func_1C17D0(s32 kind);
+char *Character_GetName(s32 kind);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 char *get_alternate_character_name(s32 a);
 
@@ -58,7 +58,8 @@ extern u8 gItemModelShown[];
 /* Online session (mode 1) only: removes the two lines it showed before, then shows two new ones, one naming the
    player and one naming the item, centred by the item line's width. Nothing shows when the screen mode is 5 or 6.
    isGuest picks the other wording and skips the player's own notice refresh.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     u8 labelBuf[128];
     u8 itemName[128];
@@ -137,7 +138,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     }
     decode_ff_xor_message_string(srcText, itemName);
     if (gPlayers[slot].npcModel == 0) {
-        strcpy((char *)playerName, func_1C17D0(gPlayers[slot].character));
+        strcpy((char *)playerName, Character_GetName(gPlayers[slot].character));
     } else {
         charId = find_npc_model_name_index(gPlayers[slot].npcModel - 1);
         if (charId >= 0) {
@@ -181,7 +182,8 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
 
 /* Fills an item text record from an item entry: its id, its count or position, its name and its description. Items from
    0x2710 on belong to the room and take their text from its scene record; an item without text gets a stand-in name.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
     u8 *scene;
     u8 *entry;
@@ -274,7 +276,8 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
    Page 1 is the item screen with its file tabs; page 2 is not known (it plays a sound unless
    scenario_silences_map_close answers).
    Called by the item confirm screens, the file pages menu, the room change and the font code.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void close_status_menu(void) {
     Menu *m = &gMenu;
     s32 k = gGamePlayerNo[0];

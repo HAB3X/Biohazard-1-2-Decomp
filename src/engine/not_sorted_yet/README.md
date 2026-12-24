@@ -56,9 +56,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `Effect_ReleaseMovieF2` | Effect_ReleaseMovieF2: frees the memory of a movie that was shown as a special effect |
-| `func_0034A870` | func_0034A870: does nothing |
-| `func_0034E2F0` | func_0034E2F0: does nothing |
-| `func_0034E300` | func_0034E300: does nothing |
+| `func_0034A870` | func_0034A870: does nothing, and nothing in either game calls it or keeps its address: an empty function left in the game |
+| `func_0034E2F0` | func_0034E2F0: does nothing, and nothing in either game calls it or keeps its address: an empty function left in the game |
+| `func_0034E300` | func_0034E300: does nothing, and nothing in either game calls it or keeps its address: an empty function left in the game |
 
 ### [own1_f2.c](own1_f2.c)
 

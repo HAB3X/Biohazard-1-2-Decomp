@@ -19,7 +19,8 @@ extern UsbKbInfo gUsbKbInfo;
 
 /* UsbKb_IsConnected: USB keyboard, is connected.
    Asks whether a USB keyboard (used for typing chat online) is still plugged in. The keyboard
-   reader calls it before every read. In: port, which keyboard socket. Out: 0 when a keyboard is there; -1 when there
+   reader calls it before every read. In: port, which keyboard socket (the number of the
+   keyboard place, among those Sony's library knows of). Out: 0 when a keyboard is there; -1 when there
    is none or the question could not be asked. It asks Sony's keyboard library afresh each time.
    Games: Both games.
    Versions: Japanese. */

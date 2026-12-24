@@ -14,7 +14,7 @@ u32 D_00838830[12] = {
 };
 
 void (*D_00839460[12])() = {
-    func_007DA6E0, turn_actor_toward_reference_actor, dispatch_single_waypoint_action,
+    Partner_DoNothingF2, turn_actor_toward_reference_actor, dispatch_single_waypoint_action,
     Partner_RunMoveReason, run_single_actor_request_669340,
     Partner_StepUseItem, Partner_StepCombineItem,
     maintain_reference_interaction, request_reference_facing_669340,

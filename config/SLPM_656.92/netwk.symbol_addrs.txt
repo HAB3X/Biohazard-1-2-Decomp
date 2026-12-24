@@ -439,7 +439,7 @@ Room_TakeEnterLevelsAnswer = 0x005D3770; // type:func guess
 send_mail_to_targets = 0x005CECD0; // type:func
 // src: BEHAVIOUR same file: moves the screen's sub-step on
 advance_lobby_sub_step = 0x005AE320; // type:func
-// src: BEHAVIOUR online_results_and_rankings_short_f2.c: moves the file download's sub-step (D_006354A2) on
+// src: BEHAVIOUR online_results_and_rankings_short_f2.c: moves the file download's sub-step (gNetDownloadSubStep) on
 advance_download_sub_step = 0x00545B30; // type:func
 // src: BEHAVIOUR same code as the shared handler named in the row; File 2 had it under its address only
 add_nbsp_entity = 0x00581F20;  // type:func
@@ -671,3 +671,11 @@ gPlazaInfo = 0x0062CAE0;
 gChatText = 0x0062E354;
 // src: BEHAVIOUR the x of the mail list's id, name and number columns, plain and chosen (func_005CDE80 draws them)
 gMailListColumnX = 0x005EBDE8;
+RoomMake_OnRoomMadeAnswer = 0x005AA770; // type:func guess
+RoomMake_OnRoomSettingsAnswer = 0x005AA7C0; // type:func guess
+QuickEntry_OnRoomMadeAnswer = 0x005D2EA0; // type:func guess
+QuickEntry_OnRoomSettingsAnswer = 0x005D2EF0; // type:func guess
+gNetDownloadSubStep = 0x006354A2; // guess
+gFriendCheckId = 0x006AE410; // guess
+gFriendCheckSlot = 0x006AE418; // guess
+gMessageTagNames = 0x005EBE50; // guess

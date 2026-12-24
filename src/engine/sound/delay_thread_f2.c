@@ -15,8 +15,8 @@ typedef signed int s32;
 
 s32 SetAlarm(u16 time, void (*callback)(s32, u16, void *), void *common);
 
-/* SdrDelayThread: sound driver, delay thread.
-   Makes the sound code wait for a short time without holding the rest of the game up.
+/* SdrDelayThread: makes the sound code wait for a short time without holding the rest of the game up (Sdr: sound
+   driver).
 
    The game runs several jobs side by side ("threads"). This puts the calling job to sleep and sets an alarm that
    wakes it again (wake_thread_on_alarm, in sdr.c). In: time, how long, counted in the lines the TV draws (about

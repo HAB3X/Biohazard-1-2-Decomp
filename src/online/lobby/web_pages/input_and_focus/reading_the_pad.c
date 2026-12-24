@@ -11,8 +11,8 @@
 #include "netwk_browser.h"
 #include "reading_the_pad_decls.h"
 
-/* Browser_ReadPad: browser read controller.
-   Reads the controller for the lobby's web browser (the pages from Capcom's server that the online lobby shows).
+/* Browser_ReadPad: reads the controller for the lobby's web browser (the pages from Capcom's server that the online
+   lobby shows) (Pad: controller).
 
    When the game runs it. Once every frame while the browser is open, before the browser acts on the buttons.
 
@@ -24,7 +24,7 @@
      stickDir, stick2Dir    which way each stick points, as one of 16 directions round the circle, numbered the
                             opposite way round from the stick's own angle and starting a quarter turn from it
    Nothing goes in and nothing comes out.
-   Games: File 1 JP/US + File 2 only.
+   Games: Both games.
    Versions: Japanese. File 1's European disc has no online play. */
 void Browser_ReadPad(void) {
     s16 tilt;
@@ -53,7 +53,7 @@ void Browser_ReadPad(void) {
         }
     }
     /* Its direction. The stick's angle is in radians (a full turn is about 6.28 of them); make it a number from 0
-       to 65535 a turn, rounded, keep the top four bits (16 directions), and count them back from 4. */
+       to 65535 a turn, rounded, keep its first hex digit (>> 12: 16 directions), and count them back from 4. */
     angle = 0.5f + 65536.0f * gPadInputPorts->right.rad / kTwoPi;
     gBrowserWork->stickDir = (u8)(4 - ((u32)(u16)angle >> 12)) & 0xF;
     /* The left stick, the same way. */

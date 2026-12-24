@@ -11,18 +11,17 @@
 
 s32 CpInetTcpDelete(s32 *sock);
 
-/* CpInetTcpAbort: network layer, TCP abort.
-   Cuts one internet connection off at once, without the polite goodbye a normal close sends. In:
-   sock, the connection's number. Out: the network program's answer; below 0 is a failure.
+/* CpInetTcpAbort: cuts one internet connection off at once, without the polite goodbye a normal close sends (CpInet:
+   network layer). In: sock, the connection's number. Out: the network program's answer; below 0 is a failure.
    Games: Both games.
    Versions: Japanese. */
 s32 CpInetTcpAbort(s32 sock) {
     return common_error((s16)Ave_TcpAbort((s16)sock));
 }
 
-/* CpInetTcpDelete: network layer, TCP delete.
-   Frees an internet connection's slot after it has been closed. In: sock, where the connection's
-   number is kept; it is always set to -1 ("no connection") afterwards. Out: 0, or a failure number (below 0).
+/* CpInetTcpDelete: frees an internet connection's slot after it has been closed (CpInet: network layer). In: sock,
+   where the connection's number is kept; it is always set to -1 ("no connection") afterwards. Out: 0, or a failure
+   number (below 0).
    Games: Both games.
    Versions: Japanese. */
 s32 CpInetTcpDelete(s32 *sock) {
@@ -48,8 +47,8 @@ void http_wait_thread(void) {
     CpInetDelayThread(0x40);
 }
 
-/* CpInetHttpSignalThread: network layer, HTTP signal thread.
-   Waits 64 ticks to let the web page fetcher's own job have a turn.
+/* CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws), so the web page fetcher's own
+   job gets a turn while this one sleeps (CpInet: network layer).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002378C0

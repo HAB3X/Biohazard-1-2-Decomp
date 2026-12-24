@@ -11,8 +11,8 @@ void Font_SetSlotColours(s32, s32, u32, u32, u32);
 
 /* Browser_InitTextColors: sets up the colours of a lobby web page's text. The font can hold 16 colour sets at a
    time. This fills the first two: white, and near-black (0xFF000001), and marks them in use.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Browser_InitTextColors(void) {
     gBrowserWork->colors[0].used = 1;
     gBrowserWork->colors[0].color = -1;
@@ -26,12 +26,13 @@ void Browser_InitTextColors(void) {
 
 /* Browser_ColorSlot: finds the font colour set for a colour a web page asks for, making one if needed.
 
-   In: color, the colour (0 counts as 1); flag, 1 for a second style of the colour. If a set with that colour and
-   flag exists, its number is the answer. Otherwise the first unused set from 2 to 15 is filled with the colour. Out:
-   the set's number, 0 to 15; 1 (the near-black set) when all 16 are taken.
+   In: color, the colour (0 counts as 1); flag, 1 for a style with all three of the letter's colours set to the
+   colour, 0 for one whose first colour is black and the other two the colour. If a set with that colour and flag
+   exists, its number is the answer. Otherwise the first unused set from 2 to 15 is filled with the colour (font colour
+   slot number set + 13). Out: the set's number, 0 to 15; 1 (the near-black set) when sets 2 to 15 are all taken.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 u8 Browser_ColorSlot(s32 color, s32 flag) {
     u8 k;
     u8 i;
@@ -47,7 +48,9 @@ u8 Browser_ColorSlot(s32 color, s32 flag) {
             return k;
         }
     }
-    /* match: the slot number is read into an int in the loop test; the palette number below is made from that. */
+    /* No such set yet: take the first unused one from 2 up.
+       match: the set's number is copied into a whole number (slot) in the loop test, and the font colour slot below
+       is worked out from that copy. */
     for (i = 2; (slot = i) < 16; i++) {
         if (gBrowserWork->colors[i].used == 0) {
             gBrowserWork->colors[i].used = 1;

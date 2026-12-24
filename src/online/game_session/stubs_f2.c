@@ -6,7 +6,8 @@
 #include "online_game_session_decls.h"
 
 /* Passes its four arguments on to Result_FormatRecordLinesFromTexts.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Result_FormatRecordLines(AQRESULT *r, char *a, char *b, char *c) {
     Result_FormatRecordLinesFromTexts(r, a, b, c);
 }
@@ -15,7 +16,8 @@ void Result_FormatRecordLines(AQRESULT *r, char *a, char *b, char *c) {
    the words from the current language's text table (func_1C1F40) and the item names from lookup_item_label
    (func_5947C0 here): the time (hours, at most 99, and minutes) and what happened, by its id, with the names and
    map label it carries. Id 0 and ids over 39 write nothing.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, char *line3) {
     char label[64];
     u16 h;
@@ -57,7 +59,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line1, D_007D7558, h, min, func_1C1F40(3), func_1C1F40(4));
         } else {
-            sprintf(line1, D_007D7558, h, min, func_007D66D0(r->who), func_1C1F40(4));
+            sprintf(line1, D_007D7558, h, min, MatchPlayer_GetCharacterName(r->who), func_1C1F40(4));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line2, D_007D7568, label);
@@ -67,7 +69,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line1, D_007D7558, h, min, func_1C1F40(3), func_1C1F40(6));
         } else {
-            sprintf(line1, D_007D7558, h, min, func_007D66D0(r->who), func_1C1F40(6));
+            sprintf(line1, D_007D7558, h, min, MatchPlayer_GetCharacterName(r->who), func_1C1F40(6));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line2, D_007D7568, label);
@@ -77,7 +79,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line1, D_00824BC8, h, min, func_1C1F40(7));
         } else {
-            sprintf(line1, D_007D7580, h, min, func_1C1F40(8), func_007D66D0(r->who), func_1C1F40(9));
+            sprintf(line1, D_007D7580, h, min, func_1C1F40(8), MatchPlayer_GetCharacterName(r->who), func_1C1F40(9));
         }
         sprintf(line2, D_007D7590, func_1C1F40(10));
         copy_record_label_one_line(label, r->label);
@@ -88,7 +90,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line2, D_007D75A0, func_1C1F40(3), func_1C1F40(12));
         } else {
-            sprintf(line2, D_007D75A0, func_007D66D0(r->who), func_1C1F40(12));
+            sprintf(line2, D_007D75A0, MatchPlayer_GetCharacterName(r->who), func_1C1F40(12));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line3, D_007D7568, label);
@@ -97,7 +99,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line1, D_00824BC8, h, min, func_1C1F40(13));
         } else {
-            sprintf(line1, D_007D7580, h, min, func_1C1F40(14), func_007D66D0(r->who), func_1C1F40(9));
+            sprintf(line1, D_007D7580, h, min, func_1C1F40(14), MatchPlayer_GetCharacterName(r->who), func_1C1F40(9));
         }
         sprintf(line2, D_007D7590, func_1C1F40(10));
         copy_record_label_one_line(label, r->label);
@@ -108,7 +110,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->other) != 0) {
             sprintf(line2, D_007D75A0, func_1C1F40(3), func_1C1F40(16));
         } else {
-            sprintf(line2, D_007D75A0, func_007D66D0(r->other), func_1C1F40(16));
+            sprintf(line2, D_007D75A0, MatchPlayer_GetCharacterName(r->other), func_1C1F40(16));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line3, D_007D7568, label);
@@ -118,7 +120,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->other) != 0) {
             sprintf(line2, D_007D75A0, func_1C1F40(3), func_1C1F40(17));
         } else {
-            sprintf(line2, D_007D75A0, func_007D66D0(r->other), func_1C1F40(17));
+            sprintf(line2, D_007D75A0, MatchPlayer_GetCharacterName(r->other), func_1C1F40(17));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line3, D_007D7568, label);
@@ -127,7 +129,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line1, D_007D7558, h, min, func_1C1F40(3), func_1C1F40(18));
         } else {
-            sprintf(line1, D_007D7558, h, min, func_007D66D0(r->who), func_1C1F40(18));
+            sprintf(line1, D_007D7558, h, min, MatchPlayer_GetCharacterName(r->who), func_1C1F40(18));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line2, D_007D7568, label);
@@ -144,7 +146,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line2, D_007D75A0, func_1C1F40(3), func_1C1F40(12));
         } else {
-            sprintf(line2, D_007D75A0, func_007D66D0(r->who), func_1C1F40(12));
+            sprintf(line2, D_007D75A0, MatchPlayer_GetCharacterName(r->who), func_1C1F40(12));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line3, D_007D7568, label);
@@ -249,7 +251,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line1, D_007D7558, h, min, func_1C1F40(3), func_1C1F40(45));
         } else {
-            sprintf(line1, D_007D7558, h, min, func_007D66D0(r->who), func_1C1F40(45));
+            sprintf(line1, D_007D7558, h, min, MatchPlayer_GetCharacterName(r->who), func_1C1F40(45));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line2, D_007D7568, label);
@@ -290,7 +292,7 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
         if (MatchPlayer_HasCode(r->who) != 0) {
             sprintf(line2, D_007D75A0, func_1C1F40(3), func_1C1F40(52));
         } else {
-            sprintf(line2, D_007D75A0, func_007D66D0(r->who), func_1C1F40(52));
+            sprintf(line2, D_007D75A0, MatchPlayer_GetCharacterName(r->who), func_1C1F40(52));
         }
         copy_record_label_one_line(label, r->label);
         sprintf(line3, D_007D7568, label);
@@ -312,7 +314,8 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
 }
 
 /* File 2's get_network_auxiliary_flag_byte: always 0 (File 1's returns the byte its setter stored).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 NetAuxFlag_GetF2(void) {
     return 0;
 }

@@ -7,11 +7,11 @@
    Versions: Japanese. */
 #include "capcom/lbnet_proto.h"
 
-/* LobbyReq_ChatData: lobby request, chat data.
-   Sends a piece of chat data to another player through the lobby server (server command 0xF7).
-   The answer comes later, so the request takes one of the "waiting for the server" slots. In: to, the other player's
-   id; data and n, the bytes and how many; done, the function to call when the server answers. Out: the slot's
-   number, or -1 when every slot is taken and nothing was sent.
+/* LobbyReq_ChatData: sends some bytes of chat data to another player through the lobby server (the server's command
+   number 0xF7); what the bytes hold is up to the caller (Req: request). The answer comes later, so the request takes
+   one of the "waiting for the server" slots. In: to, the other player's id; data and n, the bytes and how many; done,
+   the function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and nothing was
+   sent.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00700FE0

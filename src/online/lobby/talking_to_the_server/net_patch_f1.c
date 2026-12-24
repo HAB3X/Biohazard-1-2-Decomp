@@ -7,11 +7,10 @@
 #include "capcom/lobby_net.h"
 
 
-/* cnLBS_Answer_PatchFinish: lobby server request, answer patch finish.
-   Tells the lobby server that an update to the game (a "patch") has finished downloading.
-   It sends server message 0x6125. Out: always 0.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+/* cnLBS_Answer_PatchFinish: tells the lobby server that an update to the game (a "patch") has finished downloading
+   (cnLBS: lobby server request). It sends server message 0x6125. Out: always 0.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH2 0x0070AFB0
 // src: MH1-SYM lobby 0x005ACF50
 s32 cnLBS_Answer_PatchFinish(void) {

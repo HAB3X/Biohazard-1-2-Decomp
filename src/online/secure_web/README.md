@@ -65,20 +65,20 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 
 | Function | What it does |
 |---|---|
-| `http_test_16` | http_test_16: one step of fetching a web page for the lobby, the step taken when the fetch is given up early |
+| `http_test_16` | http_test_16: one step of fetching a web page for the lobby, the step taken when the fetch is given up early (the name is Monster Hunter's: an ordinary step, ... |
 
 ### [lb_z10.c](lb_z10.c)
 
 | Function | What it does |
 |---|---|
 | `http_test_19` | http_test_19: step 19 of fetching a web page for the lobby: nothing to do but go on to the next step |
-| `http_test_20` | http_test_20: step 20, the last: marks the fetch as finished (the 2 in `used`), so the page can be shown |
+| `http_test_20` | http_test_20: step 20, the last: marks the fetch as finished (its "in use" value goes to 2: done), so the page can be shown |
 
 ### [lb_z121.c](lb_z121.c)
 
 | Function | What it does |
 |---|---|
-| `HttpTaskPush` | HttpTaskPush: gives back the notes of one finished web-page fetch, so they can be used for the next |
+| `HttpTaskPush` | HttpTaskPush: gives back the notes of one finished web-page fetch, so they can be used for the next: "push" puts them back on the pile of free notes (the name ... |
 
 ### [nethttp_table_data_f1.c](nethttp_table_data_f1.c)
 

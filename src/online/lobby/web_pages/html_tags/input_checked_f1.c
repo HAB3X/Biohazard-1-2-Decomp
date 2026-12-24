@@ -15,19 +15,19 @@
 /* read_input_checked_attribute: the lobby's screens are small web pages, read tag by tag. This handles the word
    CHECKED in an <INPUT> tag: the tick box or option being built starts ticked. In: cur and text, the reader's place
    in the page; neither is used. Out: always 0.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH2 0x00746280
 s32 read_input_checked_attribute(u8 **cur, u8 *text) {
     gHtml->input.checked = 1;
     return 0;
 }
 
-/* tagAct_140: web page, handle HTML tag 140.
-   Handles the closing ">" of an <INPUT ...> tag in a lobby web page: the input box is complete, so it is
-   added to the page's layout. Out: always 0. (140 is the tag's number in the reader's table.)
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+/* tagAct_140: handles the closing ">" of an <INPUT ...> tag in a lobby web page: the input box is complete, so it is
+   added to the page's layout (tagAct: web page, handle HTML tag). Out: always 0. (140 is the tag's number in the
+   reader's table.)
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH2 0x007462A0
 s32 tagAct_140(u8 **cur, u8 *text) {
     Layout_InputEnd();

@@ -12,8 +12,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsParseInitialize` | Gets the web page reader ready for a new page |
-| `BsParseCancel` | Stops the web page reader part-way through a page (the player left the page before it finished loading) |
+| `BsParseInitialize` | BsParseInitialize: gets the web page reader ready for a new page (Bs: lobby web browser) |
+| `BsParseCancel` | BsParseCancel: stops the web page reader part-way through a page (the player left the page before it finished loading) (Bs: lobby web browser) |
 
 ### [entities_in_text.c](entities_in_text.c)
 
@@ -39,7 +39,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsParseStart` | Starts reading a web page for the lobby's viewer, unless one is already being read |
+| `BsParseStart` | BsParseStart: starts reading a web page for the lobby's viewer, unless one is already being read (Bs: lobby web browser) |
 | `run_html_parser_slice` | run_html_parser_slice: reads a little more of the web page being loaded, without holding the game up |
 
 ### [tag_attributes.c](tag_attributes.c)

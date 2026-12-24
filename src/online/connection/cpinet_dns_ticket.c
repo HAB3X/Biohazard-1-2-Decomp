@@ -11,10 +11,9 @@
 
 
 
-/* CpInetDnsGetTicket: network layer, DNS get ticket.
-   Starts looking up a server's internet address from its name (a "DNS" lookup) and gives back a
-   ticket number to ask for the answer with. In: name, the server's name. Out: the ticket; -1 for any failure (the
-   two failure answers of the network program are both turned into -1).
+/* CpInetDnsGetTicket: starts looking up a server's internet address from its name (a "DNS" lookup) and gives back a
+   ticket number to ask for the answer with (CpInet: network layer). In: name, the server's name. Out: the ticket; -1
+   for any failure (the two failure answers of the network program are both turned into -1).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235AD0
@@ -30,9 +29,8 @@ s16 CpInetDnsGetTicket(char *name) {
     return r;
 }
 
-/* CpInetDnsReleaseTicket: network layer, DNS release ticket.
-   Gives a lookup ticket back when the answer has been read or is no longer wanted. In: id,
-   the ticket. Out: the network program's answer; -1 for any failure.
+/* CpInetDnsReleaseTicket: gives a lookup ticket back when the answer has been read or is no longer wanted (CpInet:
+   network layer). In: id, the ticket. Out: the network program's answer; -1 for any failure.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235B20

@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern char *D_0023B5F8[2]; /* "javascript:" */
+extern char *gUrlSchemeList[2]; /* "javascript:" */
 void BsUrlCopy_SS(char *dst, char *src);
 extern char *UrlSchemeList[]; /* "file://", "http://", "https://", "memory://", "lbs://", "afs://" */
 

@@ -65,8 +65,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `FriendTimers_Fill` | FriendTimers_Fill: starts the timers that keep the friend list up to date |
 | `FriendTimers_Find` | FriendTimers_Find: finds a friend in a list of 50 entries by id |
 | `FriendTimers_CountDown` | FriendTimers_CountDown: counts every running friend timer down by one frame |
-| `FriendCheck_SetNext` | FriendCheck_SetNext: notes which friend the server is to be asked about next, and raises the mark that a question is waiting |
-| `FriendCheck_Reset` | FriendCheck_Reset: puts the "ask about a friend" job back to its start |
+| `FriendCheck_SetNext` | FriendCheck_SetNext: notes which friend the server is to be asked about next (gFriendCheckId, gFriendCheckSlot), and raises the mark that a question is waiting ... |
+| `FriendCheck_Reset` | FriendCheck_Reset: puts the "ask about a friend" job (FriendCheck_Run, message_dialogs_f2.c) back to its first step, by clearing its 12 bytes of state ... |
 
 ### [lb_bz05.c](lb_bz05.c)
 
@@ -240,7 +240,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyReq_SearchUser` | Asks the lobby server where another player is (server request 0x6703), for the "find a user" screen |
+| `LobbyReq_SearchUser` | LobbyReq_SearchUser: asks the lobby server where another player is (the server's question number 0x6703), for the "find a user" screen (Req: request) |
 
 ### [write_mail_f2.c](write_mail_f2.c)
 

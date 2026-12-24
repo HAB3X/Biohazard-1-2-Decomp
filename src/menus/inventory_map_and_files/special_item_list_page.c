@@ -71,14 +71,16 @@ void update_special_item_list_page(void) {
             return;
         case MENULIST_STEP_SET_UP:
             /* Step 0: start with the highlight on the first row and the list not scrolled. D_00720BA4 is a mark all
-               three list pages set here; what reads it is not known. Nor is the use of unk3074 and unk3075. */
+               three list pages set here; what reads it is not known yet. Two more of the screen's values (unk3074,
+               unk3075, not named yet) go back to 0. */
             D_00720BA4[0] = 1;
             gUiScreen->unk3074 = 0;
             gUiScreen->unk3075 = 0;
             gUiScreen->row = 0;
-            /* How many items to list. disabled_feature_query_zero always answers 0 in the finished game, so the list
-               holds the items found (gWorldState.fileCount, which counts special items in spite of its name). The
-               other branch is a leftover: with switch 0x5B on, it would list all 260 special items. */
+            /* How many items to list. The developers' switch number 91 (0x5B) is always off in the finished game
+               (disabled_feature_query_zero answers 0 for every switch), so the list holds the items found
+               (gWorldState.fileCount, which counts special items in spite of its name). With the switch on, the
+               developers saw all 260 special items. */
             if (disabled_feature_query_zero(0x5B) != 0) {
                 gUiScreen->entryCount = SPECIAL_ITEM_TOTAL;
             } else {
@@ -109,12 +111,12 @@ void update_special_item_list_page(void) {
             /* repeat holds the directions pressed this frame, and again every so often while one is held down, so
                that holding up or down keeps the highlight moving. */
             repeat = menu->repeat;
-            /* match: the row and the scroll are written through pointers of their own, and the list's address is
-               cast to its own type; without both, the compiler keeps the values in other registers than the game
-               does. */
+            /* The row and the scroll are written through second names of their own (rowUp, scrollUp...).
+               match: without them, and the list's own type, the compiler keeps the values in other working places
+               of the processor than the game does. */
             if (repeat & CTRL_MENU_UP) {
                 /* Up: move the highlight up a row; on the top row, scroll the list up by one instead. Each plays
-                   the cursor sound. At the very top nothing happens. */
+                   the cursor sound. On the top row with the list already at its top, nothing happens. */
                 listUp = (UiScreen *)gUiScreen;
                 rowUp = &listUp->row;
                 if (listUp->row != 0) {

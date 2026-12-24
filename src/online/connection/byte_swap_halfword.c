@@ -8,8 +8,9 @@
 #include "online_connection_decls.h"
 
 
-/* CngNetSwapByteU16: turns a two-byte number round. The PlayStation 2 stores the low byte of a number first; the
-   network sends the high byte first. Every two-byte number sent or received goes through this. In: v, the number.
+/* CngNetSwapByteU16: turns a two-byte number round. A two-byte number is two bytes: the high byte holds the 256s,
+   the low byte the rest. The PlayStation 2 stores the low byte first; the network sends the high byte first. Every
+   two-byte number sent or received goes through this. In: v, the number.
    Out: the same two bytes in the other order.
    Games: Both games.
    Versions: Japanese. */

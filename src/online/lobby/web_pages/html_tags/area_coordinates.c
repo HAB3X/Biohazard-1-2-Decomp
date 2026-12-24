@@ -24,7 +24,8 @@
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 read_area_coords_attribute(char *tag) {
-    u8 value[272];      /* match: the frame holds 272 bytes, though only 256 are filled */
+    u8 value[272];      /* the attribute's text (256 bytes are filled)
+                           match: 272 bytes, as the original's working memory for it */
     s32 i;
     u16 n;
 
@@ -32,6 +33,7 @@ s32 read_area_coords_attribute(char *tag) {
     i = 0;
     n = 0;
     while (value[i] != 0 && value[i] != ',') {
+        /* A digit (':' is the character after '9'): add it on, then make room for the next. */
         if (value[i] >= '0' && value[i] < ':') {
             n += value[i] - '0';
             gHtml->area.coords[0] = n;

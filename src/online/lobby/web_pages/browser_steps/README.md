@@ -26,7 +26,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `Page_New` | Page_New: clears the lobby's web page viewer before a new page is loaded |
-| `BsSetRenderState` | Sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed to change (setting 1, and the background colour) |
+| `BsSetRenderState` | BsSetRenderState: sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed to change (the lights, RS_LIGHTING, and the ... |
 
 ### [frame.c](frame.c)
 
@@ -81,7 +81,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `skip_post_step_three` | skip_post_step_three: step 3: nothing to do but go on |
 | `skip_post_step_four` | skip_post_step_four: step 4: nothing to do but go on |
 | `wait_for_post_answer` | wait_for_post_answer: step 5: waits for the server's answer to the form that was sent, then ends the sending |
-| `wait_for_last_post_answer` | wait_for_last_post_answer: step 6: waits for the last answer, then closes the viewer as "failed" |
+| `wait_for_last_post_answer` | wait_for_last_post_answer: step 6: waits for the last answer, then closes the viewer as "failed". File 2 also notes that no answer is awaited any more ... |
 
 ### [starting.c](starting.c)
 
@@ -110,7 +110,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `wait_for_cancel_then_quit_one` | wait_for_cancel_then_quit_one: a step of closing the lobby's web page viewer |
-| `wait_for_cancel_then_quit_two` | wait_for_cancel_then_quit_two: the same step, noting the way it ended as 2 |
+| `wait_for_cancel_then_quit_two` | wait_for_cancel_then_quit_two: the same step after the page's cancel link, noting the way it ended as 2 (closed with cancel) |
 
 ### [waiting_for_the_page.c](waiting_for_the_page.c)
 

@@ -14,7 +14,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyReq_ChatData` | Sends a piece of chat data to another player through the lobby server (server command 0xF7) |
+| `LobbyReq_ChatData` | LobbyReq_ChatData: sends some bytes of chat data to another player through the lobby server (the server's command number 0xF7); what the bytes hold is up to ... |
 
 ### [chat_line_f2.c](chat_line_f2.c)
 
@@ -62,7 +62,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lb_mix_init_member` | Closes the lobby's chat window and empties its lines |
+| `Lb_mix_init_member` | Lb_mix_init_member: closes the lobby's chat window and empties its lines (Lb: lobby code from Monster Hunter) |
 
 ### [pl78.c](pl78.c)
 
@@ -78,6 +78,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `RoomRule_RequestChoiceName` | RoomRule_RequestChoiceName: asks the lobby server for the name of one choice of a room's rule (a rule such as "difficulty" has choices such as "easy" and ... |
-| `RoomRule_RequestChoiceValues` | RoomRule_RequestChoiceValues: asks the lobby server for the values that go with one choice of a room's rule (server request 0x660E) |
+| `RoomRule_RequestChoiceValues` | RoomRule_RequestChoiceValues: asks the lobby server for the settings behind one choice of a room's rule (the server's "rule control" question, number 0x660E); ... |
 
 Made by `tools/signs.py`.

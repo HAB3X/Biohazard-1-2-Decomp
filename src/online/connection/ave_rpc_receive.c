@@ -20,8 +20,8 @@
    970 bytes at most (AVE_TCP_CHUNK_MAX, the room in the shared block).
    Out: how many bytes were put in buf (0 when len is 0 or less); below 0 is a failure.
 
-   The (s16) casts and the second copy of the length (l) keep the numbers at 16 bits, as the original code did;
-   they change no result for the sizes used.
+   The lengths are kept as small whole numbers (from -32,768 to 32,767), with a second copy of the length (l), as
+   the original code does; for the sizes used this changes no result.
 
    Games: Both games.
    Versions: Japanese. */

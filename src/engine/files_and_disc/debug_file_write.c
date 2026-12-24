@@ -31,12 +31,12 @@ extern char gCdromPrefix[];     /* "cdrom0:" */
 extern char gCdromSuffix[];     /* ";1" */
 
 /* File_Write: writes a block of memory out as a file, for the developers. The finished game has no use for it; only
-   the log (flLogOut) calls it.
+   the log (flLogOut) calls it, by its name in the symbol list, flFileWrite (the #define above makes the two one).
 
    In: name, the file's name; buf and size, the bytes and how many. The name is put in capitals between the disc's
    prefix and suffix ("cdrom0:" ... ";1"). The file is made, or emptied if it exists, and the bytes written. The two
-   adxm calls keep the disc-reading code for sound out of the way meanwhile. Out: 1 when written; 0 when the file
-   could not be opened.
+   calls to the sound streamer (adxm, CRI's ADX sound code) keep its disc reading out of the way meanwhile. Out: 1 when
+   written; 0 when the file could not be opened.
 
    Games: Both games.
    Versions: Japanese. */

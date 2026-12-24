@@ -14,7 +14,7 @@ void flpad_ram_clear(u32 *dst, s32 size) {
     s32 rest = size & 3;
     u8 *b;
 
-    /* Whole groups of four bytes first, then the bytes left over (size & 3 is the remainder of dividing by 4). */
+    /* Whole groups of four bytes first, then the bytes left over (rest: what is left after dividing by 4). */
     for (i = 0; i < size / 4; i++) {
         *dst++ = 0;
     }

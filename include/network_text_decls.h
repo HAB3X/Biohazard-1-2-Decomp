@@ -22,7 +22,7 @@ s16 spacing;
 extern NcmPage D_005E5E90[]; /* the help pages and their lines, each list ended by a null pointer */
 extern NcmPage D_005E69E0[]; /* the same for the short pages */
 
-extern u32 D_005E6AA0[];      /* the text colours */
+extern u32 gNetTextColours[];      /* the text colours */
 extern char *D_005E6A88[];   /* the slot names ncm_str_disp_sub puts in for %s, %1 and %2 */
 extern char D_005F7F88[];    /* "%3d" */
 extern char D_005F7F90[];    /* a full-width % */

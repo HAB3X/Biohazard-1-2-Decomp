@@ -81,3 +81,4 @@ gResultsPointsTotal = 0x0038ADD4; // guess
 gResultsHeadingColour = 0x007EE7F4; // guess
 gResultsMarkedColour = 0x007EE7F8; // guess
 gResultsGreyColour = 0x007EE7FC; // guess
+Partner_DoNothingF2 = 0x007DA6E0; // type:func guess

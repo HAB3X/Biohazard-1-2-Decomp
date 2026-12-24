@@ -10,12 +10,12 @@
 #define gLobbyNet CnetSys_w
 #include "capcom/lobby_net.h"
 
-/* cnLBS_Read_LobbyCount: lobby server request, read lobby count.
-   Asks the lobby server how many lobbies there are (server request 0x6301). The answer comes
-   later, so the request takes one of the "waiting for the server" slots. In: onReply, the function to call when the
-   server answers. Out: the slot's number, or -1 when every slot is taken and nothing was sent.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* cnLBS_Read_LobbyCount: asks the lobby server how many lobbies there are (server request 0x6301) (cnLBS: lobby server
+   request). The answer comes later, so the request takes one of the "waiting for the server" slots. In: onReply, the
+   function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and nothing was
+   sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00703410
 s32 cnLBS_Read_LobbyCount(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
@@ -28,12 +28,11 @@ s32 cnLBS_Read_LobbyCount(void (*onReply)(NetMsg, NetMsg *)) {
     return -1;
 }
 
-/* cnLBS_Read_LobbyName: lobby server request, read lobby name.
-   Asks the lobby server for the name of one lobby (server request 0x6302). In: id, the lobby's
-   number; onReply, the function to call when the server answers. Out: the slot's number, or -1 when every slot is
-   taken and nothing was sent.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* cnLBS_Read_LobbyName: asks the lobby server for the name of one lobby (server request 0x6302) (cnLBS: lobby server
+   request). In: id, the lobby's number; onReply, the function to call when the server answers. Out: the slot's number,
+   or -1 when every slot is taken and nothing was sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007034E0
 s32 cnLBS_Read_LobbyName(u16 id, void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;

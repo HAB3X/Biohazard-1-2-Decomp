@@ -29,11 +29,13 @@ typedef struct {
    fast; the cancel button closes the list with a sound. When the game runs it: once a frame while the list is up.
    In: source, the screen's notes (its row count is read from them); list, this list's notes. Step 0 (first frame)
    sets the list to its top and works out how many rows there are and how many fit. Step 1, every frame: the button
-   held adds to or takes from `offset`, the part of a row scrolled so far. When offset passes 100 either way, the top
-   row moves by one and offset starts again. The list cannot go past its first or last row. Out: always 1.
+   held adds to or takes from offset, the part of a row scrolled so far, counted in hundredths of a row: 6 a frame
+   for up and down (lineHeight), 12 for left and right. When offset passes 100 either way, the top row moves by one
+   and offset starts again, so a row takes about 17 frames (about 9 with left or right). The list cannot go past its
+   first or last row. Out: always 1.
 
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 PagedList_Scroll(u8 *source, PagedList *list) {
     switch (list->step) {
     case 0:

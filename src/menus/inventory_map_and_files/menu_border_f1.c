@@ -31,48 +31,57 @@ s32 strlen(u8 *s);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8 *f);
 
 /* draw_menu_border: draws the black frame round the in-game menu: four solid black bars 16 dots thick along the top,
-   bottom, left and right of the 640 by 448 screen. Writing to the depth buffer is switched off while they are drawn
-   and back on after.
+   bottom, left and right of the 640 by 448 screen (screen places in dots, written in hex below: 0x280 is 640,
+   0x1C0 is 448, 0x1B0 is 432, 0x270 is 624, 0x10 is 16). The depth record (the graphics chip's note of how near each
+   dot is, which decides what hides what) is not written while the bars are drawn, so they hide nothing drawn later.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_menu_border(void) {
     ScreenRect r;
 
+    /* Stop writing depth, and set how the bars mix with what is behind them (blend mode 4, 5). */
     flSetRenderState(RS_ZWRITE, 0);
     set_blend_mode(4, 5);
+    /* The top bar: across the whole width, the top 16 dots. Colour 0xFF000000: solid black. */
     r.x0 = 0;
     r.y0 = 0;
     r.x1 = 0x280;
     r.y1 = 0x10;
     r.color = 0xFF000000;
     Sprite2D_DrawRectScreen(&r);
+    /* The bottom bar: the last 16 dots (432 to 448). */
     r.x0 = 0;
     r.y0 = 0x1B0;
     r.x1 = 0x280;
     r.y1 = 0x1C0;
     r.color = 0xFF000000;
     Sprite2D_DrawRectScreen(&r);
+    /* The left bar: the first 16 dots across, top to bottom. */
     r.x0 = 0;
     r.y0 = 0;
     r.x1 = 0x10;
     r.y1 = 0x1C0;
     r.color = 0xFF000000;
     Sprite2D_DrawRectScreen(&r);
+    /* The right bar: the last 16 dots across (624 to 640). */
     r.x0 = 0x270;
     r.y0 = 0;
     r.x1 = 0x280;
     r.y1 = 0x1C0;
     r.color = 0xFF000000;
     Sprite2D_DrawRectScreen(&r);
+    /* Depth writing back on. */
     flSetRenderState(RS_ZWRITE, 1);
 }
 
-/* show_item_use_message: after an item has been given to or used on someone, shows a line such as "<name> ..."
-   centred near the bottom of the screen.
+/* show_item_use_message: after an item has been given to or used on someone, shows a line with that character's
+   name followed by one of two of the menu's help texts, centred near the bottom of the screen. The texts' words are
+   not read yet.
 
-   In: o, the player's character; mode, 0 for one wording (the menu's help text 0x13) and anything else for the other
-   (0x16). The name is the chosen character's: the character's own name when no other was picked (the value at 0xBB4
-   is 0), else the picked partner's name. The line is centred, 10 dots a letter, at 380 down.
+   In: o, the character; mode, 0 for help text number 19 (0x13), anything else for number 22 (0x16). The name: the
+   character's own (by its character number, byte 0xB98) when it wears its own look (the look number at 0xBB4 is
+   0), else the name that goes with the other look (the look number minus 1). The line is centred, 10 dots a letter,
+   at 380 dots down.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -83,6 +92,7 @@ void show_item_use_message(u8 *o, u8 mode) {
     s32 x;
     s32 len;
 
+    /* The name: the character's own, or the one for its other look (empty when that look has no name). */
     if (sel == 0) {
         strcpy(name, get_default_character_name_unchecked(o[0xB98]));
     } else {
@@ -93,11 +103,14 @@ void show_item_use_message(u8 *o, u8 mode) {
             name[0] = 0;
         }
     }
+    /* Into the menu's line of text (D_00720890): a new line, then the name, then the text (pattern D_0070DC78). */
     if (mode == 0) {
         sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked(0x13));
     } else {
         sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked(0x16));
     }
+    /* Centre it on the 640-dot screen and show it at 380 down (0x17C); 0x5A (90) and 0x14 (20) are passed on as its
+       colour and size, by the names of create_text_message_unless_suppressed's inputs. */
     len = strlen(D_00720890);
     x = (0x280 - len * 10) / 2;
     create_text_message_unless_suppressed(7, x, 0x17C, 0x5A, 0x14, D_00720890);

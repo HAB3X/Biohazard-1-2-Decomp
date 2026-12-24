@@ -73,17 +73,18 @@ void queue_menu_background(s32 onlySpark) {
                 }
             }
             if (onlySpark == 1) {
-                /* Just the spark (the function has no name yet). */
+                /* Just the spark: func_006AAE20 (a draft not matched yet, files_and_map_f1.c) adds the frame's four
+                   small pictures to the list, among them the one for the virus level and the spark. */
                 func_006AAE20();
             } else {
-                /* Drift: move the pattern 2 steps a frame, wrapping round at 0x800. */
+                /* Drift: move the pattern 2 steps a frame, wrapping round at 2,048 (0x800). */
                 bg->scroll -= 2;
                 if (bg->scroll < 0) {
                     bg->scroll += 0x800;
                 }
                 /* Add the four layers to the list, then write the drift into the scrolling layer's picture
-                   position. When D_00281DB4 is 0 the drift is halved (what that switch is has not been worked
-                   out). */
+                   position (the second edge 6,144 steps, 0x1800, on from the first). When D_00281DB4 is 0 the
+                   drift is halved: 0 is the screen mode that draws half the lines (as files_and_map_2.c notes). */
                 for (i = 0, spr = D_006FF860; i < 4; i++, spr++) {
                     append_background_sprite(spr);
                 }
@@ -99,7 +100,8 @@ void queue_menu_background(s32 onlySpark) {
                     uv[2] = ((s64)v1 << 16) | 0x1800;
                 }
                 /* On the item pages (menu page 1; D_00723F9E is gMenu.page under its older name): the first page
-                   also gets its own extras and the spark, and every page gets the row of tabs along the top. */
+                   also gets its own extras (func_006AA210, not named yet) and the frame's small pictures, and every
+                   page gets the row of tabs along the top. */
                 if (gOpenMenuPage[0] == 1) {
                     switch (D_00723F9E[0]) {
                     case 0:

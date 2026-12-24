@@ -25,9 +25,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPADInitialize` | Switches the controllers on when the game starts |
-| `flPADDestroy` | Switches the controller code off (see tarPADDestroy) |
-| `flPADWorkClear` | Wipes the game's notes on what each controller is doing |
+| `flPADInitialize` | Switches the controllers on when the game starts, so the game can read the buttons |
+| `flPADDestroy` | Switches the controllers off: wipes the controllers' records and closes the link to them (tarPADDestroy) |
+| `flPADWorkClear` | flPADWorkClear: wipes the game's record of each controller (flpad_root: the buttons held and pressed, the sticks and the controller's kind), so no old button ... |
 | `flPADConfigSet` | flPADConfigSet: keeps a controller's settings and applies its three stick dead zones (how far a stick must move before it counts) |
 
 ### [input.c](input.c)
@@ -76,9 +76,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `tarPADDestroy` | tarPADDestroy: shuts the controller code down: wipes its notes and closes Sony's controller libraries (PADDeviceDestroy) |
+| `tarPADDestroy` | tarPADDestroy: shuts the controllers down: wipes the record of each controller (ps2PADWorkClear) and closes the link to them that Sony's ready-made controller ... |
 | `flPADConfigSetACRtoXX` | flPADConfigSetACRtoXX: sets a controller's "dead zones": how far a stick must be pushed before the game counts it as moved, so a worn stick that does not rest ... |
-| `ps2PADWorkClear` | Wipes the controller code's notes: each controller's state, what was read this frame and last frame, and the "nothing pressed" pattern |
+| `ps2PADWorkClear` | ps2PADWorkClear: wipes the record of each controller: its state, what was read this frame and last frame, and the "nothing pressed" pattern (a copy of how a ... |
 
 ### [usb_kbd.c](usb_kbd.c)
 
@@ -94,10 +94,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `UsbKb_WaitForKeyboard` | Set-up step 2, asks whether a keyboard is plugged in |
 | `UsbKb_Configure` | UsbKb_Configure: set-up step 3, tells the first keyboard how the game wants its keys |
 | `UsbKb_SetLeds` | UsbKb_SetLeds: set-up step 4, chooses who works the keyboard's lights (Num Lock, Caps Lock, Scroll Lock) |
-| `UsbKb_FinishSetup` | Set-up step 5, the last: marks the keyboard as ready, so read_usb_keyboard starts reading keys |
+| `UsbKb_FinishSetup` | UsbKb_FinishSetup: set-up step 5, the last: marks the keyboard as ready, so read_usb_keyboard starts reading keys (UsbKb: USB keyboard) |
 | `read_usb_keyboard` | read_usb_keyboard: reads the keys held on the USB keyboard this frame |
-| `UsbKb_RunSetupStep` | Runs the keyboard set-up's current step, while the game starts |
-| `UsbKb_SkipStep` | Set-up step 0, does nothing but go on to the next step |
+| `UsbKb_RunSetupStep` | UsbKb_RunSetupStep: runs the current step of the keyboard set-up, once a frame while the game starts (UsbKb: USB keyboard) |
+| `UsbKb_SkipStep` | UsbKb_SkipStep: set-up step 0, does nothing but go on to the next step (UsbKb: USB keyboard) |
 
 ### [vibe.c](vibe.c)
 

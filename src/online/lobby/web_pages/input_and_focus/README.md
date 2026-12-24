@@ -81,7 +81,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Browser_ReadPad` | Reads the controller for the lobby's web browser (the pages from Capcom's server that the online lobby shows) |
+| `Browser_ReadPad` | Browser_ReadPad: reads the controller for the lobby's web browser (the pages from Capcom's server that the online lobby shows) (Pad: controller) |
 
 ### [scrolling_and_pointer.c](scrolling_and_pointer.c)
 

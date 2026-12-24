@@ -27,7 +27,7 @@ s32 Mail_RequestSendF2(u8 *user_id, u8 *text, void (*onReply)(NetMsg, NetMsg *))
    is taken and nothing was sent.
    Games: File 2 only.
    Versions: Japanese. */
-// src: MH2 0x007067F0
+// src: MH2 0x007067F0 (the same shape as MH2's LobbyReq_Level1SetGroupInfo, with another request)
 s32 PersonalData_RequestSendF2(u8 *data, s32 len, void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
 
@@ -44,7 +44,7 @@ s32 PersonalData_RequestSendF2(u8 *data, s32 len, void (*onReply)(NetMsg, NetMsg
    -1 when every slot is taken and nothing was sent.
    Games: File 2 only.
    Versions: Japanese. */
-// src: MH2 0x007067F0
+// src: MH2 0x007067F0 (the same shape as MH2's LobbyReq_Level1SetGroupInfo, with another request)
 s32 Mail_RequestSendF2(u8 *user_id, u8 *text, void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
 

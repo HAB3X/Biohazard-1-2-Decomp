@@ -37,9 +37,8 @@ s32 read_image_alt_attribute(void *tag) {
     return 0;
 }
 
-/* tagAct_714: web page, handle HTML tag 714.
-   Handles ALT="..." in an <AREA> tag (a part of a picture that can be chosen): its text is kept. Out:
-   always 0.
+/* tagAct_714: handles ALT="..." in an <AREA> tag (a part of a picture that can be chosen): its text is kept (tagAct:
+   web page, handle HTML tag). Out: always 0.
    Games: File 2 only.
    Versions: Japanese. */
 s32 tagAct_714(void *tag) {
@@ -54,9 +53,8 @@ s32 ignore_tag_end(void) {
     return 0;
 }
 
-/* tagAct_191: web page, handle HTML tag 191.
-   Handles COLOR="..." in a <FONT> tag: the colour's name or number is kept as text for the layout to
-   read. Out: always 0.
+/* tagAct_191: handles COLOR="..." in a <FONT> tag: the colour's name or number is kept as text for the layout to read
+   (tagAct: web page, handle HTML tag). Out: always 0.
    Games: File 2 only.
    Versions: Japanese. */
 s32 tagAct_191(void *tag) {

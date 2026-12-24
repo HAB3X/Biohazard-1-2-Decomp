@@ -36,10 +36,12 @@ typedef struct {
    Capcom could send small fixes to the game through the online service. An update is a list of records, each saying:
    which program part ("overlay"), which address, and the new bytes to write there. In: id, the part just loaded.
    Nothing is done unless an update is loaded and it carries this game's key (so an update for another game or
-   version is refused). Each record for this part has its bytes copied into place (a record whose size has its top
-   bit set holds the address of the bytes instead of the bytes). Records are padded to 4 bytes. Last, FlushCache
-   makes the processor forget its remembered copy of the changed code. The update's name is also kept (D_002F87F0) if
-   it is later in order than the one kept.
+   version is refused). Each record for this part has its bytes copied into place. A record whose size has its
+   highest bit on (0x80000000 added) holds, in place of the bytes, where in memory to copy them from. Each record
+   then runs on to the next multiple of 4 bytes, so the next one starts there. Last, FlushCache makes the processor
+   forget its remembered copy of the changed code. When the update has any records, its name is also kept as the
+   game's version stamp (D_002F87F0: a date and time, set at start-up and sent to the lobby server) if it sorts
+   after the stamp kept (names are dates, so a later name is a newer update).
 
    Games: Both games.
    Versions: Japanese. */
@@ -55,6 +57,7 @@ void apply_overlay_patch(s32 id) {
     PatchSet *set = (PatchSet *)gUpdatePatchInfo;
     OverlayPatchHeader *h;
 
+    /* No update loaded: nothing to do. */
     if (set->loaded == 0) {
         return;
     }
@@ -62,19 +65,23 @@ void apply_overlay_patch(s32 id) {
     h = (OverlayPatchHeader *)p;
     n = h->count;
     p += sizeof(OverlayPatchHeader);
+    /* Not this game's update: refuse it. */
     if (strncmp(h->key, gPatchKey, 8) != 0) {
         return;
     }
+    /* Keep its name as the version stamp, if newer. */
     if (n != 0) {
         if (strncmp(D_002F87F0, set->name, 8) < 0) {
             strncpy(D_002F87F0, set->name, 8);
         }
     }
+    /* Each record: which part, where, how many bytes. */
     for (i = 0; i < n; i++) {
         ovl = ((PatchRec *)p)->ovl;
         dst = PS2_RAM(((PatchRec *)p)->addr);
         size = ((PatchRec *)p)->size;
         p += sizeof(PatchRec);
+        /* For this part: copy the bytes into place, from elsewhere in memory or from the record itself. */
         if (id == ovl) {
             if (size & 0x80000000) {
                 src = *(u8 **)p;
@@ -87,12 +94,16 @@ void apply_overlay_patch(s32 id) {
                     *dst++ = *p++;
                 }
             }
+        /* For another part: step over the record's bytes (or its 4-byte place). */
         } else if (size & 0x80000000) {
             p += 4;
         } else {
             p += size;
         }
-        p = (u8 *)((s32)(p + 3) / 4 * 4);   /* match: to the next 4 bytes; "& ~3" is shorter (tried) */
+        /* On to the next multiple of 4 bytes.
+           match: written as a divide and multiply by 4; "& ~3" is shorter (tried). */
+        p = (u8 *)((s32)(p + 3) / 4 * 4);
     }
+    /* Make the processor see the changed code. */
     FlushCache(0);
 }

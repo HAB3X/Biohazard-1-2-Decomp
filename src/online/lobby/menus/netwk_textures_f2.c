@@ -22,10 +22,11 @@ typedef struct {
 /* NetScreens_LoadTextures: loads the pictures the online screens are drawn from.
 
    They are packed together in one file on the disc (netwk.tex): nine pictures. Each is unpacked and kept as picture
-   number 0x4000 and up; one already loaded is used as it is. In: a, a list that gets the numbers of the first seven;
-   b, a list for the last two. If the file cannot be read, nothing is loaded. The scenario number is set to 0xFFFF
-   while loading (it is put back only if the file is missing). Last, it loads one more picture
-   (load_single_resource).
+   number 0x4000 (16,384) and up, the lobby's own range of picture numbers; one already loaded is used as it is.
+   In: a, a list that gets the numbers of the first seven; b, a list for the last two. If the file cannot be read,
+   nothing is loaded. The scenario number is set to 0xFFFF ("none") before the file is read and stays so; only when
+   the file is missing is the old number put back. Why the loader needs this is not known yet. Last, it loads one
+   more picture, the on-screen keyboard (load_single_resource).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -40,15 +41,19 @@ void NetScreens_LoadTextures(s32 *a, s32 *b) {
 
     buf = (u8 *)gOptions.workMemory;
     id = NETWK_TEXTURE_FIRST_ID;
-    /* match: the offset is added as a number; `buf + OFFSET` builds the constant next to the add */
+    /* The pictures are unpacked to a place further on in the work memory.
+       match: the offset is added as a plain number; written as buf + OFFSET the compiler builds it another way */
     out = (u8 *)((u32)buf + NETWK_TEXTURE_OFFSET);
     i = gOptions.scenario;            /* the scenario, put back if the file is missing */
     gOptions.scenario = 0xFFFF;
+    /* Read the packed file (its name is the text D_005F6C50). */
     strcpy(path, D_005F6C50);
     if (gfx_decode_image_dispatch(path, buf, NETWK_TEXTURE_FLAGS, 0) == 0) {
         gOptions.scenario = i;
         return;
     }
+    /* The file's list of where each picture starts, after its 8-byte heading. The first seven: unpack each and keep
+       its number in a. */
     entry = (F2PackEntry *)(buf + 8);
     for (i = 0; i < NETWK_TEXTURES_FOR_A; i++, id++) {
         lz_decompress_halfwords((u16 *)(buf + (entry++)->offset), (u16 *)out);
@@ -60,6 +65,7 @@ void NetScreens_LoadTextures(s32 *a, s32 *b) {
             *a++ = rescache_lookup_current(id);
         }
     }
+    /* The last two, the same way, into b. */
     for (; i < NETWK_TEXTURE_COUNT; id++, i++) {
         lz_decompress_halfwords((u16 *)(buf + (entry++)->offset), (u16 *)out);
         h = rescache_lookup_current(id);

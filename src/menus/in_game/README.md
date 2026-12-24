@@ -46,7 +46,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `update_three_digit_menu_glyphs` | update_three_digit_menu_glyphs: fills in the three digits of the dial menu |
+| `update_three_digit_menu_glyphs` | update_three_digit_menu_glyphs: fills in the three digits of the dial menu (a lock the player turns to a three-digit number), each frame it is open |
 | `update_code_menu_glyphs` | update_code_menu_glyphs: fills in the four places of the code lock menu |
 
 ### [hud_param_tables_f1.c](hud_param_tables_f1.c)

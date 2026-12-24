@@ -14,12 +14,11 @@
 #include "ave_tcp_send_decls.h"
 
 
-/* match: the pause between two parts of a long send is seven nops in the loop body; plain C has no way to ask for
-   them. */
+/* A tiny pause: seven "do nothing" instructions (nop) for the processor.
+   match: the original has seven nops in the loop body; plain C has no way to ask for them. */
 #define AVE_WAIT() __asm__ volatile ("nop\n nop\n nop\n nop\n nop\n nop\n nop")
 
-/* Ave_TcpSend: AVE TCP network module, TCP send.
-   Sends a run of bytes over one internet connection.
+/* Ave_TcpSend: sends a run of bytes over one internet connection (Ave: AVE TCP network module).
 
    What the player sees: nothing; this is how everything the game says to the server and the other players leaves
    the console.
@@ -29,7 +28,8 @@
    In: sock, the connection's number; buf, where the bytes are; len, how many.
    Out: the answer to the last piece sent; below 0 is a failure, and the rest is then not sent.
 
-   match: the wait between parts counts a volatile to 10000, which the compiler would otherwise remove.
+   Between two pieces it also counts to 10,000, doing nothing else, as a pause.
+   match: the count is kept in memory (volatile), or the compiler would leave the empty count out.
 
    Games: Both games.
    Versions: Japanese. */
@@ -53,8 +53,8 @@ int Ave_TcpSend(s16 sock, u8 *buf, s16 len) {
             n = len;
         }
         /* Put this piece (n bytes) in the shared block and ask the network program to send it. The 38 is the size
-           of the block's fixed front part, sent along with the data. SifRpcWork_arg1 is the second entry of
-           SifRpcWork.arg under a name of its own. */
+           of the block's fixed front part, sent along with the data. SifRpcWork_arg1 is the second of the call's
+           settings (SifRpcWork.arg[1]) under a name of its own; what it holds is not known yet. */
         p->tcpIo.len = n;
         memcpy(p->tcpIo.data, buf, n);
         SifRpcWork.arg[0] = 0;

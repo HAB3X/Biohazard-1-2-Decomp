@@ -17,12 +17,14 @@ int stockTitle(char *s);
 
 /* Page_New: clears the lobby's web page viewer before a new page is loaded.
 
-   It forgets the typed text, the old page's things, pictures and drawing commands, colours 2 to 15, the title, how
-   far the page was scrolled, and what the pointer was on. The page's view goes back to full size. The four
-   BsSetRenderState calls at the end do nothing: that function only passes on two other settings.
+   It forgets the typed text, the address being worked on, the old page's things, pictures and drawing commands,
+   colours 2 to 15, the title (back to the default, D_005F2F80), the count of pictures asked for, how far the page was
+   scrolled and where its view starts; the wait before styles show is set to 30 frames (styleWait). The page's view goes
+   back to full size. The four BsSetRenderState calls at the end do nothing: that function only passes on two other
+   settings.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007330C0
 void Page_New(void) {
     u16 i;
@@ -57,14 +59,13 @@ void Page_New(void) {
     BsSetRenderState(RS_TEX_FILTER, 0x10000);
 }
 
-/* BsSetRenderState: lobby web browser, set render state.
-   Sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed
-   to change (setting 1, and the background colour). Any other is ignored. In: state, which setting; value, its new
-   value. Out: the drawing code's answer, or 1 for an ignored setting.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* BsSetRenderState: sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed to
+   change (the lights, RS_LIGHTING, and the background colour) (Bs: lobby web browser). Any other is ignored. In: state,
+   which setting; value, its new value. Out: the drawing code's answer, or 1 for an ignored setting.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int BsSetRenderState(s32 state, u32 value) {
-    if (state != RS_BG_COLOR && state != 1) {
+    if (state != RS_BG_COLOR && state != RS_LIGHTING) {
         return 1;
     }
     return Render_ApplyState(state, value);

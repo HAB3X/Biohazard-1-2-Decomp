@@ -1,20 +1,24 @@
 /* BOTH GAMES | engine > controllers and keyboard > usbkb.c */
 /* A USB keyboard plugged into the console, for typing chat messages online. This file gets the keyboard ready, a
-   small step each frame while the game starts, and then reads the keys pressed. It works through Sony's keyboard
-   library (libusbkb).
+   small step each frame while the game starts, and then reads the keys pressed. It works through libusbkb, Sony's
+   ready-made code for USB keyboards ("the library" below).
 
-   The set-up steps, in the order of the table jtbl_00219060 (the step number is kept in localTaskNum):
+   The set-up steps at start-up, in the order of the step list jtbl_00219060 (a list of the step functions; the
+   current step's number is kept in localTaskNum):
      0 UsbKb_SkipStep         nothing; go on
      1 UsbKb_StartLibrary     start Sony's library
      2 UsbKb_WaitForKeyboard  is a keyboard plugged in?
      3 UsbKb_Configure        key repeat, key numbering, key layout, read mode
      4 UsbKb_SetLeds          who works the keyboard's lights
      5 UsbKb_FinishSetup      mark the keyboard ready
-   Every step takes the address of the step number, changes it (next step, or 0 when the set-up is over), and answers
-   1 while the set-up is still going and 0 when it is over, with or without a keyboard.
+   A keyboard plugged in later runs a second list, D_00219080, from read_usb_keyboard: 0 UsbKb_WaitForKeyboard,
+   1 UsbKb_SetLeds, 2 UsbKb_Configure, 3 UsbKb_FinishSetup (the lights before the settings, the other way round).
+   File 1 keeps that list in libraries/cri/sofdec/cri_sdk_tables_f1.c, followed by the library's name stamp.
+   Every step is given the step number, changes it (the next step, or 0 when the set-up is over), and answers 1 while
+   the set-up is still going and 0 when it is over, with or without a keyboard.
    Games: Both games.
-   Versions: Japanese. File 2 keeps its data at other addresses (the #define list below) and clears the read buffer
-   before each read. */
+   Versions: Japanese. File 2 keeps its data at other addresses (the #define list below) and clears its copy of the
+   last read before each read. */
 #include "common.h"
 #include "shared_decls.h"
 #include "f_sk_externs.h"
@@ -35,9 +39,6 @@ s32 sceUsbKbSetReadMode(s32 no, s32 a);
 #ifdef VERSION_F2   /* File 2's names for the read buffers and steps */
 #define D_00219080 D_0021FCC0
 #define localTaskNum D_0024AECC
-#define D_003225A0 D_0032FCE0
-#define D_003226C0 D_0032FE00
-#define D_00322590 D_0032FCD0
 #define D_00322598 D_0032FCD8
 #define D_0023BC98 D_0024AED8
 #define jtbl_00219060 jtbl_0021FCA0
@@ -49,28 +50,28 @@ extern UsbKbInfo gUsbKbInfo;
 
 typedef s32 (*KbStep)(s8 *step);
 extern KbStep jtbl_00219060[];  /* the start-up steps: UsbKb_SkipStep, UsbKb_StartLibrary, ... */
-extern KbStep D_00219080[];     /* the same without the first two steps (read_usb_keyboard runs it) */
+extern KbStep D_00219080[];     /* the steps for a keyboard plugged in later (read_usb_keyboard runs them) */
 
-/* sceUsbKbRead's data */
+/* What one read of the keyboard gives back (sceUsbKbRead). */
 typedef struct {
-    u32 led;
-    u32 mkey;
-    u32 len;            /* 0x8: key codes read */
-    u16 keycode[0x3E];  /* 0xC */
+    u32 led;            /* the lights that are on */
+    u32 mkey;           /* the modifier keys held (Shift, Ctrl and so on) */
+    u32 len;            /* 0x8: how many key numbers came back; 0 when no key is down */
+    u16 keycode[0x3E];  /* 0xC: the key numbers */
 } UsbKbData;            /* 0x88 */
 
-extern UsbKbData D_003225A0;
-extern u8 D_003226C0[];
-extern u8 D_00322590[];
-extern void *D_00322598[];
+extern UsbKbData gUsbKbRead;     /* where the library writes each read */
+extern u8 gUsbKbLastRead[];      /* a copy of the last read; the web browser looks at its first key for Escape */
+extern u8 gUsbKbKeys[];          /* the nine-byte answer read_usb_keyboard gives (8 bytes of room: see its @bug) */
+extern void *D_00322598[];       /* the word after gUsbKbKeys; each read writes D_0023BC98's place into it */
 extern s32 D_0023BC98;
 s32 sceUsbKbRead(s32 no, void *data);
 
 /* UsbKb_StartLibrary: set-up step 1, starts Sony's keyboard library.
 
-   In: step, the address of the set-up's step number.
+   In: step, the set-up's step number, which this step changes.
    Out: 1 and the next step when the library started. 0, with the step back at 0, when the set-up is over: the
-   library was already started, would not start, or says no keyboard can ever be connected.
+   library was already started, would not start, or has room for no keyboard at all.
 
    Games: Both games.
    Versions: Japanese. */
@@ -104,8 +105,8 @@ s32 UsbKb_StartLibrary(s8 *step) {
    Set-up step 2, asks whether a keyboard is plugged in.
 
    The question goes to the console's second processor and the answer comes back a little later, so this step can
-   take a few frames.
-   In: step, the address of the set-up's step number.
+   take a few frames: it stays on the same step until the answer is in.
+   In: step, the set-up's step number, which this step changes.
    Out: 1 while waiting for the answer, or with the next step chosen when a keyboard is there. 0, with the step back
    at 0, when asking failed or no keyboard is plugged in: the set-up is over.
 
@@ -121,7 +122,7 @@ s32 UsbKb_WaitForKeyboard(s8 *step) {
         *step = 0;
         return 0;
     }
-    /* Has the answer arrived (0), and was it a good one (r is 0)? */
+    /* Has the answer arrived, and was it a good one? If not, the step stays as it is and asks again next frame. */
     gUsbKbLastResult = sceUsbKbSync(0, &r);
     if (gUsbKbLastResult == 0) {
         if (r == 0) {
@@ -138,7 +139,7 @@ s32 UsbKb_WaitForKeyboard(s8 *step) {
 
 /* UsbKb_Configure: set-up step 3, tells the first keyboard how the game wants its keys.
 
-   In: step, the address of the set-up's step number.
+   In: step, the set-up's step number, which this step changes.
    Out: 1, with the next step chosen once all four settings were taken; if one was refused, the same step runs
    again next frame. 0, with the step back at 0, when the keyboard has been unplugged: the set-up is over.
 
@@ -148,21 +149,20 @@ s32 UsbKb_WaitForKeyboard(s8 *step) {
 s32 UsbKb_Configure(s8 *step) {
     s32 repeatSet, codeSet, layoutSet, readSet;     /* each call's answer: 0 is "done" */
 
-    /* status[0] is the first keyboard socket: 0 is nothing plugged in. */
+    /* The first keyboard socket (the first USB keyboard the library knows of): 0 is nothing plugged in. */
     if (gUsbKbInfo.status[0] == 0) {
         *step = 0;
         return 0;
     }
     /* A held key does not repeat by itself (wait 0, gap 0): the game does its own repeating. */
     repeatSet = sceUsbKbSetRepeat(0, 0, 0);
-    /* Keys come back as raw key numbers (type 0), not as letters. */
+    /* Keys come back as the keyboard's own key numbers, not as letters: the game turns them into letters itself. */
     codeSet = sceUsbKbSetCodeType(0, 0);
-    /* The key layout is number 1. D_0023BCA4 and D_0023BCA0 are written only here, with the same values as the two
-       calls after them, so they look like the game's own note of the layout and the read mode; nothing decompiled so
-       far reads them, so they keep their address names. */
-    D_0023BCA4 = 1;
+    /* The key layout is number 1. The game keeps its own note of the layout and the read mode (nothing decompiled so
+       far reads the notes back). */
+    gUsbKbLayout = 1;
     layoutSet = sceUsbKbSetArrangement(0, 1);
-    D_0023BCA0 = 0;
+    gUsbKbReadMode = 0;
     /* Read mode 0: the library's ordinary reading. */
     readSet = sceUsbKbSetReadMode(0, 0);
     if (repeatSet == 0 && codeSet == 0 && layoutSet == 0 && readSet == 0) {
@@ -173,8 +173,8 @@ s32 UsbKb_Configure(s8 *step) {
 
 /* UsbKb_SetLeds: set-up step 4, chooses who works the keyboard's lights (Num Lock, Caps Lock, Scroll Lock).
 
-   Mode 2 leaves the lights to Sony's library, which switches them as the lock keys are pressed.
-   In: step, the address of the set-up's step number.
+   The game uses only mode 2: the library switches the lights itself as the lock keys are pressed.
+   In: step, the set-up's step number, which this step changes.
    Out: always 1. The next step is chosen once the keyboard has confirmed the setting; until then this step runs
    again each frame.
 
@@ -195,9 +195,11 @@ s32 UsbKb_SetLeds(s8 *step) {
     return 1;
 }
 
-/* UsbKb_FinishSetup: USB keyboard, finish setup.
-   Set-up step 5, the last: marks the keyboard as ready, so read_usb_keyboard starts reading keys.
-   In: step, the address of the set-up's step number; it goes back to 0. Out: 0, the set-up is over.
+/* UsbKb_FinishSetup: set-up step 5, the last: marks the keyboard as ready, so read_usb_keyboard starts reading keys
+   (UsbKb: USB keyboard).
+   In: step, the set-up's step number; it goes back to 0. Out: 0, the set-up is over.
+   Both marks go up: gUsbKbReady stops read_usb_keyboard from running set-up steps, gUsbKbSetUp tells the rest of
+   the game a keyboard is ready.
 
    Games: Both games.
    Versions: Japanese. */
@@ -212,17 +214,19 @@ s32 UsbKb_FinishSetup(s8 *step) {
 
    What the player sees: the letters they type on a real keyboard appear in the chat box online.
    When the game runs it: every frame from the chat code. If a keyboard is plugged in after the game started, this
-   also runs the set-up steps for it, one a frame (from step 2: the library is already started).
+   runs the second set-up list for it instead (see the file's top), one step a frame.
    In: nothing.
-   Out: NULL (nothing) when there is no ready keyboard or no key is down. Otherwise the address of nine bytes: the
-   modifier keys held (Shift, Ctrl and so on), the lights that are on, then up to seven key numbers.
+   Out: nothing (NULL) when there is no ready keyboard or no key is down. Otherwise where to find nine bytes
+   (gUsbKbKeys): the modifier keys held (Shift, Ctrl and so on), the lights that are on, then up to seven key
+   numbers.
 
-   @bug: the nine bytes sit in an eight-byte space (D_00322590), so the seventh key number lands on the first byte
-   of the value stored after it (D_00322598). The player would notice nothing: that value is written again on
-   every read, before the keys.
+   @bug: the nine bytes sit in a space of eight, so the seventh key number lands on the first byte of the word
+   stored after it (D_00322598). The player notices nothing: this function writes that word again on every read,
+   before the keys, and nothing else is known to use it.
 
    Games: Both games.
-   Versions: Japanese. File 2 wipes its copy of the last read first, so old keys never show when nothing is read. */
+   Versions: Japanese. File 2 wipes its copy of the last read first, so a key from an old read never shows when
+   this read finds nothing. */
 u8 *read_usb_keyboard(void) {
     s32 result;
     s32 i;
@@ -232,9 +236,9 @@ u8 *read_usb_keyboard(void) {
         return NULL;
     }
 #ifdef VERSION_F2
-    memset(D_003226C0, 0, sizeof(UsbKbData));
+    memset(gUsbKbLastRead, 0, sizeof(UsbKbData));
 #endif
-    /* Not set up yet: do one set-up step instead of reading. */
+    /* Not set up yet (a keyboard plugged in late): do one step of the second set-up list instead of reading. */
     if (gUsbKbReady == 0) {
         D_00219080[localTaskNum](&localTaskNum);
         return NULL;
@@ -243,26 +247,28 @@ u8 *read_usb_keyboard(void) {
     if (usbKbConnectChk(0) == -1) {
         return NULL;
     }
-    /* Read the first keyboard, keep a copy of what came back, and wait for the read to finish. */
-    sceUsbKbRead(0, &D_003225A0);
-    memcpy(D_003226C0, &D_003225A0, sizeof(UsbKbData));
+    /* Read the first keyboard, keep a copy of what came back (the web browser uses it), and wait for the read to
+       finish. */
+    sceUsbKbRead(0, &gUsbKbRead);
+    memcpy(gUsbKbLastRead, &gUsbKbRead, sizeof(UsbKbData));
     sceUsbKbSync(0, &result);
     /* No key is down. */
-    if (D_003225A0.len == 0) {
+    if (gUsbKbRead.len == 0) {
         return NULL;
     }
-    /* Pack the answer: modifier keys, lights, then the first seven key numbers (copied last to first). */
+    /* Write the word after the answer first (the seventh key then lands on its first byte: the @bug above). Then
+       pack the answer: modifier keys, lights, then the first seven key numbers (copied last to first). */
     D_00322598[0] = &D_0023BC98;
-    D_00322590[0] = D_003225A0.mkey;
-    D_00322590[1] = D_003225A0.led;
+    gUsbKbKeys[0] = gUsbKbRead.mkey;
+    gUsbKbKeys[1] = gUsbKbRead.led;
     for (i = 6; i >= 0; i--) {
-        D_00322590[2 + i] = D_003225A0.keycode[i];
+        gUsbKbKeys[2 + i] = gUsbKbRead.keycode[i];
     }
-    return D_00322590;
+    return gUsbKbKeys;
 }
 
-/* UsbKb_RunSetupStep: USB keyboard, run setup step.
-   Runs the keyboard set-up's current step, while the game starts.
+/* UsbKb_RunSetupStep: runs the current step of the keyboard set-up, once a frame while the game starts (UsbKb: USB
+   keyboard).
    Out: 1 while the set-up is still going, 0 when it is over.
 
    Games: Both games.
@@ -272,8 +278,10 @@ s32 UsbKb_RunSetupStep(void) {
     return jtbl_00219060[localTaskNum](&localTaskNum);
 }
 
-/* UsbKb_SkipStep: USB keyboard, skip step.
-   Set-up step 0, does nothing but go on to the next step. Out: 1, the set-up is still going.
+/* UsbKb_SkipStep: set-up step 0, does nothing but go on to the next step (UsbKb: USB keyboard). Step 0 is also where a
+   finished set-up's number goes back to: if the set-up is run again, this step leads into step 1, which finds the
+   library started and ends it.
+   Out: 1, the set-up is still going.
 
    Games: Both games.
    Versions: Japanese. */

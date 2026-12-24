@@ -59,7 +59,7 @@ extern u8 func_006E6D20[];
 extern u8 EffectJob_EndAtOnce[];
 extern u8 func_006E6F20[];
 extern u8 func_006E7130[];
-extern u8 func_006E71D0[];
+extern u8 ItemJob_TakeItemAndSetFlag[];
 extern u8 func_006E7250[];
 extern u8 func_006E72F0[];
 extern u8 func_006E7510[];

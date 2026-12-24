@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern s8 D_006354A2[];
+extern s8 gNetDownloadSubStep[];
 
 #endif

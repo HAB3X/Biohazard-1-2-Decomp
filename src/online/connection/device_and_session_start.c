@@ -74,8 +74,8 @@ void CngNetMcsP2PInit(CNGP2P *p) {
 /* match: common subexpressions off: with them on, InetGame's two bytes are read once and kept in registers. */
 #pragma push
 #pragma opt_common_subs off
-/* CngSessionStart_online: in-game network library, session start online.
-   Starts the online game's session once the lobby server has put the players together.
+/* CngSessionStart_online: starts the online game's session once the lobby server has put the players together (Cng:
+   in-game network library).
 
    In: p, the link's notes. It starts the clocks, switches the online library on, notes how many players there are
    and which one this console is (InetGame's two bytes), sets the order of play, makes this console the host if it is

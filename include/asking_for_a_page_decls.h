@@ -9,7 +9,7 @@ extern char gUserIdField[]; /* "user-id" */
 extern char gConnectionIdField[]; /* "connection-id" */
 extern char *gBrowserAccount; /* the account: its user ID, and at 0x11 its connection ID */
 s32 BrowserForm_Add(char *name, char *value);
-extern char D_008B5BCC[]; /* MmbbData.sessionUrl */
+extern char gSignInUrl[]; /* MmbbData.sessionUrl */
 #ifdef VERSION_F2
 extern u8 gBrowserAwaitingAnswer;        /* cleared when a browser request answers, set while idle */
 #endif

@@ -29,14 +29,19 @@ s32 draw_tagged_text_line(s32 x, s32 y, char *s, s32 max) {
     s32 count;
     char *q;
 
+    /* Start at the given place and work through the text. */
     count = 0;
     set_active_font_cursor_xy(x, y);
     while (*s != 0) {
+        /* Not a tag: take the run of letters up to the next tag. */
         if ((p = copy_angle_tag_contents(s, text)) == NULL) {
             s = copy_font_char_run(s, text);
+            /* No letter limit: draw the whole run at once. */
             if (max == 0) {
                 draw_text_no_shadow(text);
             } else {
+                /* A limit: draw one letter at a time, counting, and stop at the limit. A letter takes 1 to 3
+                   bytes; classify_font_char_span says how many (its last two bits, & 3). */
                 p = text;
                 q = one;
                 while ((u8)*p != 0) {
@@ -53,6 +58,7 @@ s32 draw_tagged_text_line(s32 x, s32 y, char *s, s32 max) {
                     }
                 }
             }
+        /* A tag: it sets the colour of what follows. */
         } else {
             apply_color_tag_palette((u8 *)text);
             s = p;

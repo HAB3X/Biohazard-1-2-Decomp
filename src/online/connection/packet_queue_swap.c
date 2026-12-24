@@ -6,9 +6,8 @@
    Versions: Japanese. */
 #include "capcom/aqcmd.h"
 
-/* AQSwap: online packet queue, swap.
-   Swaps two entries of the list of network packets waiting to be sent. The sorting code uses it to put the
-   packets in order. In: a and b, the two places in the list.
+/* AQSwap: swaps two entries of the list of network packets waiting to be sent (AQ: online packet queue). The sorting
+   code uses it to put the packets in order. In: a and b, the two places in the list.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022F790

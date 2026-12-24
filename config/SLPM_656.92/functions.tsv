@@ -4663,7 +4663,7 @@ game	006E6D20	122	func_006E6D20	left	588F20 58EB60 65F600 65FB50 5890F0 5433F0 5
 game	006E6F10	2	EffectJob_EndAtOnce	C	58E1A0
 game	006E6F20	132	func_006E6F20	left	5433F0 5B2C80 5B27E0 58E1A0
 game	006E7130	37	EffectJob_StartListedEffects	C	5B14E0 58E1A0
-game	006E71D0	31	func_006E71D0	C	5890F0 58E1A0
+game	006E71D0	31	ItemJob_TakeItemAndSetFlag	C	5890F0 58E1A0
 game	006E7250	39	EffectJob_SpawnEffectsAtList	C	5521C0 58E1A0
 game	006E72F0	136	func_006E72F0	left	58EB60 543DC0 5792D0 579010 579330 65F600 65FB50 5433F0 543120 58E1A0
 game	006E7510	33	EffectJob_SpawnTwoDelayedEffects	C	5521C0 58E1A0
@@ -9321,7 +9321,7 @@ main	001A05C0	103	flPS2DrawPreparation	C	18DC30 1899F8 18CE40
 main	001A0760	57	flLogOut	C	10F528 10AE00 18D760 18D830
 main	001A0850	65	Sprite2D_FillScreenRect	C	193E90
 main	001A0960	3	flInitPhaseStarted	C	
-main	001A0970	4	func_001A0970	C	
+main	001A0970	4	Gs_FinishInitPhaseF2	C	
 main	001A0980	3	set_frame_wait	C	
 main	001A0990	2	func_001A0990	C	
 main	001A09A0	3	set_alpha_render_state_two	C	197A10
@@ -11142,7 +11142,7 @@ netwk	00559210	21	Lbs_StartPlazaBurst	C
 netwk	00559270	25	cnLBS_Read_PlazaCount	C	5579B0 55D970
 netwk	005592E0	5	Cnet_GetPlazaCountF2	C	
 netwk	00559300	15	Reply_ReadPieceCount	C	55E300 5578F0
-netwk	00559340	28	LobbyReq_Level0Kind	C	5579B0 55DA10
+netwk	00559340	28	LobbyReq_PlazaName	C	5579B0 55DA10
 netwk	005593B0	16	Cnet_GetPlazaName	C	10AC68
 netwk	005593F0	46	_cnet_RecvFromLbs_AnswerPlazaName	C	55E310 10AC68 5578F0
 netwk	005594B0	28	cnLBS_Read_PlazaJoinUser	C	5579B0 55DAD0
@@ -11182,7 +11182,7 @@ netwk	0055A1F0	21	cnLBS_Read_RoomAllocation	C
 netwk	0055A250	25	cnLBS_Read_RoomCount	C	5579B0 55D970
 netwk	0055A2C0	5	Cnet_GetRoomCount	C	
 netwk	0055A2E0	15	Cnet_RecvLobbyCount	C	55E300 5578F0
-netwk	0055A320	28	LobbyReq_Level2Name	C	5579B0 55DAD0
+netwk	0055A320	28	LobbyReq_RoomPlayers	C	5579B0 55DAD0
 netwk	0055A390	10	Lobby_ReadRoomJoinedUsers	C	
 netwk	0055A3C0	45	_cnet_RecvFromLbs_BothRoomJoinUser	C	55E350 5578F0
 netwk	0055A480	28	cnLBS_Read_RoomStatus	C	5579B0 55DB90
@@ -11239,7 +11239,7 @@ netwk	0055B9E0	18	_cnet_RecvFromLbs_AnswerTopPageJump	C	559160 5578F0
 netwk	0055BA30	30	RoomRule_RequestCaption	C	5579B0 55DF70
 netwk	0055BAB0	30	RoomRule_RequestChoiceCount	C	5579B0 55E000
 netwk	0055BB30	30	RoomRule_RequestChoice	C	5579B0 55E090
-netwk	0055BBB0	30	LobbyReq_Level1SetGroupInfo	C	5579B0 55E120
+netwk	0055BBB0	30	RoomRule_RequestEditable	C	5579B0 55E120
 netwk	0055BC30	35	RoomRule_RequestChoiceName	C	5579B0 55E1B0
 netwk	0055BCC0	35	RoomRule_RequestChoiceValues	C	5579B0 55E250
 netwk	0055BD50	5	cnetGet_Room_LastRecvNumber	C	
@@ -12501,8 +12501,8 @@ netwk	005AA3C0	48	RoomList_RowMarkerWidgetCb	C	549300
 netwk	005AA480	115	consume_room_browse_results	C	55D0A0 551CC0 551D80 55A2C0 55A4F0 55A390 55A630 55A8B0 55B510 55ADB0 550570 551DE0 5581A0
 netwk	005AA650	37	handle_room_create_answer	C	5581A0 5A6F20
 netwk	005AA6F0	31	func_005AF970	C	5A6F20
-netwk	005AA770	18	func_005AA770	C	
-netwk	005AA7C0	18	func_005AA7C0	C	
+netwk	005AA770	18	RoomMake_OnRoomMadeAnswer	C	
+netwk	005AA7C0	18	RoomMake_OnRoomSettingsAnswer	C	
 netwk	005AA810	25	handle_short_record_send_answer	C	
 netwk	005AA880	31	handle_room_rules_answer	C	5A6F20
 netwk	005AA900	19	handle_room_members_answer	C	
@@ -13082,8 +13082,8 @@ netwk	005D2B90	2	func_005D2B90	C
 netwk	005D2BA0	54	Room_RequestLists	C	545B60 55B640 55A320 55C350 55EDD0
 netwk	005D2C80	106	PlazaList_OnResult	C	55D0A0 55A2C0 55A4F0 55A390 55A630 55A8B0 55B510 55ADB0 5581A0
 netwk	005D2E30	25	on_user_mini_data_answer	C	
-netwk	005D2EA0	18	func_005D2EA0	C	
-netwk	005D2EF0	18	func_005D2EF0	C	
+netwk	005D2EA0	18	QuickEntry_OnRoomMadeAnswer	C	
+netwk	005D2EF0	18	QuickEntry_OnRoomSettingsAnswer	C	
 netwk	005D2F40	33	on_room_entry_answer	C	5581A0
 netwk	005D2FD0	30	RoomLeave_OnResult	C	5A4C80
 netwk	005D3050	105	PlazaListShort_OnResult	C	55D0A0 55A2C0 55A390 55A4F0 55B510 55ADB0 5581A0
@@ -13533,7 +13533,7 @@ single	007DA3E0	155	estimate_actor_travel_units	C	191AC0
 single	007DA650	4	Partner_SetAction	C	7DA660
 single	007DA660	10	Partner_ClearSubSteps	C	
 single	007DA690	17	dispatch_actor_action_unless_paused	C	
-single	007DA6E0	2	func_007DA6E0	C	
+single	007DA6E0	2	Partner_DoNothingF2	C	
 single	007DA6F0	64	turn_actor_toward_reference_actor	C	7DA650 7DBC90
 single	007DA7F0	28	dispatch_single_waypoint_action	C	
 single	007DA860	20	steer_single_waypoint_default_action	C	7DA650 7DBA10 7DBC90
@@ -14016,7 +14016,7 @@ netaq	007D5140	46	format_aq_record_text	C	1C1AD0 10A4D8
 netaq	007D5200	2	Result_FormatRecordLines	C	7D5210
 netaq	007D5210	1295	Result_FormatRecordLinesFromTexts	C	10A4D8 7D6650 7D66F0 7D66D0
 netaq	007D6650	29	copy_record_label_one_line	C	10AC68
-netaq	007D66D0	8	func_007D66D0	C	1C17D0
+netaq	007D66D0	8	MatchPlayer_GetCharacterName	C	1C17D0
 netaq	007D66F0	60	MatchPlayer_HasCode	C	
 netaq	007D67E0	20	MatchPlayer_ClearAll	C	107C70
 netaq	007D6830	86	MatchPlayer_Set	C	107AB8

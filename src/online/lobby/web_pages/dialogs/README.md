@@ -30,8 +30,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsHtmlMemcpy2` | Adds one piece of text to a web page being written in memory |
-| `BsMakeErrorHtml` | Writes the lobby's error page |
+| `BsHtmlMemcpy2` | BsHtmlMemcpy2: adds one piece of text to a web page being written in memory (Bs: lobby web browser) |
+| `BsMakeErrorHtml` | BsMakeErrorHtml: writes the lobby's error page (Bs: lobby web browser) |
 
 ### [opening_and_running.c](opening_and_running.c)
 

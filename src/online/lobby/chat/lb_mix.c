@@ -12,9 +12,8 @@
 
 
 
-/* Lb_mix_init_member: lobby code from Monster Hunter, mix set up member.
-   Closes the lobby's chat window and empties its lines. The name is Monster Hunter's, where the
-   same code belongs to the item mixing menu.
+/* Lb_mix_init_member: closes the lobby's chat window and empties its lines (Lb: lobby code from Monster Hunter). The
+   name is Monster Hunter's, where the same code belongs to the item mixing menu.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00535240

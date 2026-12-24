@@ -44,18 +44,18 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `fmsInitialize` | Sets up an empty block to hand memory out of |
+| `fmsInitialize` | fmsInitialize: sets up an empty block to hand memory out of (fms: frame memory allocator) |
 | `fmsAllocMemory` | fmsAllocMemory: hands out a piece of the block |
-| `fmsGetFrame` | Notes how far the block is used right now, to come back to later |
-| `fmsReleaseFrame` | Goes back to a note made by fmsGetFrame, freeing everything taken from that end since |
+| `fmsGetFrame` | fmsGetFrame: notes how far the block is used right now, to come back to later (fms: frame memory allocator) |
+| `fmsReleaseFrame` | fmsReleaseFrame: goes back to a note made by fmsGetFrame, freeing everything taken from that end since (fms: frame memory allocator) |
 
 ### [pl_memory.c](pl_memory.c)
 
 | Function | What it does |
 |---|---|
 | `plReport` | By its name and its callers, a report for the programmers, such as "could not load this picture". In the finished game it builds the line (fmt is the pattern, ... |
-| `plMemset` | Fills a block of memory with one byte value, a byte at a time |
-| `plMemmove` | Copies a block of memory to another place, safely even when the two places overlap |
+| `plMemset` | Fills a block of memory with one value (memset: "set memory"), a byte at a time; a byte is the smallest piece of memory, one number from 0 to 255 |
+| `plMemmove` | Copies a block of memory to another place (memmove: "move memory"), safely even when the two places overlap |
 
 ### [system_heap.c](system_heap.c)
 

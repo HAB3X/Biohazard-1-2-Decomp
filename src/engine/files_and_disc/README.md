@@ -107,15 +107,15 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2IopModuleLoad` | Loads one driver program from the disc, trying again if it fails |
+| `flPS2IopModuleLoad` | flPS2IopModuleLoad: loads one driver program from the disc, trying again if it fails (flPS2: Capcom's PS2 hardware code; Iop: second processor (IOP)) |
 | `set_up_hdd_driver_stack` | set_up_hdd_driver_stack: gets the PlayStation 2's hard disk ready, if the console has one |
-| `load_and_start_iop_module` | Loads one driver program from the disc and starts it, for the hard disk set-up above |
+| `load_and_start_iop_module` | load_and_start_iop_module: loads one driver program from the disc and starts it, for the hard disk set-up above (iop: second processor (IOP)) |
 
 ### [log_file.c](log_file.c)
 
 | Function | What it does |
 |---|---|
-| `flLogOut` | Writes one line to the developers' log file |
+| `flLogOut` | (Capcom's low-level library: Capcom's own base code, shared by its games, whose names start with fl.) Writes one line to the developers' log file |
 
 ### [nbd_loading.c](nbd_loading.c)
 

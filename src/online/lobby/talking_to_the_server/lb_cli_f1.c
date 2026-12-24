@@ -11,10 +11,12 @@
 #include "lb_cli_f1_decls.h"
 
 /* CallBack_Event_RoomStatus: keeps a lobby room's status when the server reports it (open, full, playing...). The
-   network code calls it when such a report arrives. It asks which room the report was about and stores the status
-   byte in that room's row of the room table (PlazaInfo; rows are 0x15C bytes and the status is at 0xE in the row).
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   network code calls it when such a report arrives. It asks which room the report was about (its number, counted
+   from 1; the code's names, plazaNumber and PlazaInfo, are Monster Hunter's, where these were plazas) and stores the
+   status in that room's row of the room table (PlazaInfo: one row of 348 bytes, 0x15C, for each room; the status is
+   byte 14, 0xE, of the row).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1-SYM 0x005C1530
 void CallBack_Event_RoomStatus(void) {
     u16 plazaNumber;

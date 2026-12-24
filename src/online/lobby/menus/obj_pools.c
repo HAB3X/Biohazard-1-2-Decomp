@@ -13,7 +13,7 @@
    (for chat), and runs the lobby's screens. The game runs it every frame while the player is in the lobby.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
-// src: MH2 0x00363D50 (the place of MH2's Obj_FreeAll, a community name; this code frees nothing)
+// src: MH2 0x00363D50 (Monster Hunter 2's Obj_FreeAll, a name another decomp's team gave it; this code frees nothing)
 void Lobby_RunTaskFrame(void) {
     kbdExecServer_flag_clear();
     kbdExecServer();

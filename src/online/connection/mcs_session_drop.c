@@ -26,11 +26,10 @@ void mcsls_syssend_command_drop2(int dropped, int master) {
     CCnNetMsg_CnWriteU8(&app_recv_que, master);
 }
 
-/* mcsls_get_error_code: keeping online players in step, get error code.
-   Gives the number of the error that ended the online game, for the error screen and the game's report to the
-   lobby (record_battle_result). A serious ("critical") error is given as its number plus 100; otherwise the ordinary
-   error number. The file is in both games, but File 2's build has no such function: its report reads
-   get_session_status_code instead.
+/* mcsls_get_error_code: gives the number of the error that ended the online game, for the error screen and the game's
+   report to the lobby (record_battle_result) (mcsls: keeping online players in step). A serious ("critical") error is
+   given as its number plus 100; otherwise the ordinary error number. The file is in both games, but File 2's build has
+   no such function: its report reads get_session_status_code instead.
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x00232B00
@@ -41,9 +40,8 @@ int mcsls_get_error_code(void) {
     return mcsls_w.code;
 }
 
-/* mcsls_critical_error: keeping online players in step, critical error.
-   Records a serious error that ends the online game, such as a broken message. In: code, which
-   error.
+/* mcsls_critical_error: records a serious error that ends the online game, such as a broken message (mcsls: keeping
+   online players in step). In: code, which error.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00232B50
@@ -60,9 +58,8 @@ void CCnNetMsg_CnShareMSGDAT(void *dst, void *src) {
     memcpy(dst, src, 0x14);
 }
 
-/* CCnNetMsg_Construct: in-game network message, construct.
-   Makes a second set of notes for a message list, so a reader can look ahead without moving the
-   original's place. In: dst, the copy; src, the original.
+/* CCnNetMsg_Construct: makes a second set of notes for a message list, so a reader can look ahead without moving the
+   original's place (CCnNetMsg: in-game network message). In: dst, the copy; src, the original.
    Games: Both games.
    Versions: Japanese. */
 void CCnNetMsg_Construct(void *dst, void *src) {

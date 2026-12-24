@@ -21,8 +21,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `read_image_alt_attribute` | read_image_alt_attribute: the lobby's screens are small web pages, read tag by tag |
-| `tagAct_714` | Handles ALT="..." in an &lt;AREA> tag (a part of a picture that can be chosen): its text is kept |
-| `tagAct_191` | Handles COLOR="..." in a &lt;FONT> tag: the colour's name or number is kept as text for the layout to read |
+| `tagAct_714` | tagAct_714: handles ALT="..." in an &lt;AREA> tag (a part of a picture that can be chosen): its text is kept (tagAct: web page, handle HTML tag) |
+| `tagAct_191` | tagAct_191: handles COLOR="..." in a &lt;FONT> tag: the colour's name or number is kept as text for the layout to read (tagAct: web page, handle HTML tag) |
 
 ### [character_entities_f1.c](character_entities_f1.c)
 
@@ -76,7 +76,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `tagAct_170` | Handles the closing ">" of an &lt;A ...> tag (the start of a link) in a lobby web page |
+| `tagAct_170` | tagAct_170: handles the closing ">" of an &lt;A ...> tag (the start of a link) in a lobby web page (tagAct: web page, handle HTML tag) |
 | `end_link_tag` | end_link_tag: handles &lt;/A>, the end of a link in a lobby web page |
 
 ### [form_tags.c](form_tags.c)
@@ -117,7 +117,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `read_input_checked_attribute` | read_input_checked_attribute: the lobby's screens are small web pages, read tag by tag |
-| `tagAct_140` | Handles the closing ">" of an &lt;INPUT ...> tag in a lobby web page: the input box is complete, so it is added to the page's layout |
+| `tagAct_140` | tagAct_140: handles the closing ">" of an &lt;INPUT ...> tag in a lobby web page: the input box is complete, so it is added to the page's layout (tagAct: web ... |
 
 ### [input_checked_f2.c](input_checked_f2.c)
 

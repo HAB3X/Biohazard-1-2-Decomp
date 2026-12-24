@@ -17,3 +17,4 @@ NetAuxFlag_GetF2 = 0x007D6D50; // type:func
 MatchPlayer_ClearAll = 0x007D67E0; // type:func
 // src: BEHAVIOUR body: File 2's form of File 1's Result_FormatRecordLines (the same switch on the record's id, sprintf into the three lines), with the words taken from the text table
 Result_FormatRecordLinesFromTexts = 0x007D5210; // type:func guess
+MatchPlayer_GetCharacterName = 0x007D66D0; // type:func guess

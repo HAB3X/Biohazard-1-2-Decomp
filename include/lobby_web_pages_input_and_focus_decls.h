@@ -16,7 +16,7 @@ typedef struct StickSpeeds {
 } StickSpeeds;
 extern StickSpeeds D_005E1A50;
 /* main's copy of the USB keyboard's state (usbkb.c; File 2's is at 0x0032FE00); Page_ScrollInput reads its first key */
-extern UsbKbData D_003226C0;
+extern UsbKbData gUsbKbLastRead;
 
 void List_MoveCursor(u8 arg0);
 void close_open_select_list(void);

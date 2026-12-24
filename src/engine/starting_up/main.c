@@ -21,7 +21,7 @@
    Versions: Japanese. */
 // src: MH1-SYM 0x0022FDD0
 s32 main(s32 argc, char **argv) {
-    /* Keep the program's place on the disc in cng_netAQ (Capcom's own name for this text). Nothing decompiled so far
+    /* Keep the program's place on the disc in cng_netAQ (Capcom's own name for this text). No code worked out so far
        reads it back. */
     if (argc > 0) {
         strcpy(cng_netAQ, argv[0]);
@@ -35,10 +35,10 @@ s32 main(s32 argc, char **argv) {
         if (!CpInetTcpConnected()) {
             continue;
         }
-        /* Online: every 32nd frame (about twice a second; the frame count's low five bits are 0), ask whether the
+        /* Online: every 32nd frame (about twice a second: whenever the frame count divides by 32), ask whether the
            network cable or the modem line has dropped. The answer is kept by CpInetInterfaceProblem for the online
            screens to show. The first value is the kind of network device in use. The second is 1 when the console
-           got its address from the network by itself (the mode NET_LAN_DHCP, 1), which needs a check of its own. */
+           got its address from the network by itself (mode 1), which needs a check of its own. */
         if (gFrameCounter & 0x1F) {
             continue;
         }

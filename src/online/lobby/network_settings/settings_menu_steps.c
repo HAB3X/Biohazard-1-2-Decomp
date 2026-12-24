@@ -37,7 +37,8 @@
 
      0 SET_UP        get ready: clear our notes, load what the network needs, choose step 1 or 2
      1 READ_LIST     "please wait": read the settings files from the memory card       -> 5, 8 or 9
-     2 OFFER_STORED  look for the settings used last time and use them without asking  -> 6 or 8
+     2 OFFER_STORED  look for the settings used last time; no question, but it waits for  -> 6 or 8
+                     the confirm button before using them
      3 START_GUIDE   leave the game and start the disc's guide for making new settings (never comes back)
      5 LIST          the list of settings: the player moves, picks or cancels          -> 6, 3, 7 or 1
      6 DONE          a setting was chosen: close the screens and tell the caller
@@ -55,7 +56,7 @@
    the one saved before. 2: a setting was chosen and it is a different one. -1: the player left without choosing, or
    an error closed the screens.
 
-   Games: File 1 JP/US + File 2 only.
+   Games: Both games.
    Versions: Japanese. The code is the same in both games, with no version switches. File 1's European disc has no
    online play, so it will not have this function. */
 s32 run_settings_screens(void) {
@@ -151,7 +152,8 @@ s32 run_settings_screens(void) {
         gNetSettingsWork->timer++;
         switch (offer_stored_settings()) {
         case 1:
-            /* Found, and the player confirmed: finish (step 6) with nothing left drawn. */
+            /* Found, and the player pressed confirm (no question was asked): finish (step 6) with nothing left
+               drawn. */
             gNetSettingsStep = NETSET_STEP_DONE;
             gNetSettingsWork->step = 0;
             gNetSettingsWork->drawnParts = 0;

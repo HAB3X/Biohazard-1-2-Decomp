@@ -24,12 +24,12 @@
      9  func_005BC370 (not named yet)      10 reload the lobby page        0x17 clear the lobby's flags
    Out: screen 5's answer; 0 for every other screen.
 
+   File 1's Lobby_RunFrame (online_front_end_short.c) has two screens fewer and another keyboard call.
    Games: File 2 only.
-   Versions: Japanese. File 1's Lobby_RunFrame (online_front_end_short.c) has two screens fewer and another keyboard
-   call. */
+   Versions: Japanese. */
 s32 Lobby_RunFrame(void) {
     UsbKbd_Poll();
-    f2_D_0062E23E[0] = 0;
+    f2_D_0062E23E[0] = 0;           /* a mark of the lobby, cleared every frame; not named yet */
     gNetPadPressed[0] = gCtrl[0];
     gNetPad[0] = gCtrlCur[0];
     gNetPadRepeat[0] = gCtrlRepeat[0];

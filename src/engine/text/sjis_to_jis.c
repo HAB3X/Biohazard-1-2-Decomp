@@ -13,14 +13,17 @@
    font's pictures are laid out as a grid of 94 rows by 94 columns, the JIS scheme. This turns the first number into
    the second, so the right picture is drawn. The player sees nothing of it but the right letter.
    When the game runs it: for every Japanese letter drawn.
-   In: sjis, the letter's Shift JIS number (first part in the high byte, second part in the low byte).
-   Out: the letter's JIS number: its row in the high byte and its column in the low byte, each counted from 0x21.
+   In: sjis, the letter's Shift JIS number: two bytes (numbers from 0 to 255), the first part in the upper one and
+   the second part in the lower one (sjis is first part times 256 plus second part).
+   Out: the letter's JIS number, packed the same way: its row in the upper byte and its column in the lower, each
+   counted from 33 (0x21).
 
    How Shift JIS packs the grid: the first part (0x81 to 0x9F, or 0xE0 to 0xEF) names a pair of rows. The second part
    names the column and says which row of the pair: 0x40 to 0x9E is the first row, 0x9F to 0xFC the second.
 
-   match: the compiler did part of the sum in 64-bit numbers. `lead`, `trail` and the MWCC_LONG casts (MWCC_LONG is a
-   64-bit whole number) are there to make it do so again; they change no result.
+   lead and trail are second copies of the two parts, kept as extra-large whole numbers (MWCC_LONG); they change no
+   result.
+   match: the original compiler did part of the sum with 64-bit numbers; those copies make it do so again.
 
    Games: Both games.
    Versions: Japanese. */

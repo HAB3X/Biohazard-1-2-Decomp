@@ -22,7 +22,8 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w);
 /* Takes the menu choice: row 0 asks the server to enter the first lobby; the other lobby rows go to
    LobbyListScreen_Open; the rows after them open the mailbox, the friends page, the players page, the user search,
    the menu screen or the personal data.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_TakeChoice(NetF2Work *w) {
     s32 n;
 
@@ -66,7 +67,8 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
 }
 
 /* Builds the floor menu's widgets.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_Build(NetF2Work *w) {
     s32 i;
     NetWidget *t;
@@ -122,7 +124,8 @@ void PlazaMenu_Build(NetF2Work *w) {
 }
 
 /* Widget task: the first widget prints the plaza's two player counts, the second is shown on screens 2 and 14.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
     char buf[92];
     s32 k;
@@ -160,7 +163,8 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
 /* Widget task of the menu's tabs. Tabs 0 to 5 are the lobby rows: tab 0 shows the first lobby's player count, tabs 1
    to 5 the row's scenario name or ???. Once a room number is set, the picked lobby's tab gets another picture and no
    text. Tab 6 shows whether there is received mail; tabs 7 to 11 are only drawn.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_DrawLobbyTab(NetWidget *w) {
     char buf[64];
     s32 i;
@@ -236,28 +240,29 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
 
 /* Moves the friend marks to their friend's new place in the list and gives new friends a mark.
    @bug: spins for ever when a new friend's place already holds a mark.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void FriendMarks_Update(NetF2Friend *list) {
     s32 i;
     s32 j;
     NetF2Friend *f;
 
     for (i = 0; i < 50; i++) {
-        F2Mark *t = &f2_D_006AE420[i];
+        F2Mark *t = &gFriendTimers[i];
 
         if (t->on != 0) {
             j = find_first_name_row(list, 50, t);
             if (j == -1) {
                 memset(t, 0, sizeof(F2Mark));
             } else if (i != j) {
-                memcpy(&f2_D_006AE420[j], t, sizeof(F2Mark));
+                memcpy(&gFriendTimers[j], t, sizeof(F2Mark));
                 memset(t, 0, sizeof(F2Mark));
             }
         }
     }
     for (i = 0, f = list; i < 50; i++, f++) {
-        if (f->id[0] != 0 && FriendTimers_Find(f2_D_006AE420, f) == -1) {
-            F2Mark *t = &f2_D_006AE420[i];
+        if (f->id[0] != 0 && FriendTimers_Find(gFriendTimers, f) == -1) {
+            F2Mark *t = &gFriendTimers[i];
             s8 *on = &t->on;
 
             if (*on != 0) {

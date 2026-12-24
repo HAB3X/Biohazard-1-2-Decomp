@@ -15,6 +15,6 @@ extern char D_005FD050[], D_005FD058[], D_005FD068[], f2_D_005FD060[];
 extern char **D_005DCD9C[], **D_005DCDA0[];
 extern char *D_005DCF50[], *f2_D_005DCF40[];
 typedef struct { u8 unk0[8]; s8 on; s8 unk9; s16 frames; } F2Mark;
-extern F2Mark f2_D_006AE420[];
+extern F2Mark gFriendTimers[];
 
 #endif

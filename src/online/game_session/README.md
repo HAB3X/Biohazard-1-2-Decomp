@@ -18,7 +18,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `init_AQWork` | Empties the lists of commands received from one other player, before an online game starts |
+| `init_AQWork` | init_AQWork: empties the lists of commands received from one other player, before an online game starts (AQ: online packet queue) |
 
 ### [aq09.c](aq09.c)
 
@@ -122,7 +122,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Lb_shop_init` | Wipes the record of the four players of an online game before a new game is set up |
+| `Lb_shop_init` | Lb_shop_init: wipes the record of the four players of an online game before a new game is set up (Lb: lobby code from Monster Hunter) |
 
 ### [netaq_ptr_tables_f1.c](netaq_ptr_tables_f1.c)
 
@@ -146,10 +146,10 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_007D4EC0` | func_007D4EC0: keeps two small numbers (in D_0024B540 and D_0024B541) for func_007D4ED0 to give back |
-| `func_007D4ED0` | func_007D4ED0: gives back the two numbers func_007D4EC0 kept, each lowered by 1 |
-| `func_007D66D0` | func_007D66D0: gives the name for a setting held in bits 12 to 15 of a number (a value 0 to 15; 8 and above count as 0) |
-| `MatchPlayer_ClearAll` | MatchPlayer_ClearAll: wipes the record of the four players of an online game, and the notes kept beside it, before a new game is set up |
+| `func_007D4EC0` | func_007D4EC0: keeps two of the online option screen's values (D_0062E298 and D_0062E299 there, given in by option_screen_f2.c) for the online game to read ... |
+| `func_007D4ED0` | func_007D4ED0: gives back the two option values func_007D4EC0 kept, each lowered by 1 (so a kept 1 comes back as 0) |
+| `MatchPlayer_GetCharacterName` | MatchPlayer_GetCharacterName: gives the name of a player's character, for the lines of the online game's records (stubs_f2.c) |
+| `MatchPlayer_ClearAll` | MatchPlayer_ClearAll: wipes the record of the four players of an online game and the values kept with it, before a new game is set up |
 
 ### [stubs_f2.c](stubs_f2.c)
 

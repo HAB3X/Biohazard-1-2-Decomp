@@ -25,6 +25,6 @@ void *strncpy(void *dst, const void *src, u32 n);
 extern s8 gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
 extern char **D_005DCEC8[], **D_005DCECC[], **D_005DCED4[];
 typedef struct { u8 unk0[8]; u8 on; u8 unk9; s16 frames; } F2Timer;
-extern F2Timer f2_D_006AE420[];
+extern F2Timer gFriendTimers[];
 
 #endif

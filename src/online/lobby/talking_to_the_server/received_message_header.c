@@ -16,8 +16,8 @@
    its question, the size of what follows, and a result. Two-byte numbers arrive high byte first, so each is put
    together from its two bytes (the first shifted up by 8). The values are kept in the network notes (CnetSys_w).
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718AB0
 void __cnetSub_RecvThreeData(void) {
     u16 cmd;
@@ -29,8 +29,11 @@ void __cnetSub_RecvThreeData(void) {
     CnetSys_w.rcmd = cmd;
     CnetSys_w.rseq = recv_header.echo[0] << 8;
     CnetSys_w.rseq |= recv_header.echo[1];
+    /* The message's size, kept in rseq2 (the field's name, not its use: it holds the size). */
     CnetSys_w.rseq2 = recv_header.size[0] << 8;
     CnetSys_w.rseq2 |= recv_header.size[1];
+    /* Hand the message on, with its kind (the upper four bits of the magic byte: magic >> 4 & 0xF). The test of the
+       answer does nothing: both ways end here. */
     if (__cnet_RecvFromLbs(cmd, recv_header.magic >> 4 & 0xF, recv_header.flag) == 0) {
         return;
     }

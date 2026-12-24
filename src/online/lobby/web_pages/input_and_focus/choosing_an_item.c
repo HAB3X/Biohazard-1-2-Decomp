@@ -33,12 +33,15 @@ int strcmp(const u8 *, const u8 *);
 
    Only some things can be pointed at: links, buttons, boxes to type in. In: item, the thing's number; scrollToIt,
    not 0 to play the "cursor moved" sound and scroll the page so the thing shows (0 refuses a thing that is off the
-   unscrolled view). The thing's type decides: types 3 to 7, 11 and 12 can always be pointed at; type 8 only when its
-   kind is 11; type 13 only for kinds 3 and 5; types 17 and 18 only when they lead somewhere; type 2 (a link) unless
-   it is the second half of the link just before it. Out: 1 when the pointer is now on the thing; 0 when not.
+   unscrolled view). The thing's type (the PAGE_OBJ_ list in capcom/browser.h) decides: submit and reset buttons, page
+   buttons, boxes to type in, password boxes, radio buttons and check boxes (types 3 to 7, 11 and 12) always; a
+   drop-down list (8) only for its part of kind 11; a picture (13) only when it is an image map or a form's image
+   button (kinds 3 and 5); struck-out or underlined text (17, 18) only when it leads somewhere; a link (2) unless it
+   is the second half of the link just before it (same target). FOLLOW_ITEM also marks the pointer as on a link,
+   even when the page does not move. Out: 1 when the pointer is now on the thing; 0 when not.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 PageObj_Activate(u16 item, s32 scrollToIt) {
     NetBsLink *link = (NetBsLink *)gBrowserWork->pageObj[item];
     NetBsLink *prev;

@@ -17,7 +17,8 @@ static void RoomSearch_UpdateRanges(void);
 
 #ifdef VERSION_F2
 /* Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_ResetToSecondScreen(void) {
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
@@ -31,7 +32,8 @@ void FrontEnd_ResetToSecondScreen(void) {
 }
 #else
 /* Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void FrontEnd_ResetToSecondScreen(void) {
     gNetFrontStep2[0] = 0;
     gNetFrontStep3[0] = 0;
@@ -48,7 +50,8 @@ void FrontEnd_ResetToSecondScreen(void) {
 
 #ifdef VERSION_F2
 /* Goes to the front end's second screen (File 1 uses another screen when a flag is clear) and clears its steps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_GoToScreen2(void) {
     gNetFront[0] = 2;
     D_0062E231[0] = 0;
@@ -60,7 +63,8 @@ void FrontEnd_GoToScreen2(void) {
 }
 #else
 /* Goes to the front end's second screen (File 1 uses another screen when a flag is clear) and clears its steps.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void FrontEnd_GoToScreen2(void) {
     if (((s8 *)gLobbyRecord)[3] == 0) {
         gNetFront[0] = 0xC;
@@ -79,7 +83,8 @@ void FrontEnd_GoToScreen2(void) {
 /* The menu inside a plaza: with the chat line open, the cursor picks one of three entries: the lobby list (asks the
    server for it, then enters the lobby chosen), the second entry's screen, or the third (FrontEnd_GoToScreen10); cancel
    on the lobby list asks for the plaza list again.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void PlazaMenu_RunSteps(NetFrontWork *w) {
     w->unk456 = 1;
     switch (w->step) {
@@ -189,7 +194,8 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
 #ifdef VERSION_F2
 /* Runs the screen the front end's second byte names: 0 the plaza menu, 1 the member page, 2 the user search and 3 the
    mailbox; File 2 adds the friend page (9) and the player list (10).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void FrontEnd_RunSecondScreen(u8 *o) {
     s32 r;
 
@@ -226,7 +232,8 @@ void FrontEnd_RunSecondScreen(u8 *o) {
 #else
 /* Runs the screen the front end's second byte names: 0 the plaza menu, 1 the member page, 2 the user search and 3 the
    mailbox; File 2 adds the friend page (9) and the player list (10).
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void FrontEnd_RunSecondScreen(u8 *o) {
     switch (*(s8 *)(o + 0x1)) {
     case 0:
@@ -249,7 +256,8 @@ void show_lobby_message(s32);
 
 /* Lets the player pick a plaza from the list: confirm opens it by its state (state 3 goes to the joining steps, state 1
    to the other list, any other shows a message), cancel goes back.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void select_room_status_route(NetFrontWork *w) {
     s32 row;
 
@@ -307,7 +315,8 @@ void cycle_scenario_choices(NetFrontWork *);
 /* The room entry screen, used to search for a room or make one: first fills the room name in from the plaza's when
    none is typed; then moves the cursor over its fields (name, password, the area ranges, the page controls and the
    search button). Confirm on the name, the password or the search button goes on, cancel goes back.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomEntryScreen_Run(NetFrontWork *w) {
     u8 old;
     s32 cur;
@@ -376,7 +385,8 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
 
 /* Opens the soft keyboard on the room name or the password, whichever the cursor is on, runs it and goes back to the
    search screen when it closes; the search button goes on to the next step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomSearch_EditText(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -437,7 +447,8 @@ void RoomSearch_EditText(NetFrontWork *w) {
 void PersonalData_RequestSendF2(void *, s32, void (*)());
 /* Makes a room: sends our short record, makes the room from the name, password and choices of the entry screen, sets
    its attributes (the disc and the mode), waits for the answers and enters the room screen.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_Make(NetFrontWork *w) {
     NetListView *v = (NetListView *)w;
     NetMiniData *d;
@@ -465,7 +476,7 @@ void Room_Make(NetFrontWork *w) {
         w->awaitedRequest = 0xE;
         attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
         attr |= D_00306645[0] << 20;
-        cnLBS_Set_RoomProperty(attr | w->unk6, (int)func_005AA7C0);
+        cnLBS_Set_RoomProperty(attr | w->unk6, (int)RoomMake_OnRoomSettingsAnswer);
         w->step3 = 3;
         break;
     case 4:
@@ -477,7 +488,7 @@ void Room_Make(NetFrontWork *w) {
         for (i = 0; i < D_005FFF94[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
-        create_slot_sm_arm(&make, func_005AA770);
+        create_slot_sm_arm(&make, RoomMake_OnRoomMadeAnswer);
         break;
     case 6:
         Room_EnterScreen();
@@ -492,7 +503,8 @@ void Room_Make(NetFrontWork *w) {
 #else
 /* Makes a room: sends our short record, makes the room from the name, password and choices of the entry screen, sets
    its attributes (the disc and the mode), waits for the answers and enters the room screen.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_Make(NetFrontWork *w) {
     NetListView *v = (NetListView *)w;
     NetMiniData *d;
@@ -558,7 +570,8 @@ void check_room_mode_compat();
    match: static, and above RoomSearch_StepChoice: the compiler then knows this function when it builds that one
    and keeps v0 free there before the calls (every temporary one register up); as an ordinary function, 17
    instructions of RoomSearch_StepChoice differ. RoomEntryScreen_Run, higher in this file, calls it too.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static void RoomSearch_UpdateRanges(void) {
     s32 i;
     s32 k;
@@ -602,7 +615,8 @@ static void RoomSearch_UpdateRanges(void) {
 }
 
 /* Moves the cursor of list n one place left or right, keeping it between its range's ends.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomSearch_StepChoice(u8 n) {
     s32 k;
     u8 c;
@@ -638,7 +652,8 @@ void RoomSearch_StepChoice(u8 n) {
 /* Runs the joining step the front end's third byte names: 0 the chosen room's page, 1 the scenario list, 2 the
    next page, 3 entering the room, 4 a message, 5 the scenario file check, 6 the mode check; File 2 adds two more
    messages.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void dispatch_room_join_frontend_seven_phases(s8 *w) {
     switch (w[0xF]) {
     case 0:
@@ -680,7 +695,8 @@ void cnLBS_Get_RoomMemberList(u16, char *, char *, void *);
 
 /* The chosen room's page: builds the character choices, keeps the plaza's name and rule, asks the server for the room
    rules and the rooms found, then for the four members, and goes on to the next step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void ChosenRoom_Open(NetFrontWork *w) {
     s32 j;
     NetSnapList list;
@@ -761,7 +777,8 @@ s32 guard_selected_room_status(void);
 /* The character choice when entering a room: moves the character cursor and the tabs (the shoulder buttons switch
    the tab, a side button opens the details page); cancel goes back to the room list. File 2 skips the screen when
    every character is taken.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void CharChoice_Run(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -831,7 +848,8 @@ void CharChoice_Run(NetFrontWork *w) {
 /* The character choice when entering a room: moves the character cursor and the tabs (the shoulder buttons switch
    the tab, a side button opens the details page); cancel goes back to the room list. File 2 skips the screen when
    every character is taken.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void CharChoice_Run(NetFrontWork *w) {
     s16 prev;
 
@@ -898,7 +916,8 @@ void CharChoice_Run(NetFrontWork *w) {
 #endif
 
 /* the id table gNpcIdRecords ends with id 999; ids there are stored minus 1
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 lookup_id_to_byte(s32 id) {
     s32 i = 0;
 
@@ -914,7 +933,8 @@ s32 lookup_id_to_byte(s32 id) {
 }
 
 /* Wraps an index into the object's count: a negative index goes to the last entry.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 wrap_index_mod(u8 *o, s32 i) {
     if (i < 0) {
         i = *(s16 *)(o + 0xA) - 1;
@@ -928,7 +948,8 @@ s32 wrap_index_mod(u8 *o, s32 i) {
    D_005FFF42) and answers a two-choice question; the first choice, or a room without the flag, goes on to entering the
    room, the second back to the scenario list. Cancelling the keyboard only closes it in File 1; File 2 goes on as if
    the letters were confirmed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomJoin_EnterText(NetFrontWork *w) {
     s32 row;
 
@@ -1043,7 +1064,8 @@ s32 guard_selected_room_status(void);
 void PersonalData_RequestSendF2(void *, s32, void (*)());
 /* Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames for the answer; a refusal
    asks to leave. File 2 sends the record with its own call and has more steps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_Enter(u8 *b) {
     NetFrontWork *w = (NetFrontWork *)b;
     NetListView *v = (NetListView *)b;
@@ -1128,7 +1150,8 @@ void Room_Enter(u8 *b) {
 #else
 /* Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames for the answer; a refusal
    asks to leave. File 2 sends the record with its own call and has more steps.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_Enter(u8 *b) {
     NetFrontWork *w = (NetFrontWork *)b;
     NetListView *v = (NetListView *)b;
@@ -1187,7 +1210,8 @@ void Room_Enter(u8 *b) {
 /* Checks that the chosen room is still open and, in File 1, that its scenario file is the one this disc uses;
    otherwise it shows a message and goes back to the list. File 2 only checks that the room is open. */
 /* File 2 goes straight on: its rooms are not tied to a scenario file.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void check_room_scenario_matches(NetFrontWork *w) {
     if (guard_selected_room_status() != 0) {
         w->step2 = 4;
@@ -1200,7 +1224,8 @@ void check_room_scenario_matches(NetFrontWork *w) {
 #else
 /* Checks that the chosen room is still open and, in File 1, that its scenario file is the one this disc uses;
    otherwise it shows a message and goes back to the list. File 2 only checks that the room is open.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void check_room_scenario_matches(NetFrontWork *w) {
     u32 scenario;
     s32 n;
@@ -1249,7 +1274,8 @@ void confirm_resident_mode_switch(NetFrontWork *, s32);
 
 /* Checks the chosen room's mode (its attribute flags) against ours: carries on, asks to switch
    (confirm_resident_mode_switch) or refuses with a message.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void check_room_mode_compat(NetFrontWork *w) {
     s32 attr;
     s32 n;
@@ -1329,7 +1355,8 @@ void check_room_mode_compat(NetFrontWork *w) {
 
 /* Asks yes or no before entering a room of the other mode, then switches (begin_resource_root_switch) and shows the
    result; kind picks the messages.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
     if (guard_selected_room_status() != 0) {
         w->step2 = 4;
@@ -1452,7 +1479,8 @@ void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
 }
 
 /* Returns 1 and closes the dialogs when the chosen room is no longer open (its state is not 3 or 4), else 0.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 guard_selected_room_status(void) {
     s32 n;
 
@@ -1483,7 +1511,8 @@ void Room_LeaveAfterError();
 
 /* Runs the leave step the front end's third byte names: 0 shows the error and asks to leave, 1 shows a message,
    2 asks to leave by another request; File 2 adds a step for entering other levels.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void dispatch_room_leave_modal(u8 *o) {
     switch (*(s8 *)(o + 0xf)) {
     case 0:
@@ -1505,7 +1534,8 @@ void dispatch_room_leave_modal(u8 *o) {
 
 /* Shows the error message for 46 frames, then asks the server to leave the lobby (cnLBS_LobbyExit) and waits for the
    answer.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void schedule_leave_after_error(s8 *w) {
     switch (w[0x10]) {
     case 0:
@@ -1532,7 +1562,8 @@ void schedule_leave_after_error(s8 *w) {
 
 /* Shows the error message until the player presses confirm or cancel, then goes back to the screen the chosen entry
    came from.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void acknowledge_room_error(NetFrontWork *w) {
     s8 msg;
 
@@ -1592,7 +1623,8 @@ void acknowledge_room_error(NetFrontWork *w) {
 }
 
 /* Like schedule_leave_after_error, but asks to leave with Room_RequestLeave.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Room_LeaveAfterError(s8 *w) {
     switch (w[0x10]) {
     case 0:

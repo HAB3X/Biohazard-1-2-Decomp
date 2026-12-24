@@ -41,11 +41,11 @@
    Out: 1 when the error page was made. 0 when the answer was a sign-in reply itself (session or account data):
    those are left alone. -1 when there is no code (fewer than 8 characters) or the answer is of another kind.
 
-   Games: File 1 JP/US + File 2 only.
+   Games: Both games.
    Versions: Japanese. File 2 gives every error page a Back button. File 1's European disc has no online play. */
 s32 Portal_ShowErrorPage(void) {
     char url[256];
-    s32 message;     /* which of the 7 error messages (string table kind 6) */
+    s32 message;     /* which of the 7 error messages (text table 6) */
     u8 back;         /* 1: the error page gets a back button */
 
     /* A code is 8 characters ("102-0002"). Fewer: the service sent no error. */
@@ -59,9 +59,9 @@ s32 Portal_ShowErrorPage(void) {
         return 0;
     case CSV_KIND_SERVERS:
     case CSV_KIND_RESULT:
-        /* A list of servers or a result. Find the code (strcmp answers 0 for "the same text"). Each gSignInErr
-           name holds the code in its name: gSignInErr102_4204 is the text "102-4204". Most errors come in a 102
-           and a 103 form with the same message. */
+        /* A list of servers or a result. Find the code (strcmp, the text comparer, answers 0 for "the same text"). Each
+           gSignInErr name holds the code in its name: gSignInErr102_4204 is the text "102-4204". Most errors come in a
+           102 and a 103 form with the same message. */
         if (strcmp(ERROR_CODE, gSignInErr102_0002) == 0 || strcmp(ERROR_CODE, gSignInErr103_0002) == 0) {
             message = 0;
             back = 1;

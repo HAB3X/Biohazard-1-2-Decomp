@@ -4,11 +4,11 @@
 
 #include "common.h"
 
-extern s16 D_006AE418[];
+extern s16 gFriendCheckSlot[];
 void *memcpy(void *, const void *, unsigned int);
 extern u8 tmp_friend_data[];
-extern u8 D_006AE400[];
+extern u8 gFriendCheckJob[];
 typedef struct { u8 unk0[8]; s8 on; u8 unk9; s16 frames; } F2Timer;
-extern F2Timer f2_D_006AE420[50];
+extern F2Timer gFriendTimers[50];
 
 #endif

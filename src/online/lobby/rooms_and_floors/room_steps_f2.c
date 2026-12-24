@@ -16,7 +16,7 @@
 
 void cnLBS_Read_RoomJoinInfo(u16, void *);
 void cnLBS_Read_RoomMemberList(s32, void *);
-void LobbyReq_Level2Name(u16, void *);
+void LobbyReq_RoomPlayers(u16, void *);
 void Lobby_AskRoomTimeLeft(u16, void *);
 void cnLBS_Read_MatchEntryJoinUser(u16, void *);
 void reset_to_frontend_mode_11(NetF2Work *);
@@ -24,7 +24,8 @@ s32 cursor_nav_byte(void *, s32, s32);
 s32 find_first_name_row(void *, s32, char *);
 
 /* Widget task: the cursor over the area list, hidden unless the first area is chosen.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void LobbyList_DrawCursor(NetWidget *w) {
     s8 *area = gLobbySelection.b;
 
@@ -66,7 +67,8 @@ void LobbyList_DrawCursor(NetWidget *w) {
 }
 
 /* Enters the room list screen at page n (1 up; 5 and over are the fifth row's later pages).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomList_Enter(s32 n) {
     SoftKeyboard_exit();
     D_0062E231[0] = 0;
@@ -92,7 +94,8 @@ void RoomList_Enter(s32 n) {
 
 /* Enters the room screen (screen 4) and asks the server for the chosen room's members, its name and three more
    lists.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_EnterScreen(void) {
     s32 n;
 
@@ -114,7 +117,7 @@ void Room_EnterScreen(void) {
     D_0062E767[0] = 0;
     n = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(n, handle_room_member_slots_answer);
-    LobbyReq_Level2Name(n, handle_room_user_count_answer);
+    LobbyReq_RoomPlayers(n, handle_room_user_count_answer);
     Lobby_AskRoomTimeLeft(n, func_005B3DB0);
     cnLBS_Read_MatchEntryJoinUser(n, handle_match_entry_answer);
     cnLBS_Read_RoomJoinInfo(n, handle_room_join_info_answer);
@@ -122,7 +125,8 @@ void Room_EnterScreen(void) {
 
 /* Handles the answer of the name entry for a message's target: on 1 fills in the name from the friend list and clears
    the three entries; returns 1 once the entry is over.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MsgTarget_StepNameEntry(NetF2Work *w, s32 unused, NetF2Target *t) {
     s32 i;
 
@@ -147,7 +151,8 @@ s32 MsgTarget_StepNameEntry(NetF2Work *w, s32 unused, NetF2Target *t) {
 }
 
 /* Screen step: picks an entry of the area list; the cancel button leaves.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void LobbyList_StepChoose(NetF2Work *w) {
     switch (w->step2) {
     case 0:
@@ -177,7 +182,8 @@ void LobbyList_StepChoose(NetF2Work *w) {
 
 /* Picks the room to enter by itself: a waiting room (state 3) the player's kind may join, else an open one (state 1);
    after a set number of frames without either, gives up.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void QuickEntry_PickRoom(NetF2Work *w) {
     s32 i;
     u8 kind;
@@ -222,7 +228,8 @@ void QuickEntry_PickRoom(NetF2Work *w) {
 
 /* Screen step: reads the chosen room's member list and name, asks the server for one more list, then restarts the
    countdown for the next part.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_StepReadMembers(NetF2Work *w) {
     s32 n;
 
@@ -239,7 +246,7 @@ void Room_StepReadMembers(NetF2Work *w) {
     case 2:
         n = gLobbyFloor[0];
         start_request_timeout();
-        LobbyReq_Level2Name(n, RoomPlayers_TakeCount);
+        LobbyReq_RoomPlayers(n, RoomPlayers_TakeCount);
         w->step3++;
         break;
     case 3:
@@ -275,7 +282,8 @@ void Room_StepReadMembers(NetF2Work *w) {
 
 /* Screen step: the room's yes/no choice (always yes from four members); yes goes to part 2, and start sends the
    match start.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_StepStartChoice(NetF2Work *w) {
     func_005D2B90();
     switch (w->step3) {
@@ -323,7 +331,8 @@ void Room_StepStartChoice(NetF2Work *w) {
 }
 
 /* Screen step: goes back from the room to the chosen plaza and follows the server's answer.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_StepReturnToPlaza(NetF2Work *w) {
     switch (w->step3) {
     case 0:
@@ -350,7 +359,8 @@ void Room_StepReturnToPlaza(NetF2Work *w) {
 }
 
 /* Moves to screen part 3 and asks for the room's lists: members, name and two more.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_RequestLists(void) {
     s32 n;
 
@@ -368,7 +378,7 @@ void Room_RequestLists(void) {
     D_0062E767[0] = 0;
     n = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(n, RoomMembers_TakeAllRooms);
-    LobbyReq_Level2Name(n, RoomMembers_TakeAnswer);
+    LobbyReq_RoomPlayers(n, RoomMembers_TakeAnswer);
     Lobby_AskRoomTimeLeft(n, handle_room_count_answer);
     cnLBS_Read_MatchEntryJoinUser(n, MatchEntry_TakeJoinAnswer);
 }

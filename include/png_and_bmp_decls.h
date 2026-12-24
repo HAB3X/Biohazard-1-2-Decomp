@@ -37,7 +37,7 @@ extern s8 err_status_no_card, err_status_no_file, err_status_ng_err; /* a bit pe
 extern s32 gOptionsWorkMemory[];
 s32 is_confirm_pressed(void);
 void Ncm_mssage_disp_req(u8 id);
-s32 NetSettings_Unpack(void);
+s32 Save_UnpackBlock(void);
 #endif
 
 #endif

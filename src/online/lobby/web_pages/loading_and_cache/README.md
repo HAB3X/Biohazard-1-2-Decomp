@@ -15,7 +15,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `_my_tolower` | _my_tolower: changes the capital letters A to Z in a text to small letters |
 | `Url_FindScheme` | Url_FindScheme: finds which kind of address a web address is, from how it starts ("http:", "file:" and so on, in capitals or not) |
 | `bs_url_cmp_list` | bs_url_cmp_list: finds which text in a list a web address starts with |
-| `BsUrlSchemeGet` | Says which kind of address a web address is |
+| `BsUrlSchemeGet` | BsUrlSchemeGet: says which kind of address a web address is (Bs: lobby web browser) |
 
 ### [addresses.c](addresses.c)
 

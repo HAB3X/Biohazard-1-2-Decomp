@@ -11,15 +11,16 @@
 #include "netdev_search_module_decls.h"
 
 
-/* search_sif_call_rpc: search processor link (SIF) call remote call (RPC).
-   Sends a command to the small program on the console's second processor that looks for USB
-   network devices. In: cmd, the command's number. Out: the answer; -1 when the call failed.
+/* search_sif_call_rpc: sends a command to the small program on the console's second processor that looks for USB
+   network devices (sif: processor link (SIF); rpc: remote call (RPC)). In: cmd, the command's number. Out: the answer;
+   -1 when the call failed.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00233130
 int search_sif_call_rpc(int cmd) {
     int r;
 
+    /* The same 64-byte block (0x40) carries the question there and the answer back. */
     r = sceSifCallRpc(Search_sif, cmd, 0, SifRpcWork_buf, 0x40, SifRpcWork_buf, 0x40, 0, 0);
     if (r < 0) {
         return -1;

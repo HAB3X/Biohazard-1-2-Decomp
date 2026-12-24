@@ -10,9 +10,10 @@
 
 
 
-/* CngNet_MSGBOB_ReadU16: reads the next two-byte number from a network message. The network sends the high byte
-   first and the PlayStation 2 wants the low byte first, so the two bytes are swapped. In: m, the message. Out: the
-   number.
+/* CngNet_MSGBOB_ReadU16: reads the next two-byte number from a network message ("BOB": byte order big, the
+   network's order). A two-byte number is two bytes: the high byte holds the 256s, the low byte the rest. The
+   network sends the high byte first and the PlayStation 2 wants the low byte first, so the two bytes are swapped. In:
+   m, the message. Out: the number.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C9B0
