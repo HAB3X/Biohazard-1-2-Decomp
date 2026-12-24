@@ -157,104 +157,108 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `return_to_main_menu` | Puts the title back on its main menu (state 1): keeps the cursor as the saved choice and clears the launch flag |
-| `open_select_screen_directly` | Moves the title screen to state 2, substate 5 and clears its menu data |
-| `release_title_keys_and_effects` | Releases the common UI keys 1 to 6 and clears the effect work when the title's task ends |
-| `init_title_task` | Starts the title task: loads the overlay, clears the title work in the Options work memory and begins at state 0 (the intro); a game that returns to the title ... |
-| `Title_RunTaskStep` | Runs the title task's current step |
-| `run_title_frame` | Reads the first pad's buttons into the title screen's work area and runs the handler for its current state |
-| `run_title_intro` | Runs the handler for the title screen's current substate |
-| `Title_RestartAtSub0` | Sets the title screen to its first sub-mode and clears its step and counters |
-| `Title_RestartAtSub1F2` | Sends the title screen to sub-state 1 and clears its step, counters and the skip flag |
-| `restart_intro_at_opening_movie` | Sends the intro back to the part with the opening movie and title (sub 2); File 2 goes back to its first part (sub 0) and keeps skip |
-| `check_and_latch_start_pressed` | Returns 1 and sets the skip flag when START (pad 0x8000) was pressed this frame |
-| `draw_title_picture` | A picture with texture handle tex |
-| `DrawPicAt` | Draws picture tex with sprite src (copied into s) in the given colour |
-| `draw_title_logo` | The title pictures: the logo (0), or the three title parts (1) |
-| `run_splash_screen` | Sub 0: the splash, 160 frames (start skips to the last 20) |
-| `Title_RestartAtSub1` | Sets the title screen to its second sub-mode and clears its step and counters |
-| `enter_main_menu_state` | To the main menu |
-| `draw_press_start` | "PRESS START", pulsing |
-| `stop_movie_and_set_wait` | Stops the movie: wait 10 frames for it, 1 if none is running |
-| `start_opening_movie_if_enabled` | Starts the opening's movie (Movie_PlayTitle, in SUBMAIN; a good guess from where run_opening_movie_and_title calls it) unless feature 0xE is disabled |
-| `Render_EmptyCallback` | A render callback that draws nothing |
-| `Title_CheckButtonCode` | File 2: from 0xC3501 on gShopPoints, watches the buttons for the code D_00568C10; 1 when entered |
-| `run_opening_movie_and_title` | Intro part 2: plays the opening movie, then shows the title picture |
-| `run_attract_movies` | Attract mode: plays the two demo movies in turn, each with its own sound, then goes back to the intro |
-| `func_0054FE60` | File 2's sub 0: its first movie and sound; start skips it |
-| `run_main_menu` | State 1, the main menu: moves the cursor with up and down and, when an entry is confirmed, keeps it as the chosen entry for state 2 |
-| `Menu_StartMovieIfEnabled` | Starts the main menu's background movie (Movie_StartMenuLoop, in SUBMAIN) unless feature 0xE is disabled |
-| `Title_BlinkChoice` | Highlight the chosen entry (blinks it) |
-| `draw_main_menu_entries` | The menu pictures: the frame opens, flashes, the entries appear; then the highlight |
-| `Title_DrawMenuLabels` | The menu's labels, centred, the chosen one in another colour |
-| `run_chosen_menu_entry` | Runs the screen of the main-menu entry that was picked (chosenEntry), then starts the chosen game once that screen has set the launch flag |
-| `run_single_player_entry` | Main menu entry 0: the first sub-menu (two choices), then the select screen |
-| `load_then_run_select_screen` | On its first step loads the selection screen, afterwards runs it |
-| `draw_start_submenu` | The sub-menu's pictures: its frame and two entries (the second one depends on D_00301D7F) |
-| `Title_DrawPictureMenu` | File 2's menu like draw_start_submenu's with 16 pictures, its two entries from their own sprites |
-| `Title_DrawTwoEntryMenu` | File 2's two-entry menu, the entries centred |
-| `Title_DrawPictureMenuCb` | File 2: draws its two-entry menus while the state's sub is 1 or 2 |
-| `Title_DrawMenuParts` | Draws the title screen's parts and the memory card message box while it is in sub-modes 1 and 2 |
-| `load_prize_pictures` | Loads the 0x44 prize pictures (resource ids 0x2600 on) |
-| `run_menu_entry_2` | Main menu entry 2 in File 2: a two-choice screen drawn from a render callback; it returns to the title when cancelled or after 0x708 frames without input |
-| `load_select_screen` | Clears the selection screen's work area and loads its textures, including the save picture |
-| `run_select_state_machine` | The select screen: first the save data question, then the screens of the select itself |
-| `Title_LeaveSelectScreen` | Leaving the select screen: stop the music, free select.tex |
-| `draw_save_picture` | Draws the save picture sprite of the selection screen, when it is loaded |
-| `build_select_lists` | Sets the select screen up: its pictures, and the save files with their items |
-| `place_scenarios_on_wheel` | Puts the files (scenarios) on the wheel, the current one in front |
-| `start_scenario_wheel_turn` | Starts a turn of the wheel (dir 1: backwards) |
-| `run_scenario_step` | Select step 8: choose a scenario |
-| `go_to_character_step` | Puts the title menu in state 9 with no selection |
-| `hide_scenario_wheel_arrows` | Hides the wheel's arrows |
-| `show_scenario_wheel` | Back from the item list to the wheel |
-| `show_scenario_item_list` | The current file's item list |
-| `step_scenario_wheel_turn` | One frame of the wheel's turn |
-| `ScenarioWheel_FadeArrow` | The wheel's arrows (pictures 0x24, 0x25): fade in, hold, fade out |
-| `draw_scenario_step` | Draws the scenario wheel (the files), or the item list |
-| `Sprite2D_DrawTexRectAtDepth` | A textured rectangle at depth z (0 is the far plane, negative wraps to the near end), as main's Sprite2D_DrawTexRectScreen with its depth passed in |
-| `Title_DrawColourGrid` | Draws a 7 by 8 grid of the colours D_0055B210 and a red line across it at y 0xC0-0xC1 |
-| `draw_select_pictures` | Draws n of the select screen's pictures: blend mode by kind, mirrored (c) or flipped (d) |
-| `Title_HideArrowsAndHighlights` | Hides the arrows and the characters' highlights |
-| `go_to_scenario_step` | Puts the title menu in state 8 with no selection |
-| `go_to_partner_step` | Puts the title menu in state 10 with no selection |
-| `hide_character_item_list` | The character's item list off, and on |
-| `show_character_item_list` | Shows the selection screen's elements and highlights the entry of the current file |
-| `CharScreen_PlacePictures` | The character screen's pictures: which are shown at first, and where |
-| `place_character_portraits` | Puts the characters' portraits on the wheel, the chosen one in the middle |
-| `CharWheel_FadeArrow` | The character wheel's arrows (pictures 0x17, 0x18): fade in, hold, fade out |
-| `step_character_wheel_turn` | One frame of the character wheel's turn |
-| `run_character_step` | The select screen's character step (state 9): turns the character wheel, goes on to the partner step on confirm and back to the scenario step on cancel |
-| `start_character_wheel_turn` | Starts a turn of the character wheel (sub 0: to the right) |
-| `draw_character_step` | Draws the character screen (or the item list, sel 6) |
-| `run_partner_step` | The select screen's partner step (state 10): chooses whether the player gets partners (gBootInfo.partnerCount is 0 or 2), goes on to the difficulty step on ... |
-| `go_to_difficulty_step` | Puts the title menu in state 11 with no selection |
-| `SelectOpen` | Moves n of the pictures in or out |
-| `draw_partner_step` | Draws the partner screen |
-| `draw_difficulty_step` | Draws the difficulty screen |
-| `start_chosen_game` | The title is done: free its textures and start what was chosen |
-| `Title_ApplyDemoOptions` | Copies the demo work's 16 bytes at 0xC (File 2: 0x14) to gSavedOptions, then apply_saved_options |
-| `request_launch_of_entry_one` | Asks for the chosen game to start at the end of this frame (the launch flag) |
-| `run_menu_entry_3` | Runs the title screen's next step for its work area |
-| `release_prize_pictures` | Releases the assets under keys 0x2600 and up (0x44 of them) and compacts memory |
-| `Title_StopDemoMusicAndMovie` | Stops the demo's music (by how it was started) and the movie |
-| `Title_MoveListCursor` | Moves a list's cursor by `step` for the pad bits 1 (back) and 2 (on), staying within 0..n-1; plays sound 2 when it moved |
-| `Title_MoveListCursorWrap` | The same for the pad bits 4 and 8, wrapping around at the ends |
-| `DemoCut_StartOpening` | Demo cut 0: plays the opening movie and readies the music file "E3-Bio_Mix.adx" (paused) on the second ADX player; -1 when the file isn't there |
-| `DemoCut_StartEnding` | Demo cut 0x46: plays the ending movie (Movie_PlayEnding(1)) and readies the music file "demo/s414000a.adx" (paused) on the second ADX player; -1 when the file ... |
-| `DemoCut_Start` | Starts the demo's cut scene n (0 and 0x46: the title's music files): its room, movie, and the voices and music queued after it |
-| `is_demo_cutscene_done` | Moves the demo's music on while Movie_IsRunning is 0: 1 once it is done with |
-| `is_demo_stream_ready` | The same as is_demo_cutscene_done once the movie has finished (Movie_GetState is 2); for the second kind, the movie first starts when ... |
-| `run_menu_entry_4` | Runs Options_RunScreen |
-| `change_debug_number` | Changes the debug number picked by w->unkD with the repeating buttons: by 1, 10 (0x100) or 100 (0x200), wrapping at 1000 |
-| `Title_SaveDemoOptions` | Saves the options for the demo's screen, keeping them in range, then puts them back (Title_RestoreDemoOptions) |
-| `Title_RestoreDemoOptions` | Puts the options the demo saved back |
-| `run_entry_three_page` | The demo screen's task step: sets its work up after the title's, then runs Records_RunScreen (File 2: Records_RunScreenF2, with its background scrolling ... |
-| `draw_text_with_colour_tags` | Prints text at (x, y) a word at a time: spaces advance half a line height per character, a new line starts lineH lower, and &lt;c0> to &lt;c3> change the colour |
-| `DrawChoice` | The choice's two answers, the picked one lit, with a mark between them |
-| `Puzzle_Draw` | The sliding puzzle drawn: n by n tiles from the picture (-1: the hole), 32 or 40 pixels, and while frame is set the corner frame |
-| `slide_puzzle_tile` | Slides the tile next to the hole into it, from the side dir names (0 below, 1 above, 2 right, 3 left), with the sound when asked |
-| `run_sliding_puzzle` | The sliding puzzle's step: (0) starts at picture 0 on a 4 by 4 grid, (1) sets up the picture's corner and size and shuffles it, (2) slides by the pad until ... |
+| `return_to_main_menu` | Puts the title back on its main menu (state 1) with the cursor on the entry the player last chose, and clears the "start the game" flag |
+| `open_select_screen_directly` | Skips the title and opens the select screen at once (state 2, sub 5), used when a finished game comes back to the select screen |
+| `release_title_keys_and_effects` | Runs when the title task ends: frees the menu's shared pictures (keys 1 to 6) and stops the per-frame drawing jobs |
+| `init_title_task` | The title task's first frame |
+| `Title_RunTaskStep` | The title task's job, once a frame: step 0 sets the title up (init_title_task), step 1 runs it (run_title_frame) |
+| `run_title_frame` | One frame of the title screen |
+| `run_title_intro` | State 0, the intro: runs its current part |
+| `Title_RestartAtSub0` | Sends the intro back to its first part (the logo splash) and clears the step and the counters |
+| `Title_RestartAtSub3` | Sends File 2's intro to its fourth part (the logo splash) and clears the step and the counters |
+| `Title_RestartAtSub1F2` | Sends File 2's intro to its second part (the opening movie and title), clears the step and the counters, and forgets that START was pressed |
+| `restart_intro_at_opening_movie` | Sends the intro back to the opening movie and title, clearing the step and the counters |
+| `check_and_latch_start_pressed` | Out: 1 when the player pressed START this frame (pad bit 0x8000), and it notes the press in w->skip; else 0 |
+| `draw_title_picture` | Draws one title picture: sprite s from the texture tex, with see-through edges and no depth test |
+| `DrawPicAt` | Draws title picture src in the given colour (0xAARRGGBB: the first byte is how solid it is), copying the sprite into s first |
+| `draw_title_logo` | Draws the title pictures: which 0 is the company logo of the splash; 1 is the title screen itself, in three parts (a dark background, the grey logo, and the ... |
+| `run_splash_screen` | Intro part 0: the logo splash |
+| `Title_RestartAtSub1` | Sends File 1's intro to part 1 (the attract movies) and clears the step and the counters |
+| `enter_main_menu_state` | Goes to the main menu (state 1) from the intro, clearing the step, the counters and the START note |
+| `draw_press_start` | Draws "PRESS START", fading in and out: its see-through level follows a sine wave, one swing every 43 frames |
+| `stop_movie_and_set_wait` | Stops the movie and sets how long to wait for it to close: 10 frames, or 1 when movies are switched off |
+| `start_opening_movie_if_enabled` | Starts the opening movie (Movie_PlayTitle), unless movies are switched off (feature 0xE) |
+| `Render_EmptyCallback` | A drawing job that draws nothing; the opening movie's part takes it off the list when it ends |
+| `Title_CheckButtonCode` | Watches the buttons for File 2's secret code on the title screen |
+| `run_opening_movie_and_title` | Intro part 2 (File 2: part 1): the opening movie, then the title screen with "PRESS START". After 16 seconds (0x3C0 frames) without START the intro moves on to ... |
+| `run_attract_movies` | The attract movies, played when nobody presses START: one of two demo movies with its own music, taking turns each time (w->demo) |
+| `func_0054FE60` | File 2's intro part 0: its first movie with the music "demo/opening.adx". START or the end of the movie goes on to the opening movie and title |
+| `run_main_menu` | State 1, the main menu |
+| `Menu_StartMovieIfEnabled` | Starts the main menu's background movie (Movie_StartMenuLoop), unless movies are switched off |
+| `Title_BlinkChoice` | Starts the blink of the entry under the cursor, unless the menu's animated pictures are off or it is already blinking |
+| `draw_main_menu_entries` | Draws the main menu's pictures and animates them, one frame at a time: the frame opens up, a flash runs across it, the background and frame fade to their ... |
+| `Title_DrawMenuLabels` | Writes the main menu's entry names as text, centred, from entry first for n entries, the one under the cursor in another colour |
+| `run_chosen_menu_entry` | State 2: runs the screen of the main-menu entry the player chose: 0 the game start sub-menu, 1 the network game, 2 the COLLECTION (File 1: a shop of prizes ... |
+| `run_single_player_entry` | Main menu entry 0: a sub-menu with two choices, then what the choice opens |
+| `load_then_run_select_screen` | Opens the select screen: on its first frame loads its pictures (load_select_screen), then runs it each frame |
+| `draw_start_submenu` | Draws File 1's game start sub-menu: the logo and the two choices, the one under the cursor blinking and then white |
+| `Title_DrawPictureMenu` | Draws File 2's collection sub-menu: the logo and two choices with their own pictures (D_00568A88, D_00568A9C), the one under the cursor blinking and then white |
+| `Title_DrawTwoEntryMenu` | Draws File 2's game start sub-menu: the logo and two choices, each centred across the screen, the one under the cursor blinking and then white |
+| `Title_DrawPictureMenuCb` | File 2's drawing job for the collection sub-menu: draws it while the player is choosing (sub 1 or 2) |
+| `Title_DrawMenuParts` | File 2's drawing job for the game start sub-menu: draws it, and the memory card message box, while the player is choosing (sub 1 or 2) |
+| `load_prize_pictures` | Loads the 68 (0x44) pictures of File 1's COLLECTION from data\rom\tex\etc\prize\ (prizes, gallery pictures, screenshots and costumes) and keeps each one under ... |
+| `run_menu_entry_2` | File 2's main menu entry 2, the collection: a sub-menu of two choices, then the screen chosen (0 the collection, 1 CollectionChoice_RunTask) |
+| `load_select_screen` | Gets File 1's select screen ready: black background, a clean select work, its 27 pictures from select.tex (key 0x4200), and the memory card picture save.tm2 |
+| `run_select_state_machine` | File 1's select screen, one frame at a time |
+| `Title_LeaveSelectScreen` | Leaving the select screen: stops the music and frees its pictures (0x1C of them; File 2: 0x24) |
+| `draw_save_picture` | Draws the memory card picture (save.tm2) on the select screen while the card is in use, when it was loaded |
+| `build_select_lists` | Sets File 1's select screen up from the save |
+| `place_scenarios_on_wheel` | Puts the scenario pictures on the wheel, the chosen one (s->cur) in front and the others along the row from the place tables (D_005593B0 x, D_00559400 y, ... |
+| `start_scenario_wheel_turn` | Starts a turn of the scenario wheel by one place (dir 1: backwards) |
+| `run_scenario_step` | Select step 8 (File 1): the player chooses a scenario on the wheel |
+| `go_to_character_step` | Goes to the select screen's character step (state 9), at its start |
+| `hide_scenario_wheel_arrows` | Hides the scenario wheel's two arrows and stops their pulsing |
+| `show_scenario_wheel` | Back from the event list to the scenario wheel: puts the wheel back, shows its pictures and hides the list's |
+| `show_scenario_item_list` | Shows the chosen scenario's event list in place of the wheel: hides the wheel's pictures, shows the list's and the scenario's own heading (83 to 87), sizes the ... |
+| `step_scenario_wheel_turn` | One frame of a turn of the scenario wheel: each picture still moving slides on, grows or shrinks toward its new place, stands on the same floor line (y 0x110), ... |
+| `ScenarioWheel_FadeArrow` | Makes a wheel arrow pulse: it fades in, stays for 16 frames, fades out, and starts again |
+| `draw_scenario_step` | Draws the scenario step: the scenario pictures around the one in front (the picture of a scenario that is not opened yet animates), the screen's other ... |
+| `Sprite2D_DrawTexRectAtDepth` | Draws a textured rectangle at depth z, so that pictures on the select screen can sit in front of or behind each other |
+| `Title_DrawColourGrid` | Draws the brightness chart of the options' BRIGHTNESS ADJUST screen (step_brightness_screen): 8 rows of 7 colour boxes (D_0055B210, each row darker than the ... |
+| `draw_select_pictures` | Draws n of the select screen's pictures (elements), starting at e, skipping hidden ones |
+| `Title_HideArrowsAndHighlights` | Hides the character wheel's two arrows and the eight characters' highlights, and stops their pulsing |
+| `go_to_scenario_step` | Goes to the select screen's scenario step (state 8), at its start |
+| `go_to_partner_step` | Goes to the select screen's partner step (state 10), at its start |
+| `hide_character_item_list` | Hides the event list on the character step (pictures 56 to 92 of the character set) |
+| `show_character_item_list` | Shows the event list on the character step: its pictures, the chosen scenario's heading (77 to 81), the scroll bar sized for it, and the list from the top |
+| `CharScreen_PlacePictures` | Sets up picture n of the character step when the step opens: whether it shows at first, and where |
+| `place_character_portraits` | Puts the characters' portraits on the wheel, the one under the cursor in the middle (two places in from the left), and notes each place |
+| `CharWheel_FadeArrow` | Makes a character wheel arrow pulse: it fades in, stays for 16 frames, fades out, and starts again |
+| `step_character_wheel_turn` | One frame of a turn of the character wheel: each portrait slides along a sine curve toward its new place |
+| `run_character_step` | Select step 9 (File 1): the player chooses a character on the wheel, and a costume (or which extra character) with up and down |
+| `reset_character_wheel` | Sets the character wheel at rest with the first character in front: the cursor and the costume back to 0, each portrait's place on the wheel, and its place on ... |
+| `start_character_wheel_turn` | Starts a turn of the character wheel by one place (sub 0: to the right) |
+| `draw_character_step` | Draws the character step: the wheel, the chosen character's big picture and profile (five lines of text), the cursor's shine, and the costume name (or the ... |
+| `run_partner_step` | Select step 10 (File 1): asks whether the player wants partners |
+| `go_to_difficulty_step` | Goes to the select screen's difficulty step (state 11), at its start |
+| `run_difficulty_step` | Select step 11 (File 1): the player chooses the difficulty: EASY and NORMAL at first, HARD and VERY HARD once unlocked (bits 4 and 8 of the byte at 0x301D83, ... |
+| `SelectOpen` | Moves n of the select screen's boxes on by one frame: a box opening (anim 1) grows by a fifth, a box closing (anim 2) shrinks by a fifth, each between 0 and 1 |
+| `draw_partner_step` | Draws the partner step: the player's character, the boxes (opening and closing, a fifth a frame), and while the player chooses, the cursor on Yes or No with ... |
+| `draw_difficulty_step` |  |
+| `start_chosen_game` | The title is done: leaves for what the player chose |
+| `Title_ApplyDemoOptions` | Puts the options the options screen kept (16 bytes of its work) back into the game's saved options and applies them |
+| `request_launch_of_entry_one` | Main menu entry 1, the network game: sets the launch flag at once, so the title leaves for the network screens at the end of this frame |
+| `run_menu_entry_3` | Main menu entry 3: runs the records screen (run_entry_three_page) |
+| `release_prize_pictures` | Frees the 68 prize pictures (resource numbers 0x2600 on) and tidies the memory they used |
+| `Title_StopDemoMusicAndMovie` | Stops the COLLECTION's movie and its music, by the way the music was started (gDemoMusicState 2: a stream of its own; 1: the second music player) |
+| `Title_MoveListCursor` | Moves a list's cursor by `step` lines with up (pad bit 1) and down (pad bit 2), staying inside the list of n |
+| `Title_MoveListCursorWrap` | Moves a list's cursor by `step` with left (pad bit 4) and right (pad bit 8), going round at the ends |
+| `DemoCut_StartOpening` | Demo scene 0: plays the opening movie and gets its music ("E3-Bio_Mix.adx") ready, paused, on the second music player |
+| `DemoCut_StartEnding` | Demo scene 0x46: plays the ending movie and gets its music ("demo/s414000a.adx") ready, paused, on the second music player |
+| `DemoCut_Start` | Starts movie n of the COLLECTION's movie viewer (run_collection_prerecorded_movie): 0 is the opening, 0x46 the ending, and 1 to 0x45 the game's cut scenes ... |
+| `is_demo_cutscene_done` | Watches a COLLECTION movie while it closes |
+| `is_demo_stream_ready` | Watches a COLLECTION movie while it starts |
+| `run_menu_entry_4` | Main menu entry 4: runs the options screen |
+| `change_debug_number` | Changes the number of partner w->subSel on the debug partner screen (D_002F88CC) with up and down: by 1, by 10 while button 0x100 is held, by 100 while button ... |
+| `Title_SaveDemoOptions` | Keeps a copy of the game's options when the options screen opens, putting any out-of-range value back to its default (button type 0 to 5, volumes at most 7, ... |
+| `Title_RestoreDemoOptions` | Puts the options the options screen kept back into the game's options |
+| `run_entry_three_page` | Main menu entry 3, the records screen |
+| `draw_text_with_colour_tags` | Writes text at (x, y) a word at a time |
+| `DrawChoice` | Writes the hard disk page's Yes and No, the chosen one in red, with the mark between them |
+| `HddInstall_RunPage` | Main menu entry 5 (File 1's and File 2's hard disk install), one frame |
+| `Puzzle_Draw` | Draws the sliding puzzle the player can play during the hard disk install: its labels, the tiles of the picture (4 by 4 tiles of 40 dots, or 5 by 5 of 32), ... |
+| `slide_puzzle_tile` | Moves a tile of the sliding puzzle into the hole, from the side dir gives (0 below, 1 above, 2 right, 3 left) |
+| `run_sliding_puzzle` | The sliding puzzle, one frame |
 
 ### [title_f2.c](title_f2.c)
 

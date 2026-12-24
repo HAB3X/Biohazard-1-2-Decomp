@@ -93,7 +93,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FrontEnd_SetMode3` | FrontEnd_SetMode3: sends the lobby's screens to their mode 3 (the "connection ended" steps) and starts that mode from its first step |
+| `FrontEnd_SetMode3` | FrontEnd_SetMode3: switches the lobby's screens to their mode 3 and starts it at its first step |
 | `MemberRequest_GetResult` | MemberRequest_GetResult: gives the result of the last "who is in this room" request to the server, as the server sent it |
 
 ### [enter_levels_steps_f2.c](enter_levels_steps_f2.c)

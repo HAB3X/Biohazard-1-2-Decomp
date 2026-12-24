@@ -25,7 +25,8 @@ void func_00557670(void);
 typedef struct { u8 pad0[0x4746]; u16 list[0x164 / 2]; } TwinRoomList;
 
 /* Copies the files already received into one buffer.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Download_TakeFiles(NetResult res) {
     u8 count;
     F2DlRow *rows;
@@ -56,13 +57,15 @@ void Download_TakeFiles(NetResult res) {
 }
 
 /* Copies a halfword of the lobby work to gAnnexPlayerCount.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void copy_lobby_halfword(void) {
     Cnet_GetAnnexPlayerCount(gAnnexPlayerCount);
 }
 
 /* Reads the connection pair from the reply, sends it back and asks for the next step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Cnet_SendConnPair(void) {
     GetRecvData16(D_0064C69E, recv_work);
     __cnet_SendSet_ConnectionPair();
@@ -71,7 +74,8 @@ void Cnet_SendConnPair(void) {
 
 /* Cnet_TakeEcho: lobby client, take echo.
    Takes the server's echo, as Monster Hunter's network library does, then answers it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Cnet_TakeEcho(void) {
     s32 t = (D_0064C6DC[0] * 0x10) & 0xFFFF;
 
@@ -83,30 +87,34 @@ void Cnet_TakeEcho(void) {
     }
     D_00638E5C[0] = (u32)D_0064C6DE[0] >> 2;
     __cnet_SendSet_FirstData(t);
-    func_00557770();
+    Cnet_SendAfterEchoTest();
 }
 
 /* _cnet_RecvFromLbs_AnswerBillEstimate: message from the lobby server, answer bill estimate.
    Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void _cnet_RecvFromLbs_AnswerBillEstimate(void) {
 }
 
 /* Cnet_SendPhone: lobby client, send phone.
    Sends the telephone number (cnet).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Cnet_SendPhone(void) {
     __cnet_SendSet_TelephoneNumber();
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005565B0(void) {
 }
 
 /* Lbs_SendMatchRecord: lobby server send match record.
    Answers the server's request 0x6138 with the match record.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lbs_SendMatchRecord(void) {
     if (D_0064C4E8[0] != 0) {
         Lbs_AnswerMatchRecord();
@@ -115,7 +123,8 @@ void Lbs_SendMatchRecord(void) {
 
 /* Reads a personal record from the reply, with the option lists read for every row (the shared copy is
    _cnet_RecvFromLbs_AnswerPersonalRecordData, in cnlbsg.c).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Record_ReadPersonal(void) {
     u8 a;
     u8 b;
@@ -149,7 +158,8 @@ void Record_ReadPersonal(void) {
 
 /* Reads a personal record's text and six bytes from the reply (the shared copy is
    _cnet_RecvFromLbs_AnswerPersonalRecordVide, in cnlbsg.c).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Record_ReadPersonalText(void) {
     u8 a;
     u8 b;
@@ -168,7 +178,8 @@ void Record_ReadPersonalText(void) {
 }
 
 /* Sends the lobby server the command that follows the connection pair.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00557670(void) {
     SetSendCommand(send_work, LOBBY_CMD_61A0);
     SetSendData8(send_work, D_00638E42[0]);
@@ -177,7 +188,8 @@ void func_00557670(void) {
 }
 
 /* Reads a server notice, or reports the server's message.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Notice_Read(void) {
     CNET_RES res;
 
@@ -195,32 +207,37 @@ void Notice_Read(void) {
 }
 
 /* Gives the first value of the last server notice.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void ServerNotice_GetFirst(s32 *out) {
     *out = D_00671A20[0];
 }
 
 /* Gives the second value of the last server notice.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void ServerNotice_GetSecond(s32 *out) {
     *out = D_00671A24[0];
 }
 
 /* Receives the server's message and signals event 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lbs_RecvServerMsg(void) {
     __cnet_Recv_ServerMessage();
     _cnetEvent_JumpCallBack(2, 0);
 }
 
 /* Records the result of a send request.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Request_SetResult(void *request, s8 result) {
     FIELD(request, s8, 0xC) = result;
 }
 
 /* Reads how many pieces a reply has, when it has no error, and returns to its caller.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Reply_ReadPieceCount(void) {
     if (D_0064C69C[0] == 0) {
         __cnet_Recv_NumOfPiece(D_0063C54C);
@@ -230,7 +247,8 @@ void Reply_ReadPieceCount(void) {
 
 /* Cnet_GetPlazaName: lobby client, get plaza name.
    Copies plaza n's name into dst.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cnet_GetPlazaName(s32 room, char *dst) {
     strcpy(dst, (u8 *)&CnetSys_w + (((room & 0xFFFF) - 1) * CNET_ROOM_SIZE) + 0x48BE);
     return 0;
@@ -238,7 +256,8 @@ s32 Cnet_GetPlazaName(s32 room, char *dst) {
 
 /* Cnet_GetPlazaPlayerCounts: lobby client, get plaza player counts.
    Copies the first n player counts of a plaza into out.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cnet_GetPlazaPlayerCounts(u16 room, u16 n, u16 *out) {
     s32 i;
 
@@ -250,7 +269,8 @@ s32 Cnet_GetPlazaPlayerCounts(u16 room, u16 n, u16 *out) {
 
 /* Cnet_GetPlazaExplanation: lobby client, get plaza explanation.
    Copies plaza n's explanation into dst.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cnet_GetPlazaExplanation(s32 room, char *dst) {
     strcpy(dst, (u8 *)&CnetSys_w + (((room & 0xFFFF) - 1) * CNET_ROOM_SIZE) + 0x4902);
     return 0;
@@ -258,7 +278,8 @@ s32 Cnet_GetPlazaExplanation(s32 room, char *dst) {
 
 /* Lbs_GetLobbyCount: lobby server get lobby count.
    Gives the number of lobbies received.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Lbs_GetLobbyCount(u16 *out) {
     *out = D_0064FF3E[0];
     return 0;
@@ -266,7 +287,8 @@ s32 Lbs_GetLobbyCount(u16 *out) {
 
 /* Cnet_GetLobbyName: lobby client, get lobby name.
    Copies lobby n's name into dst.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cnet_GetLobbyName(s32 room, char *dst) {
     strcpy(dst, (u8 *)&CnetSys_w + (((room & 0xFFFF) - 1) * CNET_ROOM_SIZE) + 0x56A6);
     return 0;
@@ -274,7 +296,8 @@ s32 Cnet_GetLobbyName(s32 room, char *dst) {
 
 /* Cnet_GetLobbyStatus: lobby client, get lobby status.
    Gives lobby n's status byte.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cnet_GetLobbyStatus(s32 room, u8 *out) {
     *out = *(D_006500CE + ((room & 0xFFFF) * CNET_ROOM_SIZE));
     return 0;
@@ -282,14 +305,16 @@ s32 Cnet_GetLobbyStatus(s32 room, u8 *out) {
 
 /* Cnet_GetLobbyExplanation: lobby client, get lobby explanation.
    Copies lobby n's explanation into dst.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Cnet_GetLobbyExplanation(s32 room, char *dst) {
     strcpy(dst, (u8 *)&CnetSys_w + (((room & 0xFFFF) - 1) * CNET_ROOM_SIZE) + 0x56EA);
     return 0;
 }
 
 /* Reply handler: reads how many lobbies there are.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Cnet_RecvLobbyCount(void) {
     if (D_0064C69C[0] == 0) {
         __cnet_Recv_NumOfPiece(D_0064FF40);
@@ -298,7 +323,8 @@ void Cnet_RecvLobbyCount(void) {
 }
 
 /* Reads one setting from the reply, when it has no error, and returns to its caller.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055B2B0(void) {
     u8 value;
 
@@ -310,7 +336,8 @@ void func_0055B2B0(void) {
 }
 
 /* Reads a second setting from the reply, when it has no error, and returns to its caller.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055B3E0(void) {
     u8 value;
 
@@ -322,7 +349,8 @@ void func_0055B3E0(void) {
 }
 
 /* Reads a third setting from the reply, when it has no error, and returns to its caller.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055BDF0(void) {
     if (D_0064C69C[0] == 0) {
         __cnet_Recv_Byte(D_00654906);
@@ -331,17 +359,20 @@ void func_0055BDF0(void) {
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055C220(void) {
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055C230(void) {
 }
 
 /* Reads an id and then n values from the reply.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Reply_ReadIdAndValues(u16 n, u16 *id, u16 *vals) {
     int r = GetRecvData16(id, recv_work);
     s32 i;
@@ -353,7 +384,8 @@ void Reply_ReadIdAndValues(u16 n, u16 *id, u16 *vals) {
 }
 
 /* Writes where the user searched for was found: the three lobby levels and the kind.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_GetPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
     *cls = D_0067E498[0];
     *area = D_0067E49A[0];
@@ -362,7 +394,8 @@ void UserSearch_GetPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
 }
 
 /* Sends the user search request to the lobby server.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 int UserSearch_Send(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
@@ -374,7 +407,8 @@ int UserSearch_Send(int arg0, int arg1) {
 }
 
 /* Gives the found user's plaza, lobby, room and kind.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_CopyPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
     *cls = D_0067E498[0];
     *area = D_0067E49A[0];
@@ -383,14 +417,16 @@ void UserSearch_CopyPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
 }
 
 /* Reads where a searched user was found from the reply: the three lobby levels and the kind.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_ReadPlace(void) {
     GetRecvData8(D_0067E49F,
                  GetRecvData16(D_0067E49C, GetRecvData16(D_0067E49A, GetRecvData16(D_0067E498, recv_work))));
 }
 
 /* Receives the patch data when the server has a patch.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Patch_Recv(void) {
     if (D_0064C4E8[0] != 0) {
         __cnet_Recv_PatchData();
@@ -398,58 +434,68 @@ void Patch_Recv(void) {
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005607A0(void) {
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00560960(void) {
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00560970(void) {
 }
 
 /* Runs a network library hook.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00560980(void) {
     func_703A40();
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00560990(void) {
 }
 
 /* Sends a chat message (cnet).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Chat_Send(void) {
     __cnet_SendSet_ChatMessage();
 }
 
 /* Reads a two-part reply and signals that a server notice has come.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00560B80(void) {
     GetRecvDataOption3(D_0066BE14, 0x300, GetRecvDataOption3(D_006850D0, 8, recv_work));
     _cnetEvent_JumpCallBack(0xC, 0);
 }
 
 /* Reads a two-part reply and signals that a server notice has come, for the second kind of notice.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00560DE0(void) {
     GetRecvDataOption3(D_0066BE14, 0x300, GetRecvDataOption3(D_006850D0, 8, recv_work));
     _cnetEvent_JumpCallBack(0xC, 0);
 }
 
 /* Does nothing: an empty function the game keeps.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00561B20(void) {
 }
 
 /* Receives the server's message and returns to the caller waiting for it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lbs_RecvServerMsgCb(void) {
     __cnet_Recv_ServerMessage();
     _cnet_Return_CallBack(0x2B);

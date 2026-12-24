@@ -9,19 +9,20 @@
 
 void Font_SetSlotColours(s32, s32, u32, u32, u32);
 
-/* Browser_InitTextColors: sets up the colours of a lobby web page's text. The font can hold 16 colour sets at a
-   time. This fills the first two: white, and near-black (0xFF000001), and marks them in use.
+/* Browser_InitTextColors: sets up the colours of a lobby web page's text. The page's 16 colour sets (0 to 15) use
+   the font's palette slots 13 to 28 (slot = set + 13). This fills the first two and marks them in use: set 0 (slot
+   13, 0xD) white, and set 1 (slot 14, 0xE) near-black. Near-black is 0xFF000001, one step off pure black.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Browser_InitTextColors(void) {
     gBrowserWork->colors[0].used = 1;
     gBrowserWork->colors[0].color = -1;
     gBrowserWork->colors[0].flag = 0;
-    Font_SetSlotColours(0xD, 0, 0xFF000000, -1, -1);
+    Font_SetSlotColours(0xD, 0, 0xFF000000, -1, -1);     /* slot 13: its three colours black, white, white */
     gBrowserWork->colors[1].used = 1;
     gBrowserWork->colors[1].color = 0xFF000001;
     gBrowserWork->colors[1].flag = 0;
-    Font_SetSlotColours(0xE, 0, 0xFF000000, 0xFF000001, 0xFF000001);
+    Font_SetSlotColours(0xE, 0, 0xFF000000, 0xFF000001, 0xFF000001);    /* slot 14: black, near-black, near-black */
 }
 
 /* Browser_ColorSlot: finds the font colour set for a colour a web page asks for, making one if needed.

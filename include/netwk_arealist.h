@@ -4,7 +4,7 @@
 /* NETWK.BIN: the room search screen's area lists. */
 #include "common.h"
 
-/* One list of the table gNetAreaList (0x14A8 bytes each, 0x20 of them; D_005FFF94 says how many are in use).
+/* One list of the table gNetAreaList (0x14A8 bytes each, 0x20 of them; gNetAreaCount says how many are in use).
    The table's first byte (in list 0's unk0) is the first byte of the area data the server sent. */
 typedef struct {
     u8 row;                         /* 0x0: the list it narrows */
@@ -29,6 +29,6 @@ typedef struct {
 } NetAreaList;
 
 extern NetAreaList gNetAreaList[];
-extern u8 D_005FFF94[];
+extern u8 gNetAreaCount[];
 
 #endif

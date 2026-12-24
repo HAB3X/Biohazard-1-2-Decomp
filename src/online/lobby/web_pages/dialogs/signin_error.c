@@ -33,19 +33,21 @@
    "102-0002", and on most errors a Back button.
    When the game runs it: each time an answer from the service has arrived (lay_out_arrived_page).
    How it works: the answer's code is compared with 15 known codes. Each picks one of 7 message texts, numbered 0
-   to 6 and kept with the lobby's other texts (text table 6; what each says has not been copied here), and says
+   to 6, from the lobby's text list number 6 (BsStrtblGet(6, n); what each says has not been copied here), and says
    whether the page gets a Back button. An unknown code gets message 6. The page is then written as a small web
    page (the lobby's screens are web pages) and made the next page to show.
-   In: nothing. ERROR_CODE is the code the service sent; MESSAGE is where the chosen text is put (both are places
-   in the block of account texts, gBrowserAccount).
+   In: nothing. ERROR_CODE is the code the service sent and MESSAGE the place the chosen text is copied to: two
+   places in the block of memory that holds the player's account texts (gBrowserAccount).
    Out: 1 when the error page was made. 0 when the answer was a sign-in reply itself (session or account data):
    those are left alone. -1 when there is no code (fewer than 8 characters) or the answer is of another kind.
 
+   How the games differ: File 2 gives every error page a Back button.
+
    Games: Both games.
-   Versions: Japanese. File 2 gives every error page a Back button. File 1's European disc has no online play. */
+   Versions: Japanese. File 1's European disc has no online play. */
 s32 Portal_ShowErrorPage(void) {
     char url[256];
-    s32 message;     /* which of the 7 error messages (text table 6) */
+    s32 message;     /* which of the 7 error messages (text list 6) */
     u8 back;         /* 1: the error page gets a back button */
 
     /* A code is 8 characters ("102-0002"). Fewer: the service sent no error. */
@@ -59,9 +61,9 @@ s32 Portal_ShowErrorPage(void) {
         return 0;
     case CSV_KIND_SERVERS:
     case CSV_KIND_RESULT:
-        /* A list of servers or a result. Find the code (strcmp, the text comparer, answers 0 for "the same text"). Each
-           gSignInErr name holds the code in its name: gSignInErr102_4204 is the text "102-4204". Most errors come in a
-           102 and a 103 form with the same message. */
+        /* A list of servers or a result: compare the code with each known code in turn (each test is true when the
+           two texts are the same). Each gSignInErr name holds its code: gSignInErr102_4204 is the text "102-4204".
+           Most errors come in a 102 and a 103 form with the same message. */
         if (strcmp(ERROR_CODE, gSignInErr102_0002) == 0 || strcmp(ERROR_CODE, gSignInErr103_0002) == 0) {
             message = 0;
             back = 1;
@@ -90,6 +92,7 @@ s32 Portal_ShowErrorPage(void) {
             message = 5;
             back = 1;
         } else {
+            /* Any other code: the general message. */
             message = 6;
             back = 1;
         }

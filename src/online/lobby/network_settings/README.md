@@ -107,19 +107,19 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `close_net_screens_when_ready` | Once the network screens are set up, stops drawing all their parts and returns 1; returns 2 before that |
 | `Net_ReadyFlagGet` | 1 once the screens are ready, 2 before that |
-| `NetMenu_ChooseConnection` | The network screens' four-item menu; the third item is closed until the network has been brought up once |
-| `NetMenu_Run` | The network screens' three-item menu: the cursor skips the items that are closed (the second until the network has been brought up once, the third until an ... |
-| `NetMenu_EraseLogin` | Asks whether to erase the saved account login, the cursor on no |
-| `run_join_yes_no` | The join screen's yes or no question: opens the dialog once the screens are ready, with the cursor on no, moves it with up and down, and fades the screen out ... |
-| `run_network_start_steps` | Brings up the network before its screens |
+| `NetMenu_ChooseConnection` | File 1's first network menu, once a frame: four items, BROADBAND, DIAL-UP, a third connection item (closed until the network has been brought up once) and the ... |
+| `NetMenu_Run` | The network menu (both games), once a frame: three items: 0 connect to the Multi-Matching BB server (Capcom's online service) and play online; 1 the second ... |
+| `NetMenu_EraseLogin` | Asks whether to erase the Multi-Matching BB login id and password kept in the NET file, the cursor on No |
+| `run_join_yes_no` | The terms screen before going online with broadband: it shows the notice ("the network connection starts with broadband"), names the two sets of terms ... |
+| `run_network_start_steps` | Gets the network ready before its screens |
 | `ms_net_patch_set_init` | Clears two steps of the network screens and marks the screens as ready |
-| `ms_net_patch_set` | File 2's update patch steps at the network start (Monster Hunter's ms_net_patch_set), one a frame: asks whether to look for a patch, loads the DNAS installer, ... |
+| `ms_net_patch_set` | File 2's game update check at the network start, one step a frame (Monster Hunter's ms_net_patch_set) |
 | `is_fade_step_done` | Always 1 |
 | `play_cursor_sound` | Plays the sound of a moved cursor |
 | `play_confirm_sound` | Plays the sound of confirm |
-| `read_pad_presses` | Every button pressed this frame, with the repeats of held ones |
-| `LoginPad_Held` | The buttons pressed this frame on controller 1 (both of its pressed words), or 0 for another controller |
-| `net_shot_ok_ck` | Whether confirm (circle) was pressed this frame; plays the confirm sound when it was |
+| `read_pad_presses` | read_pad_presses: every button pressed this frame, with the repeats of held ones (pad: controller) |
+| `LoginPad_Held` | LoginPad_Held: the buttons pressed this frame on controller 1 (both of its pressed words), or 0 for another controller (Pad: controller) |
+| `net_shot_ok_ck` | net_shot_ok_ck: whether confirm (circle) was pressed this frame; plays the confirm sound when it was (ck: check) |
 | `net_shot_ng_ck` | Whether cancel (cross) was pressed this frame; plays the cancel sound when it was |
 | `is_confirm_pressed` | Whether confirm was pressed, with its sound |
 | `is_cancel_pressed` | Whether cancel was pressed, with its sound |
@@ -159,7 +159,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `set_unused_net_part` | Sets a part bit (0x20) that the draw routine never tests, so it shows nothing |
 | `Ncm_mssage_disp_req` | Has message id drawn this frame, as kind 0: 0x1F and 0x29 to 0x38 go to the first list, the others up to 0x98 (File 2: 0x99) to the second |
 | `Ncm_err_mssage_disp_req` | Has error message id, 1 to 13, drawn this frame: kind 3 in the second list |
-| `Ncm_menu_disp_req` | Has item id drawn this frame as kind 1: 0 to 2 go to the first list, 3 to 12 to the second |
+| `Ncm_menu_disp_req` | Ncm_menu_disp_req: has item id drawn this frame as kind 1: 0 to 2 go to the first list, 3 to 12 to the second (Ncm: layer shared by the network screens; disp: ... |
 | `queue_net_item_kind2` | Queues menu item id to be drawn this frame as kind 2: items 3, 4 and 6 go in the first list, the others up to 11 in the second |
 | `func_0058E1D0` | Always 0 |
 | `func_0058E1E0` | Always 1 |
@@ -167,9 +167,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `func_0058E200` | Empty |
 | `clear_settings_load_buffer` | Clears the load buffer's copy of the saved network settings, 7148 bytes |
 | `end_net_fade` | Ends the screens' fade at once: the test it asks, is_fade_step_done, always says the fade is done |
-| `draw_net_screens` | Draws the network screens for one frame: steps the blink and cursor frames, then each screen part whose bit is set, in layers, with the messages queued this ... |
+| `draw_net_screens` | Draws the network screens for one frame (Monster Hunter's net_connect_draw): moves the blink and the cursor's frame on, then draws each part whose bit is set ... |
 | `use_net_picture` | Makes picture i of the network screens the texture drawn with; returns 0 when it is not loaded |
-| `disp_spr_sub` | likely: the cursor's "no row" mark is -0x8000 but the tests compare with 0x8000, which a 16-bit value never equals, so the cursor is drawn (far off the screen) ... |
+| `disp_spr_sub` | Draws one part of the network screens, picked by its bit (draw_net_screens calls it for each part that is on) |
 
 ### [network_screens_f2.c](network_screens_f2.c)
 

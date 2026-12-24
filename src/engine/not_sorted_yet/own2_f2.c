@@ -27,7 +27,8 @@ extern s32 gUpdatePatch[];
 extern s32 gUpdatePatchInfo[];
 
 /* Releases the extra, paired and scene motion stores and the resources tied to them.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void release_all_motion_resources(void) {
     CharMotions_ReleaseAll();
     release_extra_motion_stores();
@@ -36,7 +37,8 @@ void release_all_motion_resources(void) {
 }
 
 /* Points the three update patch pointers at their default areas.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void reset_update_patch_pointers(void) {
     gCurrentUpdatePatch[0] = gUpdatePatch;
     gCurrentUpdatePatchWork[0] = gUpdatePatchWork;
@@ -44,7 +46,8 @@ void reset_update_patch_pointers(void) {
 }
 
 /* Verifies a save block and, when it is valid, restores two sections of it; returns -1 when the check fails.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 verify_and_restore_save_sections(void *arg0) {
     s32 base;
 
@@ -58,19 +61,22 @@ s32 verify_and_restore_save_sections(void *arg0) {
 }
 
 /* Sets bit n of a bit array.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static void set_bit_in_array(u32 *bits, s32 n) {
     bits[n >> 5] |= 1 << (n & 0x1F);
 }
 
 /* Returns text n of the save screens, in the current language.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 char **get_save_screen_text(s32 n) {
     return D_0021EC60[gOptionsLanguage[0]][n];
 }
 
 /* Draws the list D_0021F0A0 (ends at a NULL) as 20-pixel lines from y = 180 at x = 30.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_text_list_fixed_lines(void) {
     char **p;
     s32 y;
@@ -95,25 +101,29 @@ void merge_save_flags_into_game_state(s32 p);
 void load_overlay_4_or_6(s32 a);
 
 /* Sets the alpha render state to mode 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_alpha_render_state_two(void) {
     flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);
 }
 
 /* Restores the flag sets from the save block's flag area.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void restore_flag_sets_from_save(s32 base) {
     merge_save_flags_into_game_state(*(s32 *)(base + 0xEC) + 0x108);
 }
 
 /* Clears the 0x140-byte extra save block.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void clear_extra_save_block(void) {
     memset(gExtraSaveBlock, 0, 0x140);
 }
 
 /* Starts the online session play status: copies a timer value, clears a flag and sets status 5.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_001CCAF0(void) {
     D_0024AE18 = D_00249564;
     D_00325921[0] = 0;
@@ -121,7 +131,8 @@ void func_001CCAF0(void) {
 }
 
 /* Clears four front-end counters and loads overlay 6.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void reset_data_check_state(void) {
     D_0024AEF4 = 0;
     D_0024AEF0 = 0;
@@ -135,7 +146,8 @@ s32 func_006AF1D0(s8 *step, s8 *count, u8 *data, s32 size, s32 limit);
 /* step_dnas_data_check: step online disc check (DNAS) data check.
    Runs one step of the DNAS data check on the block at src (copied into work) described by info, and applies the
    patches that pass it: returns 1 nothing to check, 2 passed, -1 failed, 0 still running.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 step_dnas_data_check(u8 *src, u8 *work, s32 desc) {
     s32 r;
     u8 *info = (u8 *)desc;
@@ -165,11 +177,11 @@ s32 step_dnas_data_check(u8 *src, u8 *work, s32 desc) {
     case 3:
         r = func_006AF1D0(&D_0024AEF0, &D_0024AEEC, work, *(s32 *)(info + 0x14), 0x8000);
         if (r > 0) {
-            if (strncmp(D_002F87F0, (char *)info, 8) < 0) {
+            if (strncmp(gVersionStamp, (char *)info, 8) < 0) {
                 memcpy(gUpdatePatch, src, 0x8000);
                 memcpy(gUpdatePatchWork, work, 0x8000);
                 memcpy(gUpdatePatchInfo, info, 0x18);
-                memcpy(D_002F87F0, info, 0xA);
+                memcpy(gVersionStamp, info, 0xA);
                 apply_overlay_patch(0);
             }
             D_0024AEF4 = 0;
@@ -188,13 +200,15 @@ s32 step_dnas_data_check(u8 *src, u8 *work, s32 desc) {
 }
 
 /* Tells whether bit n is set in a bit array.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 test_bit_in_array(u32 *bits, s32 n) {
     return (bits[n >> 5] & (1 << (n & 0x1F))) != 0;
 }
 
 /* Sets the bits whose numbers are the n bytes at src, in a bit set of 32-bit words.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static void set_bits_from_byte_list(u8 *src, u32 *bits, s32 n) {
     s32 i;
     s32 c;
@@ -206,7 +220,8 @@ static void set_bits_from_byte_list(u8 *src, u32 *bits, s32 n) {
 }
 
 /* Tells whether the text at the extra block of a save block is not empty.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 save_block_has_extra_text(char *base) {
     return strlen(base + 0x8390) != 0;
 }
@@ -231,7 +246,8 @@ extern char tcp_send_buff[];
 s32 CCnNetMsg_CnGetReadSize(void *q);
 
 /* Clears four pairs of option values.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void clear_four_option_pairs(void) {
     OptionsTail *o = (OptionsTail *)&gOptions;
     s32 i;
@@ -243,7 +259,8 @@ void clear_four_option_pairs(void) {
 }
 
 /* Clears every one of the 32 slots in use whose value at offset 0xB is above limit.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void clear_slots_over_limit(s32 limit) {
     Slot8C *e = D_002F7450;
     s32 i;
@@ -256,14 +273,16 @@ void clear_slots_over_limit(s32 limit) {
 }
 
 /* Copies two sections of a save block (0x7800 and 0x140 bytes) into the work areas.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_save_sections_from_block(char *base) {
     memcpy(gSuspendedGame, base + 0x10, 0x7800);
     memcpy(gExtraSaveBlock, base + 0x8390, 0x140);
 }
 
 /* Loads the current scenario's sound bank into slot 13.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_scenario_sound_bank(void) {
     char name[128];
 
@@ -272,7 +291,8 @@ void load_scenario_sound_bank(void) {
 }
 
 /* Loads overlay 4 when a is 0 and overlay 6 otherwise, and records which is loaded.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_overlay_4_or_6(s32 a) {
     if (a == 0) {
         load_overlay(4);
@@ -284,7 +304,8 @@ void load_overlay_4_or_6(s32 a) {
 }
 
 /* Releases the list screen's asset keys 1 to 4 and 10 and compacts memory.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void release_list_channels_and_flush(void) {
     release_assets_by_key_range(1, 4);
     release_assets_by_key_range(10, 1);
@@ -292,7 +313,8 @@ void release_list_channels_and_flush(void) {
 }
 
 /* Releases the assets under the lobby's texture keys and compacts memory.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void register_lobby_texture_slots(void) {
     release_assets_by_key_range(0x4000, 0x18);
     release_assets_by_key_range(0x4019, 4);
@@ -302,7 +324,8 @@ void register_lobby_texture_slots(void) {
 }
 
 /* Returns the unread bytes in the two send queues, or 0 when the session is in its final status (7).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 count_pending_send_bytes(void) {
     s32 n;
 
@@ -316,7 +339,8 @@ s32 count_pending_send_bytes(void) {
 }
 
 /* Returns a value from one of two tables, chosen by the object's variant and kind fields.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_001B87B0(u8 *obj) {
     u16 k = *(u16 *)(obj + 0xBC8);
     s32 i;
@@ -336,7 +360,8 @@ extern f32 gViewMatrix[4][4];
 
 /* Plays the actor's sound of one kind at the actor or at one of its bones, on a second channel too when the place
    asks for one. File 1's play_footstep_sound (engine/sound/sebank.c) is its relative.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_PlayKindSound(u8 *obj, s32 kind, s32 part) {
     f32 inverse[4][4];
     SoundPos from;
@@ -410,7 +435,8 @@ void f2_func_001AD420(s32 a, s32 b, s32 c);
 void request_voice_member(s32 id, s32 n);
 
 /* Clears two sections of a save block and fills them from the work areas (0x7800 and 0x140 bytes).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void store_save_sections_to_block(char *base) {
     memset(base + 0x10, 0, 0x7800);
     memcpy(base + 0x10, gSuspendedGame, 0x7800);
@@ -420,7 +446,8 @@ void store_save_sections_to_block(char *base) {
 
 /* Copies the update patches (0x8000 and 0x40 bytes) into a save block, setting the default buffer pointers first
    when unset.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void store_update_patches_to_block(char *base) {
     if (gCurrentUpdatePatch[0] == NULL || gCurrentUpdatePatchInfo[0] == NULL) {
         gCurrentUpdatePatch[0] = gUpdatePatch;
@@ -432,7 +459,8 @@ void store_update_patches_to_block(char *base) {
 }
 
 /* Sets up the menu list entry for item n and loads it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_timed_text(s32 n) {
     memset(&D_003160B0, 0, 0x220);
     D_003160B0.unk8 = D_0021EA20;
@@ -452,7 +480,8 @@ extern NumberedItem D_35A080[];
 
 /* Adds the flags of the save block at obj to the game state (the other way round from fill_save_flag_sets), and
    marks each group whose items the state now all has.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void merge_save_flags_into_game_state(s32 block) {
     u8 *obj = (u8 *)block;
     u8 *g = (u8 *)gSystemSave;
@@ -509,7 +538,8 @@ void merge_save_flags_into_game_state(s32 block) {
 /* Fills the flag sets of the save block at obj from the table at gSystemSave: the bit lists, the masked words at
    obj + 4 and obj + 0xC, and the bits at obj + 0x40F4 for the entries of D_0021BFE0 that are set in the table's
    bit set at +0x1420.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void fill_save_flag_sets(u8 *obj) {
     u8 *g = (u8 *)gSystemSave;
     s32 i;
@@ -537,7 +567,8 @@ void fill_save_flag_sets(u8 *obj) {
 }
 
 /* Sets, in each of five flag sets, the first bits given by a table of counts.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_default_flag_bits(void) {
     char (*q)[20] = gSystemSave;
     s32 i;
@@ -554,7 +585,8 @@ void set_default_flag_bits(void) {
 
 /* Gives a new game state its opening flags: the extra flag sets, the eight bytes at +8, the words at +0x10 and the
    fixed values.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_new_game_flags(void) {
     char (*q)[20] = gSystemSave;
     u8 *g;
@@ -583,7 +615,8 @@ void set_new_game_flags(void) {
 }
 
 /* Requests voice archive member n for voice slot id (0 to 4) and records n plus 1, or 0 when the request fails.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void request_voice_member(s32 id, s32 n) {
     char buf[256];
 
@@ -598,7 +631,8 @@ void request_voice_member(s32 id, s32 n) {
 }
 
 /* Makes sure voice member 5 is loaded for slot 0 and starts stream channel 1 when it is not already running.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_voice_member_5_stream(s32 a, s32 b) {
     s32 r;
 
@@ -620,7 +654,8 @@ s32 encode_profile_container();
 void fill_save_flag_sets();
 
 /* Fills the save image of the object at base+0xE8 (three parts: 0x2030 bytes, 0x84D0 and 0x10050) and signs each.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void fill_and_sign_save_image(char *obj) {
     char *p = *(char **)(obj + 0xE8);
     char *a = p + 0x2030;
@@ -636,7 +671,8 @@ void fill_and_sign_save_image(char *obj) {
 }
 
 /* Allocates and clears the update patches and fills them from a save block.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_update_patches_from_block(char *base) {
     u8 *p = D_0031383C[0];
 
@@ -650,7 +686,8 @@ void load_update_patches_from_block(char *base) {
 
 /* Verifies a save block, copies it to the work buffer, restores the flag sets and re-encodes the profile; returns
    -1 when the check fails.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 verify_and_restore_save_block(char *obj) {
     char *p;
 
@@ -665,7 +702,8 @@ s32 verify_and_restore_save_block(char *obj) {
 }
 
 /* Writes one part of the save image (the one the object's mode at +0xF8 names) and signs it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void write_and_sign_save_part(char *obj) {
     char *p = *(char **)(obj + 0xE8);
     char *a = p + 0x2030;
@@ -691,7 +729,8 @@ void write_and_sign_save_part(char *obj) {
 extern s32 D_00312758[];
 
 /* Clears the game state and sets the starting flags of a new game (File 2's version).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_new_game_state(void) {
     s32 i;
 
@@ -710,7 +749,8 @@ char *strcpy();
 extern u8 gPlayers[];
 
 /* Builds the summary text of a save (area and character names) in the extra save block.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void build_save_summary_text(void) {
     char *p = gExtraSaveBlock;
     u8 *o;
@@ -737,7 +777,8 @@ extern u8 *gPadInputPorts;
 
 /* check_first_pad_ready: check first controller ready.
    Checks the first pad's state and returns a negative code for each reason it cannot continue.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 check_first_pad_ready(void) {
     u8 i;
     u8 *t = gPadInputPorts;
@@ -778,7 +819,8 @@ extern F2Overlay gFullscreenFade;
 s32 Sprite2D_DrawRectScreen();
 
 /* Draws the full-screen fade rectangle (640 by 448) when the fade overlay is enabled.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_fullscreen_fade_rect(void) {
     FadeRect r;
     F2Overlay *o = &gFullscreenFade;
@@ -802,7 +844,8 @@ extern McFile *mc_file_tbl[];
 extern s32 MemcardWork[];
 
 /* Starts memory card job 2 for the current layout with two parameters.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_card_job_two(s32 a, s32 b) {
     McFile *mc = mc_file_tbl[D_00316094[0]];
 
@@ -818,7 +861,8 @@ void start_card_job_two(s32 a, s32 b) {
 
 /* Builds the sound bank name of the item in the character's hand (byte 0xC8C, "weapon%02d") and queues it for
    loading into slot obj[3] plus 8.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void WeaponSound_QueueBank(u8 *obj) {
     char buf[128];
     s32 v;
@@ -835,7 +879,8 @@ void WeaponSound_QueueBank(u8 *obj) {
 }
 
 /* 1 when the actor's kind (byte 2) groups rooms and its room (byte 0x22) is in the same group as the room in view.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Actor_InViewRoomGroup(u8 *actor) {
     if (actor[2] == gWorldState.type[0] && D_490910[gOptionsRoom[0]] == D_490910[actor[0x22]]) {
         return 1;
@@ -850,7 +895,8 @@ s32 Actor_InViewRoomGroup(u8 *actor) {
 }
 
 /* Copies the system save (gSystemSave, 0x1474 bytes) into p, after clearing its first 4 bytes.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void SystemSave_CopyTo(p)
 char *p;
 {
@@ -860,7 +906,8 @@ char *p;
 
 /* Loads the sound bank of the item in the character's hand (byte 0xC8C, "weapon%02d") straight into slot obj[3]
    plus 8.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void WeaponSound_LoadBank(u8 *obj) {
     char buf[128];
     s32 v;
@@ -877,7 +924,8 @@ void WeaponSound_LoadBank(u8 *obj) {
 }
 
 /* Loads the sound bank named for the object's variant into its slot.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_character_voice_bank(u8 *obj) {
     char buf[128];
     s32 k = *(u16 *)(obj + 0xBC8);
@@ -895,7 +943,8 @@ void load_character_voice_bank(u8 *obj) {
 void *flFindGroupRoot(void *g);
 
 /* Blends one layer's motion with weight t and 1 minus t.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 blend_layer_motion(void *g, s32 a, f32 t) {
     void *root = flFindGroupRoot(g);
 
@@ -908,7 +957,8 @@ s32 blend_layer_motion(void *g, s32 a, f32 t) {
 /* Blends every bone of layer id from n on toward the pose save_layer_pose kept: its scale, its local matrix's first two
    rows (made into a basis again) and its translation, weighted t for the current pose and inv for the kept one.
    Always 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 blend_layer_pose(FlBone *n, f32 t, f32 inv, s32 id) {
     f32 y[3];
     f32 x[3];
@@ -938,13 +988,15 @@ s32 blend_layer_pose(FlBone *n, f32 t, f32 inv, s32 id) {
 }
 
 /* Forgets the player motion set loaded.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_001B29F0(void) {
     gWorldState.playerMotions = 0;
 }
 
 /* Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionSlot_Clear(char *p) {
     memset(p, 0, 0x820);
     *(u16 *)(p + 0x810) = 0xFFFF;

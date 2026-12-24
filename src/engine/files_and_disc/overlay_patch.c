@@ -40,7 +40,7 @@ typedef struct {
    highest bit on (0x80000000 added) holds, in place of the bytes, where in memory to copy them from. Each record
    then runs on to the next multiple of 4 bytes, so the next one starts there. Last, FlushCache makes the processor
    forget its remembered copy of the changed code. When the update has any records, its name is also kept as the
-   game's version stamp (D_002F87F0: a date and time, set at start-up and sent to the lobby server) if it sorts
+   game's version stamp (gVersionStamp: a date and time, set at start-up and sent to the lobby server) if it sorts
    after the stamp kept (names are dates, so a later name is a newer update).
 
    Games: Both games.
@@ -71,8 +71,8 @@ void apply_overlay_patch(s32 id) {
     }
     /* Keep its name as the version stamp, if newer. */
     if (n != 0) {
-        if (strncmp(D_002F87F0, set->name, 8) < 0) {
-            strncpy(D_002F87F0, set->name, 8);
+        if (strncmp(gVersionStamp, set->name, 8) < 0) {
+            strncpy(gVersionStamp, set->name, 8);
         }
     }
     /* Each record: which part, where, how many bytes. */

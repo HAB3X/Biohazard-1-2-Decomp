@@ -315,7 +315,7 @@ void build_select_listsF2(TitleWork *w) {
     for (i = 0; i < 35; i++) {
         s->file[i] = -1;
         s->score[i] = 0;
-        s->unk1D0[i] = -1;
+        s->scenarioNo[i] = -1;
     }
     n = 0;
     m = 0;
@@ -327,7 +327,7 @@ void build_select_listsF2(TitleWork *w) {
             col = (SelectWork *)((s32 *)s + n);
             col->file[0] = i;
             file = &col->file[0];
-            col->unk1D0[0] = func_0034B0C0(i);
+            col->scenarioNo[0] = func_0034B0C0(i);
             col->score[0] = 0;
             score = &col->score[0];
             count = &s->itemCount[m];
@@ -375,15 +375,15 @@ void build_select_listsF2(TitleWork *w) {
         }
         /* For every scenario, opened or not: its percentage (func_00350CE0), and which of its eight records hold
            anything. */
-        s->unk83AC[i] = func_00350CE0(i) & 0xFF;
+        s->eventsFoundPercent[i] = func_00350CE0(i) & 0xFF;
         for (j = 0; j < 8; j++) {
             if (CollectionRecord_GetEntryValue(1, i, j, 0) != 0
                     || CollectionRecord_GetEntryValue(1, i, j, 1) != 0
                     || CollectionRecord_GetEntryValue(1, i, j, 2) != 0
                     || CollectionRecord_GetEntryValue(1, i, j, 3) != 0) {
-                s->unk8438[i][j] = 1;
+                s->costumeSlotUsed[i][j] = 1;
             } else {
-                s->unk8438[i][j] = 0;
+                s->costumeSlotUsed[i][j] = 0;
             }
         }
     }
@@ -772,7 +772,7 @@ void draw_scenario_stepF2(void) {
     bar_done:
         s->elems[67].visible = 0;
         for (e = &s->elems[90], i = 0; i < 8; i++, e++) {
-            if (s->unk8438[s->file[s->cur]][i] != 0) {
+            if (s->costumeSlotUsed[s->file[s->cur]][i] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -863,7 +863,7 @@ void draw_scenario_stepF2(void) {
                         draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
                     }
                     set_active_font_cursor_xy(0x1F4, 0x6E);
-                    sprintf(buf, D_0056C368, s->unk83AC[s->file[s->cur]]);
+                    sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
                     draw_text_at_cursor(buf);
                 }
             } else {
@@ -1403,7 +1403,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
         }
         /* match: the list mode's variable counts this loop (a counter of its own puts the twin's registers wrong) */
         for (e = &s->elems[213], mode = 0; mode < 8; mode++, e++) {
-            if (s->unk8438[s->cur][mode] != 0) {
+            if (s->costumeSlotUsed[s->cur][mode] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -1438,7 +1438,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
                     draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
                 }
                 set_active_font_cursor_xy(0x1F4, 0x6E);
-                sprintf(buf, D_0056C368, s->unk83AC[s->file[s->cur]]);
+                sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
                 draw_text_at_cursor(buf);
             }
         } else {
@@ -1712,7 +1712,7 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
         /* match: the list mode's variable counts this loop; with a counter of its own, white and the counters
            swap registers */
         for (e = &s->elems[213], mode = 0; mode < 8; mode++, e++) {
-            if (s->unk8438[s->cur][mode] != 0) {
+            if (s->costumeSlotUsed[s->cur][mode] != 0) {
                 e->color = -1;
             } else {
                 e->color = 0xFF404040;
@@ -1747,7 +1747,7 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
                     draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
                 }
                 set_active_font_cursor_xy(0x1F4, 0x6E);
-                sprintf(buf, D_0056C368, s->unk83AC[s->file[s->cur]]);
+                sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
                 draw_text_at_cursor(buf);
             }
         } else {

@@ -11,14 +11,15 @@
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
 
-/* FrontEnd_SetMode3: sends the lobby's screens to their mode 3 (the "connection ended" steps) and starts that mode
-   from its first step. In: o, the lobby screens' notes; byte 1 is the mode and bytes 0xE to 0x11 are its four step
-   counters.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+/* FrontEnd_SetMode3: switches the lobby's screens to their mode 3 and starts it at its first step. The pop-up menu's
+   item 4 calls it (run_chosen_popup_item); in File 2 that item opens the mailbox (Mailbox_Open), so mode 3 is most
+   likely File 1's mailbox. In: o, the lobby screens' notes: o[1] is which mode is on screen, and o[0xE] to o[0x11]
+   are the four step counters the mode keeps (one for each level of its steps).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void FrontEnd_SetMode3(u8 *o) {
-    o[1] = 3;
-    o[0xE] = 0;
+    o[1] = 3;       /* the mode */
+    o[0xE] = 0;     /* its four step counters, back to the start */
     o[0xF] = 0;
     o[0x10] = 0;
     o[0x11] = 0;
@@ -26,8 +27,8 @@ void FrontEnd_SetMode3(u8 *o) {
 
 /* MemberRequest_GetResult: gives the result of the last "who is in this room" request to the server, as the server
    sent it.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s8 MemberRequest_GetResult(void) {
     return gMemberRequestResult[0];
 }

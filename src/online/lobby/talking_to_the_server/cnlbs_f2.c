@@ -43,12 +43,13 @@ int UserSearch_RequestByIdF2(int user_id) {
 
 #pragma readonly_strings on
 
-/* func_00557770: sends server message 0x61A1, which carries nothing but its number. What it tells the server is not
-   known, so the function keeps its address name.
+/* Cnet_SendAfterEchoTest: sends lobby server message 0x61A1, which carries nothing but its number. File 2 sends it
+   once, while signing in to the lobby: right after the fourth echo of the connection test and the "first data"
+   message (Cnet_TakeEcho). What the server does with it is not known yet; the name says when it is sent.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005AB680
-void func_00557770(void) {
+void Cnet_SendAfterEchoTest(void) {
     SetSendCommand(&send_work, LOBBY_CMD_61A1);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

@@ -1,6 +1,18 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | menus > collection > collection_f1.c */
-/* The collection menu (File 1): its backgrounds, layout sprites and reward points. */
+/* File 1's front-end screens reached from the title's main menu, in DEMO.BIN: the COLLECTION (main menu entry 2: a shop
+   where the player spends points on pictures, movies, music and costumes, then views them), the options (entry 4:
+   controller, sound, brightness, screen position, save and load, and where the game reads its files), the hard disk
+   install screen (entry 5), and the records screen (entry 3: the play records kept on the memory card).
+
+   Words used below. A "frame" is one picture the game draws, 60 a second; the step functions run once a frame. The
+   "demo work" (gDemoWork) is the block of memory these screens keep their notes in. A "menu text" (MenuText) is one
+   picture or box of a screen's layout: its place, size and, for a picture, its piece of a texture (a MenuFont). Buttons
+   as these screens read them: 0x20 confirms (O on the Japanese disc), 0x10 goes back (X), 1 and 2 are up and down, 4
+   and 8 left and right. Fade 8 fades in from black, 7 out to black; 9 and 10 are the short fades between sub-screens.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "ctrl_bits.h"
@@ -242,15 +254,17 @@ MenuText gCollectionLayout[126] = {
 };
 extern char *gCollectionStrings[];
 
-/* Draws the collection menu's background sprites and its heading text.
-   File 1 only. */
+/* Draws the COLLECTION screen's top bar (five pictures) and its heading "COLLECTION".
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_background_and_heading(void *m) {
     draw_collection_layout_sprites(&gCollectionLayout[1], gCollectionFonts, 5, -1);
     create_text_message_unless_suppressed(0, 0x140, 0x2A, 1, 0x18, gCollectionStrings[0]);
 }
 
-/* A menu cursor's reset: state 2, step 2, frame 0.
-   File 1 only. */
+/* Puts the COLLECTION screen back to choosing: screen 2, step 2, sub-step 0 (c is the menu state's bytes).
+   Games: File 1 only.
+   Versions: Japanese. */
 void return_collection_to_interactive(u8 *c) {
     c[1] = 2;
     c[2] = 2;
@@ -262,8 +276,10 @@ typedef struct {
     s32 value;          /* 0xC */
 } MenuNum;
 
-/* value as decimal digits (strings 0x15 on), right to left from the place of gCollectionLayout[22].
-   File 1 only. */
+/* Draws the player's points (m->value) in the COLLECTION screen's corner, one digit picture at a time from the right
+   (digit pictures are font entries 0x15 to 0x1E). Below 0 shows as 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_reward_points_decimal(MenuNum *m) {
     MenuText t = gCollectionLayout[22];
     s32 v;
@@ -281,8 +297,11 @@ void draw_collection_reward_points_decimal(MenuNum *m) {
     } while (v > 0);
 }
 
-/* Draws n menu items: pictures from font, or boxes, in color.
-   File 1 only. */
+/* Draws n pictures of the COLLECTION screen's layout in one colour: each one a piece of a prize texture (resource
+   0x2600 on, from its font entry), mirrored when t->flip is set, or a plain box when it has no picture. Pictures whose
+   texture is not loaded are skipped.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_layout_sprites(MenuText *t, MenuFont *font, s32 n, u32 color) {
     s32 tex;
     Box2D b;
@@ -338,15 +357,19 @@ void draw_collection_layout_sprites(MenuText *t, MenuFont *font, s32 n, u32 colo
 
 void stop_three_stream_channels(void);
 
-/* Lets go of the demo work (gDemoWork = NULL) and stops the three stream channels.
-   File 1 only. */
+/* Lets go of the demo work (gDemoWork back to none) and stops the three music streams, when a screen closes.
+   Games: File 1 only.
+   Versions: Japanese. */
 void DemoWork_Release(void) {
     gDemoWork = NULL;
     stop_three_stream_channels();
 }
 
-/* A menu cursor moved by up (4) or down (8) step at a time within 0..max-1; a sound when it moves.
-   File 1 only. */
+/* Changes a value by `step` with left (button 4, lower) and right (button 8, higher), staying inside 0 to max - 1.
+   Plays the cursor sound when it changed. Out: the new value. (It works as Title_MoveListCursor does, on left and
+   right.)
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Demo_MoveListCursor(u16 keys, s32 cur, s32 max, s32 step) {
     s32 old = cur;
 
@@ -364,8 +387,11 @@ s32 Demo_MoveListCursor(u16 keys, s32 cur, s32 max, s32 step) {
 
 void dispatch_collection_state(u8 *s);
 
-/* Collection menu task: clears the text queue and runs the menu's current state.
-   File 1 only. */
+/* The COLLECTION screen's job, once a frame: clears last frame's texts and runs the screen while its state is 0. State
+   1 is the way out: it moves the title's entry on (c[1], the title's sub), which frees the prizes and returns to the
+   main menu.
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_collection_menu_task(s8 *c) {
     clear_message_queue();
     switch (gCollectionMenuState[0]) {
@@ -378,43 +404,44 @@ void run_collection_menu_task(s8 *c) {
     }
 }
 
-/* A menu's state (gCollectionMenuState; 0x48 bytes): its step and a frame count. */
+/* The COLLECTION's notes (gCollectionMenuState; 0x48 bytes): the screen, its step, the cursor, the points and the
+   windows' counters. */
 typedef struct {
     u8 unk0;
     u8 screen;          /* 0x01: the screen (D_0055FAF0) */
     u8 step;            /* 0x02 */
     u8 sub;             /* 0x03 */
-    s8 list;            /* 0x04: which list (gRecordLists) */
-    s8 unk5;            /* 0x05 */
+    s8 list;            /* 0x04: the list on show: 0 pictures, 1 costumes, 2 movies, 3 sounds, 4 extras */
+    s8 unk5;            /* 0x05: the yes/no cursor (0 Yes, 1 No) */
     s16 pick;           /* 0x06: the entry picked */
     s16 wait;           /* 0x08: frames left */
     u8 unkA[0xC - 0xA];
-    s32 value;          /* 0x0C: the number shown (draw_collection_reward_points_decimal) */
-    s16 top;            /* 0x10: the first entry of the page shown */
+    s32 value;          /* 0x0C: the points shown (draw_collection_reward_points_decimal) */
+    s16 top;            /* 0x10: the first cell of the grid shown */
     s16 timer;          /* 0x12: frames left (stops at 0) */
     u8 unk14[4];
-    s32 low;            /* 0x18: value counts down to this */
-    s32 rate;           /* 0x1C */
-    s16 pageCount;      /* 0x20: the pages in all the records seen (build_purchased_picture_page_counts) */
+    s32 low;            /* 0x18: the points left after paying; value counts down to this */
+    s32 rate;           /* 0x1C: points taken off a frame while paying */
+    s16 pageCount;      /* 0x20: the pages of all the pictures bought (build_purchased_picture_page_counts) */
     s16 page;           /* 0x22: the page shown, among those */
-    s16 record;         /* 0x24: the record shown */
-    s16 recordPage;     /* 0x26: its page */
-    s8 recordList;      /* 0x28: the record list picked */
-    s8 listRecord;      /* 0x29: its record */
-    s8 firstList;       /* 0x2A: the first list shown */
-    s8 firstRecord;     /* 0x2B: the first record shown */
-    s8 listCount;       /* 0x2C: lists */
-    s8 cursor;          /* 0x2D: pick's line among the ones shown */
+    s16 picture;        /* 0x24: the picture shown */
+    s16 picturePage;    /* 0x26: its page */
+    s8 movieGroup;      /* 0x28: the movie player's scenario group chosen */
+    s8 groupMovie;      /* 0x29: its movie chosen */
+    s8 firstGroup;       /* 0x2A: the first group shown */
+    s8 firstMovie;     /* 0x2B: the first movie shown */
+    s8 groupCount;      /* 0x2C: the groups */
+    s8 cursor;          /* 0x2D: the sound player's line chosen */
     s8 first;           /* 0x2E: the first line shown */
     s8 lines;           /* 0x2F */
     u8 unk30[0x35 - 0x30];
-    s8 unk35;           /* 0x35 */
-    u8 shortOfPoints;   /* 0x36: the points didn't cover a record */
+    s8 unk35;           /* 0x35: the window's stage (1 frame only, 2 with its contents) */
+    u8 shortOfPoints;   /* 0x36: "Not enough points" is showing */
     u8 unk37[2];
     s8 unlit;           /* 0x39: the picked line is not lit */
-    s8 bought;          /* 0x3A: a record was bought */
+    s8 bought;          /* 0x3A: something was bought this visit (save on leaving) */
     u8 unk3B;
-    s32 music;          /* 0x3C: the menu's movie runs */
+    s32 music;          /* 0x3C: the menu's background movie is playing */
     s32 frames;         /* 0x40 */
     s32 paused;         /* 0x44 */
 } MenuState;            /* 0x48 */
@@ -464,9 +491,11 @@ extern char *D_0055B1F0[][2];       /* per setting: the two prompt lines (first)
 
 #define SUB (&gDemoWork->settings)
 
-/* Clears the sub-screen's step and cursor, back to the menu (static, defined before its callers: they keep v0
-   free of their own temporaries across the call).
-   File 1 only. */
+/* Closes an options sub-screen and returns to the options list: clears its step, cursor and counters. match (kept this
+   way to rebuild the original exactly): it is static and comes before its callers, so they keep v0 free across the
+   call.
+   Games: File 1 only.
+   Versions: Japanese. */
 static void Menu_ClearSubScreen(void) {
     SUB->unk3 = 0;
     SUB->step = 0;
@@ -476,15 +505,18 @@ static void Menu_ClearSubScreen(void) {
     SUB->line = 0;
 }
 
-/* The disc or hard disk screen (where the game reads its files): fades in, Circle (0x10) takes the choice, left and
-   right (4, 8) switch it, fades out and leaves; draws itself.
-   File 1 only. */
+/* The options' "HDD SETTINGS" screen (only when the game is installed on the hard disk): the player picks whether the
+   game reads its files from the DVD-ROM or from the hard disk. Left picks the hard disk, right the DVD-ROM; X takes the
+   choice and goes back. One frame; it draws itself.
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_disc_source_screen(void *unused, u16 pressed) {
     s32 i;
     SettingsScreenWork *w = SUB;
 
     switch (w->step) {
     case 0:
+        /* Step 0: stop the options' movie and music; a short fade in. */
         Movie_StopAndDestroy();
         stop_three_stream_channels();
         SUB->unk15C = 0;
@@ -493,11 +525,13 @@ void step_disc_source_screen(void *unused, u16 pressed) {
         SUB->step++;
         break;
     case 1:
+        /* Step 1: wait 10 frames. */
         if (--w->timer == 0) {
             SUB->step++;
         }
         break;
     case 2:
+        /* Step 2: X keeps the choice (switch_file_source_hdd_or_disc) and leaves; left and right switch it. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             switch_file_source_hdd_or_disc(gFilesFromHddOption[0]);
@@ -515,17 +549,21 @@ void step_disc_source_screen(void *unused, u16 pressed) {
         }
         break;
     case 3:
+        /* Step 3: a short fade out. */
         w->timer = 10;
         AreaFade_Start(9);
         SUB->step++;
         break;
     case 4:
+        /* Step 4: after 10 frames, back to the options list. */
         if (--w->timer == 0) {
             Menu_ClearSubScreen();
             return;
         }
         break;
     }
+    /* Draw the screen: the frame, the chosen source's box, the words (skipping the source not chosen), and two lines
+       that say what the choice does. */
     MenuText_DrawList(D_0055A4B0, 6, -1);
     MenuText_DrawList(D_0055A4F8, 1, D_0023A44C);
     if (gFilesFromHddOption[0] == 0) {
@@ -556,9 +594,10 @@ void step_disc_source_screen(void *unused, u16 pressed) {
 }
 
 
-/* The records menu drawn: its boxes, the picked line lit, title and prompts (as File 2's
-   draw_records_menu).
-   File 1 only. */
+/* Draws the records screen's first menu: its frame, the two choices (SINGLE PLAY DATA and NETWORK PLAY DATA) with the
+   chosen one lit, the heading and the help line. File 2's draw_records_menu does the same.
+   Games: File 1 only.
+   Versions: Japanese. */
 void RecordsMenu_Draw(void *work) {
     MenuText box;
     s32 i;
@@ -596,9 +635,11 @@ void RecordsMenu_Draw(void *work) {
     draw_text_at_cursor(D_0055A5D0[6]);
 }
 
-/* The record page drawn: its boxes with the page's tab lit, the scroll bar (pieces of 16 down its length), the
-   title for the kind of play, the prompts, and the heading with up to twelve lines from the first one shown.
-   File 1 only. */
+/* Draws a records page: its frame with the tab of the page shown lit (five tabs), the scroll bar (drawn in pieces 16
+   dots long), the kind of play as its title, the help lines, and the page's heading line with up to twelve lines below
+   it from the first line shown.
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_00552840(DemoScreenWork *work) {
     MenuText box;
     s32 line;
@@ -618,6 +659,7 @@ void func_00552840(DemoScreenWork *work) {
     }
     MenuText_DrawList(&D_0055A660[25], 0xA, -1);
     box = D_0055A660[35];
+    /* The scroll bar's handle: moved down by the lines scrolled, drawn 16 dots at a time. */
     n = (s32)gDemoWork->list.bar;
     if (n >= 0) {
         down = (f32)(u32)(&gDemoWork->records)->scroll * gDemoWork->list.step;
@@ -650,6 +692,7 @@ void func_00552840(DemoScreenWork *work) {
         draw_text_at_cursor(D_0055A5D0[i]);
     }
     set_font_square_size(0x14);
+    /* The heading line, then up to twelve lines of the page (gRecordPageLines) from the scroll place. */
     y = 0x86;
     first = (&gDemoWork->records)->scroll;
     set_active_font_cursor_xy(0x28, y);
@@ -668,37 +711,42 @@ void func_00552840(DemoScreenWork *work) {
     }
 }
 
-/* Clears the collection menu's state.
-   File 1 only. */
+/* Clears the COLLECTION screen's state (gCollectionMenuState) before it opens, so it starts at its first screen.
+   Games: File 1 only.
+   Versions: Japanese. */
 void clear_collection_menu_context(void) {
     memset(gCollectionMenuState, 0, sizeof(MenuState));
 }
 
-/* Steps of the menu's state machine.
-   File 1 only. */
+/* A COLLECTION step: goes to the next step with a wait of 10 frames.
+   Games: File 1 only.
+   Versions: Japanese. */
 void begin_collection_catalogue_ten_update(MenuState *m) {
     m->step++;
     m->wait = 10;
 }
 
-/* Counts a wait down and moves the collection menu to its next step when it ends.
-   File 1 only. */
+/* A COLLECTION step: counts the wait down, then goes to the next step.
+   Games: File 1 only.
+   Versions: Japanese. */
 void finish_collection_catalogue_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->step++;
     }
 }
 
-/* Moves the collection menu to the next step and sets a one-frame wait.
-   File 1 only. */
+/* A COLLECTION step: goes to the next step with a wait of 1 frame and the pop-up window's mode cleared.
+   Games: File 1 only.
+   Versions: Japanese. */
 void initialize_collection_purchase_dialogue(MenuState *m) {
     m->step++;
     m->wait = 1;
     m->unk35 = 0;
 }
 
-/* Counts a wait down and, when it ends, moves the purchase dialogue on with "no" as the default answer.
-   File 1 only. */
+/* A COLLECTION step: counts the wait down, then goes on to the "Obtain it?" question with No chosen (unk5 1).
+   Games: File 1 only.
+   Versions: Japanese. */
 void finish_collection_purchase_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->step++;
@@ -707,8 +755,9 @@ void finish_collection_purchase_delay(MenuState *m) {
     }
 }
 
-/* Counts a wait down and then returns the menu to step 3 once the not-enough-points notice has been shown.
-   File 1 only. */
+/* A COLLECTION step: counts the wait down while "Not enough points" shows, then goes back to choosing (step 3).
+   Games: File 1 only.
+   Versions: Japanese. */
 void finish_collection_insufficient_points(MenuState *m) {
     if (--m->wait <= 0) {
         m->step = 3;
@@ -716,8 +765,9 @@ void finish_collection_insufficient_points(MenuState *m) {
     }
 }
 
-/* Counts a wait down and moves the purchase dialogue on to its next step.
-   File 1 only. */
+/* A COLLECTION step: counts the wait down, then goes to the next step at its start.
+   Games: File 1 only.
+   Versions: Japanese. */
 void finish_collection_purchase_close_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->step++;
@@ -725,8 +775,9 @@ void finish_collection_purchase_close_delay(MenuState *m) {
     }
 }
 
-/* Counts the cursor's blink timer down to zero.
-   File 1 only. */
+/* Counts the COLLECTION screen's timer (m->timer) down by one a frame until it reaches 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_collection_cursor_blink_countdown(MenuState *m) {
     if (m->timer != 0) {
         if (--m->timer <= 0) {
@@ -746,12 +797,16 @@ typedef struct {
     u8 mode;            /* 0x35 */
 } MenuFade;
 
-/* One frame of the collection modal's cover fade, with sound: opening (closing 0) takes the cover's alpha from 0xFF
-   down to 0, closing (closing 1) takes it from 0 up to 0xFF; returns 1 once the fade has finished.
-   File 1 only. */
+/* One frame of a COLLECTION pop-up window's cover, with a sound. With `closing` set (sound 6): the cover goes from
+   clear to solid, 0x20 a frame, then holds for 3 and 4 frames. Otherwise (sound 5): it holds 4 and 3 frames, then goes
+   from solid to clear. f->mode tells the window's drawing which stage it is in. Out: 1 on the frame it finishes, else
+   0.
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 closing) {
     u8 done = 0;
 
+    /* Clear to solid: start, rise 0x20 a frame, wait 3 frames, wait 4 frames, done. */
     if (closing) {
         switch (f->state) {
         case 0:
@@ -768,6 +823,7 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 closing) {
                 f->alpha = 0xFF;
                 f->mode = 0;
             } else {
+                /* Solid to clear: start, wait 4 frames, wait 3 frames, fall 0x20 a frame, done. */
                 f->alpha += 0x20;
             }
             break;
@@ -885,8 +941,12 @@ MenuFont D_00559690[58] = {
     { 0, 280, 432, 16, 16 },
 };
 
-/* Draws n menu texts in color: the textured ones from their font entry (D_00559690), the others as filled boxes.
-   File 1 only. */
+/* Draws n pictures of a screen's layout in one colour, from the options and records screens' own texture pieces
+   (D_00559690; textures from the demo work's list). A picture whose texture is not loaded is skipped, and so is piece 2
+   (the full-screen background) while the options' movie plays behind it. Items with no picture are drawn as plain
+   boxes.
+   Games: File 1 only.
+   Versions: Japanese. */
 void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     s32 tex;
     Box2D b;
@@ -988,10 +1048,12 @@ void DemoWork_Release(void);
 s32 disabled_feature_query_zero(s32 id);
 void step_options_menu(DemoTask *w, u16 pressed, u16 held);
 
-/* The options screen: sets its work up from the task (picking itemCount and extended by flag 0x52 and D_003065A1),
-   runs it (step_options_menu); while unk15C is set it counts frames, calling Movie_Destroy after 108000 and
-   Movie_StartOptionsLoop ten later, over again. It leaves through Card_SetUpScreen when gUnsavedChanges is set.
-   File 1 only. */
+/* Main menu entry 4, the options screen, once a frame. On its first frame it sets its work up: a copy of the options,
+   three title pictures, and the list's length (6 lines, or 7 with the hard disk line when the game is installed,
+   D_003065A1 2 or more). Then it runs the list and its sub-screens. On leaving, when something changed, it saves the
+   options to the memory card first, then returns to the main menu.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Options_RunScreen(DemoTask *w) {
     u16 pressed = w->pressed;
     u16 held = w->held;
@@ -1000,6 +1062,7 @@ void Options_RunScreen(DemoTask *w) {
     default:
         return;
     case 0:
+        /* Sub 0: set the work up. */
         gDemoWork = (DemoScreenWork *)w->demo;
         gUnsavedChanges[0] = 0;
         memset(gDemoWork, 0, sizeof(OptionWork));
@@ -1019,6 +1082,7 @@ void Options_RunScreen(DemoTask *w) {
         w->sub++;
         break;
     case 1:
+        /* Sub 1: run the options. While the options' movie plays, restart it every 108,000 frames (30 minutes). */
         step_options_menu(w, pressed, held);
         if (disabled_feature_query_zero(0x52) == 0) {
             if (OPT->unk15C != 0) {
@@ -1045,6 +1109,7 @@ void Options_RunScreen(DemoTask *w) {
         }
         break;
     case 2:
+        /* Sub 2: leaving: save to the card if anything changed, else straight back to the main menu. */
         if (gUnsavedChanges[0] != 0) {
             w->sub++;
             Card_SetUpScreen(1, 1);
@@ -1054,6 +1119,7 @@ void Options_RunScreen(DemoTask *w) {
         }
         break;
     case 3:
+        /* Sub 3: wait for the save to finish, then back to the main menu. */
         if (SaveScreen_Run() == 0) {
             DemoWork_Release();
             return_to_main_menu(w);
@@ -1112,12 +1178,19 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held);
 
 #pragma push
 #pragma optimization_level 4
-/* The options screen's step: fades in, lets the player pick a line (0x10 jumps to the last line or takes it, 0x20 backs
-   out, up and down move), fades out, then runs the picked line's own screen. Steps 2 to 4 draw the lines and their
-   texts.
-   File 1 only. */
-/* match: level 4 for the delay slots; goto draw shares the one copy of the drawing between steps 2 to 4; the empty
-   last cases make the jump tables one entry longer; the cast copies the template a halfword pair at a time. */
+/* The options list, once a frame: CONTROLLER SETTINGS, SOUND SETTINGS, BRIGHTNESS ADJUST, SCREEN ADJUST, SAVE/LOAD,
+   (HDD SETTINGS,) EXIT. Up and down move; O opens the line chosen; X jumps to EXIT, and X on EXIT leaves. The first
+   time it starts the options' movie and fades in; coming back from a sub-screen it uses the short fade.
+
+   Steps (OPT->step): 0 start; 1 and 2 the fade in; 3 the player chooses; 4 fade out, then leave (EXIT) or step 5; 5 run
+   the sub-screen chosen (it sends the step back when it closes).
+
+   match: (kept this way to rebuild the original exactly) level 4 for the delay slots; goto draw shares the one copy of
+   the drawing between steps 2 to 4; the empty last cases make the jump tables one entry longer; the cast copies the
+   template a halfword pair at a time.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
     MenuText label;
     s32 i;
@@ -1125,6 +1198,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
 
     switch (OPT->step) {
     case 0:
+        /* Step 0: the first time, start the movie and fade in for 16 frames; back from a sub-screen, the short fade. */
         if (OPT->unk15C == 0) {
             Movie_StartOptionsLoop();
             OPT->unk15C = 1;
@@ -1139,6 +1213,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
             return;
         }
     case 1:
+        /* Step 1: the fade in, then 20 frames more. */
         if (--OPT->timer == 0) {
             OPT->timer = 20;
             OPT->step++;
@@ -1146,11 +1221,14 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
         AreaFade_Start(8);
         return;
     case 2:
+        /* Step 2: wait, drawing the list. */
         if (--OPT->timer == 0) {
             OPT->step++;
         }
         goto draw;
     case 3:
+        /* Step 3: the player chooses. */
+        /* X: jump to EXIT; X on EXIT fades out and leaves. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             if (OPT->cursor != OPT->itemCount - 1) {
@@ -1163,6 +1241,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
                 goto draw;
             }
         }
+        /* O: open the line chosen. */
         if (pressed & 0x20) {
             request_bank_twelve_sound_by_event(4);
             OPT->timer = 10;
@@ -1179,6 +1258,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
                 OPT->cursor++;
             }
         }
+    /* Draw the list: the frame, each line's box (the chosen one lit), and the words. */
     draw:
         MenuText_DrawList(D_00559950, 6, -1);
         label = *(MenuText *)D_00559998;
@@ -1213,6 +1293,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
             return;
         }
     case 4:
+        /* Step 4: after the fade, close the movie and leave (EXIT), or open the sub-screen. */
         if (--OPT->timer == 0) {
             if (OPT->cursor == OPT->itemCount - 1) {
                 Movie_StopAndDestroy();
@@ -1228,6 +1309,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
         }
         goto draw;
     case 5:
+        /* Step 5: run the chosen sub-screen. */
         if (OPT->extended == 0) {
             switch (OPT->cursor) {
             case 0:
@@ -1359,10 +1441,12 @@ TextSpan D_00559A60[21] = {
 extern char *D_0055B090[];          /* the lines */
 extern char **D_0055B140[];         /* each layout's three button lines */
 
-/* step_pad_settings_screen: step controller settings screen.
-   The controller settings screen: Circle (0x10) accepts, 0x4000 restores the defaults, up and down pick a line,
-   left and right change it (turning vibration on rumbles the pad); on leaving, changes are kept and applied.
-   File 1 only. */
+/* The CONTROLLER SETTINGS screen, once a frame: up and down pick a line; on line 0 left and right pick one of the six
+   button layouts (A to F, the picture shows which button does what), on line 1 they turn vibration on and off (turning
+   it on shakes the pad once). Button 0x4000 puts back the defaults (layout A, vibration on). X leaves; on leaving, a
+   change is kept in the options and marked to be saved.
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     char **line;
     s32 off;
@@ -1377,16 +1461,19 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
 
     switch (*step) {
     case 0:
+        /* Step 0: a short fade in. */
         SUB->timer = 10;
         AreaFade_Start(10);
         SUB->step++;
         break;
     case 1:
+        /* Step 1: wait 10 frames. */
         if (--SUB->timer == 0) {
             SUB->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             SUB->step++;
@@ -1422,11 +1509,13 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     case 3:
+        /* Step 3: a short fade out. */
         SUB->timer = 10;
         AreaFade_Start(9);
         SUB->step++;
         break;
     case 4:
+        /* Step 4: after 10 frames, keep any change (and mark it to save) and go back to the list. */
         if (--SUB->timer == 0) {
             u8 x;
             SettingsScreenWork *cur;
@@ -1446,6 +1535,8 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         return;
     }
+    /* Draw the screen: the pictures (the vibration picture by its setting), the two line boxes (the chosen one lit),
+       and the button labels in the layout's colour. */
     for (k = 0, t = D_00559AE0; k < 52; k++, t++) {
         if (k == 0x2C || k == 0x2E || (k == 0xD && SUB->vibration == 0) || (k == 0xE && SUB->vibration == 1)) {
             continue;
@@ -1468,6 +1559,8 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
+    /* The words: the fixed labels, then the three button names of the chosen layout, then the rest; the layout's letter
+       (A to F) and the vibration word in big letters. */
     for (i = 0; i < 8; i++) {
         s = D_0055B090[i];
         x = D_00559A60[i].x;
@@ -1484,7 +1577,8 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
             x = D_00559A60[i].x;
             y = D_00559A60[i].y;
             width = D_00559A60[i].w;
-            line = &buttons[i] - 8;   /* match: entry i - 8, with the offset applied after the index */
+            line = &buttons[i] - 8;   /* match: (kept this way to rebuild the original exactly) entry i - 8, with the
+            offset applied after the index */
             off = (width - strlen(*line) * 10) / 2;
             set_active_font_cursor_xy(x + off, y + 2);
             draw_text_at_cursor(*line);
@@ -1570,11 +1664,16 @@ extern char *D_0055B190[];          /* the lines */
 
 void stop_three_stream_channels(void);
 
-/* The sound screen: Circle (0x10) accepts, 0x4000 restores the defaults; up and down pick output, music and
-   effect volume, left and right change them (applied at once); on leaving, changes are kept.
-   File 1 only. */
-/* match: the pointer to the step and boxY's place among the locals fix the register order, as does x declared
-   before cur in the last step. */
+/* The SOUND SETTINGS screen, once a frame, with the select music playing: up and down pick a line; left and right
+   change it at once so the player hears it: line 0 stereo or mono, line 1 the music volume, line 2 the sound effects
+   volume (0 to 7 each). Button 0x4000 puts back the defaults (stereo, both volumes 7). X leaves; on leaving, a change
+   is kept in the options and marked to be saved.
+
+   match: (kept this way to rebuild the original exactly) the pointer to the step and boxY's place among the locals fix
+   the register order, as does x declared before cur in the last step.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     MenuText *t;
     s16 *boxY;              /* the copied box's y, moved down for the second bar */
@@ -1584,20 +1683,24 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
 
     switch (*step) {
     case 0:
+        /* Step 0: fade in and start the music (stream 0x3C) so the volume can be heard. */
         SUB->timer = 0x14;
         AreaFade_Start(8);
         request_stream_or_prior_transition(0, 0x3C, 0);
         SUB->step++;
         break;
     case 1:
+        /* Step 1: wait 20 frames. */
         if (--SUB->timer == 0) {
             SUB->step++;
         }
         break;
     case 2:
+        /* Step 2 runs on into step 3 at once. */
         (*step)++;
         /* falls through */
     case 3:
+        /* Step 3: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             stop_three_stream_channels();
@@ -1646,11 +1749,13 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     case 4:
+        /* Step 4: a short fade out. */
         SUB->timer = 10;
         AreaFade_Start(9);
         SUB->step++;
         break;
     case 5:
+        /* Step 5: after 10 frames, stop the music, keep any change (and mark it to save), back to the list. */
         if (--SUB->timer == 0) {
             u8 x;
             SettingsScreenWork *cur;
@@ -1672,6 +1777,7 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     }
+    /* Draw the screen: its pictures, the three line boxes (the chosen one lit). */
     for (i = 0, t = D_00559FA0; i < 13; i++, t++) {
         if (t->kind == 0) {
             MenuText_DrawList(t, 1, -1);
@@ -1685,6 +1791,7 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
             MenuText_DrawList(t, 1, D_0023A448);
         }
     }
+    /* The two volume bars: seven steps each, lit up to the volume; the second bar is the same boxes moved 0x30 down. */
     for (boxY = &box.p[1].b; i < 20; i++, t++) {
         box = *(BoxPairs *)t;
         if (i - 13 < SUB->bgmVol) {
@@ -1708,6 +1815,7 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
+    /* The words, with STEREO or MONO by the setting. */
     for (i = 0; i < 12; i++) {
         if (i == 2 && SUB->sound != 0) {
             continue;
@@ -1751,15 +1859,18 @@ extern f32 D_00239CC4;              /* how far the marker moves per step */
 extern char D_00560E88[], D_00560E90[], D_00560E98[];
 
 
-/* How far the brightness marker moves for v steps.
-   File 1 only. */
+/* How far the brightness marker moves for v steps of brightness (D_00239CC4 dots a step).
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 MarkerTravel(s32 v) {
     return D_00239CC4 * v;
 }
 
-/* The brightness screen: left and right (4, 8) set the brightness (two a step below 0x80 and from it, one above),
-   shown as it goes; Circle (0x10) keeps it, 0x4000 resets it to 0x80.
-   File 1 only. */
+/* The BRIGHTNESS ADJUST screen, once a frame: left and right make the picture darker or brighter, and the new
+   brightness shows at once on a grid of colours. Below the middle (0x80) a press moves 2, above it 1; the range is 0x38
+   to 0xA4. Button 0x4000 puts back the middle. X leaves; on leaving, a change is kept and marked to be saved.
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     s32 i;
     BoxPairs box;
@@ -1772,6 +1883,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
 
     switch (*step) {
     case 0:
+        /* Step 0: stop the options' movie; a short fade in. */
         Movie_StopAndDestroy();
         SUB->unk15C = 0;
         SUB->timer = 10;
@@ -1779,16 +1891,19 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
         SUB->step++;
         break;
     case 1:
+        /* Step 1: wait 10 frames. */
         if (--SUB->timer == 0) {
             SUB->step++;
         }
         break;
     case 2:
+        /* Step 2: keep the brightness as it was, to put back if nothing changes. */
         SUB->unk15 = 0;
         SUB->savedBrightness = gOptions.brightness;
         SUB->step++;
         break;
     case 3:
+        /* Step 3: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             SUB->step++;
@@ -1797,6 +1912,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
             SUB->brightness = 0x80;
         } else {
             pad = held | pressed;
+            /* Left: darker (2 at or below the middle, 1 above it), not past 0x38. */
             if (pad & 4) {
                 u8 *level = &SUB->brightness;
 
@@ -1816,6 +1932,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
                     request_bank_twelve_sound_by_event(2);
                 }
             } else if (pad & 8) {
+                /* Right: brighter (1 at or above the middle, 2 below it), not past 0xA4. */
                 u8 *level = &SUB->brightness;
 
                 old = *level - 0x80;
@@ -1837,11 +1954,13 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     case 4:
+        /* Step 4: a short fade out. */
         SUB->timer = 10;
         AreaFade_Start(9);
         SUB->step++;
         break;
     case 5:
+        /* Step 5: after 10 frames, keep the change (and mark it to save) or put the old value back. */
         if (--SUB->timer == 0) {
             SettingsScreenWork *cur = SUB;
 
@@ -1858,6 +1977,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     }
+    /* Use the brightness being set, so the player sees it now. */
     gOptions.brightness = SUB->brightness;
     for (t = D_00559D70, i = 0; i < 17; i++, t++) {
         if (t->kind == 0) {
@@ -1868,6 +1988,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
             MenuText_DrawList(t, 1, D_0023A448);
         }
     }
+    /* The marker on the slider: right of the middle by the steps up, left by the steps down. */
     box = *(BoxPairs *)t;
     t++;
     v = SUB->brightness - 0x80;
@@ -1886,6 +2007,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     for (i = 0; i < 2; i++, t++) {
         MenuText_DrawList(t, 1, -1);
     }
+    /* The colour grid, the words and the value (0, +n or -n). */
     Title_DrawColourGrid();
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
@@ -1936,9 +2058,11 @@ MenuPos D_00559F88[] = { { 242, 50 }, { 130, 414 }, { 320, 414 } };
 extern char D_00560ED8[], D_00560EE0[], D_00560EE8[];   /* the sideways offset: zero, positive, negative */
 extern char D_00560EF0[], D_00560EF8[], D_00560F00[];   /* the same, up and down */
 
-/* The screen position screen: the directions (held: 8 right, 4 left, 2 down, 1 up) move the picture, 0x4000 centres
-   it, Circle (0x10) keeps it.
-   File 1 only. */
+/* The SCREEN ADJUST screen, once a frame: holding a direction moves the whole picture, 1 dot sideways or 2 lines up and
+   down a frame, at most 10 each way; the picture moves at once. Button 0x4000 centres it. X leaves; on leaving, a
+   change is kept and marked to be saved.
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
     s32 i;
     MenuText *t;
@@ -1947,6 +2071,7 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
 
     switch (SUB->step) {
     case 0:
+        /* Step 0: stop the options' movie; a short fade in. */
         Movie_StopAndDestroy();
         SUB->unk15C = 0;
         SUB->timer = 10;
@@ -1954,11 +2079,13 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
         SUB->step++;
         break;
     case 1:
+        /* Step 1: wait 10 frames. */
         if (--SUB->timer == 0) {
             SUB->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons and move the picture (set_screen_adjust). */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             SUB->step++;
@@ -1996,11 +2123,13 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     case 3:
+        /* Step 3: a short fade out. */
         SUB->timer = 10;
         AreaFade_Start(9);
         SUB->step++;
         break;
     case 4:
+        /* Step 4: after 10 frames, keep any change (and mark it to save), back to the list. */
         if (--SUB->timer == 0) {
             s8 x;
             SettingsScreenWork *cur = SUB;
@@ -2019,6 +2148,7 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     }
+    /* Draw the screen and the two offsets (0, +n or -n; up and down count in steps of 2). */
     for (i = 0, t = D_00559E80; i < 22; i++, t++) {
         if (t->kind == 0) {
             MenuText_DrawList(t, 1, -1);
@@ -2099,15 +2229,22 @@ MenuText D_0055A170[16] = {
 };
 extern char *D_0055B1C0[];          /* the lines */
 
-/* The save data screen: save, load, or auto save on and off (left and right on the third line); Circle (0x10)
-   leaves. Saving and loading show a message while the memory card task runs.
-   File 1 only. */
+/* The SAVE/LOAD screen, once a frame: up and down pick SAVE, LOAD or AUTO SAVE. O on SAVE or LOAD runs the memory card
+   screen; on AUTO SAVE, right turns auto save on (and saves at once), left turns it off (marked to be saved). X leaves.
+   While the card is in use, the screen shows only what is being done.
+
+   Steps (SUB->step): 0 and 1 fade in; 2 the player chooses; 3 save, 4 load, 6 save after auto save was turned on; 5 and
+   7 wait for the card, then take the options that were loaded or saved; 8 and 9 fade out and leave.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     s32 i;
     MenuText *t;
 
     switch (SUB->step) {
     case 0:
+        /* Step 0: stop the options' movie; a short fade in. */
         Movie_StopAndDestroy();
         SUB->unk15C = 0;
         SUB->timer = 10;
@@ -2115,11 +2252,13 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
         SUB->step++;
         break;
     case 1:
+        /* Step 1: wait 10 frames. */
         if (--SUB->timer == 0) {
             SUB->step++;
         }
         break;
     case 2:
+        /* Step 2: read the buttons. */
         if (pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             SUB->step = 8;
@@ -2151,6 +2290,7 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
                 SUB->line++;
             }
         } else if (SUB->line == 2) {
+            /* On AUTO SAVE: right turns it on and saves now, left turns it off. */
             if (pressed & 8) {
                 if (gAutosaveOn[0] == 0) {
                     gAutosaveOn[0] = 1;
@@ -2167,20 +2307,24 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     case 3:
+        /* Step 3: open the card screen to save. */
         Card_SetUpScreen(1, 1);
         SUB->step = 5;
         break;
     case 4:
+        /* Step 4: open the card screen to load. */
         Card_SetUpScreen(1, 2);
         SUB->step = 7;
         break;
     case 5:
+        /* Steps 5 and 7: when the card screen is done, keep a fresh copy of the options and choose again. */
         if (SaveScreen_Run() == 0) {
             Title_SaveDemoOptions();
             SUB->step = 2;
         }
         break;
     case 6:
+        /* Step 6: auto save was turned on: save now. */
         Card_SetUpScreen(1, 3);
         SUB->step = 5;
         break;
@@ -2191,6 +2335,7 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     case 8:
+        /* Steps 8 and 9: a short fade out, then back to the options list. */
         SUB->timer = 10;
         AreaFade_Start(9);
         SUB->step++;
@@ -2202,6 +2347,8 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     }
+    /* Drawing: while choosing, the three lines (the chosen one lit) and the auto save mark; while the card is in use, a
+       frame with the job's name. */
     switch (SUB->step) {
     case 0:
     case 1:
@@ -2254,14 +2401,17 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     }
 }
 
-/* The demo screen's pages: sets its work up, runs the pages (HddInstall_RunPage) until page 100, then
-   goes back to the title.
-   File 1 only. */
+/* Main menu entry 5, the hard disk install screen, once a frame. It sets its work up, fades in, loads the install's
+   sounds, runs the install pages (HddInstall_RunPage, in title.c) until they finish (page 100), then fades out, puts
+   the title's sounds back and returns to the main menu.
+   Games: File 1 only.
+   Versions: Japanese. */
 void HddInstall_RunScreen(DemoTask *w) {
     u16 pressed = w->pressed;
 
     switch (w->sub) {
     case 0:
+        /* Sub 0: set the work up with the title's four pictures; a short fade in. */
         gDemoWork = (DemoScreenWork *)w->demo;
         memset(gDemoWork, 0, 0x188);
         (&gDemoWork->menu)->tex[0] = w->tex[0];
@@ -2275,6 +2425,7 @@ void HddInstall_RunScreen(DemoTask *w) {
         w->sub++;
         break;
     case 1:
+        /* Sub 1: after 10 frames, load the install's sounds and clear the pages' notes. */
         if (--(&gDemoWork->menu)->wait == 0) {
             load_download_sound_bank();
             request_bank_twelve_sound_by_event(0);
@@ -2284,6 +2435,7 @@ void HddInstall_RunScreen(DemoTask *w) {
         }
         break;
     case 2:
+        /* Sub 2: run the pages until they finish. */
         D_0023BE44->pressed = pressed;
         HddInstall_RunPage(D_0023BE44, w);
         if (D_0023BE44->page == 100) {
@@ -2291,11 +2443,13 @@ void HddInstall_RunScreen(DemoTask *w) {
         }
         break;
     case 3:
+        /* Sub 3: a short fade out. */
         AreaFade_Start(9);
         (&gDemoWork->menu)->wait = 10;
         w->sub++;
         break;
     case 4:
+        /* Sub 4: after 10 frames, stop the sounds, put the title's sounds back and go back to the main menu. */
         if (--(&gDemoWork->menu)->wait == 0) {
             flSndAllStop();
             Fade_ResetAll();
@@ -2307,6 +2461,7 @@ void HddInstall_RunScreen(DemoTask *w) {
         }
         break;
     }
+    /* Draw: the progress picture while copying (pages 3 to 10), else the plain frame. */
     if (w->sub >= 2) {
         if (D_0023BE44->page >= 3 && D_0023BE44->page < 11) {
             HddInstall_DrawProgress();
@@ -2316,8 +2471,10 @@ void HddInstall_RunScreen(DemoTask *w) {
     }
 }
 
-/* Draws the page's boxes (6 once past page 10, 15 before) and its heading centred.
-   File 1 only. */
+/* Draws the hard disk install screen's frame (15 pieces up to page 10, then only the top bar's 6) and its heading,
+   centred.
+   Games: File 1 only.
+   Versions: Japanese. */
 void HddInstall_DrawFrame(void) {
     MenuText *t;
     s32 i;
@@ -2368,8 +2525,10 @@ MenuText D_0055A3D0[4] = {
 };
 char **get_hdd_install_msg_group(s32 a);
 
-/* A page of the demo: its boxes, the bar (page 10 has none), the two prompts and the heading.
-   File 1 only. */
+/* Draws the hard disk install screen while it copies: the frame, the progress bar (as long as the percentage done), the
+   sliding puzzle, its two help lines, and the heading. On the result page (10) only the frame and the heading.
+   Games: File 1 only.
+   Versions: Japanese. */
 void HddInstall_DrawProgress(void) {
     MenuText bar;
     MenuText *t;
@@ -2407,10 +2566,12 @@ void HddInstall_DrawProgress(void) {
     draw_text_at_cursor(D_0023A784);
 }
 
-/* A count as a page shows it (at most 9999).
-   File 1 only. */
+/* A count as the records pages show it: at most 9999.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 PageCount(s32 n) {
-    /* match: written as a self-assigning ternary the branch keeps its delay slot empty. */
+    /* match: (kept this way to rebuild the original exactly) written as a self-assigning ternary the branch keeps its
+       delay slot empty. */
     n = n > 9999 ? 9999 : n;
     return n;
 }
@@ -2485,7 +2646,8 @@ char D_005618A0[] = "<c3>ALYSSA<c0>";
 char D_005618B0[] = "<c3>YOKO<c0>";
 char D_005618C0[] = "<c3>CINDY<c0>";
 
-/* match: a count capped at 9999, read twice (a local instead changes the register use). */
+/* match: (kept this way to rebuild the original exactly) a count capped at 9999, read twice (a local instead changes
+   the register use). */
 #define CAP9999(n) ((n) > 9999 ? 9999 : (n))
 
 /* A bit per description found, for D_00306645. */
@@ -2503,10 +2665,12 @@ char D_005618C0[] = "<c3>CINDY<c0>";
 
 #pragma push
 #pragma optimization_level 4
-/* The record pages, each filling gRecordPageLines's lines for one file's block of the save and returning how
-   many there are. First: the play time, the money, the share of each kind of enemy beaten, the
-   distance, the items, the shares of func_0034D120 and func_0034D4C0.
-   File 1 only. */
+/* Writes the records' first page, BASIC DATA (overall), into gRecordPageLines for one block of the save (file 1 single
+   play, 0 network play): the play time (hours and minutes), the result points, how often each character was played, the
+   distance walked, the survival rate, the health states (FINE, CAUTION, DANGER, POISON, BLEED) and the average virus
+   level at the end of a game. Out: the number of lines (27).
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 PlayPage(s32 file) {
     u8 pct[9];
     u32 t;
@@ -2518,6 +2682,7 @@ static inline s32 PlayPage(s32 file) {
     memset(gRecordPageLines, 0, 0x40000);
     strcpy(gRecordPageLines[0], D_00560FA0);
     strcpy(gRecordPageLines[1], D_00560FC0);
+    /* The play time is kept in frames: 108,000 an hour, 1,800 a minute. */
     t = gSystemSave.file[file].unk0;
     t = t > 0x405F7DFFU ? 0x405F7DFF : t;
     h = (s32)t / 108000;
@@ -2528,11 +2693,13 @@ static inline s32 PlayPage(s32 file) {
     money = money > 9999999U ? 9999999 : money;
     sprintf(gRecordPageLines[5], D_00561010, money);
     strcpy(gRecordPageLines[7], D_00561020);
+    /* How often each of the eight characters (and others) was played, in percent. */
     func_0034D2B0(file, pct);
     sprintf(gRecordPageLines[8], D_00561040, pct[0], pct[1], pct[2]);
     sprintf(gRecordPageLines[9], D_00561080, pct[3], pct[4], pct[5]);
     sprintf(gRecordPageLines[10], D_005610C0, pct[6], pct[7], pct[8]);
     strcpy(gRecordPageLines[12], D_00561100);
+    /* The distance, kept in hundred-thousandths, at most 9999.999. */
     dist = (f32)gSystemSave.file[file].unk4 / (f32)100000;
     if (dist > 9999.999f) {
         dist = 9999.999f;
@@ -2541,6 +2708,7 @@ static inline s32 PlayPage(s32 file) {
     strcpy(gRecordPageLines[15], D_00561120);
     sprintf(gRecordPageLines[16], D_00561138, func_0034D020(file));
     strcpy(gRecordPageLines[18], D_00561140);
+    /* The share of time in each health state. */
     func_0034D120(file, pct);
     sprintf(gRecordPageLines[19], D_00561158, pct[0]);
     sprintf(gRecordPageLines[20], D_00561168, pct[1]);
@@ -2552,15 +2720,19 @@ static inline s32 PlayPage(s32 file) {
     return 27;
 }
 
-/* Returns the first play-record page (calls PlayPage with 1).
-   File 1 only. */
+/* Writes the single play BASIC DATA page (PlayPage of block 1). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Collection_FirstPlayPage(void) {
     return PlayPage(1);
 }
 #pragma pop
 
-/* Each of the five scenarios' two counts, its records' nine counts in four columns, and its items.
-   File 1 only. */
+/* Writes the records' SCENARIO PLAY DATA page for one block of the save (1 single play, 0 network play): for each
+   scenario the player has opened, its two clear counts; then per scenario and difficulty, the clears with each of the
+   nine characters (eight and "others"); then the events found in each scenario. Out: the number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 ScenarioPage(s32 file) {
     s32 v[9];
     s32 line;
@@ -2573,6 +2745,7 @@ static inline s32 ScenarioPage(s32 file) {
     strcpy(gRecordPageLines[0], D_005611E0);
     line++;
     strcpy(gRecordPageLines[line], D_00561210);
+    /* The clear counts of each opened scenario (a bit per scenario in unk1CC8). */
     for (i = 0; i <= 4; i++) {
         if (gSystemSave.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
             s32 a;
@@ -2584,6 +2757,7 @@ static inline s32 ScenarioPage(s32 file) {
             sprintf(gRecordPageLines[line], D_00561240, D_002167B0[i], D_00216790[i], a, b);
         }
     }
+    /* Per scenario and difficulty: the clears with each character, three to a line. */
     line += 2;
     strcpy(gRecordPageLines[line], D_00561260);
     for (i = 0; i <= 4; i++) {
@@ -2604,6 +2778,7 @@ static inline s32 ScenarioPage(s32 file) {
             line++;
         }
     }
+    /* The events found in each scenario (its event list's names). */
     strcpy(gRecordPageLines[line + 2], D_00561370);
     line += 3;
     for (i = 0; i <= 4; i++) {
@@ -2622,14 +2797,19 @@ static inline s32 ScenarioPage(s32 file) {
     return line;
 }
 
-/* Returns the single-player scenario clear records page.
-   File 1 only. */
+/* Writes the single play SCENARIO PLAY DATA page (ScenarioPage of block 1). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_single_play_scenario_clear(void) {
     return ScenarioPage(1);
 }
 
-/* The use of items (func_0034D3C0's shares) and the file's six counts.
-   File 1 only. */
+/* Writes the records' BATTLE AND TEAMWORK DATA page for one block of the save: healing items used, the share of each
+   kind of weapon (blunt, firearms, bare hands, others), how often the player helped up a dying partner and was helped
+   up, items given and received, and how often the player freed a partner who was grabbed. Out: the number of lines
+   (22).
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 ItemPage(s32 file) {
     u8 pct[4];
 
@@ -2655,8 +2835,9 @@ static inline s32 ItemPage(s32 file) {
     return 22;
 }
 
-/* Returns the single-player battle records page.
-   File 1 only. */
+/* Writes the single play BATTLE AND TEAMWORK DATA page (ItemPage of block 1). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_single_play_battle(void) {
     return ItemPage(1);
 }
@@ -2722,9 +2903,11 @@ char D_00561790[] =
         }                                                                           \
     }
 
-/* Page 4 of file 1's records: the scenarios with either set of flags, their four times and four
-   amounts.
-   File 1 only. */
+/* Writes the single play SPECIAL DATA page: the scenarios cleared without using a weapon (flags 0xF), and without
+   taking damage (flags 0xF0), then the fastest clear time and the highest result points of each scenario at each
+   difficulty. Out: the number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_single_play_special_achievement(void) {
     s32 line;
     s32 i;
@@ -2752,8 +2935,11 @@ s32 format_single_play_special_achievement(void) {
     return line + 1;
 }
 
-/* The descriptions found: each scenario's 20 (from 160), then the first 160 in eight groups.
-   File 1 only. */
+/* Writes the records' SP ITEM DATA page for one block of the save: the special items found in each opened scenario (20
+   each, from item 160), then the ones found by each of the eight characters (20 each, items 0 to 159). Out: the number
+   of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 FoundPage(s32 file) {
     s32 line;
     s32 i;
@@ -2799,26 +2985,30 @@ static inline s32 FoundPage(s32 file) {
     return line + 1;
 }
 
-/* Returns the single-player special item records page.
-   File 1 only. */
+/* Writes the single play SP ITEM DATA page (FoundPage of block 1). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_single_play_special_item(void) {
     return FoundPage(1);
 }
 
-/* File 0's pages.
-   File 1 only. */
+/* Writes the network play BASIC DATA page (PlayPage of block 0). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Records_FormatNetworkPlay(void) {
     return PlayPage(0);
 }
 
-/* Returns the network-play scenario clear records page.
-   File 1 only. */
+/* Writes the network play SCENARIO PLAY DATA page (ScenarioPage of block 0). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_network_play_scenario_clear(void) {
     return ScenarioPage(0);
 }
 
-/* Returns the network-play battle records page.
-   File 1 only. */
+/* Writes the network play BATTLE AND TEAMWORK DATA page (ItemPage of block 0). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_network_play_battle(void) {
     return ItemPage(0);
 }
@@ -2872,8 +3062,10 @@ char D_00561C70[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203V\203i\203\212\203I\203\202"
     "\201[\203h:VERY HARD)\201\204<c0>";
 
-/* Page 4 of file 0's records: as format_single_play_special_achievement, with each time and amount in two columns.
-   File 1 only. */
+/* Writes the network play SPECIAL DATA page: as the single play one, but each fastest time and highest score is given
+   twice, for free mode and for scenario mode. Out: the number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_network_play_special_records(void) {
     s32 line;
     s32 i;
@@ -2909,14 +3101,17 @@ s32 format_network_play_special_records(void) {
     return line + 1;
 }
 
-/* Returns the network-play special item records page.
-   File 1 only. */
+/* Writes the network play SP ITEM DATA page (FoundPage of block 0). Out: its number of lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 format_network_play_special_item(void) {
     return FoundPage(0);
 }
 
-/* 1 when who (-1: the first) has bit in D_00305DF4.
-   File 1 only. */
+/* Out: 1 when COLLECTION entry `bit` can be bought by save slot `who` (-1 counts as slot 0), from the save's "on sale"
+   bits (D_00305DF4); else 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_collection_entry_available_bit(s8 who, u16 bit) {
     u8 w;
     u32 word;
@@ -2933,24 +3128,27 @@ s32 test_collection_entry_available_bit(s8 who, u16 bit) {
     return 0;
 }
 
-/* match: these sit above test_collection_entry_purchased_bit's body (as in the original), so they keep their values in
-   saved
-   registers across the call. */
+/* match: (kept this way to rebuild the original exactly) these sit above test_collection_entry_purchased_bit's body (as
+   in the original), so they keep their values in saved registers across the call. */
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit);
 
 s32 test_collection_entry_available_bit(s8 who, u16 bit);
 
-/* The records list's controls: up and down move the entry (a page of 16 from unk10), left and right jump
-   eight, L1 and R1 change the list; 0x20 opens the record seen or the one bought (a window of its own per
-   list), 0x10 leaves.
-   File 1 only. */
+/* The COLLECTION's grid, one frame of the player's buttons: left and right move one cell, up and down one row of eight
+   (the page shows 16 cells and scrolls by a row), L and R (0x800, 0x400) change the list (pictures, costumes, movies,
+   sounds, extras). O on an entry already bought opens its viewer (screens 4 to 7, by list); on one on sale, the "Obtain
+   it?" question (screen 3). X asks whether to return to the top menu (screen 8).
+   Games: File 1 only.
+   Versions: Japanese. */
 void handle_collection_grid_category(MenuState *m) {
     s16 to;
     s16 top;
     u16 n;
-    s32 repeat;         /* match: read inside the first test, then reused */
+    s32 repeat;         /* match: (kept this way to rebuild the original exactly) read inside the first test, then
+    reused */
     RecordEntry *list;
 
+    /* Left and right: one cell, scrolling a row when the cursor leaves the page. */
     if (gMenuPad.pressed & 4 || (repeat = gMenuPadRepeat[0]) & 4) {
         if (--m->pick < 0) {
             m->pick = 0;
@@ -2970,6 +3168,7 @@ void handle_collection_grid_category(MenuState *m) {
             m->top += 8;
         }
     } else if (gMenuPad.pressed & 1 || repeat & 1) {
+        /* Up and down: one row of eight, staying inside the list. */
         to = m->pick - 8;
         if (to < 0) {
             to = 0;
@@ -3003,6 +3202,7 @@ void handle_collection_grid_category(MenuState *m) {
             m->top += 8;
         }
     } else if (gMenuPad.pressed & 0x800) {
+        /* L and R: the list before or after, going round the five; keep the cursor inside the new list. */
         request_bank_twelve_sound_by_event(2);
         if (--m->list < 0) {
             m->list = 4;
@@ -3049,6 +3249,7 @@ void handle_collection_grid_category(MenuState *m) {
             }
         }
     }
+    /* O: view what was bought, or offer what is on sale. */
     if (gMenuPad.pressed & 0x20) {
         list = gRecordLists[m->list];
         if (test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
@@ -3090,15 +3291,18 @@ void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
 s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 
-/* The record window: opens, picks a record (unk2D from unk2E) and turns its pages (D_005A4082), shows one
-   (a movie or a picture) with 0x20, and closes.
-   File 1 only. */
+/* COLLECTION screen 7, the sound player: a window lists the music and voices the player has bought. Up and down pick
+   one, left and right pick its track; O plays it, X closes the window (and puts the menu's music back if something
+   played).
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_collection_purchased_soundtrack(MenuState *m) {
     s32 pad;
     RecordPics *r;
 
     switch (m->step) {
     case 0:
+        /* Step 0: build the list of what was bought; wait 5 frames. */
         m->step++;
         m->sub = 0;
         m->wait = 5;
@@ -3108,12 +3312,14 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         build_purchased_sound_collection_rows(m);
         break;
     case 1:
+        /* Step 1: the wait. */
         if (--m->wait <= 0) {
             m->step++;
             m->sub = 0;
         }
         break;
     case 2:
+        /* Step 2: open the window. */
         if (m->sub == 0) {
             m->sub++;
             m->unk30[0] = 0;
@@ -3124,6 +3330,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         }
         break;
     case 3:
+        /* Step 3: the player chooses (sub 0); a chosen sound fades the menu music and plays (subs 1 to 3). */
         switch (m->sub) {
         case 0:
             pad = gMenuPad.pressed | gMenuPad.repeat;
@@ -3205,6 +3412,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         }
         break;
     case 4:
+        /* Step 4: after 5 frames, stop what is playing. */
         if (--m->wait <= 0) {
             m->step++;
             m->sub = 0;
@@ -3214,6 +3422,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         }
         break;
     case 5:
+        /* Step 5: close the window; put the menu's music back if a sound was played. */
         if (m->sub == 0) {
             m->sub++;
             m->unk30[0] = 0;
@@ -3274,8 +3483,11 @@ typedef struct {
 } SaveWords;
 
 
-/* Leaving the records: marks what the records seen unlock (the second and fifth lists), then saves.
-   File 1 only. */
+/* COLLECTION screen 9, leaving: turns what the player bought into the game's unlocks. Each costume bought (list 1) sets
+   its bit in the save; each extra bought (list 4) sets one of four unlock bits. Then, when anything was bought this
+   visit, it saves to the memory card, and the COLLECTION closes.
+   Games: File 1 only.
+   Versions: Japanese. */
 void apply_purchased_collection_unlocks(MenuState *m) {
     RecordEntry *list;
     u16 *bit;
@@ -3288,10 +3500,12 @@ void apply_purchased_collection_unlocks(MenuState *m) {
 
     switch (m->step) {
     case 0:
+        /* Costumes: one bit each, or for entries 0xC on a set of up to five bits (D_0055C410). */
         list = gRecordLists[1];
         for (i = 0; i < 31; i++) {
             e = &list[i];
-            bit = &e->bit;      /* match: bit and id read through pointers */
+            bit = &e->bit;      /* match: (kept this way to rebuild the original exactly) bit and id read through
+            pointers */
             if (test_collection_entry_purchased_bit(e->who, e->bit)) {
                 if (*bit < 0xC) {
                     gSystemSave.unk4[D_0055C410[e->id][1]] |= (u8)(1 << D_0055C410[e->id][0]);
@@ -3307,6 +3521,7 @@ void apply_purchased_collection_unlocks(MenuState *m) {
                 }
             }
         }
+        /* The four extras: each sets one unlock bit in the save. */
         list = gRecordLists[4];
         for (i = 0; i < 4; i++) {
             e = &list[i];
@@ -3328,6 +3543,7 @@ void apply_purchased_collection_unlocks(MenuState *m) {
                 }
             }
         }
+        /* Stop the music and the message drawing, and save if anything was bought. */
         if (m->bought) {
             m->step++;
         } else {
@@ -3340,26 +3556,31 @@ void apply_purchased_collection_unlocks(MenuState *m) {
         Fade_ResetAll();
         break;
     case 1:
+        /* Step 1: after 10 frames, open the memory card screen to save. */
         if (--m->wait == 0) {
             Card_SetUpScreen(2, 1);
             m->step++;
         }
         break;
     case 2:
+        /* Step 2: wait for the save. */
         if (!SaveScreen_Run()) {
             m->step++;
         }
         break;
     case 3:
+        /* Step 3: close the COLLECTION (its state becomes 1). */
         m->unk0++;
         m->step = 0;
         break;
     }
 }
 
-/* The same in gSystemSaveSeen (the records seen). Static in the original (its callers keep registers over it); the
-   callers still in asm reach it at its address.
-   File 1 only. */
+/* Out: 1 when COLLECTION entry `bit` has been bought by save slot `who` (-1 counts as slot 0), from gSystemSaveSeen;
+   else 0. match: (kept this way to rebuild the original exactly) it is static, so its callers keep their values in
+   registers across the call; callers still in assembly reach it at its address.
+   Games: File 1 only.
+   Versions: Japanese. */
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit) {
     u8 w;
     u32 word;
@@ -3376,8 +3597,10 @@ static s32 test_collection_entry_purchased_bit(s8 who, u16 bit) {
     return 0;
 }
 
-/* Draws a coloured rectangle for each of n menu text boxes.
-   File 1 only. */
+/* Draws a box for each of n layout items with a colour at each corner (c0 to c3), so the colour fades across it. The
+   COLLECTION uses it for the red glow of the chosen line.
+   Games: File 1 only.
+   Versions: Japanese. */
 void MenuText_DrawGradientBoxes(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
     Box4 b;
     s32 i;
@@ -3403,8 +3626,10 @@ void MenuText_DrawGradientBoxes(MenuText *t, MenuFont *unused, s32 n, u32 c0, u3
     }
 }
 
-/* The yes/no window over the records (unk35 2: with the cursor and the question).
-   File 1 only. */
+/* Draws the COLLECTION's "Return to top menu?" window: the frame (mode 1), or the frame with the question, Yes, No and
+   the cursor (mode 2).
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_return(MenuState *m) {
     MenuText t;
 
@@ -3427,11 +3652,15 @@ void draw_collection_return(MenuState *m) {
     }
 }
 
-/* match: level 4 for this function: at the file's level 70 of its 84 instructions differ. */
+/* match: (kept this way to rebuild the original exactly) level 4 for this function: at the file's level 70 of its 84
+   instructions differ. */
 #pragma push
 #pragma optimization_level 4
-/* Draws the collection screen's popup frame, growing it from a thin line to its full size as it opens.
-   File 1 only. */
+/* Draws a COLLECTION window's white cover while it opens or closes: it starts as a thin line and grows (or shrinks) in
+   width and height with the cover's counters, more see-through as its alpha falls. Window k's place and size come from
+   D_0055FBC0.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_animated_modal_frame(MenuFade *f, u8 k) {
     MenuText t;
     u16 cw;
@@ -3472,8 +3701,10 @@ s32 format_single_play_scenario_clear(void);
 s32 format_single_play_special_achievement(void);
 s32 format_single_play_special_item(void);
 
-/* Builds the records page of a single-play category and sets its scroll bar from the number of lines.
-   File 1 only. */
+/* Writes single play records page `kind` (0 basic, 1 battle and teamwork, 2 scenario, 3 special, 4 SP items) and sizes
+   the scroll bar: 13 lines fit on screen; the bar is 200 dots long in all.
+   Games: File 1 only.
+   Versions: Japanese. */
 void build_single_play_record_page(MenuList *l, s32 kind) {
     s32 n;
     f32 r;
@@ -3513,8 +3744,10 @@ void build_single_play_record_page(MenuList *l, s32 kind) {
 /* A list's scroll bar: n = shown - total lines (at least 1) pieces of text 103, 8 apart, from y plus pos's
    share of the free height. */
 
-/* Draws the collection screen's scrollbar as a stack of segments at the scroll position.
-   File 1 only. */
+/* Draws a scroll bar's handle as a stack of 8-dot pieces at (x, y): `shown` lines fit, `total` more are hidden, and
+   `pos` is how far it is scrolled; the handle moves down the bar's `height` with it.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height) {
     MenuText t = gCollectionLayout[103];
     s16 n;
@@ -3677,16 +3910,17 @@ MenuFont D_0055DCA0[62] = {
     { 35, 0, 256, 512, 256 },
 };
 
-/* A record's page drawn, with the page's number and the pages in all.
-   File 1 only. */
+/* COLLECTION screen 4, drawn: the picture being viewed (its pieces), the arrows, and "page / pages".
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_record_page_fraction(MenuState *m) {
     MenuText t;
     s32 v;
     s16 *x;
     s16 x0;
 
-    draw_collection_layout_sprites(&D_0055DF90[D_0055C0A0[m->record].page[m->recordPage].id], D_0055DCA0,
-                  D_0055C0A0[m->record].page[m->recordPage].n, -1);
+    draw_collection_layout_sprites(&D_0055DF90[D_0055C0A0[m->picture].page[m->picturePage].id], D_0055DCA0,
+                  D_0055C0A0[m->picture].page[m->picturePage].n, -1);
     draw_collection_layout_sprites(&gCollectionLayout[84], gCollectionFonts, 2, -1);
     draw_collection_layout_sprites(&gCollectionLayout[86], gCollectionFonts, 2, -1);
     t = gCollectionLayout[102];
@@ -3786,9 +4020,10 @@ MenuFont D_0055E280[32] = {
 };
 extern char *D_0055F900[];
 
-/* The record's window over the records (unk35 2: with the yes/no cursor, the question, the record's text and
-   cost), and the not-enough-points message (unk36).
-   File 1 only. */
+/* Draws the COLLECTION's "Obtain it?" window: the entry's description, its price in points, Yes and No with the cursor.
+   When the player is short of points, the "Not enough points" box too.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_purchase_yes_no_price(MenuState *m) {
     MenuText t;
     char tmp[256];
@@ -3844,8 +4079,9 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
     }
 }
 
-/* The record window drawn (unk35 1: without its text).
-   File 1 only. */
+/* COLLECTION screen 5, drawn: the window with the costume's picture and its description lines.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_costume_preview(MenuState *m) {
     char **line;
     s16 y;
@@ -3873,9 +4109,10 @@ void draw_collection_costume_preview(MenuState *m) {
     }
 }
 
-/* The record list window (unk35 1: without its list): the picked line lit with its scroll bar,
-   four records with the number of times each was seen, and the prompts.
-   File 1 only. */
+/* Draws the sound player's window: up to four lines from the first shown, each with its name and the track chosen, the
+   chosen line glowing red, the scroll bar, and the help lines (play, close the window).
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_sound_browser_track_rows(MenuState *m) {
     RecordLine *r;
     s16 total;
@@ -3950,8 +4187,10 @@ s32 format_network_play_scenario_clear(void);
 s32 format_network_play_special_records(void);
 s32 format_network_play_special_item(void);
 
-/* Builds the records page of a network-play category and sets its scroll bar from the number of lines.
-   File 1 only. */
+/* Writes network play records page `kind` (0 basic, 1 battle and teamwork, 2 scenario, 3 special, 4 SP items) and sizes
+   the scroll bar: 13 lines fit on screen; the bar is 200 dots long in all.
+   Games: File 1 only.
+   Versions: Japanese. */
 void build_network_play_record_page(MenuList *l, s32 kind) {
     s32 n;
     f32 r;
@@ -3991,13 +4230,13 @@ void build_network_play_record_page(MenuList *l, s32 kind) {
 
 #define RECORDS (&gDemoWork->records)
 
-/* Records_RunScreen: the Records screen of the Collection menu, one frame at a time.
+/* Main menu entry 3, the records screen (the player's play records from the memory card), one frame at a time.
 
    What the player sees: first a small menu of record kinds (single play, network play). Choosing one opens its
    page: a long list of the player's numbers (times, counts) in five categories. The player flips between the
    categories and scrolls the list, then goes back.
    When the game runs it: every frame while the Records screen is open.
-   In: w, the Collection menu's task; pressed, the buttons that went down this frame; held, the buttons that repeat
+   In: w, the title's task; pressed, the buttons that went down this frame; held, the buttons that repeat
    while held. Each button is one bit (an on/off switch inside the number); "& CTRL_..." tests one.
    Out: nothing.
 
@@ -4009,10 +4248,11 @@ void build_network_play_record_page(MenuList *l, s32 kind) {
      4  a third page that only goes back. The menu's cursor stops at kind 1, so the player cannot reach kind 2 or
         this step.
    The sounds (request_bank_twelve_sound_by_event): 1 is "back", 2 is "cursor", 4 is "confirm".
+   The five categories: basic data, battle and teamwork, scenario play, special data, SP items. File 2's screen is
+   Records_RunScreenF2 (collection_f2.c), which has two lists and no categories.
 
    Games: File 1 only.
-   Versions: Japanese. File 2's screen is Records_RunScreenF2 (collection_f2.c), which has two lists and no
-   categories. */
+   Versions: Japanese. */
 void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     s32 pad;
     u8 *step = &RECORDS->step;
@@ -4025,7 +4265,7 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     case 1:
         /* Step 1: the menu of record kinds. RECORDS->kind is the row the cursor is on. */
         if (pressed & CTRL_MENU_CANCEL) {
-            /* Cancel: leave for the Collection's main menu, with the back sound and the plain font put back. */
+            /* Cancel: back to the title's main menu, with the back sound. */
             request_bank_twelve_sound_by_event(1);
             set_active_font_no_shadow(0);
             return_to_main_menu(w);
@@ -4152,8 +4392,9 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     }
 }
 
-/* A menu screen's step: plays the purchase modal's opening fade (the cover goes from opaque to clear), then goes on.
-   File 1 only. */
+/* An "Obtain it?" step: opens the window (its cover goes from solid to clear), then goes to the next step.
+   Games: File 1 only.
+   Versions: Japanese. */
 void open_collection_purchase_modal_animation(MenuState *m) {
     if (m->sub == 0) {
         m->sub++;
@@ -4165,9 +4406,9 @@ void open_collection_purchase_modal_animation(MenuState *m) {
     }
 }
 
-/* Plays the purchase modal's closing fade (the cover goes from clear to opaque), then hands control back to the
-   collection screen.
-   File 1 only. */
+/* The last "Obtain it?" step: closes the window (its cover goes from clear to solid), then back to the grid.
+   Games: File 1 only.
+   Versions: Japanese. */
 void close_collection_purchase_modal(MenuState *m) {
     if (m->sub == 0) {
         m->sub++;
@@ -4184,8 +4425,9 @@ MenuText D_0055D3E8[3] __attribute__((aligned(4))) = {
     { 71, 0, 0, 416, 424, 16, 16 },
 };
 
-/* The help line: three texts and three button pictures.
-   File 1 only. */
+/* Draws the COLLECTION grid's help line: three button pictures and their three words.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_catalogue_navigation(MenuState *m) {
     draw_collection_layout_sprites(D_0055D3E8, gCollectionFonts, 3, -1);
     create_text_message_unless_suppressed(0, 0xC8, 0x1A8, 1, 0x12, gCollectionStrings[15]);
@@ -4196,9 +4438,10 @@ void draw_collection_catalogue_navigation(MenuState *m) {
 extern void (*D_0055FB68[])(MenuState *m);
 void draw_collection_grid_of_sixteen(MenuState *m);
 
-/* The record's page: its step, the menu's drawing, the record's text when it is bought or seen, a note
-   when seen, and otherwise its cost in full width digits (up to six).
-   File 1 only. */
+/* COLLECTION screen 2, the grid: runs its step (D_0055FB68), draws the screen, and, for an entry on sale or bought, its
+   description, "(obtained)" when bought, and its price in points (at most 999,999).
+   Games: File 1 only.
+   Versions: Japanese. */
 void update_collection_catalogue(MenuState *m) {
     char **line;
     RecordEntry *list;
@@ -4257,8 +4500,14 @@ void set_collection_entry_purchased_bit(s8 who, u16 bit);
 void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit);
 
-/* Runs the screen's step, and while it shows the records (screens 2-7) restarts the movie every 30 minutes.
-   File 1 only. */
+/* The COLLECTION, one frame: counts the cursor's timer down and runs the current screen. On screens 2 to 7 it restarts
+   the menu's movie every 0x1A5E0 frames (30 minutes).
+
+   Screens (m->screen): 0 start; 1 fade in; 2 the grid; 3 "Obtain it?"; 4 picture viewer; 5 costume; 6 movie player; 7
+   sound player; 8 "Return to top menu?"; 9 leave.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void dispatch_collection_state(u8 *s) {
     MenuState *m = (MenuState *)s;
 
@@ -4284,8 +4533,10 @@ void dispatch_collection_state(u8 *s) {
     }
 }
 
-/* Screen 0: starts the records: 30 frames, the save's number, sound and movie.
-   File 1 only. */
+/* COLLECTION screen 0: takes the player's points from the save, starts the menu music, the message drawing and the
+   movie, fades in, and waits 30 frames (screen 1).
+   Games: File 1 only.
+   Versions: Japanese. */
 void initialize_collection_menu_points(MenuState *m) {
     m->screen++;
     m->wait = 30;
@@ -4300,8 +4551,9 @@ void initialize_collection_menu_points(MenuState *m) {
     m->frames = 0;
 }
 
-/* Screen 1: draws while the wait runs.
-   File 1 only. */
+/* COLLECTION screen 1: draws the grid while the 30 frames of the fade in run, then goes to the grid (screen 2).
+   Games: File 1 only.
+   Versions: Japanese. */
 void advance_collection_opening_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->screen++;
@@ -4312,9 +4564,10 @@ void advance_collection_opening_delay(MenuState *m) {
     AreaFade_Start(8);
 }
 
-/* Runs the purchase dialogue's current step and draws the menu: background, heading, entry grid, points and, from
-   step 2, the yes/no price box.
-   File 1 only. */
+/* COLLECTION screen 3, "Obtain it?": runs its step (D_0055FB80: wait, open, the question, pay, short of points, close)
+   and draws the grid with the window over it.
+   Games: File 1 only.
+   Versions: Japanese. */
 void dispatch_collection_purchase_dialogue(MenuState *m) {
     D_0055FB80[m->step](m);
     draw_collection_background_and_heading(m);
@@ -4326,8 +4579,10 @@ void dispatch_collection_purchase_dialogue(MenuState *m) {
     }
 }
 
-/* Counts value down to low (button 0x20 at once); then marks the record picked as seen.
-   File 1 only. */
+/* An "Obtain it?" step: the points count down by m->rate a frame (O skips to the end) to what is left after paying.
+   Then the entry is marked as bought, and the window closes.
+   Games: File 1 only.
+   Versions: Japanese. */
 void animate_collection_points_deduction(MenuState *m) {
     RecordEntry *e;
 
@@ -4336,7 +4591,8 @@ void animate_collection_points_deduction(MenuState *m) {
         m->wait = 10;
         gSystemSave.value = m->low;
         m->value = m->low;
-        /* match: the address as integers keeps the original's operand order. */
+        /* match: (kept this way to rebuild the original exactly) the address as integers keeps the original's operand
+           order. */
         e = (RecordEntry *)((s32)gRecordLists[m->list] + m->pick * (s32)sizeof(RecordEntry));
         set_collection_entry_purchased_bit(e->who, e->bit);
         m->bought = 1;
@@ -4348,9 +4604,11 @@ void draw_collection_grid_of_sixteen(MenuState *m);
 void draw_collection_costume_preview(MenuState *m);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
 
-/* The records' buying question: left/right moves, 0x20 buys the entry when the points cover it
-   (setting the count down's speed) or says they don't, 0x20 on "no" and 0x10 go back.
-   File 1 only. */
+/* An "Obtain it?" step, the question: left and right move between Yes and No. Yes with enough points pays (the count
+   down's speed is the price / 37, at least 7); without enough, "Not enough points" shows for 30 frames. No or X closes
+   the window.
+   Games: File 1 only.
+   Versions: Japanese. */
 void handle_collection_purchase_yes_no(MenuState *m) {
     if (gMenuPad.pressed & 0xC) {
         m->unk5 ^= 1;
@@ -4391,8 +4649,9 @@ void handle_collection_purchase_yes_no(MenuState *m) {
     }
 }
 
-/* The records' message window: opens, waits for 0x10, closes, then back to screen 2.
-   File 1 only. */
+/* COLLECTION screen 5, a costume bought: opens a window with its picture and description, waits for X, closes it.
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_collection_costume_information_modal(MenuState *m) {
     switch (m->step) {
     case 0:
@@ -4466,9 +4725,10 @@ extern char *D_0055F930[];      /* per record in a group: its name */
 void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height);
 void MenuText_DrawGradientBoxes(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3);
 
-/* The grouped records' window (unk35 2): while picking a group (steps 3 and 10), four groups' names, the
-   cursor and the two prompts; while picking a record (step 8), four of the group's records.
-   File 1 only. */
+/* Draws the movie player's window: while choosing a scenario (steps 3 and 10), four scenario names with the cursor and
+   scroll bar; while choosing a movie (step 8), four of that scenario's movies. Help lines below.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_movie_group_or_clip_list(MenuState *m) {
     MenuText t;
     s16 total;
@@ -4486,12 +4746,12 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
     case 2:
         draw_collection_layout_sprites(&gCollectionLayout[99], gCollectionFonts, 3, -1);
         if (m->step == 3 || m->step == 0xA) {
-            total = m->listCount - 4;
+            total = m->groupCount - 4;
             if (total < 0) {
                 total = 0;
             }
-            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->firstList, 0x38);
-            first = m->firstList;
+            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->firstGroup, 0x38);
+            first = m->firstGroup;
             for (i = 0; i < 4; i++) {
                 id = D_005A40C0[first + i].id;
                 if (id == -1) {
@@ -4500,34 +4760,34 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
                 create_text_message_unless_suppressed(0, 0x12E, i * 24 + 0xA8, 1, 0x14, D_0055F910[(s16)id]);
             }
             t = gCollectionLayout[105];
-            t.y += (s16)((m->recordList - m->firstList) * 24);
+            t.y += (s16)((m->movieGroup - m->firstGroup) * 24);
             MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
             t = gCollectionLayout[125];
-            t.y += (s16)((m->recordList - m->firstList) * 24);
+            t.y += (s16)((m->movieGroup - m->firstGroup) * 24);
             MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
             draw_collection_layout_sprites(&gCollectionLayout[106], gCollectionFonts, 2, -1);
             create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x14, gCollectionStrings[11]);
             create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x14, gCollectionStrings[8]);
         } else if (m->step == 8) {
-            total = D_005A40C2[m->recordList].n - 4;
+            total = D_005A40C2[m->movieGroup].n - 4;
             if (total < 0) {
                 total = 0;
             }
-            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->firstRecord, 0x38);
-            from = m->firstRecord;
+            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->firstMovie, 0x38);
+            from = m->firstMovie;
             for (k = 0; k < 4; k++) {
                 n = from + k;
-                if (!(n < D_005A40C0[m->recordList].count)) {
+                if (!(n < D_005A40C0[m->movieGroup].count)) {
                     break;
                 }
                 create_text_message_unless_suppressed(0, 0x100, k * 24
-                        + 0xA8, 1, 0x14, D_0055F930[D_005A40C0[m->recordList].line[n]]);
+                        + 0xA8, 1, 0x14, D_0055F930[D_005A40C0[m->movieGroup].line[n]]);
             }
             t = gCollectionLayout[105];
-            t.y += (s16)((m->listRecord - m->firstRecord) * 24);
+            t.y += (s16)((m->groupMovie - m->firstMovie) * 24);
             MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
             t = gCollectionLayout[125];
-            t.y += (s16)((m->listRecord - m->firstRecord) * 24);
+            t.y += (s16)((m->groupMovie - m->firstMovie) * 24);
             MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
             draw_collection_layout_sprites(&gCollectionLayout[108], gCollectionFonts, 4, -1);
             create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, gCollectionStrings[7]);
@@ -4539,9 +4799,11 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
     }
 }
 
-/* The records' list window: opens, picks a list (recordList, shown from firstList), then one of its records
-   (listRecord from firstRecord), plays it (run_collection_prerecorded_movie), closes.
-   File 1 only. */
+/* COLLECTION screen 6, the movie player: the movies bought, grouped by scenario (opening, Outbreak, Below Freezing
+   Point, The Hive, Hellfire, Decisions Decisions, epilogue). Up and down move; O picks a scenario, then a movie, which
+   plays (run_collection_prerecorded_movie); X goes back a level, and from the scenarios closes the window.
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_collection_purchased_movie_group(MenuState *m) {
     s32 pad;
 
@@ -4573,32 +4835,32 @@ void run_collection_purchased_movie_group(MenuState *m) {
     case 3:
         pad = gMenuPad.pressed | gMenuPad.repeat;
         if (pad & 1) {
-            if (m->recordList > 0) {
-                m->recordList--;
+            if (m->movieGroup > 0) {
+                m->movieGroup--;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->recordList = 0;
+                m->movieGroup = 0;
             }
-            if (m->firstList > m->recordList) {
-                if (--m->firstList < 0) {
-                    m->firstList = 0;
+            if (m->firstGroup > m->movieGroup) {
+                if (--m->firstGroup < 0) {
+                    m->firstGroup = 0;
                 }
             }
         } else if (pad & 2) {
-            if (m->recordList < m->listCount - 1) {
-                m->recordList++;
+            if (m->movieGroup < m->groupCount - 1) {
+                m->movieGroup++;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->recordList = m->listCount - 1;
+                m->movieGroup = m->groupCount - 1;
             }
-            if (m->firstList + 4 <= m->recordList) {
-                m->firstList++;
+            if (m->firstGroup + 4 <= m->movieGroup) {
+                m->firstGroup++;
             }
         }
         if (gMenuPad.pressed & 0x20) {
             m->step = 8;
-            m->firstRecord = 0;
-            m->listRecord = 0;
+            m->firstMovie = 0;
+            m->groupMovie = 0;
             request_bank_twelve_sound_by_event(1);
         } else if (gMenuPad.pressed & 0x10) {
             request_bank_twelve_sound_by_event(7);
@@ -4610,26 +4872,26 @@ void run_collection_purchased_movie_group(MenuState *m) {
     case 8:
         pad = gMenuPad.pressed | gMenuPad.repeat;
         if (pad & 1) {
-            if (m->listRecord > 0) {
-                m->listRecord--;
+            if (m->groupMovie > 0) {
+                m->groupMovie--;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->listRecord = 0;
+                m->groupMovie = 0;
             }
-            if (m->firstRecord > m->listRecord) {
-                if (--m->firstRecord < 0) {
-                    m->firstRecord = 0;
+            if (m->firstMovie > m->groupMovie) {
+                if (--m->firstMovie < 0) {
+                    m->firstMovie = 0;
                 }
             }
         } else if (pad & 2) {
-            if (m->listRecord < D_005A40C2[m->recordList].n - 1) {
-                m->listRecord++;
+            if (m->groupMovie < D_005A40C2[m->movieGroup].n - 1) {
+                m->groupMovie++;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->listRecord = D_005A40C2[m->recordList].n - 1;
+                m->groupMovie = D_005A40C2[m->movieGroup].n - 1;
             }
-            if (m->firstRecord + 4 <= m->listRecord) {
-                m->firstRecord++;
+            if (m->firstMovie + 4 <= m->groupMovie) {
+                m->firstMovie++;
             }
         }
         if (gMenuPad.pressed & 0x20) {
@@ -4674,14 +4936,17 @@ void run_collection_purchased_movie_group(MenuState *m) {
     }
 }
 
-/* The records' sound and movie player: stops the menu's movie, plays record recordList/listRecord's, waits
-   for it (or buttons 0x10 or 0x20), then restarts the menu's movie, back at screen 8.
-   File 1 only. */
+/* Plays the movie the player chose in the movie player: stops the menu's movie and music, starts the cut scene
+   (DemoCut_Start), waits for it to start (150 frames at most) and to end (O or X stops it), then restarts the menu's
+   movie and goes back to the list of movies.
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_collection_prerecorded_movie(MenuState *m) {
-    s32 id = D_005A40C2[m->recordList].id[m->listRecord];
+    s32 id = D_005A40C2[m->movieGroup].id[m->groupMovie];
 
     switch (m->sub) {
     case 0:
+        /* Sub 0: stop the menu's music and movie; wait 10 frames. */
         stop_three_stream_channels();
         Movie_StopAndDestroy();
         m->music = 0;
@@ -4695,6 +4960,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
         }
         break;
     case 2:
+        /* Sub 2: start the cut scene; a missing one goes straight to the end. */
         if (DemoCut_Start(id) == -1) {
             m->sub = 6;
         } else {
@@ -4703,6 +4969,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
         }
         break;
     case 3:
+        /* Sub 3: wait for it to start; after 150 frames give up. */
         if (is_demo_stream_ready()) {
             m->sub++;
         } else {
@@ -4715,6 +4982,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
         }
         break;
     case 4:
+        /* Sub 4: it plays until it ends or O or X is pressed. */
         if (is_demo_cutscene_done()) {
             m->wait = 10;
             m->sub++;
@@ -4725,6 +4993,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
         }
         break;
     case 5:
+        /* Sub 5: restart the menu's movie. */
         if (--m->wait == 0) {
             m->sub++;
             m->wait = 0x10;
@@ -4733,6 +5002,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
         }
         break;
     case 6:
+        /* Sub 6: back to the list of movies (step 8). */
         if (--m->wait == 0) {
             gOptionsScenario[0] = 0xFFFF;
             m->step = 8;
@@ -4742,9 +5012,10 @@ void run_collection_prerecorded_movie(MenuState *m) {
     }
 }
 
-/* The records' yes/no screen: opens, moves between the answers, on "yes" goes on (else plays the
-   leaving sound and goes back to screen 9 after 30 frames), closes on 0x10.
-   File 1 only. */
+/* COLLECTION screen 8, "Return to top menu?": a window with Yes and No (No chosen first). Yes fades everything out and
+   leaves (screen 9); No or X closes the window.
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_collection_exit_yes_no_modal(MenuState *m) {
     switch (m->step) {
     case 0:
@@ -4759,6 +5030,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
         }
         break;
     case 2:
+        /* Step 2: open the window. */
         if (m->sub == 0) {
             m->sub++;
             m->unk30[0] = 0;
@@ -4769,6 +5041,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
         }
         break;
     case 3:
+        /* Step 3: the question. */
         if (gMenuPad.pressed & 0xC) {
             m->unk5 ^= 1;
             request_bank_twelve_sound_by_event(0);
@@ -4801,6 +5074,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
         }
         break;
     case 5:
+        /* Step 5: close the window, back to the grid. */
         if (m->sub == 0) {
             m->sub++;
             m->unk30[0] = 0;
@@ -4810,6 +5084,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
         }
         break;
     case 6:
+        /* Step 6: after 30 frames, close the movie and leave (screen 9). */
         if (--m->wait <= 0) {
             m->screen = 9;
             m->step = 0;
@@ -4825,8 +5100,10 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
     draw_collection_animated_modal_frame((MenuFade *)m, 1);
 }
 
-/* The records list: up (8) and down (4) move, 0x10 goes back.
-   File 1 only. */
+/* COLLECTION screen 4, the picture viewer: shows the pictures bought, one page at a time. Right and left turn the page
+   (running on to the next or the one before), X goes back to the grid.
+   Games: File 1 only.
+   Versions: Japanese. */
 void run_collection_purchased_picture_viewer(MenuState *m) {
     switch (m->step) {
     case 0:
@@ -4849,8 +5126,9 @@ void run_collection_purchased_picture_viewer(MenuState *m) {
     draw_record_page_fraction(m);
 }
 
-/* Marks record bit as seen by who (-1: all three).
-   File 1 only. */
+/* Marks COLLECTION entry `bit` as bought for save slot `who` (-1: for all three).
+   Games: File 1 only.
+   Versions: Japanese. */
 void set_collection_entry_purchased_bit(s8 who, u16 bit) {
     u16 i;
 
@@ -4928,9 +5206,10 @@ RecordEntry D_0055B300[62] = {
     { 0, 0, 0x49, 1500, { 0x3D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 61, { 0x00, 0x00 } },
 };
 
-/* Counts the pages of the records seen (unk20), and places the page shown (unk22) and record (unk24) on
-   entry unk6, or on the first one seen.
-   File 1 only. */
+/* Counts the pages of all the pictures bought (some have more than one) for "page / pages", and opens the viewer on the
+   entry the cursor was on (or the first one bought).
+   Games: File 1 only.
+   Versions: Japanese. */
 void build_purchased_picture_page_counts(MenuState *m) {
     u16 pages = 0;
     u16 before = 0;
@@ -4941,21 +5220,21 @@ void build_purchased_picture_page_counts(MenuState *m) {
     RecordEntry *e;
 
     m->page = 0;
-    m->recordPage = 0;
+    m->picturePage = 0;
     n = gCollectionListSizes[0];
     for (i = 0; i < n; i++) {
         e = &D_0055B300[i];
         if (test_collection_entry_purchased_bit(e->who, e->bit)) {
             pages += D_0055C0A0[e->id].count;
             if (!found) {
-                m->record = i;
+                m->picture = i;
                 found = 1;
             }
             if (!here) {
                 if (i == m->pick) {
                     here = 1;
                     m->page = before + 1;
-                    m->record = m->pick;
+                    m->picture = m->pick;
                 } else {
                     before += D_0055C0A0[e->id].count;
                 }
@@ -4965,8 +5244,10 @@ void build_purchased_picture_page_counts(MenuState *m) {
     m->pageCount = pages;
 }
 
-/* Turns to the page before (up) or after, moving to the next record seen when the record's pages run out.
-   File 1 only. */
+/* Turns the picture viewer one page back (`up` set) or on. Past the last page of a picture it goes to the next picture
+   bought (or before the first, to the last page of the one before), going round the list.
+   Games: File 1 only.
+   Versions: Japanese. */
 void step_purchased_picture_pages(MenuState *m, s32 up) {
     RecordEntry *e;
     u16 k;
@@ -4974,38 +5255,38 @@ void step_purchased_picture_pages(MenuState *m, s32 up) {
     u16 n;
 
     if (up) {
-        e = &D_0055B300[m->record];
-        if (--m->recordPage < 0) {
+        e = &D_0055B300[m->picture];
+        if (--m->picturePage < 0) {
             n = gCollectionListSizes[0];
             for (k = 0; k < n; k++) {
-                j = m->record - 1 - k;
+                j = m->picture - 1 - k;
                 if (j < 0) {
                     j += (s16)n;
                 }
                 e = &D_0055B300[j];
                 if (test_collection_entry_purchased_bit(e->who, e->bit)) {
-                    m->record = j;
+                    m->picture = j;
                     break;
                 }
             }
-            m->recordPage = (s16)D_0055C0A0[e->id].count - 1;
+            m->picturePage = (s16)D_0055C0A0[e->id].count - 1;
         }
         if (--m->page <= 0) {
             m->page = m->pageCount;
         }
     } else {
-        e = &D_0055B300[m->record];
-        if (++m->recordPage >= (s16)D_0055C0A0[e->id].count) {
+        e = &D_0055B300[m->picture];
+        if (++m->picturePage >= (s16)D_0055C0A0[e->id].count) {
             n = gCollectionListSizes[0];
             for (k = 0; k < n; k++) {
-                j = (m->record + 1 + k) % n;
+                j = (m->picture + 1 + k) % n;
                 e = &D_0055B300[j];
                 if (test_collection_entry_purchased_bit(e->who, e->bit)) {
-                    m->record = j;
+                    m->picture = j;
                     break;
                 }
             }
-            m->recordPage = 0;
+            m->picturePage = 0;
         }
         if (++m->page > m->pageCount) {
             m->page = 1;
@@ -5014,9 +5295,10 @@ void step_purchased_picture_pages(MenuState *m, s32 up) {
 }
 
 
-/* Groups the unlocked entries of D_0055BA50, and places the cursor on entry pick's line, four groups and
-   four lines shown.
-   File 1 only. */
+/* Builds the movie player's lists: the scenarios that have movies bought (up to seven groups), each with its movies,
+   and puts the cursor on the movie the grid's cursor was on, with four lines shown.
+   Games: File 1 only.
+   Versions: Japanese. */
 void build_purchased_movie_groups(MenuState *m) {
     RecordEntry *e;
     RecordPlace *pl;
@@ -5035,10 +5317,10 @@ void build_purchased_movie_groups(MenuState *m) {
         D_005A40C0[i].id = -1;
         D_005A40C0[i].count = 0;
     }
-    m->recordList = 0;
-    m->listRecord = 0;
-    m->firstList = 0;
-    m->firstRecord = 0;
+    m->movieGroup = 0;
+    m->groupMovie = 0;
+    m->firstGroup = 0;
+    m->firstMovie = 0;
     total = D_0055B2F4[0];
     for (i = 0; i < total; i++) {
         e = &D_0055BA50[i];
@@ -5059,8 +5341,8 @@ void build_purchased_movie_groups(MenuState *m) {
                 c = &p->count;
                 n = *c;
                 if (i == m->pick) {
-                    m->recordList = g;
-                    m->listRecord = n;
+                    m->movieGroup = g;
+                    m->groupMovie = n;
                 }
                 for (j = 0; (at = j) < (pl = &D_0055C550[e->id])->n; j++) {
                     p->line[n++] = pl->line[at];
@@ -5076,26 +5358,28 @@ void build_purchased_movie_groups(MenuState *m) {
     }
     groups = i;
     if (groups < 4) {
-        m->firstList = 0;
-    } else if (groups - m->recordList >= 4) {
-        m->firstList = m->recordList;
+        m->firstGroup = 0;
+    } else if (groups - m->movieGroup >= 4) {
+        m->firstGroup = m->movieGroup;
     } else {
-        m->firstList = groups - 4;
+        m->firstGroup = groups - 4;
     }
-    m->listCount = groups;
-    n = D_005A40C0[m->recordList].count;
+    m->groupCount = groups;
+    n = D_005A40C0[m->movieGroup].count;
     if (n < 4) {
-        m->firstRecord = 0;
-    } else if (n - m->listRecord >= 4) {
-        m->firstRecord = m->listRecord;
+        m->firstMovie = 0;
+    } else if (n - m->groupMovie >= 4) {
+        m->firstMovie = m->groupMovie;
     } else {
-        m->firstRecord = n - 4;
+        m->firstMovie = n - 4;
     }
 }
 
 
-/* Lists the unlocked entries of D_0055BEF0 and places the cursor on unk6, four lines shown.
-   File 1 only. */
+/* Builds the sound player's list of the music and voices bought, and puts the cursor on the one the grid's cursor was
+   on, with four lines shown.
+   Games: File 1 only.
+   Versions: Japanese. */
 void build_purchased_sound_collection_rows(MenuState *m) {
     u16 i;
     u16 n;
@@ -5307,9 +5591,11 @@ MenuFont D_0055D420[179] = {
 
 void draw_collection_category_tabs(MenuState *m);
 
-/* The pictures list's page: sixteen cells (two rows of eight) from entry unk10, each with its picture (a lock until it
-   is open), its number and its price, under the list's tabs, scroll bar and blinking cursor.
-   File 1 only. */
+/* Draws the COLLECTION grid: the list's tabs, its name, the scroll bar, the blinking cursor, and sixteen cells (two
+   rows of eight) from the first row shown. Each cell shows its picture (a lock while it is not on sale), its number, a
+   mark when bought, and its price.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_grid_of_sixteen(MenuState *m) {
     MenuText icon;
     MenuText frame;
@@ -5373,8 +5659,9 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
             price = gCollectionLayout[46];
             price.y += 0x48;
         }
-        /* match: the entry's address in three steps, its byte offset in n (which holds the entry's number further
-           down): the offset then gets its register before the list's number and the table's address do. */
+        /* match: (kept this way to rebuild the original exactly) the entry's address in three steps, its byte offset in
+           n (which holds the entry's number further down): the offset then gets its register before the list's number
+           and the table's address do. */
         e = gRecordLists[m->list];
         n = k * (s32)sizeof(RecordEntry);
         e = (RecordEntry *)((s32)e + n);
@@ -5425,8 +5712,9 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
     }
 }
 
-/* The list tabs: all five dim, then the picked list's two pictures lit.
-   File 1 only. */
+/* Draws the five list tabs, dim, then the chosen list's tab lit.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_collection_category_tabs(MenuState *m) {
     s8 i;
 

@@ -139,7 +139,7 @@ extern f32 D_005DE510[][2];
 extern f32 D_005DE514[][2];
 extern u8 D_0062E66F[];
 extern char D_005F2AF0[];
-extern u8 D_005FFF94[];
+extern u8 gNetAreaCount[];
 extern u8 D_00639AC7[];
 extern u16 D_005DF1B0[];
 extern s16 D_0023B58C[2];
@@ -398,7 +398,7 @@ typedef struct CNET_RES { s8 val; s8 id; u8 _pad02[6]; } CNET_RES;
 extern u8 *lpSKey;          /* the soft keyboard (keyboard.h's SoftKeyboard; this file cannot include it) */
 int cnLBS_Read_TopInformation();
 void FrontEnd_OnAnswerSubStepOr7(CNET_RES res);   /* the answer to cnLBS_Read_TopInformation */
-extern char D_002F87F0[];    /* the game's build date string */
+extern char gVersionStamp[];    /* the game's build date string */
 extern char gAccountTexts[], D_008B5BC1[];
 #ifdef VERSION_F2
 extern u8 D_00672AB0[];
@@ -434,9 +434,9 @@ s32 cnLBS_Read_PersonalRecord(u8 n, u8 *numbers, void (*cb)());
 s32 async_request_begin(s32 base, void (*cb)());
 void build_play_statistics();
 s32 AvatarScene_StepStart();
-extern u8 D_008B90A7[], D_008B9120[], D_008B9128[];
-extern s16 D_008B90A8[];
-extern s8 D_008B90AA[];
+extern u8 gMatchEntrySub[], D_008B9120[], D_008B9128[];
+extern s16 gMatchEntryId[];
+extern s8 gMatchEntryKind[];
 #ifdef VERSION_F2
 void RoomScreen_NoteUpdate(void);
 void Chat_ShowPushedLine(NetResult res);

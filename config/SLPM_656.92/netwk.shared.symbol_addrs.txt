@@ -502,7 +502,7 @@ __cnet_CheckCheckSum = 0x00560920; // type:func
 __cnet_SendSet_ChatMessage = 0x005609F0; // type:func
 cnLBS_Get_ChatBinary = 0x00560B40; // type:func
 __cnet_SendSet_ChatBinaryTU = 0x00560D30; // type:func
-func_00560F80 = 0x00560E30; // type:func
+PageObj_DoNothing = 0x00560E30; // type:func
 // src: BEHAVIOUR starting.c description: clears the browser's work and loads its first pictures; mode 1 starts it with the page view on (marked not used by File 2)
 Browser_Start = 0x00560E40; // type:func
 // src: BEHAVIOUR body: ImgCache_Clear, HttpTaskCleanup, load_font_and_start_text_list(7); called when the lobby leaves the browser screens
@@ -3689,11 +3689,11 @@ f2_D_005FE688 = 0x005FE688;
 gRecipientDialog = 0x005FE6A0;
 // src: BEHAVIOUR netwk_arealist.h declares NetAreaList[] at this address; the join-room screens index it by 0x14A8 per room
 gNetAreaList = 0x005FF6E0;
-D_005FFF41 = 0x005FF6E1;
+gNetPasswordBoxOn = 0x005FF6E1;
 D_005FFF42 = 0x005FF6E2;
 D_005FFF52 = 0x005FF6F2;
 D_005FFF92 = 0x005FF732;
-D_005FFF94 = 0x005FF734;
+gNetAreaCount = 0x005FF734;
 D_005FFFD8 = 0x005FF778;
 D_005FFFDA = 0x005FF77A;
 D_005FFFDB = 0x005FF77B;
@@ -4923,10 +4923,10 @@ D_005E97D8 = 0x005E8228;
 Match_TakeRoomMembers = 0x005B6410; // type:func
 func_823FD0 = 0x007D67E0;
 func_823FF0 = 0x007D6830;
-D_008B90A7 = 0x0086BD57;
-D_008B90A8 = 0x0086BD58;
-D_008B90AA = 0x0086BD5A;
-D_008B90AB = 0x0086BD5B;
+gMatchEntrySub = 0x0086BD57;
+gMatchEntryId = 0x0086BD58;
+gMatchEntryKind = 0x0086BD5A;
+gMatchRule = 0x0086BD5B;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 on_logout_answer = 0x005C8110; // type:func
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)

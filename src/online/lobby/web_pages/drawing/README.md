@@ -124,10 +124,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `BsBgImgTrans` | BsBgImgTrans: draws the back layer of the lobby's web page viewer: the page's background picture |
-| `DlgBackImg_Create` | DlgBackImg_Create: makes the piece that shows a web page's background picture |
+| `DlgBackImg_Create` | DlgBackImg_Create: makes the page viewer's background piece, the object that shows the web page's background picture behind the page |
 | `BsPageObjTrans` | BsPageObjTrans: draws the second layer: the things on the page (text, pictures, links) |
-| `DlgPage_Create` | DlgPage_Create: makes the piece that draws the page itself |
-| `DlgPage_Update` | DlgPage_Update: each frame, keeps the page's piece shown, or closes it (state 0x63) when the viewer has asked for the page to go |
+| `DlgPage_Create` | DlgPage_Create: makes the page viewer's page piece, the object that draws the page's text, pictures and links |
+| `DlgPage_Update` | DlgPage_Update: each frame, keeps the page's piece shown, or frees it (BOBJ_STATE_FREE) when the viewer has asked for the page to go |
 
 ### [page_objects_and_small_menu.c](page_objects_and_small_menu.c)
 

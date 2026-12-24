@@ -82,7 +82,7 @@ extern u8 D_0030665B[];         /* (Options) */
 extern u8 gTitleTexIds[];
 extern u8 D_00558073[];
 extern u8 D_0055807D[];
-extern u8 *D_00558300[];        /* per save file: the character/costume pairs */
+extern u8 *D_00558300[];        /* per scenario: for each player character, the two partners the game gives */
 extern char *D_00558318[];      /* costume names */
 extern char *D_00558330[];      /* profile text, five lines per character */
 extern s16 D_005583F0[5][3];    /* the profile lines: x, y, font size */

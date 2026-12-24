@@ -337,7 +337,7 @@ extern void *D_0029B0A8[4];      /* work areas */
 extern char D_0029B480[];
 extern char D_0029BC80[];
 extern char D_0029C480[];
-extern char D_002F87F0[];
+extern char gVersionStamp[];     /* the game's version stamp: a date and time, set at start-up (gameinit.c) */
 extern u8 D_003063A0[];   /* (in a structure not mapped yet) */
 extern s32 D_003065C4[];   /* (Options) */
 extern u8 D_003065D0[];     /* (Options) */

@@ -13,18 +13,18 @@
 #include "lobby_values_for_other_parts_decls.h"
 
 #ifdef VERSION_F2
-/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames. In: arg0, where to put it.
+/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames (60 a second). In: arg0, where to
+   put it. File 2's copy gives the value the lobby set (D_0062E348); File 1's always gives 15 minutes.
    Games: File 2 only.
-   Versions: Japanese. File 1 always gives 54,000 frames (0xD2F0: 15 minutes); File 2 gives the value the lobby set
-   (D_0062E348). */
+   Versions: Japanese. */
 void Lobby_GetTimeLimit(s32 *arg0) {
     *arg0 = D_0062E348[0];
 }
 #else
-/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames. In: arg0, where to put it.
-   Games: File 1 JP/US only.
-   Versions: Japanese. File 1 always gives 54,000 frames (0xD2F0: 15 minutes); File 2 gives the value the lobby set
-   (D_0062E348). */
+/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames (60 a second). In: arg0, where to
+   put it. File 1's copy always gives 54,000 frames (0xD2F0: 15 minutes); File 2's gives the value the lobby set.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Lobby_GetTimeLimit(s32 *arg0) {
     *arg0 = 0xD2F0;
 }
@@ -35,11 +35,12 @@ void Lobby_GetTimeLimit(s32 *arg0) {
 /* Match_TakeRoomMembers: hands the list of players in a lobby room over to the game about to start.
 
    It empties the game's player list, adds each member of the room (with two values from the member's details, the
-   name and a block of data), and keeps the room's three list settings and its rule for the game. In: w, the lobby's
-   notes. func_823FD0 and func_823FF0 are the game-side functions that clear the list and add a player.
+   name and a block of data), and keeps for the game this player's chosen entry (gMatchEntryId, gMatchEntryKind,
+   gMatchEntrySub: the values the login sends as the player's id, kind and sub) and the room's rule (gMatchRule). In: w,
+   the lobby's notes. func_823FD0 and func_823FF0 are the game-side functions that clear the list and add a player.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Match_TakeRoomMembers(u8 *w) {
     s32 i;
 
@@ -47,16 +48,17 @@ void Match_TakeRoomMembers(u8 *w) {
     for (i = 0; i < ((NetFrontWork *)w)->unk960; i++) {
         func_823FF0(i, MATCH(i).info[200], *(s8 *)&MATCH(i).info[202], (u8 *)MATCH(i).name, (u8 *)MATCH(i).unk288);
     }
-    D_008B90A8[0] = ((NetListedView *)w)->unk1AC0;
-    D_008B90AA[0] = ((NetListedView *)w)->unk1AC2;
-    D_008B90A7[0] = ((NetListedView *)w)->unk1AC4;
-    D_008B90AB[0] = ((NetFrontWork *)w)->unk6;
+    /* This player's chosen entry and the room's rule, for the game and for the next login. */
+    gMatchEntryId[0] = ((NetListedView *)w)->unk1AC0;
+    gMatchEntryKind[0] = ((NetListedView *)w)->unk1AC2;
+    gMatchEntrySub[0] = ((NetListedView *)w)->unk1AC4;
+    gMatchRule[0] = ((NetFrontWork *)w)->unk6;
 }
 
 /* func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not. What the
    settings are is not known, so the function keeps its address name.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s8 func_005BE100(void) {
     if (D_0062E6C8[0] != 0) {
         return D_0062E6C9[0];
@@ -67,8 +69,8 @@ s8 func_005BE100(void) {
 #ifndef VERSION_F2
 /* func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address
    name.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s8 func_005BE130(void) {
     return D_0062E6CB[0];
 }

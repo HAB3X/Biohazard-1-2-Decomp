@@ -134,7 +134,7 @@ extern f32 D_005DE510[][2];
 extern f32 D_005DE514[][2];
 extern u8 D_0062E66F[];
 extern char D_005F2AF0[];
-extern u8 D_005FFF94[];
+extern u8 gNetAreaCount[];
 extern u8 D_00639AC7[];
 extern u16 D_005DF1B0[];
 extern s16 D_0023B58C[2];

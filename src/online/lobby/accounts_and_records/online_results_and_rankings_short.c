@@ -19,7 +19,8 @@ typedef struct {
 extern NetPadState gNetPad;
 
 /* Opens the chat line when a character key or the pad's 0x200 was pressed; returns whether it did.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 open_chat_line_on_key(void) {
     if (is_typing_key_pressed() != 0) {
         D_0062E244[0] = 0;
@@ -34,7 +35,8 @@ typedef struct { u8 pad[0xE74]; s32 unkE74; s32 unkE78; s32 unkE7C; } NetScroll;
 s32 SoftKeyboard_move();
 unsigned strlen(const char *);
 /* Sends what the keyboard holds as a chat line.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 static inline void SendChat(void) {
     cnLBS_Send_ChatMessage((u8)(D_00306645[0] + 1), D_0062E778, (u16)strlen(D_0062E778));
 }
@@ -42,7 +44,8 @@ static inline void SendChat(void) {
 /* NOT USED BY FILE 2: its own is in online/lobby/chat/chat_line_f2.c. */
 /* The chat line: while the keyboard is up, sends the line on OK (Enter also checks it first) and returns 1; else
    button 0x100 turns the chat window on and off and 0x10 closes it.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 run_chat_line(void) {
     if (D_0062E243[0] != 0) {
         if (D_0062E244[0] == 0) {
@@ -98,7 +101,8 @@ s32 run_chat_line(void) {
 
 /* Goes on to the next of the chat window's 50 lines, dropping the oldest when they are used up. A window that is
    shown and at its end moves along.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void advance_chat_window_line(void) {
     NetScroll *s = (NetScroll *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
 
@@ -120,7 +124,8 @@ void advance_chat_window_line(void) {
 }
 
 /* The list's "next" key with key repeat: 1 for a step of one, 5 for a page, 0 for nothing.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 List_ReadUpKey(void) {
     NetPadState *pad = &gNetPad;
 
@@ -156,7 +161,8 @@ s32 List_ReadUpKey(void) {
 }
 
 /* The answer to logging out or leaving (ConnectionEnded_RunLeaveSteps): goes on to its caption.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_logout_answer(void) {
     if (gNetFrontAwaitedRequest[0] == BY_GAME(0x1F, 0x20)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -173,7 +179,8 @@ void init_dir3_room_frontend(void);
 void RoomList_DrawWidgets(NetWidget *o);
 
 /* Puts up the lobby list: its widgets, its header and the black background.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void LobbyList_Show(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -194,7 +201,8 @@ void LobbyList_Show(void) {
 
 /* The room list's widgets: the cursor bar and marks (by unk2), and with unk2 0 the selected floor's name and
    number under their captions.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomList_DrawWidgets(NetWidget *o) {
     char buf[80];
     NetListLine *line;
@@ -240,7 +248,8 @@ void RoomList_DrawWidgets(NetWidget *o) {
 }
 
 /* The answer to entering a lobby: opens the room list, or goes back to the first step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_lobby_enter_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -264,7 +273,8 @@ extern u8 gLobbyRecords[], gLobbySelection[], gLobbyArea[], gLobbyFloor[];
 /* File 2 only. */
 /* Starts the room front end for the third floor kind (the other game's copy): clears its step bytes, the area and
    floor, the lobby records and the selection, and resets the background.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void init_dir3_room_frontend(void) {
     D_0062E231[0] = 0;
     gNetFront[0] = 2;
@@ -281,7 +291,8 @@ void init_dir3_room_frontend(void) {
 #else
 /* Resets the lobby front end for the room list: sets its state to 2, zeroes the step counters, area, floor, lobby
    records and selection, and resets the background.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void init_dir3_room_frontend(void) {
     SoftKeyboard_exit();
     Lb_mix_init_member();
@@ -298,7 +309,8 @@ void init_dir3_room_frontend(void) {
 #endif
 
 /* Goes to step 4 of the room list, at the place how names, and closes every dialog and the keyboard.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void switch_front_subscreen(s8 *w, s32 how) {
     switch (how) {
     case 0:
@@ -337,7 +349,8 @@ void switch_front_subscreen(s8 *w, s32 how) {
 }
 
 /* Shows a dialog (unk15) in step 4 of the room list.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void show_lobby_message(s8 message) {
     gLobbyMessage[0] = message;
     gNetFrontStep3[0] = 0;
@@ -354,7 +367,8 @@ void run_room_list_phase(u8 *);
 void func_005A9930(u8 *);
 
 /* A frame of the room list: unless FrontEnd_HandleRequests takes it, runs the screen unk1 names.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void run_lobby_subscreen(u8 *w) {
     if (FrontEnd_HandleRequests(w) == 0) {
         switch (*(s8 *)(w + 1)) {
@@ -397,7 +411,8 @@ void run_lobby_subscreen(u8 *w) {
 }
 
 /* Runs the room list's step unkE.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void run_room_list_phase(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -420,7 +435,8 @@ void run_room_list_phase(u8 *o) {
 
 void select_room_as_host();
 /* Runs the step unkF of step 3 of the room list.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void run_room_entry_steps(u8 *o) {
     switch (*(s8 *)(o + 0xf)) {
     case 0:
@@ -448,7 +464,8 @@ void CharChoice_Build(NetFrontWork *);
 void handle_room_create_answer(NetResult);
 
 /* The first step of making a room: asks the server for the one picked and waits.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void select_room_as_host(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -470,7 +487,8 @@ void Lobby_ReadRoomName(u16, u8 *);
 
 /* Reads the chosen plaza's room rules from the server, then copies the rooms found into the room list and fills the
    scenario pick list.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomEntry_ReadRules(NetFrontWork *w) {
     s32 id = cnLbc_CheckInFloorOrder(2);
     s32 i;
@@ -507,14 +525,14 @@ void RoomEntry_ReadRules(NetFrontWork *w) {
         snapshot_area_data_block(id, &list);
         memset(gNetAreaList, 0, 0x29555);
         *(u8 *)gNetAreaList = list.data[0];
-        D_005FFF41[0] = list.data[1];
-        D_005FFF94[0] = list.data[2];
+        gNetPasswordBoxOn[0] = list.data[1];
+        gNetAreaCount[0] = list.data[2];
 #ifdef VERSION_F2
         if (*(u8 *)gNetAreaList == 0) {
             Lobby_ReadRoomName(id, PlazaInfo[id - 1].name);
         }
 #endif
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
             r = &gNetAreaList[i];
             strcpy(r->name, s->name);
@@ -555,7 +573,8 @@ void RoomEntry_ReadRules(NetFrontWork *w) {
 }
 
 /* The answer to making a room: goes on as its host, or shows the server's message.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_create_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(9, 10)) {
         if (res.val == 0) {
@@ -572,7 +591,8 @@ void handle_room_create_answer(NetResult res) {
 }
 
 /* The answer to request 0xA of unk42B (File 2: 0xB): goes on to the next step, or shows message 0x48.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_005AF970(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xA, 0xB)) {
         if (res.val == 0) {
@@ -586,7 +606,8 @@ void func_005AF970(NetResult res) {
 }
 
 /* The answer to sending the new room's settings: goes on to the next step.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomSettings_OnResult(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xB)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -595,7 +616,8 @@ void RoomSettings_OnResult(void) {
 }
 
 /* The answer to setting the room's attributes: goes on to the next step.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomAttributes_OnResult(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xD)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -604,7 +626,8 @@ void RoomAttributes_OnResult(void) {
 }
 
 /* The answer to sending our short record: goes on to the next step, whether it arrived or not.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_short_record_send_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
@@ -615,7 +638,8 @@ void handle_short_record_send_answer(NetResult res) {
 }
 
 /* The answer to asking for the room's rules: goes on to the next step, or shows message 0x48.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_rules_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xE, 0xF)) {
         if (res.val == 0) {
@@ -629,7 +653,8 @@ void handle_room_rules_answer(NetResult res) {
 }
 
 /* The answer to asking for the room's members: goes on to the next step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_members_answer(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == BY_GAME(0xF, 0x10))) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -640,7 +665,8 @@ void handle_room_members_answer(void) {
 }
 
 /* The answer to leaving the lobby: goes back to the lobby list, or to the first step when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_leave_lobby_answer(NetResult r) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == BY_GAME(0x11, 0x12)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -656,7 +682,8 @@ void handle_leave_lobby_answer(NetResult r) {
 }
 
 /* The answer to leaving the room: opens the room list again, or goes to screen mode 4 when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_005AFC50(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x12, 0x13)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -675,7 +702,8 @@ void func_005AFC50(NetResult res) {
 
 /* The answer to leaving the room (request 0x13): goes back to the room list's first step, or to screen mode 4 when
    it failed.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_005AFCC0(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 0x13) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -691,7 +719,8 @@ void func_005AFCC0(NetResult res) {
 }
 
 /* The answer to entering a room: goes on to the next step, or shows the server's message.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_enter_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x10, 0x11)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -705,7 +734,8 @@ void handle_room_enter_answer(NetResult res) {
 }
 
 /* Goes on to the next sub-step, unk12.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void advance_screen_sub_step(void) {
     if (gNetFront[0] != 6) {
         gNetFrontSubStep[0] += 1;
@@ -722,7 +752,8 @@ void advance_screen_sub_step(void) {
    record (copied from the four members' records whenever the member shown changes), and runs the menu under it: its
    second entry goes on to the next phase, its third swaps the two views, cancel jumps to the second. The record's
    text scrolls when it is longer than five lines; in the other view the shoulder buttons turn the page.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Handoff_RunMemberScreen(NetFrontWork *w) {
     NetListedView *l = (NetListedView *)w;
     NetPlayerRec *shown;
@@ -935,7 +966,8 @@ typedef struct { u8 unk0[BY_GAME(0x2C24, 0x2E6C)]; NetSlotName slots[4]; } NetSl
 
 /* The next room slot from i that is listed and is not D_00631CF4's, going up when dir is set and down when not; i
    itself when there is none.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 RoomSlot_FindNextListed(s32 i, s32 dir) {
     s32 n = 0;
     s32 start = i;
@@ -961,7 +993,8 @@ found:
 /* Shows message 0x14 for 0x4C frames and then runs reset_screen_object_and_close_keyboard; its third step leaves the
    annex (request 0x6211)
    and waits.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_005B3B30(s8 *w) {
     switch (w[0xF]) {
     case 0:
@@ -988,7 +1021,8 @@ void func_005B3B30(s8 *w) {
 }
 
 /* The answer to asking for a room's members: reads the four slots' ids, names and records.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_member_slots_answer(NetResult res) {
     s32 i;
 
@@ -1009,7 +1043,8 @@ void cnLBS_Get_RoomProperty(u16, u8 *);
 
 /* The answer to asking for the property of the room picked: keeps it, and its first byte in gLobbyDialogGrow; 0 when
    it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_property_answer(NetResult r) {
     if (gNetFront[0] != 6) {
         u32 n = gLobbyFloor[0];
@@ -1024,7 +1059,8 @@ void handle_room_property_answer(NetResult r) {
 }
 
 /* The answer to asking for the number of users in the room picked: keeps it, 0 when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_user_count_answer(NetResult res) {
     if (gNetFront[0] != 6) {
         s32 n = gLobbyFloor[0];
@@ -1038,7 +1074,8 @@ void handle_room_user_count_answer(NetResult res) {
 }
 
 /* The answer to asking who has entered a room's match: keeps the two counts, 0 when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_match_entry_answer(NetResult res) {
     if (res.val == 0) {
         cnetGet_Room_LastRecvNumber((u16 *)((u8 *)&res + 6));
@@ -1051,7 +1088,8 @@ void handle_match_entry_answer(NetResult res) {
 
 
 /* The answer to asking for our room's name: keeps it, empty when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_name_answer(NetResult res) {
     if (gNetFront[0] != 6) {
         s32 i = cnLbc_CheckInFloorOrder(2) - 1;
@@ -1067,7 +1105,8 @@ void handle_room_name_answer(NetResult res) {
 void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
 
 /* The answer to asking for our room's join information: keeps its five counts, 0 when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_join_info_answer(NetResult res) {
     if (gNetFront[0] != 6) {
         s32 i = cnLbc_CheckInFloorOrder(2) - 1;
@@ -1086,7 +1125,8 @@ void handle_room_join_info_answer(NetResult res) {
 }
 
 /* The answer to asking for the room's rules: goes on to the next step, whether it came or not.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Room_TakeRulesAnswer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x15, 0x16)) {
         if (res.val == 0) {
@@ -1100,7 +1140,8 @@ void Room_TakeRulesAnswer(NetResult res) {
 }
 
 /* The answer to setting the room's property to 1: goes on to the next step, or to step 2 of unkF 7 when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomPropertyOn_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x16, 0x17)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -1114,7 +1155,8 @@ void RoomPropertyOn_OnResult(NetResult res) {
 }
 
 /* The answer to setting the room's property to 0: goes on to the next step, or to unkF 6 when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void RoomPropertyOff_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x17, 0x18)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -1128,7 +1170,8 @@ void RoomPropertyOff_OnResult(NetResult res) {
 }
 
 /* The answer to leaving the room: opens the room list again, or goes back to the first step when it failed.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Room_TakeLeaveAnswer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x18, 0x19)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -1149,7 +1192,8 @@ void Room_TakeLeaveAnswer(NetResult res) {
 }
 
 /* The answer to asking for the timing value: goes on to the next screen, or shows the server's message.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_timing_value_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x20, 0x21)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -1168,7 +1212,8 @@ void handle_timing_value_answer(NetResult res) {
 }
 
 /* Goes to screen 9 from its first step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void go_to_screen_9(void) {
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
@@ -1178,7 +1223,8 @@ void go_to_screen_9(void) {
 }
 
 /* Screen 9: goes on to screen 6 when gBrowserKeepAccount is set, else releases the pictures, effects, shells and items.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_005BC370(void) {
     if (gBrowserKeepAccount != 0) {
         AccountPage_Start();
@@ -1189,7 +1235,8 @@ void func_005BC370(void) {
 
 #ifdef VERSION_F2
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them (request 9).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_room_list_request(s8 *w) {
     s32 i;
 
@@ -1218,7 +1265,8 @@ void start_room_list_request(s8 *w) {
 }
 #else
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them (request 8).
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void start_room_list_request(s8 *w) {
     s32 i;
 
@@ -1252,7 +1300,8 @@ void cnLBS_Get_PlazaStatus(u16, u8 *);
 void Lobby_ReadPlazaJoinedUsers(u16, u8 *);
 void Cnet_GetAnnexMember(u16, u8 *, u8 *, u8 *);
 /* The answer to asking for the plazas: numbers them and takes their status and name, or the server's message.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void handle_plaza_list_answer(NetResult res) {
     s32 i;
     u8 *plaza;
@@ -1281,7 +1330,8 @@ void handle_plaza_list_answer(NetResult res) {
 }
 
 /* The reply with the four slots' players: reads them and fills their name rows.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void handle_room_member_names_answer(NetResult res) {
     s32 i;
     u8 *row;
@@ -1312,7 +1362,8 @@ void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
 void Lobby_CopyExplanation(u16, u8 *);
 /* The answer to asking for the lobbies: numbers them and takes their status, name and explanation, or the server's
    message.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void handle_lobby_list_answer(NetResult res) {
     s32 i;
     u8 *lobby;
@@ -1342,7 +1393,8 @@ void handle_lobby_list_answer(NetResult res) {
 #define ROW_LAST BY_GAME(4, 0xB)
 
 /* Moves the row cursor left and right over the entries that exist, wrapping round.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void cycle_scenario_choices(u8 *w) {
     s32 row = *(s16 *)(w + BY_GAME(0x520, 0x534));
     s32 tries;
@@ -1394,7 +1446,8 @@ void cycle_scenario_choices(u8 *w) {
 /* A room's number request (Lobby_AskRoomTimeLeft's callback): asks for the count of gLobbyFloor's room into
    gRoomRestTime, or
    clears it.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void handle_room_count_answer(NetResult res) {
     if (gNetFront[0] != 6) {
         s32 id = gLobbyFloor[0];

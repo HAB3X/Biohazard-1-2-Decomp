@@ -157,7 +157,7 @@ char **get_save_screen_text(s32 n);
 char **get_difficulty_names(void);
 char **get_extra_rule_names(void);
 /* File 2's screens (SaveScreen_RunF2 runs them) and its two drawing steps. */
-s32 func_001C4810(SaveScreenWork *w);
+s32 SaveScreen_SavingF2(SaveScreenWork *w);
 s32 func_001C50A0(void *w);
 s32 SaveScreen_CheckedSave(SaveScreenWork *w);
 s32 SaveScreen_LoadTakeOver(SaveScreenWork *w);

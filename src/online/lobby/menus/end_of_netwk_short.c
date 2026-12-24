@@ -144,9 +144,9 @@ void QuickEntry_MakeRoom(u8 *b) {
         snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
         memset(gNetAreaList, 0, 0x29555);
         *(u8 *)gNetAreaList = list.data[0];
-        D_005FFF41[0] = list.data[1];
-        D_005FFF94[0] = list.data[2];
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        gNetPasswordBoxOn[0] = list.data[1];
+        gNetAreaCount[0] = list.data[2];
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
             r = &gNetAreaList[i];
             strcpy(r->name, s->name);
@@ -196,7 +196,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->awaitedRequest = 0xC;
         strcpy(make.name, (char *)D_005FFF52);
         strcpy(make.pass, (char *)D_005FFF42);
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
         create_slot_sm_arm(&make, QuickEntry_OnRoomMadeAnswer);
@@ -256,9 +256,9 @@ void QuickEntry_MakeRoom(u8 *b) {
         snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
         memset(gNetAreaList, 0, 0x29555);
         *(u8 *)gNetAreaList = list.data[0];
-        D_005FFF41[0] = list.data[1];
-        D_005FFF94[0] = list.data[2];
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        gNetPasswordBoxOn[0] = list.data[1];
+        gNetAreaCount[0] = list.data[2];
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
             r = &gNetAreaList[i];
             strcpy(r->name, s->name);
@@ -297,7 +297,7 @@ void QuickEntry_MakeRoom(u8 *b) {
         w->awaitedRequest = 0xB;
         strcpy(make.name, (char *)D_005FFF52);
         strcpy(make.pass, (char *)D_005FFF42);
-        for (i = 0; i < D_005FFF94[0]; i++) {
+        for (i = 0; i < gNetAreaCount[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
         create_slot_sm_arm(&make, func_005D3170);

@@ -34,7 +34,8 @@ extern s16 gFrameCounter;
 
 
 /* Clears the table of heap checkpoints and its two counters.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void clear_heap_checkpoints(void) {
     memset(gHeapCheckpoints, 0, sizeof(gHeapCheckpoints));
     gHeapDeepestMark = 0;
@@ -42,14 +43,16 @@ void clear_heap_checkpoints(void) {
 }
 
 /* Clears the session settings and the heap checkpoints.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void clear_session_settings(void) {
     memset(&gOptions, 0, 0xE0);
     clear_heap_checkpoints();
 }
 
 /* Records a heap position in the first free of eight checkpoint slots (hangs when all are used).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void push_front_arena_checkpoint(u32 *mark) {
     s32 i = 0;
     HeapMark *m = gHeapCheckpoints;
@@ -71,7 +74,8 @@ void push_front_arena_checkpoint(u32 *mark) {
 }
 
 /* Take memory under the innermost mark.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 u32 alloc_front_arena_bytes(u32 size) {
     s32 i = 7;
     HeapMark *m = &gHeapCheckpoints[7];
@@ -89,7 +93,8 @@ u32 alloc_front_arena_bytes(u32 size) {
 }
 
 /* Gives back everything taken since a mark (and the marks inside it).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void pop_front_arena_checkpoint(u32 *mark) {
     s32 i = 0;
     HeapMark *m = gHeapCheckpoints;
@@ -111,12 +116,14 @@ void pop_front_arena_checkpoint(u32 *mark) {
 }
 
 /* Empty function.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void empty_leaf_1AF900_preserving_v0(void) {
 }
 
 /* Sets up the small bump allocator over the given memory range.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
     memset(&gSmallArena, 0, sizeof(GameInitArena));
     gSmallArena.base = base;
@@ -125,7 +132,8 @@ void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
 }
 
 /* Takes size bytes from the small bump allocator and returns their address, or 0 when it is full.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 u32 alloc_small_arena_bytes(u32 size) {
     GameInitArena *a = &gSmallArena;
     u32 p = 0;
@@ -139,19 +147,22 @@ u32 alloc_small_arena_bytes(u32 size) {
 }
 
 /* Fills a table with 0xFF bytes.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void CharPads_Clear(void) {
     memset(gCharacterPads, 0xFF, sizeof(gCharacterPads));
 }
 
 /* Returns 1.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 func_001A85B0(s32 unused) {
     return 1;
 }
 
 /* The build id, from the date and time the executable was built: "YYMMDDhhmm".
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 /* match: the buffers are declared in the order the original's stack holds them. The delimiters are a
    char array initialised with " :\t\n" in the original; its bytes stay in the data assembly (the build takes
    no data from C yet), so they are copied from there as one struct. */
@@ -192,14 +203,15 @@ void Build_MakeStamp(void) {
     strcpy(mi, strtok(NULL, delim.s));
     sprintf(hour, D_00232030, hh);
     sprintf(minute, D_00232030, mi);
-    sprintf(D_002F87F0, D_00232038, year2, month, day, hour, minute);
+    sprintf(gVersionStamp, D_00232038, year2, month, day, hour, minute);
 }
 
 #pragma push
 #pragma opt_propagation off
 #pragma opt_common_subs off
 /* Clears the update-patch buffers and fills in the build and version text of the patch record.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 /* match: common-subexpression removal off, so field addresses are not kept in saved registers.
    Both games. */
 void PatchInitCS(void) {
@@ -207,7 +219,7 @@ void PatchInitCS(void) {
 
     memset(gUpdatePatch, 0, sizeof(gUpdatePatch));
     memset(gUpdatePatchWork, 0, sizeof(gUpdatePatchWork));
-    strncpy(info->build, D_002F87F0, 8);
+    strncpy(info->build, gVersionStamp, 8);
     strncpy(info->version, D_00239B90, 4);
     info->unk14 = 0;
 }
@@ -215,7 +227,8 @@ void PatchInitCS(void) {
 
 #ifndef VERSION_F2
 /* Clears the game state and sets the starting flags of a new game.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void init_new_game_state(void) {
     s32 i;
     s32 bit;
@@ -263,7 +276,8 @@ void func_001AC0C0(void);
 void start_new_game_state(void);      /* new game state (init_new_game_state in File 1) */
 
 /* Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void allocate_game_system_memory(void) {
     func_001A8A90(0);
     gFrameCounter = 0;
@@ -308,7 +322,8 @@ void allocate_game_system_memory(void) {
 }
 #else
 /* Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void allocate_game_system_memory(void) {
     func_001A85B0(0);
     gFrameCounter = 0;
