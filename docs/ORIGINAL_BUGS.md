@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-139 bugs are marked so far.
+140 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -115,6 +115,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`online/disc_check/inetdnas_f2.c:68`](../src/online/disc_check/inetdnas_f2.c#L68) | `func_006AF1D0` | File 2 | step 11 passes `handle`, which nothing sets. File 2 only. |
 | [`online/disc_check/installer_steps_f1.c:57`](../src/online/disc_check/installer_steps_f1.c#L57) | `func_00743F50` | File 1 | step 11 passes `handle`, which nothing sets. File 1 JP/US only. |
 | [`online/game_session/aq_msg.c:658`](../src/online/game_session/aq_msg.c#L658) | `func_00821B50` | both | with host 0 the address string is passed without having been written. File 1 JP/US + File 2 only. |
+| [`online/game_session/keeping_players_in_step/enemy_message_write_f1.c:432`](../src/online/game_session/keeping_players_in_step/enemy_message_write_f1.c#L432) | `Enemy_WriteMessage` | File 1 | the target is in byte 0x25, so a target that is an NPC is not marked |
 | [`online/game_session/keeping_players_in_step/enemy_messages_f2.c:271`](../src/online/game_session/keeping_players_in_step/enemy_messages_f2.c#L271) | `Enemy_ApplyInterestMsg25` | File 2 | copies four halfwords where the sender writes two; the last two are packed values. |
 | [`online/lobby/friends_and_mail/friend_list_screens.c:252`](../src/online/lobby/friends_and_mail/friend_list_screens.c#L252) | `animate_friend_cursor` | both | n is a free row (0 to 49) or -1 for a full list, and -1 was shown above; 50 - n is never 0, so this test never hides the cursor. |
 | [`online/lobby/friends_and_mail/message_lines_f2.c:54`](../src/online/lobby/friends_and_mail/message_lines_f2.c#L54) | `MsgLine_SetColour` | File 2 | any other kind passes an unset colour. |

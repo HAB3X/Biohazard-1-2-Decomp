@@ -200,7 +200,7 @@ void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start,
 
 /* Returns the sum of four 16-bit counters.
    File 2 only. */
-u16 func_0058B600(void) {
+u16 PlayerSet_SumCounters(void) {
     u16 total = 0;
     s32 i;
 

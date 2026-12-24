@@ -66,7 +66,7 @@ typedef struct {
 extern s32 D_0048C020[];
 extern u8 D_0048C019[];
 extern u8 gRoomCamerasCurrent[];
-extern s16 D_003AEF56[];
+extern s16 gForcedCameraTime[];
 s32 Player_IsBusyOrFlagged(void);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void Prompt_ShowMessage(s32 msg, u16 color);
@@ -270,7 +270,7 @@ void Job_AskThreeChoicesThenReply(ChoiceWork *w) {
     case 3:
         if (w->camera != 0xFF) {
             if (gRoomCamerasCurrent[0] == w->camera) {
-                D_003AEF56[0] = 0;
+                gForcedCameraTime[0] = 0;
                 D_3AEF84[gRoomCamerasCurrent[0] * 0x198] = 0;
             }
         }

@@ -34,11 +34,11 @@ typedef struct {
 } FlagPair;
 
 extern DrawObjFull *gNpcList;
-extern s16 D_003AEF56[];
+extern s16 gForcedCameraTime[];
 extern struct {
     u8 used;
     u8 unk1[0x197];
-} D_003AEF84[];
+} gRoomCameraUse[];
 extern FlagPair D_0023A7B4;
 extern s32 gJobHooks[];
 void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
@@ -100,8 +100,8 @@ void draw_choice_cursor(void) {
    File 1 only. */
 void Camera_StopAndCancelInteraction(u8 n) {
     if (gRoomCamerasCurrent[0] == n) {
-        D_003AEF56[0] = 0;
-        D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+        gForcedCameraTime[0] = 0;
+        gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
     }
     Actor_QueueReaction(OUR_ACTOR, 0);
 }

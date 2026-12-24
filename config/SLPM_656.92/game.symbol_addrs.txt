@@ -2251,3 +2251,11 @@ classify_actor_action_A2 = 0x00661080; // type:func
 Item_UseOne = 0x00586500; // type:func
 // src: BEHAVIOUR the numbers of the walls that pushed this time
 gPushingWalls = 0x0024B120;
+// src: BEHAVIOUR runs the puzzle that shows how many are left on a digit and lights lamps, twice
+Job_RunCountdownPuzzle = 0x006E1880; // type:func
+// src: BEHAVIOUR returns the sum of the four players' 16-bit counters at 0x1318 of the scene data
+PlayerSet_SumCounters = 0x0058B600; // type:func
+// src: TWIN f1 Enemy_WriteMessage
+Enemy_WriteMessage = 0x006E7E20; // type:func
+// src: TWIN f1 Enemy_ApplyMessage
+Enemy_ApplyMessage = 0x006E84A0; // type:func

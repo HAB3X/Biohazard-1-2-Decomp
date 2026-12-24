@@ -671,7 +671,7 @@ Char_LetGoOfItem = 0x005C1430; // type:func
 // called here, defined in game
 Char_ExtraRoomForItem = 0x005C1CD0; // type:func
 // called here, defined in game
-decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x00609590; // type:func
+Enemy_ApplyMessage = 0x00609590; // type:func
 // called here, defined in game
 // src: BEHAVIOUR the current player target scores against its class threshold (call sites: fighting_plans.c) (review-17)
 Enemy_IsInterestedInPlayerTarget = 0x0060F2D0; // type:func

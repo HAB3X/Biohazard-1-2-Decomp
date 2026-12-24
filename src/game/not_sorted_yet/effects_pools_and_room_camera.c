@@ -902,7 +902,7 @@ void RoomCamera_ClearOverrides(void) {
 
     D_0023BD48 = NULL;
     D_0023BD4C = NULL;
-    D_003AEF56[0] = 0;
+    gForcedCameraTime[0] = 0;
     for (i = 3; i >= 0; i--) {
         D_0048AC10.unk0[0x290 + i] = 0;
     }

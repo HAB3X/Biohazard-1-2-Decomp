@@ -38,7 +38,7 @@ void Crow_StartStepTimersF2(Thing *t);
 u8 TentacleTip_PickNearestPlayer(Thing *t);
 extern f32 D_24925C;
 void Effect_Spawn41AtBone(Actor *a, s32 x, f32 v);
-extern s32 D_0023A7F4[];
+extern s32 gSharedHitShapes[];
 s32 Enemy_IsRoomOwnedHere(void);
 u8 func_006B3580(ActorF2 *a);
 extern f32 D_0074E948[];

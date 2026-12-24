@@ -39,9 +39,9 @@ static inline f32 Identity_F32(f32 v) { return v; }
 extern struct {
     u8 used;
     u8 unk1[0x197];
-} D_003AEF84[];
+} gRoomCameraUse[];
 extern u8 gRoomCamerasCurrent[];
-extern s16 D_003AEF56[];
+extern s16 gForcedCameraTime[];
 void Prompt_ShowMessageAndConfirm(s32 msg, u16 color);
 void Prompt_StartChoice(Job *j, s8 side);
 void Camera_ForceRoomCamera(u8 n, u16 v);
@@ -235,8 +235,8 @@ void Job_AskThenSetThreeFlags(Job *j) {
 }
 
 #ifdef NON_MATCHING /* Job_AskThenSwapCameras: 146 instructions for 147: the game reads the camera again after the store
-   to D_003AEF56; only a volatile cast on that read gave it. Tried plain, a u8 cast, the store as s32 / u16 / u8, the
-   two lines as an inline helper */
+   to gForcedCameraTime; only a volatile cast on that read gave it. Tried plain, a u8 cast, the store as s32 / u16 /
+   u8, the two lines as an inline helper */
 /* Job: forces room camera args[3] and asks a yes/no question (message args[1]). Yes lets go of camera args[3] if it is
    the current one, forces camera args[4], raises event flag args[0] and, 40 frames later, shows text args[1] + 1. At
    the end the current camera is let go if it is args[3] or args[4]. A busy player ends it at once.
@@ -267,8 +267,8 @@ void Job_AskThenSwapCameras(Job *j) {
         j->unkC = 40;
         cur = gRoomCamerasCurrent[0];
         if (cur == j->args[3]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[cur].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[cur].used = 0;
         }
         Camera_ForceRoomCamera((u8)j->args[4], 0xFFFF);
         EvFlag_PutAsOurs(j->args[0], 1);
@@ -280,8 +280,8 @@ void Job_AskThenSwapCameras(Job *j) {
         TimedText_ShowMode0(j->args[1] + 1, 0x3C);
     case 4:
         if (gRoomCamerasCurrent[0] == j->args[3] || gRoomCamerasCurrent[0] == j->args[4]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         Actor_QueueReaction(OUR_ACTOR, 0);
         Job_Clear(j);
@@ -457,8 +457,8 @@ void Job_AskWithCameraThenText(Job *j) {
         TimedText_ShowMode0(j->args[2], 0x3C);
     case 3:
         if (gRoomCamerasCurrent[0] == j->args[3]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         Actor_QueueReaction(OUR_ACTOR, 0);
         Job_Clear(j);
@@ -756,8 +756,8 @@ void Job_AskWithCameraThenFlag(Job *j) {
         EvFlag_PutAsOurs(j->args[1], 1);
     case 3:
         if (gRoomCamerasCurrent[0] == j->args[2]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 0, j->player);
         Job_Clear(j);
@@ -791,8 +791,8 @@ void Job_AskWithCameraThenFlagBusy(Job *j) {
         EvFlag_PutAsOurs(j->args[1], 1);
     case 3:
         if (gRoomCamerasCurrent[0] == j->args[2]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 0, j->player);
         Job_Clear(j);
@@ -828,16 +828,16 @@ void tick_prompt_with_flag64_completion(Job *j) {
     case 2:
         EvFlag_PutAsOurs(j->args[1], 1);
         if (gRoomCamerasCurrent[0] == j->args[2]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 0, j->player);
         Job_Clear(j);
         break;
     case 3:
         if (gRoomCamerasCurrent[0] == j->args[2]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 1, j->player);
         Job_Clear(j);

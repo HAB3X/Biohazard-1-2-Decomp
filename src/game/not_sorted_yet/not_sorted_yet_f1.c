@@ -880,7 +880,7 @@ void EnemySet_RecordRoomChangeAndTell(Thing *t, s32 room, s8 kind) {
 
     if (is_session_submode_1_or_2() != 0 && t->scripted != 1) {
         gNetMsg[0] = kind;
-        gNetMsg[1] = D_006DC780[kind];
+        gNetMsg[1] = gEnemyMessageLengths[kind];
         gNetMsg[3] = t->set;
         rec = &gEnemySets[t->set];
         pos[0] = rec->pos[0];

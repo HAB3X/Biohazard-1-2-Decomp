@@ -1055,6 +1055,14 @@ Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 | `Job_RunThreePieces` | The puzzle of the three pieces: shows each piece in its place once its event flag is set, or sets that flag and shows it when a player has just put it there |
 | `Job_RunDialPuzzle` | The puzzle of the dial: the player turns it to one of twelve places and presses the button, twice; the pair wanted is one of two for the difficulty |
 
+### [room_puzzle_jobs_f2.c](room_puzzle_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RunCountdownPuzzle` | Runs a room's counting puzzle: a digit shows how many are left, and when none are, a sound plays, the round's event flag goes up (0x2D, then 0x2E) and its ... |
+
 ### [room_switches_and_routes.c](room_switches_and_routes.c)
 
 | Function | What it does |

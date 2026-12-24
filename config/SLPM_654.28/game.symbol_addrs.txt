@@ -3943,11 +3943,6 @@ Enemy_UpdateFloorAndSlope = 0x00606150; // type:func
 Enemy_ClassifySlopeFacing = 0x006062C0; // type:func
 // src: BEHAVIOUR one call to Enemy_TurnBy with the heading to a point and a step limit (the community label was turn_actor_toward_xyz_via_signed_heading_error_and_bounded_step_candidate)
 Actor_TurnTowardPoint = 0x006064A0; // type:func
-// src: COMMUNITY unverified community label (high)
-construct_actor_state_message_by_opcode_and_update_snapshot_candidate = 0x00606500; // type:func
-// src: COMMUNITY unverified community label (high)
-// src: COMMUNITY unverified community label (high)
-decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x00609590; // type:func
 // src: BEHAVIOUR finds the active enemy of a set in the current room (the community label was resolve_active_entity_for_snapshot)
 Enemy_FindActiveOfSet = 0x0060D670; // type:func
 // src: BEHAVIOUR sets the target from a player or NPC id (bit 7 means NPC) (the community label was bind_actor_target_from_packed_group_and_slot_byte_candidate)
@@ -3992,8 +3987,6 @@ decode_int_xyz = 0x0060E9D0; // type:func
 Enemy_AddKnockDown = 0x0060EA80; // type:func
 // src: BEHAVIOUR counts the knock-down counter down every other frame (call sites: leechman_f1.c,queen_leech.c,scissortail_f1.c,severed_arms_update.c,type_30_update_and_seed_f1.c,enemy30_actions_f2.c,zombie.c) (review-17)
 Enemy_DecayKnockDown = 0x0060EB00; // type:func guess
-// src: COMMUNITY unverified community label (high)
-retain_top_four_target_scores_and_emit_compact_rank_words_candidate = 0x0060EB40; // type:func
 // src: BEHAVIOUR rebuilds the interest table from four packed words of a message (the community label was restore_sparse_target_score_rows_from_four_compact_rank_words_candidate)
 Enemy_UnpackInterestRows = 0x0060EE50; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -9482,3 +9475,23 @@ gPushingWalls = 0x0023BED0;
 gPushLimitShare = 0x00239E70;
 // src: BEHAVIOUR the weapon number of what lies in an item slot (its type, byte 0xF), the index into gWeapons; 0 for none
 ItemSlot_GetWeapon = 0x00584800; // type:func
+// src: BEHAVIOUR the length of each kind of message about an enemy (byte 1 of the message)
+gEnemyMessageLengths = 0x006DC780;
+// src: BEHAVIOUR the hit shapes of the game program that any thing may take; entry 0 goes to enemies that start hidden or are out
+gSharedHitShapes = 0x0023A7F4;
+// src: BEHAVIOUR the first of the three tables of effect entries: a hit by message takes its stop, kind and flags from it
+gHitDefsMain = 0x006E7C90;
+// src: BEHAVIOUR the second of the three tables of effect entries (see gHitDefsMain)
+gHitDefsSecond = 0x006E0750;
+// src: BEHAVIOUR the third of the three tables of effect entries (see gHitDefsMain)
+gHitDefsThird = 0x006D6010;
+// src: BEHAVIOUR frames the forced room camera still has (Camera_ForceRoomCamera sets it)
+gForcedCameraTime = 0x003AEF56;
+// src: BEHAVIOUR for each room camera whether it is in use (Camera_ForceRoomCamera marks it)
+gRoomCameraUse = 0x003AEF84;
+// src: BEHAVIOUR writes the message of a kind about an enemy into gNetMsg and keeps in its set what it says
+Enemy_WriteMessage = 0x00606500; // type:func
+// src: BEHAVIOUR takes over another machine's message about an enemy: into its set and, if it is out, into the enemy
+Enemy_ApplyMessage = 0x00609590; // type:func
+// src: BEHAVIOUR packs an enemy's four highest interest values into halfwords; Enemy_UnpackInterestRows is its opposite
+Enemy_PackInterestRows = 0x0060EB40; // type:func

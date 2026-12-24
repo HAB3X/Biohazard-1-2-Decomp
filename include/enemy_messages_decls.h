@@ -5,7 +5,7 @@
 #include "common.h"
 #include "thing.h"
 
-extern u8 D_006DC780[];
+extern u8 gEnemyMessageLengths[];
 
 s32 read_zone_link_endpoint(u8 a, u8 *b, u8 *c, u8 *d);
 

@@ -126,7 +126,7 @@ Item_ApplyReceivedAck = 0x0064C5E0; // type:func
 mark_member_bit = 0x00650100; // type:func
 Item_SetRequestReply = 0x0064E590; // type:func
 RoomMark_ReadMessage = 0x0064FCB0; // type:func
-decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x00609590; // type:func
+Enemy_ApplyMessage = 0x00609590; // type:func
 apply_auxiliary_actor_descriptor = 0x006531C0; // type:func
 // src: BEHAVIOUR get_result_text_line asks it for the three lines of a result record; it sprintfs the time and a text chosen by the record id
 Result_FormatRecordLines = 0x00823050; // type:func guess

@@ -22,8 +22,8 @@ typedef struct SideJob SideJob;
 extern s32 gCtrl[];
 extern s32 D_0048C020[];
 extern u8 gRoomCamerasCurrent[];
-extern s16 D_003AEF56[];
-extern PromptNotifSlot D_003AEF84[];
+extern s16 gForcedCameraTime[];
+extern PromptNotifSlot gRoomCameraUse[];
 
 void Camera_ForceRoomCamera(u8 n, u16 v);
 void Prompt_StartChoice(SideJob *j, s8 side);

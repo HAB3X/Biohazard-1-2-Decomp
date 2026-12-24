@@ -562,7 +562,7 @@ Player_GetVirusPercent = 0x0063BD60; // type:func
 acquire_or_replace_single_inventory_item = 0x007E4CF0; // type:func guess
 acquire_char6_extra_item = 0x007E5020; // type:func guess
 D_0083B0C0 = 0x007F2540;
-decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x006E84A0; // type:func
+Enemy_ApplyMessage = 0x006E84A0; // type:func
 Item_SetRequestReply = 0x0065F590; // type:func guess
 // src: BEHAVIOUR reads one mark for kind zero, otherwise pairs of mark indices and state bytes
 RoomMark_ReadMessage = 0x00660BD0; // type:func

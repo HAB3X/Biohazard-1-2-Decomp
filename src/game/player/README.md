@@ -1016,7 +1016,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | Function | What it does |
 |---|---|
 | `start_motion_on_all_tracks_set_two` | Starts the motion on every track of the actor's bank |
-| `func_0058B600` | Returns the sum of four 16-bit counters |
+| `PlayerSet_SumCounters` | Returns the sum of four 16-bit counters |
 | `func_005DA920` | Returns entry i (0 to 11) of a halfword table, or 0 when out of range |
 | `Item_SendAck` | Sends the scene acknowledgement tuple (kind 0x10 and five halfwords) when the session sub-mode is 1 or 2 and the local slot has not acknowledged, then applies ... |
 | `Char_SetPartVisibility` | Sets the two flags that tell whether the actor is far from or close to its target, by its motion and the distance |

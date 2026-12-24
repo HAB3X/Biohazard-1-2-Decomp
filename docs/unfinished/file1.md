@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-397 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+395 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -65,7 +65,7 @@ One folder or file per enemy, and what they share.
 | `func_0062A8A0` | `game` 0062A8A0 | 192 | [scissortail_follow_surface.c](../../src/game/enemies/scissortail/scissortail_follow_surface.c) | Called by Scissortail\_WalkRoute, chase\_target\_using\_motion8\_route\_goal, chase\_target\_using\_motion9\_route\_goal. Calls Grid\_ShortenSegment, heading\_to\_target\_aligned, S16\_ClampAbs |
 | `delay_hidden_interaction_restore_then_replay_directional_walk_until_duration_expiry` | `game` 00671430 | 192 | [zombie_hidden_waits_f1.c](../../src/game/enemies/zombie/zombie_hidden_waits_f1.c) | Its name says: delay hidden interaction restore then replay directional walk until duration expiry |
 | `Moth_StayOutsideWalls` | `game` 005CCA50 | 195 | [draft](../../src/game/enemies/giant_moth/moth_f1.c#L1455) | In scenario 0x23, room 0x18, pushes the moth back out when its step crossed one of three fixed walls |
-| `retain_top_four_target_scores_and_emit_compact_rank_words_candidate` | `game` 0060EB40 | 196 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: retain top four target scores and emit compact rank words |
+| `Enemy_PackInterestRows` | `game` 0060EB40 | 196 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: Enemy PackInterestRows |
 | `configure_actor_motion_with_node_layout_admission_candidate` | `game` 005A17B0 | 200 | [motion_change.c](../../src/game/enemies/common/motion_change.c) | Its name says: configure actor motion with node layout admission |
 | `func_00629C30` | `game` 00629C30 | 208 | [scissortail_set_action.c](../../src/game/enemies/scissortail/scissortail_set_action.c) | Called by Scissortail\_Update. Calls Grid\_ShortenSegment, Scissortail\_CheckSideWall, Scissortail\_BuildMatrixAndMove |
 | `func_00605140` | `game` 00605140 | 211 | [targeting.c](../../src/game/enemies/targeting/targeting.c) | Called by Enemy\_ScoreTargetInView. Calls Enemy\_TableRowHasBits |
@@ -110,7 +110,6 @@ One folder or file per enemy, and what they share.
 | `tick_actor_60f710_primary_seven_endpoint_or_point_selected_interaction_candidate` | `game` 005E29E0 | 425 | [alpha_hunter_move_action.c](../../src/game/enemies/alpha_hunter/alpha_hunter_move_action.c) | Its name says: tick actor 60f710 primary seven endpoint or point selected interaction |
 | `func_006C1AC0` | `game` 006C1AC0 | 456 | [thanatos_count_apart_frames.c](../../src/game/enemies/thanatos/thanatos_count_apart_frames.c) | Calls Enemy\_IsInView, Thanatos\_SetMotion, Actor\_ClearTrackRestartMarks |
 | `update_actor_paired_contact_response_phases_and_partner_signals_candidate` | `game` 0060F3F0 | 490 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: update actor paired contact response phases and partner signals |
-| `construct_actor_state_message_by_opcode_and_update_snapshot_candidate` | `game` 00606500 | 3,045 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: construct actor state message by opcode and update snapshot |
 
 ## Game: game flow
 
@@ -538,7 +537,6 @@ Telling the other players of an online game what happens here, and acting on wha
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `Char_PickPlayerToHelp` | `game` 0061F060 | 105 | [draft](../../src/online/game_session/keeping_players_in_step/online.c#L146) | Picks a player within 100 units that this player can help: one standing, walking or in motion kind 3 that is in danger or dying |
-| `decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate` | `game` 00609590 | 4,152 | [enemy_message_send_f1.c](../../src/online/game_session/keeping_players_in_step/enemy_message_send_f1.c) | Its name says: decode inbound actor snapshot events and apply resolved entity updates |
 
 ## Online: lobby, chat
 

@@ -35,7 +35,7 @@ typedef struct {
     u8 pad4[8];
 } RodsSpeed;
 
-extern s32 D_0023A7F4[];
+extern s32 gSharedHitShapes[];
 extern void (*D_0023A808[1])(DrawObjFull *o);
 extern void (*D_0023A80C[1])(DrawObjFull *o);
 extern DrawObjFull *gRustedRodsOwner;

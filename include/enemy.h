@@ -408,8 +408,8 @@ typedef struct Enemy {
     s16 slideHeading;                /* 0xCBE / 0xCD6: the heading to restore */
     s16 slideTurn;                   /* 0xCC0 / 0xCD8: per frame */
     u8 slideAct[4];                  /* 0xCC2 / 0xCDA: act to restore */
-    s16 unkCC6;                      /* 0xCC6 / 0xCDE */
-    s16 unkCC8;                      /* 0xCC8 / 0xCE0 */
+    s16 slideTimer0;                 /* 0xCC6 / 0xCDE */
+    s16 slideTimer1;                 /* 0xCC8 / 0xCE0 */
     u8 unkCCA[1];
     u8 slideBlock;                   /* 0xCCB / 0xCE3: nonzero blocks a slide for the giant spider and scissortail */
     u8 color[4];                     /* 0xCCC / 0xCE4: r, g, b, opacity */

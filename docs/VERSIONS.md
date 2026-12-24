@@ -184,8 +184,8 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 | `BOTH GAMES` | 2,870 |
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,627 |
 | `FILE 1 JP/US ONLY` | 79 |
-| `FILE 1 ONLY` | 646 |
-| `FILE 2 ONLY` | 1,116 |
+| `FILE 1 ONLY` | 649 |
+| `FILE 2 ONLY` | 1,118 |
 
 ## Code that differs by region
 

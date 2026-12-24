@@ -1610,20 +1610,20 @@ f2	game	configure_scene_actor	98	twin	1	f1:game:create_active_type82_proxy	0.18	
 f2	game	configure_scene_actor	98	twin	2	f2:game:create_active_type82_proxy	0.18	shape 0.18 (52 instructions); calls 0.45
 f2	game	configure_scene_actor	98	twin	3	f1:game:Zone_CreateKind86	0.17	shape 0.17 (41 instructions); calls 0.45
 f2	game	configure_scene_actor	98	other game	1	f1:game:configure_scene_actor (not C)	0.94	shape 0.84 (102 instructions); calls 1.00; consts 0.22; same name
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	MH	1	MH2 mh2-decomp/src/lobby/talk_scripts.c:Talk_Check	0.39	shape 0.78 (511/544 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	MH	2	MH2 mh2-decomp/src/gm_sub/qnet_sync.c:QSync_ApplyEmState	0.13	shape 0.26 (257/264 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	MH	3	MH2 mh2-decomp/src/lobby/town_senders.c:TownMsg_SendState	0.11	shape 0.22 (272/290 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	MH	4	MH2 mh2-decomp/src/gm_sub/gm_em.c:GmEm_Update	0.11	shape 0.22 (677/702 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	MH	5	MH1 mh1-xbox/src/main/menu/pit05.c:Item_valid_chk	0.09	shape 0.19 (168/170 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	Capcom	1	DMC3 dmc3-decomp/src/game/camera/CameraPlayer_2.c:func_0023C680	0.22	shape 0.44 (300 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	Capcom	2	DMC3 dmc3-decomp/src/game/stage/StageSetLift.c:func_003D46A0	0.12	shape 0.25 (123/124 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0041D600_4.c:func_00424000	0.10	shape 0.20 (113/114 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em029Shl03.c:func_004AB780	0.09	shape 0.18 (62 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_004FE000.c:func_004FE000	0.09	shape 0.18 (71 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	twin	1	f2:game:Char_RunMotionEvents	0.10	shape 0.20 (149 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	twin	2	f1:netwk:run_game_start_screen	0.09	shape 0.18 (57 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	twin	3	f2:netwk:run_game_start_screen	0.09	shape 0.18 (57 instructions)
-f2	game	construct_actor_state_message_by_opcode_and_update_snapshot_candidate	414	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.34	shape 0.09 (3045 instructions); same name
+f2	game	Enemy_WriteMessage	414	MH	1	MH2 mh2-decomp/src/lobby/talk_scripts.c:Talk_Check	0.39	shape 0.78 (511/544 instructions)
+f2	game	Enemy_WriteMessage	414	MH	2	MH2 mh2-decomp/src/gm_sub/qnet_sync.c:QSync_ApplyEmState	0.13	shape 0.26 (257/264 instructions)
+f2	game	Enemy_WriteMessage	414	MH	3	MH2 mh2-decomp/src/lobby/town_senders.c:TownMsg_SendState	0.11	shape 0.22 (272/290 instructions)
+f2	game	Enemy_WriteMessage	414	MH	4	MH2 mh2-decomp/src/gm_sub/gm_em.c:GmEm_Update	0.11	shape 0.22 (677/702 instructions)
+f2	game	Enemy_WriteMessage	414	MH	5	MH1 mh1-xbox/src/main/menu/pit05.c:Item_valid_chk	0.09	shape 0.19 (168/170 instructions)
+f2	game	Enemy_WriteMessage	414	Capcom	1	DMC3 dmc3-decomp/src/game/camera/CameraPlayer_2.c:func_0023C680	0.22	shape 0.44 (300 instructions)
+f2	game	Enemy_WriteMessage	414	Capcom	2	DMC3 dmc3-decomp/src/game/stage/StageSetLift.c:func_003D46A0	0.12	shape 0.25 (123/124 instructions)
+f2	game	Enemy_WriteMessage	414	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0041D600_4.c:func_00424000	0.10	shape 0.20 (113/114 instructions)
+f2	game	Enemy_WriteMessage	414	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em029Shl03.c:func_004AB780	0.09	shape 0.18 (62 instructions)
+f2	game	Enemy_WriteMessage	414	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_004FE000.c:func_004FE000	0.09	shape 0.18 (71 instructions)
+f2	game	Enemy_WriteMessage	414	twin	1	f2:game:Char_RunMotionEvents	0.10	shape 0.20 (149 instructions)
+f2	game	Enemy_WriteMessage	414	twin	2	f1:netwk:run_game_start_screen	0.09	shape 0.18 (57 instructions)
+f2	game	Enemy_WriteMessage	414	twin	3	f2:netwk:run_game_start_screen	0.09	shape 0.18 (57 instructions)
+f2	game	Enemy_WriteMessage	414	other game	1	f1:game:Enemy_WriteMessage (not C)	0.34	shape 0.09 (3045 instructions); same name
 f2	game	construct_two_link_constraint_frames	279	MH	1	MH1 mh1-xbox/src/main/hit/hit2_nm.c:hit_cap_sphr2_m	0.15	shape 0.30 (260/265 instructions)
 f2	game	construct_two_link_constraint_frames	279	MH	2	MH1 mh1-xbox/src/main/hit/hit2all.c:hit_cap_sphr2_m	0.15	shape 0.30 (260/265 instructions)
 f2	game	construct_two_link_constraint_frames	279	MH	3	MH2 mh2-decomp/src/sub_main/hit_geometry.c:Capsule_SphereContactOnSphere	0.15	shape 0.30 (260/265 instructions)
@@ -10465,20 +10465,20 @@ f2	game	func_006E14B0	242	twin	1	f1:game:Job_TurnRoomModelsAndBack	0.25	shape 0.
 f2	game	func_006E14B0	242	twin	2	f1:game:tick_four_decimal_digit_code_menu	0.25	shape 0.23 (241 instructions); calls 0.66
 f2	game	func_006E14B0	242	twin	3	f1:game:tick_four_alphanumeric_code_menu	0.23	shape 0.19 (223 instructions); calls 0.66
 f2	game	func_006E14B0	242	other game	1	f1:game:tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate (not C)	0.31	shape 0.18 (695 instructions); calls 1.00; consts 0.18
-f2	game	func_006E1880	1887	MH	1	MH2 mh2-decomp/src/lobby/net_screen_draw.c:NetMode_DrawScreen	0.03	shape 0.05 (320/339 instructions)
-f2	game	func_006E1880	1887	MH	2	MH2 mh2-decomp/src/lobby/lobby_screen.c:LobbyScreen_EnterSeq	0.03	shape 0.05 (520/557 instructions)
-f2	game	func_006E1880	1887	MH	3	MH2 mh2-decomp/src/select/select_chara.c:Chara_CreateTask	0.03	shape 0.05 (1252/1305 instructions)
-f2	game	func_006E1880	1887	MH	4	MH1 mh1-xbox/src/lobby/f/lb_r.c:lb_basic_master	0.03	shape 0.04 (1210/1219 instructions); consts 0.07
-f2	game	func_006E1880	1887	MH	5	MH2 mh2-decomp/src/game/em_trader.c:EmTrader_RunTalk	0.03	shape 0.04 (980/1018 instructions); consts 0.07
-f2	game	func_006E1880	1887	Capcom	1	GH god-hand-decomp/src/cod/0023d7d0.c:cEm00_idleChooseNext	0.02	shape 0.03 (948 instructions); consts 0.09
-f2	game	func_006E1880	1887	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.02	shape 0.03 (183/187 instructions); consts 0.09
-f2	game	func_006E1880	1887	Capcom	3	CVX recvx-decomp/src/ps2/veronica/prog/en09.c:bhEne09_MV05	0.02	shape -; consts 0.19
-f2	game	func_006E1880	1887	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/player.c:bhCPM2_act_psh	0.02	shape -; consts 0.19
-f2	game	func_006E1880	1887	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/player.c:bhCPM2_act_rpsh	0.02	shape -; consts 0.19
-f2	game	func_006E1880	1887	twin	1	f1:game:Task_RunCodeEntry	0.19	shape 0.03 (189 instructions); calls 0.87
-f2	game	func_006E1880	1887	twin	2	f1:game:tick_four_decimal_digit_code_menu	0.18	shape 0.06 (241 instructions); calls 0.75
-f2	game	func_006E1880	1887	twin	3	f1:game:Job_RunDialLock	0.18	shape 0.13 (498 instructions); calls 0.58
-f2	game	func_006E1880	1887	other game	1	f1:game:tick_actor_category_ten_three_condition_model_reveal_sequence_candidate (not C)	0.30	shape 0.39 (744 instructions); calls 0.50; consts 0.05
+f2	game	Job_RunCountdownPuzzle	1887	MH	1	MH2 mh2-decomp/src/lobby/net_screen_draw.c:NetMode_DrawScreen	0.03	shape 0.05 (320/339 instructions)
+f2	game	Job_RunCountdownPuzzle	1887	MH	2	MH2 mh2-decomp/src/lobby/lobby_screen.c:LobbyScreen_EnterSeq	0.03	shape 0.05 (520/557 instructions)
+f2	game	Job_RunCountdownPuzzle	1887	MH	3	MH2 mh2-decomp/src/select/select_chara.c:Chara_CreateTask	0.03	shape 0.05 (1252/1305 instructions)
+f2	game	Job_RunCountdownPuzzle	1887	MH	4	MH1 mh1-xbox/src/lobby/f/lb_r.c:lb_basic_master	0.03	shape 0.04 (1210/1219 instructions); consts 0.07
+f2	game	Job_RunCountdownPuzzle	1887	MH	5	MH2 mh2-decomp/src/game/em_trader.c:EmTrader_RunTalk	0.03	shape 0.04 (980/1018 instructions); consts 0.07
+f2	game	Job_RunCountdownPuzzle	1887	Capcom	1	GH god-hand-decomp/src/cod/0023d7d0.c:cEm00_idleChooseNext	0.02	shape 0.03 (948 instructions); consts 0.09
+f2	game	Job_RunCountdownPuzzle	1887	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.02	shape 0.03 (183/187 instructions); consts 0.09
+f2	game	Job_RunCountdownPuzzle	1887	Capcom	3	CVX recvx-decomp/src/ps2/veronica/prog/en09.c:bhEne09_MV05	0.02	shape -; consts 0.19
+f2	game	Job_RunCountdownPuzzle	1887	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/player.c:bhCPM2_act_psh	0.02	shape -; consts 0.19
+f2	game	Job_RunCountdownPuzzle	1887	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/player.c:bhCPM2_act_rpsh	0.02	shape -; consts 0.19
+f2	game	Job_RunCountdownPuzzle	1887	twin	1	f1:game:Task_RunCodeEntry	0.19	shape 0.03 (189 instructions); calls 0.87
+f2	game	Job_RunCountdownPuzzle	1887	twin	2	f1:game:tick_four_decimal_digit_code_menu	0.18	shape 0.06 (241 instructions); calls 0.75
+f2	game	Job_RunCountdownPuzzle	1887	twin	3	f1:game:Job_RunDialLock	0.18	shape 0.13 (498 instructions); calls 0.58
+f2	game	Job_RunCountdownPuzzle	1887	other game	1	f1:game:tick_actor_category_ten_three_condition_model_reveal_sequence_candidate (not C)	0.30	shape 0.39 (744 instructions); calls 0.50; consts 0.05
 f2	game	func_006E3600	189	MH	1	MH1 mh1-xbox/src/lobby/b/lb_by138.c:shop_armor2_question	0.15	shape 0.10 (206/212 instructions); consts 1.00
 f2	game	func_006E3600	189	MH	2	MH1 mh1-xbox/src/lobby/f/lb_sh1c.c:shop_armor2_question	0.15	shape 0.10 (206/212 instructions); consts 1.00
 f2	game	func_006E3600	189	MH	3	MH2 mh2-decomp/src/main/cse.c:CseSe_Request	0.14	shape 0.09 (202/238 instructions); consts 1.00
@@ -10780,19 +10780,19 @@ f2	game	func_006E7AA0	74	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDCockpit02.c:fu
 f2	game	func_006E7AA0	74	twin	1	f1:game:Job_AskThenSetThreeFlags	0.30	shape 0.19 (139 instructions); calls 1.00
 f2	game	func_006E7AA0	74	twin	2	f1:game:admit_flag68_timer_callback	0.26	shape 0.12 (48 instructions); calls 1.00
 f2	game	func_006E7AA0	74	twin	3	f2:game:admit_flag68_timer_callback	0.26	shape 0.12 (48 instructions); calls 1.00
-f2	game	func_006E84A0	300	MH	1	MH2 mh2-decomp/src/game/em_rathalos.c:EmRathalos_MotionEffects	0.06	shape 0.12 (2046/2131 instructions)
-f2	game	func_006E84A0	300	MH	2	MH2 mh2-decomp/src/game/player_states.c:Player_RunReactState	0.05	shape 0.10 (240/276 instructions)
-f2	game	func_006E84A0	300	MH	3	MH2 mh2-decomp/src/game/em_garuga.c:EmGaruga_MotionEffects	0.05	shape 0.10 (1950/2033 instructions)
-f2	game	func_006E84A0	300	MH	4	MH2 mh2-decomp/src/game/em_fatalis.c:EmFatalis_MotionEffects	0.05	shape 0.10 (1989/2110 instructions)
-f2	game	func_006E84A0	300	MH	5	MH2 mh2-decomp/src/game/em_kutku.c:EmKutku_MotionEffects	0.05	shape 0.10 (2325/2437 instructions)
-f2	game	func_006E84A0	300	Capcom	1	GH god-hand-decomp/src/cod/00145238.c:func_00145238	0.06	shape 0.11 (114 instructions)
-f2	game	func_006E84A0	300	Capcom	2	GH god-hand-decomp/src/cod/00357350.c:sfply_ExecOne	0.06	shape 0.11 (69 instructions)
-f2	game	func_006E84A0	300	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00207E90.c:func_0020E0A0	0.05	shape 0.09 (241/266 instructions)
-f2	game	func_006E84A0	300	Capcom	4	GH god-hand-decomp/src/cod/0037e128.c:func_0037E128	0.04	shape 0.09 (53 instructions)
-f2	game	func_006E84A0	300	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00206FC0.c:func_002075D0	0.03	shape 0.06 (126/135 instructions)
-f2	game	func_006E84A0	300	twin	1	f2:netwk:FriendPage_Run	0.08	shape 0.17 (79 instructions)
-f2	game	func_006E84A0	300	twin	2	f1:single:run_reference_offset_follow_goal	0.06	shape 0.12 (351 instructions)
-f2	game	func_006E84A0	300	twin	3	f2:single:run_reference_offset_follow_goal	0.06	shape 0.12 (351 instructions)
+f2	game	Enemy_ApplyMessage	300	MH	1	MH2 mh2-decomp/src/game/em_rathalos.c:EmRathalos_MotionEffects	0.06	shape 0.12 (2046/2131 instructions)
+f2	game	Enemy_ApplyMessage	300	MH	2	MH2 mh2-decomp/src/game/player_states.c:Player_RunReactState	0.05	shape 0.10 (240/276 instructions)
+f2	game	Enemy_ApplyMessage	300	MH	3	MH2 mh2-decomp/src/game/em_garuga.c:EmGaruga_MotionEffects	0.05	shape 0.10 (1950/2033 instructions)
+f2	game	Enemy_ApplyMessage	300	MH	4	MH2 mh2-decomp/src/game/em_fatalis.c:EmFatalis_MotionEffects	0.05	shape 0.10 (1989/2110 instructions)
+f2	game	Enemy_ApplyMessage	300	MH	5	MH2 mh2-decomp/src/game/em_kutku.c:EmKutku_MotionEffects	0.05	shape 0.10 (2325/2437 instructions)
+f2	game	Enemy_ApplyMessage	300	Capcom	1	GH god-hand-decomp/src/cod/00145238.c:func_00145238	0.06	shape 0.11 (114 instructions)
+f2	game	Enemy_ApplyMessage	300	Capcom	2	GH god-hand-decomp/src/cod/00357350.c:sfply_ExecOne	0.06	shape 0.11 (69 instructions)
+f2	game	Enemy_ApplyMessage	300	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00207E90.c:func_0020E0A0	0.05	shape 0.09 (241/266 instructions)
+f2	game	Enemy_ApplyMessage	300	Capcom	4	GH god-hand-decomp/src/cod/0037e128.c:func_0037E128	0.04	shape 0.09 (53 instructions)
+f2	game	Enemy_ApplyMessage	300	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00206FC0.c:func_002075D0	0.03	shape 0.06 (126/135 instructions)
+f2	game	Enemy_ApplyMessage	300	twin	1	f2:netwk:FriendPage_Run	0.08	shape 0.17 (79 instructions)
+f2	game	Enemy_ApplyMessage	300	twin	2	f1:single:run_reference_offset_follow_goal	0.06	shape 0.12 (351 instructions)
+f2	game	Enemy_ApplyMessage	300	twin	3	f2:single:run_reference_offset_follow_goal	0.06	shape 0.12 (351 instructions)
 f2	game	func_006E8950	105	MH	1	MH1 mh1-xbox/src/lobby/f/lb_dr2.c:tagoutprintf2	0.05	shape 0.10 (65/69 instructions)
 f2	game	func_006E8950	105	MH	2	MH1 mh1-xbox/src/select/edit04.c:edit_trans	0.05	shape 0.09 (92/95 instructions)
 f2	game	func_006E8950	105	MH	3	MH1 mh1-xbox/src/select/edit_nm.c:edit_trans	0.05	shape 0.09 (92/95 instructions)
@@ -10806,7 +10806,7 @@ f2	game	func_006E8950	105	Capcom	5	DMC3 dmc3-decomp/src/game/camera/CameraPan.c:
 f2	game	func_006E8950	105	twin	1	f2:game:Enemy_WriteActionTargetMsg47	0.39	shape 0.62 (73 instructions); calls 0.43
 f2	game	func_006E8950	105	twin	2	f2:game:func_006EB9E0	0.36	shape 0.54 (79 instructions); calls 0.43
 f2	game	func_006E8950	105	twin	3	f2:game:Enemy_WriteAllFieldsMsg	0.36	shape 0.54 (76 instructions); calls 0.43
-f2	game	func_006E8950	105	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.16	shape 0.04 (3045 instructions); calls 0.72
+f2	game	func_006E8950	105	other game	1	f1:game:Enemy_WriteMessage (not C)	0.16	shape 0.04 (3045 instructions); calls 0.72
 f2	game	func_006E8B00	128	MH	1	MH1 mh1-xbox/src/main/model/f_get.c:model_work_set	0.09	shape 0.18 (48/50 instructions)
 f2	game	func_006E8B00	128	MH	2	MH2 mh2-decomp/src/sub_main/model_setup.c:Model_SetupWithPack	0.09	shape 0.18 (49/50 instructions)
 f2	game	func_006E8B00	128	MH	3	MH2 mh2-decomp/src/sub_main/model_setup.c:Model_SetupWithPackEx	0.09	shape 0.17 (53/55 instructions)
@@ -10834,7 +10834,7 @@ f2	game	func_006E8D00	98	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00206F
 f2	game	func_006E8D00	98	twin	1	f2:game:Enemy_WriteActionTargetMsg47	0.40	shape 0.63 (73 instructions); calls 0.43
 f2	game	func_006E8D00	98	twin	2	f2:game:func_006EB9E0	0.37	shape 0.56 (79 instructions); calls 0.43
 f2	game	func_006E8D00	98	twin	3	f2:game:Enemy_WriteAllFieldsMsg	0.37	shape 0.56 (76 instructions); calls 0.43
-f2	game	func_006E8D00	98	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.16	shape 0.04 (3045 instructions); calls 0.72
+f2	game	func_006E8D00	98	other game	1	f1:game:Enemy_WriteMessage (not C)	0.16	shape 0.04 (3045 instructions); calls 0.72
 f2	game	func_006E8E90	143	MH	1	MH2 mh2-decomp/src/game/em_script.c:EmScript_IfGoalPlayerInArc	0.09	shape 0.18 (157/162 instructions)
 f2	game	func_006E8E90	143	MH	2	MH1 mh1-xbox/src/game/em/em_cmd_r09.c:em_cmd_all_pl_same_stage_ck	0.09	shape 0.17 (1/94/103 instructions)
 f2	game	func_006E8E90	143	MH	3	MH2 mh2-decomp/src/game/em_script.c:EmScript_IfPlayerInArea	0.09	shape 0.17 (95/103 instructions)
@@ -10862,7 +10862,7 @@ f2	game	func_006E90D0	128	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/event.
 f2	game	func_006E90D0	128	twin	1	f2:game:func_006EB720	0.40	shape 0.57 (82 instructions); calls 0.60
 f2	game	func_006E90D0	128	twin	2	f2:game:func_006EB9E0	0.39	shape 0.55 (79 instructions); calls 0.60
 f2	game	func_006E90D0	128	twin	3	f2:game:Enemy_WriteAllFieldsMsg	0.38	shape 0.53 (76 instructions); calls 0.60
-f2	game	func_006E90D0	128	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.33	shape 0.05 (3045 instructions); calls 1.00; consts 1.00
+f2	game	func_006E90D0	128	other game	1	f1:game:Enemy_WriteMessage (not C)	0.33	shape 0.05 (3045 instructions); calls 1.00; consts 1.00
 f2	game	func_006E92D0	169	MH	1	MH1 mh1-xbox/src/main/fl/tarpad01.c:tarPADRead	0.14	shape 0.08 (73/74 instructions); consts 1.00
 f2	game	func_006E92D0	169	MH	2	MH1 mh1-xbox/src/main/fl/flpad04_nm.c:flPADACRConf	0.12	shape 0.04 (338/436 instructions); consts 1.00
 f2	game	func_006E92D0	169	MH	3	MH2 mh2-decomp/src/sub_main/menu_util.c:Draw_Icons	0.08	shape 0.16 (63/77 instructions)
@@ -10890,7 +10890,7 @@ f2	game	func_006E9580	133	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/event.
 f2	game	func_006E9580	133	twin	1	f2:game:func_006EB720	0.42	shape 0.60 (82 instructions); calls 0.60
 f2	game	func_006E9580	133	twin	2	f2:game:func_006EB9E0	0.41	shape 0.58 (79 instructions); calls 0.60
 f2	game	func_006E9580	133	twin	3	f2:game:Enemy_WriteAllFieldsMsg	0.37	shape 0.49 (76 instructions); calls 0.60
-f2	game	func_006E9580	133	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.33	shape 0.06 (3045 instructions); calls 1.00; consts 1.00
+f2	game	func_006E9580	133	other game	1	f1:game:Enemy_WriteMessage (not C)	0.33	shape 0.06 (3045 instructions); calls 1.00; consts 1.00
 f2	game	func_006E97A0	173	MH	1	MH1 mh1-xbox/src/main/fl/tarpad01.c:tarPADRead	0.14	shape 0.07 (73/74 instructions); consts 1.00
 f2	game	func_006E97A0	173	MH	2	MH1 mh1-xbox/src/main/fl/flpad04_nm.c:flPADACRConf	0.12	shape 0.04 (338/436 instructions); consts 1.00
 f2	game	func_006E97A0	173	MH	3	MH2 mh2-decomp/src/sub_main/menu_util.c:Draw_Icons	0.08	shape 0.16 (63/77 instructions)
@@ -10918,7 +10918,7 @@ f2	game	func_006E9AD0	117	Capcom	5	DMC3 dmc3-decomp/src/game/SpreadBone.c:func_0
 f2	game	func_006E9AD0	117	twin	1	f2:game:func_006EB9E0	0.29	shape 0.40 (79 instructions); calls 0.43
 f2	game	func_006E9AD0	117	twin	2	f2:game:Enemy_WriteAllFieldsMsg	0.28	shape 0.40 (76 instructions); calls 0.43
 f2	game	func_006E9AD0	117	twin	3	f2:game:func_006EB720	0.28	shape 0.39 (82 instructions); calls 0.43
-f2	game	func_006E9AD0	117	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.27	shape 0.05 (3045 instructions); calls 0.72; consts 1.00
+f2	game	func_006E9AD0	117	other game	1	f1:game:Enemy_WriteMessage (not C)	0.27	shape 0.05 (3045 instructions); calls 0.72; consts 1.00
 f2	game	func_006E9CB0	140	MH	1	MH1 mh1-xbox/src/main/model/f_get.c:model_work_set	0.08	shape 0.15 (48/50 instructions)
 f2	game	func_006E9CB0	140	MH	2	MH2 mh2-decomp/src/sub_main/model_setup.c:Model_SetupWithPack	0.08	shape 0.15 (49/50 instructions)
 f2	game	func_006E9CB0	140	MH	3	MH2 mh2-decomp/src/sub_main/model_setup.c:Model_SetupWithPackEx	0.07	shape 0.15 (53/55 instructions)
@@ -10946,7 +10946,7 @@ f2	game	func_006E9EE0	110	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00206
 f2	game	func_006E9EE0	110	twin	1	f2:game:func_006EB9E0	0.29	shape 0.42 (79 instructions); calls 0.43
 f2	game	func_006E9EE0	110	twin	2	f2:game:Enemy_WriteAllFieldsMsg	0.29	shape 0.41 (76 instructions); calls 0.43
 f2	game	func_006E9EE0	110	twin	3	f2:game:func_006EB720	0.29	shape 0.41 (82 instructions); calls 0.43
-f2	game	func_006E9EE0	110	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.27	shape 0.05 (3045 instructions); calls 0.72; consts 1.00
+f2	game	func_006E9EE0	110	other game	1	f1:game:Enemy_WriteMessage (not C)	0.27	shape 0.05 (3045 instructions); calls 0.72; consts 1.00
 f2	game	func_006EA0A0	133	MH	1	MH1 mh1-xbox/src/main/model/f_get.c:model_work_set	0.08	shape 0.16 (48/50 instructions)
 f2	game	func_006EA0A0	133	MH	2	MH2 mh2-decomp/src/sub_main/model_setup.c:Model_SetupWithPack	0.08	shape 0.16 (49/50 instructions)
 f2	game	func_006EA0A0	133	MH	3	MH2 mh2-decomp/src/sub_main/model_setup.c:Model_SetupWithPackEx	0.08	shape 0.16 (53/55 instructions)
@@ -11113,7 +11113,7 @@ f2	game	func_006EC7E0	82	Capcom	5	DMC3 dmc3-decomp/src/game/stage/StageSetNeedle
 f2	game	func_006EC7E0	82	twin	1	f2:game:Enemy_WriteActionTargetMsg47	0.42	shape 0.66 (73 instructions); calls 0.43
 f2	game	func_006EC7E0	82	twin	2	f2:game:Enemy_WriteAllFieldsMsg	0.28	shape 0.39 (76 instructions); calls 0.43
 f2	game	func_006EC7E0	82	twin	3	f2:game:func_006EB9E0	0.28	shape 0.39 (79 instructions); calls 0.43
-f2	game	func_006EC7E0	82	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.16	shape 0.03 (3045 instructions); calls 0.72
+f2	game	func_006EC7E0	82	other game	1	f1:game:Enemy_WriteMessage (not C)	0.16	shape 0.03 (3045 instructions); calls 0.72
 f2	game	func_006EC930	77	MH	1	MH1 mh1-xbox/src/main/ime/ime_nm.c:raw_newwd	0.06	shape 0.13 (56 instructions)
 f2	game	func_006EC930	77	MH	2	MH1 mh1-xbox/src/main/ime/imed.c:raw_newwd	0.06	shape 0.13 (56 instructions)
 f2	game	func_006EC930	77	MH	3	MH2 mh2-decomp/src/game/em_plesioth.c:EmPlesioth_Status4	0.06	shape 0.12 (59/61 instructions)
@@ -11141,7 +11141,7 @@ f2	game	func_006ECA70	89	Capcom	5	DMC3 dmc3-decomp/src/game/camera/CameraPan.c:f
 f2	game	func_006ECA70	89	twin	1	f2:game:Enemy_WriteActionTargetMsg47	0.41	shape 0.64 (73 instructions); calls 0.43
 f2	game	func_006ECA70	89	twin	2	f2:game:Enemy_WriteAllFieldsMsg	0.28	shape 0.38 (76 instructions); calls 0.43
 f2	game	func_006ECA70	89	twin	3	f2:game:func_006EB9E0	0.27	shape 0.37 (79 instructions); calls 0.43
-f2	game	func_006ECA70	89	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.16	shape 0.03 (3045 instructions); calls 0.72
+f2	game	func_006ECA70	89	other game	1	f1:game:Enemy_WriteMessage (not C)	0.16	shape 0.03 (3045 instructions); calls 0.72
 f2	game	func_006ECBE0	82	MH	1	MH2 mh2-decomp/src/game/em_plesioth.c:EmPlesioth_Status4	0.07	shape 0.13 (59/61 instructions)
 f2	game	func_006ECBE0	82	MH	2	MH2 mh2-decomp/src/sub_main/area_collision.c:Capsule_HitTri	0.05	shape 0.10 (204/223 instructions)
 f2	game	func_006ECBE0	82	MH	3	MH1 mh1-xbox/src/game/em/em33.c:em33_main	0.05	shape 0.10 (148/156 instructions)
@@ -11169,7 +11169,7 @@ f2	game	func_006ECD30	119	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/event.
 f2	game	func_006ECD30	119	twin	1	f2:game:Enemy_WriteActionTargetMsg47	0.35	shape 0.45 (73 instructions); calls 0.60
 f2	game	func_006ECD30	119	twin	2	f2:game:func_006EB720	0.34	shape 0.45 (82 instructions); calls 0.60
 f2	game	func_006ECD30	119	twin	3	f2:game:func_006EB9E0	0.33	shape 0.43 (79 instructions); calls 0.60
-f2	game	func_006ECD30	119	other game	1	f1:game:construct_actor_state_message_by_opcode_and_update_snapshot_candidate (not C)	0.32	shape 0.05 (3045 instructions); calls 1.00; consts 1.00
+f2	game	func_006ECD30	119	other game	1	f1:game:Enemy_WriteMessage (not C)	0.32	shape 0.05 (3045 instructions); calls 1.00; consts 1.00
 f2	game	func_006ECF10	151	MH	1	MH1 mh1-xbox/src/main/fl/tarpad01.c:tarPADRead	0.14	shape 0.08 (73/74 instructions); consts 1.00
 f2	game	func_006ECF10	151	MH	2	MH1 mh1-xbox/src/main/fl/flpad04_nm.c:flPADACRConf	0.12	shape 0.05 (338/436 instructions); consts 1.00
 f2	game	func_006ECF10	151	MH	3	MH2 mh2-decomp/src/game/em_script.c:EmScript_SwitchKindInArea	0.07	shape 0.15 (124/128 instructions)

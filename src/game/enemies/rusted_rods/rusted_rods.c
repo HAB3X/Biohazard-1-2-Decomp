@@ -61,7 +61,7 @@ void RustedRods_SetUpFromParent(DrawObjFull *o) {
     if (o->unk4[0] == 0) {
         o->act[0] = 1;
         o->visible = 1;
-        o->unk1D8 = D_0023A7F4[0];
+        o->unk1D8 = gSharedHitShapes[0];
         start_motion_on_unmarked_tracks(o, 0, 0, 0.0f);
         Actor_SetTrackRestartMarks(o);
     } else {
@@ -69,7 +69,7 @@ void RustedRods_SetUpFromParent(DrawObjFull *o) {
         o->act[0] = 3;
         o->visible = 0;
         o->unk90 = -0x2000;
-        o->unk1D8 = D_0023A7F4[0];
+        o->unk1D8 = gSharedHitShapes[0];
         ((VariantView *)o)->variantA = random_number(2) & 3;
         ((VariantView *)o)->variantB = random_number(0) & 7;
         start_motion_on_unmarked_tracks(o, 1, 0, 0.0f);

@@ -631,7 +631,7 @@ ActorF2 *Enemy_ApplyDeathMsg54(EnemySet *set) {
     a->act[1] = 0;
     a->act[2] = 0;
     a->act[3] = 0;
-    a->hitShape = D_0023A7F4[0];
+    a->hitShape = gSharedHitShapes[0];
     a->hp = -1;
     return a;
 }
