@@ -16,14 +16,11 @@ void * MWSFD_GetAdxtHn__as_MWSFRNA_GetOutVol(MwsfdPly *ply) __asm__("MWSFRNA_Get
 
 extern char D_00221368[];
 
-/* mwSfdGetOutVol in Outbreak: returns the movie's sound volume, or 0 for an invalid player. */
-// src: DW4 src/cri/mwplyprm.c mwPlyGetAdxtHn
-void *mwPlyGetAdxtHn(MwsfdPly *ply) __asm__("mwSfdGetOutVol");
-
 /* Gives the sound player that plays a movie's sound track. 0 with an error report for an invalid player.
    Games: File 1 only.
    Versions: Japanese. */
-void *mwPlyGetAdxtHn(MwsfdPly *ply)  {
+// src: DW4 src/cri/mwplyprm.c mwPlyGetAdxtHn (the same bytes as this function, under the donor's name)
+void *mwSfdGetOutVol(MwsfdPly *ply)  {
     if (!MWSFD_IsEnableHndl(ply)) {
         MWSFSVM_Error(D_00221368 /* "E1122606 mwSfdGetOutVol: handle is invalid." */);
         return 0;
@@ -35,15 +32,12 @@ extern char D_002210D8[];
 
 extern char D_00221108[];
 
-/* mwPlySetVideoCh in Outbreak: chooses the video channel to play. */
-// src: DW4 src/cri/mwplyprm.c mwPlySetAudioCh
-void mwPlySetAudioCh(MwsfdPly *ply, int ch) __asm__("mwPlySetVideoCh");
-
 /* Chooses which of a movie's sound tracks plays (a movie can carry several, such as languages). An invalid player is
    reported as an error, as is a track number the movie does not have.
    Games: File 1 only.
    Versions: Japanese. */
-void mwPlySetAudioCh(MwsfdPly *ply, int ch)  {
+// src: DW4 src/cri/mwplyprm.c mwPlySetAudioCh (the same bytes as this function, under the donor's name)
+void mwPlySetVideoCh(MwsfdPly *ply, int ch)  {
     if (MWSFD_IsEnableHndl(ply) == 0) {
         MWSFSVM_Error(D_002210D8 /* "E2080601 mwPlySetVideoCh: handle is invalid." */);
         return;

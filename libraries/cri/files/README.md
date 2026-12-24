@@ -91,6 +91,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [htci_f2.c](htci_f2.c) | File 2 only | `htci_alloc` |
 | [htci_0_htci_conv_fname.c](htci_0_htci_conv_fname.c) | Both games | `htci_is_bgn_host`, `htci_conv_fname` |
 | [htci_call_errfn_f2.c](htci_call_errfn_f2.c) | File 2 only | `htci_call_errfn` |
-| [obj_0015A2E0.gcc.c](obj_0015A2E0.gcc.c) | Both games | `func_0015A368`, `htCiGetOutputDebugLevel` |
+| [obj_0015A2E0.gcc.c](obj_0015A2E0.gcc.c) | Both games | `htCiSetOutputDebugLevel`, `htCiGetOutputDebugLevel` |
 
 Made by `tools/signs.py`.

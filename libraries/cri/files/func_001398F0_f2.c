@@ -29,14 +29,14 @@ typedef struct {
     /* 0x01 */ Sint8 unk1;
     /* 0x02 */ Sint8 stat;
     /* 0x03 */ Sint8 unk3;
-    /* 0x04 */ Sint32 unk4;
-    /* 0x08 */ Sint32 unk8;
-    /* 0x0C */ Sint32 unkC;
-    /* 0x10 */ Sint32 unk10;
-    /* 0x14 */ Sint32 unk14;
-    /* 0x18 */ Sint32 unk18;
+    /* 0x04 */ Sint32 fsize;
+    /* 0x08 */ Sint32 nsct;
+    /* 0x0C */ Sint32 pos;
+    /* 0x10 */ Sint32 reqsct;
+    /* 0x14 */ Sint32 rdsct;
+    /* 0x18 */ Sint32 buf;
     /* 0x1C */ SRD srd;
-    /* 0x20 */ sceCdlFILE unk20;
+    /* 0x20 */ sceCdlFILE file;
     /* 0x44 */ char pad44[4];
 } DVG_CI_OBJ;
 
@@ -59,14 +59,14 @@ Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence) {
     }
 
     if (whence == 0) {
-        handl->unkC = offset;
+        handl->pos = offset;
     } else if (whence == 2) {
-        handl->unkC = handl->unk8 + offset;
+        handl->pos = handl->nsct + offset;
     } else if (whence == 1) {
-        handl->unkC += offset;
+        handl->pos += offset;
     }
 
-    handl->unk14 = 0;
-    handl->unkC = CLAMP(handl->unkC, 0, handl->unk8);
-    return handl->unkC;
+    handl->rdsct = 0;
+    handl->pos = CLAMP(handl->pos, 0, handl->nsct);
+    return handl->pos;
 }

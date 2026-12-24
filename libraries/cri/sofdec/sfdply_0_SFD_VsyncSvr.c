@@ -10,7 +10,7 @@ void sfply_ChkCondDfl(void);
 /* Starts the decoder's playing part: checks that the table of starting settings is intact.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfdply.c SFD_VsyncSvr
+// src: DW4 src/cri/sfdply.c SFD_VsyncSvr (the same bytes as this function, under the donor's name)
 void SFPLY_Init(void) {
     sfply_ChkCondDfl();
 }

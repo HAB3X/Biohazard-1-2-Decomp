@@ -10,7 +10,7 @@ void SVM_ExecSvrMain(void);
 /* Runs the library's main round once.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C
+// src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C (the same bytes as this function, under the donor's name)
 void func_0012B248(void) {
     SVM_ExecSvrMain();
 }

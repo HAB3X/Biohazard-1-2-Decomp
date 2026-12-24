@@ -39,33 +39,34 @@ void ADXT_VsyncProc(void) {
     ADXT_ExecServer();
 }
 
-/* Puts an ADX header into a sound player's input for a movie's sound track, which arrives without one. A temporary
-   packer
-   writes the header from the track's details and it is copied in. In: `adxt`; `nch`, `sfreq`, `nsmpl`, the track's
-   channels, sampling rate and length.
+/* Puts an ADX header (the short part at the start of an ADX sound file that describes it) into a sound player's input
+   for a movie's sound track, which arrives without one. A temporary packer (the part that turns sound into ADX)
+   writes the header from the track's details into a small pipe (CRI's holder for data on its way between parts), and
+   it is copied in. In: `adxt`, the sound player; `nch`, `sfreq`, `nsmpl`, the track's channels, sampling rate (sound
+   values a second) and length in sound values.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c ADXT_InsertHdrSfa
 void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
-    SfdSj *out[2];
+    SfdSj *in[2];
     SfdSjChunk ckIn;
     SfdSjChunk ckOut;
-    SfdSj *in;
+    SfdSj *out;
     SfdSj *dst;
     AdxEnc *enc;
     /* Step 1. Make a temporary packer with empty inputs and one output pipe. */
     ADXSJE_Init();
-    in = SJRBF_Create(adxt_enc_ibuf, 1024, 0);
-    out[0] = SJMEM_Create(adxt_enc_obuf, 32);
-    out[1] = SJMEM_Create(adxt_enc_obuf + 32, 32);
+    out = SJRBF_Create(adxt_enc_ibuf, 1024, 0);
+    in[0] = SJMEM_Create(adxt_enc_obuf, 32);
+    in[1] = SJMEM_Create(adxt_enc_obuf + 32, 32);
     dst = adxt->sji;
-    enc = ADXSJE_Create(2, out, in);
+    enc = ADXSJE_Create(2, in, out);
     /* Step 2. Give it the track's details and run it one round, which writes the header. */
     ADXSJE_SetConfigSfa(enc, nch, sfreq, nsmpl);
     ADXSJE_Start(enc);
     ADXSJE_ExecServer();
     /* Step 3. Copy the header into the sound player's input. No header, or no room, halts. */
-    in->vtbl->getChunk(in, 1, 1024, &ckIn);
+    out->vtbl->getChunk(out, 1, 1024, &ckIn);
     if (ckIn.len == 0) {
         for (;;) {
         }
@@ -76,13 +77,13 @@ void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
         }
     }
     memcpy(ckOut.data, ckIn.data, ckIn.len);
-    in->vtbl->putChunk(in, 0, &ckIn);
+    out->vtbl->putChunk(out, 0, &ckIn);
     dst->vtbl->putChunk(dst, 1, &ckOut);
     /* Step 4. Free the temporary packer and its pipes. */
     ADXSJE_Stop(enc);
     ADXSJE_Destroy(enc);
-    in->vtbl->destroy(in);
-    out[1]->vtbl->destroy(out[1]);
-    out[0]->vtbl->destroy(out[0]);
+    out->vtbl->destroy(out);
+    in[1]->vtbl->destroy(in[1]);
+    in[0]->vtbl->destroy(in[0]);
     ADXSJE_Finish();
 }

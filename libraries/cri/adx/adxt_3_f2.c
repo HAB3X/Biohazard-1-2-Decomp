@@ -38,10 +38,9 @@ void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
     ADXCRS_Unlock();
 }
 
-/* Puts silent ADX blocks into a sound player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values
-   of one
-   channel; all zeros is silence. It is done in two goes because the input ring's free room may be in two pieces. In:
-   `adxt`; `nch`, the channels; `nsmpl`, how many sound values. Out: how many values of silence went in.
+/* Puts silent ADX blocks into a sound player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values of
+   one channel; all zeros is silence. It is done in two goes because the input ring's free room may be in two pieces.
+   In: `adxt`; `nch`, the channels; `nsmpl`, how many sound values. Out: how many values of silence went in.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence

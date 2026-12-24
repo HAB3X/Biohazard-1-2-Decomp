@@ -11,14 +11,10 @@
 #define ADXSJD_SetDefExtString ADX_SetDecodeSteAsMonoSw
 #include "cri/adxsjd.h"
 
-/* ADXT_SetOutputMono in Outbreak: passes the mono switch, here named str, to ADX_SetDecodeSteAsMonoSw. The donor's
-   ADXT_SetDefKeyString has the same code for a key text. */
-// src: DW4 src/cri/adxt.c ADXT_SetDefKeyString
-void ADXT_SetDefKeyString(char *str) __asm__("ADXT_SetOutputMono");
-
 /* Sets the key text used for scrambled sounds that have none of their own.
    Games: File 1 only.
    Versions: Japanese. */
-void ADXT_SetDefKeyString(char *str)  {
+// src: DW4 src/cri/adxt.c ADXT_SetDefKeyString (the same bytes as this function, under the donor's name)
+void ADXT_SetOutputMono(char *str)  {
     ADXSJD_SetDefExtString(str);
 }

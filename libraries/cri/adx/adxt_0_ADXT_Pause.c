@@ -19,9 +19,8 @@ extern int adxt_time_unit;
 extern char E02080846_ADXT_Pause_parameter_error[];
 
 /* Pauses a sound player or lets it carry on. The game calls it when the sound player opens the pause menu. In:
-   `adxt`; `sw`, 1
-   to pause, 0 to carry on. The sound output is switched and the sound player's clock is held where it stood. A missing
-   player is reported as an error.
+   `adxt`; `sw`, 1 to pause, 0 to carry on. The sound output is switched and the sound player's clock is held where
+   it stood. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Pause

@@ -13,7 +13,7 @@ extern void (*adxb_ac3_setinsjfn)(void *ac3, SfdSj *sj);
 /* Tells an unpacker's AC-3 part which pipe its packed data comes from, when it has such a part.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DW4 src/cri/adxac3.c ADXB_Ac3TermSupply
+// src: DW4 src/cri/adxac3.c ADXB_Ac3TermSupply (the same bytes as this function, under the donor's name)
 void ADXB_SetAc3InSj(AdxbObj *adxb, SfdSj *sj) {
     if (adxb->ac3 != 0) {
         adxb_ac3_setinsjfn(adxb->ac3, sj);

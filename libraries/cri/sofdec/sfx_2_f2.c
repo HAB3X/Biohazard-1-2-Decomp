@@ -12,7 +12,7 @@ int SUD_AnalyTypeInterlace(char *data, int size);
 /* Says whether the present picture's extra data marks it as two woven half-images.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_GetExtFlag
+// src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeInterlace(SfxHn *hn) {
     /* match: a pointer to the pair, so that both words are read from its address */
     int *sud = hn->sud;

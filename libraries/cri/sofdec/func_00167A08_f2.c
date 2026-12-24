@@ -29,7 +29,7 @@ Sint32 SFBUF_RingGetWrite(SFPLY sfd, Sint32 buf_index, SfdBufRingSub* ring_sub);
 /* Says how many bytes can be written to one of a movie decoder's ring areas: its two free pieces added up.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME yBF2f.c SFBUF_RingGetDataSiz
+// src: DECOMPME yBF2f.c SFBUF_RingGetDataSiz (the same bytes as this function, under the donor's name)
 Sint32 SFBUF_RingGetRoomSiz(SFPLY sfd, Sint32 buf_index) {
     SfdBufRingSub ring_sub;
     SFBUF_RingGetWrite(sfd, buf_index, &ring_sub);

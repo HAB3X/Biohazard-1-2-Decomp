@@ -11,7 +11,7 @@
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_GetDrctLvl
+// src: DW4 src/cri/adxt.c ADXT_GetDrctLvl (the same bytes as this function, under the donor's name)
 int ADXRNA_GetOutBalance(Ps2Rna *rna) {
     return 0;
 }
@@ -20,7 +20,7 @@ int ADXRNA_GetOutBalance(Ps2Rna *rna) {
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_GetDrctLvl
+// src: DW4 src/cri/adxt.c ADXT_GetDrctLvl (the same bytes as this function, under the donor's name)
 int ADXRNA_GetBitPerSmpl(void) {
     return PS2RNA_GetBitPerSmpl();
 }

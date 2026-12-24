@@ -11,7 +11,7 @@ int func_001878A0(int port, void *info);
    them. Out: 0 when the card does not answer.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
+// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0 (the same bytes as this function, under the donor's name)
 int func_00186B30(int port, void *info) {
     int result;
     result = func_001878A0(port, info);

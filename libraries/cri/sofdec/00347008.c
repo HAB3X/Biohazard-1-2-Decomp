@@ -9,13 +9,12 @@
    Games: Both games. Versions: Japanese. */
 #define D_004588D8 D_00221550
 #define D_00458900 D_00221578
-#define func_00347160 mwsfsfx_CnvSfxChromaPos
 #include "cri/mwsfd.h"
 #include "cri/globals_2.h"
 
 int mwsfsfx_CnvPictureStructure(MwsfdHn *hn);
 int mwsfsfx_CnvSfxChromaFormat(MwsfdHn *hn);
-int func_00347160(unsigned int flag);
+int mwsfsfx_CnvSfxChromaPos(unsigned int flag);
 
 
 /* Fills in the picture converter's details for one movie picture from what the decoder reported: frame or field
@@ -33,8 +32,8 @@ void mwsfsfx_SetFrmDetail(MwsfdHn *hn, MwsfsfxFrm *sfx) {
     out->w08 = frm->w08;
     out->w0C = frm->w0C;
     out->w10 = frm->w10;
-    out->flagA = func_00347160(frm->flagA);
-    out->flagB = func_00347160(frm->flagB);
+    out->flagA = mwsfsfx_CnvSfxChromaPos(frm->flagA);
+    out->flagB = mwsfsfx_CnvSfxChromaPos(frm->flagB);
 }
 
 
@@ -42,7 +41,7 @@ void mwsfsfx_SetFrmDetail(MwsfdHn *hn, MwsfsfxFrm *sfx) {
    unknown number is reported as an error and treated as a whole frame.
    Games: Both games.
    Versions: Japanese. */
-// src: GODHAND src/cod/00347008.c func_00347080
+// src: GODHAND src/cod/00347008.c func_00347080 (the same bytes as this function, under the donor's name)
 int mwsfsfx_CnvPictureStructure(MwsfdHn *hn) {
     int ret = 3;
 
@@ -68,7 +67,7 @@ int mwsfsfx_CnvPictureStructure(MwsfdHn *hn) {
    converter's. An unknown number is reported as an error and treated as 1.
    Games: Both games.
    Versions: Japanese. */
-// src: GODHAND src/cod/00347008.c func_003470F0
+// src: GODHAND src/cod/00347008.c func_003470F0 (the same bytes as this function, under the donor's name)
 int mwsfsfx_CnvSfxChromaFormat(MwsfdHn *hn) {
     int ret = 1;
 
@@ -88,5 +87,5 @@ int mwsfsfx_CnvSfxChromaFormat(MwsfdHn *hn) {
     return ret;
 }
 
-__attribute__((section(".text.func_00347160")))
-int func_00347160(unsigned int flag);
+__attribute__((section(".text.mwsfsfx_CnvSfxChromaPos")))
+int mwsfsfx_CnvSfxChromaPos(unsigned int flag);

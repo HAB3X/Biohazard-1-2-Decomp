@@ -151,7 +151,7 @@ void adxt_trap_entry(void *object);
    carries on without a gap. In: `object`, the sound player.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70
+// src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70 (the same bytes as this function, under the donor's name)
 void adxt_trap_entry(void *object) {
     ADXTHandle *handle = (ADXTHandle *)object;
     AdxSjdHandle *decoder = handle->decoder;

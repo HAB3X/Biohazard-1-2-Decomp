@@ -25,7 +25,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [sj_mem_0_SJMEM_PutChunk.c](sj_mem_0_SJMEM_PutChunk.c) | Both games | `SJMEM_PutChunk` |
 | [sj_mem_0_SJMEM_Reset.c](sj_mem_0_SJMEM_Reset.c) | Both games | `SJMEM_Reset` |
 | [sj_mem_0_SJMEM_UngetChunk.c](sj_mem_0_SJMEM_UngetChunk.c) | Both games | `SJMEM_UngetChunk` |
-| [sj_mem_1.c](sj_mem_1.c) | Both games | `SJMEM_Error` |
+| [sj_mem_1.c](sj_mem_1.c) | Both games | `SJRBF_Error` |
 | [sj_mem_2_f2.c](sj_mem_2_f2.c) | File 2 only | `func_0013EDF0` |
 | [sj_mem_3_f2.c](sj_mem_3_f2.c) | File 2 only | `func_0013EE40` |
 | [sj_mem_4_f2.c](sj_mem_4_f2.c) | File 2 only | `func_0013E940` |

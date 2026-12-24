@@ -22,7 +22,7 @@ extern void AXRNA_SetOutVol(struct AXRNAHandle *, s32);
 /* Does nothing in the released game.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED80
+// src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED80 (the same bytes as this function, under the donor's name)
 void ADXRNA_ClearBuf(void) {
 }
 
@@ -30,7 +30,7 @@ void ADXRNA_ClearBuf(void) {
    and which is right is not known.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDA4
+// src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDA4 (the same bytes as this function, under the donor's name)
 void ADXRNA_GetSfreq(void) {
     AXRNA_SetBitPerSmpl();
 }
@@ -39,7 +39,7 @@ void ADXRNA_GetSfreq(void) {
    right is not known.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDC4
+// src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDC4 (the same bytes as this function, under the donor's name)
 void ADXRNA_GetOutVol(void) {
     AXRNA_SetOutPan();
 }
@@ -48,7 +48,7 @@ void ADXRNA_GetOutVol(void) {
    not agree, and which is right is not known.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDE4
+// src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDE4 (the same bytes as this function, under the donor's name)
 void ADXRNA_GetOutPan(struct AXRNAHandle *handle, s32 value) {
     AXRNA_SetOutVol(handle, value);
 }

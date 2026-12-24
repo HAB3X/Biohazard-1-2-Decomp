@@ -21,7 +21,7 @@ Sint32 SFX_GetOutZscale(SFX sfx);
 /* Gives the scale applied to a depth movie's depth values. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset
+// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset (the same bytes as this function, under the donor's name)
 Sint32 mwPlyFxGetOutZscale(MWPLY mwply) {
     SFX sfx;
 

@@ -29,8 +29,7 @@ extern Sint32 adxt_tsvr_enter_cnt;
 void adxt_start_sj(ADXT adxt, SJ sj);
 
 /* Starts a sound player reading its sound from a stretch of a disc file. In: `adxt`, the sound player; `fname`,
-   `dir`, the
-   file; `arg3`, where the stretch starts; `file_sct`, its size in blocks.
+   `dir`, the file; `arg3`, where the stretch starts; `file_sct`, its size in blocks.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c adxt_start_stm
@@ -85,9 +84,8 @@ void ADXT_GetTimeSfreq2(ADXT adxt, Sint32* ncount, Sint32* tscale)  {
 
 Sint32 ADXT_GetNumSmplObuf(ADXT adxt, Sint32 chno);
 
-/* Does one round of work for the whole sound library: the decoders, every sound player in use, and the sound
-   output. The
-   library runs it on every screen refresh. If a round is already running, it does nothing.
+/* Does one round of work for the whole sound library: the decoders, every sound player in use, and the sound output.
+   The library runs it on every screen refresh. If a round is already running, it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_ExecServer

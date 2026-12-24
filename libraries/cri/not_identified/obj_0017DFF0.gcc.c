@@ -5,7 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SFX_GetMaxAlpha SFBUF_RingGetRead
-#define func_0017E070 SFBUF_RingGetDataSiz
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sj.h"
 
@@ -13,8 +12,8 @@
    answer is both together. In: `sfd`, the decoder; `index`, which ring.
    Games: Both games; File 1 also has its own copy in obj_0017DFF0.gcc_1_f1.c.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070
-int func_0017E070(void *sfd, int index) {
+// src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070 (the same bytes as this function, under the donor's name)
+int SFBUF_RingGetDataSiz(void *sfd, int index) {
     SfdBufStat stat;
 
     SFX_GetMaxAlpha(sfd, index, &stat);

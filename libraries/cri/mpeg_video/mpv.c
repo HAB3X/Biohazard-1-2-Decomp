@@ -83,8 +83,10 @@ int mpvlib_ChkFatal(void)  {
 void mpvlib_ChkCacheMode(void)  {
 }
 
-/* Adds one address-range bit (0x02000000) to a value when one of the library's switches is on; otherwise gives it back
-   unchanged.
+/* Turns a memory address the picture decoder (MPV, the part of the movie player that unpacks the pictures) was given
+   into the form it works with: when the library's option switch (mpv_lib.optionFlag) is on, 0x02000000 is added to
+   it (one on-off mark, a bit, high in the number); otherwise it comes back unchanged. Nothing in the game calls it.
+   In: `flags`, the address. Out: the address to use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_ConvIix
@@ -95,8 +97,10 @@ int MPVLIB_ConvIix(int flags)  {
     return flags;
 }
 
-/* Adds one address-range bit (0x02000000) to a value when another of the library's switches is on; otherwise gives it
-   back unchanged.
+/* The same as MPVLIB_ConvIix for the decoder's work memory, tested on another switch: when the library has been
+   started (mpv_lib.initFlag is set), 0x02000000 is added to the address; otherwise it comes back unchanged. MPV_Init
+   runs it on the work memory it is given, when a movie starts playing. In: `flags`, the address. Out: the address to
+   use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_ConvOix

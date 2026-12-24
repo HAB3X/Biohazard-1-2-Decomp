@@ -9,7 +9,7 @@ extern int srd_enter_fg;
 /* Says whether the disc reader's round is running right now.
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390
+// src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390 (the same bytes as this function, under the donor's name)
 int func_00137A30(void) {
     return srd_enter_fg;
 }

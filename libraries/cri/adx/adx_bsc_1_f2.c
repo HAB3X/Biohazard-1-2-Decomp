@@ -14,7 +14,7 @@ typedef struct AdxEnc {
    likely: ADXSJE_GetEncPos (medium; reads what ADXSJE_SetEncPos, the next function, writes)
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_800454DC
+// src: FZERO src/dol/adx/adx_bsc.c fn_800454DC (the same bytes as this function, under the donor's name)
 int func_0012FA70(AdxEnc *enc) {
     return enc->encpos;
 }

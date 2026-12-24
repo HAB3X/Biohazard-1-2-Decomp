@@ -9,7 +9,7 @@ extern char *(*mpvhook_fn_GetVersionStr)(void);
 /* Gives the movie picture decoder's version text, or 0 when no decoder is installed.
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358
+// src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358 (the same bytes as this function, under the donor's name)
 char *func_0014FF00(void) {
     if (mpvhook_fn_GetVersionStr) {
         return mpvhook_fn_GetVersionStr();

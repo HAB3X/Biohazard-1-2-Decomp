@@ -131,7 +131,7 @@ void sfxzmv_MakeOrgZTbl(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
    224 to 239 is the farthest, and above that is "infinitely far".
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZ32Tbl
+// src: DW4 src/cri/sfxz.c sfxzmv_MakeOrgZ32Tbl (the same bytes as this function, under the donor's name)
 void sfxzmv_MakeOrgZ32TblByDirect(SfxZHn *zhn, int lo, int hi, unsigned int *tbl) {
     int i;
     if (hi == (int)0x80000000) {

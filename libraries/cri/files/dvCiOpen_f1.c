@@ -25,16 +25,16 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s8 used;
     /* 0x01 */ s8 unk1;
-    /* 0x02 */ s8 unk2;
+    /* 0x02 */ s8 stat;
     /* 0x03 */ s8 unk3;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
+    /* 0x04 */ s32 fsize;
+    /* 0x08 */ s32 nsct;
+    /* 0x0C */ s32 pos;
+    /* 0x10 */ s32 reqsct;
+    /* 0x14 */ s32 rdsct;
+    /* 0x18 */ s32 buf;
     /* 0x1C */ SRD srd;
-    /* 0x20 */ sceCdlFILE unk20;
+    /* 0x20 */ sceCdlFILE file;
     /* 0x44 */ char pad44[4];
 } DVG_CI_OBJ;
 
@@ -87,10 +87,10 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
     }
 
     /* Step 2. Look the file up in the table. */
-    fstate = dvci_get_fstate(fname, &dvg_ci->unk20);
+    fstate = dvci_get_fstate(fname, &dvg_ci->file);
 
     /* Step 3. Not in the table: wait for the drive, then search the disc for the file. */
-    if (dvg_ci->unk20.size == 0) {
+    if (dvg_ci->file.size == 0) {
         dvci_conv_fname(fname, dvg_ci_fname);
 
         if (dvg_ci_dbg_out_lv != 2) {
@@ -101,7 +101,7 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
         sceCdSync(0);
         SRD_SetHistory(0x8301);
 
-        if (dvCiCdSearchFile(&dvg_ci->unk20, dvg_ci_fname) == 0) {
+        if (dvCiCdSearchFile(&dvg_ci->file, dvg_ci_fname) == 0) {
             dvci_call_errfn(NULL, D_0021E838 /* "E0092911:sceCdSearchFile fail.(dvCiOpen)" */);
             dvci_free(dvg_ci);
             return NULL;
@@ -114,19 +114,19 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
 
     /* Step 4. Fill in the record: the size in bytes and in 2,048-byte blocks, position at the start, nothing being
        read. */
-    dvg_ci->unk8 = (dvg_ci->unk20.size + 2048 - 1) / 2048;
+    dvg_ci->nsct = (dvg_ci->file.size + 2048 - 1) / 2048;
     dvg_ci->used = 1;
-    dvg_ci->unk4 = dvg_ci->unk20.size;
-    dvg_ci->unkC = 0;
-    dvg_ci->unk18 = 0;
-    dvg_ci->unk10 = 0;
-    dvg_ci->unk14 = 0;
-    dvg_ci->unk2 = 0;
+    dvg_ci->fsize = dvg_ci->file.size;
+    dvg_ci->pos = 0;
+    dvg_ci->buf = 0;
+    dvg_ci->reqsct = 0;
+    dvg_ci->rdsct = 0;
+    dvg_ci->stat = 0;
     dvg_ci->srd = NULL;
 
     /* A file whose size the table does not know is treated as endlessly long. */
     if (fstate == 1) {
-        dvg_ci->unk8 = 0x7FFFFFFF;
+        dvg_ci->nsct = 0x7FFFFFFF;
     }
 
     return dvg_ci;

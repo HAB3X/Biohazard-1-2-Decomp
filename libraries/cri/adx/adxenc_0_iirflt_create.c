@@ -17,9 +17,8 @@ typedef struct IirFilt {
 
 IirFilt adxsje_iirflt_obj[16] = {0};
 
-/* Finds a free "rebuild" worker among 16. (It rebuilds each sound value the way the sound player will, so the
-   packer can
-   check its work.) Out: the worker, or 0.
+/* Finds a free "rebuild" worker among 16. (It rebuilds each sound value the way the sound player will, so the packer
+   can check its work.) Out: the worker, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_create

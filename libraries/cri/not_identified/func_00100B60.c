@@ -14,7 +14,7 @@ typedef void (*FuncListFn)(void);
    program proper starts. In: `begin`, `end`, the list.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/main/func_00100B60.c FunctionList_CallEach
+// src: SYPHON src/main/func_00100B60.c FunctionList_CallEach (the same bytes as this function, under the donor's name)
 void __initialize_cpp_rts(FuncListFn* begin, FuncListFn* end) {
     FuncListFn* p;
     for (p = begin; p < end; p++) {

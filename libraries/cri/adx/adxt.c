@@ -37,8 +37,7 @@ void ADX_SetDecodeSteAsMonoSw(int sw);
 
 /* Stops a sound player and frees it with everything it made: its sound output, decoder, file reader, file queue,
    pipes and loudness meter. The game calls it when it no longer needs a sound player. A missing player is reported
-      as an
-   error.
+   as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Destroy

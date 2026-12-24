@@ -4,15 +4,13 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00190910.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00180180 SFLIB_SetErr
-#define func_00190950 SFUO_GetWrite
 
-int func_00180180(void *sfd, int err);
+int SFLIB_SetErr(void *sfd, int err);
 
 /* Stands in for a movie-decoder function this version does not support: reports error 0xFF000601.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_00190910.gcc.c func_00190950
-int func_00190950(void *sfd) {
-    return func_00180180(sfd, 0xff000601);
+// src: DMC3 src/lib/cri/misc/obj_00190910.gcc.c func_00190950 (the same bytes as this function, under the donor's name)
+int SFUO_GetWrite(void *sfd) {
+    return SFLIB_SetErr(sfd, 0xff000601);
 }

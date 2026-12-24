@@ -7,24 +7,11 @@
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-/* cygnus-2.96 matched TU. */
-
-/* Forward36CC80_35FD58 -- DEAD-HEAD BOUNDARY DEFECT.
- * The declared span starts 8 B too early; the TRUE entry is 0x0035FD58.
- * This body is BYTE-EXACT over 0x0035FD58..end under cygnus-2.96.
- * score_candidate against the DECLARED span reports a LEN miss of 2 words.
- * Land it only after the boundary moves:
- *   config/symbol_addrs.txt  +  Forward36CC80_35FD58 = 0x0035FD58; // type:func
- *   scripts/resplat.sh
- * The function then carries the name Forward36CC80_35FD58. AFTER the resplat, rename it:
- *   sed -i 's/Forward36CC80_35FD58/Forward36CC80_35FD58/g' <this file>
- * The name is left as Forward36CC80_35FD58 here so the body stays verifiable against
- * today's monolith.
- */
-// src: GODHAND src/cod/0035fd58.c Forward36CC80_35FD58
-int Forward36CC80_35FD58(int *a0) __asm__("SFX_SetALumiPrm");
-
-/* Passes the brightness setting held at entry 12 of a record on to SFXA_SetLumiPrm and returns its result.
+/* Sets the brightness setting of a movie's picture conversion (SFX, the part of the movie player that turns decoded
+   pictures into what the screen shows): it hands the conversion's own part, held at entry 12 of its record, to
+   SFXA_SetLumiPrm. The other three values (CRI's header: the low and high brightness and the mode) pass on untouched in their
+   places, as the original does. In: `a0`, the record.
    Games: Both games.
    Versions: Japanese. */
-int Forward36CC80_35FD58(int *a0) { return SFXA_SetLumiPrm(a0[0xC]); }
+// src: GODHAND src/cod/0035fd58.c Forward36CC80_35FD58 (God Hand's name for the same code)
+int SFX_SetALumiPrm(int *a0) { return SFXA_SetLumiPrm(a0[0xC]); }

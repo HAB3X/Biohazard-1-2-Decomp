@@ -12,7 +12,7 @@ extern void (*m2vapi_GetPicUsr)(M2vObj *hn, char **buf, int *size);
    header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_DetachAhx
+// src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
 void M2V_GetPicUsr(M2vObj *hn, char **buf, int *size) {
     if (m2vapi_GetPicUsr != 0) {
         m2vapi_GetPicUsr(hn, buf, size);

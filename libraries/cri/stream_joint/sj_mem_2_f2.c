@@ -13,7 +13,7 @@ int scePrintf(const char *format, ...);
    that for developers.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/sj_mem.c fn_80057D60
+// src: FZERO src/dol/adx/sj_mem.c fn_80057D60 (the same bytes as this function, under the donor's name)
 void func_0013EDF0(void) {
     scePrintf(f2_D_002261E0 /* "PS2RNA_ClearOverflow: not implemented\n" */);
 }

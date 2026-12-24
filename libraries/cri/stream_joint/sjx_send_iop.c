@@ -36,7 +36,7 @@ extern SjxObj sjx_obj[SJX_MAX_OBJ];
 /* Fills in the next message with the waiting stretches of all pipe links, up to 128. The same code as sjx_sndcbf.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sjx.c sjx_sndcbf
+// src: DW4 src/cri/sjx.c sjx_sndcbf (the same bytes as this function, under the donor's name)
 void sjx_sndcbf_iop(void *obj, void *buf, int size) {
     SjxList *list = buf;
     SjxObj *sjx;

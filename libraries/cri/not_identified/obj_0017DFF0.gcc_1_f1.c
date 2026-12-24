@@ -5,7 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define SFX_GetMaxAlpha SFBUF_RingGetWrite
-#define func_0017E070 SFBUF_RingGetFreeSiz
 
 typedef struct {
     int data;
@@ -18,8 +17,8 @@ void SFX_GetMaxAlpha(int sfd, int bufno, Piece *pieces);
    answer is both together. In: `sfd`, the decoder; `index`, which ring.
    Games: File 1 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070
-int func_0017E070(int sfd, int bufno) {
+// src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070 (the same bytes as this function, under the donor's name)
+int SFBUF_RingGetFreeSiz(int sfd, int bufno) {
     Piece pieces[4];
 
     SFX_GetMaxAlpha(sfd, bufno, pieces);

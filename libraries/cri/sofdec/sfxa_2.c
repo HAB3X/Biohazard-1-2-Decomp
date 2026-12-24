@@ -11,7 +11,7 @@ void sfxzmv_InitLibWork(void);
 /* Starts the depth part of the converter library.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfxa.c SFXA_Init
+// src: DW4 src/cri/sfxa.c SFXA_Init (the same bytes as this function, under the donor's name)
 void SFXZ_Init(void) {
     sfxzmv_InitLibWork();
 }

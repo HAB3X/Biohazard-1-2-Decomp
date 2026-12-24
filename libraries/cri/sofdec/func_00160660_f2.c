@@ -20,7 +20,7 @@ void SFD_SetSpeed(void *sfd, Sint32 speed);
 /* Sets how fast a movie plays. An invalid player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset
+// src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset (the same bytes as this function, under the donor's name)
 void mwPlySetSpeed(MWPLY mwply, Sint32 speed) {
     void *sfd;
 

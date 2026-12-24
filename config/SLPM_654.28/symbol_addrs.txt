@@ -10875,8 +10875,8 @@ set_ADXT_seamless_next_header_scan_flag = 0x00132E88; // type:func
 configure_idle_ADX_predictor_mono_input_count_and_output_candidate = 0x00134CE0; // type:func
 // src: MH1-SYM 0x0020FDF0
 ps2rna_sndcbf = 0x0013DD40; // type:func
-// src: COMMUNITY unverified community label (probable)
-initialize_remote_PS2RNA_service_through_RPC_0c_candidate = 0x0013E2D8; // type:func
+// src: MH1-SYM 0x002103D8 (the same place in CRI's ps2_rna.c, between PS2RNA_RestoreIopSnd and PS2RNA_FinishIopSnd; it sends request 12, FinishIopSnd 13)
+PS2RNA_InitIopSnd = 0x0013E2D8; // type:func
 // src: COMMUNITY unverified community label (probable)
 set_PS2RNA_volume_clamped = 0x0013ED78; // type:func
 // src: COMMUNITY unverified community label (probable)

@@ -116,7 +116,7 @@ void SFX_GetTagInf(SfxHn *hn, char **data, int *size) {
 /* Says whether the present picture's extra data marks it as stored in two separate half-images.
    Games: Both games; File 2 also has its own copy in sfx_f2.c.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_GetExtFlag
+// src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeDivField(SfxHn *hn) {
     int *sud = hn->sud; /* match: both words are read through a pointer to the pair. */
 

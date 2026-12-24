@@ -7,9 +7,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#ifdef VERSION_F2   /* File 2 keeps its earlier name for this one: m2vlib calls it by it */
-#define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
-#endif
 #define mpvhook_fn_Init m2vapi_Init
 #define mpvhook_fn_Finish m2vapi_Finish
 #define mpvhook_fn_Create m2vapi_Create

@@ -20,8 +20,7 @@ extern Sint32 adxt_fssvr_enter_cnt;
 
 /* Does one round of the sound library's file work, in this order: the file readers, the file layer, the disc reader,
    the file layer again, the file readers again, and the open files. If a round is already running, it does nothing.
-      A counter notes how far the round has got, for
-   finding hangs.
+   A counter notes how far the round has got, for finding hangs.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_fsvr.c ADXT_ExecFsSvr

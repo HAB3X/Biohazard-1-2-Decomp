@@ -21,7 +21,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [dvci_1.c](dvci_1.c) | Both games | `MPS_GetVersionStr` |
 | [func_00BD9840.c](func_00BD9840.c) | Both games | `MPVM2V_Finish` |
 | [func_00BD9840_1.c](func_00BD9840_1.c) | Both games | `MPVM2V_Create`, `MPVM2V_Destroy` |
-| [m2verr.c](m2verr.c) | Both games | `M2VERR_Init`, `M2VERR_InitErrInf`, `M2V_SetErrFunc`, `M2V_GetErrInf`, `M2VERR_SetCode` and 1 more |
+| [m2verr.c](m2verr.c) | Both games | `M2VERR_Init`, `M2VERR_InitErrInf`, `m2v_SetErrFunc`, `m2v_GetErrInf`, `M2VERR_SetCode` and 1 more |
 | [m2verr_f2.c](m2verr_f2.c) | File 2 only | `m2v_SetErrFunc`, `m2v_GetErrInf` |
 | [m2verr_1.c](m2verr_1.c) | Both games | `MPVERR_Init`, `MPVERR_InitErrInf` |
 | [m2vget.c](m2vget.c) | Both games | `m2v_GetBitRate`, `m2v_GetVbvBufSiz`, `m2v_GetLinkFlg`, `copy_M2V_pic_attributes_checked` |
@@ -61,7 +61,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [mpvapi_0_MPV_SkipFrm.c](mpvapi_0_MPV_SkipFrm.c) | Both games | `MPV_SkipFrm` |
 | [mpvapi_0_MPV_SkipFrmSj.c](mpvapi_0_MPV_SkipFrmSj.c) | Both games | `m2v_SkipFrm` |
 | [mpvapi_0_mpv_CallErrFn_f1.c](mpvapi_0_mpv_CallErrFn_f1.c) | File 1 only | `mpv_CallErrFn` |
-| [mpvapi_0_mpv_InitLibErr_f1.c](mpvapi_0_mpv_InitLibErr_f1.c) | File 1 only | `mpv_InitLibErr` |
+| [mpvapi_0_mpv_InitLibErr_f1.c](mpvapi_0_mpv_InitLibErr_f1.c) | File 1 only | `PS2RNA_ClearOverflow` |
 | [mpvapi_0_mpv_ReportError.c](mpvapi_0_mpv_ReportError.c) | Both games | `MPVERR_SetCode` |
 | [mpvhdr.c](mpvhdr.c) | Both games | `mpvhdec_GetCurDelim`, `MPV_DecodePicAtr`, `MPVHDEC_GoNextDelim`, `MPV_GoNextDelimSj`, `MPV_MoveChunk` |
 | [mpvhdr_scan.c](mpvhdr_scan.c) | Both games | `MPV_SetUsrSj`, `MPV_GetPicUsr`, `MPV_DecodePicAtrSj`, `mpvhdec_GetCodec`, `mpvhdec_AnalyUd` and 9 more |

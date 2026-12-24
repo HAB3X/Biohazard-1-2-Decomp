@@ -76,8 +76,9 @@ extern char D_002242D8[];
 
 void cvFsError(const char *msg);
 
-/* Starts a write on an open file. In: `hdl`; `nsct`, how many blocks; `buf`, the data. Out: how many blocks the device
-   took on, or 0 on an error (reported).
+/* Starts a write on an open file. In: `cvfs`, the open file; `nsct`, how many blocks (sectors, 2,048 bytes each);
+   `buf`, the data. Out: how many blocks the device took on, or 0 on an error (reported on the debug console, a
+   developer's screen; the two texts are in f2_D_002242B8 and D_002242D8, named by two different games' lists).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME iaKiB.c cvFsReqWr

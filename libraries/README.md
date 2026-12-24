@@ -63,6 +63,7 @@ parts (IOP, DMA, VU0, VU1, GS and so on) are in [docs/GLOSSARY.md](../docs/GLOSS
 | Shift-JIS, JIS | the two usual ways of numbering Japanese characters; Shift-JIS uses one byte for Latin letters and two for kana and kanji |
 | packed item (BER, DER, ASN.1) | the standard layout certificates and keys are stored in: a tree of items, each with a kind number, a length and contents |
 | scramble, unscramble (encrypt, decrypt) | turning data into a form only the key holder can read, and back |
+| error code (0xFF......) | CRI's movie libraries report a fault as one number starting 0xFF, sent to the error function and shown only on the debug console. The next byte names the part: 0x00, the movie player (Sofdec, SFD_ functions); 0x02, the stream splitter (MPS); 0x03, the MPEG-2 picture decoder (M2V). The last two bytes number the check inside that part, in the order CRI wrote them. No player ever sees these |
 | match: note | a note for programmers on why a line is spelled oddly: only that spelling rebuilds the game's exact machine code |
 
 ## Copies in several programs

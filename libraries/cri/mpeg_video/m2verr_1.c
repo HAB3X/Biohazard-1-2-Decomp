@@ -21,7 +21,7 @@ void MPVERR_Init(void) {
 /* Empties an error record: no error function, no error number.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2verr.c M2VERR_InitErrInf
+// src: DW4 src/cri/m2verr.c M2VERR_InitErrInf (the same bytes as this function, under the donor's name)
 void MPVERR_InitErrInf(M2vErrInf *inf) {
     inf->func = 0;
     inf->obj = 0;

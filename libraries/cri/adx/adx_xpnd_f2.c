@@ -36,7 +36,7 @@ extern void *memset(void *destination, int value, unsigned long size);
 /* Starts the workers that expand packed ADX data: clears all 16 records.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_xpnd.c fn_8004E4AC
+// src: FZERO src/dol/adx/adx_xpnd.c fn_8004E4AC (the same bytes as this function, under the donor's name)
 void ADXPD_Init(void) {
     memset(adxpd_obj, 0, sizeof(adxpd_obj));
 }

@@ -108,8 +108,7 @@ void ADXSTM_EntryEosFunc(AdxStmObj *stm, void (*func)(void *obj), void *obj) {
 }
 
 /* Gives a file reader's two limits in bytes: a fill level (a read starts only while the pipe holds less than this),
-   and the
-   most one read takes. Out: 1.
+   and the most one read takes. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetBufSize
@@ -120,8 +119,7 @@ int ADXSTM_GetBufSize(AdxStmObj *stm, int *min, int *max) {
 }
 
 /* Sets a file reader's two limits in bytes: a fill level (a read starts only while the pipe holds less than this),
-   and the
-   most one read takes. Out: 1.
+   and the most one read takes. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetBufSize

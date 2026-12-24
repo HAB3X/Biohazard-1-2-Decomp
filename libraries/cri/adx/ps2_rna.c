@@ -91,7 +91,9 @@ void ps2rna_rcvcbf(void* object, void* arg1, Sint32 arg2)  {
     }
 }
 
-/* Tells the second processor's sound program to shut down.
+/* Tells the second processor's sound program (the console's smaller chip, which plays the sound) to shut down:
+   request 13. PS2RNA_Finish runs it when the last user of the sound output stops; PS2RNA_InitIopSnd (ps2_rna_scan2.c)
+   sends 12 at start-up.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd

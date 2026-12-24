@@ -12,7 +12,7 @@ void SVM_ExecSvrUsrVsync(void);
 /* Runs the game's screen-refresh round once.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C
+// src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C (the same bytes as this function, under the donor's name)
 void func_0012B200(void) {
     SVM_ExecSvrUsrVsync();
 }
@@ -20,7 +20,7 @@ void func_0012B200(void) {
 /* Gives how many times over the sound library's lock is held now.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2B348
+// src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2B348 (the same bytes as this function, under the donor's name)
 int func_0012BA68(void) {
     return adxm_lock_level;
 }

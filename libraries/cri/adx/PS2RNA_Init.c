@@ -5,7 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
 #define PS2RNA_WORK_SIZE 0x8D0
 #define NULL 0
 

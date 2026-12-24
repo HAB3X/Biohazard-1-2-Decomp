@@ -4,34 +4,30 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00188F90.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00188418 viBufBeginPut
-#define func_00188508 viBufEndPut
-#define func_00188FF8 sfmpvp_PutVibuf
-#define func_00189390 copy2area
 
 typedef struct SfdIpuStream SfdIpuStream;
 
 #define UNCACHED(addr) ((char *)(((int)(addr) & 0xfffffff) | 0x20000000))
 
-void func_00188418(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize);
-void func_00188508(SfdIpuStream *stream, int bytes);
-int func_00189390(char *buf, int size, char *dst, int cap, char *src, int len, char *data, int dataLen);
+void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize);
+void viBufEndPut(SfdIpuStream *stream, int bytes);
+int copy2area(char *buf, int size, char *dst, int cap, char *src, int len, char *data, int dataLen);
 
 /* Copies bytes of movie data into the free part of the ring area that feeds the movie chip, writing straight to memory
    and not through the processor's fast copy. In: `stream`, the ring; `src`, `len`. Out: `len` when copied, 0 when it
    does not fit.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_00188F90.gcc.c func_00188FF8
-int func_00188FF8(SfdIpuStream *stream, char *src, int len) {
+// src: DMC3 src/lib/cri/misc/obj_00188F90.gcc.c func_00188FF8 (the same bytes as this function, under the donor's name)
+int sfmpvp_PutVibuf(SfdIpuStream *stream, char *src, int len) {
     char *first;
     int firstSize;
     char *second;
     int secondSize;
     int bytes;
 
-    func_00188418(stream, &first, &firstSize, &second, &secondSize);
-    bytes = func_00189390(UNCACHED(first), firstSize, UNCACHED(second), secondSize, src, len, 0, 0);
-    func_00188508(stream, bytes);
+    viBufBeginPut(stream, &first, &firstSize, &second, &secondSize);
+    bytes = copy2area(UNCACHED(first), firstSize, UNCACHED(second), secondSize, src, len, 0, 0);
+    viBufEndPut(stream, bytes);
     return bytes;
 }

@@ -4,14 +4,12 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014AAA0.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00141AA0 ADXB_RestoreSnapshot
-#define func_0014AC28 ADXSJD_RestoreSnapshot
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
 /* Saves the state of an ADX decoder's unpacker.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28
-void func_0014AC28(AdxSjdObj *sjd) {
-    func_00141AA0(sjd->adxb);
+// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28 (the same bytes as this function, under the donor's name)
+void ADXSJD_RestoreSnapshot(AdxSjdObj *sjd) {
+    ADXB_RestoreSnapshot(sjd->adxb);
 }

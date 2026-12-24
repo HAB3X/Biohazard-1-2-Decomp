@@ -22,7 +22,7 @@ Sint32 SFX_GetCompoMode(SFX sfx);
    an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset
+// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset (the same bytes as this function, under the donor's name)
 Sint32 mwPlyFxGetCompoMode(MWPLY mwply) {
     SFX sfx;
 

@@ -10,7 +10,7 @@ int func_00187A78(int port);
 /* Passes a memory card slot straight on to func_00187A78 and returns the answer (the reply to card request 4).
    Games: File 2 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
+// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0 (the same bytes as this function, under the donor's name)
 int func_00186B50(int port) {
     int result;
     result = func_00187A78(port);

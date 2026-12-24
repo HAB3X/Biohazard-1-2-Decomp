@@ -97,7 +97,7 @@ int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
    pipe to the decoder again.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsst.c MWSST_Restart
+// src: DW4 src/cri/mwsfsst.c MWSST_Restart (the same bytes as this function, under the donor's name)
 void MWSST_Reset(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
     void *sfd = ply->sfd;

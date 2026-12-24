@@ -243,7 +243,7 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
+// src: DW4 src/cri/adxau.c ADXB_ExecOneAu8 (the same bytes as this function, under the donor's name)
 void ADXB_ExecOneAiff8(AdxbObj *adxb) {
     AdxDecPara *buf;
     unsigned char *src;

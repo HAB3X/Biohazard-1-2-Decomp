@@ -44,7 +44,7 @@ int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm) {
    first, and where the colour points sit.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsffrm.c mwply_SetPicInf, the same copy from DW4's own frame layout
+// src: DW4 src/cri/mwsffrm.c mwply_SetPicInf, the same copy from DW4's own frame layout (the same bytes as this function, under the donor's name)
 void mwsffrm_SaveFrmDetail(MwsfdPly *ply, SfdFrameInfo *frm) {
     MwsfdPicInf *pic = &ply->pic;
 

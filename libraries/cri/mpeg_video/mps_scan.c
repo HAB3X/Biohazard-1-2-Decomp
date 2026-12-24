@@ -14,10 +14,13 @@
 
 extern MpsWork *mps_work;
 
-/* Copies out the last "pack" header a stream splitter read: the header that carries the file's clock and data rate.
-   Out: 0; a record that is not a valid splitter is reported as error 0xFF020201.
-   matching construct: hand search — returns the validation result on the success path (keeps it live in v0,
-   so the copy uses v1/a0); the error path returns no value, as in the implicit-int original
+/* Copies out the last "pack" header a stream splitter read. (A movie file is a stream of small packs of picture and
+   sound data; the stream splitter sorts them out. A pack header carries the movie's clock, the time the pack belongs
+   to, and the data rate.) In: `mps`, the splitter; `out`, where to put the header. Out: 0. A record that is not a
+   valid splitter is reported as error 0xFF020201 (CRI's code for "bad splitter record"), and then the answer is
+   whatever was left in place: the code gives no value on that path.
+   match: a note for programmers: the success path returns the check's result, and the error path returns nothing,
+   as the original did.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_GetPackHd
@@ -144,12 +147,13 @@ int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kin
     return ret;
 }
 
-/* Reads a "pack" header of a movie file: the file's clock at this point (a 33-bit count, of which bits 32 to 1 are
-   kept) and the data rate. It also notes whether the file is in the older MPEG-1 layout. In: `out`, where to put the
-   values; `p`, the header; `len`, where to put its length (12).
+/* Reads a "pack" header of a movie file (see MPS_GetPackHd): the movie's clock at this point and the data rate. The
+   clock is a 33-bit count (too big for one 32-bit number); the code keeps its upper 31 bits, the count divided by 4.
+   It also notes in scr[0] whether the file is in the older MPEG-1 layout (1) or MPEG-2 (0), the two video standards
+   CRI's player reads. In: `out`, where to put the values; `p`, the header; `len`, where to put its length (12 bytes).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePack
+// src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePack (the same bytes as this function, under the donor's name)
 void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
     unsigned int cur, nxt;
     int bit;
@@ -178,7 +182,7 @@ void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
    to put its length.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpsdmx.c mpsdmx_ParseSysHd
+// src: DW4 src/cri/mpsdmx.c mpsdmx_ParseSysHd (the same bytes as this function, under the donor's name)
 void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
     unsigned int cur, nxt;
     int bit;
@@ -216,7 +220,7 @@ void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
    length field is 16 bits wide, otherwise 32.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePes
+// src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePes (the same bytes as this function, under the donor's name)
 void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
     unsigned int cur, nxt;
     int bit;
@@ -331,7 +335,7 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
    where to put which kinds were seen. Out: 0, or error 0xFF020301 for a record that is not a valid splitter.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpsdmx.c MPS_DecHd and mpsdmx_Decode
+// src: DW4 src/cri/mpsdmx.c MPS_DecHd and mpsdmx_Decode (the same bytes as this function, under the donor's name)
 int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, MpsScKind *flags) {
     int size;
     int kinds;

@@ -1,15 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* BOTH GAMES | libraries > cri > not identified > func_0016BF90.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/middleware/cri/cri_cvfs/func_0016BF90.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0016A550 cvFsError
-#define func_0016A8B0 getDevice
-#define func_0016BF90 cvFsAddVolumeEx
 
 extern enum CvFsOptCode {
     CVFS_OPT_SET_CUR_VOLUME = 1,
@@ -79,32 +75,34 @@ const char D_0021DE40[] = "cvFsAddVolumeEx #1:illegal device name";
 const char D_0021DE68[] = "cvFsAddVolumeEx #2:illegal volume name";
 const char D_0021DE90[] = "cvFsAddVolumeEx #3:illegal image handle";
 const char D_0021DEB8[] = "cvFsAddVolumeEx #3:device not found";
-extern void func_0016A550(const char *msg);
-extern CvFsVtbl *func_0016A8B0(const char *devname);
+extern void cvFsError(const char *msg);
+extern CvFsVtbl *getDevice(const char *devname);
 
-/* Adds a volume to a device (CRI's cvFsAddVolume, by its error texts). In: `devname`; `volume`, the volume's name;
-   `image`, the volume; `option`. Out: the device's result, or -1 on an error (reported).
+/* Adds a volume to a device. (A volume is a named file archive or disc image a device reads files from; CRI's file system can hold several.) It sends the device request 2 (CVFS_OPT_ADD_VOLUME) with
+   the three values below. In: `devname`, the device's name; `volume`, the volume's name; `image`, the volume itself
+   (the archive in memory); `option`, a value passed on to the device as it is. Out: the device's answer; -1 on an
+   error (reported on the debug console) or when the device has no function for requests.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/middleware/cri/cri_cvfs/func_0016BF90.c func_0016BF90
-int func_0016BF90(const char *devname, const char *volume, void *image, int option) {
+// src: PES6 src/middleware/cri/cri_cvfs/func_0016BF90.c func_0016BF90 (the same bytes as this function, under the donor's name)
+int cvFsAddVolumeEx(const char *devname, const char *volume, void *image, int option) {
     CvFsOptPrm arg;
     CvFsVtbl *vtbl;
     if (devname == 0) {
-        func_0016A550(D_0021DE40);
+        cvFsError(D_0021DE40);
         return -1;
     }
     if (volume == 0) {
-        func_0016A550(D_0021DE68);
+        cvFsError(D_0021DE68);
         return -1;
     }
     if (image == 0) {
-        func_0016A550(D_0021DE90);
+        cvFsError(D_0021DE90);
         return -1;
     }
-    vtbl = func_0016A8B0(devname);
+    vtbl = getDevice(devname);
     if (vtbl == 0) {
-        func_0016A550(D_0021DEB8);
+        cvFsError(D_0021DEB8);
         return -1;
     }
     memset(&arg, 0, sizeof(arg));

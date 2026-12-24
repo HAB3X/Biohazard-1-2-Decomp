@@ -1,51 +1,48 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -g
 /* BOTH GAMES | libraries > cri > not identified > func_0016C228.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/middleware/cri/cri_cvfs/func_0016C228.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define func_0016A550 cvFsError
-#define func_0016A8B0 getDevice
-#define func_0016C228 cvFsSetDefVol
 #include "http/types_5.h"
 
 void func_001C48E8__as_memset(s32 *, s32, s32) __asm__("memset");
 
 extern u8 D_0021DFE0[], D_0021E008[], D_0021E030[];
 
-extern void func_0016A550(u8 *);
+extern void cvFsError(u8 *);
 
-extern u8 *func_0016A8B0(s32);
+extern u8 *getDevice(s32);
 
 extern void func_001C48E8__as_memset(s32 *, s32, s32);
 
-/* Sends request 6 about a named volume to a device. What request 6 does is not shown here. In: `a`, the device's name;
-   `b`, the volume's name. Errors are reported.
+/* Sets a device's default volume, the one it reads files from when a name gives none. (A volume is a named file archive or disc image a device reads files from; CRI's file system can hold several.) It sends the
+   device request 6 (CVFS_OPT_SET_DEF_VOL) with the volume's name in the second of five values. In: `devname`, the
+   device's name; `volname`, the volume's name. Errors are reported on the debug console (a developer's screen).
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/middleware/cri/cri_cvfs/func_0016C228.c func_0016C228
-void func_0016C228(s32 a, s32 b)  {
+// src: PES6 src/middleware/cri/cri_cvfs/func_0016C228.c func_0016C228 (the same bytes as this function, under the donor's name)
+void cvFsSetDefVol(s32 devname, s32 volname)  {
     s32 buf[5];
-    u8 *o;
-    if (a == 0) {
-        func_0016A550(D_0021DFE0);
+    u8 *dev;
+    if (devname == 0) {
+        cvFsError(D_0021DFE0);
         return;
     }
-    if (b == 0) {
-        func_0016A550(D_0021E008);
+    if (volname == 0) {
+        cvFsError(D_0021E008);
         return;
     }
-    o = func_0016A8B0(a);
-    if (o == 0) {
-        func_0016A550(D_0021E030);
+    dev = getDevice(devname);
+    if (dev == 0) {
+        cvFsError(D_0021E030);
         return;
     }
     func_001C48E8__as_memset(buf, 0, 20);
-    buf[1] = b;
-    if (*(void **)(o + 0x60) != 0)
-        ((void (*)(s32 *, s32, s32, s32)) * (void **)(o + 0x60))(buf, 6, 0, 0);
+    buf[1] = volname;
+    if (*(void **)(dev + 0x60) != 0)
+        ((void (*)(s32 *, s32, s32, s32)) * (void **)(dev + 0x60))(buf, 6, 0, 0);
 }

@@ -13,8 +13,7 @@ extern char E8101208_ADXT_SetOutPan_parameter_error[];
 extern char E02080870_ADXT_SetOutBalance_parameter_error[];
 
 /* Sets how far left or right one of a sound player's channels plays. In: `adxt`; `ch`, the channel; `pan`, -15
-   (left) to
-   15 (right). A missing player is reported as an error, as is a channel the sound player does not have.
+   (left) to 15 (right). A missing player is reported as an error, as is a channel the sound player does not have.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutPan
@@ -38,8 +37,7 @@ void ADXT_SetOutPan(AdxtObj *adxt, int ch, int pan) {
 }
 
 /* Passes a left-right balance on to a sound player's sound output and keeps what that reports back, which on this
-   console
-   is always 0. A missing player is reported as an error.
+   console is always 0. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutBalance

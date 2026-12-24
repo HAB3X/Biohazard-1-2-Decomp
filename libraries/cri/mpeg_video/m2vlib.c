@@ -8,9 +8,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#ifdef VERSION_F2   /* File 2's name for this one */
-#define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
-#endif
 #include "cri/m2v.h"
 #include "cri/string_2.h"
 #include "cri/mpv.h"
@@ -145,9 +142,11 @@ void m2v_Destroy(M2vObj *hn)  {
 void M2V_MbCbFn(void)  {
 }
 
-/* Sets one of a movie header reader's numbered settings, each of which is a function. With no reader given, the
-   setting is changed for the library and every reader in use. In: `hn`, the reader or 0; `no`, which setting; `fn`.
-   Setting 8 with no function gets the stand-in. A record that is not a valid reader is an error (0xFF030202).
+/* Sets one of a movie decoder's numbered hooks: functions the decoder runs at set moments while it unpacks a picture
+   (a picture is the movie's frame). With no decoder given, the hook is changed for the library and every decoder in
+   use. The movie player runs it while it sets up a movie. In: `hn`, the decoder's record, or 0; `no`, which hook (0
+   to 15); `fn`, the function, or 0 for none. Hook 8, run for each block of a picture, gets mpvhook_MbCbFn when 0 is
+   given. A record that is not a valid decoder is reported as error 0xFF030202 (CRI's code for "bad decoder record").
    Games: Both games; File 2 also has its own copy in m2vlib_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond

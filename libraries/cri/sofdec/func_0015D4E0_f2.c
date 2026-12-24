@@ -19,7 +19,7 @@ Sint32 MWSFD_GetFrmSync(MWPLY mwply);
 /* Gives a movie player's setting for what its pictures keep time with. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME QxXsS.c mwPlyGetAdxtHn
+// src: DECOMPME QxXsS.c mwPlyGetAdxtHn (the same bytes as this function, under the donor's name)
 Sint32 mwPlyGetFrmSync(MWPLY mwply) {
     if (!MWSFD_IsEnableHndl(mwply)) {
         MWSFSVM_Error(f2_D_002274A0 /* "E2010801: mwPlyGetFrmSync: handle is invalid." */);

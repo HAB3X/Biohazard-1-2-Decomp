@@ -24,10 +24,12 @@ int cvFsLoadDirInfo(const char *path, void *work, int nfile) {
     if (devname[0] == 0) {
         getDefDev(devname);
         if (devname[0] == 0) {
+            /* @bug: the error text is cvFsIsExistFile's, not this function's (CRI copied the step). */
             cvFsError(cvFsIsExistFile_2_illegal_device_name);
             return 0;
         }
     }
+    /* The device name is put in front of fname, but fname is not used after this: the device gets `path`. */
     addDevName(devname, fname);
     vtbl = getDevice(devname);
     if (vtbl != 0 && vtbl->load_dir_info != 0) {

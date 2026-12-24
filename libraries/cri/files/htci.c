@@ -197,7 +197,8 @@ int htci_is_exec_hn_one(HtCiFile *h)  {
 }
 
 /* When a read reaches past the end of a file on the developer's computer, fills the part of the memory beyond the
-   file's end with zeros, so no stale data is left there. In: `h`, the file; `nsct`, the blocks asked for.
+   file's end with zeros, so no stale data is left there. A block is 2,048 bytes (<< 11 is times 2,048). In: `h`, the
+   file; `nsct`, not used: the code takes the count of blocks asked for from h->req.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_zero_padding
@@ -318,8 +319,10 @@ int htCiGetFileSize(const char *fname)  {
 
 long htCiGetFileSize64(const char *fname);
 
-/* Finds the size of an open file on the developer's computer by moving to its end and reading the position. Out: the
-   size, 0 on failure.
+/* Finds the size of an open file on the developer's computer: it moves to the file's start, then to its end, and the
+   place reached is the size. SRD_SceLseek's last value says what a move counts from: 0 the start, 2 the end. The
+   SRD_SetHistory numbers mark each step for a developer chasing a stuck read. In: `fd`, the file number. Out: the size,
+   0 on failure.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_fsize_opened
@@ -805,9 +808,14 @@ int open_file_all(char *buf, int n);
 extern char D_0021EDD8[], D_0021EE00[], D_0021EE20[], D_0021EE38[];
 extern int htg_ci_dbg_out_lv;
 
-/* Opens the files named in the device's table of known files, up to 13, and stores each one's file number and size in
-   the table, so that later opens are instant. In: `buf`, the table; `n`, how many names. Out: how many were opened.
-   Failures are printed for developers.
+/* Opens the files named in the developer's-computer device's table of known files, up to 13, and stores each one's
+   file number (the number later reads name it by) and size in the table, so later opens can skip the slow open. In:
+   `buf`, the table; `n`, how many names. Out: how many were opened. Failures are printed on the debug console, a
+   developer's screen no player sees. The game runs it only when files come from a developer's computer, not from
+   the disc.
+   SRD_SetHistory notes a place number before and after each slow call (0x6600 and 0x6601 around the first open, 0x6800
+   and 0x6801 around the close, 0x6700 and 0x6701 around the second open), so a developer can see where a stuck read
+   stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c open_file_all
@@ -844,7 +852,9 @@ int open_file_all(char *buf, int n) {
             continue;
         }
         /* Store the file number and measure the size. Then the file is closed and opened again in the device's working
-           mode. */
+           mode (htci_open_mode).
+           @bug: the second open's file number is thrown away, so the table keeps the number of the file just closed;
+           a later read through the table names a closed file. */
         files[i].fd = fd;
         opened++;
         files[i].size = htci_get_fsize_opened(fd);
@@ -864,7 +874,7 @@ int open_file_all(char *buf, int n) {
     }
     if (failed > 0) {
         if (htg_ci_dbg_out_lv != 2) {
-            scePrintf(D_0021EE38, 10);
+            scePrintf(D_0021EE38, 10);   /* "HTCI: Error, Can't load all cache file." and a new line (10) */
         }
     }
     return opened;
@@ -1117,8 +1127,9 @@ extern char D_0021EAD8[], D_0021EB08[], D_0021EB28[], D_0021EB50[]; /* the error
 extern char D_0021EB88[], D_0021EBB0[], D_0021EBE8[], D_0021EC18[];
 extern int htg_ci_dbg_out_lv;
 
-/* Gives the size of a file on the developer's computer as a 64-bit number: from the table of known files, or by
-   opening the file and moving to its end. In: `fname`. Out: the size; 0 on any failure (reported as an error).
+/* Gives the size of a file on the developer's computer (as a 64-bit number, big enough for files over 4 GB): from the
+   table of known files, or by opening the file and moving to its end. In: `fname`. Out: the size; 0 on any failure
+   (reported as an error, and printed on the debug console, a developer's screen).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSize64
@@ -1133,7 +1144,8 @@ long htCiGetFileSize64(const char *fname) {
     }
     /* Step 1. Ask the table. */
     htci_get_finf(fname, &loc);
-    /* Step 2. Not known: open the file. Two special results from the open count as failures. */
+    /* Step 2. Not known: open the file. Two special results from the open count as failures: 0x10004, "the second
+       processor's file module is the wrong version", and 19, "no file numbers left" (the texts printed). */
     if (loc.size == 0) {
         htci_conv_fname(fname, htci_path);
         SRD_SetHistory(0x4400);
@@ -1160,7 +1172,8 @@ long htCiGetFileSize64(const char *fname) {
             htci_call_errfn(0, D_0021EB88);
             return 0;
         }
-        /* Step 3. Move to the end; the position there is the size. */
+        /* Step 3. Move to the start (SRD_SceLseek counting from 0, the start), then to the end (2, from the end); the
+           position there is the size. */
         SRD_SetHistory(0x4600);
         SRD_SceLseek(fd, 0, 0);
         SRD_SetHistory(0x4601);

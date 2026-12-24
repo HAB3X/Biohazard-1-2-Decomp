@@ -10,7 +10,7 @@
    (0xFF03020D).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2vget.c M2V_GetBitRate
+// src: DW4 src/cri/m2vget.c M2V_GetBitRate (the same bytes as this function, under the donor's name)
 void m2v_GetBitRate(M2vObj *hn, int *bit_rate) {
     Mpeg2Ext *h = &hn->ext;
 
@@ -25,7 +25,7 @@ void m2v_GetBitRate(M2vObj *hn, int *bit_rate) {
    the starting delay. The third value is always -1. A record that is not a valid reader is an error (0xFF03020F).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2vget.c M2V_GetVbvBufSiz
+// src: DW4 src/cri/m2vget.c M2V_GetVbvBufSiz (the same bytes as this function, under the donor's name)
 void m2v_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved) {
     Mpeg2Ext *h = &hn->ext;
 
@@ -42,7 +42,7 @@ void m2v_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved) 
    record that is not a valid reader is an error (0xFF03020E).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2vget.c M2V_GetLinkFlg
+// src: DW4 src/cri/m2vget.c M2V_GetLinkFlg (the same bytes as this function, under the donor's name)
 void m2v_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link) {
     Mpeg2Ext *h = &hn->ext;
 
@@ -58,7 +58,7 @@ void m2v_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link) {
    (0xFF03020C).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2vget.c M2V_GetPicAtr
+// src: DW4 src/cri/m2vget.c M2V_GetPicAtr (the same bytes as this function, under the donor's name)
 void copy_M2V_pic_attributes_checked(M2vObj *hn, M2vPicAtr *picatr) {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF03020C);

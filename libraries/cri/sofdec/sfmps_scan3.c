@@ -21,7 +21,7 @@ int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts)
    sound-track player. Out: 0, or an error for an invalid decoder record.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c SFD_SetStmObject
+// src: DW4 src/cri/sfmps.c SFD_SetStmObject (the same bytes as this function, under the donor's name)
 int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, int arg), void *cbObj) {
     SfdMpsPrm *prm;
 

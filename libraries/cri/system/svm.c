@@ -149,13 +149,12 @@ void SVM_UnlockSync(void)  {
     svm_unlock(SVM_LOCK_RSC);
 }
 
-// src: DW4 src/cri/svm.c SVM_UnlockDev
-void SVM_UnlockDev(void) __asm__("SVM_UnlockRsc");
 
 /* Gives back the library lock taken for using a device.
    Games: Both games.
    Versions: Japanese. */
-void SVM_UnlockDev(void)  {
+// src: DW4 src/cri/svm.c SVM_UnlockDev (the same bytes as this function, under the donor's name)
+void SVM_UnlockRsc(void)  {
     svm_unlock(SVM_LOCK_DEV);
 }
 
@@ -468,10 +467,10 @@ int SVM_ExecSvrUsrIdle(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_USRIDLE);
 }
 
-/* Gives how many rounds of one kind have been run. In: `svtype`, the kind, 0 to 6. Out: the count, 0 for a kind out of
-   range.
-   matching construct: hand search — the bounds test and the element address are computed before the branch, as retail
-   does. In plain words: the code checks the kind and finds the counter first, and only then decides which to return.
+/* Gives how many rounds of one kind have been run. In: `svtype`, the kind, 0 to 6. Out: the count, 0 for a kind out
+   of range. matching construct: hand search — the bounds test and the element address are computed before the
+   branch, as retail does. In plain words: the code checks the kind and finds the counter first, and only then
+   decides which to return.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_GetExecCount

@@ -24,16 +24,13 @@
 #include "cri/lsc.h"
 #include "cri/ps2rna.h"
 
-int ADXRNA_GetOutMode__as_ADXM_Lock(void) __asm__("ADXM_Lock");
-
-// src: DW4 src/cri/adxt.c ADXT_GetOutMode
-int ADXT_GetOutMode(void) __asm__("SFLIB_LockCs");
-
-/* Gives the output mode, by asking the sound output.
-   Games: Both games; File 1 also has its own copy in adxt_1_ADXT_GetOutMode_f1.c.
+/* Takes the movie library's lock (sflib's critical section: while it is held, the library's other threads, the jobs
+   the program runs side by side, wait), by taking CRI's sound lock (ADXM_Lock).
+   Games: Both games.
    Versions: Japanese. */
-int ADXT_GetOutMode(void)  {
-    return ADXRNA_GetOutMode__as_ADXM_Lock();
+// src: DW4 src/cri/adxt.c ADXT_GetOutMode (the same bytes: a function that only calls another)
+void SFLIB_LockCs(void)  {
+    ADXM_Lock();
 }
 
 /* Always answers 0 in this version of the library.

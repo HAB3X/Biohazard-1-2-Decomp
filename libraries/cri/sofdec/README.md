@@ -21,7 +21,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [0035fc88.c](0035fc88.c) | Both games | `SFX_SetTagInf` |
 | [00323a00.c](00323a00.c) | Both games | `SFH_AnlyElemChNum`, `SFH_AnlyElemSmpHz`, `SFH_AnlyElemCodecAud`, `SFH_AnlyElemCodecVid`, `SFH_AnlyElemPicRate` and 1 more |
 | [00346fc0.c](00346fc0.c) | Both games | `mwsfsfx_SetSfxInfTag` |
-| [00349e30_2.c](00349e30_2.c) | Both games | `func_0036CA38`, `SFX_CnvFrmRGB888`, `sfxcnv_CallYcc420plnToRgb888`, `SFX_MakeTblZ16`, `SFX_MakeTblZ32` |
+| [00349e30_2.c](00349e30_2.c) | Both games | `sfxcnv_MakeYuv422ColAdjTbl`, `SFX_CnvFrmRGB888`, `sfxcnv_CallYcc420plnToRgb888`, `SFX_MakeTblZ16`, `SFX_MakeTblZ32` |
 | [003272c0.c](003272c0.c) | Both games | `SFH_AnlyElemLayer` |
 | [00325360.c](00325360.c) | Both games | `SFX_Destroy` |
 | [00325360_scan.c](00325360_scan.c) | Both games | `SFH_AnlyPketSizLen`, `SFH_AnlyPackSiz`, `SFH_AnlyMaxFrmNum`, `SFH_AnlyByteRate`, `SFH_AnlyFtrExpand` and 3 more |
@@ -171,7 +171,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwplyprm_0_mwSfdGetTime.c](mwplyprm_0_mwSfdGetTime.c) | Both games | `mwSfdGetTime` |
 | [mwplyprm_0_mwSfdSetOutPan.c](mwplyprm_0_mwSfdSetOutPan.c) | Both games | `mwSfdSetOutPan` |
 | [mwplyprm_0_mwply_GetStmStatRead.c](mwplyprm_0_mwply_GetStmStatRead.c) | Both games | `mwPlyGetStatRead` |
-| [mwplyprm_1_f1.c](mwplyprm_1_f1.c) | File 1 only | `mwPlyGetAdxtHn`, `mwPlySetAudioCh` |
+| [mwplyprm_1_f1.c](mwplyprm_1_f1.c) | File 1 only | `mwSfdGetOutVol`, `mwPlySetVideoCh` |
 | [mwplyprm_2_f2.c](mwplyprm_2_f2.c) | File 2 only | `mwSfdGetOutVol` |
 | [mwplyprm_3_f2.c](mwplyprm_3_f2.c) | File 2 only | `MWSFD_AdjustGetFrmTiming`, `mwPlySetNeverSkip`, `mwPlyEntryDecExecCb`, `mwPlyEntryDecSkipCb` |
 | [mwplyprm_scan.c](mwplyprm_scan.c) | Both games | `mwPlySetFastHalfpel`, `mwSfdSetOutVol`, `mwPlySetIpicOnly` |
@@ -242,7 +242,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwsfrna_scan.c](mwsfrna_scan.c) | Both games | `MWSFRNA_GetOutPan`, `MWRSC_RestoreRsc`, `MWRSC_SaveRsc` |
 | [mwsfsfx.c](mwsfsfx.c) | Both games | `MWSFSFX_CalcHnWorkSiz`, `MWSFSFX_Create`, `MWSFSFX_Destroy`, `MWSFD_CnvFrmInfToSfx`, `mwsfsfx_CnvFrmInfToSfx` and 22 more |
 | [mwsfsfx_f2.c](mwsfsfx_f2.c) | File 2 only | `mwPlyFxGetCompoMode`, `mwPlyFxSetOutZscale`, `mwPlyFxGetOutZscale`, `mwPlyFxSetOutZoffset`, `mwPlyFxGetOutZoffset` and 3 more |
-| [mwsfsfx_1_f1.c](mwsfsfx_1_f1.c) | File 1 only | `MWSFD_MakeTblZ16` |
+| [mwsfsfx_1_f1.c](mwsfsfx_1_f1.c) | File 1 only | `MWSFD_MakeTblZ32` |
 | [mwsfsfx_2_f2.c](mwsfsfx_2_f2.c) | File 2 only | `MWSFSFX_SetColAdj`, `MWSFD_IsFrmDivField`, `MWSFD_SetMaxAlpha` |
 | [mwsfsfx_scan.c](mwsfsfx_scan.c) | Both games | `MWSFTAG_CreateAinfSj`, `MWSFTAG_DestroyAinfSj`, `MWSFTAG_SetAinfSj`, `MWSFTAG_ResetAinfSj`, `MWSFTAG_SetTagInf` and 7 more |
 | [mwsfsfx_scan2.c](mwsfsfx_scan2.c) | Both games | `MWSFSFX_GetSfxHn`, `MWSFSFX_SetSfxHn`, `MWSFD_SetSfxCnvTbl`, `MWSFD_GetSfxCnvTbl`, `mwPlyFxCnvFrmZ16` and 22 more |
@@ -318,8 +318,8 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwstm_0_MWSTM_Stop_f1.c](mwstm_0_MWSTM_Stop_f1.c) | File 1 only | `MWSTM_Stop` |
 | [mwstm_1.c](mwstm_1.c) | Both games | `MWSTM_ExecServer`, `MWSTM_ReqStop` |
 | [obj_0017D290.gcc.c](obj_0017D290.gcc.c) | Both games | `SFX_GetMaxAlpha` |
-| [obj_00145A80.gcc_10.c](obj_00145A80.gcc_10.c) | Both games | `func_00145E38`, `MWSFD_CnvFrmUpHalfARGB8888`, `MWSFD_CnvFrmLowHalfARGB8888`, `MWSFD_CnvFrmUpHalfYUV422`, `MWSFD_CnvFrmLowHalfYUV422` |
-| [obj_00177750.gcc_g8_f1.c](obj_00177750.gcc_g8_f1.c) | File 1 only | `func_00177750`, `func_001777B8` |
+| [obj_00145A80.gcc_10.c](obj_00145A80.gcc_10.c) | Both games | `MWSFD_GetCcirFx`, `MWSFD_CnvFrmUpHalfARGB8888`, `MWSFD_CnvFrmLowHalfARGB8888`, `MWSFD_CnvFrmUpHalfYUV422`, `MWSFD_CnvFrmLowHalfYUV422` |
+| [obj_00177750.gcc_g8_f1.c](obj_00177750.gcc_g8_f1.c) | File 1 only | `MWSFD_SetMaxAlpha`, `MWSFD_GetMaxAlpha` |
 | [sceInsockSetErrnoMode_f2.c](sceInsockSetErrnoMode_f2.c) | File 2 only | `sceInsockSetErrnoMode` |
 | [sfadx.c](sfadx.c) | Both games | `SFADXT_IsHeader`, `SFADXT_IsEndcode`, `SFD_SetAdxtPara`, `SFADXT_Init`, `SFADXT_Finish` and 26 more |
 | [sfadx_scan.c](sfadx_scan.c) | Both games | `SFADXT_SetSpeed`, `sfadxt_CopyData`, `sfadxt_AdjustSync`, `sfadxt_ExcludeHdr`, `sfadxt_ExcludeSilence` and 11 more |

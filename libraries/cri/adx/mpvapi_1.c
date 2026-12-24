@@ -14,7 +14,7 @@ int MPVERR_SetCode(MpvHn *mpv, int code);
    developers.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpvapi.c mpv_InitLibErr
+// src: DW4 src/cri/ps2rna.c PS2RNA_SetTotalNumSmpl
 void PS2RNA_SetTotalNumSmpl(void) {
     scePrintf(D_0021F630);
 }

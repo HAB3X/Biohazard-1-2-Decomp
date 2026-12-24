@@ -4,17 +4,15 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_0015A2E0.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_0052C274 htg_ci_dbg_out_lv
-#define func_0015A368 htCiSetOutputDebugLevel
 
-extern int D_0052C274;
+extern int htg_ci_dbg_out_lv;
 
 /* Sets how much the developer's-computer file device prints for developers.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A368
-void func_0015A368(int level) {
-    D_0052C274 = level;
+// src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A368 (the same bytes as this function, under the donor's name)
+void htCiSetOutputDebugLevel(int level) {
+    htg_ci_dbg_out_lv = level;
 }
 
 /* Gives how much the developer's-computer file device prints for developers.
@@ -22,5 +20,5 @@ void func_0015A368(int level) {
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c htCiGetOutputDebugLevel
 int htCiGetOutputDebugLevel(void) {
-    return D_0052C274;
+    return htg_ci_dbg_out_lv;
 }

@@ -9,7 +9,7 @@
 /* Says whether the decoding job is inside a player's round right now.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsvr.c MWSFD_GetReqSvrBdrHn
+// src: DW4 src/cri/mwsfsvr.c MWSFD_GetReqSvrBdrHn (the same bytes as this function, under the donor's name)
 int MWSFSVR_GetHnMwplySvrFlg(MwsfdPly *ply) {
     return ply->svrBusy;
 }

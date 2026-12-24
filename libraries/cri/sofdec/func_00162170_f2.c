@@ -21,7 +21,7 @@ Sint32 SFX_GetMaxAlpha(SFX sfx);
 /* Gives the largest see-through value a movie's pictures are given. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset
+// src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset (the same bytes as this function, under the donor's name)
 Sint32 MWSFD_GetMaxAlpha(MWPLY mwply) {
     SFX sfx;
 

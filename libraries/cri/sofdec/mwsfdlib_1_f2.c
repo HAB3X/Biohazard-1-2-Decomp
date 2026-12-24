@@ -10,7 +10,7 @@ extern char htci_prefix[];
 /* Gives the device name used in front of file names on the developer's computer.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdlib.c fn_12_38DBC
+// src: FZERO src/rel/movie_module/mwsfdlib.c fn_12_38DBC (the same bytes as this function, under the donor's name)
 char *func_0013C7D0(void) {
     return htci_prefix;
 }

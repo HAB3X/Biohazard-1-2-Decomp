@@ -4,25 +4,22 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014AAA0.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00141AA0 ADXB_TakeSnapshot
-#define func_0014AC20 ADXSJD_GetSpsdInfo
-#define func_0014AC28 ADXSJD_TakeSnapshot
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
 /* Gives the start of the sound's header, as an ADX decoder kept it.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC20
-char *func_0014AC20(AdxSjdObj *sjd) {
+// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC20 (the same bytes as this function, under the donor's name)
+char *ADXSJD_GetSpsdInfo(AdxSjdObj *sjd) {
     return sjd->hdr;
 }
 
 /* Saves the state of an ADX decoder's unpacker.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28
-void func_0014AC28(AdxSjdObj *sjd) {
-    func_00141AA0(sjd->adxb);
+// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28 (the same bytes as this function, under the donor's name)
+void ADXSJD_TakeSnapshot(AdxSjdObj *sjd) {
+    ADXB_TakeSnapshot(sjd->adxb);
 }
 
 /* Does nothing. Out: 0.

@@ -177,16 +177,16 @@ Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence)  {
     }
 
     if (whence == 0) {
-        handl->unkC = offset;
+        handl->pos = offset;
     } else if (whence == 2) {
-        handl->unkC = handl->unk8 + offset;
+        handl->pos = handl->nsct + offset;
     } else if (whence == 1) {
-        handl->unkC += offset;
+        handl->pos += offset;
     }
 
-    handl->unk14 = 0;
-    handl->unkC = CLAMP(handl->unkC, 0, handl->unk8);
-    return handl->unkC;
+    handl->rdsct = 0;
+    handl->pos = CLAMP(handl->pos, 0, handl->nsct);
+    return handl->pos;
 }
 
 extern char D_0021E868[];
@@ -201,7 +201,7 @@ Sint32 dvCiTell(DVG_CI handl)  {
         return 0;
     }
 
-    return handl->unkC;
+    return handl->pos;
 }
 
 extern char D_0021E868[];
@@ -233,13 +233,13 @@ Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf)  {
         return NULL;
     }
 
-    if (handl->stat == 2) {
+    if (handl->stat == 2) {   /* 2: reading */
         return NULL;
     }
 
     /* Asking for no blocks counts as finished at once. */
     if (nsct == 0) {
-        handl->stat = 1;
+        handl->stat = 1;   /* 1: read done */
         return NULL;
     }
 
@@ -254,19 +254,21 @@ Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf)  {
     handl->cdrmode.trycount = dvg_ci_cdrmode.trycount;
     handl->cdrmode.spindlctrl = dvg_ci_cdrmode.spindlctrl;
     handl->cdrmode.datapattern = dvg_ci_cdrmode.datapattern;
-    handl->unk18 = buf;
-    handl->unk10 = MIN(nsct, handl->unk8 - handl->unkC);
+    handl->buf = buf;
+    handl->reqsct = MIN(nsct, handl->nsct - handl->pos);
 
-    /* Step 4. Throw away the processor's stale fast copy of the memory, then hand the request to the disc reader. */
-    InvalidDCache(buf, buf + (handl->unk10 << 11) - 1);
+    /* Step 4. Throw away the processor's stale fast copy of the memory (the cache) for the reqsct blocks of 2,048
+       bytes each (<< 11 is times 2,048), then hand the request to the disc reader. */
+    InvalidDCache(buf, buf + (handl->reqsct << 11) - 1);
 
-    if (SRD_ReqRdDvd(handl->srd, handl->unk20.lsn + handl->unkC, handl->unk10, handl->unk18, &handl->cdrmode) == 0) {
+    if (SRD_ReqRdDvd(handl->srd, handl->file.lsn + handl->pos, handl->reqsct, handl->buf, &handl->cdrmode) == 0) {
         SRD_Destroy(handl->srd);
         return NULL;
     }
 
-    /* Step 5. In "wait" mode, run the read to its end here and move the position on. Otherwise mark the file as
-       reading and return. */
+    /* Step 5. In "wait" mode (dvg_ci_rdmode 1), run the read to its end here and move the position on; the count of
+       blocks read is set to the blocks asked for (nsct), not to those this read brought in (reqsct). Otherwise mark
+       the file as reading (stat 2) and return. */
     if (dvg_ci_rdmode == 1) {
         sceCdSync(0);
         SRD_WaitForExecServer();
@@ -274,14 +276,14 @@ Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf)  {
         SRD_WaitComplete(handl->srd);
         SRD_Destroy(handl->srd);
         handl->srd = NULL;
-        handl->unk14 = nsct;
+        handl->rdsct = nsct;
         handl->stat = 1;
-        handl->unkC += handl->unk10;
+        handl->pos += handl->reqsct;
     } else {
         handl->stat = 2;
     }
 
-    return handl->unk10;
+    return handl->reqsct;
 }
 
 extern char D_0021E868[];
@@ -330,7 +332,7 @@ void dvCiStopTr(DVG_CI handl)  {
     }
 
     handl->stat = 0;
-    handl->unk14 = 0;
+    handl->rdsct = 0;
 }
 
 Sint32 dvCiGetStat(DVG_CI handl);

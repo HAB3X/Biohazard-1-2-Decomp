@@ -51,9 +51,8 @@ extern Sint64 volatile adxm_usridle_exit;
 #else
 #endif
 
-void adxm_ShutdownMwIdleThrd() __asm__("adxm_delete_usridle_thrd");
 
-void adxm_ShutdownMwIdleThrd();
+void adxm_delete_usridle_thrd();
 
 #if defined(TARGET_PS2)
 #else
@@ -62,8 +61,8 @@ void adxm_ShutdownMwIdleThrd();
 /* Stops the library's idle job: sets its "stop" mark and keeps waking it until it reports it has ended.
    Games: Both games.
    Versions: Japanese. */
-// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownMwIdleThrd
-void adxm_ShutdownMwIdleThrd()  {
+// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownMwIdleThrd (the same bytes as this function, under the donor's name)
+void adxm_delete_usridle_thrd()  {
     while (adxm_mwidle_exit == 0) {
         adxm_mwidle_loop = 1;
         ChangeThreadPriority(adxm_id_mwidle, 1);

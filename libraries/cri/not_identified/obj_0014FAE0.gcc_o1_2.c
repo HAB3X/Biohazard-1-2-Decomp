@@ -4,15 +4,13 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_0014FAE0.gcc_o1.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0014AAE8 ADXB_GetTotalNumSmpl
-#define func_0014FC30 ADXSJD_GetTotalNumSmpl
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through func_0014AAE8: in this
+/* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through ADXB_GetTotalNumSmpl: in this
    copy, the sound values in one block.
    Games: Both games; File 1 also has its own copy in obj_0014FAE0.gcc_o1_1_f1.c.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30
-int func_0014FC30(AdxSjdObj *sjd) {
-    return func_0014AAE8(sjd->adxb);
+// src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30 (the same bytes as this function, under the donor's name)
+int ADXSJD_GetTotalNumSmpl(AdxSjdObj *sjd) {
+    return ADXB_GetTotalNumSmpl(sjd->adxb);
 }

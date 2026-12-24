@@ -11,7 +11,7 @@ int ADXB_GetCof(AdxbObj *adxb);
    likely: ADXSJD_GetCof (high; passes on to ADXB_GetCof, as its neighbours do)
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BB5A30.c func_00BB5A30
+// src: PES6 src/overlays/https/func_00BB5A30.c func_00BB5A30 (the same bytes as this function, under the donor's name)
 int func_0012D4E0(AdxSjdObj *sjd) {
     return ADXB_GetCof(sjd->adxb);
 }

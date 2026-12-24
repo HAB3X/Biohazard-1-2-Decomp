@@ -10,6 +10,6 @@
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_GetSurround
+// src: DW4 src/cri/adxt.c ADXT_GetSurround (the same bytes as this function, under the donor's name)
 void ADXT_GetFilter(AdxtObj *adxt, int *coff, int *q) {
 }

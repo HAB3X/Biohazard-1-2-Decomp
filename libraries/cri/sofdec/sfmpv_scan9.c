@@ -323,7 +323,7 @@ int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) 
    says not to check) whether that second picture's time has come too. The player uses it to drop a late picture.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmpv.c sfmpvf_GetNumReadyFrm
+// src: DW4 src/cri/sfmpv.c sfmpvf_GetNumReadyFrm (the same bytes as this function, under the donor's name)
 int SFMPVF_IsNextFrmReady(SfdPly *player) {
     char guard[16];
     SfdMpv *mpv;

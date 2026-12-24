@@ -5,14 +5,13 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define func_00145DA8 func_00187770
-#define func_00145E38 delegate_libmc2_card_geometry_probe
 
 int func_00145DA8(int dev);
 
 /* Passes its value straight on to func_00145DA8 and returns the answer: in this copy, a square root.
    Games: File 1 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
-int func_00145E38(int dev) {
+// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)
+int delegate_libmc2_card_geometry_probe(int dev) {
     return func_00145DA8(dev);
 }

@@ -29,7 +29,7 @@ Sint32 SFD_SetAudioCh(void* sfply, Sint32 channel);
    reported as an error, as is a track number the movie does not have.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME 84ZQM.c mwPlySetVideoCh
+// src: DECOMPME 84ZQM.c mwPlySetVideoCh (the same bytes as this function, under the donor's name)
 void mwPlySetAudioCh(MWPLY mwply, Sint32 channel) {
     if (!MWSFD_IsEnableHndl(mwply)) {
         MWSFSVM_Error(D_00227C50 /* "E1122616 mwPlySetAudioCh: handle is invalid." */);

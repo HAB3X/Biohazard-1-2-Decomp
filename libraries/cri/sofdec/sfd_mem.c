@@ -25,7 +25,7 @@ int fn_12_24E00(SfdHandle *handle, void *transfer) {
 /* The memory-input stage cannot be read from through this call; it reports an error.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24DA8
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24DA8 (the same bytes as this function, under the donor's name)
 int SFMEM_GetRead(SfdHandle *handle, void *transfer) {
     return fn_12_24A88(handle, 0xFF000501);
 }

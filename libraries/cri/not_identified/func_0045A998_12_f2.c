@@ -1,14 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > not identified > func_0045A998_12_f2.c */
-/* main: Sony and C runtime library code (lib).
+/* CRI movie player (Sofdec), File 2 only: an empty step of one of its parts.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define sceNetGlueThreadInit func_0016FB88
 
-/* Does nothing and returns 0. Here it fills the "pause" place in the movie library's table of functions.
+/* File 2's copy of SFMPV_Start (File 1's name, at 0x0016FC08): the "Start" step of the movie player's picture
+   decoder (in other parts this step starts it). Here it does nothing and answers 0 (done). The movie player calls it
+   through the part's table of steps while a movie plays.
    Games: File 2 only.
    Versions: Japanese. */
-// src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit
-int sceNetGlueThreadInit(void) {
+// src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)
+int func_0016FB88(void) {
     return 0;
 }

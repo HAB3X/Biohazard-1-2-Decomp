@@ -20,7 +20,7 @@ int scePrintf(const char *format, ...);
 /* Sets the function a fixed-memory pipe calls on an error, and a value handed to it.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/sj_mem.c fn_80057B48
+// src: FZERO src/dol/adx/sj_mem.c fn_80057B48 (the same bytes as this function, under the donor's name)
 void SJMEM_EntryErrFunc(SjMem *sj, void (*func)(void *obj, int code), void *obj) {
     sj->errfunc = func;
     sj->errobj = obj;
@@ -30,7 +30,7 @@ void SJMEM_EntryErrFunc(SjMem *sj, void (*func)(void *obj, int code), void *obj)
    for developers.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/sj_mem.c fn_80057D60
+// src: FZERO src/dol/adx/sj_mem.c fn_80057D60 (the same bytes as this function, under the donor's name)
 void func_0013E920(void) {
     scePrintf(D_002260C8 /* "PS2RNA_ClearBuf: not implemented\n" */);
 }

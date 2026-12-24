@@ -252,11 +252,11 @@ void ADXSJD_SetDefExtString(const char *text) {
     ADXB_SetDefExtString(text);
 }
 
-/* Sets one decoder's key text for scrambled sound.
-   The source tag below names a different function: the donor's function whose code is the same as this one's.
+/* Sets one decoder's key text for scrambled sound. The source tag below names a different function: the donor's
+   function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxsjd.c ADXSJD_ResetDefFmt
+// src: DW4 src/cri/adxsjd.c ADXSJD_ResetDefFmt (the same bytes as this function, under the donor's name)
 void ADXSJD_SetExtString(AdxSjdObj *sjd, const char *text) {
     ADXB_SetExtString(sjd->adxb, text);
 }

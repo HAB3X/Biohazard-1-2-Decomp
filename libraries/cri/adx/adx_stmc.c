@@ -128,7 +128,7 @@ extern struct fn_8004AEE4_Arg0 {
    library's lock is held meanwhile.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_stmc.c fn_8004B180
+// src: FZERO src/dol/adx/adx_stmc.c fn_8004B180 (the same bytes as this function, under the donor's name)
 void ADXSTM_BindFileNw(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     u32 v0;
     fn_80059B44();

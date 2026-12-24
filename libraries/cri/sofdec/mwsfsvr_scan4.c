@@ -80,7 +80,7 @@ int mwsfsvr_StartStream(MwsfdPly *ply);
    one, and end-to-end joining switched on if asked for.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst
+// src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst (the same bytes as this function, under the donor's name)
 void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
     MwsfdSst *sst = &ply->sst;
     int st = SFD_GetHnStat(ply->sfd);
@@ -107,7 +107,7 @@ void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
    with an error report).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm
+// src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm (the same bytes as this function, under the donor's name)
 int mwsfsvr_StartStream(MwsfdPly *ply) {
     SfdSj *sj;
 

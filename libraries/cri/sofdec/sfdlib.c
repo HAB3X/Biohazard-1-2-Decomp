@@ -172,7 +172,7 @@ void sfd_FinishSj(void) {
 /* Waits for the next screen refresh, letting the idle job (which does the decoding) run meanwhile.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfdlib.c sfd_InitModules
+// src: DW4 src/cri/sfdlib.c sfd_InitModules (the same bytes as this function, under the donor's name)
 void ADXM_WaitVsync(void) {
     ADXPS2_ResumeIdleThrd();
     ADXPS2_SleepMainThrd();

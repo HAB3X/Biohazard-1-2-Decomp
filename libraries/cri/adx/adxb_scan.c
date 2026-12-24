@@ -24,7 +24,7 @@ int adxb_get_key(AdxbObj *adx, unsigned char ver, unsigned char type, int nsmpl,
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games; File 2 also has its own copy in adxb_f2.c.
    Versions: Japanese. */
-// src: DW4 src/cri/adxb.c ADXB_Finish
+// src: DW4 src/cri/adxb.c ADXB_Finish (the same bytes as this function, under the donor's name)
 void ADXB_Init(void) {
     ADXPD_Init();
     SKG_Init();
@@ -46,8 +46,8 @@ void ADXB_Destroy(AdxbObj *rec) {
 }
 
 /* Reads the header of an ADX sound (or AHX speech) and sets the unpacker up for it. In: `obj`, the unpacker; `hdr`,
-   `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound cannot be played by
-      this unpacker or no key for it can be found.
+   `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound cannot be played by this
+   unpacker or no key for it can be found.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_DecodeHeaderAdx

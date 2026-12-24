@@ -9,7 +9,7 @@ extern int htg_ci_dbg_out_lv;
 /* Gives how much the developer's-computer file device prints for developers.
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390
+// src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390 (the same bytes as this function, under the donor's name)
 int func_0013C800(void) {
     return htg_ci_dbg_out_lv;
 }

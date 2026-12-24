@@ -12,7 +12,7 @@ void fn_12_3B65C(void *table);
 /* Builds the colour table for movies with three levels of see-through.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfx_alp.c fn_12_34E4
+// src: FZERO src/rel/movie_module/sfx_alp.c fn_12_34E4 (the same bytes as this function, under the donor's name)
 void SFXA_MakeAlp3Tbl(SFXAObject *object, void *unused, void *table) {
     fn_12_3B65C(table);
 }

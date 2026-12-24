@@ -138,7 +138,7 @@ int ADXPS2_SeekDvd(int lsn) {
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw
+// src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw (the same bytes as this function, under the donor's name)
 void ADXT_ConfigVsyncSvr(int sw) {
     adxt_vsync_svr_flag = sw;
 }

@@ -13,7 +13,7 @@ typedef struct Ps2Rna {
 /* Gives a sound output's volume.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_800454DC
+// src: FZERO src/dol/adx/adx_bsc.c fn_800454DC (the same bytes as this function, under the donor's name)
 int func_0013EDA8(Ps2Rna *rna) {
     return rna->outvol;
 }
