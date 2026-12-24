@@ -3612,7 +3612,9 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
 #ifdef NON_MATCHING   /* 11 words, registers only: in the text loop size and the line's address swap s1/s3 (the
    original gives size the first loops' counter register and the line the box pointer's). Tried 2026-12-23: every
    single move and swap of the declarations, block-scope locals in both orders, the line through p or msg[i] itself
-   (26 words: msg and the counter swap), where line is set, the ternary as if/else, level 4 */
+   (26 words: msg and the counter swap), where line is set, the ternary as if/else, level 4.
+   2026-12-24 (nm-4): the line as a pointer stepped by the for (three spellings, 36); every renaming of the text
+   loop's i, size, w, x and y onto each other and a new j: 11 at best. */
 /* The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last
    two boxes, then the lines (mono or stereo, as sound says).
    File 2 only. */
@@ -5454,15 +5456,15 @@ void Records_RunScreenF2(void *p, u16 pad, u16 hold) {
 
 #ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 384 instructions for 373; the two "fill again"
    tails are written with two labels. Left: the original fills branch delay slots with the next call's argument and
-   keeps the pad in a1/a2 through cases 3 to 5 */
+   keeps the pad in a1/a2 through cases 3 to 5. 2026-12-24 (nm-4): a declaration climb, 122 -> 119 aligned */
 /* A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the
    page, up and down scroll or move the cursor, the confirm button opens the picked character's pages), pages 3 and 4
    are a character's records and entries, page 5 the entries' own list. Cancel goes back a level.
    File 2 only. */
 void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
     s32 keys;
-    s32 cursor;
     s32 top;
+    s32 cursor;
 
     switch (RW->unk6) {
     case 0:
@@ -5679,12 +5681,13 @@ void draw_records_menu(void) {
     draw_text_at_cursor(msg[6]);
 }
 
-#ifdef NON_MATCHING   /* first draft (six-sweep s3, fable-6, fable-hard; landed by big-noc). 2026-12-24 (nm-4): 36 -> 6
+#ifdef NON_MATCHING   /* first draft (six-sweep s3, fable-6, fable-hard; landed by big-noc). 2026-12-24 (nm-4): 36 -> 5
    aligned: the list loop counts with n, its entry is i (= first + n) and the line's y is y again (the original keeps
-   the counter in x's register, the entry in y's and the line in msg's). Left: the original copies the else branch's
-   `lui v0, 0x8080` into the bne's delay slot and keeps it in place too (ours moves it), and adds the shown entry's
-   index the other way round (unk1F4 + unk1F0; written so: 7). No gain: the colour test as `!=` (9), a ternary (12),
-   `w->unk1F0 == n` (7); builds b22-b52 -O3 6 (-O4 32), 3.0/3.0.1/3.0.3 65-159. */
+   the counter in x's register, the entry in y's and the line in msg's), and the shown entry's number is kept in n
+   (`n = w->unk1F4 + w->unk1F0`) for the test and the index (in place, either order: 7). Left: the original copies the
+   else branch's `lui v0, 0x8080` into the bne's delay slot and keeps it in place too (ours moves it), and keeps
+   &box.y in s2 from the first box to the knob (ours works it out again). No gain: the colour test as `!=` (9), a
+   ternary (12), `w->unk1F0 == n` (7); builds b22-b52 -O3 6 (-O4 32), 3.0/3.0.1/3.0.3 65-159. */
 /* The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown,
    the picked entry's text and the scroll knob.
    File 2 only. */
@@ -5758,8 +5761,9 @@ void func_00563450(RecordWork *w) {
         y += 0x14;
     }
     set_active_font_packed_rgba(0x80808080);
-    if (w->unk1F0 + w->unk1F4 < w->nRows) {
-        id = RW->rows[w->unk1F0 + w->unk1F4];
+    n = w->unk1F4 + w->unk1F0;
+    if (n < w->nRows) {
+        id = RW->rows[n];
         if (id != -1) {
             set_active_font_cursor_xy(0x28, y + 0x1E);
             draw_text_at_cursor(get_message_string_second(id));
@@ -5789,7 +5793,9 @@ void func_00563450(RecordWork *w) {
 #endif
 
 #ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 679 of 679 instructions; saved registers (the
-   knob's length, the two box member addresses, the title's index and line) and three temporaries in the picture loop */
+   knob's length, the two box member addresses, the title's index and line) and three temporaries in the picture loop.
+   2026-12-24 (nm-4): 169 -> 123 aligned: the tab and knob counts use x, the variable the page positions use later
+   (one local for both, as the original's registers show; no two of these are live at once) */
 /* The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for
    the page, then the page's lines (the character list as pictures, the other pages as text) and the tabs' names.
    File 2 only. */
@@ -5801,7 +5807,6 @@ void func_005638A0(void) {
     char **title;
     char **names;
     s32 i;
-    s32 n;
     s32 x;
     s32 y;
     s32 ty;
@@ -5818,24 +5823,24 @@ void func_005638A0(void) {
     if (!((w->step == 2 || w->step == 3) && w->unk6 >= 4)) {
         if ((w->step == 2 || w->step == 3) && w->unk6 == 3) {
             MenuText_DrawList((Item12 *)&D_0056B1E0[42], 4, -1);
-            n = RW->unk1AC;
-            if (n >= 4) {
-                n = 3;
+            x = RW->unk1AC;
+            if (x >= 4) {
+                x = 3;
             }
             for (i = 0; i < 4; i++) {
-                if (i == n) {
+                if (i == x) {
                     box = D_0056B1E0[46 + i];
                     MenuText_DrawList((Item12 *)&box, 1, D_002496B4);
                 }
             }
         } else {
             MenuText_DrawList((Item12 *)&D_0056B1E0[16], 3, -1);
-            n = RW->unk6;
-            if (n >= 3) {
-                n = 2;
+            x = RW->unk6;
+            if (x >= 3) {
+                x = 2;
             }
             for (i = 0; i < 3; i++) {
-                if (i == n) {
+                if (i == x) {
                     box = D_0056B1E0[21 + i];
                     MenuText_DrawList((Item12 *)&box, 1, D_002496B4);
                 }
@@ -5848,8 +5853,8 @@ void func_005638A0(void) {
         MenuText_DrawList((Item12 *)&D_0056B1E0[32], 3, -1);
     }
     box = D_0056B1E0[35];
-    n = (s32)RW->knob;
-    if (n >= 0) {
+    x = (s32)RW->knob;
+    if (x >= 0) {
         if (RW->unk6 == 2) {
             box.y = box.y + (s16)((f32)RW->unk1E4 * RW->per);
         } else {
@@ -5858,14 +5863,14 @@ void func_005638A0(void) {
         box.h = 0x10;
         for (;;) {
             MenuText_DrawList((Item12 *)&box, 1, -1);
-            if (n - 0x10 <= 0) {
-                if (n <= 0) {
+            if (x - 0x10 <= 0) {
+                if (x <= 0) {
                     break;
                 }
-                box.h = n;
-                n = 0;
+                box.h = x;
+                x = 0;
             } else {
-                n -= 0x10;
+                x -= 0x10;
             }
             box.y += 0x10;
         }

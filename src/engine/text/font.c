@@ -1568,14 +1568,6 @@ u32 *end_font_packet_segment(u32 *p, u32 n) {
    (offset 2,2, one layer back, colour reduced to its top bit). Lines run across, or down the screen when
    vertical (a newline then moves one column left). Gives the end of the glyphs used.
    Both games. */
-s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical);
-/* 161 of 162 instructions, 115 differ; with `#pragma opt_common_subs off` around it 162 of 162, 23 differ: the
-   character is kept in $a0 instead of $a1, the second byte is masked again, and the registers around the lead-byte
-   and call paths differ with it.
-   2026-12-23 (ng-B): no change from `c = (c << 8) | c2` before the 0x8141 test (KnjPuts' form in SF3 knjsub.c),
-   from a u32 second byte, or from passing c, c & 0xFF or a copy to the remap call.
-   Both games. */
-#ifdef NON_MATCHING
 s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical) {
     u32 *p;
     s32 half;
@@ -1620,11 +1612,13 @@ s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical) {
             if (c2 == 0) {
                 break;
             }
-            half = 0;
             if (((c << 8) | c2) == 0x8141) {
                 dl->x += dl->size >> 1;
                 dl->y -= dl->size >> 1;
             }
+            /* match: set after the test, so the end of this branch is a block of its own (the original's
+               separate `b`, with the next block's first instruction in its delay slot) */
+            half = 0;
         } else {
             remap_single_byte_font_code((u8)c, dl->encoding);
             half = 1;
@@ -1661,7 +1655,6 @@ s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical) {
     dl->ptr = p;
     return buf;
 }
-#endif
 
 /* The debug text printer: cell size, cursor, the sprite's depth and colour, and the packet. */
 

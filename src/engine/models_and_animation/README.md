@@ -259,6 +259,7 @@ Drafts that do not match the game yet: `flPS2ConvClayData`.
 
 | Function | What it does |
 |---|---|
+| `decode_motion_groups_20` | Reads a roster file's motion groups into a motion set, from mode's place in D_00218E40 |
 | `decode_motion_file_20_groups` | Motion file: {u16 count, u16 per, ...} then the groups at 8 |
 | `decode_player_motion_file` | Decodes the player motion file: the player's groups at 8, the shared ones at 0xA8 |
 | `load_common_player_motion_once` | Loads the common player motion file the first time it is needed |
@@ -280,7 +281,7 @@ Drafts that do not match the game yet: `flPS2ConvClayData`.
 | `Npc_ModelLoadHook` | Empty function |
 | `load_demo_bg_motion` | Reads the file D_00238490 names for (a, b) into the work buffer and decodes it into D_48C070 |
 
-Drafts that do not match the game yet: `decode_motion_groups_20`, `load_door_skeleton_matrices`, `load_model_picture_sets`.
+Drafts that do not match the game yet: `load_door_skeleton_matrices`, `load_model_picture_sets`.
 
 ### [skel.c](skel.c)
 

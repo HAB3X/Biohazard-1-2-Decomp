@@ -48,8 +48,8 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
         d->state++;
         d->step = 0;
         request_bank12_sound_by_event(1);
-        strncpy(w->edit.text + 1, tmp_friend_data[d->top + d->sel].id, 8);
-        strncpy(w->edit.text + 9, tmp_friend_data[d->top + d->sel].name, 0x10);
+        strncpy(w->edit.id, tmp_friend_data[d->top + d->sel].id, 8);
+        strncpy(w->edit.name, tmp_friend_data[d->top + d->sel].name, 0x10);
     } else if (input_pressed(0x10) != 0) {
         request_bank12_sound_by_event(2);
         return 1;
@@ -225,3 +225,180 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
         break;
     }
 }
+
+#ifdef NON_MATCHING   /* first draft (nm-3, 24 Dec), from m2c's reading of the asm and File 1's MailList_DrawTexts:
+   561 of 559 instructions, 141 aligned differences (152 before a declaration climb). Left: the original keeps seven
+   saved registers (here six): the widget in s5 (the list's line number takes it in case 0), the work in s4, the
+   dialog in s3, and in case 0 a second pointer to the name column (s6) next to the column pointer (s1); `x++`
+   before the name column changes nothing. Cases 2 and 3 work out the target's address once (s1); here it is worked
+   out again after the strlen call. */
+
+/* Widget task of the mail screens' texts, by the widget's number: 0 the received list (number, sender's id and name,
+   the unread count and the two rows below), 1 the mail being read, 2 the mail being written (its targets, its body
+   and the send row), 3 its targets and the next row, 4 each target's lobby.
+   File 2 only. */
+void func_005CDE80(NetWidget *o) {
+    NetF2Work *w = (NetF2Work *)gNetFront;
+    char buf[128];
+    s32 k;
+    NetF2Dialog *d = o->unk10;
+    DrawItem *e;
+    s16 *y;
+    s16 *x;
+    s32 on;
+    s32 n;
+    s32 i;
+    s32 line;
+
+    switch (o->unk3) {
+    case 0:
+        ui_draw_set_size(0x12);
+        ui_draw_set_color(0);
+        if (w->mailCount == 0) {
+            draw_lobby_text(0xDD, 0xA7, 0, *D_005DCDC4[0]);
+        } else {
+            for (k = 0; k < w->mailCount; k++) {
+                if (d->sel == k) {
+                    on = 1;
+                    ui_draw_set_size(0x12);
+                    ui_draw_set_color(0xF);
+                } else {
+                    on = 0;
+                    ui_draw_set_size(0x10);
+                    ui_draw_set_color(0);
+                }
+                sprintf(buf, D_005FD0F0, k + 1);
+                y = &f2_D_005EBE00[on][k];
+                x = D_005EBDE8[on];
+                draw_lobby_text(x[2], *y, 0, buf);
+                ui_draw_set_size(0x14);
+                ui_draw_set_color(0x15);
+                draw_lobby_text(x[0], *y, 0, *D_005DCDE8[0]);
+                ui_draw_set_color(0x10);
+                draw_lobby_text(x[0] + 0x28, *y, 0, w->line[k].id);
+                ui_draw_set_color(0x15);
+                draw_lobby_text(x[1], *y, 0, *D_005DCDEC[0]);
+                ui_draw_set_color(0xD);
+                draw_lobby_text(x[1] + 0x28, *y, 0, w->line[k].name);
+            }
+        }
+        ui_draw_set_size(0x12);
+        ui_draw_set_color(0);
+        draw_lobby_text(0x1C8, 0x17, 2, *D_005DCE98[0]);
+        for (k = 0, n = 0; k < w->mailCount; k++) {
+            if (w->line[k].unread != 0) {
+                n++;
+            }
+        }
+        sprintf(buf, D_005FD0F8, n);
+        draw_lobby_text(0x1FE, 0x17, 2, buf);
+        e = D_005DC254[0];
+        for (i = 0; i < 2; i++) {
+            if (d->sel == i + 8) {
+                ui_draw_set_color(0xF);
+            } else {
+                ui_draw_set_color(0);
+            }
+            draw_lobby_text(0x140 - (s32)(strlen(e->ptr) / 2 * 18) / 2, f2_D_005EBE00[0][i + 8], 0, e->ptr);
+            e++;
+        }
+        break;
+    case 1:
+        ui_draw_set_size(0x14);
+        ui_draw_set_color(0x15);
+        draw_lobby_text(D_005EBDD8[0][0], D_005EBDD8[0][1], 0, *D_005DCDE8[0]);
+        ui_draw_set_color(0x10);
+        draw_lobby_text(D_005EBDD8[0][0] + 0x28, D_005EBDD8[0][1], 0, w->edit.id);
+        ui_draw_set_color(0x15);
+        draw_lobby_text(D_005EBDD8[1][0], D_005EBDD8[1][1], 0, *D_005DCDEC[0]);
+        ui_draw_set_color(0xD);
+        draw_lobby_text(D_005EBDD8[1][0] + 0x28, D_005EBDD8[1][1], 0, w->edit.name);
+        ui_draw_set_size(0x14);
+        ui_draw_set_color(0);
+        n = strlen(w->edit.text);
+        for (i = 0; i < 4; i++) {
+            memset(buf, 0, sizeof(buf));
+            if (n <= 0) {
+                break;
+            }
+            if (n < 0x30) {
+                strncpy(buf, &w->edit.text[i * 0x30], n);
+            } else {
+                strncpy(buf, &w->edit.text[i * 0x30], 0x30);
+            }
+            n -= 0x30;
+            draw_lobby_text(D_005EBDD8[2][0], D_005EBDD8[2][1] + 22.0f * i, 0, buf);
+        }
+        break;
+    case 2:
+    case 3:
+        for (k = 0; k < 3; k++) {
+            if (w->target[k].id[0] != 0) {
+                ui_draw_set_size(0x14);
+                ui_draw_set_color(0x15);
+                draw_lobby_text(D_005EBDD8[0][0], D_005EBDD8[0][1] + k * 0x20, 0, *D_005DCDE8[0]);
+                ui_draw_set_color(0x10);
+                draw_lobby_text(D_005EBDD8[0][0] + 0x28, D_005EBDD8[0][1] + k * 0x20, 0, w->target[k].id);
+                ui_draw_set_color(0x15);
+                draw_lobby_text(D_005EBDD8[1][0], D_005EBDD8[1][1] + k * 0x20, 0, *D_005DCDEC[0]);
+                ui_draw_set_color(0xD);
+                strlen(w->target[k].name);
+                draw_lobby_text(D_005EBDD8[1][0] + 0x28, D_005EBDD8[1][1] + k * 0x20, 0, w->target[k].name);
+            }
+        }
+        if (o->unk3 == 2) {
+            ui_draw_set_size(0x14);
+            ui_draw_set_color(0);
+            n = strlen(w->unkF6C);
+            for (i = 0; i < 4; i++) {
+                memset(buf, 0, sizeof(buf));
+                if (n <= 0) {
+                    break;
+                }
+                if (n < 0x30) {
+                    strncpy(buf, &w->unkF6C[i * 0x30], n);
+                } else {
+                    strncpy(buf, &w->unkF6C[i * 0x30], 0x30);
+                }
+                n -= 0x30;
+                draw_lobby_text(D_005EBDD8[2][0], D_005EBDD8[2][1] + 22.0f * i, 0, buf);
+            }
+            sprintf(buf, f2_D_005FD100);
+            if (d->sel == 4) {
+                ui_draw_set_color(0xF);
+            } else {
+                ui_draw_set_color(0);
+            }
+        } else {
+            sprintf(buf, D_005FD108);
+            if (d->sel == 3) {
+                ui_draw_set_color(0xF);
+            } else {
+                ui_draw_set_color(0);
+            }
+        }
+        ui_draw_set_size(0x12);
+        draw_lobby_text(0x124, 0x168, 0, buf);
+        break;
+    case 4:
+        ui_draw_set_size(0x14);
+        ui_draw_set_color(0);
+        line = 0;
+        for (k = 0; k < 3; k++) {
+            if (w->entry[k].name[0] != 0) {
+                ui_draw_set_size(0x12);
+                if (w->target[k].name[0] != 0) {
+                    sprintf(buf, D_005FD110, w->target[k].id, w->target[k].name);
+                } else {
+                    sprintf(buf, D_005FD120, w->target[k].id, w->target[k].name);
+                }
+                draw_lobby_text(D_005EBDD8[2][0], D_005EBDD8[2][1] + 22.0f * line, 0, buf);
+                draw_tagged_text_default_font((u8 *)w->entry[k].name, D_005EBDD8[2][0],
+                                              D_005EBDD8[2][1] + 22.0f * (line + 1), 0.0f);
+                line += 2;
+            }
+        }
+        break;
+    }
+}
+#endif

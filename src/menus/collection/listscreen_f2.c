@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | menus > collection > listscreen_f2.c */
 /* DEMO.BIN, File 2 only: the list screen after the Collection menu (gCollectionWork's models, gShopWork's
    counters). */
@@ -1157,10 +1158,6 @@ void Shop_DrawTabs(ShopWork *w) {
     draw_collection_layout_spritesF2(&gCollectionLayout[D_00568870[1][w->list][1]], gCollectionFonts, 1, -1);
 }
 
-#ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 393 instructions for 397, 81 aligned
-   differences after a declaration climb (96 before). The original reaches
-   the x and y of its four local pictures through addresses it hoists out of the loop (one kept in s7, the others formed
-   at each use); this keeps -1 in s7 and uses the stack slots directly */
 /* The shop's list drawn: the window, the tabs, the list's title, the scroll bar, the cursor, and the page's sixteen
    entries in two rows of eight, each with its picture (blank until bought or opened), a mark when opened, its frame
    and its number.
@@ -1171,12 +1168,11 @@ void func_0054B2A0(ShopWork *w) {
     MenuText2 digit;
     MenuText2 mark;
     MenuText2 cursor;
-    s32 n;
     s32 k;
     s32 row;
-    s8 bought;
-    s8 opened;
-    s32 number;
+    s32 bought;
+    s32 opened;
+    s32 j;
     s32 i;
     s32 div;
     ShopItem *e;
@@ -1188,11 +1184,13 @@ void func_0054B2A0(ShopWork *w) {
     draw_collection_layout_spritesF2(&gCollectionLayout[w->list + 0x11], gCollectionFonts, 1, -1);
     draw_collection_layout_spritesF2(&gCollectionLayout[13], gCollectionFonts, 4, -1);
     if ((s16)w->n > 0) {
-        n = (s16)w->n / 8 + ((s16)w->n % 8 != 0) - 2;
-        if ((s16)n < 0) {
-            n = 0;
+        s32 c = (s16)w->n;
+        s32 rows = (s16)(c / 8 + !!(c % 8) - 2);
+
+        if (rows < 0) {
+            rows = 0;
         }
-        Shop_DrawScrollBar(w, 0x25C, 0x8E, 0xC, (s16)n, (s16)(w->top / 8), 0x60);
+        Shop_DrawScrollBar(w, 0x25C, 0x8E, 0xC, rows, (s16)(w->top / 8), 0x60);
     }
     if (D_00564938[w->list] > 0 && !(w->unk2C & 1)) {
         cursor = gCollectionLayout[47];
@@ -1208,7 +1206,8 @@ void func_0054B2A0(ShopWork *w) {
     digit = gCollectionLayout[44];
     mark = gCollectionLayout[45];
     i = w->top;
-    e = (ShopItem *)w->entries + i;
+    e = (ShopItem *)w->entries;
+    e += i;
     for (row = 0; row < 16; row++, i++, e++) {
         if (!(i < w->n)) {
             break;
@@ -1256,13 +1255,13 @@ void func_0054B2A0(ShopWork *w) {
         mark.x += 0x48;
         draw_collection_layout_spritesF2(&frame, gCollectionFonts, 1, -1);
         frame.x += 0x48;
-        number = i + 1;
-        if (number >= 999) {
-            number = 999;
+        k = i + 1;          /* match: the cursor's offset variable holds the entry's number */
+        if (k >= 999) {
+            k = 999;
         }
         x = digit.x;
-        for (div = 100, k = 0; k < 3; k++) {
-            digit.id = number / div % 10 + 0x24;
+        for (div = 100, j = 0; j < 3; j++) {
+            digit.id = k / div % 10 + 0x24;
             draw_collection_layout_spritesF2(&digit, gCollectionFonts, 1, -1);
             div /= 10;
             digit.x += 8;
@@ -1270,7 +1269,6 @@ void func_0054B2A0(ShopWork *w) {
         digit.x = x + 0x48;
     }
 }
-#endif
 
 #pragma push
 #pragma opt_propagation off

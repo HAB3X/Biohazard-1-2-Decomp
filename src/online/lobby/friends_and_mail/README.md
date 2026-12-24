@@ -192,6 +192,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `UserSearch_TakeNameIds` | Takes the name entry's result for the user search's ids, as MessageTargets_TakeName does for the message screen |
 | `name_entry_kbd_menu3` | Steps the yes or no question about the picked target's lobby, by pad or USB keyboard; yes waits 8 frames and shows its message |
 
+Drafts that do not match the game yet: `func_005CDE80`.
+
 ### [player_list_f2.c](player_list_f2.c)
 
 **File 2 only.**

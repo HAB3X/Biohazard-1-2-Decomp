@@ -1042,29 +1042,33 @@ void func_0059FD00(int pos, int end)
     }
 }
 
-#ifdef NON_MATCHING   /* first draft (ng-C, from m2c's goto graph; landed by big-noc): 327 of 332 instructions, 172
-   aligned differences. MH1's ch_check as it is: 314 instructions, 217 (Outbreak's counts are unsigned: sltu) */
+#ifdef NON_MATCHING   /* first draft (ng-C, from m2c's goto graph; landed by big-noc): 128 aligned differences (171
+   before; nm-3, 24 Dec: k declared first, and the reading as signed chars, which the original's zero tests read
+   with lb). Left: registers from the first lines (the original keeps start in s5, end in s0), and the original reads
+   the bytes it hands to is_num and the others with lbu (with `(u8)` at the six calls: 124). kind as u8 (the
+   original sets it with daddiu): 247. MH1's ch_check as it is: 314 instructions, 217 (Outbreak's counts are
+   unsigned: sltu) */
 /* Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket
    or a half-width character is a word of its own class; plain kana or katakana runs, kanji and symbols are words
    not in the dictionary; else the dictionary gives every word from the longest reading down. 1 when words were
    added, 0 when nothing was (or the run reaches end in the third mode). */
 int ch_check(int start, int end) {
+    u32 k;
     u32 len;
-    u8 *s;
+    s8 *s;
     s32 kind;
     HCHAR *h;
     u32 n;
-    u32 k;
     s32 i;
     s32 cls;
     u16 *c;
-    u8 *p;
+    s8 *p;
 
     len = end - start;
     if (len == 0) {
         return 0;
     }
-    s = &kana_ustr[start];
+    s = (s8 *)&kana_ustr[start];
     kind = 0;
     h = &hchar[start];
     if (is_num(*s)) {
@@ -1095,7 +1099,7 @@ int ch_check(int start, int end) {
         n = 1;
         k = 1;
         goto words;
-    } else if ((s8)*s != 0 && *s < 0xA0) {
+    } else if (*s != 0 && (u8)*s < 0xA0) {
         if (henkan_mode >= 3 && len < 2) {
             return 0;
         }
@@ -1104,14 +1108,14 @@ int ch_check(int start, int end) {
         k = 1;
         goto words;
     } else {
-        if ((s8)*s == 0 && !(kana_buf[start].ch & 0xFF00)) {
+        if (*s == 0 && !(kana_buf[start].ch & 0xFF00)) {
             for (i = start + 1; i < end; i++) {
                 if (kana_buf[i].ch & 0xFF00) {
                     break;
                 }
             }
             cls = 0x19;
-        } else if ((s8)*s == 0 && is_kata(kana_buf[start].ch, 0)) {
+        } else if (*s == 0 && is_kata(kana_buf[start].ch, 0)) {
             for (i = start + 1; i < end; i++) {
                 if (!is_kata(kana_buf[i].ch, 1)) {
                     break;

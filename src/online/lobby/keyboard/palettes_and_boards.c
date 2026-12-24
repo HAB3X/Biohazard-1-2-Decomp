@@ -41,20 +41,26 @@ static s8 sk_zen_han_check(u8 board) {
     return -1;
 }
 
-/* 38 aligned differences in File 1, 42 in File 2 (77 and 97 before; nm-3, 24 Dec): registers only (the original
-   has a t3, b t0, c t2, d a3 and the barred mask in t1 in File 1). What moved it: the barred tests nested, each
-   leaf storing and returning on its own (the original's store blocks sit after the tests in reverse order, the d
-   test falling into its store); the default value set at the default label, which FREE and PHRASES jump to (the
-   original's range-check delay slot is the default's first instruction); each case setting its boards from
-   (u8)pal directly; File 2's own cases (c set before the switch; its letters palette opens on another set).
-   Declaration orders: all 120 scored in both games (best per game: File 1 29 with a, c, b, d; File 2 42). */
+/* 22 aligned differences in File 1, 3 in File 2 (77 and 97 before; nm-3, 24 Dec). File 2's 3: the innermost test
+   (the original branches away on a barred d and falls into d's store; written that way, `if (!(barred & d)) {...}
+   return 1;`, the early return and four delay slots change: 16). File 1: registers of the case values (the original
+   has a t3, b t0, c t2, d a3, the mask t1). What moved it: a K&R definition with pal a u8, as palette_ng_sub2 is
+   written (File 2 sets pal to 10 with daddiu, the sign of a byte variable); each case's assignments in the order the
+   original makes them (katakana's d = b first, hiragana's a last, the default's b = d = a = c); the barred tests
+   nested, each leaf storing and returning on its own (the original's store blocks sit after the tests in reverse
+   order); the default value set at the default label, which FREE and PHRASES jump to (the original's range-check
+   delay slot is the default's first instruction); File 2's own cases (c set before the switch; its letters palette
+   opens on another set). Declaration orders: all 120 scored in both games (File 1 alone is 22 with d, a, c, b too). */
 #ifdef NON_MATCHING
 /* Switches to palette pal (KBD_MODE_*) if the input mode allows one of its boards: the palette's own, then those
    tied to it (pal | 8, pal + 5, pal + 13 or the digit board); *palette gets pal and *board that board, and 0 comes
    back. 0 at once when pal is already shown; 1 when no board is allowed. The free-key and phrase palettes also need
    the entry kind to have texts for them.
    File 1 JP/US + File 2 only. */
-s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
+s32 palette_ng_sub(pal, palette, board)
+u8 pal;
+u8 *palette;
+u8 *board; {
     u8 dummy;
     u8 b;
     u8 d;
@@ -63,7 +69,7 @@ s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
 
     if (palette == 0) {
         palette = &dummy;
-    } else if ((u8)pal == *palette) {
+    } else if (pal == *palette) {
         return 0;
     }
     if (board == 0) {
@@ -72,19 +78,19 @@ s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
 #ifdef VERSION_F2
     c = pal;
 #endif
-    switch ((u8)pal) {
+    switch (pal) {
     case KBD_MODE_HIRAGANA:
-        a = (u8)pal | 8;
-        b = (u8)pal;
-        d = (u8)pal;
+        b = pal;
+        d = pal;
 #ifndef VERSION_F2
-        c = (u8)pal;
+        c = pal;
 #endif
+        a = pal | 8;
         break;
     case KBD_MODE_KATAKANA:
-        a = (u8)pal | 8;
-        d = b = (u8)pal + 5;
-        c = (u8)pal + 13;
+        d = b = pal + 5;
+        a = pal | 8;
+        c = pal + 13;
         break;
     case KBD_MODE_ALNUM:
 #ifdef VERSION_F2
@@ -95,17 +101,17 @@ s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
         a = KBD_SET_WIDE_UPPER;
         c = KBD_SET_ASCII_UPPER;
 #else
-        b = (u8)pal + 5;
+        b = pal + 5;
         d = KBD_SET_DIGIT;
-        a = (u8)pal | 8;
-        c = (u8)pal + 13;
+        a = pal | 8;
+        c = pal + 13;
 #endif
         break;
     case KBD_MODE_SYMBOL:
-        a = (u8)pal;
-        d = b = (u8)pal + 8;
+        a = pal;
+        d = b = pal + 8;
 #ifndef VERSION_F2
-        c = (u8)pal;
+        c = pal;
 #endif
         break;
     case SK_PALETTE_FREE:
@@ -120,10 +126,10 @@ s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
     default:
     plain:
         c = pal;
-        a = d = b = c;
+        b = d = a = c;
         break;
     }
-    if (lpSKey->barredBoards & (1 << (u8)pal)) {
+    if (lpSKey->barredBoards & (1 << pal)) {
         if (lpSKey->barredBoards & (1 << a)) {
             if (lpSKey->barredBoards & (1 << b)) {
                 if (lpSKey->barredBoards & (1 << c)) {
