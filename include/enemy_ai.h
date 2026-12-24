@@ -13,25 +13,7 @@
 #include "object.h"
 #include "capcom/objhead.h"
 #include "reloc_record.h"
-
-/* Giant bee (type 0x6C) and giant spider (0x6D): what they keep past the fields Enemy names, from 0xD00
-   (File 2: 0xD18). They cling to floors, walls and ceilings: refVec is the normal of the surface they hold on to
-   and contact where they touch it. Enemy has these bytes as unnamed fields of other types. */
-typedef struct {
-    u8 pad0[VER(0xD00, 0xD18)];
-    Vec3 refVec;            /* 0xD00: the normal of the surface it clings to */
-    Vec3 contact;           /* 0xD0C: where it touches that surface */
-    f32 alignQuat[4];       /* 0xD18: its alignment to the surface */
-    f32 lowerHeight;        /* 0xD28: the lowest point it may go to (the floor) */
-    f32 upperHeight;        /* 0xD2C: the highest point it may go to (the ceiling) */
-    Vec3 localOfs;          /* 0xD30 */
-    f32 velocity;           /* 0xD3C: its speed up and down while it bobs */
-    f32 acceleration;       /* 0xD40: how that speed changes; it reverses when bounceTimer runs out */
-    s16 bounceTimer;        /* 0xD44 */
-    s16 savedMotion;        /* 0xD46: the motion to restore after turning onto a surface */
-    u8 padD48[0x10];
-    s16 wobbleTimer;        /* 0xD58 */
-} BeeTail;
+#include "bee_tail.h"
 
 /* The giant spider's own state past what Enemy names, from 0xD00 (File 2: 0xD18): the surface it clings to, as the
    bee's, then the heights it may climb between. */
@@ -117,7 +99,7 @@ s32 QueenLeech_TryAttack(Thing *t);
 void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 variant);
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 
-/* The four directions the bee looks along for a wall (D_006FC250). */
+/* The four directions the bee looks along for a wall (gGiantBeeWallProbes). */
 typedef struct {
     Vec3 offsets[4];
 } WallProbes;
@@ -135,7 +117,7 @@ extern Vec3 D_006FD178;
 extern f32 D_00239E60;
 extern f32 D_00239E64;
 extern f32 D_2492C0;                /* 0.1: File 2's own address of the gamedecl.h one */
-extern WallProbes D_006FC250;
+extern WallProbes gGiantBeeWallProbes;
 extern f32 D_00239CCC;
 extern f32 D_00239E78;
 

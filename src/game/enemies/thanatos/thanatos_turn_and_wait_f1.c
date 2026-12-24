@@ -302,7 +302,7 @@ s8 Thanatos_FindPlayerBehind(Thing *t) {
 
     t->rot[1] ^= 0x8000;
     for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0x14, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0x14, 500.0f)) {
             t->rot[1] ^= 0x8000;
             return gSharedLoopCounter;
         }

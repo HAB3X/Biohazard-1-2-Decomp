@@ -99,7 +99,7 @@ Thanatos_SetMotion  # try.py: 56 of 66 instructions differ (65 here)
 Thanatos_ChooseNext  # try.py: 5 of 48 instructions differ (47 here)
 Enemy_RecoverFromHit  # try.py: 66 of 68 instructions differ (61 here)
 func_006D4380  # link: multiple definition of `func_006D4380'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
-notice_if_run_by_this_machine  # try.py: 11 of 33 instructions differ (31 here)
+Enemy_NoticesIfRunHere  # try.py: 11 of 33 instructions differ (31 here)
 get_resource_template_signed_byte  # try.py: 17 of 43 instructions differ (39 here)
 Licker_HideStep  # link: multiple definition of `Licker_HideStep'; build/SLPM_656.92/game/c/src_shared_game_a_small.c.o
 Licker_StartFirstMotion  # link: uses a discarded function

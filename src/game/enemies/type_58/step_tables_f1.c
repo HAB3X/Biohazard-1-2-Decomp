@@ -6,7 +6,7 @@
 #include "type_58_steps.h"
 
 /* The actions, by the number in act[0]. */
-EnemyStep D_006FE370[4] = {
+EnemyStep gEnemy58Actions[4] = {
     Enemy58_Init, /* 0: set up */
     Enemy58_RunIntactAction, /* 1: whole */
     Enemy58_RunDestroyAction, /* 2: being destroyed */
@@ -14,7 +14,7 @@ EnemyStep D_006FE370[4] = {
 };
 
 /* Setting up, by variant. */
-EnemyStep D_006FE380[4] = {
+EnemyStep gEnemy58VariantInits[4] = {
     Enemy58_InitRespawning,
     Enemy58_InitHidden,
     Enemy58_InitShown,
@@ -22,7 +22,7 @@ EnemyStep D_006FE380[4] = {
 };
 
 /* While whole, by variant. */
-EnemyStep D_006FE390[4] = {
+EnemyStep gEnemy58IntactSteps[4] = {
     Enemy58_DoNothing,
     Enemy58_ShowIntactModel,
     Enemy58_DoNothing,
@@ -30,7 +30,7 @@ EnemyStep D_006FE390[4] = {
 };
 
 /* Answering a hit, by variant. */
-EnemyStep D_006FE3A0[4] = {
+EnemyStep gEnemy58HitAnswers[4] = {
     Enemy58_TakeHit,
     Enemy58_TakeHit,
     Enemy58_TakeHit,
@@ -38,15 +38,15 @@ EnemyStep D_006FE3A0[4] = {
 };
 
 /* Being destroyed, by variant. */
-EnemyStep jtbl_006FE3B0[4] = {
+EnemyStep gEnemy58DestroySteps[4] = {
     Enemy58_DestroyStep,
     Enemy58_BreakWithLight,
-    Enemy58_BreakWithLightB,
+    Enemy58_BreakWithLightAndVanish,
     Enemy58_DoNothing,
 };
 
 /* Once destroyed, by variant. */
-EnemyStep jtbl_006FE3C0[4] = {
+EnemyStep gEnemy58DestroyedSteps[4] = {
     Enemy58_RestoreStep,
     Enemy58_ShowBrokenModel,
     Enemy58_HideDestroyed,

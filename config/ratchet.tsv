@@ -1,6 +1,6 @@
 # How much of each problem a folder may have. tools/ratchet.py writes this; do not raise a number by hand.
 folder	names	undescribed	stale	offsets	fields	addresses	decompiler	tricks	hex	disagree	numbered	tiny	unopened	style	externs	types	unused	halves	old words	unsourced
-include	0	0	0	4	6	1	0	0	0	214	0	0	0	0	0	59	0	0	0	0
+include	0	0	0	4	6	1	0	0	0	213	0	0	0	0	0	59	0	0	0	0
 include:f1	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0
 include:f2	0	0	0	0	4	0	0	0	0	10	0	0	0	0	0	0	0	0	0	0
 src/engine/controllers_and_keyboard	0	0	0	0	9	35	0	0	0	8	0	1	0	0	30	2	0	0	0	0
@@ -63,9 +63,9 @@ src/game/enemies/g_mutant:f2	0	0	0	0	17	14	0	0	0	5	0	2	0	0	17	0	0	0	0	0
 src/game/enemies/gamma_hunter	0	0	0	2	20	21	0	0	0	6	0	0	0	0	6	0	0	0	0	0
 src/game/enemies/gamma_hunter:f1	0	0	0	0	2	1	0	0	0	2	0	0	0	0	4	0	0	0	0	0
 src/game/enemies/gamma_hunter:f2	0	0	0	0	2	4	0	0	0	2	0	0	0	0	5	0	0	0	0	0
-src/game/enemies/giant_bee	0	0	0	3	33	40	0	0	0	2	0	0	0	0	8	0	0	0	0	0
-src/game/enemies/giant_bee:f1	0	0	0	0	24	20	0	0	0	3	0	0	0	0	21	1	0	0	0	0
-src/game/enemies/giant_bee:f2	0	0	0	2	26	12	0	0	0	3	0	0	0	0	12	1	0	0	0	0
+src/game/enemies/giant_bee	0	0	0	0	16	12	0	0	0	2	0	0	0	0	7	0	0	0	0	0
+src/game/enemies/giant_bee:f1	0	0	0	0	15	10	0	0	0	3	0	0	0	0	21	0	0	0	0	0
+src/game/enemies/giant_bee:f2	0	0	0	0	6	4	0	0	0	3	0	0	0	0	12	0	0	0	0	0
 src/game/enemies/giant_moth:f1	0	0	0	0	22	68	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/enemies/giant_spider	0	0	0	2	16	19	0	0	0	1	0	0	0	0	7	0	0	0	0	0
 src/game/enemies/giant_spider:f1	0	0	0	0	6	8	0	0	0	0	0	0	0	0	4	1	0	0	0	0
@@ -104,9 +104,9 @@ src/game/enemies/thanatos	0	0	0	4	23	49	0	0	0	16	0	1	0	0	41	0	0	0	0	0
 src/game/enemies/thanatos:f1	0	0	0	12	18	30	0	0	0	12	0	0	0	0	31	0	0	0	0	0
 src/game/enemies/thanatos:f2	0	0	0	0	6	10	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/enemies/type_30	0	0	0	9	24	15	0	0	0	7	0	0	0	0	27	0	0	0	0	0
-src/game/enemies/type_30:f1	0	0	0	0	28	4	0	0	0	4	0	0	0	0	12	0	0	0	0	0
+src/game/enemies/type_30:f1	0	0	0	0	4	1	0	0	0	2	0	0	0	0	5	0	0	0	0	0
 src/game/enemies/type_30:f2	0	0	0	0	50	2	0	0	0	9	0	0	0	0	18	0	0	0	0	0
-src/game/enemies/type_58:f1	0	0	0	0	9	18	0	0	0	6	0	0	0	0	8	0	0	0	0	0
+src/game/enemies/type_58:f1	0	0	0	0	8	3	0	0	0	6	0	0	0	0	8	0	0	0	0	0
 src/game/enemies/type_60	0	0	0	0	3	0	0	0	0	0	0	0	0	0	2	1	0	0	0	0
 src/game/enemies/type_60:f1	0	0	0	0	1	0	0	0	0	2	0	0	0	0	2	0	0	0	0	0
 src/game/enemies/zombie	0	0	0	15	173	75	0	0	0	31	0	2	0	0	149	3	0	0	0	0
@@ -141,7 +141,7 @@ src/game/not_sorted_yet:f1	0	0	0	32	150	156	0	0	0	65	0	0	0	0	205	22	0	0	4	0
 src/game/not_sorted_yet:f2	0	0	0	34	228	151	0	0	0	39	0	0	0	0	161	16	0	0	1	0
 src/game/other_characters/command_steps	0	0	0	2	0	2	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 src/game/other_characters/command_steps:f1	0	0	0	4	1	9	0	0	0	5	0	0	0	0	16	0	0	0	0	0
-src/game/other_characters/command_steps:f2	0	0	0	1	11	14	0	0	0	2	0	0	0	0	13	0	0	0	0	0
+src/game/other_characters/command_steps:f2	0	0	0	1	11	13	0	0	0	2	0	0	0	0	13	0	0	0	0	0
 src/game/other_characters/commands	0	0	0	8	0	0	0	0	0	0	0	1	0	0	1	0	0	0	0	0
 src/game/other_characters/commands:f1	0	0	0	10	13	10	0	0	0	14	0	0	0	0	49	0	0	0	0	0
 src/game/other_characters/commands:f2	0	0	0	2	25	34	0	0	0	13	0	0	0	0	52	0	0	0	1	0
@@ -178,13 +178,13 @@ src/game/rooms/collision:f2	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 src/game/rooms/lights	0	0	0	1	54	50	0	0	0	2	0	0	0	0	24	4	0	1	2	0
 src/game/rooms/lights:f1	0	0	0	8	17	20	0	0	0	2	0	0	0	0	12	5	0	0	0	0
 src/game/rooms/lights:f2	0	0	0	3	10	43	0	0	0	4	0	0	0	0	19	7	0	0	0	0
-src/game/rooms/objects	0	0	0	1	88	50	0	2	0	9	0	2	0	0	44	1	0	0	2	0
+src/game/rooms/objects	0	0	0	1	88	49	0	2	0	9	0	2	0	0	44	1	0	0	2	0
 src/game/rooms/objects:f1	0	0	0	0	5	22	0	0	0	8	0	0	0	0	41	6	0	0	4	0
 src/game/rooms/objects:f2	0	0	0	0	118	46	0	0	0	12	0	0	0	0	41	6	0	0	3	0
 src/game/rooms:f1	0	0	0	0	4	36	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/rooms:f2	0	0	0	0	15	36	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/scripts	0	0	0	49	165	176	0	0	0	28	3	0	0	0	120	9	0	0	8	0
-src/game/scripts:f1	0	0	0	19	29	101	0	0	0	13	2	0	0	0	71	7	2	0	5	0
+src/game/scripts:f1	0	0	0	19	29	98	0	0	0	13	2	0	0	0	71	7	2	0	5	0
 src/game/scripts:f2	0	0	0	26	129	139	0	0	0	30	7	1	0	0	149	13	2	0	4	0
 src/game/sound	0	0	0	1	3	15	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/sound:f1	0	0	0	2	5	7	0	0	0	3	0	0	0	0	7	0	0	0	0	0

@@ -1516,7 +1516,8 @@ Enemy_GetRandomLongWait = 0x006114F0; // type:func
 // src: BEHAVIOUR body: one of a table's frame counts at random, in game frames
 Enemy_RandomWaitFrames = 0x00611550; // type:func
 S16_ClampAbs = 0x006115B0; // type:func
-notice_if_run_by_this_machine = 0x00611690; // type:func
+// src: BEHAVIOUR Enemy_Notices's answer, but 0 on a machine that does not run this enemy
+Enemy_NoticesIfRunHere = 0x00611690; // type:func
 Enemy_Notices = 0x00611720; // type:func
 Actor_RotateVector = 0x00611CF0; // type:func
 Vec_RotateByAngles = 0x00611D70; // type:func
@@ -2687,7 +2688,7 @@ GiantBee_WaitUnhittableStep = 0x006A6E00; // type:func
 GiantBee_StandStep = 0x006A6F10; // type:func
 // src: BEHAVIOUR function: The giant bee lets itself down until it sees a player, then goes after them or picks a new move. (C name func_00694B70; table 6FC130[12]; src/file1_only/game/enemies/giant_bee/giant_bee.c:53
 GiantBee_DescendAndWatchStep = 0x006A72E0; // type:func
-// src: BEHAVIOUR action 1 step 13: flies to 150 units above the height of the point D_006FC1E8 that type 1 bees hover near
+// src: BEHAVIOUR action 1 step 13: flies to 150 units above the height of the point gGiantBeeHoverPoint that type 1 bees hover near
 GiantBee_FlyToPointHeightStep = 0x006A7400; // type:func
 // src: BEHAVIOUR function: The giant bee hovers around a fixed point of the room for a while. (C name func_00694E10; table 6FC130[14]; src/both_games/game/enemies/giant_bee/giant_bee.c:329)
 GiantBee_HoverNearPointStep = 0x006A7580; // type:func
@@ -3581,12 +3582,12 @@ D_006FBA98 = 0x0073CB78;
 D_006FBAB0 = 0x0073CB90;
 jtbl_006FC180 = 0x0073CC50;
 jtbl_006FC1B0 = 0x0073CC80;
-D_006FC1E8 = 0x0073CCB8;
-D_006FC1EC = 0x0073CCBC;
-D_006FC1F8 = 0x0073CCC8;
-D_006FC200 = 0x0073CCD0;
-D_006FC240 = 0x0073CD10;
-D_006FC250 = 0x0073CD20;
+gGiantBeeHoverPoint = 0x0073CCB8;
+gGiantBeeHoverHeight = 0x0073CCBC;
+gGiantBeeForwardStep = 0x0073CCC8;
+gGiantBeeTopSpeed = 0x0073CCD0;
+gGiantBeeDartMove = 0x0073CD10;
+gGiantBeeWallProbes = 0x0073CD20;
 // src: BEHAVIOUR per scenario, the sound bank ids its room sounds are played from (Scenario_PlaySoundAtPosition) (read-names)
 gScenarioSoundBanks = 0x0073D020;
 jtbl_006FD110 = 0x0073E080;
@@ -4430,8 +4431,8 @@ D_0023AE10 = 0x00249DD0;
 D_0023AE18 = 0x00249DD8;
 D_0023AE20 = 0x00249DE0;
 D_0023B020 = 0x0024A018;
-D_0023B050 = 0x0024A028;
-D_0023B068 = 0x0024A040;
+gGiantBeeAttackSteps = 0x0024A028;
+gGiantBeeRespawnedSteps = 0x0024A040;
 gSeveredArmsIdlePieces = 0x0024A270;
 gSeveredArmsWaitPieces = 0x0024A278;
 gSeveredArmsDeadSteps = 0x0024A254;
@@ -4593,7 +4594,7 @@ D_0023ACCC = 0x00249D00;
 D_0023ACD0 = 0x00249D04;
 D_003065A8 = 0x003137B8;
 gSeveredArmsHurtSteps = 0x0024A250;
-D_0023B070 = 0x0024A048;
+gGiantBeeIdleChoosers = 0x0024A048;
 D_006FC280 = 0x0073CD50;
 D_006FC290 = 0x0073CD60;
 D_006FD210 = 0x0073E180;
@@ -5880,7 +5881,7 @@ Zombie_ChaseInHomeCircle = 0x00677980; // type:func
 Licker_WalkRouteStep = 0x005F8A50; // type:func
 Crow_WaitReleaseTakeOff = 0x005B9400; // type:func
 GiantBee_WanderInAir = 0x006A6FC0; // type:func
-D_23B060 = 0x0024A038;
+gGiantBeeWanderTurns = 0x0024A038;
 Thanatos_PickCalmAction = 0x006D4A40; // type:func
 // src: BEHAVIOUR the Thanatos files set it to random_number(1) & 0xF before picking a step
 gThanatosRandom = 0x0024B268;
@@ -6011,7 +6012,7 @@ gMenuPlayerVirus = 0x00767241;
 D_0035FFFF = 0x0036180F;
 D_0035FFFB = 0x0036180B;
 D_0023AB70 = 0x00249B60;
-D_23B058 = 0x0024A030;
+gGiantBeeKnockPairs = 0x0024A030;
 D_00718F30 = 0x00718F30;
 D_006D6E40 = 0x00718FB0;
 D_00476890 = 0x0047B7E8;

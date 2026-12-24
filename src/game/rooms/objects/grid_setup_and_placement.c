@@ -383,7 +383,7 @@ ItemObj *Grid_MakeActor(RoomGrid *r) {
     if (o->flags & 8) {
         o->modelLoaded = 0;
         k = resolve_resource_byte_id_table32(o->model);
-        D_00470930[k] = 1;
+        gRoomModelFlags[k] = 1;
         if (k != 0xFF) {
             bind_model_slot_to_pose(k, (Mat44 *)o->mat);
         }

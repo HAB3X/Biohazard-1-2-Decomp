@@ -7,18 +7,18 @@
 
 extern u8 D_006E0751[];
 
-extern u8 D_00470930[];
-extern void (*D_006FE370[])(Thing *);   /* its actions */
-extern void (*D_006FE390[])(Thing *);   /* whole, by variant */
-extern void (*D_006FE3A0[])(Thing *);   /* hit, by variant */
-extern void (*jtbl_006FE3B0[])(Thing *t);
-extern void (*jtbl_006FE3C0[])(Thing *t);
-extern Vec3 D_006FE4A8;
+extern u8 gRoomModelFlags[];
+extern void (*gEnemy58Actions[])(Thing *);   /* its actions */
+extern void (*gEnemy58IntactSteps[])(Thing *);   /* whole, by variant */
+extern void (*gEnemy58HitAnswers[])(Thing *);   /* hit, by variant */
+extern void (*gEnemy58DestroySteps[])(Thing *t);
+extern void (*gEnemy58DestroyedSteps[])(Thing *t);
+extern Vec3 gEnemy58BurstOffset;
 void Light_SpawnWhiteAt(f32 *pos);
-extern void (*D_006FE380[])(Thing *t);
-extern void *D_006FE498[];
-extern void *D_0023B1A0[2];
-extern Vec3 D_006FE4B8;
-extern Vec3 D_006FE4C8;
+extern void (*gEnemy58VariantInits[])(Thing *t);
+extern void *gEnemy58HitShapes[];
+extern void *gEnemy58Shadows[2];
+extern Vec3 gEnemy58BurstOffsetV1;
+extern Vec3 gEnemy58BurstOffsetV2;
 
 #endif

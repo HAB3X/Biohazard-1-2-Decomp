@@ -327,7 +327,7 @@ void GMutant_ChaseAlongRoute(Thing *t) {
     s8 done;
 
     if (Enemy_PickTarget(t, 0xFA) != 0 &&
-        notice_if_run_by_this_machine(t, gGMutantTarget, 0x6388, 0x35, 190.0f) != 0) {
+        Enemy_NoticesIfRunHere(t, gGMutantTarget, 0x6388, 0x35, 190.0f) != 0) {
         t->act[0] = G_MUTANT_ACT_ATTACK;
         t->act[1] = 0;
         t->act[2] = 0xFF;

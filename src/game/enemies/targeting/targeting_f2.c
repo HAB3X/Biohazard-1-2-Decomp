@@ -112,12 +112,18 @@ s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
     return step;
 }
 
-/* The same as Enemy_Notices (here under its address name, func_00611900), but answers 0 on a machine that does not run
-   this enemy.
+/* Tells whether an enemy notices someone, but only on the machine that runs the enemy: on any other player's machine
+   it answers 0. The test itself is func_00611900, still in assembly (File 2's Enemy_Notices is another function, at
+   0x611720).
+
+   When the game runs it: from room scripts that look for a player near an actor. In: t, the enemy; p, whom to test;
+   a, b and c, passed on to the test. Out: the test's answer (not 0: noticed), or 0.
+
+   How the games differ: File 1's copy (targeting.c) asks Enemy_Notices.
 
    Games: File 2 only.
    Versions: Japanese. */
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
     }
@@ -126,9 +132,11 @@ s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
 
 /* Looks for a partner (NPC) for an enemy to go for.
 
-   In: a, the enemy; limit, how much interest a partner must hold. Out: nothing; the pick is left in gBestTargetKind (1:
-   a partner), gBestTargetIndex and gBestTargetDist. The first partner with enough interest is taken. A nearer one
-   replaces it only if it is within 170 units of the enemy's height, or the enemy has flag 0x40.
+   In: a, the enemy; limit, how much interest a partner must hold (a->unkC00[1] is its interest in each of the ten
+   partners). Out: nothing; the pick is left in gBestTargetKind (1: a partner), gBestTargetIndex and gBestTargetDist.
+   The first partner with enough interest is taken. A nearer one replaces it only if it is within 170 units of the
+   enemy's height, or the enemy has flag 0x40 (unkCB0 is File 2's enemyFlags: 0x40 measures distance directly).
+   D_24B134 and D_24B13C hold the distance and the height gap while it works.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -167,8 +175,8 @@ void Enemy_PickNpcTarget(ActorD *a, s16 limit) {
 
 /* Takes another enemy as the target, when this enemy's interest in it (unkC28) is over the limit.
 
-   In: a, the enemy; limit. Out: nothing; gBestTargetKind becomes 2 (an enemy) and gBestTargetIndex the other enemy's
-   number, read from the room's record (row a->unkC43).
+   In: a, the enemy; limit, the interest it must be over. Out: nothing; gBestTargetKind becomes 2 (an enemy) and
+   gBestTargetIndex the other enemy's number, from that enemy's set (unkC43 is the number of its row in gEnemySets).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -220,8 +228,8 @@ s32 Enemy_CanTargetPlayerF2(ActorD *a, s16 slot) {
 
 /* Lists the enemies in use.
 
-   Out: nothing; the table D_00766730 gets the numbers of the first ten enemies in use; the rest of its 40 bytes are
-   0xFF (empty).
+   When the game runs it: its caller is still in assembly. Out: nothing; the list D_00766730 (room for 40 numbers)
+   gets the numbers of the first ten enemies in use; the rest are 0xFF (empty).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -247,13 +255,14 @@ void Enemy_ListActive(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* 34 instructions against 35, 33 differ: the address is worked out in another order */
+#ifdef NON_MATCHING   /* a draft: not built yet (34 instructions against the original's 35) */
 /* Lets an enemy's interest in one player, partner or enemy fade.
 
-   In: t, the enemy's interest numbers; unused; kind picks one of eight speeds (D_0073C200); row and col say which
-   number. Out: nothing; the interest drops by 2500 divided by the speed number, plus 1, and never leaves 0 to 0x1FFF.
+   In: t, the enemy's interest numbers; unused; kind picks one of eight speeds (the table D_0073C200); row and col say
+   which number. Out: nothing; the interest drops by 2500 (0x9C4) divided by the speed number, plus 1, and is put
+   back to 0 when it goes below 0 or reaches 8192 (0x2000).
 
-   Not matched yet (see the note above).
+   This copy is a draft: the original works the address out in another order.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -268,8 +277,10 @@ void Enemy_DecayInterest(ScoreTable *t, s32 unused, u8 kind, u8 row, u8 col) {
 #endif
 
 /* Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the
-   room (the actor's own heading is not used).
+   room. Despite the name, the actor's own heading is not used: the slice always faces the room's heading 0 (the
+   original's code). A full turn is 0x10000.
 
+   When the game runs it: from step_actor_heading_to_point. In: a, the actor; to, the point; range, the slice's width.
    Out: 1 when inside; 0 when outside.
 
    Games: File 2 only.
@@ -283,9 +294,10 @@ s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range) {
 
 /* Tells where a point lies in an actor's view.
 
-   In: a, the actor (for the way it faces); from and to, the line to judge; range, how wide the view is. Out: 0xFFFF for
-   an all-round view; 0x8002 or 0x8001 when in view on one side of straight ahead or the other; 2 or 1 when out of view
-   on those sides.
+   In: a, the actor (for the way it faces); from and to, the line to judge; range, how wide the view is (0x10000 is
+   all round). Out: 0xFFFF for an all-round view. Otherwise the 0x8000 bit says "in view" and the low number the side:
+   0x8002 in view, turned the plus way from straight ahead; 0x8001 in view, turned the minus way; 2 out of view on the
+   plus side; 1 out of view on the minus side.
 
    Games: File 2 only.
    Versions: Japanese. */

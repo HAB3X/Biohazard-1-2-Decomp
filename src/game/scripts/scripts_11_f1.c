@@ -213,7 +213,7 @@ s32 script_op_set_extended_flag_bit(u32 *args) {
 s32 script_op_clear_actor_mapping_flag80(u32 *args) {
     u8 k = resolve_resource_byte_id_table32(args[0]);
 
-    D_00470930[k] &= 0x7F;
+    gRoomModelFlags[k] &= 0x7F;
     return 0;
 }
 
@@ -223,7 +223,7 @@ s32 script_op_clear_actor_mapping_flag80(u32 *args) {
 s32 script_op_clear_alternate_actor_mapping(u32 *args) {
     u8 k = Room_ModelOfTableEntry(args[0]);
 
-    D_00470930[k] &= 0x7F;
+    gRoomModelFlags[k] &= 0x7F;
     return 0;
 }
 
@@ -233,7 +233,7 @@ s32 script_op_clear_alternate_actor_mapping(u32 *args) {
 s32 script_op_set_alternate_actor_mapping(u32 *args) {
     u8 k = Room_ModelOfTableEntry(args[0]);
 
-    D_00470930[k] |= 0x80;
+    gRoomModelFlags[k] |= 0x80;
     return 0;
 }
 

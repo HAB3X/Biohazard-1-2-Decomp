@@ -29,9 +29,9 @@ ActorHitSphere D_006FE470[] = {
     { { 0.0f,  0.0f, 0.0f }, -1.0f, 0 },
 };
 
-void *D_006FE498[] = { D_006FE410, D_006FE440, D_006FE470 }; /* the three shapes; params[2] picks one */
+void *gEnemy58HitShapes[] = { D_006FE410, D_006FE440, D_006FE470 }; /* the three shapes; params[2] picks one */
 
 /* Where the effects start, from the object's centre: variant 0's burst, variant 1's and variant 2's. */
-Vec3 D_006FE4A8 = { 0.0f, -35.0f, 0.0f };
-Vec3 D_006FE4B8 = { 200.0f, 50.0f, -50.0f };
-Vec3 D_006FE4C8 = { 0.0f, 100.0f, -150.0f };
+Vec3 gEnemy58BurstOffset = { 0.0f, -35.0f, 0.0f };
+Vec3 gEnemy58BurstOffsetV1 = { 200.0f, 50.0f, -50.0f };
+Vec3 gEnemy58BurstOffsetV2 = { 0.0f, 100.0f, -150.0f };

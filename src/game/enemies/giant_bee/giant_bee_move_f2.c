@@ -1,5 +1,10 @@
 /* FILE 2 ONLY | game > enemies > giant bee > giant_bee_move_f2.c */
-/* Giant bee (type 6), File 2: moving about, changing surface and committing its movement. */
+/* The giant bee (enemy type 6), File 2's own: GiantBee_Move (action 1, moving about), the timers each step starts
+   with, settling its move for the frame, and looking for a wall ahead. File 1's are in giant_bee_f1.c,
+   giant_bee_actions.c and giant_bee_steering_f1.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -11,41 +16,41 @@
 #include "hit_shapes_decls.h"
 #include "game_enemies_giant_bee_decls.h"
 #include "gamem.h"
+#include "bee_tail.h"
 #include "enums/act_giant_bee.h"
 
-
-/* The bee's own fields, which thing.h does not have yet. */
-typedef struct {
-    u8 thing[0xD8];
-    f32 move[3];             /* 0xD8: how far to move it this frame, as it is turned */
-    f32 push[3];             /* 0xE4: the same, in the room's directions */
-    u8 padF0[0xD18 - 0xF0];
-    f32 normal[3];           /* 0xD18: the wall's normal */
-    u8 padD24[0xD30 - 0xD24];
-    f32 tilt[4];             /* 0xD30: the quaternion that turns it to the surface it holds on to */
-    u8 padD40[0xD5E - 0xD40];
-    u16 oldMotion;           /* 0xD5E: the motion it goes back to */
-} MoveGiantBee;
-
-extern u8 gFrameStep; /* frames per game frame */
+extern u8 gFrameStep; /* how many 60ths of a second one game frame lasts (1 or 2) */
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
-/* Action 1, moving about: updates how interested the bee is in each player, then runs the step it is in.
-   File 2 only. */
+/* Action 1, moving about: brings up to date how interested the bee is in each player, then runs the step of action 1
+   it is in (the table gGiantBeeMoveStepsF2).
+
+   When the game runs it: every frame of action 1. In: t, the bee. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantBee_Move(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x18);
-    D_0073CC00[t->act[1]](t);
+    gGiantBeeMoveStepsF2[t->act[1]](t);
 }
 
-/* Sets the wait (unkE) and the heading to keep (unkC) that a step of action 1 starts with.
-   File 2 only. */
+/* Sets the timers a step of action 1 starts with: timer1, its wait, and timer0, the flight
+   heading or side to keep. The steps' timers are those of File 1's copy in giant_bee_actions.c.
+
+   When the game runs it: whenever the bee starts a step. In: t, the bee. Out: nothing.
+
+   This copy is a draft (not built): 148 instructions where the original has 174, because the step is compared in
+   another order and steps 15 and 16 share one block.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING /* 148 instructions, not 174: the step is compared in another order, and 15 and 16 share a block */
 void GiantBee_SetStepTimers(Thing *t) {
     t->timer1 = 0;
-    *(s16 *)t->unkC = 0;
+    t->timer0 = 0;
     if (t->act[0] == GIANT_BEE_ACT_MOVE) {
         switch (t->act[1]) {
         case 0:
@@ -56,34 +61,34 @@ void GiantBee_SetStepTimers(Thing *t) {
             break;
         case 4:
             if (t->prevAct[0] == 1 && (t->prevAct[1] == 0xB || t->prevAct[1] == 4 || t->prevAct[1] == 0xF)) {
-                *(s16 *)t->unkC = t->turnStep;
+                t->timer0 = t->turnStep;
             } else {
-                *(s16 *)t->unkC = t->rot[1];
+                t->timer0 = t->rot[1];
             }
             t->timer1 = 30;
             break;
         case 8:
-            *(s16 *)t->unkC = random_number(1) & 1;
+            t->timer0 = random_number(1) & 1;
             t->timer1 = (random_number(1) & 1) * 30 + 30;
             break;
         case 14:
             if (t->prevAct[0] == 1 && t->prevAct[1] == 0xF) {
-                *(s16 *)t->unkC = t->turnStep;
+                t->timer0 = t->turnStep;
             } else {
-                *(s16 *)t->unkC = t->rot[1];
+                t->timer0 = t->rot[1];
             }
             t->timer1 = ((random_number(1) % 6 + 3) * 30) / gFrameStep;
             break;
         case 11:
             if (t->prevAct[0] == 1 && t->prevAct[1] == 4) {
-                *(s16 *)t->unkC = t->turnStep;
+                t->timer0 = t->turnStep;
             } else {
-                *(s16 *)t->unkC = t->rot[1];
+                t->timer0 = t->rot[1];
             }
             break;
         case 15:
         case 16:
-            *(s16 *)t->unkC = t->turnStep;
+            t->timer0 = t->turnStep;
             t->timer1 = (random_number(1) % 3 + 1) * 10;
             break;
         }
@@ -92,46 +97,56 @@ void GiantBee_SetStepTimers(Thing *t) {
 }
 #endif
 
+/* Settles the bee's move for this frame. It builds its turn matrix (a grid of numbers that holds its rotation and
+   place) from its heading and, off the floor, the surface it clings to. Then it moves the bee by this frame's pushes
+   (pushLocal in its own directions, pushWorld in the room's), clears them, and puts its new place in the matrix.
 
-/* Builds the bee's matrix from its heading and the surface it clings to, moves it by its own and by the outside
-   movement stored for this frame, and clears both.
-   File 2 only. */
+   When the game runs it: after the bee moves or changes surface. In: t, the bee. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantBee_CommitMovement(Thing *t) {
     f32 w[3];
     f32 q[16];
     f32 *m = t->mtx;
-    MoveGiantBee *bee = (MoveGiantBee *)t;
+    BeeTail *bee = (BeeTail *)t;
 
     flmatInit(m);
+    /* In the air its turns are built one way; elsewhere from its angles, then lined up with its surface. */
     if (t->posture == 3) {
         Actor_BuildRotationFromTurns(t->rot[0], t->rot[1], t->rot[2], m);
     } else {
         Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
         if (t->posture != 0) {
-            flQuatCnv(bee->tilt, q);
+            flQuatCnv(bee->alignQuat, q);
             flmatMul33_2(m, q);
         }
     }
-    flvecApplyMat33(w, bee->move, m);
-    t->pos[0] = t->pos[0] + (w[0] + bee->push[0]);
-    t->pos[1] = t->pos[1] + (w[1] + bee->push[1]);
-    t->pos[2] = t->pos[2] + (w[2] + bee->push[2]);
-    bee->move[2] = 0.0f;
-    bee->move[1] = 0.0f;
-    bee->move[0] = 0.0f;
-    bee->push[2] = 0.0f;
-    bee->push[1] = 0.0f;
-    bee->push[0] = 0.0f;
+    /* The pushes, then clear them. */
+    flvecApplyMat33(w, t->pushLocal, m);
+    t->pos[0] = t->pos[0] + (w[0] + t->pushWorld[0]);
+    t->pos[1] = t->pos[1] + (w[1] + t->pushWorld[1]);
+    t->pos[2] = t->pos[2] + (w[2] + t->pushWorld[2]);
+    t->pushLocal[2] = 0.0f;
+    t->pushLocal[1] = 0.0f;
+    t->pushLocal[0] = 0.0f;
+    t->pushWorld[2] = 0.0f;
+    t->pushWorld[1] = 0.0f;
+    t->pushWorld[0] = 0.0f;
     m[12] = t->pos[0];
     m[13] = t->pos[1];
     m[14] = t->pos[2];
 }
 
-/* Looks for a wall within the given distance ahead at the given angle to its heading; returns 1 with the wall's
-   normal and the point hit when there is one.
-   File 2 only. */
-s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut,
-                                                                               Vec3 *pointOut, s16 yawOffset, f32 len) {
+/* Looks for a wall the bee could hold on to, along a line len units ahead (turned yawOffset from its heading, and
+   tilted with its pitch).
+
+   When the game runs it: from its flying and swooping steps. In: t, the bee; normalOut and pointOut, where to put the
+   wall's facing and the point hit; yawOffset; len. Out: 1 when there is such a wall (the two are filled in), else 0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut, Vec3 *pointOut, s16 yawOffset, f32 len) {
     f32 m[16];
     s32 kind;
     V3F hit;
@@ -140,6 +155,7 @@ s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut,
     s16 pitch = t->rot[0];
     s16 yaw = t->rot[1] + yawOffset;
 
+    /* The end of the line: len straight ahead, turned with the bee. */
     dir.v[2] = len;
     dir.v[1] = 0.0f;
     dir.v[0] = 0.0f;
@@ -147,8 +163,8 @@ s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut,
     Mtx_RotAngles(pitch, yaw, 0, m);
     flvecApplyMat33(&end.x, dir.v, m);
     Vec3_Add(&end.x, &end.x, t->pos);
-    if (Grid_ShortenSegment(
-            t->pos, &end.x, hit.v, dir.v, 0x20FFFF, 0, &kind) != 0) {
+    /* A hit on a surface it can hold on to (kind bit 0x100000, and not kind 2). */
+    if (Grid_ShortenSegment(t->pos, &end.x, hit.v, dir.v, 0x20FFFF, 0, &kind) != 0) {
         if ((kind & 0xFF) != 2 && (kind & 0x100000)) {
             *(V3F *)normalOut = dir;
             *(V3F *)pointOut = hit;

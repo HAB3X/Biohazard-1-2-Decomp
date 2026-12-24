@@ -60,7 +60,7 @@ void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, s32 unused, f32 sta
 void QueenLeech_ChooseNext(Thing *t, s32 mode);
 void QueenLeech_PickRandomAction(Thing *t);
 void Actor_ClearTrackRestartMarks(Actor *t);
-s32 notice_if_run_by_this_machine(f32 range, Thing *t, s32 a, s32 b, s32 c);
+s32 Enemy_NoticesIfRunHere(f32 range, Thing *t, s32 a, s32 b, s32 c);
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 /* One row of the Queen Leech's table of animations: the animation's number in the game's list. */
@@ -292,7 +292,7 @@ void QueenLeech_WaitIdleStep(Thing *t) {
             QueenLeech_ChooseNext(t, 1);
         }
         if (Enemy_PickTarget(t, 250) &&
-            notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW, 0)) {
+            Enemy_NoticesIfRunHere(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW, 0)) {
             QueenLeech_PickRandomAction(t);
             return;
         }
@@ -340,7 +340,7 @@ void QueenLeech_AlertStep(Thing *t) {
             QueenLeech_ChooseNext(t, 0);
         }
         if (Enemy_PickTarget(t, 0xFA) != 0) {
-            if (notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW,
+            if (Enemy_NoticesIfRunHere(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW,
                                                                                0) != 0) {
                 QueenLeech_PickRandomAction(t);
                 return;
@@ -384,7 +384,7 @@ void QueenLeech_WatchTargetStep(Thing *t) {
     case 1:
         Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]); /* move the animation on by one frame */
         if (Enemy_PickTarget(t, 0xFA) != 0) {
-            if (notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW,
+            if (Enemy_NoticesIfRunHere(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW,
                                                                                0) != 0) {
                 QueenLeech_PickRandomAction(t);
                 return;
@@ -477,7 +477,7 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
             return;
         }
         if (Enemy_PickTarget(t, 250) &&
-            notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW, 0)) {
+            Enemy_NoticesIfRunHere(1100.0f, t, (s32)gQueenLeechTarget, QUEEN_LEECH_VIEW, 0)) {
             QueenLeech_PickRandomAction(t);
         }
         break;

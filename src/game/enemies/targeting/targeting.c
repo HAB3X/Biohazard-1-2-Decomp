@@ -435,7 +435,7 @@ s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a,
 
    Games: File 1 only.
    Versions: Japanese. */
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
     }
