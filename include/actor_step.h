@@ -188,11 +188,10 @@ void Job_StepPairVerticalCurve(void *job);
 s32 Hit_TestSegmentSphere(f32 radius, const f32 *a, const f32 *b,
         const f32 *center, f32 *out);
 void Hit_RecordActorPair(void *target, void *packet);
-void Npc_SendRouteArrivePacket(void *rec, s32 node, s32 place, s32 aux);
+void EnemySet_ArriveInRoomAndTell(void *rec, s32 node, s32 place, s32 aux);
 void Eff_StepParentDelayedUvGrid(Obj250L *p);
 void Eff_StepSpinShrinkFade(Obj250L *p);
 void Shot_StepDropBelowFloor(LaunchPoseWork *e);
-void Door_ChooseSlotProgram(u8 slot);
 
 void Effect_RunSparkStep(Thing *e);
 #endif

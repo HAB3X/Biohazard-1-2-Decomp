@@ -32,8 +32,9 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
 	cz = (-zmax * nearz + zmin * farz) / (-nearz + farz);
 	az = farz * nearz * (-zmin + zmax) / (-nearz + farz);
 
-	/* Step 2. The perspective part: sizes are multiplied by the screen distance and later divided by how far away the
-	   point is. */
+	/* Step 2. The part that makes far things smaller: x and y are multiplied by the screen distance (m[0][0],
+	   m[1][1]); the point's distance z is copied into its fourth part w (m[2][3] = 1), which the later divide uses;
+	   and z's own answer becomes the point's old w (m[3][2] = 1, with m[2][2] and m[3][3] cleared). */
 	sceVu0UnitMatrix(m);
 	m[0][0] = scrz;
 	m[1][1] = scrz;
@@ -63,7 +64,10 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0DropShadowMatrix
 void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b, float c, int mode)  {
-	/* A light at a point: every ray starts at the light, so the flattening depends on where each point is. */
+	/* How the sixteen numbers work: a point times the matrix lands where the light's ray through it meets the surface.
+	   Column k (m[0][k] to m[3][k]) builds the shadow's part k (x, y, z, then w) from the point's x, y, z and w; each
+	   number is made from the light's x, y, z and the surface's a, b, c. `e` and `d` are the shared scales.
+	   A light at a point: every ray starts at the light, so the flattening depends on where each point is. */
 	if (mode) {
 		float x = lp[0], y = lp[1], z = lp[2];
 		float e = 1.0f - (a * x + b * y + c * z);

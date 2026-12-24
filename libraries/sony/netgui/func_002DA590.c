@@ -17,7 +17,8 @@ extern char buf[];
 
 
 /* Asks the network settings driver to change a saved connection setting (request 4). In: `arg0`, the settings file;
-   `arg1`, the kind; `arg2`, the entry's name; `arg3`, its new name.
+   `arg1`, the kind; `arg2`, the entry's name; `arg3`, its new name. Out: nothing; the answer is collected later
+   with sceNetcnfifSync and sceNetcnfifGetResult.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifEditEntry.c sceNetcnfifEditEntry
@@ -25,7 +26,9 @@ void sceNetcnfifEditEntry(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 *new_var3;
     s8 *new_var;
     char *new_var2;
-    /* Fill in the request: the file, the kind, the two names, and where the settings record is. Then send it. */
+    /* Fill in the request area: the kind 8 bytes in, the file 0x10 in, the entry's name 0x110 in, the new name 0x210
+       in (`- -0x210` is +0x210 written as m2c gave it), and the no-unscramble switch (_f_no_decode: 1 when saved
+       settings are not encoded) 4 bytes in. Then send it as request 4. */
     sceNetcnfifInit();
     new_var2 = buf;
     func_001C7F58__as_strcpy(((void *)new_var2) + 0x10, arg0);

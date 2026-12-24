@@ -23,7 +23,8 @@ s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing 
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
 /* Starts motion 0x2A and clears the actor's counters, then picks its next action when the animation ends.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ReviveA(Thing *o) {
     o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
@@ -46,7 +47,8 @@ void Licker_ReviveA(Thing *o) {
 }
 
 /* Starts motion 0x2E and clears the actor's counters, then picks its next action when the animation ends.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ReviveB(Thing *o) {
     o->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (o->act[2]) {
@@ -69,7 +71,8 @@ void Licker_ReviveB(Thing *o) {
 }
 
 /* Starts motion 0x2B, then moves the actor to action 4, substate 8 or 3 by a saved flag when the animation ends.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_CollapseA(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -92,7 +95,8 @@ void Licker_CollapseA(Thing *o) {
 }
 
 /* Starts motion 0x2F, then moves the actor to action 4, substate 8 or 7 by a saved flag when the animation ends.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_CollapseB(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -116,7 +120,8 @@ void Licker_CollapseB(Thing *o) {
 
 /* Starts motion 6 and chases the target while its wait runs, steering away from walls, then chooses its next
    action.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ChaseWithMotion6(Thing *o) {
     s16 t;
 
@@ -155,7 +160,8 @@ void Licker_ChaseWithMotion6(Thing *o) {
 
 /* Starts motion 7 and chases the target while its wait runs, steering away from walls, then chooses its next
    action.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ChaseWithMotion7(Thing *o) {
     s16 t;
 

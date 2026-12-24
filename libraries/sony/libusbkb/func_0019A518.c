@@ -40,9 +40,12 @@ extern unsigned int sceDmaPause(sceDmaChan *d);
 
 extern char D_00219378[];
 
-/* Waits until a fast memory copy (DMA) has moved past a given address. After far too long it prints "libdma: sync
-   timeout" for developers and pauses the channel. The body is Sony's sceDmaSyncN. In: `d`, the channel; `addr`, the
-   address; `limit`, how many looks before giving up (0 is about 16 million).
+/* Waits until a fast memory copy (DMA: the console's copy hardware, which moves data while the processor does other
+   work; each of its copy lanes is a "channel") has moved past a given address. It never gives up: once it has looked
+   `limit` times it prints "libdma: sync timeout" for developers (D_00219378 holds that text) and pauses the
+   channel, and it goes on doing so on every later look while it keeps waiting. The body is Sony's sceDmaSyncN.
+   In: `d`, the channel; `addr`, the address; `limit`, how many looks before the warning (0 gives 0x1000000, about
+   16.8 million).
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/WatchDma.c WatchDma

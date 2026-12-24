@@ -1,5 +1,9 @@
 /* BOTH GAMES | game > items > inventory > item_slot_swap.c */
-/* Carried items: picking up, swapping, using up, sending to other players. */
+/* Carried items: swapping two carried items, the "can it be used" answers, a script using an item, taking one away,
+   the online item message, and recording a use in the player's file.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,10 +37,13 @@ void Char_TidyItems(DrawObjFull *o);
 extern ItemObj *gLastItemObj;
 void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 
-/* Swaps the items of two owned slots, each keeping its own slot id and owner; returns 1, or 2 when an owner cannot
-   take the other's item and 0 when a slot is unused.
-   Both games. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the item arguments reach the
+/* Two characters' carried items change places: each character now carries the other's item (the slots keep their
+   numbers and owners; what they hold changes).
+
+   In: item and at, the two item slots. Out: 1 when swapped; 2 when either character cannot take the other's item; 0
+   when a slot is empty.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the item arguments reach the
    two callees unmasked (their parameters are s32 here); `r` is preset so the original's exits share one block; the
    ItemSlot copies are memcpy calls (0x3C bytes).
    Games: Both games.
@@ -75,32 +82,45 @@ s32 ItemSlot_SwapContents(s32 item, s32 at) {
     return r;
 }
 
-/* Returns 0.
-   File 1 only. */
+/* Uses an item with flag 0x40 on a character: does nothing yet and answers 0 (Item_UseOnCharacter's last effect).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 resource_effect_mask40_returns_zero(void) {
     return 0;
 }
 
-/* Returns 1.
-   File 1 only. */
+/* Says a healing item can be used: always 1 (ItemSlot_CanUseByTypeFlag's test for flag 4).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 resource_use_flag4_admission_returns_one(void) {
     return 1;
 }
 
-/* Returns 1.
-   File 1 only. */
+/* Says a weapon can be used: always 1 (ItemSlot_CanUseByTypeFlag's test for flag 1).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 resource_use_flag1_admission_returns_one(void) {
     return 1;
 }
 
-/* Returns 1.
-   File 1 only. */
+/* Says an item with flag 0x40 can be used: always 1 (ItemSlot_CanUseByTypeFlag's last test).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 admit_use_flag40(void) {
     return 1;
 }
 
-/* Uses the item id that o carries, and tells the other players.
-   File 2 only. */
+/* A script uses an item the character carries: it is used once (Item_UseOnce) and the other players' machines are
+   told (operation 1).
+
+   In: o, the character; id, the item number. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef VERSION_F2
 void send_item_operation_if_held(DrawObjFull *o, u16 id) {
     u8 v;
@@ -117,8 +137,13 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
     }
 }
 #else
-/* Uses the item id that the character carries, and tells the other players.
-   File 1 only. */
+/* A script uses an item the character carries (in its four hand slots): it is used once
+   (consume_item_by_type_flags) and the other players' machines are told (operation 1).
+
+   In: o, the character; id, the item number. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void send_item_operation_if_held(DrawObjFull *o, u16 id) {
     s32 i;
     u8 s;
@@ -145,8 +170,13 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
 }
 #endif
 
-/* Uses up item slot that o carries, logging it for our player, and closes the gap in o's items.
-   File 1 only. */
+/* Takes a carried item away for good, and the character's other items close up.
+
+   In: o, the character; slot, the item slot. Out: nothing. The player at this machine also starts the scenario's event
+   for the item.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot) {
     if (o != NULL) {
         if (is_locally_controlled_actor(o) == 1) {
@@ -158,11 +188,17 @@ void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot) {
     }
 }
 
-/* In an online session, sends a type 9 message with an item slot and two operation bytes.
-   Both games. */
+/* Online: tells the other players' machines that an item operation happened (message 9; the receiving
+   function in inventory.c lists the operations). Nothing is sent outside an online game.
+
+   In: a, the item slot; b, the player; c, the operation. Out: nothing.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
+   bytes of locals (the message is the first 8).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Item_SendOperation(u16 a, u8 b, u8 c) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
-       bytes of locals (the message is the first 8) */
     u8 m[48];
 
     if (is_session_submode_1_or_2()) {
@@ -175,8 +211,13 @@ void Item_SendOperation(u16 a, u8 b, u8 c) {
     }
 }
 
-/* Counts the active type 0x3200 item objects in the list.
-   File 1 only. */
+/* Counts the placed items 0x3200 in the room whose models are in use and loaded (at most 11 may be placed:
+   Item_CanDeployType3201).
+
+   Out: how many there are.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 count_active_type3200_instances(void) {
     s8 n = 0;
     ItemObj *p;
@@ -189,9 +230,16 @@ s8 count_active_type3200_instances(void) {
     return n;
 }
 
-/* Logs the use of our player's item: event 0x1F with the other character when it was used on somebody else,
-   otherwise event 1 to 4 by the effect bits in mode.
-   File 1 only. */
+/* Records an item use in the player's file (the game's log of events).
+
+   When the game runs it: after a healing item worked (Item_ApplyHealthEffects).
+   In: it, the item slot; mode, what happened (1 healed, 2 a mark set, 4 status bit 1 cured, 8 status bit 2 cured); p,
+   the character it was used on. Out: nothing.
+   Only the holder's own machine records. Used on someone else: event 0x1F with that character. Otherwise event 4
+   (status bit 2 cured), 3 (status bit 1 cured), 2 (an anti-virus), or 1 (healing).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Item_LogUseEvent(ItemSlot *it, s32 mode, DrawObjFull *p) {
     s32 id;
 

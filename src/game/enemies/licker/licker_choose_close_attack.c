@@ -7,7 +7,8 @@
 
 #ifdef VERSION_F1
 /* Pitches rot[0] to match the floor slope ahead while walking on the ground.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (ground slope pitch)
 void Licker_PitchToSlope(Thing *t) {
     Vec3 base;
@@ -67,7 +68,8 @@ void Licker_PitchToSlope(Thing *t) {
 
 /* Selects the licker's attack or reposition step from its posture (floor, wall, ceiling), bearing, and vertical gap.
    File 2 tests other bits of the target's flags and crouches with step 10, not 13.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_ChooseCloseAttack(Thing *t) {
     Thing *target = t->target;
 

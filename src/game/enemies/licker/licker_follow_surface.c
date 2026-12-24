@@ -17,7 +17,8 @@
 #define TURN_STEP VER(15, 12)
 
 /* Remembers what the licker was doing and starts turning onto another surface, at the given sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 static inline void start_surface_turn(Thing *t, s32 step) {
     SpiderTail *v = (SpiderTail *)t;
 
@@ -30,7 +31,8 @@ static inline void start_surface_turn(Thing *t, s32 step) {
 }
 
 /* Turns the licker along the line between two points; when it crawls sideways, a quarter turn off it.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 static inline void face_along(Thing *t, f32 *from, f32 *to) {
     if (t->motion == MOTION_CRAWL_RIGHT) {
         t->rot[1] = Geom_HeadingTo(from, to) + 0x4000;

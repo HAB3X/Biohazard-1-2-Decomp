@@ -34,7 +34,8 @@ void Char_RotatedDisplacement(Thing *o);
    sets its collision sphere, runs its action (D_006DAE20), lets zones see it, moves it by its motion and tells the
    other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
    Both games: File 2 also shows it each frame, lets zones of kind 4 see it and turns its aim.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_Update(Thing *t) {
     gHunterWork = (HunterWork *)((u8 *)t + VER(0xCD8, 0xCF0));
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -174,7 +175,8 @@ void AlphaHunter_Init(Thing *t) {
 #ifndef VERSION_F2
 /* Hops backward (action 1, step 7) at frame 18 with speed 20 opposite its facing direction and 32 upward, falls to the
    floor, plays landing motion 5, and chooses its next target action.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_BackHop(Thing *t) {
     f32 floorY;
     u8 kind;
@@ -234,7 +236,8 @@ void AlphaHunter_BackHop(Thing *t) {
 #ifndef VERSION_F2
 /* Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and
    motion finish, plays recovery motion 0x17, and picks its next action.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_TurnAndPounce(Thing *t) {
     f32 floorY;
     u8 kind;
@@ -302,7 +305,8 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
 #ifndef VERSION_F2
 /* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
    motion 4, leaps forward along its facing direction, and lands with motion 5.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_RiseAndDropIn(Thing *t) {
     Vec3 step = D_006DAF18;
     f32 probe[3];

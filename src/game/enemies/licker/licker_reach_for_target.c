@@ -38,7 +38,8 @@ void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 void Licker_StartReach(DrawObjFull *o, void *ptr);
 /* Action 2, step 1. Reaches for its target: starts a motion chosen by the distance to the target, stretches one
    bone of its model by the scale it works out, and goes back to action 1 when the motion ends.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_ReachForTargetStep(DrawObjFull *o) {
     ScaledView *v = (ScaledView *)o;
     DrawObjFull *target = (DrawObjFull *)o->unk24;

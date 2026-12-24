@@ -31,7 +31,8 @@ void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
 /* Appears at its stored place and heading, plays motion 1 for 30 frames, then idles or roams.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_AppearAtStoredPlace(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -60,7 +61,8 @@ void AlphaHunter_AppearAtStoredPlace(Thing *t) {
 
 /* Staggers back or forward from a hit (motion 0xB or 0xA), noting whether a wall is within 150 that way, then picks
    the next action.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_StaggerFromHit(Thing *t) {
     f32 normal[3];
     f32 hit[3];

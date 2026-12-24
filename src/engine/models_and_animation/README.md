@@ -263,29 +263,29 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `decode_motion_groups_20` | Reads a roster file's motion groups into a motion set, from mode's place in D_00218E40 |
-| `decode_motion_file_20_groups` | Motion file: {u16 count, u16 per, ...} then the groups at 8 |
-| `decode_player_motion_file` | Decodes the player motion file: the player's groups at 8, the shared ones at 0xA8 |
-| `load_common_player_motion_once` | Loads the common player motion file the first time it is needed |
-| `load_character_motion_banks` | Loads one character's motion file from disc into the work memory and decodes it as the player motion set |
-| `load_scenario_motion_table` | The room's motions |
-| `convert_raw_curve_set` | Builds a motion set from a raw animation curve file |
-| `load_enemy_type_sounds` | Loads the sounds of the room's enemy types |
-| `create_init_motion_set` | The skeleton of a motion file's root 0 |
-| `load_model_skeleton` | The model's skeleton from its motion file (kept in memory of its own), and a 0x190-byte block per bone for it |
-| `load_model_skeleton_second_set` | Blocks for the model's second set too |
-| `load_model_motion_by_id` | Set a model's motion up by its texture id range: characters (0x1800-, 0x2000-, 0x2100-, 0x2400-), things 0x2A00-, others the plain way |
-| `load_object_model_skeletons` | The room objects' bones (a skeleton root each): the world and bind-pose matrices of the bones under each root |
-| `load_body_part_bone_ids` | Builds, for each body part of a character, its root bone id and the list of bone ids it holds |
-| `load_door_skeleton_matrices` | The room's door models: per skeleton root its first bone, scale number, position and matrices |
-| `load_effects_bone_matrices` | Models 0x2100-0x23FF: the world matrices of root 0's numbered bones (unk174) into Options.unk68 |
-| `decode_motion_groups_8` | Another motion file layout: up to 8 groups {count, offset of count motion offsets}; group k's motions go to anims[base + k \* stride + i] |
-| `decode_motion_file_8_groups` | That file: {u16 count, u16 per, ...}, the groups at 8 |
-| `load_demo_motions` | Loads the demo characters' three motion files: room's and a's set, its second, and the third |
-| `Enemy_TexLoadHook` | Empty function |
-| `Npc_ModelLoadHook` | Empty function |
-| `load_demo_bg_motion` | Reads the file D_00238490 names for (a, b) into the work buffer and decodes it into D_48C070 |
-| `load_model_picture_sets` | Reads the model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of materials, offset of the colours): makes a copy ... |
+| `decode_motion_groups_20` | Reads a motion file's groups (up to 20) into a motion set, starting at the place D_00218E40 gives for mode |
+| `decode_motion_file_20_groups` | Reads a motion file with 20 groups into a motion set: the file starts with the motion count and the row length (per), then the groups at 8 |
+| `decode_player_motion_file` | Reads the player motion file into the two player motion sets: the player's own groups at 8, the shared ones at 0xA8 |
+| `load_common_player_motion_once` | Loads the player motions every character shares, the first time they are needed (File 2's file is named by the scenario) |
+| `load_character_motion_banks` | Loads one character's motion file (named by id) and reads it into the player motion sets |
+| `load_scenario_motion_table` | Loads the room's motion file (named by room) into the room's motion set |
+| `convert_raw_curve_set` | Turns one motion from the file into the engine's own form (plCreateMotionSetFromAAN) |
+| `load_enemy_type_sounds` | Loads the sounds of the room's enemy kinds (types), step by step until done, then installs them as one sound bank |
+| `create_init_motion_set` | Reads the skeleton of one root of a model's motion file (plCreateInitMotionSetFromAHI) |
+| `load_model_skeleton` | Loads a model's skeleton from its motion file (kept under a handle of its own) and gives each bone a 0x190-byte block to work in, then links the bones into a ... |
+| `load_model_skeleton_second_set` | Gives each bone of a model's second set a block too, and links them, when the model has a second set |
+| `load_model_motion_by_id` | Sets up a model's bones by its picture number (id): body parts 0x2000-0x20FF (kind 0) and 0x2400-0x24FF (kind 1), room objects 0x2A00-0x2FFF, doors ... |
+| `load_object_model_skeletons` | Reads the room objects' bones (one skeleton root each): the world and rest pose matrices of the bones under each root |
+| `load_body_part_bone_ids` | Reads, for each body part of a character (one skeleton root each), its root bone's id and the list of bone ids it holds |
+| `load_door_skeleton_matrices` | Reads the room's door models (pictures 0x1800-0x1FFF), one skeleton root a door: its first bone, a number taken from the scale of its first bone without an id, ... |
+| `load_effects_bone_matrices` | Reads the effects models (pictures 0x2100-0x23FF): the world matrices of root 0's bones with an id, into gOptions.unk68 |
+| `decode_motion_groups_8` | Reads a motion file's groups (up to 8) into a motion set: group k's motions go to slots base + k \* stride + i |
+| `decode_motion_file_8_groups` | Reads a motion file with 8 groups into a motion set: the file starts with the motion count and the row length (per), then the groups at 8 |
+| `load_demo_motions` | Loads the three motion files of an event scene's characters (named by room and a) into three motion sets; a file that is not there is skipped |
+| `Enemy_TexLoadHook` | Does nothing (a place left for loading enemy pictures) |
+| `Npc_ModelLoadHook` | Does nothing (a place left for loading other characters' models) |
+| `load_demo_bg_motion` | Loads the motion file of an event scene's background (named by a and b) into D_48C070, when it is there |
+| `load_model_picture_sets` | Reads a model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of materials, where its colours are) and makes a copy ... |
 
 ### [skel.c](skel.c)
 

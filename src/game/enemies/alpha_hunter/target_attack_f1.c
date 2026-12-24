@@ -9,7 +9,8 @@
 
 /* Checks whether the hunter owns the room and can attack its target, choosing a close slash (fatal when the target is
    at a quarter health or below), a mid-range cooldown slash, a 200-range low-health slash, or a forward pounce.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 AlphaHunter_TryStartAttack(Thing *t) {
     HunterTarget *p = (HunterTarget *)t->target;
     HunterStepSet steps = D_0023AB4C;

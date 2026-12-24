@@ -65,7 +65,8 @@ s8 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(f32 *route, u8 node);
 
 /* Action 1: looks for its target and runs the step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RunMoveActionF2(Thing *t) {
     t->toldOthers = 1;
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x18);
@@ -73,7 +74,8 @@ void AlphaHunter_RunMoveActionF2(Thing *t) {
 }
 
 /* Action 1, step 0. Idles for a while in one of two motions, picked at random, until it notices someone.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_IdleF2(Thing *t) {
     t->noFloor = 0;
     switch (t->act[2]) {
@@ -94,7 +96,8 @@ void AlphaHunter_IdleF2(Thing *t) {
 }
 
 /* Action 1, step 5. Keeps up motion 2 and its route to its target.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RunAfterTargetF2(Thing *t) {
     t->noFloor = 0;
     switch (t->act[2]) {
@@ -115,7 +118,8 @@ void AlphaHunter_RunAfterTargetF2(Thing *t) {
 }
 
 /* Action 1, step 8. Walks backwards, 5 a frame, facing its target.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_BackAwayStep(Thing *t) {
     Thing *tgt = t->target;
 
@@ -140,7 +144,8 @@ void AlphaHunter_BackAwayStep(Thing *t) {
 }
 
 /* How far a must turn to face target (0 without one).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 AlphaHunter_GetTurnToTarget(ActorD *a, void *target) {
     if (target == NULL) {
         return 0;
@@ -150,7 +155,8 @@ s16 AlphaHunter_GetTurnToTarget(ActorD *a, void *target) {
 
 /* A step of action 3. Plays motion 0xA or 0xB, then goes to action 4 when dead and back to its target (action 1, step
    3) when not.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -172,26 +178,30 @@ void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
 }
 
 /* Goes back to its target: action 1, step 3.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ResumeChaseF2(Thing *t) {
     AlphaHunter_StartChase(t);
 }
 
 /* Action 4 (down): clears its state byte and runs the step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RunDownActionF2(ActorD *a) {
     a->unkC4A = 0;
     jtbl_0071CF50[a->act[1]](a);
 }
 
 /* Empty function.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_EntranceStep2F2(void) {
 }
 
 /* Shows the enemy and lets it walk on the spot for a time picked by its set from a table, then chooses to idle or
    roam.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_AppearStep(Thing *t) {
     t->moveFlags = 0xD;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -216,7 +226,8 @@ void AlphaHunter_AppearStep(Thing *t) {
 
 /* Starts action 3: by the kind of hit step 0, 1 or 2, or in the air step 3 or 7. For step 2, its posture
    becomes 1, or 2 when the flag that makes it fall is clear, and 1 is returned; 0 otherwise.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 AlphaHunter_StartHurtF2(ActorD *a) {
     s32 ret = 0;
 
@@ -253,7 +264,8 @@ s32 AlphaHunter_StartHurtF2(ActorD *a) {
 
 /* Whether a new hit is stronger than the one it is answering: the kind of hit against its step, 0 or 1, of action 3.
 
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 AlphaHunter_IsStrongerHit(ActorD *a) {
     u8 n;
 
@@ -277,7 +289,8 @@ s32 AlphaHunter_IsStrongerHit(ActorD *a) {
 }
 
 /* Goes for its target: action 1, step 3. An enemy that another machine runs idles instead (step 0).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_StartChase(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -297,7 +310,8 @@ void AlphaHunter_StartChase(Thing *t) {
 
 /* Starts motion: blend 10 (0 when idle, 5 for action 1) per game frame; the same motion just
    runs on.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)(u32)gFrameStep;
     s16 cur = t->motion;
@@ -316,7 +330,8 @@ void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion) {
 
 /* Looks for a wall within reach of a, yawOffset to the side of its heading. When there is one, gives its normal and the
    point hit and returns 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 AlphaHunter_ProbeForWall(DrawObjFull *a, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 reach) {
     s16 yaw;
     s32 kind;
@@ -339,13 +354,15 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *a, f32 *normalOut, f32 *hitOut, s16 ya
 }
 
 /* Actions 6, 8 and 9. Do nothing.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_UnusedActionF2(void) {
 }
 
 /* Clears the hidden step the enemy and its set keep and tells the other players: event 0x32, or with flag its nearest
    route point and event 0x1E.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_SendHiddenStep(Thing *t, s32 flag) {
     t->unkC2B = 0;
     gEnemySets[t->set].hiddenStep = 0;
@@ -358,7 +375,8 @@ void AlphaHunter_SendHiddenStep(Thing *t, s32 flag) {
 }
 
 /* Turns the model nodes of the work block's two turns, and clears both unless the floor is of kind 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ApplyAimTurns(ActorD *a) {
     if (gHunterWork->blk[0].angle[0] != 0) {
         Model_SetPartRotation(a, gHunterWork->blk[0].node,
@@ -375,7 +393,8 @@ void AlphaHunter_ApplyAimTurns(ActorD *a) {
 }
 
 /* Brings the first angle of both turns back toward 0, by 0x200 a frame.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_EaseAimBack(ActorD *a) {
     s16 v = gHunterWork->blk[0].angle[0];
 

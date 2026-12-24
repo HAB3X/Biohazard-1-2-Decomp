@@ -10,7 +10,8 @@
 void Enemy_StartMotionLayers(void *t, s16 motion, f32 start, f32 blend);
 
 /* Starts the motion without blending, or steps the animation when the actor is already in it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ChangeMotionNoBlendF2(DrawObjFull *o, s32 motion) {
     if (o->motion != motion) {
         Enemy_StartMotionLayers(o, motion, 0.0f, 0.0f);

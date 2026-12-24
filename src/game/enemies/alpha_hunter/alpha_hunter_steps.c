@@ -29,7 +29,8 @@ u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step);
 
 /* Step 10 of action 1: starts motion 0x18, then runs the actor's idle animation, its delayed reaction to a target
    and its effect timer.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_WaitAndWatch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -46,7 +47,8 @@ void AlphaHunter_WaitAndWatch(Thing *t) {
 }
 
 /* Starts motion 2 while keeping the actor's chase goal on its target, and keeps it up each frame.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_RunAfterTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -65,7 +67,8 @@ void AlphaHunter_RunAfterTarget(Thing *t) {
 }
 
 /* Step 9 of action 1: plays motion 6, then chooses its next action when the motion ends.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_PlayMotion6ThenChoose(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -84,7 +87,8 @@ void AlphaHunter_PlayMotion6ThenChoose(Thing *t) {
 
 /* Action 2 (attack), step 2: the 200-range attack, used when the hunter or its target is low on health. Attacks in
    motion 0x14, turning toward its target for the first 128 frames of it, then chooses its next move when it ends.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep2(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -107,7 +111,8 @@ void AlphaHunter_AttackStep2(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
 /* Action 3 (hurt), the step after the stagger: plays the recoil motion 0xA or 0xB that AlphaHunter_StaggerFromHit
    picked, then goes to action 4 if dead and back to chasing its target if not.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -130,7 +135,8 @@ void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
 
 /* Plays motions 0xF and 0x10 (the second replaces the first at once) with the counters cleared, then returns the
    actor to action 1, step 0.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_GetUpPosture2(Thing *t) {
     t->enemyFlags |= 1;
     t->moveFlags = 4;
@@ -153,7 +159,8 @@ void AlphaHunter_GetUpPosture2(Thing *t) {
 }
 
 /* The same with motions 0xE and 0x11, with posture 1 instead of 2.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_GetUpPosture1(Thing *t) {
     t->enemyFlags |= 1;
     t->moveFlags = 4;
@@ -176,7 +183,8 @@ void AlphaHunter_GetUpPosture1(Thing *t) {
 }
 
 /* Starts motion 0x1D, then goes to action 4: step 4 when a flag byte of its enemy set is 1, else step 2.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_KnockedDown(Thing *t) {
     t->enemyFlags |= 1;
     switch (t->act[2]) {
@@ -198,7 +206,8 @@ void AlphaHunter_KnockedDown(Thing *t) {
 
 /* Puts the actor in action 3: step 3 when it is in the air, else the kind of hit. A hit of kind 2 also sets
    its posture by the side it came from, and returns 1.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 AlphaHunter_StartHurt(Thing *t) {
     s32 r;
 
@@ -231,7 +240,8 @@ s32 AlphaHunter_StartHurt(Thing *t) {
 }
 
 /* Puts the actor in action 4 and picks its substate from its health and its saved state.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_StartDown(Thing *t) {
     t->act[0] = 4;
     t->act[2] = 0;
@@ -260,7 +270,8 @@ void AlphaHunter_StartDown(Thing *t) {
 }
 
 /* Sets a wait and starts one of two idle motions at random.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_Idle(Thing *t) {
     u16 r;
 

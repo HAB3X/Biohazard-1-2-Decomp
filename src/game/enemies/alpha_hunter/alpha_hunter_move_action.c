@@ -24,7 +24,8 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 
 /* Action 1: looks for its target and runs the step.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_RunMoveAction(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x18);
     D_006DAE50[t->act[1]](t);
@@ -32,7 +33,8 @@ void AlphaHunter_RunMoveAction(Thing *t) {
 
 /* Action 1, step 2. Stands and aims its body at the target until its timer runs out, then chooses what to do next. Once
    its wait is over, another move can start first.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_StandAndAim(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -60,19 +62,22 @@ void AlphaHunter_StandAndAim(Thing *t) {
 }
 
 /* Action 3, step 9. Goes straight back to action 1, step 3.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_ResumeChase(void *t) {
     AlphaHunter_StartChase(t);
 }
 
 /* Action 7, step 2. Does nothing.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_EntranceStep2(void) {
 }
 
 /* Sets the timers a step starts with: steps 0 to 4 of action 1 last a while, and the last three also wait a
    second.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     t->timer0 = 0;
@@ -147,7 +152,8 @@ void AlphaHunter_SetStepTimers(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
 /* Looks for a wall within reach of o, yawOffset to the side of its heading. When there is one, gives its normal and the
    point hit and returns 1.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 AlphaHunter_ProbeForWall(DrawObjFull *o, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 reach) {
     s32 kind;
     f32 hit[3];
@@ -170,7 +176,8 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *o, f32 *normalOut, f32 *hitOut, s16 ya
 }
 
 /* Counts down the alpha hunter's two cooldowns.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_CountDownCooldowns(void) {
     u16 i;
 
@@ -184,6 +191,7 @@ void AlphaHunter_CountDownCooldowns(void) {
 }
 
 /* Actions 6, 8 and 9. Do nothing.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_UnusedAction(void) {
 }

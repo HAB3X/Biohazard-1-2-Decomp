@@ -48,7 +48,8 @@ void Enemy_StartMotionLayers(ActorD *a, s16 motion, f32 start, f32 blend);
 /* Sets the alpha hunter up in File 2: as File 1's AlphaHunter_Init, but it starts off the floor and settles on it only
    when it starts idling, sets two more bytes of its work block (3 at 0x71, 0xC at 0x83), and a hidden hunter skips
    its root motion.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_InitF2(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */
@@ -132,7 +133,8 @@ void AlphaHunter_InitF2(Thing *t) {
 /* Roaming step handler: step 0 starts motion 1 and picks a route goal. Step 1 keeps the goal fresh and turns toward the
    route point, picks the next idle or roam action when its timer runs out, and arms a reaction delay once it
    has a target. Step 2 waits out that delay and then starts the chase or goes back to step 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_Roam(ActorD *a) {
     s16 left;
     s16 wait;
@@ -177,7 +179,8 @@ void AlphaHunter_Roam(ActorD *a) {
 
 /* File 2's copy of AlphaHunter_StandAndAim: stands and aims at its target, and picks its next action when its timer
    runs out.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_StandAndAimF2(ActorD *a) {
     s16 left;
     s16 wait;
@@ -216,7 +219,8 @@ void AlphaHunter_StandAndAimF2(ActorD *a) {
    change between them in the first half second. Goes to step 0 when it loses the target and to step 4 when the timer
    runs out.
    File 2 also clears noFloor, and turns toward its goal only while in motion 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ChaseTarget(Thing *t) {
     s32 frames;
 
@@ -290,7 +294,8 @@ void AlphaHunter_ChaseTarget(Thing *t) {
 }
 
 /* Action 2 (attack), File 2: sets the unknown state byte to 1 (unknowns.tsv) and runs the current step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RunAttackActionF2(ActorD *a) {
     a->unkC4A = 1;
     jtbl_0071CEE0[a->act[1]](a);
@@ -299,7 +304,8 @@ void AlphaHunter_RunAttackActionF2(ActorD *a) {
 /* Action 2 (attack), step 0: step 0 picks the heading to the target and starts attack motion 0x12, step 1 turns toward
    it between
    frames 6 and 15, step 2 waits for the animation and starts action 1 step 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep0F2(ActorD *a) {
     switch (a->act[2]) {
     case 0:
@@ -335,7 +341,8 @@ void AlphaHunter_AttackStep0F2(ActorD *a) {
    a mode byte of it
    is 2, otherwise from the stored bearing) and starts the motion, step 1 turns the actor between frames 8 and 22, and
    step 2 waits for the motion to end and goes to action 1, step 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep1(ActorD *a) {
     f32 dist;
 
@@ -370,7 +377,8 @@ void AlphaHunter_AttackStep1(ActorD *a) {
 }
 
 /* Action 2 (attack), step 2: as step 1 with attack motion 0x14, turning between frames 154 and 172.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep2F2(ActorD *a) {
     f32 dist;
 
@@ -407,7 +415,8 @@ void AlphaHunter_AttackStep2F2(ActorD *a) {
 /* Action 2 (attack), step 3: as step 1 with attack motion 0x15, turning between frames 28 and 68; at the end it starts
    motion 0, turns the
    actor by another 0x5000 and picks its next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep3(ActorD *a) {
     f32 dist;
 
@@ -444,7 +453,8 @@ void AlphaHunter_AttackStep3(ActorD *a) {
 }
 
 /* Action 2 (attack), step 5: as step 1 with attack motion 0x1F, turning between frames 20 and 36.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep5(ActorD *a) {
     f32 dist;
 
@@ -479,7 +489,8 @@ void AlphaHunter_AttackStep5(ActorD *a) {
 }
 
 /* Marks its enemy set as hit, clears the state byte and runs the current step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RunHurtActionF2(ActorD *a) {
     gEnemySets[a->set].dead |= 0x10;
     a->unkC4A = 0;
@@ -488,7 +499,8 @@ void AlphaHunter_RunHurtActionF2(ActorD *a) {
 
 /* Plays motion 9 when a flag is set, else one of motions 6 to 8 at random; when it ends, picks the next action, or
    idles or roams when it has no target.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_FlinchF2(ActorD *a) {
     s32 motion;
 
@@ -517,7 +529,8 @@ void AlphaHunter_FlinchF2(ActorD *a) {
 /* Step handler: step 0 starts motion 0x1D; step 1 does a per-frame check after frame 100 while its aiming is on and
    starts motion 0x22 when the animation ends; step 2 plays it out and goes to action 4, step 4 when its set is set to
    keep it dead and step 2 otherwise.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_KnockedDownF2(ActorD *a) {
     a->unkCB0 |= 0x201;
     switch (a->act[2]) {
@@ -550,7 +563,8 @@ void AlphaHunter_KnockedDownF2(ActorD *a) {
 
 /* Lying step with posture 2: step 0 plays motion 0xF; step 1 holds it until the enemy set's timer reads 0xFF, then
    refills its health from the set's maximum and goes to action 4, step 1; step 3 plays motion 0xF again.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_LieDownPosture2F2(ActorD *a) {
     a->unkCB0 |= 1;
     a->moveFlags = 4;
@@ -590,7 +604,8 @@ void AlphaHunter_LieDownPosture2F2(ActorD *a) {
 /* Step handler: step 0 sets its posture to 2, switches off its set's timer in gEnemySetTimer and starts motion 0xF,
    then 0x10 over it; step 1 returns to action 1 when the animation ends. While its aiming is on it also runs
    AlphaHunter_EaseAimBack after frame 56.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_GetUpPosture2F2(ActorD *a) {
     a->unkCB0 |= 1;
     a->moveFlags = 4;
@@ -622,7 +637,8 @@ void AlphaHunter_GetUpPosture2F2(ActorD *a) {
 
 /* Lying step with posture 1: step 0 plays motion 0xE; step 1 holds it until the enemy set's timer reads 0xFF, then
    refills its health from the set's maximum and goes to action 4, step 3; step 3 plays motion 0xE again.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_LieDownPosture1F2(ActorD *a) {
     a->unkCB0 |= 1;
     a->moveFlags = 4;
@@ -660,7 +676,8 @@ void AlphaHunter_LieDownPosture1F2(ActorD *a) {
 }
 
 /* The same step handler with posture 1 and motions 0xE and 0x11.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_GetUpPosture1F2(ActorD *a) {
     a->unkCB0 |= 1;
     a->moveFlags = 4;
@@ -693,7 +710,8 @@ void AlphaHunter_GetUpPosture1F2(ActorD *a) {
 /* Action 4, step 4. Dead: lies still, fades out and is hidden. Once its set's timer is off and there is a place for
    it to come back, it goes there with full health and starts action 10.
    File 2 starts the motion with no blend (straight into the new pose) while timer0 runs.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_FadeOutAndRelocate(Thing *t) {
     RelocRecord *record;
     u8 level;
@@ -772,14 +790,16 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
 }
 
 /* Clears the state byte and runs the current step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RunHiddenActionF2(ActorD *a) {
     a->unkC4A = 0;
     jtbl_0071CF70[a->act[1]](a);
 }
 
 /* Hides the actor and sets its flags.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_HideF2(ActorD *a) {
     a->visible = 0; /* not drawn */
     a->moveFlags = 0x1F;
@@ -793,7 +813,8 @@ void AlphaHunter_SendHiddenStep(ActorD *a, s32 flag);
 
 /* Waiting action with four steps: starts motion 0x20, waits for the flag of its enemy set, counts down the set's delay
    in seconds, then plays out the animation and chooses an idle or roam state.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_WaitForSetThenIdle(ActorD *a) {
     s16 steps;
 
@@ -837,7 +858,8 @@ void AlphaHunter_WaitForSetThenIdle(ActorD *a) {
 
 /* Action 10 (reset): clears the actor's state byte (what it records is unknown, see unknowns.tsv) and runs the current
    step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RunResetActionF2(ActorD *a) {
     a->unkC4A = 0;
     jtbl_249B48[a->act[1]](a);
@@ -845,7 +867,8 @@ void AlphaHunter_RunResetActionF2(ActorD *a) {
 
 /* One-shot entry state: hides the actor, copies three bytes of its enemy set into its own fields, restarts its motion,
    looks up its route node and switches to action 7 step 3.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ResetStep(ActorD *a) {
     s32 off;
 
@@ -882,7 +905,8 @@ void AlphaHunter_ResetStep(ActorD *a) {
 
 /* Starts motion `motion` with a 10 frame blend (none when going from action 5 step 5 to motion 4) unless it is already
    the actor's motion, in which case it only advances the animation tracks.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_SetMotion(ActorD *a, s32 motion, f32 start) {
     f32 blend = 10.0f;
 

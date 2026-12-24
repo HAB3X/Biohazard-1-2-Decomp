@@ -71,7 +71,8 @@ s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 
 /* Action 1, step 20. Reaches for a fixed goal point (the table entry numbered by act[3]), stretching one bone of
    its model; when the motion ends it rests (step 19) while that event flag is up, else it picks an idle step.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ReachForGoalStep(DrawObjFull *o) {
     Thing *t = (Thing *)o;
 
@@ -116,7 +117,8 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
 
 /* Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the
    wall or ceiling it holds on to.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ApplyMotionMovement(DrawObjFull *o) {
     RootView *v = (RootView *)o;
     f32 rot[16];
@@ -154,7 +156,8 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
 }
 
 /* Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 Licker_GetFacingAngle(FacingActor *a) {
     Vec3 dir = D_006DBDA0;
     Vec3 target = {0.0f, 0.0f, 0.0f};

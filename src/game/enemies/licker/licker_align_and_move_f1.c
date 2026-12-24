@@ -9,7 +9,8 @@ void Licker_BuildMatrixAndMove();
 
 /* The licker's update wrapper: in action 1, step 15 it remembers its position, then rebuilds its up-direction
    alignment and builds its matrix and moves it.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_AlignAndMove(ActorSketch *a) {
     if (a->state == 1 && a->substate == 15) {
         a->prevPos.x = a->pos.x;

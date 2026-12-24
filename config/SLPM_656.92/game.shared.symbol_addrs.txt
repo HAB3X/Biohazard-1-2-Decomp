@@ -451,7 +451,8 @@ EnemySet_MoveToRoomOnline = 0x0057B870; // type:func
 // src: BEHAVIOUR stores the position in the enemy set and sends event 0x35 online unless the entry is scripted
 EnemySet_MoveAndTell = 0x0057B9F0; // type:func
 EnemySet_SetByte40AndSend = 0x0057BAD0; // type:func
-Npc_SendRouteArrivePacket = 0x0057BB60; // type:func
+// src: BEHAVIOUR moves a wandering enemy set into a room and sends message 0x3A to the other players (rp-C9)
+EnemySet_ArriveInRoomAndTell = 0x0057BB60; // type:func
 EnemySet_SendEvent49 = 0x0057BCF0; // type:func
 write_record_pose = 0x0057BEC0; // type:func guess
 write_record_position_flags = 0x0057BFE0; // type:func guess
@@ -1144,10 +1145,12 @@ Room_NextRoomOnRoute = 0x005CDDC0; // type:func
 search_room_route = 0x005CE030; // type:func
 Route_FindNodeList = 0x005CE170; // type:func
 Room_NodeNamesNeighbour = 0x005CE1C0; // type:func
-sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate = 0x005CE240; // type:func
+// src: BEHAVIOUR picks the route point an enemy walks to (pos moved there, with a random sideways jitter) (rp-C9)
+Route_PickPointNearby = 0x005CE240; // type:func
 // src: BEHAVIOUR one call that samples a route point with no following node (-1)
 Enemy_PickRoutePoint = 0x005CE480; // type:func
-find_nearest_route_point_index_for_neighbor_filters_candidate = 0x005CE490; // type:func
+// src: BEHAVIOUR the route point of a room nearest a position (rp-C9)
+Route_FindNearestPoint = 0x005CE490; // type:func
 // src: BEHAVIOUR the game task's callback: step 0 GameTask_Init, step 1 GameTask_RunPhase each frame
 GameTask_Run = 0x005CE690; // type:func
 // src: BEHAVIOUR clears the scene blocks, sets in-game flags, state 0 and the cleanup callback of the game task
@@ -1487,7 +1490,8 @@ compose_related_actor_pair_node0d_pose_correction_from_timer_candidate = 0x0060F
 Route_ResetPointRecords = 0x00610030; // type:func
 Nav_SetUp = 0x006100B0; // type:func
 Nav_ReadNodes = 0x00610110; // type:func
-func_00602160 = 0x00610230; // type:func
+// src: BEHAVIOUR empty; called every frame of play (rp-C9)
+Play_DoNothingEachFrame = 0x00610230; // type:func
 count_distinct_signed_neighbor_indices = 0x00610240; // type:func guess
 Nav_GetCount = 0x006102E0; // type:func
 Nav_GetNodes = 0x006102F0; // type:func
@@ -2555,8 +2559,10 @@ set_door_slot_pose_from_first_key = 0x00690B30; // type:func
 start_door_slot_program_from_zone = 0x00691260; // type:func
 Switch_SetUpFromZone = 0x00691420; // type:func
 Switch_StartFromZone = 0x00691910; // type:func guess
-restart_switch_curve_at_cursor = 0x00691B20; // type:func
-restart_switch_curve_from_selector = 0x00691B80; // type:func
+// src: BEHAVIOUR starts a room switch moving again on the curve its program has reached (rp-C9)
+Switch_RestartCurve = 0x00691B20; // type:func
+// src: BEHAVIOUR starts a room switch moving on a numbered curve of D_006ED800 (rp-C9)
+Switch_StartCurveNumber = 0x00691B80; // type:func
 Scenario_PlaySoundAtPosition = 0x00691BD0; // type:func
 // src: BEHAVIOUR BEHAVIOUR: turns the door's model about the vertical axis along the curve of the character's motion group (review-39)
 task_swing_door_slot = 0x00691C10; // type:func
@@ -2829,21 +2835,28 @@ GiantSpider_SetFallTimer = 0x006B16B0; // type:func
 // src: BEHAVIOUR motion events of enemy kind 7 (giant spider): Enemy_RunMotionEvents case 7 and table D_00718320[ENEMY_GIANT_SPIDER]
 GiantSpider_PlayMotionEvents = 0x006B18D0; // type:func
 EnemySet_FindRouteList = 0x006B1F60; // type:func
-find_signed_byte = 0x006B2010; // type:func guess
+// src: BEHAVIOUR the place of a room on an enemy set's route list, or -1 (rp-C9)
+Route_FindRoom = 0x006B2010; // type:func
 EnemySet_AdvanceRouteCursor = 0x006B2070; // type:func
-seed_record_route_work_timer = 0x006B20A0; // type:func guess
+// src: BEHAVIOUR starts an enemy set's route wait: ten times its wait number, or 150 frames (rp-C9)
+EnemySet_StartRouteWait = 0x006B20A0; // type:func
 EnemySet_RouteWaitValue = 0x006B20D0; // type:func
-test_record_byte44_equals_one = 0x006B2110; // type:func
-test_record_route_flag = 0x006B2130; // type:func guess
+// src: BEHAVIOUR 1 when the enemy set's respawn byte is 1 (rp-C9)
+EnemySet_Respawns = 0x006B2110; // type:func
+// src: BEHAVIOUR 1 when an enemy set is dead, comes back, and its wait timer is off (rp-C9)
+EnemySet_DeadRespawnsNoTimer = 0x006B2130; // type:func
 // src: BEHAVIOUR BEHAVIOUR: finds the set's room in its route, takes the room's respawn point, picks the nearest and end route points, sets the wait and writes the pose; both games' dispatch code calls it for step 0
 start_enemy_set_route = 0x006B2180; // type:func guess
-initialize_record_route_work = 0x006B22D0; // type:func guess
+// src: BEHAVIOUR puts a wandering enemy on its route: nearest point, point to walk to, wait, position (rp-C9)
+EnemySet_StartRouteWork = 0x006B22D0; // type:func
 EnemySet_InitRouteWorkPhase = 0x006B23C0; // type:func
 EnemySet_TakeOffRoute = 0x006B2910; // type:func
-initialize_record_route_from_integer_xyz = 0x006B2920; // type:func guess
+// src: BEHAVIOUR puts an enemy set on its route list: its place, the rooms either side, route points, wait, position (rp-C9)
+EnemySet_PlaceOnRoute = 0x006B2920; // type:func
 // src: BEHAVIOUR BEHAVIOUR: steps the route cursor, picks the next route point and writes the set's wait and new room; sends the move to the other players
 advance_enemy_set_route = 0x006B2C70; // type:func guess
-build_previous_current_next_route_node = 0x006B2DC0; // type:func guess
+// src: BEHAVIOUR the rooms before and after a place on an enemy set's route list, wrapping round (rp-C9)
+Route_RoomsEitherSide = 0x006B2DC0; // type:func
 Rel_SortByDistance = 0x006B4330; // type:func
 // src: BEHAVIOUR state 0 of the NPC model 0x67 update (player_npc_pool.c assigns it to n->update for that model)
 Npc67_Init = 0x006B44A0; // type:func guess
@@ -3599,7 +3612,8 @@ jtbl_006FD110 = 0x0073E080;
 D_006FD158 = 0x0073E0C8;
 D_006FD168 = 0x0073E0D8;
 D_006FD178 = 0x0073E0E8;
-D_006FD570 = 0x0073E5D0;
+// src: BEHAVIOUR route lists by scenario, enemy type number for the room, and route number (rp-C9)
+gScenarioRouteLists = 0x0073E5D0;
 D_006FD8E0 = 0x0073E7D0;
 D_006FE340 = 0x0073F100;
 D_006FE4E0 = 0x0073F2F0;
@@ -4310,7 +4324,8 @@ D_0048BF88 = 0x004912C8;
 gGameTimeF = 0x004912D3;
 D_0048C019 = 0x00491359;
 D_006F78D0 = 0x00737840;
-D_006FD620 = 0x0073E680;
+// src: BEHAVIOUR per enemy type: frames to wait at a closed door (30 for most) (rp-C9)
+gEnemyTypeRouteWait = 0x0073E680;
 D_00720B04 = 0x00767174;
 D_00720B08 = 0x00767178;
 // src: BEHAVIOUR Zone list, walked through ->next

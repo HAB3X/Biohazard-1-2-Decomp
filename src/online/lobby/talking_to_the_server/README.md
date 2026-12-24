@@ -239,51 +239,51 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `_cnet_RecvFromLbs_AnswerMiniDataRegist` | The server's answer to registering the player's details (mini data): gives the result to the request's callback |
-| `_cnet_CallBack_Result_RoomSetFinish` | The answer to burst job 6's last room setting: marks the step done (1) or failed (2) |
-| `__cnet_Recv_GameJoin` | Reads the game being joined; there is nothing to read |
-| `__cnet_Recv_NumOfPiece` | Reads a count of plazas, lobbies or rooms from the packet |
-| `_cnet_RecvFromLbs_AnswerAnnexEntry` | The server's answer to entering the annex: gives the result to the request's callback |
-| `_cnet_RecvFromLbs_AnswerAnnexMember` | The server's answer with the annex's members: reads them and reports to the request's callback |
+| `_cnet_RecvFromLbs_AnswerMiniDataRegist` | The server's answer to saving the player's short details (mini data): passes the result to the request's callback |
+| `_cnet_CallBack_Result_RoomSetFinish` | The server's answer to the last setting of a new room (job 6): marks the step done (1) or failed (2) |
+| `__cnet_Recv_GameJoin` | Reads the answer about the game being joined; there is nothing in it to read |
+| `__cnet_Recv_NumOfPiece` | Reads a count of plazas, lobbies or rooms from the answer |
+| `_cnet_RecvFromLbs_AnswerAnnexEntry` | The server's answer to going into the annex: passes the result to the request's callback |
+| `_cnet_RecvFromLbs_AnswerAnnexMember` | The server's answer with the annex's members: reads them and tells the request's callback |
 | `_cnet_RecvFromLbs_NoticeAnnexCommer` | Someone came into the annex: reads who it was |
-| `_cnet_RecvFromLbs_AnswerLobbyMember` | The server's answer with the lobby's members: reads them and reports to the request's callback |
+| `_cnet_RecvFromLbs_AnswerLobbyMember` | The server's answer with the lobby's members: reads them and tells the request's callback |
 | `_cnet_RecvFromLbs_NoticeLobbyLeaver` | Someone left the lobby: reads who it was |
 | `_cnet_RecvFromLbs_NoticeLobbyCommer` | Someone came into the lobby: reads who it was |
-| `Annex_RequestEntry` | Asks to enter the annex (LOBBY_CMD_ANNEX_ENTRY, 0x6210); the callback gets the server's answer |
-| `__cnet_SendReq_AnnexEntry` | Sends the request to enter the annex (0x6210); returns the packet's sequence number |
-| `_cnet_RecvFromLbs_RequestConnectionPair` | The server asks for the login key: keeps its number and answers with the encoded key and password |
+| `Annex_RequestEntry` | Asks to go into the annex (LOBBY_CMD_ANNEX_ENTRY, 0x6210); the callback gets the server's answer |
+| `__cnet_SendReq_AnnexEntry` | Sends the request to go into the annex (0x6210) |
+| `_cnet_RecvFromLbs_RequestConnectionPair` | The server asks for the login key: keeps its number and answers with the coded key and password |
 | `_cnet_RecvFromLbs_RequestFirstData` | The server asks for the login's first data: sends echoes first when the line is to be timed, else the data |
-| `cnLBS_Send_UserMiniData` | Registers the player's mini data with the server |
-| `cnLBS_Read_MatchEntryJoinUser` | Asks the server which users wait to enter a room's match; the callback gets the answer |
-| `__cnet_bgProg_RoomSetRule` | Burst job 6's steps: sends the new room's name, its password (when there is one and the server allows it) and each rule the server allows to be set, then says ... |
-| `RoomRule_AskChoiceName` | Sends the request for the name of one of a rule's choices (LOBBY_CMD_RULE_CHOICE_NAME, 0x6608); returns the packet's sequence number |
-| `__cnet_SendReq_RoomSetPassword` | Sends the new room's password (request 0x660A); returns the packet's sequence number |
-| `__cnet_SendReq_RoomSetRule` | Sends the choice for one rule of the new room (request 0x660B); returns the packet's sequence number |
-| `__cnet_SendReq_AppointJump` | Jumps to a chosen plaza, lobby and room (request 0x6209); returns the packet's sequence number |
-| `__cnet_SendReq_RoomSetName` | Sends the new room's name (request 0x6609); returns the packet's sequence number |
-| `__cnet_SendReq_RuleControl` | Asks for the values of one choice of a room's rule (request 0x660E); returns the packet's sequence number |
-| `__cnet_SendReq_DlData` | Asks for one part of a downloaded file (request 0x6882): the file's number, where the part starts in the file and how many bytes it holds |
-| `__cnet_Recv_ByteString` | Reads a byte and a string from the received packet |
-| `__cnet_SendReq_RoomEntry` | Enters a room with a password (request 0x6406); returns the packet's sequence number |
-| `__cnet_Recv_PieceName` | Reads a plaza's, lobby's or room's number (16 bits) and then its name (a string, its length first) from the received packet |
-| `__cnet_Recv_PieceStatus` | Reads an id and a status byte from the received packet |
-| `__cnet_Recv_PieceExplain` | Reads a plaza's, lobby's or room's number (16 bits) and then its explanation (a string, its length first) from the received packet |
-| `__cnet_SendReq_RoomCreate` | Creates a room (request 0x6407); returns the packet's sequence number |
-| `_cnet_RecvFromLbs_AnswerLobbyMatchEntryUser` | The answer to or notice of 0x640F: keeps its three halfwords |
-| `_cnet_RecvFromLbs_BothAnnexJoinUser` | The number of users in the annex: keeps it |
-| `Annex_RequestMemberList` | Clears the annex's member list and asks for it; cb is the callback |
-| `_cnet_RecvFromLbs_AnswerMatchEntryUser` | A room's two counts of users entered for the match: stores them in the room table |
-| `_cnet_RecvFromLbs_NoticeMatchEntryUser` | The counts of users entered for the match changed in the player's room: stores them in the room table |
-| `_cnet_RecvFromLbs_NoticeRoomMatchEntryTypeList` | A user of the player's room entered for the match: keeps the user's id and type as the room's one member |
-| `cnLBS_Init_LoginLobbyServer` | Clears the request and burst slots, the place the player is in and the battle result |
-| `cnLBS_LoginLobbyServer` | Starts a login to the lobby server in burst slot 0; -1 when one is already running |
-| `cnLBS_Set_LoginFirstData` | Sets the first data sent after the login |
-| `cnetGet_Login_NoOfUserAccount` | The number of users the login server returned |
+| `cnLBS_Send_UserMiniData` | Saves the player's short details (mini data) on the server |
+| `cnLBS_Read_MatchEntryJoinUser` | Asks the server which players wait to start a game in a room (the match entry); the callback gets the answer |
+| `__cnet_bgProg_RoomSetRule` | Job 6's steps, run once a frame while a new room is set up: sends the room's name, its password (when there is one and the server allows it) and each rule the ... |
+| `RoomRule_AskChoiceName` | Asks for the name of one of a rule's choices (LOBBY_CMD_RULE_CHOICE_NAME, 0x6608) |
+| `__cnet_SendReq_RoomSetPassword` | Sends the new room's password (request 0x660A) |
+| `__cnet_SendReq_RoomSetRule` | Sends the choice for one rule of the new room (request 0x660B) |
+| `__cnet_SendReq_AppointJump` | Jumps straight to a chosen plaza, lobby and room (request 0x6209) |
+| `__cnet_SendReq_RoomSetName` | Sends the new room's name (request 0x6609) |
+| `__cnet_SendReq_RuleControl` | Asks for the values of one choice of a room's rule (request 0x660E) |
+| `__cnet_SendReq_DlData` | Asks for one part of a file being downloaded (request 0x6882): the file's number, where the part starts and how many bytes it holds |
+| `__cnet_Recv_ByteString` | Reads a byte and a text from the answer |
+| `__cnet_SendReq_RoomEntry` | Goes into a room with its password (request 0x6406) |
+| `__cnet_Recv_PieceName` | Reads a plaza's, lobby's or room's number (16 bits) and then its name (a text, its length first) from the answer |
+| `__cnet_Recv_PieceStatus` | Reads a number and a status byte from the answer |
+| `__cnet_Recv_PieceExplain` | Reads a plaza's, lobby's or room's number (16 bits) and then its description (a text, its length first) from the answer |
+| `__cnet_SendReq_RoomCreate` | Makes a new room (request 0x6407) |
+| `_cnet_RecvFromLbs_AnswerLobbyMatchEntryUser` | The answer to, or notice of, 0x640F: keeps its three halfwords |
+| `_cnet_RecvFromLbs_BothAnnexJoinUser` | The number of players in the annex: keeps it |
+| `Annex_RequestMemberList` | Empties the annex's member list and asks for it; cb is the callback |
+| `_cnet_RecvFromLbs_AnswerMatchEntryUser` | A room's two counts of players waiting to start a game: stores them in the room table |
+| `_cnet_RecvFromLbs_NoticeMatchEntryUser` | The counts of players waiting to start a game changed in the player's room: stores them in the room table |
+| `_cnet_RecvFromLbs_NoticeRoomMatchEntryTypeList` | A player of the player's room is waiting to start a game: keeps the player's id and type as the room's one member |
+| `cnLBS_Init_LoginLobbyServer` | Empties the request and job slots, the place the player is in and the battle result, before a login |
+| `cnLBS_LoginLobbyServer` | Starts a login to the lobby server as job 0: keeps the login settings, clears the login's notes, echo timings and buffers, and gives the job its callback |
+| `cnLBS_Set_LoginFirstData` | Sets the first data the game sends after the login |
+| `cnetGet_Login_NoOfUserAccount` | Answers the number of users the login server sent back |
 | `cnetGet_Login_DecideUserID` | Copies out the id of the user who logs in (the fourth entry of the user list) |
-| `cnetGet_Login_DecideUserHandle` | Copies out the handle of the user who logs in |
-| `_cnet_RecvFromLbs_AnswerEchoPacket` | An echo came back: sends the next one, and after the fourth sends the first data with the average time |
-| `_cnet_RecvFromLbs_AnswerUserId` | The answer to the user id: gives the decided id and handle to the login's callback (result 2, or 7 on an error) |
-| `_cnet_RecvFromLbs_NoticePatchData` | A part of a patch: appends it to the download while a login is running |
+| `cnetGet_Login_DecideUserHandle` | Copies out the handle (the name others see) of the user who logs in |
+| `_cnet_RecvFromLbs_AnswerEchoPacket` | An echo came back from the server (the game sends four to time the line): adds its time, sends the next echo, and after the fourth sends the first data with ... |
+| `_cnet_RecvFromLbs_AnswerUserId` | The server's answer to the login's user id: gives the chosen id and handle to the login's callback (result 2), or reads the server's message and reports an ... |
+| `_cnet_RecvFromLbs_NoticePatchData` | A part of a patch sent by the server: adds it to the download while a login is running |
 | `_cnet_RecvFromLbs_AnswerRoomMatchEntryTypeList` | The entry types of the room's members (the answer to 0x6413): sets the type of each member listed, found by id |
 
 ### [cnlbsf.c](cnlbsf.c)

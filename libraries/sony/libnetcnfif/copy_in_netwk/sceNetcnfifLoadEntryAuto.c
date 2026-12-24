@@ -31,11 +31,13 @@ extern int strcmp(const char *, const char *);
    connection uses it.
    Step map: (1) check the kind; (2) get the list of that kind and find the name; (3) get the list of connections; (4)
    load each and see whether it uses the name; (5) load the one match.
+   Each wait below asks the driver over and over until its answer is in (sce_sync mode 1, check without waiting); the
+   option bit 0x10000 makes each wait block instead (mode 0) until the answer comes.
    match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the name test is an if/else on the mode with the match bookkeeping in each arm (as Syphon Filter's
-   PAL build of the same library has it), and `cnt` is the size each list is allocated and fetched with; with the
-   mode test folded into one strcmp, or with n1 and n2 passed straight, `found` and `match` take each other's
-   places.
+   machine code. The name test in step 4 is written twice, once for each kind, with the same match check in each
+   (as Syphon Filter's European build of the same library has it), and `cnt` is the size each list is made and
+   fetched with. Written as one test, or with n1 and n2 used directly, the compiler swaps where it keeps `found` and
+   `match`, and the bytes differ.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C7B8.c sceNetcnfifLoadEntryAuto
@@ -54,8 +56,9 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     int i;
     int cnt;
 
-    /* Step 1. Split the flags into the kind and the options. Only kinds 1 and 2 are accepted. One option makes the
-       waits below check without blocking. */
+    /* Step 1. Split the flags into the kind (low half) and the options (high half). Only kinds 1 (provider) and 2
+       (device) are accepted. By default (block = 1) each wait below checks over and over; option 0x10000 sets block
+       to 0, so each wait sleeps until the driver answers. */
     mode = flags & 0xFFFF;
     opts = flags & 0xFFFF0000;
     found = 0;
@@ -80,6 +83,8 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     if (n1 <= 0)
         { Libc_Free(list1); Libc_Free(list2); return -1; }
     cnt = n1;
+    /* Each list starts on a 64-byte (0x40) boundary, the size of one line of the processor's cache. Writing the cache
+       back (FlushCache) before each request keeps old cached bytes from overwriting what the driver sends. */
     list1 = Libc_Memalign(0x40, cnt * sizeof(McEnt));
     if (list1 == 0)
         { Libc_Free(list1); Libc_Free(list2); return -2; }
@@ -119,7 +124,9 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     if (res.result < 0)
         { Libc_Free(list1); Libc_Free(list2); return -1; }
     /* Step 4. Load each connection in turn and compare the provider (kind 1) or the device (kind 2) it uses with the
-       one found. A second match is an error, since the choice would not be clear. */
+       one found. A second match is an error, since the choice would not be clear. `found + 8` is the found entry's
+       file name (the list entry's name shown to the player is at 0x108); a loaded connection holds its provider's
+       file name at the start of `dst` and its device's 0x100 (256) bytes in. */
     e = list2;
     for (i = 0; i < n2; i++, e++) {
         FlushCache(0);

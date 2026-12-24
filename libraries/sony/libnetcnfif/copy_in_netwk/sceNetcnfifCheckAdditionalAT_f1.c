@@ -13,9 +13,9 @@ extern McArg buf;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Sends the network settings driver a request that carries one name. Several small senders share this name; the number
-   at the end of each copy's last line is the request it sends (7 deletes all saved settings, 8 and 9 check a modem's
-   extra dialling commands). In: `name`. Out: the request's result.
+/* Asks the network settings driver (a helper program on the console's second processor, the IOP) to run request 9: it
+   checks the extra dialling commands ("AT" commands, the text a modem is sent) in `name`. The driver is first made
+   ready if it is not. In: `name`, the path the request works on. Out: the driver's answer.
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT

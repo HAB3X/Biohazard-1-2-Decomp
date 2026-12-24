@@ -14,9 +14,10 @@ extern McArg buf;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Sends the network settings driver a request that carries one name. Several small senders share this name; the number
-   at the end of each copy's last line is the request it sends (7 deletes all saved settings, 8 and 9 check a modem's
-   extra dialling commands). In: `name`. Out: the request's result.
+/* Asks the network settings driver (a helper program on the console's second processor, the IOP) to run request 8: it
+   checks there is room for a network settings file at `name`. The driver is first made ready if it is not. Sony's name
+   for it is sceNetcnfifCheckCapacity; the code keeps the donor's name, which File 2's symbol list calls func_005C61C8.
+   In: `name`, the path the request works on. Out: the driver's answer.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT (with another RPC number)
@@ -25,5 +26,5 @@ int sceNetcnfifCheckAdditionalAT(const char *name) {
     sceNetcnfifInit();
     p = &buf;
     Libc_Strcpy__as_strcpy(p->name, name);
-    return sce_call_rpc(&D_006B9780, p, 8);  /* the donor's CheckAdditionalAT sends 9; this call is RPC 8 */
+    return sce_call_rpc(&D_006B9780, p, 8);  /* request 8 (the donor's copy sends 9) */
 }

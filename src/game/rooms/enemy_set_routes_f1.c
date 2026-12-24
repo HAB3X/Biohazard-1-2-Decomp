@@ -61,9 +61,9 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
     RelocRecord *r;
 
     if ((seq = EnemySet_FindRouteList(rec)) != NULL) {
-        at = find_signed_byte(rec->room, seq);
+        at = Route_FindRoom(rec->room, seq);
         if (at >= 0) {
-            build_previous_current_next_route_node((u8 *)rec, seq, at, node);
+            Route_RoomsEitherSide((u8 *)rec, seq, at, node);
             r = (RelocRecord *)Epp_LookUpRespawnPoint(rec->room,
                                                                                 gWorldState.roomVariant[rec->room],
                                                                                 rec->params[9]);
@@ -76,8 +76,8 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
                 pos[1] = r->pos[1];
                 pos[2] = r->pos[2];
                 place->nearestPoint =
-                    find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, node[0]);
-                place->endPoint = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
+                    Route_FindNearestPoint(pos, *p1, *p2, node[0]);
+                place->endPoint = Route_PickPointNearby(
                     pos, *p1, *p2, node[0], (s8)place->nearestPoint);
                 place->wait = *(s16 *)&rec->unk3Ba[1] * 30;
                 rec->dead &= 0xFC;

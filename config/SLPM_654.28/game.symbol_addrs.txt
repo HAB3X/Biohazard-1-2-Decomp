@@ -1825,8 +1825,8 @@ EnemySet_MoveAndTell = 0x00576CC0; // type:func
 EnemySet_SetByte40AndSend = 0x00576DA0; // type:func
 // src: COMMUNITY unverified community label (probable)
 write_record39_and_optionally_send = 0x00576E30; // type:func guess
-// src: BEHAVIOUR samples route arrival position for an enemy set and queues packet 0x3A
-Npc_SendRouteArrivePacket = 0x00576EC0; // type:func
+// src: BEHAVIOUR moves a wandering enemy set into a room and sends message 0x3A to the other players (rp-C9)
+EnemySet_ArriveInRoomAndTell = 0x00576EC0; // type:func
 // src: COMMUNITY unverified community label (probable)
 EnemySet_SendEvent49 = 0x00577060; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2519,12 +2519,12 @@ Char_StartStepF = 0x005A0700; // type:func guess
 Room_ChooseRecordStep = 0x005A0720; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 service_record_route_substates_waits_point_progress_and_pose_transitions = 0x005A07C0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-prepare_route_cursor = 0x005A0BD0; // type:func guess
+// src: BEHAVIOUR File 1: puts a wandering enemy on the route points of its room: nearest point, point to walk to, wait (rp-C9)
+EnemySet_PlaceInRoom = 0x005A0BD0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 EnemySet_CanPassNode = 0x005A0D00; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-lookup_route_point_progress_byte = 0x005A0DD0; // type:func guess
+// src: BEHAVIOUR a route node's byte for the point a character has reached; node 5 point 3 sets three event flags (rp-C9)
+RouteNode_PointByte = 0x005A0DD0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 EnemySet_SendIntoRoom = 0x005A0EB0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -3179,12 +3179,12 @@ Room_NextRoomOnRoute = 0x005CCE40; // type:func
 Route_FindNodeList = 0x005CD060; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Room_NodeNamesNeighbour = 0x005CD0B0; // type:func
-// src: COMMUNITY unverified community label (high)
-sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate = 0x005CD130; // type:func
+// src: BEHAVIOUR picks the route point an enemy walks to (pos moved there, with a random sideways jitter) (rp-C9)
+Route_PickPointNearby = 0x005CD130; // type:func
 // src: BEHAVIOUR one call that samples a route point with no following node (-1)
 Enemy_PickRoutePoint = 0x005CD370; // type:func
-// src: COMMUNITY unverified community label (high)
-find_nearest_route_point_index_for_neighbor_filters_candidate = 0x005CD380; // type:func
+// src: BEHAVIOUR the route point of a room nearest a position (rp-C9)
+Route_FindNearestPoint = 0x005CD380; // type:func
 // src: COMMUNITY unverified community label (probable)
 // src: BEHAVIOUR the game task's callback: step 0 GameTask_Init, step 1 GameTask_RunPhase each frame
 GameTask_Run = 0x005CD580; // type:func
@@ -5726,10 +5726,10 @@ start_switch_motion_c = 0x00683720; // type:func guess
 start_switch_motion_1d = 0x006838D0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 Switch_StartFromZone = 0x00683A80; // type:func guess
-// src: COMMUNITY unverified community label (high)
-restart_switch_curve_at_cursor = 0x00683C90; // type:func
-// src: COMMUNITY unverified community label (high)
-restart_switch_curve_from_selector = 0x00683CF0; // type:func
+// src: BEHAVIOUR starts a room switch moving again on the curve its program has reached (rp-C9)
+Switch_RestartCurve = 0x00683C90; // type:func
+// src: BEHAVIOUR starts a room switch moving on a numbered curve of D_006ED800 (rp-C9)
+Switch_StartCurveNumber = 0x00683CF0; // type:func
 // src: COMMUNITY unverified community label (high)
 Scenario_PlaySoundAtPosition = 0x00683D50; // type:func
 // src: BEHAVIOUR BEHAVIOUR: turns the door's model about the vertical axis along the curve of the character's motion group (review-39)
@@ -6238,40 +6238,40 @@ GiantSpider_PlayMotionEvents = 0x006A17B0; // type:func
 run_hellfire_enemy_set_operation = 0x006A1E40; // type:func
 // src: COMMUNITY unverified community label (high)
 EnemySet_FindRouteList = 0x006A1ED0; // type:func
-// src: COMMUNITY unverified community label (high)
-find_signed_byte = 0x006A1F80; // type:func guess
+// src: BEHAVIOUR the place of a room on an enemy set's route list, or -1 (rp-C9)
+Route_FindRoom = 0x006A1F80; // type:func
 // src: COMMUNITY unverified community label (high)
 EnemySet_AdvanceRouteCursor = 0x006A1FE0; // type:func
-// src: COMMUNITY unverified community label (high)
-seed_record_route_work_timer = 0x006A2010; // type:func guess
+// src: BEHAVIOUR starts an enemy set's route wait: ten times its wait number, or 150 frames (rp-C9)
+EnemySet_StartRouteWait = 0x006A2010; // type:func
 // src: COMMUNITY unverified community label (high)
 EnemySet_RouteWaitValue = 0x006A2040; // type:func
 // src: BEHAVIOUR reads the per-enemy-type route value table; File 2 twin (func_006B20F0) is named get_enemy_type_route_value already; rooms_route_cursor.c calls it
 get_enemy_type_route_value = 0x006A2060; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-test_record_byte44_equals_one = 0x006A2080; // type:func
-// src: COMMUNITY unverified community label (high)
-test_record_route_flag = 0x006A20A0; // type:func guess
+// src: BEHAVIOUR 1 when the enemy set's respawn byte is 1 (rp-C9)
+EnemySet_Respawns = 0x006A2080; // type:func
+// src: BEHAVIOUR 1 when an enemy set is dead, comes back, and its wait timer is off (rp-C9)
+EnemySet_DeadRespawnsNoTimer = 0x006A20A0; // type:func
 // src: BEHAVIOUR BEHAVIOUR: finds the set's room in its route, takes the room's respawn point, picks the nearest and end route points, sets the wait and writes the pose; both games' dispatch code calls it for step 0
 start_enemy_set_route = 0x006A20F0; // type:func guess
-// src: COMMUNITY unverified community label (high)
-initialize_record_route_work = 0x006A2240; // type:func guess
+// src: BEHAVIOUR puts a wandering enemy on its route: nearest point, point to walk to, wait, position (rp-C9)
+EnemySet_StartRouteWork = 0x006A2240; // type:func
 // src: COMMUNITY unverified community label (high)
 EnemySet_InitRouteWorkPhase = 0x006A2330; // type:func
 // src: COMMUNITY unverified community label (high)
 advance_record_route_work_phase_and_select_next_segment_candidate = 0x006A23D0; // type:func
 // src: COMMUNITY unverified community label (high)
 EnemySet_TakeOffRoute = 0x006A2860; // type:func
-// src: COMMUNITY unverified community label (high)
-initialize_record_route_from_integer_xyz = 0x006A2870; // type:func guess
+// src: BEHAVIOUR puts an enemy set on its route list: its place, the rooms either side, route points, wait, position (rp-C9)
+EnemySet_PlaceOnRoute = 0x006A2870; // type:func
 // src: BEHAVIOUR BEHAVIOUR: counts the set's wait down and answers go (1), blocked (-1, wait reloaded) or no door (0) from the door bits of the next route edge
 poll_enemy_set_door_gate = 0x006A29D0; // type:func guess
 // src: BEHAVIOUR BEHAVIOUR: looks up the route edge in both directions, applies the edge's auxiliary value when the wait runs out and answers 1 only when neither direction is blocked
 poll_enemy_set_two_way_door = 0x006A2AB0; // type:func guess
 // src: BEHAVIOUR BEHAVIOUR: steps the route cursor, picks the next route point and writes the set's wait and new room; sends the move to the other players
 advance_enemy_set_route = 0x006A2BE0; // type:func guess
-// src: COMMUNITY unverified community label (high)
-build_previous_current_next_route_node = 0x006A2D30; // type:func guess
+// src: BEHAVIOUR the rooms before and after a place on an enemy set's route list, wrapping round (rp-C9)
+Route_RoomsEitherSide = 0x006A2D30; // type:func
 // src: BEHAVIOUR table D_006FD720 in resolve_scenario_callback_pointer is the Below Freezing Point (scenario 35) table; BEHAVIOUR: plays a sound when a model's yaw passes a limit, with a cooldown
 below_freezing_play_yaw_limit_sound = 0x006A2DF0; // type:func
 // src: BEHAVIOUR table D_006FD720 (scenario 35); BEHAVIOUR: every 30 frames plays one of two sounds at a fixed spot
@@ -9659,3 +9659,9 @@ gGiantBeeForwardStep = 0x006FC1F8; // guess
 gGiantBeeTopSpeed = 0x006FC200; // guess
 gGiantBeeDartMove = 0x006FC240; // guess
 gGiantBeeWallProbes = 0x006FC250; // guess
+// src: BEHAVIOUR route lists by scenario, enemy type number for the room, and route number (rp-C9)
+gScenarioRouteLists = 0x006FD570;
+// src: BEHAVIOUR per enemy type: frames to wait at a closed door (30 for most) (rp-C9)
+gEnemyTypeRouteWait = 0x006FD620;
+// src: BEHAVIOUR empty; called every frame of play (rp-C9)
+Play_DoNothingEachFrame = 0x00602160; // type:func

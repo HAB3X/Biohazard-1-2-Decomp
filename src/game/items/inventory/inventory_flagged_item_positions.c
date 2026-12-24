@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > inventory > inventory_flagged_item_positions.c */
-/* GAME.BIN: actor turns and waits, effects and shots an actor makes, room points and the release of the NPC models. */
+/* Items for the map (where the items lying in a room are) and placing item 0x3201 in the room.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,10 +20,12 @@ void store_position_record(void *rec);
 
 #pragma push
 #pragma optimize_for_size off
-/* Publishes the position of every room item in `room` that nobody holds and that has flag 1 set, as a class 5 map
-   position, and returns how many it published.
-   Both games. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimize_for_size off keeps
+/* Tells the map where the items lying in a room are: each item there that nobody carries (flag 1 on) is handed on
+   as a map point of kind 5.
+
+   In: room, the room. Out: how many items it handed on.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: optimize_for_size off keeps
    the record's member addresses in saved registers.
    Games: Both games.
    Versions: Japanese. */
@@ -45,9 +50,14 @@ s8 collect_unowned_flagged_item_positions(s32 room) {
 }
 #pragma pop
 
-/* Turns a room item of id 0x3201 into an unowned item of id 0x3200 in the actor's room at a point (2 units above it)
-   and, if that room is the one on screen, creates its object there.
-   File 1 only. */
+/* Places item 0x3201 (not named yet) in the room: it becomes item 0x3200, nobody's, flag 0x200000 on and 0x800 off
+   (lying in the room), in the character's room, 2 units above the point. When that room is on screen, its model is
+   made and set on the floor.
+
+   In: o, the character; index, the item slot; at, the point. Out: nothing. Any other item is left alone.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void convert_item_3201_to_3200(DrawObjFull *o, s32 index, f32 *at) {
     ItemSlot *item = &gRoomItems[(u16)index];
     ItemObj *obj;

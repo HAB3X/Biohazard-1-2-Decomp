@@ -27,7 +27,8 @@ void Licker_ChangeAction(DrawObjFull *o, s32 act, s32 step);
 
 /* Glides an enemy to the pose another player sent over 20 frames, walking with motion 6 (7 when it is more than 200
    away), then takes over the action and timers sent with it.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_GlideToSentPose(Thing *t) {
 
     t->moveFlags = 5;
@@ -68,7 +69,8 @@ void Licker_GlideToSentPose(Thing *t) {
 
 /* In scenario 2, room 0x23, event flag 0x85, 0x86 or 0x87 puts an actor in action 1, substate 0x12 with the flag's
    number in act[3], unless it is busy (act[1] 0xF or 0x12 and up); returns 1 when it did.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Licker_StartEventAction(DrawObjFull *o) {
     if (gOptionsScenario[0] != 2 || gOptionsRoom[0] != 0x23) {
         return 0;

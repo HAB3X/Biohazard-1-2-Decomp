@@ -85,7 +85,7 @@ extern void (*D_0023AE08[2])(Thing *t);
 extern void (*D_0023AE10[2])(Thing *t);
 extern void (*D_0023AE20[2])(Thing *t);
 
-void sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(void *pos, s32 a, s32 b, s32 c, s32 d);
+void Route_PickPointNearby(void *pos, s32 a, s32 b, s32 c, s32 d);
 void Enemy_UpdateTargetRelation(Thing *t, void *target);
 s32 Zombie_ReactToHit();
 void Zombie_SetWait();
@@ -124,7 +124,7 @@ s32 Zombie_HasAltBody(Thing *t);
 /* Picks a point on its route between two route nodes, with no next node asked for.
    Both games. */
 void Enemy_PickRoutePoint(void *pos, s32 a, s32 c) {
-    sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, a, -1, c, 0);
+    Route_PickPointNearby(pos, a, -1, c, 0);
 }
 
 /* The zombie's frame: it keeps its old position and angles, looks at its target, answers a hit, runs the function

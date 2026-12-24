@@ -25,7 +25,8 @@ void Licker_SetMotion(DrawObjFull *o, s32 motion,
 
 /* Action 1, step 13 (File 2: step 10). Crouches (motion 4, or 5 on the ceiling; blended in after motion 0x21) until
    its wait ends, then picks the next action.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_CrouchWaitStep(DrawObjFull *o) {
     CrouchAlignView *v = (CrouchAlignView *)o;
     f32 blend = 0.0f;

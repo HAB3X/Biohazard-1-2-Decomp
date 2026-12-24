@@ -11,8 +11,9 @@ int sceNetcnfifSetup(void);
 void func_001C48E8__as_memset(void *, int, int);
 
 
-/* Gets the network settings library's request area ready for a new request: takes the lock and wipes the area to
-   zeros. Out: the lock step's result.
+/* Gets the network settings library ready for a new request: connects to the settings driver on the console's second
+   processor (the IOP) if that is not done yet (sceNetcnfifSetup), then wipes the 0x310-byte (784-byte) request area
+   to zeros. Every request sender calls it first. Out: sceNetcnfifSetup's answer.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifInit.c sceNetcnfifInit

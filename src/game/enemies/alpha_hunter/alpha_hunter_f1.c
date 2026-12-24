@@ -71,7 +71,8 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
 
 /* Action 1, step 1. Walks along its route until its timer ends, then chooses to idle or roam again. When it notices
    someone it waits out a reaction time, and goes for them if they are still there.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_Roam(Thing *t) {
     s32 frames;
 
@@ -116,7 +117,8 @@ void AlphaHunter_Roam(Thing *t) {
 /* Action 1, step 3. Closes in on its target, with motion 1 from more than 200 away and motion 2 nearer; it does not
    change between them in the first half second. Goes to step 0 when it loses the target and to step 4 when the timer
    runs out.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_ChaseTarget(Thing *t) {
     s32 frames;
 
@@ -185,7 +187,8 @@ void AlphaHunter_ChaseTarget(Thing *t) {
 
 /* Action 1, step 6. A hop: plays the take-off, leaves the ground on frame 18 at 20 a frame along its heading and 32
    up, falls until it lands, plays the landing and chooses what to do next.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_HopForward(Thing *t) {
     f32 floorY;
     u8 kind;
@@ -244,7 +247,8 @@ void AlphaHunter_HopForward(Thing *t) {
 /* Action 2 (attack), step 1, one of the 150-range attacks AlphaHunter_TryStartAttack picks: turns to its target, with
    a half turn (motion 0x1C) first when the target is far behind, then attacks in motion 0x13 and chooses what to do
    next.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep1(Thing *t) {
 
     switch (t->act[2]) {
@@ -283,7 +287,8 @@ void AlphaHunter_AttackStep1(Thing *t) {
 
 /* Action 2 (attack), step 3: the 150-range attack at a target with nothing in its hands (or picked at random). As
    step 1, but attacks in motion 0x15, which leaves it turned 0x5000 further.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep3(Thing *t) {
 
     switch (t->act[2]) {
@@ -324,7 +329,8 @@ void AlphaHunter_AttackStep3(Thing *t) {
 
 /* Action 2 (attack), step 5: the close attack (target within 100, above a quarter health). As step 1, but attacks in
    motion 0x1F and then goes to action 1, step 2 (standing).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_AttackStep5(Thing *t) {
 
     switch (t->act[2]) {
@@ -363,7 +369,8 @@ void AlphaHunter_AttackStep5(Thing *t) {
 
 /* Action 3, step 2. Plays motion 0xC, or 0xD when it is set to fall, then goes to action 4: to step 1 or 3 while it
    lives; when dead to step 0 or 2, or to 4 when its set is set to keep it dead.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_RecoverFromHit(Thing *t) {
     u8 direction;
 
@@ -404,7 +411,8 @@ void AlphaHunter_RecoverFromHit(Thing *t) {
    (hitWhere), and hops away from them at 5 units a frame, backward or forward, with an upward speed of 12 (motion
    0x1A or 0x1B). It
    lands on the floor with motion 5 and then picks a target and its next action, or idles.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_HopFromHit(Thing *t) {
     Thing *target = t->partner;
     s16 yaw;
@@ -465,7 +473,8 @@ void AlphaHunter_HopFromHit(Thing *t) {
 
 /* Step 7 of the hurt action: the same hop, kept from being hit again (enemyFlags bit 0), ending in step 5 of the
    hurt action (AlphaHunter_KnockedDown).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_HopFromHitThenKnockDown(Thing *t) {
     Thing *target = t->partner;
     s16 yaw;
@@ -523,7 +532,8 @@ void AlphaHunter_HopFromHitThenKnockDown(Thing *t) {
 
 /* Action 4, step 4. Dead: lies still, fades out and is hidden. Once its set's timer is off and there is a place for
    it to come back, it goes there with full health and starts action 10.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_FadeOutAndRelocate(Thing *t) {
     RelocRecord *record;
     u8 level;
@@ -588,7 +598,8 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
 
 /* Action 10, step 3. Waits until its set starts, then until the scene flag in its parameters is set (0: none), then as
    many seconds as the set says, and chooses to idle or roam.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_WaitForEventFlag(Thing *t) {
     u8 bit;
     s32 sbit;

@@ -1074,7 +1074,7 @@ extern u32 D_006E7C30[];
 extern u32 D_006E7C50[];
 extern u32 D_006E7C70[];
 extern u32 D_006EFA60[];
-extern u32 D_006FD570[];
+extern u32 gScenarioRouteLists[];
 extern u32 D_006FFEB0[];
 extern u32 gScriptOpHandlersPerPlayer[];
 extern void (*D_00709230[])();

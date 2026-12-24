@@ -45,7 +45,8 @@ void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 
 /* Action 1, step 14 (File 2: step 11). Jumps down to the floor: motion 0x12, then 0x13 stretched to the length of
    the fall, lands in motion 0x14 and picks the next action.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_JumpDownStep(DrawObjFull *o) {
     DropView *v = (DropView *)o;
     f32 height;

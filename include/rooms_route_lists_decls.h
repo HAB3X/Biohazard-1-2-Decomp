@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern s16 D_006FD620[]; /* per enemy type */
+extern s16 gEnemyTypeRouteWait[]; /* per enemy type */
 
 #endif

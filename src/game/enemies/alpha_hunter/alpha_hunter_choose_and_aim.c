@@ -22,7 +22,8 @@ void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
 
 /* Starts action 1 at step 1 (roam) or, one time in four, step 0 (idle), and tells the other players. In File 2 an enemy
    that another machine runs always idles.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_StartIdleOrRoam(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -50,7 +51,8 @@ void AlphaHunter_StartIdleOrRoam(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_choose_action_f2.c. */
 /* With a target: idles or roams when its interest in the target is under 250; else, unless something else starts first,
    goes for it (action 1, step 3).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_ChooseNextAction(Thing *t) {
     if (t->target == NULL) {
         return;
@@ -73,7 +75,8 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
 
 /* Starts motion: blend 10 (0 when idle, 5 for action 1) per game frame; the same motion just
    runs on.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)(u32)gFrameStep;
     s16 cur = t->motion;
@@ -92,7 +95,8 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
 
 /* Starts action act at step, keeps the old pair and tells the other players (event 0x20 for action 10, else
    1).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -109,7 +113,8 @@ void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
 }
 
 /* Starts motion with no blend (straight into the new pose); the same motion just runs on.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
     if (t->motion != motion) {
         Enemy_StartMotion(t, motion, 0.0f, 0.0f);
@@ -119,7 +124,8 @@ void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
 }
 
 /* Clears the work block: not running, and all its angles 0.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_ClearAim(void) {
     gHunterWork->unk4C[0] = gHunterWork->unk4C[1] = gHunterWork->unk4C[2] = gHunterWork->unk4C[3] =
         gHunterWork->unk4C[4] = gHunterWork->unk4C[5] = gHunterWork->unk46[0] = gHunterWork->unk46[1] =
@@ -128,7 +134,8 @@ void AlphaHunter_ClearAim(void) {
 
 /* Aims t's work block at its target when it has one near (under 2000) and ahead (within
    0x6000), else straight; starts the aiming (state 8) when it is not running.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
     s16 v[4];
     void *p = t->target;
@@ -167,7 +174,8 @@ void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
 }
 
 /* Turns t toward the point `to` by at most step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step) {
     s16 d = Geom_HeadingTo(t->pos, to) - t->rot[1];
 
@@ -182,7 +190,8 @@ void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
 /* Goes for its target: action 1, step 3.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_StartChase(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -196,7 +205,8 @@ void AlphaHunter_StartChase(Thing *t) {
 
 /* Starts action 3 for a strong hit: step 7 in the air, else step 5, 6 or 2 by the kind of hit. Its posture
    becomes 1, or 2 for steps 6 and 2 when the flag that makes it fall is clear.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_StartStrongHurt(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -231,7 +241,8 @@ void AlphaHunter_StartStrongHurt(Thing *t) {
 }
 
 /* Whether t is in action 3 at step 2, 4, 5, 6 or 7.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 AlphaHunter_IsInStrongHurt(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
@@ -252,7 +263,8 @@ s32 AlphaHunter_IsInStrongHurt(Thing *t) {
 }
 
 /* Whether t is in action 4 at step 0 or 2, the steps it takes when it has no health left.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 AlphaHunter_IsDead(Thing *t) {
     if (t->act[0] != 4) {
         return 0;
@@ -265,7 +277,8 @@ s32 AlphaHunter_IsDead(Thing *t) {
 
 /* Whether t, in action 4, is past frame 56 of motion 0x10 (step 1) or frame 50 of motion 0x11
    (step 3).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 AlphaHunter_IsGettingUpLate(Thing *t) {
     if (t->act[0] != 4) {
         return 0;

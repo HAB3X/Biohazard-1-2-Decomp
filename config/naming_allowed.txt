@@ -269,7 +269,6 @@ build_numbered_asset_name
 build_numbered_asset_name_sub
 build_partition_name
 build_play_statistics
-build_previous_current_next_route_node
 build_purchased_movie_groups
 build_purchased_picture_page_counts
 build_purchased_sound_collection_rows
@@ -956,7 +955,6 @@ find_region_for_actor_condition
 find_room_message_block
 find_rowspan_cell_above
 find_script_room_entry
-find_signed_byte
 find_single_carried_item_id_by_type
 find_single_cross_room_link_by_triplet
 find_single_picture_index
@@ -1259,8 +1257,6 @@ initialize_map_texture_three_palettes
 initialize_model_part_record_arena
 initialize_numeric_action27_contact
 initialize_or_restore_actor_slot_models
-initialize_record_route_from_integer_xyz
-initialize_record_route_work
 initialize_resource_flag
 initialize_room_route_command_reset
 initialize_room_route_reset
@@ -1485,7 +1481,6 @@ lookup_item_label
 lookup_keyword
 lookup_policy_value
 lookup_room_part_name
-lookup_route_point_progress_byte
 lookup_session_name
 lookup_sound_archive_name
 loop_ab9_pair_descriptor_plus_three
@@ -1703,7 +1698,6 @@ preempt_actor_control_chain_or_select
 prepare_contact_alignment
 prepare_message_demo_stream
 prepare_message_demo_stream_f2
-prepare_route_cursor
 prepare_stream_channel_afs_start
 presence_list_reset
 print_message_lines
@@ -2034,8 +2028,6 @@ restart_frontend_movie
 restart_html_parse
 restart_intro_at_opening_movie
 restart_stream_backend
-restart_switch_curve_at_cursor
-restart_switch_curve_from_selector
 restore_actor_saved_transform
 restore_channel_level_and_unpause
 restore_char_carousel
@@ -2370,7 +2362,6 @@ search_neighbor_room_costs
 search_room_route
 seed_actor_cdd_and_edge_timer
 seed_random_numbers
-seed_record_route_work_timer
 select_action_4_by_hp_or_knockdown
 select_actor_room_route
 select_actor_texture_list
@@ -2840,8 +2831,6 @@ test_near_selected_waypoint_collision
 test_notice_priority
 test_offset_xy_in_gs_range
 test_point_in_triangle
-test_record_byte44_equals_one
-test_record_route_flag
 test_requested_held_menu_input_mask
 test_room_actor_registry_contains_kind
 test_room_seen

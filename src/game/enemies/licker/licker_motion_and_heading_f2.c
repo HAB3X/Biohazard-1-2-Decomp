@@ -20,7 +20,8 @@ void flQuatMul(f32 *a, f32 *b, f32 *out);
 
 /* Starts a motion from a frame, blending -6 into motions 0x15 to 0x17 and 10 frames in action 1 (not from a few
    motions); a motion that is playing already plays on.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_SetMotionF2(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -40,7 +41,8 @@ void Licker_SetMotionF2(Thing *t, s32 motion, f32 start) {
 
 /* Returns the heading from the actor to a point, by what it stands on (byte 0xBBB): the ordinary heading for 0, or for
    1 and 2 the heading in a frame turned by its up vector.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 Licker_GetHeadingToPoint(ActorD *t, f32 *target) {
     Vec3 rel;
     Vec3 origin = {0};

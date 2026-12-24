@@ -95,16 +95,16 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `ItemSlot_TransferCount` | Moves up to a given amount from one item slot to another within the second slot's capacity; returns 0, 1, or 3 when the source is used up |
-| `Item_UseOnce` | Uses the item once: some turn into another item, some count down and go when empty |
-| `ItemSlot_UseUpAndCloseGapF2` | Takes a carried item away for good, counting it for the player when it is the counted one |
-| `func_00589890` | Returns unk2 of the gItemTypeProps entry for an item id (ids from 10000 on use 500 plus their last two digits); 0 when the id has none |
-| `func_00589920` | Returns unk4 of the gItemTypeProps entry for an item id (ids from 10000 on use 500 plus their last two digits); 0 when the id has none |
-| `Item_GetDropPoint` | The point in front of the actor where an item is put down, on the floor there |
-| `Item_PutDownPlaced` | Puts a used item 0xA0, 0x2B02 or 0x2CF4 down in the room at a point, turned into its placed form (File 1's convert_item_3201_to_3200, with three items) |
-| `f2_func_0058A9A0` | Sets off a placed item 0xA1: its sound, flash and light, once |
-| `f2_func_0058AA70` | Tells the session that a placed item 0xA1 has burnt out, then frees it |
-| `RoomItem_BurnOut` | Burns out a placed item 0xA1 and frees it |
+| `ItemSlot_TransferCount` | Moves up to amount from src's count to dst, as much as dst has room for (File 2's copy of File 1's function in inventory.c) |
+| `Item_UseOnce` | Uses an item once by its kind (File 2's copy of File 1's consume_item_by_type_flags): an item that changes (flag 0x80000) turns into its next item; an item ... |
+| `ItemSlot_UseUpAndCloseGapF2` | Takes a carried item away for good, and the character's other items close up (File 2's copy of File 1's ItemSlot_UseUpAndCloseGap) |
+| `func_00589890` | Gives the item screen's first turn angle for an item's model (File 2's copy of File 1's in inventory.c); 0 for an item number out of range |
+| `func_00589920` | Gives the item screen's second turn angle for an item's model (File 2's copy of File 1's in inventory.c); 0 for an item number out of range |
+| `Item_GetDropPoint` | Finds where a character puts an item down: a point in front of it (D_007186A0, turned the way it faces), on the floor there |
+| `Item_PutDownPlaced` | Puts a placed item down in the room: the time bomb (0xA0) and two other items (0x2CF4, 0x2B02; not named yet) become their placed forms (0xA1, 0x2CF7, 0x2B01) |
+| `f2_func_0058A9A0` | A placed time bomb (item 0xA1) goes off: sound 0x41, a flash (effect 3, twice as large) and a white light, at a point near it (D_007186B0) |
+| `f2_func_0058AA70` | A placed time bomb's time is up: tells the other players' machines (operation 7, naming the player who placed it) and ends it here (RoomItem_BurnOut) |
+| `RoomItem_BurnOut` | Ends a placed time bomb (item 0xA1): two effects (8 and 9) start at it, it goes off when it has not yet (f2_func_0058A9A0), and the item is taken out of the ... |
 
 ### [inventory_2_f2.c](inventory_2_f2.c)
 
@@ -112,15 +112,15 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `func_005870D0` | Returns 1 |
-| `func_005870E0` | Returns 1 |
-| `Item_CanUseInRoom` | Whether the character can use an item, for the three that are limited by what lies in its room: 0xA0 while there are under ten 0xA1, 0x2B02 under ten 0x2B01 ... |
-| `func_005871D0` | Returns 1 |
-| `ItemSlot_ConvertTo` | Changes an item slot into the given item (setting its count to 5 for item 0x72); returns 1 when the item is valid |
-| `RoomItem_PlaceOnOwner` | Places a room item on its owner (a player, or the one Npc_FindByModel finds), 90 above it, and makes it an area |
-| `Char_ConsumeItemById` | Takes the first copy of an item out of an actor's inventory, tells the others and frees its slot |
-| `get_resource_template_signed_byte` | Returns a byte of an in-use item slot's type, or -1 when the slot is not usable |
-| `func_0058A920` | When the slot holds item 0xA1, tells the others (operation 6) and runs f2_func_0058A9A0 on it |
+| `func_005870D0` | Says a healing item can be used: always 1 (Item_CanUse's test for flag 4) |
+| `func_005870E0` | Says a weapon can be used: always 1 (Item_CanUse's test for flag 1) |
+| `Item_CanUseInRoom` | Says whether a character can place one of the placed items (Item_CanUse's test for flag 8) |
+| `func_005871D0` | Says an item with flag 0x40 can be used: always 1 (Item_CanUse's last test) |
+| `ItemSlot_ConvertTo` | Turns a carried item into another item (ItemSlot_ChangeItem); item 0x72 (the firebomb) gets a count of 5 |
+| `RoomItem_PlaceOnOwner` | Puts a carried item where its holder stands, 90 units up, marks it with 9 (byte 0x2C) and makes its pick-up area (File 2's copy of File 1's function in ... |
+| `Char_ConsumeItemById` | Takes the first copy of an item out of a character's items, when a script takes it (File 2's copy of File 1's Char_ConsumeItemById) |
+| `get_resource_template_signed_byte` | Gives byte 0xA of the item's row (for an item with flag 0x10; item 0x2D1E always gives 0x12); -1 for an empty slot or an item without the flag (File 2's copy ... |
+| `func_0058A920` | Sets off a placed time bomb (item 0xA1) now: tells the other players' machines (operation 6) and makes it go off (f2_func_0058A9A0) |
 
 ### [inventory_10_f2.c](inventory_10_f2.c)
 
@@ -141,9 +141,9 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `func_00587A50` | Swaps the counts of two item slots |
-| `func_0058A460` | Takes one from the count of an item slot that holds item 0x2B01; with none left, hands the slot to RoomItem_SendRemove |
-| `RoomItem_SendRemove` | Asks for operation 4 on an item slot in use and lets RoomItem_RemoveSingleUse take its item out of the room |
+| `func_00587A50` | A combination kind of File 2's: the two items swap counts, always |
+| `func_0058A460` | Spends one of a placed item 0x2B01 (not named yet); with none left, it is taken out of the game and the other players' machines are told (RoomItem_SendRemove) |
+| `RoomItem_SendRemove` | Takes a placed item out of the game (RoomItem_RemoveSingleUse) and tells the other players' machines (operation 4) |
 
 ### [inventory_count_in_room_f2.c](inventory_count_in_room_f2.c)
 
@@ -151,14 +151,14 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `RoomItem_CountInRoom` | Counts the items with the given id that lie in the given room: in use, with flag 1 and carried by nobody |
+| `RoomItem_CountInRoom` | Counts how many of one item lie in one room (nobody carries them, flag 1 on) |
 
 ### [inventory_flagged_item_positions.c](inventory_flagged_item_positions.c)
 
 | Function | What it does |
 |---|---|
-| `collect_unowned_flagged_item_positions` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `convert_item_3201_to_3200` | Turns a room item of id 0x3201 into an unowned item of id 0x3200 in the actor's room at a point (2 units above it) and, if that room is the one on screen, ... |
+| `collect_unowned_flagged_item_positions` | Tells the map where the items lying in a room are: each item there that nobody carries (flag 1 on) is handed on as a map point of kind 5 |
+| `convert_item_3201_to_3200` | Places item 0x3201 (not named yet) in the room: it becomes item 0x3200, nobody's, flag 0x200000 on and 0x800 off (lying in the room), in the character's room, ... |
 
 ### [inventory_more_near_misses_f2.c](inventory_more_near_misses_f2.c)
 
@@ -166,8 +166,8 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `func_00587DC0` | A room item of kind 0x19A being tended: sets the item (c) on b, gives b its timer (kind 0x17 clears it; 0xA0 sets 300 or 600 by the byte at 0x3137AC), arms it ... |
-| `func_00586CC0` | How a room item is dealt with this frame: 2 (nothing) while bit 0 of 0x491366 is set; otherwise its count drops by 2 (4 without item 0x1A3) for types with flag ... |
+| `func_00587DC0` | Combination kinds 18 and 19, the junk parts (File 2's copy of File 1's consume_type19a_quantity): used on another item, they turn it into a new item; one of ... |
+| `func_00586CC0` | Takes the cost of one use off a carried weapon's count (File 2's copy of File 1's ItemSlot_TakeUseCost) |
 
 ### [inventory_near_misses_f1.c](inventory_near_misses_f1.c)
 
@@ -175,7 +175,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `consume_type19a_quantity` | Uses up one of a type 0x19A item, turning the target slot into the item given; returns 0, 1, or 2 when it was used up |
+| `consume_type19a_quantity` | Combination kinds 18 and 19: the junk parts are used on another item, which turns into a new item; one of the junk parts is spent, and the last one goes |
 
 ### [item_combine_f2.c](item_combine_f2.c)
 
@@ -197,7 +197,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `Item_FindCombine` | Finds how items a and b combine: returns the kind, with its argument in arg, or 0 |
+| `Item_FindCombine` | Says whether two items can be combined, and how (File 2's copy of File 1's Item_FindCombine) |
 
 ### [item_pair_action_f1.c](item_pair_action_f1.c)
 
@@ -211,22 +211,22 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `Item_ClassifyBank199Recipe` | While the owner carries a kit with uses left, items `a` can turn item `b` into another one: returns 0x11 with the new id in `result`, or 0 |
+| `Item_ClassifyBank199Recipe` | David's own combinations: with his vinyl tape (item 0x199, at least one length left, among his extra items), some items can be made into weapons |
 
 ### [item_slot_swap.c](item_slot_swap.c)
 
 | Function | What it does |
 |---|---|
-| `ItemSlot_SwapContents` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `resource_effect_mask40_returns_zero` | Returns 0 |
-| `resource_use_flag4_admission_returns_one` | Returns 1 |
-| `resource_use_flag1_admission_returns_one` | Returns 1 |
-| `admit_use_flag40` | Returns 1 |
+| `ItemSlot_SwapContents` | Two characters' carried items change places: each character now carries the other's item (the slots keep their numbers and owners; what they hold changes) |
+| `resource_effect_mask40_returns_zero` | Uses an item with flag 0x40 on a character: does nothing yet and answers 0 (Item_UseOnCharacter's last effect) |
+| `resource_use_flag4_admission_returns_one` | Says a healing item can be used: always 1 (ItemSlot_CanUseByTypeFlag's test for flag 4) |
+| `resource_use_flag1_admission_returns_one` | Says a weapon can be used: always 1 (ItemSlot_CanUseByTypeFlag's test for flag 1) |
+| `admit_use_flag40` | Says an item with flag 0x40 can be used: always 1 (ItemSlot_CanUseByTypeFlag's last test) |
 | `send_item_operation_if_held` |  |
-| `ItemSlot_UseUpAndCloseGap` | Uses up item slot that o carries, logging it for our player, and closes the gap in o's items |
-| `Item_SendOperation` | In an online session, sends a type 9 message with an item slot and two operation bytes |
-| `count_active_type3200_instances` | Counts the active type 0x3200 item objects in the list |
-| `Item_LogUseEvent` | Logs the use of our player's item: event 0x1F with the other character when it was used on somebody else, otherwise event 1 to 4 by the effect bits in mode |
+| `ItemSlot_UseUpAndCloseGap` | Takes a carried item away for good, and the character's other items close up |
+| `Item_SendOperation` | Online: tells the other players' machines that an item operation happened (message 9; the receiving function in inventory.c lists the operations) |
+| `count_active_type3200_instances` | Counts the placed items 0x3200 in the room whose models are in use and loaded (at most 11 may be placed: Item_CanDeployType3201) |
+| `Item_LogUseEvent` | Records an item use in the player's file (the game's log of events) |
 
 ### [item_swap_and_health_effects.c](item_swap_and_health_effects.c)
 

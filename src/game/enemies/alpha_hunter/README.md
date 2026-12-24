@@ -22,22 +22,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `AlphaHunter_IdleWatchForTarget` | Idles until its wait ends; when a target comes into range it waits a random reaction time and then goes for it if it is still there |
-| `AlphaHunter_BackAwayStep` | Walks backward five units a frame while turning to face the target |
-| `AlphaHunter_TurnInPlaceStep` | Stands for 30 frames, turns half round with motion 0x1C and starts over |
-| `AlphaHunter_RunAttackAction` | Action 2 (attack): runs the current step |
-| `AlphaHunter_AttackStep0` | Action 2 (attack), step 0: the close attack at a target on a quarter of its health or less |
-| `AlphaHunter_RunHurtAction` | Action 3 (hurt): marks its enemy set as hit and runs the current step |
-| `AlphaHunter_Flinch` | Plays motion 9, or one of motions 6 to 8 at random, then goes for a target in range or goes back to idling or roaming |
-| `AlphaHunter_FallAfterHit` | Plays reaction motion 0xC or 0xD, then moves the actor to action 4 with a step picked by its health and posture |
-| `AlphaHunter_FallAfterStrongHit` | Plays reaction motion 0x1E or 0x1D, then moves the actor to action 4 with a step picked by its set record and posture |
-| `AlphaHunter_RunDownAction` | Action 4 (down): runs the current step |
-| `AlphaHunter_LieDownPosture2` | Holds the first frame of motion 0xF until the actor's gEnemySetTimer entry is 0xFF, then restores its health from its set record and moves it to action 4, ... |
-| `AlphaHunter_LieDownPosture1` | Holds the first frame of motion 0xE until the actor's gEnemySetTimer entry is 0xFF, then restores its health from its set record and moves it to action 4, ... |
-| `AlphaHunter_RunHiddenAction` | Action 5 (hidden): runs the current step |
-| `AlphaHunter_Hide` | Hides the alpha hunter: invisible, off the floor, and unhittable |
-| `AlphaHunter_RunEntranceAction` | Action 7 (entrance): runs the current step |
-| `AlphaHunter_RunResetAction` | Action 10 (reset): runs the current step |
+| `AlphaHunter_IdleWatchForTarget` | Part of idling: the alpha hunter plays its idle motion and watches for a target |
+| `AlphaHunter_BackAwayStep` | Action 1, step 8: the alpha hunter backs away from its target, five units a frame, turning to keep facing it, and drips blood as it goes |
+| `AlphaHunter_TurnInPlaceStep` | Action 1, step 12: the alpha hunter stands still for 30 frames, turns round (motion 0x1C), and starts over, so it keeps looking about |
+| `AlphaHunter_RunAttackAction` | Action 2, attacking: runs its current step (jtbl_006DAE90) |
+| `AlphaHunter_AttackStep0` | Action 2, step 0: the close attack at a target on a quarter of its health or less |
+| `AlphaHunter_RunHurtAction` | Action 3, hurt: marks its enemy set as hit (bit 0x10 of the set's dead byte) and runs its current step (jtbl_006DAEB0) |
+| `AlphaHunter_Flinch` | Action 3, step 0: the alpha hunter flinches from a hit, then goes for a target within 250 units or goes back to idling or roaming |
+| `AlphaHunter_FallAfterHit` | Action 3, step 4: the alpha hunter falls from a hit (motion 0xC, or 0xD by where the hit landed), then is down |
+| `AlphaHunter_FallAfterStrongHit` | Action 3, step 6: the alpha hunter falls from a strong hit (motion 0x1E, or 0x1D by where the hit landed); players do not aim at it |
+| `AlphaHunter_RunDownAction` | Action 4, down: runs its current step (jtbl_006DAEE0) |
+| `AlphaHunter_LieDownPosture2` | Action 4, step 0: the alpha hunter lies on the floor in pose 2 (motion 0xF, held on its first frame) |
+| `AlphaHunter_LieDownPosture1` | Action 4, step 2: as AlphaHunter_LieDownPosture2, lying in pose 1 (motion 0xE); it gets up by step 3 |
+| `AlphaHunter_RunHiddenAction` | Action 5, hidden: runs its current step (jtbl_006DAF00) |
+| `AlphaHunter_Hide` | Action 5, steps 0 and 1: the alpha hunter is hidden: not drawn, not put on the floor, and nothing can hit it |
+| `AlphaHunter_RunEntranceAction` | Action 7, coming into the room: runs its current step (jtbl_006DAF30) |
+| `AlphaHunter_RunResetAction` | Action 10, reset: runs its current step |
 
 ### [alpha_hunter_f1.c](alpha_hunter_f1.c)
 
