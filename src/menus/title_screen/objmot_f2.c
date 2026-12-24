@@ -402,10 +402,6 @@ void Viewer_Start(s32 all) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft (ng-D, landed by big-noc): 221 of 222 instructions, the stores in another order;
-   a shorter copy of GAME.BIN's Lights_Init (itself a draft). 2026-12-24 (nm-4): 105 -> 77 aligned by moving two
-   stores (stmtdesc.py), then 7 by moving stores (stmtclimb.py: fogFar, b[1].w[16] = 425, -575 and
-   enable[3] earlier, b[0].w[13] later); the store order here is the source's */
 /* Sets up the viewer's lights: the second light set, fog and colours, light mode 2.
    File 2 only. */
 void func_00549650(void) {
@@ -415,22 +411,22 @@ void func_00549650(void) {
     gSceneLights.b[0].w[2] = 0.5f;
     gSceneLights.b[0].w[1] = 0.5f;
     gSceneLights.b[0].w[5] = 0;
+    gSceneLights.b[0].w[13] = 0;
+    gSceneLights.b[0].w[14] = 0;
+    gSceneLights.b[0].w[15] = -1.0f;
+    gSceneLights.b[0].w[0] = 0;
     gSceneLights.b[1].w[16] = 425;
-    gSceneLights.b[2].w[16] = -575;
     gSceneLights.b[1].w[17] = 560.0f;
     gSceneLights.b[1].w[18] = 250.0f;
+    gSceneLights.b[2].w[16] = -575;
     gSceneLights.b[2].w[17] = -340.0f;
     gSceneLights.b[2].w[18] = -250.0f;
     gSceneLights.enable[3] = 1;
-    gSceneLights.b[0].w[0] = 0;
-    gSceneLights.b[0].w[15] = -1.0f;
-    gSceneLights.b[0].w[13] = 0;
     gSceneLights.b[1].w[11] = 0;
     gSceneLights.b[1].w[10] = 0;
     gSceneLights.b[1].w[9] = 0;
     gSceneLights.b[1].w[3] = 0.5f;
     gSceneLights.b[1].w[2] = 0.5f;
-    gSceneLights.b[0].w[14] = 0;
     gSceneLights.b[1].w[1] = 0.5f;
     gSceneLights.b[1].w[7] = 0;
     gSceneLights.b[1].w[6] = 0;
@@ -495,7 +491,6 @@ void func_00549650(void) {
     gSceneLights.unk320 = 0;
     gSceneLights.flags = 0;
 }
-#endif
 
 /* Sets up the Collection viewer's characters (gCollectionWork's objs): all of them, or only the first
    (the rest hidden), standing at their places of row unk3E - 1 (D_00568730's x, D_005687A0's z).
@@ -1298,7 +1293,11 @@ static inline s32 HasTracks(u8 *set, s16 *motion) {
    branches on `all`. No gain: the result in its own local (s32 78, u8/s8/s16/u16/u32 77), HasTracks returning
    u8/s8/s16/u16/u32 (77) or `all ? 1 : 0` (75) or an if (77), a goto to the clearing code instead of the re-test
    (86), pragmas (level 4, lifetimes, strength reduction, dead assignments, scheduling, unrolling: 75; propagation
-   off 86, common subs off 111, peephole off 93), every MWCC build at -O3/-O4 (no change). */
+   off 86, common subs off 111, peephole off 93), every MWCC build at -O3/-O4 (no change).
+   2026-12-24 (fb-demo): the original's exits are threaded: the `ends >= 2` exit jumps straight to the clearing half
+   and the loop's normal end runs straight into start_track_motions with no second test; it also reads
+   gCollectionWork once before the switch. Tried: the test after the loop spelled four ways to match the one inside
+   (75), a goto to the clearing half (86), the clearing half inside the loop with return or break (123, 128). */
 void Viewer_StepMotion(s32 d, DrawObjFull *o) {
     u8 *set = o->motions[0];
     u8 ends = 0;

@@ -8,9 +8,6 @@
 void CnInetNetworkCleanup_online(void);
 extern s32 UsbDeviceNum;
 extern s32 TotalDeviceNum;
-extern s32 D_00318344[];
-extern s32 D_00318348[];
-extern s32 D_0031834C[];
 int search_sif_call_rpc(int cmd);
 s32 set_device_no(NetDevice *out, s32 vendor, s32 product, s32 unused, s32 status);
 s32 CnInetNetworkStatusCheck(void);

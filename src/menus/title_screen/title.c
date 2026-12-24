@@ -3850,7 +3850,11 @@ void reset_character_wheel(TitleWork *w, SelectWork *s) {
    ng-rest (23 Dec): File 2's matched twin's shape (no `from` local, its declaration order, `to > last`): 75;
    the element as &(&elems[128])[i + 9], &elems[128] + (i + 9), a byte offset, or a pointer stepped by i + 9: 65 or
    worse. 2026-12-24 (nm-4): 55 with ctx set before cfx (stmtclimb.py), 46 with i declared first (a pair-swap
-   climb); rename and merge searches, comparison spellings: no gain. */
+   climb); rename and merge searches, comparison spellings: no gain.
+   2026-12-24 (fb-demo): the original stores in the twins' order (the from-place, the to-place, then the zero) and
+   works the element out as (i + 9) * 0x48 + s + 0x2D74; here every spelling folds it to (i + 0x89) * 0x48 + 0x974 or
+   hoists s + 0x2D74 (twelve forms). With the twins' store order 72 by position (other registers throughout); 150
+   declaration orders 65 at best. */
 /* match: level 4, as File 2's func_0055B3B0 and NETWK's init_char_carousel (the same code). */
 #pragma push
 #pragma optimization_level 4
@@ -4122,15 +4126,6 @@ void go_to_difficulty_step(SelectWork *s);
 void draw_partner_step(TitleWork *w, SelectWork *s);
 void change_debug_number(TitleWork *w);
 
-#ifdef NON_MATCHING   /* 620 instructions for 619: the original keeps the debug list's y in a register from the
-                         start (0x20, then `y + 0x20` twice) and does not fold the loop's first test (i = 0,
-                         i < 2); here the compiler folds both.
-   ng-rest (23 Dec): levels 1, 2, 4 and each optimiser pragma off alone: opt_dead_assignments off 53 aligned (67
-   now), opt_loop_invariants off gives 619 instructions but 158 aligned; pairs of them no better.
-   2026-12-24 (nm-4): 67 -> 35 aligned by a declaration climb (i first, then buf, y, n, v, opt, x). With it: level 4
-   and strength reduction off 35, lifetimes off 42, dead assignments off 50, loop invariants off 82, common subs off
-   164, propagation off 175. 35 -> 30 with the partners loop as a goto loop entered at its test (y then stays in s4
-   from the start, as in the original; a while loop 35, `i <= 1` 37). Left: case 1 still folds y + 0x20 to 0x40. */
 /* The select screen's partner step (state 10): chooses whether the player gets partners (gBootInfo.partnerCount is 0 or
    2), goes on to the difficulty step on confirm and back to the character step on cancel.
    File 1 only. */
@@ -4142,15 +4137,16 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
     s16 v;
     BootInfo *opt = &gBootInfo;
     s32 x;
+    UiElem *e;
 
     if (disabled_feature_query_zero(0x52) != 0) {
         /* debug: set the players up by hand */
-        y = 0x20;
+        x = y = 0x20;
         set_active_font_draw_order(-2);
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
         set_font_square_size(0x14);
-        set_active_font_cursor_xy(y, y);
+        set_active_font_cursor_xy(x, y);
         draw_text_at_cursor((u8 *)D_00560810);
         switch (s->sel) {
         case 0:
@@ -4160,12 +4156,12 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
             s->sel++;
             break;
         case 1:
-            set_active_font_cursor_xy(y + 0x20, 0x60);
+            set_active_font_cursor_xy(x + 0x20, 0x60);
             set_active_font_packed_rgba(0x80008000);
             draw_text_at_cursor((u8 *)D_00560828);
             set_active_font_packed_rgba(0x80808080);
             draw_text_at_cursor((u8 *)D_00560830);
-            set_active_font_cursor_xy(y + 0x20, 0x74);
+            set_active_font_cursor_xy(x + 0x20, 0x74);
             set_active_font_packed_rgba(0x80808000);
             draw_text_at_cursor((u8 *)D_00560848);
             set_active_font_packed_rgba(0x80808080);
@@ -4260,7 +4256,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                 } else {
                     set_active_font_packed_rgba(0x80808080);
                 }
-                v = ((s16 *)(opt + 0x1C))[i];
+                v = opt->partnerModel[i];
                 if (v == 0) {
                     strcpy(buf, D_00560868);
                 } else {
@@ -4302,16 +4298,13 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
         case 3:
             go_to_difficulty_step(s);
             break;
-        default:
-            return;
         }
-        return;
-    }
+    } else {
     switch (s->sel) {
     case 0:
         s->unk24 = 0;
-        for (i = 0; i < 8; i++) {
-            s->elems[256 + i].visible = 1;
+        for (e = &s->elems[256], i = 0; i < 8; i++, e++) {
+            e->visible = 1;
         }
         for (i = 0; i < 5; i++) {
             s->anim[i] = 0;
@@ -4322,7 +4315,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                 s->back = 1;
                 go_to_character_step(s);
                 draw_partner_step(w, s);
-                break;
+                return;
             }
             s->back = 0;
             if (gBootInfo.partnerCount != 0) {
@@ -4412,8 +4405,9 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
         break;
     }
     draw_partner_step(w, s);
+    }
 }
-#endif
+
 
 
 /* Puts the title menu in state 11 with no selection.

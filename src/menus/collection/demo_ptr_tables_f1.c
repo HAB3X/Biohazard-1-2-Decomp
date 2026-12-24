@@ -234,7 +234,3 @@ void (*D_0055FB80[8])() = {
     finish_collection_purchase_close_delay, close_collection_purchase_modal,
 };
 
-u32 D_005608F0[8] = {
-    0x005479A8U, 0x00547AB4U, 0x00547AE4U, 0x00547B14U, 0x00547BFCU, 0x00547C2CU, 0x00547C5CU, 0x00000000U,
-};
-

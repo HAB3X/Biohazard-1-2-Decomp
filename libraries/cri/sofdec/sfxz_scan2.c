@@ -43,9 +43,6 @@ void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second) {
     *second = z;
 }
 
-#ifdef NON_MATCHING /* 27 of 32 in try.py, one real difference: the game copies `size` to its saved register early and
-                       fills the first branch's delay slot with the first clear (a branch-likely into the middle of
-                       the clearing); here the copy fills the slot. With that, the label padding (a nop) follows */
 /* The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group. */
 // src: DW4 src/cri/sfxz.c sfxzmv_GetZfrmInf (given there as C in a comment)
 void sfxzmv_GetZfrmInf(SfxZHn *zhn, char *tag, char *endtag, char **data, int *size) {
@@ -64,4 +61,3 @@ void sfxzmv_GetZfrmInf(SfxZHn *zhn, char *tag, char *endtag, char **data, int *s
     *data = out.data;
     *size = out.len;
 }
-#endif

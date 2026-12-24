@@ -23,8 +23,8 @@ bytes exactly. These tables are updated every time we publish.
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,646 | 156 | 14,044 (96.9%) | 446 |
-| File 2 | 15,624 | 160 | 14,335 (92.7%) | 1,129 |
+| File 1 | 14,646 | 156 | 14,059 (97.0%) | 431 |
+| File 2 | 15,624 | 160 | 14,352 (92.8%) | 1,112 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -33,27 +33,27 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 5,154 / 5,205 (99.0%) | 51 | 5,244 / 5,297 (99.0%) | 53 | 156 / 160 |
+| main | engine, sound, video, system libraries | 5,159 / 5,205 (99.1%) | 46 | 5,250 / 5,297 (99.1%) | 47 | 156 / 160 |
 | game | gameplay: enemies, items, scenarios | 4,197 / 4,559 (92.1%) | 362 | 4,219 / 5,254 (80.3%) | 1,035 | 0 / 0 |
-| netwk | online lobby and networking | 2,377 / 2,386 (99.6%) | 9 | 2,386 / 2,396 (99.6%) | 10 | 0 / 0 |
-| nethttp | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
+| netwk | online lobby and networking | 2,381 / 2,386 (99.8%) | 5 | 2,390 / 2,396 (99.7%) | 6 | 0 / 0 |
+| nethttp | HTTPS library | 1,549 / 1,552 (99.8%) | 3 | 1,549 / 1,552 (99.8%) | 3 | 0 / 0 |
 | single | offline mode | 326 / 329 (99.1%) | 3 | 345 / 348 (99.1%) | 3 | 0 / 0 |
-| submain | helper code | 181 / 190 (95.3%) | 9 | 182 / 191 (95.3%) | 9 | 0 / 0 |
-| demo | title and demo screens | 167 / 172 (97.1%) | 5 | 303 / 312 (97.1%) | 9 | 0 / 0 |
-| netaq | network extras | 67 / 68 (98.5%) | 1 | 70 / 72 (97.2%) | 2 | 0 / 0 |
+| submain | helper code | 183 / 190 (96.3%) | 7 | 183 / 191 (95.8%) | 8 | 0 / 0 |
+| demo | title and demo screens | 169 / 172 (98.3%) | 3 | 305 / 312 (97.8%) | 7 | 0 / 0 |
+| netaq | network extras | 67 / 68 (98.5%) | 1 | 71 / 72 (98.6%) | 1 | 0 / 0 |
 | netdnas | DNAS online disc check (Sony) | 28 / 29 (96.6%) | 1 | 32 / 33 (97.0%) | 1 | 0 / 0 |
-| insdnas | DNAS installer (Sony, File 2) | 0 / 0 (—) | 0 | 7 / 9 (77.8%) | 2 | 0 / 0 |
+| insdnas | DNAS installer (Sony, File 2) | 0 / 0 (—) | 0 | 8 / 9 (88.9%) | 1 | 0 / 0 |
 
 ### By kind of code
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 8,923 / 9,320 (95.7%) | 397 | 9,128 / 10,203 (89.5%) | 1,075 | 2 / 4 |
-| CRI ADX and Sofdec | 2,868 / 2,892 (99.2%) | 24 | 2,870 / 2,895 (99.1%) | 25 | 0 / 0 |
-| HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
+| Capcom game code | 8,935 / 9,320 (95.9%) | 385 | 9,140 / 10,203 (89.6%) | 1,063 | 2 / 4 |
+| CRI ADX and Sofdec | 2,869 / 2,892 (99.2%) | 23 | 2,871 / 2,895 (99.2%) | 24 | 0 / 0 |
+| HTTPS library | 1,549 / 1,552 (99.8%) | 3 | 1,549 / 1,552 (99.8%) | 3 | 0 / 0 |
 | Sony runtime libraries | 643 / 662 (97.1%) | 19 | 641 / 660 (97.1%) | 19 | 154 / 156 |
-| Sony DNAS | 28 / 29 (96.6%) | 1 | 39 / 42 (92.9%) | 3 | 0 / 0 |
-| Other | 35 / 35 (100.0%) | 0 | 110 / 112 (98.2%) | 2 | 0 / 0 |
+| Sony DNAS | 28 / 29 (96.6%) | 1 | 40 / 42 (95.2%) | 2 | 0 / 0 |
+| Other | 35 / 35 (100.0%) | 0 | 111 / 112 (99.1%) | 1 | 0 / 0 |
 <!-- /progress -->
 
 All 19 programs on the two discs (each game's main program and its overlays, the parts it loads from disc as it

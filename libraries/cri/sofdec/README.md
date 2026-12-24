@@ -564,7 +564,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfxz.c](sfxz.c) | Both games | `SFXZ_Create`, `SFXZ_Destroy`, `SFXZ_SetTagInf`, `sfxzmv_SetTagGrp`, `SFXZ_GetTagInf` and 16 more |
 | [sfxz_f2.c](sfxz_f2.c) | File 2 only | `sfxzmv_SearchFreeHn` |
 | [sfxz_scan.c](sfxz_scan.c) | Both games | `sfxzmv_InitLibWork`, `sfxzmv_SearchFreeHn`, `sfxcnv_CnvFrmZcmn`, `sfxcnv_CnvFrmYcc420plnToZ`, `sfxcnv_CnvFrmArgb8888mbToZ` |
-| [sfxz_scan2.c](sfxz_scan2.c) | Both games | `SFXZ_GetZfrmRange` |
+| [sfxz_scan2.c](sfxz_scan2.c) | Both games | `SFXZ_GetZfrmRange`, `sfxzmv_GetZfrmInf` |
 | [sfxz_scan3.c](sfxz_scan3.c) | Both games | `SFX_CnvFrmZ16`, `SFX_CnvFrmZ24`, `SFX_CnvFrmZ32` |
 | [sfxz_scan4.c](sfxz_scan4.c) | Both games | `sfxzmv_InitHn` |
 | [sfxzmv_InitLibWork_f1.c](sfxzmv_InitLibWork_f1.c) | File 1 only | `sfxzmv_InitLibWork` |

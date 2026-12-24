@@ -1397,7 +1397,14 @@ void func_0054BC60(ShopWork *w, s32 k) {
 #ifdef NON_MATCHING   /* 65 words, right length: when it adds a row the original keeps (s16)j in a register, makes the
                          group's address and the count's address before the `i == w->sel` test, reads the count
                          there, and works the group's address out again for the store. 2026-12-24 (nm-4): 72 ->
-                         65 with the row stored at `rows[n++]`; at 3.0b38 now, as the rest of the file */
+                         65 with the row stored at `rows[n++]`; at 3.0b38 now, as the rest of the file
+   2026-12-24 (fb-demo): File 1's twin build_purchased_movie_groups is matched (collection_f1.c). In the found-slot
+   block the original sign-extends j in place, works out &w->groups[slot] and the address of its n before the `i ==
+   w->sel` test, reads n in that test's delay slot, works the group's address out again for the rows store and writes
+   n + 1 back through the kept address. Written as the twin (slot, c, n locals) the block has that shape with the
+   address shared (6 instructions short) and the group loop's registers moved. 80 combinations of slot local or
+   casts, c and n set three ways, six store forms, n s16 or s32: 59 at best. Declaration order changes nothing (720
+   orders). */
 void func_0054C2F0(ShopWork *w) {
     ShopUnlock *u;
     u16 count;

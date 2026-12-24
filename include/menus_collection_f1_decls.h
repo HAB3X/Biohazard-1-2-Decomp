@@ -79,4 +79,14 @@ extern RecordList D_005A40C2[];
 extern RecordGroup D_005A40C0[];
 extern u8 D_0055FBA0[2][5][2]; /* dim and lit tabs */
 
+/* A record's place in the second list's groups (0xA bytes): its group and the lines it adds. */
+typedef struct {
+    s16 group;              /* 0x0 */
+    s16 n;                  /* 0x2 */
+    s16 line[3];            /* 0x4 */
+} RecordPlace;
+extern u16 D_0055B2F4[];
+extern RecordEntry D_0055BA50[59];      /* record_tables_f1.c */
+extern RecordPlace D_0055C550[59];
+
 #endif

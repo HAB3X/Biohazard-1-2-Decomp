@@ -624,7 +624,12 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
    case 1, optimisation levels 0 to 4 and the 11 other compiler builds.
    2026-12-23 (second pass), without the pragma: m = mode in the cases, the two cases as one, an if chain, and eight
    inline-helper shapes for the default or for the whole first switch: 5 at best; the constant 1 always gets v1.
-   2026-12-24 (nm-4): every renaming of m and r onto mode and two new locals: 2 at best (with the pragmas). */
+   2026-12-24 (nm-4): every renaming of m and r onto mode and two new locals: 2 at best (with the pragmas).
+   2026-12-24 (fb-demo), without the pragma: the busy test as one `if (obj->unk105B != 0 || Partner_IsBusy(obj))`
+   gives the game's code but for two things (3 aligned, 68 of 70 instructions): the game keeps a second `m = 1` arm,
+   and loads obj into a0 again before the call. With three uses of the constant 1 the cases copy the compare register
+   as the game does. No gain: a K&R definition, the call without a prototype or with its argument through void *,
+   const, s32 or u32, the arms' 1 as 1U / 1L / (s8)1 / !0, five inline-helper shapes. */
 #pragma push
 #pragma opt_common_subs off
 /* The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state

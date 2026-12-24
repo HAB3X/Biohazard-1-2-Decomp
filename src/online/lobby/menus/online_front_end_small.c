@@ -7396,16 +7396,12 @@ typedef struct {
 /* Picks the next session variant into D_002F88B6 for the selected slot list: with nothing chosen, D_00306645 * 16;
    at the list's last step, a random one of the chosen record's last ids; else a random id of the record not chosen
    before (any of its ids when all were).
-   File 1 only. */
-/* right length, 21 of 104 words differ: the chosen index sits in v1 and the slot list in a0, the original has a2/v1.
-   Declaration orders, types and access forms searched. The original computes the slot's address (+ 0x4154) after
-   reading sel through the base; six access views tried.
    File 1 JP/US only. */
-#ifdef NON_MATCHING
+/* match: the chosen index is read as e->sel at each use, with no local for it: the compiler shares the reads
+   itself and gives the shared value a2; a `sel` local sits in v1 and moves the slot list to a0. */
 void Session_PickVariant(s32 blob) {
     s32 k;
     SlotList *e;
-    s32 sel;
     VariantRec *rec;
     s32 n;
     s8 *ids;
@@ -7415,24 +7411,23 @@ void Session_PickVariant(s32 blob) {
     s8 left[16];
 
     k = get_selected_room_field(0);
-    sel = ((SlotWork *)gSystemSave)->slots[k].sel;
     e = &((SlotWork *)gSystemSave)->slots[k];
-    if (sel == 0) {
+    if (e->sel == 0) {
         r = D_00306645[0] << 4;
     } else {
-        rec = &((VariantRec *)blob)[e->list[sel]];
-        if (e->unk0[1] - 1 <= sel) {
+        rec = &((VariantRec *)blob)[e->list[e->sel]];
+        if (e->unk0[1] - 1 <= e->sel) {
             r = rec->last[random_number(1) % rec->nlast] - 1;
         } else {
             ids = rec->ids;
             n = 0;
             for (i = 0; i < rec->n; i++) {
-                for (j = 0; j < sel; j++) {
+                for (j = 0; j < e->sel; j++) {
                     if (e->list[1 + j] == ids[i] - 1) {
                         break;
                     }
                 }
-                if (j == sel) {
+                if (j == e->sel) {
                     left[n++] = ids[i] - 1;
                 }
             }
@@ -7445,7 +7440,6 @@ void Session_PickVariant(s32 blob) {
     }
     D_002F88B6[0] = r;
 }
-#endif
 
 /* Returns a signed byte of selection entry i in the system save.
    File 1 JP/US only. */

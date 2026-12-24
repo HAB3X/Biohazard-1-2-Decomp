@@ -13,5 +13,6 @@ extern NetDevice DeviceWork[35];
 extern SifClientData Search_sif;
 extern char *INET_USBSRCH_LOCATION;
 void bind_rpc_blocking();
+s32 set_device_no(NetDevice *out, s32 vendor, s32 product, s32 unused, s32 status);
 
 #endif

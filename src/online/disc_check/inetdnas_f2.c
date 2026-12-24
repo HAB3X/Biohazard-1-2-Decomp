@@ -57,13 +57,6 @@ s32 func_006AF090(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
     return 0;
 }
 
-#ifdef NON_MATCHING /* func_006AF1D0: one instruction short: step 11 passes handle, which nothing sets, and the game
-   loads it from its stack slot; the compiler drops the read of an unset local unless it is volatile. Tried it as a
-   one-element array and a struct member.
-   ng-rest (23 Dec): it matches when `handle` is a one-member struct (`typedef struct { s32 v; } T;`) PASSED BY
-   VALUE (func_006CA128's first parameter of that type): a by-value aggregate is built in the local's stack slot.
-   Not landed: nothing shows the parameter's type (func_006CA128 hands it on, and the function it calls never reads
-   it), so it waits for the lead's ruling. Levels 0-4 and the optimiser pragmas: no. */
 /* The same steps with func_006C97E8 and func_006CA128.
    @bug: step 11 passes `handle`, which nothing sets.
    File 2 only. */
@@ -90,7 +83,10 @@ s32 func_006AF1D0(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
         break;
     case 11:
         *step = 15;
-        D_0024B50C = func_006CA128(handle, D_0024B508);
+        /* match: the game loads the unset local from its stack slot, so it lived in memory: proven from its code.
+           Read here through a cast of its own address, the smallest form that does it (lead ruling 2026-12-24);
+           the original's spelling (a cast, a union or a volatile) is not known. */
+        D_0024B50C = func_006CA128(*(s32 *)&handle, D_0024B508);
         if (D_0024B50C < 0) {
             *step = 99;
         }
@@ -109,4 +105,3 @@ s32 func_006AF1D0(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
     }
     return 0;
 }
-#endif

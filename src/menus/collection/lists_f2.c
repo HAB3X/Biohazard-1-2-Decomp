@@ -493,7 +493,11 @@ static void build_row_entry_lists(SelectWork *s) {
 #ifdef NON_MATCHING /* build_extra_item_lists: matched only through a loop of one pass round `*out = -1;`
    (`for (i = 0; i < 1; i++)`). The original's code does keep that store in a block of its own at the function's end,
    the shape of a loop the compiler unrolled, but no evidence names a count of 1 (File 1 has no such lists; the other
-   loops here count from file 1). This draft writes the plain statement: 184 for 187 instructions, the store in line */
+   loops here count from file 1). This draft writes the plain statement: 184 for 187 instructions, the store in line.
+   2026-12-24 (fb-gaps): also tried, none gives the block: the store in the next loop's start
+   (`for (*out = -1, i = 0; ...)`), a one-pass loop over the files (`for (file = 0; file < 1; file++)` with the
+   list pointer set inside: the compiler folds it away, 184), `while (1) { ...; break; }`, a switch, a counted loop
+   on id. Only a loop whose body does not use its counter leaves the block. KNOWN GAP under the one-pass-loop ruling. */
 /* Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0),
    then for files 1 to 5 every opened message of the first 160 that the file's table D_0056B870 names; and works
    out that list's scroll bar (height and step) for files 1 to 5.
@@ -3614,7 +3618,9 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
    single move and swap of the declarations, block-scope locals in both orders, the line through p or msg[i] itself
    (26 words: msg and the counter swap), where line is set, the ternary as if/else, level 4.
    2026-12-24 (nm-4): the line as a pointer stepped by the for (three spellings, 36); every renaming of the text
-   loop's i, size, w, x and y onto each other and a new j: 11 at best. */
+   loop's i, size, w, x and y onto each other and a new j: 11 at best.
+   2026-12-24 (fb-demo): the line's address through a number (11) or indexed twice (26); the counter, size and line
+   on reused variables i, j, p in 18 combinations (11 to 26); seven spellings of the size choice (12 to 25). */
 /* The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last
    two boxes, then the lines (mono or stereo, as sound says).
    File 2 only. */
@@ -5686,15 +5692,6 @@ void draw_records_menu(void) {
     draw_text_at_cursor(msg[6]);
 }
 
-#ifdef NON_MATCHING   /* first draft (six-sweep s3, fable-6, fable-hard; landed by big-noc). 2026-12-24 (nm-4): 36 -> 5
-   aligned: the list loop counts with n, its entry is i (= first + n) and the line's y is y again (the original keeps
-   the counter in x's register, the entry in y's and the line in msg's), and the shown entry's number is kept in n
-   (`n = w->unk1F4 + w->unk1F0`) for the test and the index (in place, either order: 7). Left: the original copies the
-   else branch's `lui v0, 0x8080` into the bne's delay slot and keeps it in place too (ours moves it). The knob's
-   `box.y += down` (as its loop's `+= 0x10`, down an int holding the s16) keeps &box.y in s2 as the original does
-   (5 -> 1). The permuter's only better result puts an empty `if (y && y) {}` between the list loop and the padding
-   loop (a trick, not taken; a guard, a while loop, a do/while there: 1-6). No gain: the colour test as `!=` (9), a
-   ternary (12), `w->unk1F0 == n` (7); builds b22-b52 -O3 6 (-O4 32), 3.0/3.0.1/3.0.3 65-159. */
 /* The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown,
    the picked entry's text and the scroll knob.
    File 2 only. */
@@ -5764,7 +5761,9 @@ void func_00563450(RecordWork *w) {
         draw_text_with_colour_tags(D_0056CA90[i], 0x28, y, 0x14);
         y += 0x14;
     }
-    for (; n < 6; n++) {
+    /* match: the missing lines are counted with i, started from n; counting on with n itself drops the second
+       `lui` the original keeps for the grey colour in the loop above */
+    for (i = n; i < 6; i++) {
         y += 0x14;
     }
     set_active_font_packed_rgba(0x80808080);
@@ -5797,7 +5796,6 @@ void func_00563450(RecordWork *w) {
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 679 of 679 instructions; saved registers (the
    knob's length, the two box member addresses, the title's index and line) and three temporaries in the picture loop.

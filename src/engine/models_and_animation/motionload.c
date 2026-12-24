@@ -164,15 +164,10 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
     }
 }
 #else
-#ifdef NON_MATCHING /* 9 aligned differences (186 of 187 instructions): mode's stack slot and the slot pointer's
-   swap places, and the k loop's closing branch fills its delay slot with grp's increment (the original leaves it
-   empty). A declaration climb gave this order; grp = 0 before end and work (the permuter's find; 14 before). Tried:
-   a copy of mode (it is coalesced), row and slot in inner blocks, every move of a declaration, a goto loop for the
-   group loop, `count != 0` as a block (17), at/j/row/work assigned in two steps, the optimiser switches.
-   2026-12-24 (nm-2b): grp++ in or right after `row = grp * 100` (12), grp++ before g++ (9), no slot local (11: mode
-   and row swap slots instead), row declared first or slot last (13-40), m as a (u32) sum (29-30). */
-/* Reads a roster file's motion groups into a motion set, from the front (mode 0) or from the end.
-   File 2.
+/* Reads a roster file's motion groups into a motion set, from the front (mode 0) or from the end. Each of up to 20
+   groups has a row of 100 index entries; an empty group still takes its row.
+   match: no locals for the row's start or the handle's place: the compiler's own temporaries for them get their
+   stack slots after mode's (declared locals come before it).
    File 2 only. */
 void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode) {
     MotionTmp tmp;
@@ -182,14 +177,12 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
     u8 *end;
     u8 used;
     u8 *work;
-    u16 *slot;
     s32 anim;
     u16 k;
     s32 j;
     s32 *m;
     s32 at;
     u16 grp;
-    s32 row;
     s32 o;
     u32 old;
 
@@ -198,7 +191,7 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
     grp = 0;
     end = (u8 *)(g->offs + (u32)base);
     work = (u8 *)(((u32)gOptionsWorkMemory[0] + size + 0x3F) & ~0x3F);
-    while (grp < 20) {
+    for (; grp < 20; grp++) {
         if ((u8 *)g >= end) {
             break;
         }
@@ -208,7 +201,6 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
             continue;
         }
         offs = (s32 *)(g->offs + (u32)base);
-        row = grp * 100;
         for (k = 0; k < count; k++) {
             j = k % set->per;
             if (j == 0) {
@@ -217,7 +209,7 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
             o = offs[k];
             if (o != -1) {
                 used = 1;
-                if (j != 0 || set->index[row + k / set->per] == 0) {
+                if (j != 0 || set->index[grp * 100 + k / set->per] == 0) {
                     m = (s32 *)(base + o);
                     if (mode == 0) {
                         at = anim + j;
@@ -229,19 +221,18 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
                     } else {
                         convert_raw_curve_set(&tmp, work, m);
                         h = flCreateMotionSetHandle(&tmp);
-                        slot = &set->anims[at];
-                        old = *slot;
+                        old = set->anims[at];
                         if (old != 0) {
                             flReleaseMotionSetHandle((u16)old);
                         }
-                        *slot = h;
+                        set->anims[at] = h;
                         m[0] = -1;
                         m[1] = h;
                     }
                     if (mode == 0) {
-                        set->index[row + k / set->per] = anim | 0x8000;
+                        set->index[grp * 100 + k / set->per] = anim | 0x8000;
                     } else {
-                        set->index[row + k / set->per] = 2000 - anim;
+                        set->index[grp * 100 + k / set->per] = 2000 - anim;
                     }
                 }
             }
@@ -252,7 +243,6 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
             }
         }
         g++;
-        grp++;
     }
     if (mode == 0) {
         set->usedFront = anim - 5;
@@ -260,7 +250,6 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
         set->usedBack = anim - 5;
     }
 }
-#endif
 #endif
 
 /* Motion file: {u16 count, u16 per, ...} then the groups at 8.
@@ -624,52 +613,62 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
    bone, a number from the first unnumbered bone's scale, its position, and the world and pose
    matrices of its numbered bones (unk174) into world/pose.
    Both games. */
-#ifdef NON_MATCHING /* 35 aligned differences (202 of 203 instructions; was 45): level 4 (the original keeps r's
-   masked copy in $s0 across the calls) and a declaration climb. Left: world and pose take 4-byte slots here and the
-   original's three spills (world, pose, pos) 16-byte ones; &first[r] is worked out once before the bone loop (the
-   original only after flCalcTransSI); world/pose used directly 53, the copies assigned later 40 at level 3.
-   2026-12-24 (nm-2b): 35 with the pose output copied from b->world, as the original does; its sibling
-   load_object_model_skeletons' loop forms (first[r + 1], no start/end/count/pos pointers) 47 (46 after a climb);
-   pos not a local 84; world/pose/pos declared together first, after the arrays or last: 42-43. */
+#ifdef NON_MATCHING /* 22 aligned differences (202 of 203 instructions; was 35). One thing is left: &first[r] is
+   worked out once before the first bone loop and kept (in $s0, which moves k to $s6 and r's masked copy to $s1); the
+   original works it out again after flCalcTransSI (its `sll r, 1` there is shared with the r * 12 of pos).
+   2026-12-24 (fb-main), each step checked by its registers and slots:
+   - worldOut/poseOut assigned after flmatInit, not at their declarations: the original's three spills are 16-byte
+     slots at 0xC0/0xB0/0xA0 (world, pose, pos); a parameter used directly, or copied at its declaration, keeps its
+     4-byte home (35 -> 29).
+   - no `end` local: the bound is written out in both loops, as load_body_part_bone_ids does (29, cleaner).
+   - the first bone loop has its own pointer c (b in $s1 as the original: 27).
+   - the first loop counts with k, not r (r's second loop then takes $s2 and k, in the second bone loop, the
+     lowest register: 31, then 22 after a declaration climb: buf before r).
+   Tried for the last step, all still hoisted: the start address as first + r, (u8 *) sums, end - 1, s16/u8 pointer
+   types with casts, an s32 or u16 copy of r for the indexes, k = r as that copy, start set in the for's init, the
+   start pointer dropped (first[r] in the loop), level 3.
+   Earlier: level 4 (the original keeps r's masked copy in a saved register across the calls); world/pose used
+   directly 53; the sibling load_object_model_skeletons' loop forms 47; pos not a local 84. */
 #pragma push
-/* match: level 4 is this draft's closest (44 before the climb, 45 at level 3) */
+/* match: level 4 is this draft's closest */
 #pragma optimization_level 4
 /* The room's door models: per skeleton root its first bone, scale number, position and matrices.
    Both games. */
 void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
     u16 first[32];
-    Mat44 *poseOut = pose;
+    FlBone *buf;
     u32 hdr[4];
     f32 ident[4][4];
     u16 r;
-    FlBone *buf;
+    Mat44 *poseOut;
     u16 k;
     u16 j;
     FlBone *b;
+    FlBone *c;
     u16 *start;
     u8 *count;
-    u16 *end;
     f32 *pos;
-    Mat44 *worldOut = world;
+    Mat44 *worldOut;
 
     m->nblocks = plAHIGetModelNum(motion);
     D_00470090.nroots = plAHIGetTreeNum(motion);
-    for (r = 0; r < D_00470090.nroots; r++) {
-        first[r] = plAHIGetTreeRootModel(motion, r);
-        D_00470090.firstBone[r] = first[r] - r * 2;
+    for (k = 0; k < D_00470090.nroots; k++) {
+        first[k] = plAHIGetTreeRootModel(motion, k);
+        D_00470090.firstBone[k] = first[k] - k * 2;
     }
-    first[r] = m->nblocks;
+    first[k] = m->nblocks;
     buf = (FlBone *)(gOptions.workMemory + 0x200000);
     flmatInit((f32 *)ident);
+    worldOut = world;
+    poseOut = pose;
     for (r = 0; r < D_00470090.nroots; r++) {
         create_init_motion_set(hdr, buf, motion, r);
         m->motionHandle = flCreateInitMotionSetHandle(hdr);
         add_memory_handle_in_use(m->motionHandle);
         build_bone_run_maya(buf, m->motionHandle);
-        end = (u16 *)((u8 *)&first[1] + (r << 1));
-        for (b = buf + 1, j = first[r] + 1; j < *end; j++, b++) {
-            if (b->modelDataId < 0) {
-                D_00470090.scale[r] = (u32)b->bind[0][0];
+        for (c = buf + 1, j = first[r] + 1; j < *(u16 *)((u8 *)&first[1] + (r << 1)); j++, c++) {
+            if (c->modelDataId < 0) {
+                D_00470090.scale[r] = (u32)c->bind[0][0];
                 break;
             }
         }
@@ -678,7 +677,7 @@ void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 
         count = &D_00470090.count[r];
         pos = (f32 *)D_00470090.pos[r];
         *count = 0;
-        for (k = *start, b = buf; k < *end; k++, b++) {
+        for (k = *start, b = buf; k < *(u16 *)((u8 *)&first[1] + (r << 1)); k++, b++) {
             if (k == *start) {
                 flmatGetTrans(pos, b);
             }

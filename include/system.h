@@ -6,11 +6,13 @@
 #include "fltex.h"
 #include "libdma.h"
 
-/* Interrupt handlers end with "sync; ei". On PC handlers are plain calls with nothing to re-enable. */
+/* Interrupt handlers end with "sync; ei": Sony's ExitHandler() (eekernel.h), whose `__asm__ volatile` form is what
+   the original used: flPS2DmaInterrupt only compiles to the game's code with it. On PC handlers are plain calls with
+   nothing to re-enable. */
 #ifdef PLATFORM_PC
 #define SYNC_EI()
 #else
-#define SYNC_EI() asm("sync"); asm("ei")
+#define SYNC_EI() __asm__ volatile("sync.l; ei")
 #endif
 
 /* A linear heap: allocations come off the bottom or the top and are never freed one by one. */

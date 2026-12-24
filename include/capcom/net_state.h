@@ -64,4 +64,9 @@ typedef struct NetDevice {
 #define NET_DEV_COUNT 35
 #define NET_DEV_SCE_SLOT 34
 
+/* The buffer of the calls to the IOP's USB device searcher (64 bytes, sent and received): the command's argument
+   goes in word 0; the answer is the device count, or for one place its vendor id, product id, an unused word and
+   its status in words 0-3 (vendor -1: nothing there). */
+extern u32 SifRpcWork_buf[16];
+
 #endif

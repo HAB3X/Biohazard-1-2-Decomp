@@ -45,7 +45,9 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 
 ### [lb_t.c](lb_t.c)
 
-Drafts that do not match the game yet: `get_CA_size`.
+| Function | What it does |
+|---|---|
+| `get_CA_size` | Returns the first entry of the CA size list |
 
 ### [lb_z07.c](lb_z07.c)
 

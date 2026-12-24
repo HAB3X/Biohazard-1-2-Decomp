@@ -1256,7 +1256,7 @@ extern char D_005F2E18[];
 extern u32 D_005F19D0[];
 extern u32 D_005F2B30[];
 extern u32 D_005F4040[];
-extern u32 D_005F6BE0[];
+extern u8 D_005F80E0[];
 extern u32 D_005F6CD0[];
 extern u32 D_005F8D80[];
 extern u32 D_005F8DA0[];

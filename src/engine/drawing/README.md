@@ -29,11 +29,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `flPS2DmaInitControl` | Sets up a two-buffer DMA queue of the given size with its interrupt handler |
 | `flPS2DmaAddQueue` | Queues a packet for the frame being built: the entry (a DMA address) goes on the current buffer's list of queue q |
 | `IntGsStoreImageHandler` | GS finish interrupt: start reading the image back |
+| `flPS2DmaInterrupt` | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
 | `start_dma_send` | Starts sending the frame just built (the kick), and switches to filling the other buffer |
 | `flPS2DmaWait` | Wait until the frame being drawn has been sent |
 | `flPS2DmaTerminate` | Finishes everything queued: waits for the frame being drawn, then sends and waits for the one being built |
-
-Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 
 ### [drawlist.c](drawlist.c)
 
@@ -154,6 +153,7 @@ Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 | `RoomItem_Draw` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part |
 | `Model_GetSkinWorkArea` | The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8 |
 | `Camera_SetFixedView` | A fixed camera (D_00358B90 looking at D_00358B9C) |
+| `Model_DrawParts` | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their ... |
 | `Character_QueueHeldItemParts` | Queues what a character holds (held + 4) for sorted drawing: each part with a packet group, placed by the bone of the character that anim->alphaXf names for it |
 | `Actor_DrawByKind` | Draws one object by its kind: players, NPCs and enemies through their model parts (with their lights), the room and items through their own routines, and ... |
 | `reset_texture_matrix` | Resets the texture matrix (render state 0x19) to the identity |
@@ -192,7 +192,7 @@ Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
 
-Drafts that do not match the game yet: `Camera_SetDefaults`, `Model_DrawParts`, `func_00348880`, `func_00347D60`, `Effect_Draw`.
+Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00348880`, `func_00347D60`, `Effect_Draw`.
 
 ### [ingame_f2.c](ingame_f2.c)
 
