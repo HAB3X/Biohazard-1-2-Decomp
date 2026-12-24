@@ -3,11 +3,10 @@
 /* main: Sony and C runtime library code (libc).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_00489738 _impure_ptr
 
 #include "libgcc/types_7.h"
 
-extern char D_00489738[];
+extern char _impure_ptr[];
 
 /* Does nothing: the list of settings needs no lock on this system.
    Games: Both games.
@@ -24,7 +23,7 @@ void __env_lock(void) {
 int __errno(void) {
     int tmp0;
 
-    tmp0 = *(int*)D_00489738;
+    tmp0 = *(int*)_impure_ptr;
     return tmp0;
 }
 

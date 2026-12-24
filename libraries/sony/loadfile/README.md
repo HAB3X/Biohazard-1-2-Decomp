@@ -10,7 +10,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | File | Game | Functions |
 |---|---|---|
-| [func_0010EDE8.c](func_0010EDE8.c) | Both games | `func_0010EDE8` |
-| [func_0010EE78.c](func_0010EE78.c) | Both games | `func_0010EE78` |
+| [func_0010EDE8.c](func_0010EDE8.c) | Both games | `SetTLBEntry` |
+| [func_0010EE78.c](func_0010EE78.c) | Both games | `InitTLB` |
 
 Made by `tools/signs.py`.

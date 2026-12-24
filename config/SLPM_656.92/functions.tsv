@@ -5290,8 +5290,8 @@ main	00101E20	5	test_VU0_status_nibble_is_one	C
 main	00101E38	5	sceDevVu0Reset	C	
 main	00101E50	24	sceDevVu0Pause	C	101F80
 main	00101EB0	20	func_00101EB0	C	101F80 101FD0 101FC0
-main	00101F00	12	func_00101F00	C	
-main	00101F30	12	func_00101F30	C	
+main	00101F00	12	sceDevVu0PutDBit	C	
+main	00101F30	12	sceDevVu0PutTBit	C	
 main	00101F60	4	read_VU_control_vi28_bit_two	C	
 main	00101F70	4	read_VU_control_vi28_bit_three	C	
 main	00101F80	16	classify_VU0_status	C	
@@ -6025,13 +6025,13 @@ main	00123C80	102	ADXB_ExecOneAu16	C	134C58
 main	00123E18	96	ADXB_ExecOneAu8	C	134C58
 main	00123F98	106	ADXB_ExecOneAuUlaw	C	134C58
 main	00124140	16	ADXB_ExecOneAu	C	123F98 123E18 123C80
-main	00124180	2	ADXKEY_NopFunc	C	
-main	00124188	6	register_adxb_diagnostic_callback_and_cookie_pair	C	
-main	001241A0	13	func_001241A0	C	
-main	001241D8	7	increment_adxb_key_module_reference_word_without_setup	C	
+main	00124180	2	SKG_NopFunc	C	
+main	00124188	6	SKG_EntryErrFunc	C	
+main	001241A0	13	SKG_CallErrFunc	C	
+main	001241D8	7	SKG_Init	C	
 main	001241F8	7	SKG_Finish	C	
 main	00124218	109	SKG_GenerateKey	C	1241D8
-main	001243D0	27	derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes	C	1241D8 124218
+main	001243D0	27	SKG_GetDefKey	C	1241D8 124218
 main	00124440	8	SKG_GetNextKey	C	
 main	00124460	13	initialize_ADXB_decoder_pools_and_clear_sixteen_decoder_objects_candidate	C	134A50 1241D8 107C70
 main	00124498	13	ADXB_Finish	C	134A78 1241F8 107C70
@@ -6373,13 +6373,13 @@ main	0012D6D8	6	ADXSJD_GetFmtBps	C	124B40
 main	0012D6F0	2	ADXSJD_GetSpsdInfo	C	
 main	0012D6F8	6	ADXSJD_TakeSnapshot	C	124C30
 main	0012D710	6	ADXSJD_RestoreSnapshot	C	124C70
-main	0012D728	2	func_0012D728	C	
-main	0012D730	6	set_optional_ADX_encoder_module_callback_and_context	C	
-main	0012D748	13	func_0012D748	C	
+main	0012D728	2	ADXKEY_NopFunc	C	
+main	0012D730	6	ADXKEY_EntryErrFunc	C	
+main	0012D748	13	ADXKEY_CallErrFunc	C	
 main	0012D780	7	ADXKEY_Init	C	
 main	0012D7A0	7	ADXKEY_Finish	C	
 main	0012D7C0	109	ADXKEY_GenerateKey	C	12D780
-main	0012D978	27	derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes	C	12D780 12D7C0
+main	0012D978	27	ADXKEY_GetDefKey	C	12D780 12D7C0
 main	0012D9E8	8	ADXKEY_GetNextKey	C	
 main	0012DA08	2	ADXSJE_GetVersion	C	
 main	0012DA10	3	ADXSJE_GetVerStr	C	

@@ -1,13 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002BA220_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BA220.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_002BB2D0 delegate_libmc2_single_cluster_read_through_bulk_cache
 typedef struct { unsigned char zero, sec, min, hour, day, month; unsigned short year; } MCDate;
 typedef struct {
     unsigned short mode, pad; int size; MCDate created; int cl; int index; MCDate modified;
@@ -29,7 +26,7 @@ extern unsigned int strlen(const char *);
 extern char *strrchr(const char *, int);
 extern int _sceMcFatSearchFile(int, char *, MCDirInfo *, int *, int *);
 extern int _GetEntryByPos(int, MCEnt *, int, int);
-extern int func_002BB2D0(int, void *, int, int);
+extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int, void *, int, int);
 extern int isWildFit(char *, char *);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
@@ -96,7 +93,7 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
     start += 2;
     do {
         if (start < 2) {
-            if (!func_002BB2D0(dev, D_00269180, cl, 1)) return 0x8101006F;
+            if (!delegate_libmc2_single_cluster_read_through_bulk_cache(dev, D_00269180, cl, 1)) return 0x8101006F;
             for (i = start; i < 2; i++) {
                 ent = D_00269180[i];
                 ent.name[0x1F] = 0;

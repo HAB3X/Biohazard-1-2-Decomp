@@ -1,8 +1,14 @@
 /* FILE 2 ONLY | online > lobby > talking to the server > cnf_work_f2.c */
-/* NETWK.BIN, File 2: the steps of File 2's network front end, which reads the network settings from the memory card,
- * asks before joining, connects, passes the DNAS check, opens KDDI's start page and then runs the lobby. Its work is
- * net_common_w, reached through gNetCnfWork; work.mode picks the step. Start at CnfWork_Start; the mode runner
- * (NetFront_RunModes) runs one mode a frame and moves to the next. */
+/* NETWK.BIN, File 2: the network front end, the screens between choosing Network Play and the lobby. In order: it reads
+   the network settings from the memory card, shows the network menu, asks before joining, connects, passes the DNAS
+   check (Sony's check that the disc is genuine), opens KDDI's start page in the web browser, then runs the lobby. Its
+   work is net_common_w, reached through gNetCnfWork; work.mode is the screen (a "mode"), work.step the step inside it.
+   Start at CnfWork_Start; the mode runner (NetFront_RunModes) runs one mode a frame and moves to the next. Modes: 0
+   start, 1 first question, 2 read the card, 4 network menu, 5 join question, 6 the settings screens, 7 connect, 8 erase
+   the login, 0x1A a settings choice, 0x1F network start, 0x21 DNAS, 0x23 start page, 0x25 lobby, 0x27 done, 0x28, 0x2A
+   and 0x2B leave.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "capcom/render_state.h"
 #include "netwk_cnfwork.h"
 #include "actor_step.h"
@@ -34,8 +40,10 @@ s32 CnfWork_ShowConnectError(void);
 void CnfWork_CopyOutSettings(void);
 s32 CnfWork_TakeReadSettings(void);
 
-/* Points the work at net_common_w, then clears it, sets it up and runs its page.
-   File 2 only. */
+/* Runs File 2's network front end. When the game runs it: each frame after the player picks Network Play. Step 0 sets
+   up the network screens; step 1 runs the modes until they end; step 2 goes back to the title's front end.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CnfWork_Start(void) {
     gNetCnfWork = &net_common_w;
     switch (gNetCnfWork->screensStep) {
@@ -54,9 +62,10 @@ void CnfWork_Start(void) {
     }
 }
 
-/* Switches the work to a new mode, step 0. Static: only this file calls it, and the mode runner's code relies on it
-   leaving a0 alone.
-   File 2 only. */
+/* Switches the front end to a new mode, at its step 0. Static: only this file calls it, and the mode runner's code
+   relies on it leaving a0 alone.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void CnfWork_SetMode(u8 mode) {
     gNetCnfWork->mode = mode;
     gNetCnfWork->step = 0;
@@ -64,12 +73,16 @@ static void CnfWork_SetMode(u8 mode) {
 
 #pragma push
 #pragma optimization_level 4
-/* Draws the two scrolling layers of the background texture, each moved on and wrapped at 512.
-   File 2 only. */
-/* match: only at -O4 is the work pointer for each wrap in v0 */
+/* Draws the front end's background: two layers of one picture, each scrolling at its own speed and wrapping at 512.
+
+   match: only at -O4 is the work pointer for each wrap in v0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void CnfWork_DrawBackground(void) {
     s32 tex = gNetCnfWork->tex[0];
 
+    /* Move each layer on, wrapping at 512. */
     if (tex != 0) {
         gNetCnfWork->scroll0 += D_00249198;
         if (gNetCnfWork->scroll0 >= 512.0f) {
@@ -79,6 +92,7 @@ void CnfWork_DrawBackground(void) {
         if (gNetCnfWork->scroll1 >= 512.0f) {
             gNetCnfWork->scroll1 -= 512.0f;
         }
+        /* Draw both layers with the picture. */
         begin_render_pass_once();
         flSetRenderState(RS_BLEND_OP, 0);
         flSetRenderState(RS_ALPHA_TEST, 5);
@@ -94,9 +108,10 @@ void CnfWork_DrawBackground(void) {
 }
 #pragma pop
 
-/* The front end's draw callback, set while its pages are up: draws the scrolling background while scrollBgOn is
-   set, and the menu text (Net_trans_set) unless bit 1 of unkE is set.
-   File 2 only. */
+/* The front end's drawing each frame: the scrolling background (while scrollBgOn is set) and the menu text (unless bit
+   1 of unkE is set).
+   Games: File 2 only.
+   Versions: Japanese. */
 void CnfWork_Draw(void) {
     if (gNetCnfWork->scrollBgOn != 0) {
         CnfWork_DrawBackground();
@@ -106,19 +121,21 @@ void CnfWork_Draw(void) {
     }
 }
 
-/* The front end's mode runner (File 2), one mode a frame: runs the start, the first page, the card read, the network
-   menu, joining, the connection, the network start and the lobby, and moves to the next mode as each ends. Returns 1
-   once a closing mode (0x28, 0x2A or 0x2B) has finished, else 0.
-   File 2 only. */
+/* Runs the front end's current mode, one a frame, and picks the next mode from its answer. When the game runs it: each
+   frame of the front end. Out: 1 once a leaving mode (0x28, 0x2A or 0x2B) has finished, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 NetFront_RunModes(void) {
     switch (gNetCnfWork->mode) {
     case 0:
+        /* 0 start, then the first question. */
         if (NetFront_ModeStart() != 0) {
             CnfWork_SetMode(1);
             D_006AE378[0] = 1;
         }
         break;
     case 1:
+        /* 1 first question: yes reads the card, else leave. */
         D_006AE378[0] = 1;
         switch (CnfWork_AskFirstPage()) {
         case 0:
@@ -132,6 +149,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 2:
+        /* 2 read the card: done goes to the menu (cursor on its first or second entry), else leave. */
         D_006AE378[0] = 1;
         switch (CnfWork_ReadCard()) {
         case 0:
@@ -152,8 +170,10 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 3:
+        /* 3: nothing. */
         goto quit;
     case 4:
+        /* 4 network menu: 1 join, 2 a settings choice (0x1A), 3 erase the login (8), else leave (0x2A). */
         D_006AE378[0] = 1;
         switch (NetMenu_Run()) {
         case 0:
@@ -177,6 +197,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 5:
+        /* 5 join question: yes goes on to the settings screens, no back to the menu. */
         D_006AE378[0] = 1;
         switch (run_join_yes_no()) {
         case 0:
@@ -198,6 +219,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 6:
+        /* 6 the settings screens: done connects, else back to the menu. */
         D_006AE378[0] = 1;
         switch (func_005CA3D0()) {
         case 0:
@@ -217,6 +239,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 7:
+        /* 7 connect: done starts the network, else back to the menu. */
         D_006AE378[0] = 1;
         switch (CnfWork_Connect()) {
         case 0:
@@ -232,6 +255,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 8:
+        /* 8 erase the login: back to the menu (cursor on entry 2 when it was not done). */
         D_006AE378[0] = 1;
         switch (NetMenu_EraseLogin()) {
         case 0:
@@ -253,6 +277,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 0x1A:
+        /* 0x1A a settings choice: 1 goes to the join question. */
         D_006AE378[0] = 1;
         switch (func_005CA660()) {
         case 0:
@@ -266,6 +291,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 0x1F:
+        /* 0x1F network start, then DNAS. */
         D_006AE378[0] = 1;
         if (run_network_start_steps() != 0) {
             gNetCnfWork->unk11 = 1;
@@ -273,6 +299,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 0x21:
+        /* 0x21 DNAS: passed opens the start page; failed leaves (unless debug switch 0xD, always off). */
         D_006AE378[0] = 1;
         switch (NetSetup_DnasF2()) {
         case 0:
@@ -292,6 +319,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 0x23:
+        /* 0x23 start page: done runs the lobby, else leave. */
         D_006AE378[0] = 0;
         switch (CnfWork_OpenStartPage()) {
         case 0:
@@ -307,6 +335,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 0x25:
+        /* 0x25 lobby: 1 ends (0x27), else leave. */
         D_006AE378[0] = 0;
         switch (CnfWork_RunLobby()) {
         case 0:
@@ -322,6 +351,7 @@ s32 NetFront_RunModes(void) {
         }
         break;
     case 0x28:
+        /* The leaving modes: done ends the front end. */
     case 0x2A:
     case 0x2B:
         if (NetFront_ModeLeave() != 0) {
@@ -329,18 +359,21 @@ s32 NetFront_RunModes(void) {
         }
         break;
     }
+    /* Move the screens' parts (unless bit 0 of unkE is set). */
     if (!(gNetCnfWork->unkE & 1)) {
         Net_work_move(0);
     }
     return 0;
+/* Mode 3 and a failed mode 0x1A end here. */
 quit:
     /* match: mode 3 and a failed mode 0x1A leave through their own return, after the main one */
     return 0;
 }
 
-/* Mode 0, the start: waits for the network screens to be ready, clears the front end's results and puts in the
-   default name (D_005FCFC0) if the name is empty; 1 when done, and the front end goes on to mode 1.
-   File 2 only. */
+/* Mode 0, the start: waits for the network screens to be ready, clears the front end's results, puts in the default
+   name (D_005FCFC0) when the name is empty, and starts the lobby music. Out: 1 when done, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 NetFront_ModeStart(void) {
     u8 *step = &gNetCnfWork->step;
 
@@ -374,14 +407,16 @@ s32 NetFront_ModeStart(void) {
     return 0;
 }
 
-/* Mode 1: opens the first yes/no page (message 0x37) and waits; 1 when the player says yes (the front end goes on to
-   read the memory card, mode 2), -1 when they cancel (it leaves, mode 0x2B).
-   File 2 only. */
+/* Mode 1: fades in, shows the first question (message 0x37) and waits. Out: 1 when the player says yes (after 15
+   frames), -1 when they cancel, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_AskFirstPage(void) {
     s32 r = 0;
 
     switch (gNetCnfWork->step) {
     case 0:
+        /* Step 0: fade in, put up the background, title and box; start the drawing. */
         AreaFade_Start(0xA);
         gNetCnfWork->step++;
         Ncm_spr_BG_set();
@@ -391,12 +426,14 @@ s32 CnfWork_AskFirstPage(void) {
         register_unique_render_callback_up(CnfWork_Draw);
         break;
     case 1:
+        /* Step 1: after 10 frames, the save game picture. */
         if (--gNetCnfWork->wait == 0) {
             Ncm_spr_SVAE_GAME_set(0xA);
             gNetCnfWork->step++;
         }
         break;
     case 2:
+        /* Step 2: the question: confirm or cancel. */
         Ncm_mssage_disp_req(0x37);
         Ncm_mssage_disp_req(1);
         Ncm_menu_disp_req(3);
@@ -411,6 +448,7 @@ s32 CnfWork_AskFirstPage(void) {
         }
         break;
     case 3:
+        /* Step 3: after 15 frames, yes (runs on into step 4). */
         Ncm_mssage_disp_req(0x37);
         if (--gNetCnfWork->timer != 0) {
             break;
@@ -421,6 +459,7 @@ s32 CnfWork_AskFirstPage(void) {
         r = 1;
         break;
     case 10:
+        /* Cancelled. */
         r = -1;
         break;
     }
@@ -428,9 +467,10 @@ s32 CnfWork_AskFirstPage(void) {
 }
 
 /* Mode 2: after a short wait, reads and checks the network settings file on the memory card (CnfWork_SetupCardJob, then
-   CnfWork_RunCardJob each frame until it stops). 1 when that worked, so the front end goes on to its menu (mode 4); -1
-   when unk180 reports a failure, and it leaves (mode 0x2B).
-   File 2 only. */
+   CnfWork_RunCardJob each frame until it stops). Shows "reading" (0x38) and the card job's message. Out: 1 when it
+   worked (unk180 0), -1 when the card job gave up, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_ReadCard(void) {
     s32 r = 0;
     u8 *step;
@@ -440,6 +480,7 @@ s32 CnfWork_ReadCard(void) {
     step = &gNetCnfWork->step;
     switch (*step) {
     case 0:
+        /* Step 0: count down the wait. */
         if (gNetCnfWork->timer == 0) {
             (*step)++;
             gNetCnfWork->sub = 0;
@@ -449,6 +490,7 @@ s32 CnfWork_ReadCard(void) {
         }
         break;
     case 1:
+        /* Step 1: after 10 more frames, start the card job, then run it until it stops. */
         if (gNetCnfWork->wait > 0) {
             gNetCnfWork->wait--;
         } else {
@@ -480,10 +522,10 @@ s32 CnfWork_ReadCard(void) {
     return r;
 }
 
-/* Mode 6, after the player chose to join: starts the yes/no screen with unk10 (set_yn_font) and
-   waits for its answer. 1 (answer 1 or 2; 2 also sets unk28) goes on to connect (mode 7); -1 goes back to the menu
-   (mode 4).
-   File 2 only. */
+/* Mode 6, after the player chose to join: runs the network settings screens (run_settings_screens), with the yes/no
+   choice from unk10. Out: 1 when they end with 1 or 2 (2 also sets unk28), -1 when cancelled, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CA3D0(void) {
     s32 r = 0;
     u8 *step = &gNetCnfWork->step;
@@ -500,6 +542,7 @@ s32 func_005CA3D0(void) {
         set_yn_font(gNetCnfWork->unk10);
         break;
     case 2:
+        /* Step 2: run the screens; answer 2 runs on into 1. */
         switch (run_settings_screens()) {
         case 0:
             break;
@@ -524,10 +567,10 @@ s32 func_005CA3D0(void) {
     return r;
 }
 
-/* Mode 7: connects to the network (the same steps as File 1's connect_to_network). 1 when connected, so the front end
-   goes on to the DNAS check (mode 0x1F); when the connection fails it shows the error page
-   (CnfWork_ShowConnectError) and returns -1, back to the menu (mode 4).
-   File 2 only. */
+/* Mode 7: connects to the network (the same steps as File 1's connect_to_network), with the connecting picture and
+   progress bar. Out: 1 connected, -1 failed (after the error page), else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_Connect(void) {
     s32 r = 0;
     s32 state;
@@ -542,11 +585,13 @@ s32 CnfWork_Connect(void) {
         gNetCnfWork->step++;
         break;
     case 1:
+        /* Step 1: run the connection; a held button 0x8000 adds to D_0031F866 (else it is cleared). */
         if (gMenuPadHeld[0] & 0x8000) {
             D_0031F866[0] += 2;
         } else {
             D_0031F866[0] = 0;
         }
+        /* The connection's state: 2 connected, 4 failed. */
         state = InetConnectAll();
         gNetCnfWork->timer = D_0031F86D[0];
         switch (state) {
@@ -565,6 +610,7 @@ s32 CnfWork_Connect(void) {
         r = 1;
         break;
     case 3:
+        /* Step 3: the error page. */
         if (CnfWork_ShowConnectError() != 0) {
             gNetCnfWork->step++;
         }
@@ -578,10 +624,10 @@ s32 CnfWork_Connect(void) {
 }
 
 /* Mode 0x1A: reads byte 0xC81 of the network settings file (one of the sixteen choice bytes check_option_flags checks;
-   what it chooses is not known) and marks the front end by it (2 clears unkC and sets unk12; any other value sets
-   unkC). Returns the byte: 1 goes on to the join question (mode 5); on 2 the runner changes nothing and stays in
-   this mode.
-   File 2 only. */
+   what it chooses is not known) and marks the front end by it (2 sets unk12 and clears unkC; any other value sets
+   unkC). Out: the byte: 1 goes on to the join question; on 2 the runner changes nothing and stays in this mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CA660(void) {
     u8 *file = CNFile;       /* match: the file's address is taken first */
 
@@ -597,16 +643,17 @@ s32 func_005CA660(void) {
     return (s8)file[0xC81];
 }
 
-/* Mode 0x23: opens KDDI's start page (CRS-top.jsp, the address at f2_D_005FCFE0) in the web browser and waits for
-   the browser to finish. 1 when the page set byte 0x2E of the browser's result, and the front end goes on to the
-   lobby (mode 0x25); 2 when it did not, or -1 when the browser failed, and it leaves (mode 0x28); the page is opened
-   again on -100.
-   File 2 only. */
+/* Mode 0x23: opens KDDI's start page (CRS-top.jsp, the address at f2_D_005FCFE0) in the web browser and waits for the
+   browser to finish. Out: 1 when the page set the browser's page result (the lobby follows), 2 when it did not, -1 when
+   the browser failed; the page is opened again on -100.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_OpenStartPage(void) {
     s32 r = 0;
 
     switch (gNetCnfWork->step) {
     case 0:
+        /* Step 0: a 10-frame wait (runs on into step 1). */
         gNetCnfWork->step++;
         gNetCnfWork->timer = 10;
         /* fallthrough */
@@ -617,6 +664,7 @@ s32 CnfWork_OpenStartPage(void) {
         }
         break;
     case 2:
+        /* Step 2: start the browser on the start page. */
         Browser_SetWorkArea((u8 *)(gOptionsWorkMemory[0] + 0x2FF000));
         memset(gBrowserStartUrl, 0, 0x100);
         strcpy(gBrowserStartUrl, f2_D_005FCFE0);
@@ -626,6 +674,7 @@ s32 CnfWork_OpenStartPage(void) {
         gNetCnfWork->step++;
         break;
     case 3:
+        /* Step 3: run the browser until it ends. */
         switch (Browser_RunFrame()) {
         case 0:
             break;
@@ -656,10 +705,10 @@ s32 CnfWork_OpenStartPage(void) {
     return r;
 }
 
-/* Mode 0x25: after the unk2 frames' wait, clears the settings work (clr_set_work) and runs the lobby, returning
-   Lobby_RunFrame's answer each frame: 1 ends the front end (mode 0x27), any other answer but 0 leaves it (mode
-   0x28).
-   File 2 only. */
+/* Mode 0x25: after the wait (sub frames), clears the settings work, sets up the lobby and runs it. Out: the lobby's
+   answer each frame: 1 ends the front end, any other answer but 0 leaves it.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_RunLobby(void) {
     s32 r = 0;
     u8 *step = &gNetCnfWork->step;
@@ -682,9 +731,10 @@ s32 CnfWork_RunLobby(void) {
     return r;
 }
 
-/* Modes 0x28, 0x2A and 0x2B: leaves the front end. Fades the picture and the sound out and stops its draw callback;
-   for mode 0x28 it also waits for InetDisconnect_Poll. 1 when done.
-   File 2 only. */
+/* Modes 0x28, 0x2A and 0x2B: leaves the front end. Fades the picture out (20 frames), then the music (10 frames), and
+   stops the drawing. Mode 0x28 also hangs up the network connection and waits for it. Out: 1 when done.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 NetFront_ModeLeave(void) {
     switch (gNetCnfWork->step) {
     case 0:
@@ -721,10 +771,10 @@ s32 NetFront_ModeLeave(void) {
     return 0;
 }
 
-/* The connection error page: after 20 frames shows the error dialog with the message for the network library's error
-   code (gConnErrorKind); the page closes after 0x258 frames, or with a button press after the first 0x78. Returns 1
-   when it has closed.
-   File 2 only. */
+/* The connection error page: after 20 frames, shows the error box with the message for the network library's error code
+   (gConnErrorKind). It closes after 600 frames, or on confirm after the first 120. Out: 1 when it has closed.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_ShowConnectError(void) {
     s32 r = 0;
     u8 *step = &gNetCnfWork->sub;
@@ -743,6 +793,7 @@ s32 CnfWork_ShowConnectError(void) {
         }
         break;
     case 2:
+        /* Step 2: the message for the error code. */
         switch (gConnErrorKind[0]) {
         case -2:
             Ncm_err_mssage_disp_req(3);
@@ -772,6 +823,7 @@ s32 CnfWork_ShowConnectError(void) {
             Ncm_err_mssage_disp_req(0xC);
             break;
         }
+        /* Close after 600 frames, or on confirm after the first 120. */
         if (--gNetCnfWork->timer <= 0) {
             gNetCnfWork->sub++;
         } else if (gNetCnfWork->timer <= 0x1E0 && is_confirm_pressed() != 0) {
@@ -779,6 +831,7 @@ s32 CnfWork_ShowConnectError(void) {
         }
         break;
     case 3:
+        /* Step 3: closed (runs on into step 4). */
         (*step)++;
         /* fallthrough */
     case 4:
@@ -790,9 +843,10 @@ s32 CnfWork_ShowConnectError(void) {
 
 #pragma push
 #pragma opt_common_subs off /* match: loads the buffer offsets first, reloads the work for each store */
-/* Sets the front end up for a memory card job: clears the card job's state, keeps the job's kind (only kind 0 is run
-   by CnfWork_RunCardJob), and points the write, read and icon buffers into the shared work area (gOptionsWorkMemory).
-   File 2 only. */
+/* Sets the front end up for a memory card job: clears the card job's state, keeps the job's kind (only kind 0 is run by
+   CnfWork_RunCardJob), and points the write, read and icon buffers into the shared work area (gOptionsWorkMemory).
+   Games: File 2 only.
+   Versions: Japanese. */
 void CnfWork_SetupCardJob(s32 x) {
     gNetCnfWork->unkD = 0;
     gNetCnfWork->unk79 = 0;
@@ -809,10 +863,10 @@ void CnfWork_SetupCardJob(s32 x) {
 }
 #pragma pop
 
-/* One frame of the memory card job: for kind 0, starts loading the card icon, then runs the card steps
-   (CnfWork_RunCardSteps: the card checks, and taking the settings file read from the card) and the card library
-   (McActMain). 1 while the job runs, 0 when it is over.
-   File 2 only. */
+/* Runs one frame of the memory card job: for kind 0, loads the card icon first, then runs the card steps and the card
+   library (McActMain). Out: 1 while the job runs, 0 when it is over.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_RunCardJob(void) {
     s8 *step = (s8 *)&gNetCnfWork->unk160;
 
@@ -840,38 +894,45 @@ s32 CnfWork_RunCardJob(void) {
     return 1;
 }
 
-/* The memory card steps of the front end's card job, one step a frame (cardStep): reads the network settings file
-   from the card (steps 0 and 1 start and check the read; 5 takes the file read), and when the card fails, shows why
-   (cardMsg) and offers what can be done (step 0x14: load again, save a new file, format the card), then waits
-   for a button (0x5A, 0x5B) or the player's answer (0x1E). unk180 keeps the card's error, -1 when the job gave up.
-   1 while the steps run, 0 when they are over.
-   File 2 only. */
+/* The memory card steps of the front end's card job, one step a frame (cardStep). It reads the network settings file
+   from the card. When the card fails it shows why (cardMsg) and offers what can be done. unk180 keeps the card's state:
+   1 read again, 2 save a new file, 3 or 6 format the card, 4 and 5 other errors, -1 gave up. Out: 1 while the steps
+   run, 0 when they are over. Steps: 0 start the check (runs on into 1); 1 its answer; 5 the read's answer; 0xA the
+   format's answer; 0xF the save's answer; 0x14 the question "do this?"; 0x1E the last question "give up?"; 0x5A and
+   0x5B "done", then wait for a button; 0x63 give up.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_RunCardSteps(void) {
     s8 *step = &gNetCnfWork->cardStep;
     s32 r;
 
     switch (*step) {
     case 0:
+        /* Step 0: start checking the card (runs on into step 1). */
         (*step)++;
         gNetCnfWork->cardMsg = 2;
         McActSave0Set(gNetCnfWork->unk164, gNetCnfWork->unk170, 0);
         gNetCnfWork->cardWait = 0x3C;
     case 1:
+        /* Step 1: the check's answer. */
         r = McActResult();
         switch (r) {
         case -0xFD:
+            /* -0xFD: offer to save a new file. */
             gNetCnfWork->cardMsg = 5;
             gNetCnfWork->cardStep = 0x14;
             gNetCnfWork->unk180 = 2;
             McActCheckSet();
             goto ask;
         case -0xFE:
+            /* -0xFE: offer to format the card (asked twice). */
             gNetCnfWork->cardMsg = 5;
             gNetCnfWork->cardStep = 0x14;
             gNetCnfWork->unk180 = 3;
             McActCheckSet();
             goto ask;
         case -0x100:
+            /* -0x100 and -0xFB: the last question. */
             gNetCnfWork->cardMsg = 0x99;
             gNetCnfWork->cardStep = 0x1E;
             gNetCnfWork->unk180 = -1;
@@ -882,6 +943,7 @@ s32 CnfWork_RunCardSteps(void) {
             gNetCnfWork->unk180 = -1;
             goto ask;
         case 0:
+            /* 0, the card is fine: offer to read the file. */
             gNetCnfWork->cardMsg = 3;
             gNetCnfWork->cardStep = 0x14;
             gNetCnfWork->unk180 = 1;
@@ -890,6 +952,7 @@ s32 CnfWork_RunCardSteps(void) {
         case -1:
             break;
         default:
+            /* Any other answer: by its low byte. */
             gNetCnfWork->unk180 = r & 0xFF;
             gNetCnfWork->cardStep = 0x63;
             switch (gNetCnfWork->unk180) {
@@ -922,6 +985,7 @@ s32 CnfWork_RunCardSteps(void) {
         }
         break;
     case 5:
+        /* Step 5: the read's answer: settings taken (or the file was bad), or an error. */
         r = McActResult();
         switch (r) {
         case 0:
@@ -979,6 +1043,7 @@ s32 CnfWork_RunCardSteps(void) {
         gNetCnfWork->cardTime = ps2_v_counter;
         break;
     case 0xA:
+        /* Step 0xA: the format's answer; done saves a new file. */
         r = McActResult();
         switch (r) {
         case 0:
@@ -1019,6 +1084,7 @@ s32 CnfWork_RunCardSteps(void) {
         gNetCnfWork->cardTime = ps2_v_counter;
         break;
     case 0xF:
+        /* Step 0xF: the save's answer. */
         r = McActResult();
         switch (r) {
         case 0:
@@ -1047,6 +1113,7 @@ s32 CnfWork_RunCardSteps(void) {
         gNetCnfWork->cardTime = ps2_v_counter;
         break;
     case 0x14:
+        /* Step 0x14: the question; with no card in port 0, say so. */
         Ncm_menu_disp_req(4);
         switch (gNetCnfWork->unk180) {
         case 1:
@@ -1061,6 +1128,7 @@ s32 CnfWork_RunCardSteps(void) {
                 goto ask;
             }
         }
+        /* Yes: do what was offered; no: the last question. */
         switch (net_yesno_operation_move()) {
         case 0:
             break;
@@ -1110,6 +1178,7 @@ s32 CnfWork_RunCardSteps(void) {
         }
         break;
     case 0x1E:
+        /* Step 0x1E: the last question; yes gives up, no starts again. */
         Ncm_menu_disp_req(4);
         switch (net_yesno_operation_move()) {
         case 0:
@@ -1132,6 +1201,7 @@ s32 CnfWork_RunCardSteps(void) {
         }
         break;
     case 0x5A:
+        /* Step 0x5A: after 90 frames, "done" (message 7). */
         if (--gNetCnfWork->cardWait == 0) {
             gNetCnfWork->cardMsg = 7;
             gNetCnfWork->unk180 = 0;
@@ -1140,6 +1210,7 @@ s32 CnfWork_RunCardSteps(void) {
         }
         break;
     case 0x5B:
+        /* Step 0x5B: after 30 frames, any button ends. */
         if (gNetCnfWork->cardWait == 0) {
             if (gMenuPad.pressed & 0xFFF0) {
                 play_confirm_sound();
@@ -1155,6 +1226,7 @@ s32 CnfWork_RunCardSteps(void) {
     }
     return 1;
 
+/* Put up the question box, cursor on yes (ask) or no (show_no). */
 ask:
     gNetCnfWork->yesNo = 1;
     gNetCnfWork->wait = 4;
@@ -1168,16 +1240,18 @@ show_no:
     return 1;
 }
 
-/* Copies the settings file out to the work's write buffer and sets its checksum.
-   File 2 only. */
+/* Copies the network settings file into the work's write buffer and sets its checksum, ready to save.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CnfWork_CopyOutSettings(void) {
     memcpy((void *)gNetCnfWork->unk170, CNFile, NET_CNF_FILE_SIZE);
     check_sum_set_cn_file((u8 *)gNetCnfWork->unk170);
 }
 
-/* Takes the network settings file just read from the memory card, if its sixteen choice bytes are valid
-   (check_option_flags); 1 when they are not, and the file in memory is left alone.
-   File 2 only. */
+/* Takes the network settings file just read from the memory card, when its sixteen choice bytes are valid
+   (check_option_flags). Out: 0 taken; 1 not valid, and the settings in memory are left alone.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CnfWork_TakeReadSettings(void) {
     if (check_option_flags(gNetCnfWork->unk174) != 0) {
         return 1;

@@ -95,26 +95,26 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `sync_host_sub` | Handles one received message: its byte 0xB says what it carries (0 a request about a shared room object, 1 asks for an answer, 2 a position request, 3 a flag ... |
-| `route_outgoing_gameplay_message` | Sends this console's message on channel chan (1-9, 0xA sent as 8): channels 1-4 go to coalesce_outgoing_peer_message unless mode is set; else it is queued with ... |
-| `coalesce_outgoing_peer_message` | Adds a message for channel chan (1-9) to that player's pending data (0xAC bytes, sent together by flush_peer_message_accumulators); while the data waits for ... |
-| `flush_peer_message_accumulators` | Sends each player's pending data (only this console's own while get_session_mode_byte gives 1) as message 0 on its channel, then empties all four |
-| `send_room_table_changes` | The host's room table update: message 4, with an entry (room and four players) for each of the 0x80 rooms of D_00825410 that differs from D_00825610 (then ... |
-| `func_00821130` | Moves player `player` (0-3) into room `row` (File 2 has its own copy of this in aq_items_f2.c) |
-| `func_008212F0` | Player `player` (0-3) leaving room a1: with a2 zero, this console's player tells the others (message 4 with its room value); otherwise the host takes the ... |
-| `func_00821400` | Tells the other consoles that player `player` (0-3) leaves its room, when a2 is zero: sends message 4 with sub-type 1 (8 bytes: byte 0 type, 1 size, 2 sender, ... |
-| `remove_player_from_room` | Takes the player (0-3) out of the room table gRoomPlayers's list for the player's room value unk_0x1E2: later entries move up and the last becomes 0xFF |
-| `handle_shared_object_request` | A received item or event record for player idx: byte 8 says which kind, bytes 0xC and 0xE what; with x nonzero only the player in this console's room (byte 0xD ... |
-| `apply_addressed_peer_actor_transform` | Message 2 for this console: places the player it names |
-| `func_00821B50` | @bug: with host 0 the address string is passed without having been written |
-| `func_00821D60` | The session's step with its debug display: while the debug switch of disabled_feature_query_zero (always off) is on, shows the traffic counters, the current ... |
-| `func_00822180` | The session's step, once per new value of read_vblank_counter: polls while joining; once running, adds up the traffic counters (per 0xE10 of that value), takes ... |
-| `receive_session_packets` | Receives once: marks the host's table once, then handles what the library reports: 1 packets (each handed to its sender's work, stopping if one cannot be), 4 a ... |
-| `process_received_messages` | Takes one queued block for each of the nine senders (aqwork[0..8]) and hands it on: with mode 1 whole, to dispatch_received_control_channel, else its data (8 ... |
-| `enqueue_outgoing_net_message` | Queues a message on a channel (1-9): a 0x10-byte head and the message |
-| `func_007D4B30` | File 2's version of build_play_statistics (func_007D4B30): fills the summary sent for the tally at gSystemSave |
-| `build_play_statistics` | Fills the summary sent for the tally at gSystemSave: totals, percentages and the best (lowest nonzero) time of each of the first 16 records |
-| `get_result_text_line` | Writes line `n` of the text of the results at r: walks the records, counting each one's lines, until the line is reached; an unknown record kind gives an empty ... |
+| `sync_host_sub` | Acts on a message another console passed on, by its type (data[3]): 0 an item request (answered), 1 a time request (answered with the time), 2 a request for ... |
+| `route_outgoing_gameplay_message` | Sends a message from this console to the others |
+| `coalesce_outgoing_peer_message` | Adds a message to player chan's small outgoing buffer (D_00825CC0), so several small messages go as one at the end of the frame ... |
+| `flush_peer_message_accumulators` | Sends what the four small outgoing buffers collected this frame, each as one message, then empties them |
+| `send_room_table_changes` | The host tells the other consoles which rooms' player lists changed |
+| `func_00821130` | Player enters room row |
+| `func_008212F0` | Player leaves room a1 |
+| `func_00821400` | Tells the other consoles that any player (0 to 3) leaves their room, when a2 is 0: the room owner message (type 4, sub-kind 1, 8 bytes: type, size, sender, ... |
+| `remove_player_from_room` | Takes a player (0 to 3) out of their room's four places in the room lists (gRoomPlayers): the later places move up and the last becomes empty (0xFF) |
+| `handle_shared_object_request` | Answers an item request from another console, as the host |
+| `apply_addressed_peer_actor_transform` | Takes a place message meant for us: puts its sender's character there, facing the way it gives |
+| `func_00821B50` | Starts the online game session |
+| `func_00821D60` | Runs the online session once a frame, before the game's own work |
+| `func_00822180` | Runs the online session's receiving part once for each new frame count (read_vblank_counter), when the main step has not |
+| `receive_session_packets` | Receives what came in over the network |
+| `process_received_messages` | Hands on one waiting message from each of the nine senders |
+| `enqueue_outgoing_net_message` | Puts a message in the library's send buffer |
+| `func_007D4B30` | File 2's copy of build_play_statistics: fills the player's play summary from File 2's save (gSystemSave), for the lobby |
+| `build_play_statistics` | Fills the player's play summary from the save (gSystemSave), for the lobby |
+| `get_result_text_line` | Writes line n of the results text into out |
 
 ### [lb_by89_f1.c](lb_by89_f1.c)
 

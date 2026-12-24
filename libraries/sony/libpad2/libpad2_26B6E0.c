@@ -1,13 +1,10 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libpad2 > libpad2_26B6E0.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B6E0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_004FBB88 pad2_info
 typedef struct {
     int valid;
     int nbits;
@@ -20,7 +17,7 @@ typedef struct {
     Field_b6e0 f[50]; /* sizeof == 0x334 */
 } Dev_b6e0;
 
-extern Dev_b6e0 D_004FBB88[];
+extern Dev_b6e0 pad2_info[];
 
 
 /* Picks one button's value out of the data scePad2Read returned.
@@ -30,7 +27,7 @@ extern Dev_b6e0 D_004FBB88[];
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B6E0.c scePad2GetButtonInfo
 int scePad2GetButtonInfo(int dev, unsigned char *data, int idx) {
-    Field_b6e0 e = D_004FBB88[dev].f[idx];
+    Field_b6e0 e = pad2_info[dev].f[idx];
     unsigned char v;
 
     /* The controller has this button. */

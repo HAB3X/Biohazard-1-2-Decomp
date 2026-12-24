@@ -1,14 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_1.c */
-/* CRI ADX keys of the encoder (ADXKEY): starting and ending, errors, and making keys.
+/* CRI ADX key module ADXKEY, the copy the sound encoder (ADXSJE) uses: starting and ending, errors, and making keys.
+   The sound decoder (ADXB) uses its own copy of the same code, named SKG (skg_*.c).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
    Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a scrambled sound needs its key
    text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define ADXKEY_CallErrFunc invoke_optional_ADX_encoder_module_callback_with_value
-#define ADXKEY_EntryErrFunc set_optional_ADX_encoder_module_callback_and_context
-#define ADXKEY_GetDefKey derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes
 #define CRI_MW D_0021CA18
 #define adxkey_err_func D_001FACCC
 #define adxkey_err_obj D_001FACD0
@@ -23,7 +21,7 @@ extern void *adxkey_err_obj;
 extern const char CRI_MW[];    /* "CRI-MW" */
 
 /* Stores the function the key part reports errors to, and a value handed to it. Out: 0.
-   Games: Both games; File 1 also has its own copy in adxenc_0_ADXKEY_EntryErrFunc_f1.c.
+   Games: Both games; the SKG copy of the same code is SKG_EntryErrFunc.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
 int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
@@ -33,7 +31,7 @@ int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
 }
 
 /* Hands a message from the key part to the error function the game stored, if there is one. Out: 0.
-   Games: Both games; File 1 also has its own copy in adxenc_0_ADXKEY_CallErrFunc_f1.c.
+   Games: Both games; the SKG copy of the same code is SKG_CallErrFunc.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc
 int ADXKEY_CallErrFunc(const char *msg) {

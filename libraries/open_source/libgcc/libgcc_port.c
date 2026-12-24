@@ -1,14 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > libgcc > libgcc_port.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libgcc/libgcc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define func_0011B970 __fixunsdfdi
-#define func_0011BA88 __fixdfdi
 
 __asm__(".set nomove");
 
@@ -18,17 +15,17 @@ typedef unsigned long UDItype;
 
 typedef double DFtype;
 
-extern UDItype func_0011B970(DFtype a);
+extern UDItype __fixunsdfdi(DFtype a);
 
 /* Turns a double-precision decimal number into a signed 64-bit whole number, by converting its size without the sign
    and putting the sign back. libgcc's own name for it is likely: __fixdfdi.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/lib/libgcc/libgcc.c func_0011BA88
-DItype func_0011BA88(DFtype a)  {
+// src: SYPHON src/lib/libgcc/libgcc.c __fixdfdi
+DItype __fixdfdi(DFtype a)  {
   if (a < 0)
-    return - func_0011B970 (-a);
-  return func_0011B970 (a);
+    return - __fixunsdfdi (-a);
+  return __fixunsdfdi (a);
 }
 
 __asm__(".set nomove");

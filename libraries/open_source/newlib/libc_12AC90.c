@@ -1,21 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_12AC90.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_12AC90.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0012AC90 strtok_r
 
 /* Cuts a text into pieces at any of a set of separator characters, one piece for each call. It does what the C
    library's strtok_r does. In: `s`, the text on the first call and 0 after; `delim`, the separators; `lasts`, where it
    remembers how far it has got. Out: the next piece, or 0 when there are no more.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/lib/libc/libc_12AC90.c func_0012AC90
-char *func_0012AC90(char *s, const char *delim, char **lasts) {
+// src: SYPHON src/lib/libc/libc_12AC90.c strtok_r
+char *strtok_r(char *s, const char *delim, char **lasts) {
     char *spanp;
     int c, sc;
     char *tok;

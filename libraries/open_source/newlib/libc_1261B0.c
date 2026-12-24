@@ -1,22 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_1261B0.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_1261B0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_004868D0 __sce_sema_id
-#define D_00489BA0 __malloc_lock_owner
-#define D_00489BA4 call_count
 
-extern int D_00489BA0;
+extern int __malloc_lock_owner;
 
-extern int D_00489BA4;
+extern int call_count;
 
-extern int D_004868D0;
+extern int __sce_sema_id;
 
 extern int GetThreadId(void);
 
@@ -31,18 +26,18 @@ void Newlib_MallocLock(void) __asm__("__malloc_lock");
    Versions: Japanese. */
 void Newlib_MallocLock(void)  {
     int self = GetThreadId();
-    if (D_00489BA0 == self) {
-        D_00489BA4++;
+    if (__malloc_lock_owner == self) {
+        call_count++;
         return;
     }
-    WaitSema(D_004868D0);
-    D_00489BA0 = self;
-    D_00489BA4++;
+    WaitSema(__sce_sema_id);
+    __malloc_lock_owner = self;
+    call_count++;
 }
 
-extern int D_00489BA4;
+extern int call_count;
 
-extern int D_00489BA0;
+extern int __malloc_lock_owner;
 
 extern void SignalSema(int);
 
@@ -54,8 +49,8 @@ void Newlib_MallocUnlock(void) __asm__("__malloc_unlock");
    Games: Both games.
    Versions: Japanese. */
 void Newlib_MallocUnlock(void)  {
-    if (--D_00489BA4 == 0) {
-        D_00489BA0 = -1;
-        SignalSema(D_004868D0);
+    if (--call_count == 0) {
+        __malloc_lock_owner = -1;
+        SignalSema(__sce_sema_id);
     }
 }

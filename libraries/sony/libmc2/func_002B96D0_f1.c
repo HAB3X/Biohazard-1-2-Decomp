@@ -1,19 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002B96D0_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B96D0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_002BB2D0 delegate_libmc2_single_cluster_read_through_bulk_cache
 typedef struct { unsigned short mode; unsigned short pad; int size; int f8; int fC; int cl; char pad2[0x1EC]; } MC2Dirent;
 extern char D_00269180[];
 extern void *memcpy(void *, const void *, unsigned int);
 extern int func_00183D48(int, char *, char *);
 extern int _sceMcFatSearchFile(int, char *, MC2Dirent *, int *, int *);
-extern int func_002BB2D0(int, void *, int, int);
+extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int, void *, int, int);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
 /* Reads part of a file from a memory card. This is the worker behind loading a save.
@@ -54,7 +51,7 @@ int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len) {
     total = len;
     while (len) {
         if (off < 0x400) {
-            err = func_002BB2D0(idx, D_00269180, cl, 1);
+            err = delegate_libmc2_single_cluster_read_through_bulk_cache(idx, D_00269180, cl, 1);
             if (!err) return 0x8101006F;
             n = 0x400 - off;
             if (n < len) {

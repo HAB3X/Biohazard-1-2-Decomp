@@ -1,14 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002B7360_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B7360.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_002BAA20 func_001865E0
-#define func_002BAA38 delegate_libmc2_card_geometry_probe
 int Libc_Strncmp__as_strncmp(const char *, const char *, int) __asm__("strncmp");
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x80]; int f888; int f88C; int f890; int f894; } MC2Cache;
 typedef struct { char magic[0x1C]; char ver[0x14]; int f30; int f34; int f38; int f3C; char pad[0x130]; int f170; char pad2[0x10]; } MC2Super;
@@ -22,8 +18,8 @@ extern char D_00223450[];
 extern const char D_00223448[];
 extern int strcmp(const char *, const char *);
 extern int test_libmc2_dbc_connection_ready(int);
-extern int func_002BAA38(int);
-extern int func_002BAA20(int, int *);
+extern int delegate_libmc2_card_geometry_probe(int);
+extern int func_001865E0(int, int *);
 extern int _sceMcpReadSysInfo(int);
 extern void _reset_problem_patch(int, MC2Super *);
 extern void _sceMcCoreWriteBack(int);
@@ -59,13 +55,13 @@ int _sceMcFatGetInfo(int idx, MC2Info *info) {
         info->free = 0;
     }
     /* Step 2. Ask the card whether it has been changed since last time. A changed card must be looked at afresh. */
-    t = func_002BAA38(idx);
+    t = delegate_libmc2_card_geometry_probe(idx);
     if (t == 0) return 0x8101006F;
     if (t == 2) D_00268048[idx].f888 = 1;
     /* Step 3. A fresh look. Read the card's basic numbers, forget everything remembered about the old card, and read
        the card's header. */
     if (D_00268048[idx].f888) {
-        if (!func_002BAA20(idx, tmp)) return 0x8101006F;
+        if (!func_001865E0(idx, tmp)) return 0x8101006F;
         if (tmp[0] == 0) return 0x8101006F;
         D_00268048[idx].f894 = 0;
         D_00268048[idx].f800 = -1;

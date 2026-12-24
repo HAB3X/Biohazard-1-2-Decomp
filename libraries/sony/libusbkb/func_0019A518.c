@@ -1,15 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > func_0019A518.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/func_0019A518.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0019A518 WatchDma
-#define func_0019AC40 sceDmaPause
-#define func_0019DBD0 scePrintf
 
 typedef struct {
     unsigned int DIR : 1;
@@ -39,8 +34,8 @@ typedef struct {
     unsigned int p5[11];
     unsigned int sadr;
 } sceDmaChan;
-extern void func_0019DBD0(const char *format, ...);
-extern unsigned int func_0019AC40(sceDmaChan *d);
+extern void scePrintf(const char *format, ...);
+extern unsigned int sceDmaPause(sceDmaChan *d);
 
 
 extern char D_00219378[];
@@ -50,13 +45,13 @@ extern char D_00219378[];
    address; `limit`, how many looks before giving up (0 is about 16 million).
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A518.c func_0019A518
-void func_0019A518(sceDmaChan *d, unsigned int addr, int limit) {
+// src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/WatchDma.c WatchDma
+void WatchDma(sceDmaChan *d, unsigned int addr, int limit) {
     int n = (limit) ? (limit) : (0x1000000);
     while ((*((volatile unsigned int *)(&d->madr))) < addr) {
         if ((--n) < 0) {
-            func_0019DBD0(D_00219378 /* "libdma: sync timeout\n" */);
-            func_0019AC40(d);
+            scePrintf(D_00219378 /* "libdma: sync timeout\n" */);
+            sceDmaPause(d);
         }
     }
 }

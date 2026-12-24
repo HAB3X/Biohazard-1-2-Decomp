@@ -11,7 +11,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | File | Game | Functions |
 |---|---|---|
 | [_pictureData_f2.c](_pictureData_f2.c) | File 2 only | `_pictureData` |
-| [_sceMpegError_f2.c](_sceMpegError_f2.c) | File 2 only | `func_0010BD90` |
+| [_sceMpegError_f2.c](_sceMpegError_f2.c) | File 2 only | `_sceMpegError` |
 | [_sceMpegError1_f2.c](_sceMpegError1_f2.c) | File 2 only | `_sceMpegError1` |
 | [_slice0_f2.c](_slice0_f2.c) | File 2 only | `_slice0` |
 | [csc.c](csc.c) | Both games | `receiveDataFromIPU`, `_doCSC`, `_doCSC2`, `_cscStoreImage` |

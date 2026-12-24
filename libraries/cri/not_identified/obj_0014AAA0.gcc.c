@@ -22,10 +22,10 @@ void ADXSJD_TakeSnapshot(AdxSjdObj *sjd) {
     ADXB_TakeSnapshot(sjd->adxb);
 }
 
-/* Does nothing. Out: 0.
+/* Does nothing: the ADXKEY key module's empty function (the sound encoder's copy). Out: 0.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0012D7A8
-int func_0012D7A8() {
+// src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0012D7A8 (DW4 src/cri/adxenc.c ADXKEY_NopFunc, the same bytes)
+int ADXKEY_NopFunc(void) {
     return 0;
 }

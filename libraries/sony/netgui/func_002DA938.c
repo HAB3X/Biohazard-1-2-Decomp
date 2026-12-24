@@ -1,21 +1,15 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DA938.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA938.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
-#define D_005E5F00 D_006B9780
-#define D_005E5F40 buf
-#define func_002D9D28 sceNetcnfifInit
-#define func_002DB028 sce_call_rpc
 #include "http/m2c.h"
-M2C_UNK func_002D9D28();
-M2C_UNK func_002DB028(M2C_UNK *, M2C_UNK *, M2C_UNK);
-extern char D_005E5F00[];
-extern char D_005E5F40[];
+M2C_UNK sceNetcnfifInit();
+M2C_UNK sce_call_rpc(M2C_UNK *, M2C_UNK *, M2C_UNK);
+extern char D_006B9780[];
+extern char buf[];
 
 
 /* Tells the network settings driver to let go of the memory it was given to work in.
@@ -23,6 +17,6 @@ extern char D_005E5F40[];
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DA938.c func_002DA938
 void sceNetcnfifFreeWorkarea(void) {
-    func_002D9D28();
-    func_002DB028(((void *)D_005E5F00), ((void *)D_005E5F40), 0x66);
+    sceNetcnfifInit();
+    sce_call_rpc(((void *)D_006B9780), ((void *)buf), 0x66);
 }

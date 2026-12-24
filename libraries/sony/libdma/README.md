@@ -10,14 +10,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | File | Game | Functions |
 |---|---|---|
-| [func_0019A628.c](func_0019A628.c) | Both games | `func_0019A628` |
+| [func_0019A628.c](func_0019A628.c) | Both games | `sceDmaReset` |
 | [func_0019A628_f2.c](func_0019A628_f2.c) | File 2 only | `sceDmaReset` |
-| [func_0019A708.c](func_0019A708.c) | Both games | `func_0019A708` |
-| [func_0019AA88.c](func_0019AA88.c) | Both games | `func_0019AA88` |
-| [func_0019AAD0.c](func_0019AAD0.c) | Both games | `func_0019AAD0` |
+| [func_0019A708.c](func_0019A708.c) | Both games | `sceDmaPutEnv` |
+| [func_0019AA88.c](func_0019AA88.c) | Both games | `sceDmaRecv` |
+| [func_0019AAD0.c](func_0019AAD0.c) | Both games | `sceDmaRecvN` |
 | [func_0019AAD0_f2.c](func_0019AAD0_f2.c) | File 2 only | `sceDmaRecvN` |
-| [func_0019AB50.c](func_0019AB50.c) | Both games | `func_0019AB50` |
-| [func_0019AC40.c](func_0019AC40.c) | Both games | `func_0019AC40` |
+| [func_0019AB50.c](func_0019AB50.c) | Both games | `sceDmaRecvI` |
+| [func_0019AC40.c](func_0019AC40.c) | Both games | `sceDmaPause` |
 | [func_00102678_f1.c](func_00102678_f1.c) | File 1 only | `resume_VU0_on_status_1_to_3` |
 | [func_00102678_f2.c](func_00102678_f2.c) | File 2 only | `func_00101EB0` |
 | [func_00102678_1_f1.c](func_00102678_1_f1.c) | File 1 only | `resume_VU1_on_status_1_to_3` |

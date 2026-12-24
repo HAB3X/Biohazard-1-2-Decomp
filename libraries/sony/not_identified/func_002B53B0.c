@@ -1,20 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > sony > not identified > func_002B53B0.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B53B0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_002B53B0 sceMc2ReadFileAsync
-#define func_002BC7E8 signal_shared_libmc2_work_dispatch_semaphore_candidate
 void Libc_Strcpy__as_strcpy(char *, char *) __asm__("strcpy");
 typedef struct { int a; int op; int x8; int xC; int x10; int x14; char p[0x404]; char name[0x80]; char name2[0x80]; } RQ;
 extern int D_00211F90;
 extern RQ D_0025BA00;
 extern int test_libmc2_handle_has_device_record(void);
-extern void func_002BC7E8(void);
+extern void signal_shared_libmc2_work_dispatch_semaphore_candidate(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
@@ -25,8 +21,8 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
    file (name, where to put the data, position, size). Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/lib/func_002B53B0.c func_002B53B0
-int func_002B53B0(int a, char *name, int c, int d, int e) {
+// src: SYPHON src/lib/sceMc2ReadFileAsync.c sceMc2ReadFileAsync
+int sceMc2ReadFileAsync(int a, char *name, int c, int d, int e) {
     /* The checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
@@ -38,6 +34,6 @@ int func_002B53B0(int a, char *name, int c, int d, int e) {
     D_0025BA00.xC = c;
     D_0025BA00.x10 = d;
     D_0025BA00.x14 = e;
-    func_002BC7E8();
+    signal_shared_libmc2_work_dispatch_semaphore_candidate();
     return 0;
 }

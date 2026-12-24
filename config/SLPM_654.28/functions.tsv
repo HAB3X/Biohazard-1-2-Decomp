@@ -5328,13 +5328,13 @@ main	00123D00	102	ADXB_ExecOneAu16	C	134CD8
 main	00123E98	96	ADXB_ExecOneAu8	C	134CD8
 main	00124018	106	ADXB_ExecOneAuUlaw	C	134CD8
 main	001241C0	16	ADXB_ExecOneAu	C	124018 123E98 123D00
-main	00124200	2	ADXKEY_NopFunc	C	
-main	00124208	6	register_adxb_diagnostic_callback_and_cookie_pair	C	
-main	00124220	13	invoke_registered_adxb_diagnostic_callback_with_cookie_and_input	C	
-main	00124258	7	increment_adxb_key_module_reference_word_without_setup	C	
+main	00124200	2	SKG_NopFunc	C	
+main	00124208	6	SKG_EntryErrFunc	C	
+main	00124220	13	SKG_CallErrFunc	C	
+main	00124258	7	SKG_Init	C	
 main	00124278	7	SKG_Finish	C	
 main	00124298	109	SKG_GenerateKey	C	124258
-main	00124450	27	derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes	C	124258 124298
+main	00124450	27	SKG_GetDefKey	C	124258 124298
 main	001244C0	8	SKG_GetNextKey	C	
 main	001244E0	13	ADXB_Init	C	134AD0 124258 107D08
 main	00124518	13	ADXB_Finish	C	134AF8 124278 107D08
@@ -5676,13 +5676,13 @@ main	0012D758	6	ADXSJD_GetFmtBps	C	124BC0
 main	0012D770	2	ADXSJD_GetSpsdInfo	C	
 main	0012D778	6	ADXSJD_TakeSnapshot	C	124CB0
 main	0012D790	6	ADXSJD_RestoreSnapshot	C	124CF0
-main	0012D7A8	2	func_0012D7A8	C	
-main	0012D7B0	6	set_optional_ADX_encoder_module_callback_and_context	C	
-main	0012D7C8	13	invoke_optional_ADX_encoder_module_callback_with_value	C	
+main	0012D7A8	2	ADXKEY_NopFunc	C	
+main	0012D7B0	6	ADXKEY_EntryErrFunc	C	
+main	0012D7C8	13	ADXKEY_CallErrFunc	C	
 main	0012D800	7	ADXKEY_Init	C	
 main	0012D820	7	ADXKEY_Finish	C	
 main	0012D840	109	ADXKEY_GenerateKey	C	12D800
-main	0012D9F8	27	derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes	C	12D800 12D840
+main	0012D9F8	27	ADXKEY_GetDefKey	C	12D800 12D840
 main	0012DA68	8	ADXKEY_GetNextKey	C	
 main	0012DA88	2	ADXSJE_GetVersion	C	
 main	0012DA90	3	ADXSJE_GetVerStr	C	
@@ -11887,8 +11887,8 @@ netwk	005B93E0	43	FriendWidget_Light	C
 netwk	005B9490	3	MatchEntry_Reset	C	
 netwk	005B94A0	44	MatchEntry_Cancel	C	54ECE0 55FA80 54ED00
 netwk	005B9550	45	MatchEntry_Enter	C	54ECE0 55FA80 54ED00
-netwk	005B9610	28	func_005B9610	C	
-netwk	005B9680	28	func_005B9680	C	
+netwk	005B9610	28	MatchEntry_TakeEnterAnswer	C	
+netwk	005B9680	28	MatchEntry_TakeCancelAnswer	C	
 netwk	005B96F0	7	set_screen_page_1	C	
 netwk	005B9710	7	set_screen_page_7	C	
 netwk	005B9730	7	set_screen_page_6	C	

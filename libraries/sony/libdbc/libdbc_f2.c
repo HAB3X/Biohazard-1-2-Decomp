@@ -1,20 +1,17 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libdbc > libdbc_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define D_004F85C8 cd_base
-#define D_004F8640 sif_buffer
 #include "sdk/libdbc/sif_rpc_types.h"
 #define DBC_RPC_SIZE     0x280
 
-extern SifRpcClientData D_004F85C8;
+extern SifRpcClientData cd_base;
 
-extern int D_004F8640[];
+extern int sif_buffer[];
 
 extern int sceSifCallRpc(void *cd, unsigned int fno, int mode, void *send, int ssize, void *recv, int rsize, void *endf, void *endp);
 
@@ -29,12 +26,12 @@ extern char D_0022A148[];
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
 int sceDbcInitSocket(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001315, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = a;
+    if (sceSifCallRpc(&cd_base, 0x80001315, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A148 /* "sceDbcInitSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 extern char D_0022A168[];
@@ -45,12 +42,12 @@ extern char D_0022A168[];
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
 int sceDbcResetSocket(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001316, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = a;
+    if (sceSifCallRpc(&cd_base, 0x80001316, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A168 /* "sceDbcResetSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 extern char D_0022A188[];
@@ -61,10 +58,10 @@ extern char D_0022A188[];
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
 int sceDbcGetDeviceStatus(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001317, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = a;
+    if (sceSifCallRpc(&cd_base, 0x80001317, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A188 /* "sceDbcGetDeviceStatus: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }

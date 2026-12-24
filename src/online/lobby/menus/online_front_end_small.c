@@ -735,7 +735,7 @@ void PersonalData_Run(NetFrontWork *w) {
         w->step++;
         clear_overlay_callback_pool();
         w->countdown = 0;
-        create_modal_for_tagged_text(0x14, w->unk5C8);
+        create_modal_for_tagged_text(0x14, w->serverMessage);
         fade_screen_in(0, 0xA);
         break;
     case 6:
@@ -7505,7 +7505,7 @@ void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 unkB) {
     WidgetDef *d;
     NetWidget *o;
 
-    D_0062E673[0] = 0;
+    gNetMenuPartsClose[0] = 0;
     for (d = D_005DE9C0[(u8)id]; d->kind >= 0; d++) {
         o = (NetWidget *)alloc_menu_widget_obj(d);
         if (o == NULL) {
@@ -7556,8 +7556,8 @@ void func_005511B0(NetWidget *);
 
 /* One row of a list page, as a small job run each frame: its text from the page's line table (D_005DDBD0), drawn
    highlighted (colour 0xF) while the page's cursor is on it and plain (colour 0) otherwise. It ends itself when the
-   list parts are told to close (D_0062E673: 1 at once, 2 on the next frame). Page 8, the lobby list, shows only as
-   many rows as there are lobbies (gLobbyCount). In: w, the job (w->channel the page, w->unk3 the row).
+   list parts are told to close (gNetMenuPartsClose: 1 at once, 2 on the next frame). Page 8, the lobby list, shows
+   only as many rows as there are lobbies (gLobbyCount). In: w, the job (w->channel the page, w->unk3 the row).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_choice_row(NetWidget *w) {
@@ -7582,10 +7582,10 @@ void draw_choice_row(NetWidget *w) {
         }
     case 1:
         /* Step 1, every frame: close when told to, else draw. */
-        if (D_0062E673[0] == 2) {
+        if (gNetMenuPartsClose[0] == 2) {
             w->step = 2;
             w->unk5[0] = 0;
-        } else if (D_0062E673[0] == 1) {
+        } else if (gNetMenuPartsClose[0] == 1) {
             release_overlay_callback_record(w);
         } else {
             if (w->channel == 8 && w->unk3 >= *(u16 *)gLobbyCount) {
@@ -7636,10 +7636,10 @@ void draw_scrolled_choice_row(s8 *w) {
         w[1] = 0;
     case 1:
         /* Step 1, every frame: close when told to, else draw. */
-        if (D_0062E673[0] == 2) {
+        if (gNetMenuPartsClose[0] == 2) {
             w[4] = 2;
             w[5] = 0;
-        } else if (D_0062E673[0] == 1) {
+        } else if (gNetMenuPartsClose[0] == 1) {
             release_overlay_callback_record(w);
         } else if (w[3] < *(u16 *)gLobbyCount) {
             line = D_005DDBD0[(u8)w[2]];
@@ -7699,10 +7699,10 @@ void Widget_CbIconAnim(NetWidget *w) {
     case 1:
         /* Step 1, every frame: close when told to, else show the marker only beside the chosen row and step its
            picture. */
-        if (D_0062E673[0] == 2) {
+        if (gNetMenuPartsClose[0] == 2) {
             w->step = 2;
             w->unk5[0] = 0;
-        } else if (D_0062E673[0] == 1) {
+        } else if (gNetMenuPartsClose[0] == 1) {
             release_overlay_callback_record(w);
         } else {
             if (page[0] == w->unk3) {
@@ -7741,10 +7741,10 @@ void draw_choice_labels(s8 *w) {
         w[1] = 0;
     case 1:
         /* Step 1, every frame: close when told to, else draw the label. */
-        if (D_0062E673[0] == 2) {
+        if (gNetMenuPartsClose[0] == 2) {
             w[4] = 2;
             w[5] = 0;
-        } else if (D_0062E673[0] == 1) {
+        } else if (gNetMenuPartsClose[0] == 1) {
             release_overlay_callback_record(w);
         } else {
             line = D_005DDBD0[(u8)w[2]];
@@ -8660,10 +8660,10 @@ void show_unchosen_entry_marker(s8 *w) {
         }
     case 1:
         /* Step 1, every frame: close when told to, else show or hide. */
-        if (D_0062E673[0] == 2) {
+        if (gNetMenuPartsClose[0] == 2) {
             w[4] = 2;
             w[5] = 0;
-        } else if (D_0062E673[0] == 1) {
+        } else if (gNetMenuPartsClose[0] == 1) {
             release_overlay_callback_record(w);
         } else {
             if (page[0] == w[3]) {
@@ -8720,7 +8720,7 @@ void ChoiceArrow_Step(NetWidget *w) {
     case 1:
         /* Step 1, every frame: shown unless the list says otherwise below. */
         w->drawn = 1;
-        if (D_0062E673[0] != 0) {
+        if (gNetMenuPartsClose[0] != 0) {
             release_overlay_callback_record(w);
             break;
         }

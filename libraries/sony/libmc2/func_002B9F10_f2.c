@@ -1,35 +1,30 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libmc2 > func_002B9F10_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B9F10.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libmc2.h"
-#define D_004AC220 f2_D_00229FD0
 #define _SetEntryByPos func_00184770
 #define _sceMcFatFlushFatCache func_001829E0
 #define _sceMcFatGetDir func_00186208
 #define _sceMcFatGetNextClust func_00182B88
 #define _sceMcFatSearchFile func_00184320
 #define _sceMcFatWriteFatData func_00182C38
-#define func_002B8188 func_00184048
-#define func_002B9F10 func_00185EB0
-#define func_002BAD48 func_00186E48
 typedef struct { unsigned char zero,sec,min,hour,day,month; unsigned short year; } MCDate;
 typedef struct { unsigned short mode,pad; int size; MCDate created; unsigned int cl; int index; MCDate modified; int f20; char pad24[0x3c]; unsigned char extra; char rest[0x1af]; } MCEnt;
-extern const char D_004AC220[];
+extern const char f2_D_00229FD0[];
 extern void Libc_Strcpy(char *, char *) __asm__("strcpy");
 extern char *Libc_Strcat(char *, const char *) __asm__("strcat");
-extern int func_002B8188(int,char*,char*);
+extern int func_00184048(int,char*,char*);
 extern int _sceMcFatSearchFile(int,char*,MCEnt*,int*,int*);
 extern int _sceMcFatGetDir(int,char*,int,int,int,int*);
 extern int _SetEntryByPos(int,MCEnt*,int,int);
 extern int _sceMcFatWriteFatData(int,unsigned int,unsigned int,int*);
 extern unsigned int _sceMcFatGetNextClust(int,unsigned int,int*);
 extern int _sceMcFatFlushFatCache(int);
-extern int func_002BAD48(int);
+extern int func_00186E48(int);
 extern int func_00183FA0(int);
 
 /* Deletes a file, or an empty folder, from a memory card. This is the worker behind "delete save".
@@ -37,8 +32,8 @@ extern int func_00183FA0(int);
    folder is not empty. 0x8101006F on a card error. Other codes from the search.
    Games: File 2 only.
    Versions: Japanese. */
-// src: SYPHON src/lib/func_002B9F10.c func_002B9F10
-int func_002B9F10(int dev, char *path) {
+// src: SYPHON src/lib/func_00185EB0.c func_00185EB0
+int func_00185EB0(int dev, char *path) {
     MCEnt st;
     char full[0x80];
     char tmp[0x80];
@@ -52,7 +47,7 @@ int func_002B9F10(int dev, char *path) {
         return err;
     }
     /* Step 2. Turn the path into a full one and find the entry. */
-    err = func_002B8188(dev, path, full);
+    err = func_00184048(dev, path, full);
     if (err) {
         return err;
     }
@@ -67,7 +62,7 @@ int func_002B9F10(int dev, char *path) {
     /* Step 4. A folder must be empty: listing it must show only "." and "..". */
     if (st.mode & 0x20) {
         Libc_Strcpy(tmp, full);
-        Libc_Strcat(tmp, D_004AC220);
+        Libc_Strcat(tmp, f2_D_00229FD0);
         err = _sceMcFatGetDir(dev, tmp, 0, -1, 0, &cnt);
         if (err) {
             return err;
@@ -82,7 +77,7 @@ int func_002B9F10(int dev, char *path) {
     if (err) {
         return err;
     }
-    if (!func_002BAD48(dev)) {
+    if (!func_00186E48(dev)) {
         return 0x8101006F;
     }
     /* Step 6. Free the file's blocks: walk its chain, clearing the "in use" bit of each block, until the chain's end. */
@@ -116,7 +111,7 @@ int func_002B9F10(int dev, char *path) {
     if (!_sceMcFatFlushFatCache(dev)) {
         return 0x8101006F;
     }
-    if (!func_002BAD48(dev)) {
+    if (!func_00186E48(dev)) {
         return 0x8101006F;
     }
     D_002772C8[dev].unk890 = 0;

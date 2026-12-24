@@ -1,20 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_124F60.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_124F60.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_0058805C errno
 #define Libc_Isatty isatty
 #define Libc_Lseek lseek
 #define Newlib_CleanupR _cleanup_r
 #define Newlib_Sseek __sseek
 
-extern int D_0058805C;
+extern int errno;
 
 extern int Libc_Lseek(int fd, void* buf, unsigned int cnt);
 
@@ -29,9 +26,9 @@ int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cn
    Versions: Japanese. */
 int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt)  {
     int ret;
-    D_0058805C = 0;
-    if ((ret = Libc_Lseek(fd, buf, cnt)) == -1 && D_0058805C != 0)
-        ptr->_errno = D_0058805C;
+    errno = 0;
+    if ((ret = Libc_Lseek(fd, buf, cnt)) == -1 && errno != 0)
+        ptr->_errno = errno;
     return ret;
 }
 

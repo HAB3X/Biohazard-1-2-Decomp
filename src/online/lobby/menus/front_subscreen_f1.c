@@ -211,7 +211,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 5:
-            switch (w->unkFA7) {
+            switch (w->requestResult) {
             case 0:
                 break;
             case 1:
@@ -231,7 +231,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             if (m->timer < 0) {
                 m->sub1 = 8;
                 m->timer = 0x88;
-                create_modal_for_tagged_text(0x14, w->unk5C8);
+                create_modal_for_tagged_text(0x14, w->serverMessage);
             }
             break;
         case 7:
@@ -339,7 +339,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 if (m->timer <= 0) {
                     m->sub2 = 9;
                     m->timer = 0x4C;
-                    create_modal_for_tagged_text(0x14, w->unk5C8);
+                    create_modal_for_tagged_text(0x14, w->serverMessage);
                 }
                 break;
             case 8:

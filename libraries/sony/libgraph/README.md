@@ -10,9 +10,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | File | Game | Functions |
 |---|---|---|
-| [func_001938B0.c](func_001938B0.c) | Both games | `func_001938B0` |
+| [func_001938B0.c](func_001938B0.c) | Both games | `sceGsExecLoadImage` |
 | [func_001938B0_f2.c](func_001938B0_f2.c) | File 2 only | `sceGsExecLoadImage` |
-| [func_00192560.c](func_00192560.c) | Both games | `func_00192560` |
+| [func_00192560.c](func_00192560.c) | Both games | `sceGsSetDefDispEnv` |
 | [func_00192560_f2.c](func_00192560_f2.c) | File 2 only | `sceGsSetDefDispEnv` |
 | [gs_resetpath.c](gs_resetpath.c) | Both games | `sceGsResetPath` |
 | [gs_setdefclear.c](gs_setdefclear.c) | Both games | `sceGsSetDefClear` |

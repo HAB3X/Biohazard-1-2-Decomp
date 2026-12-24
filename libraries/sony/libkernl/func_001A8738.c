@@ -1,30 +1,23 @@
 // cc: ee-gcc2.96 -O2
 /* BOTH GAMES | libraries > sony > libkernl > func_001A8738.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libkernel/func_001A8738.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_00600D00 init_jk
-#define D_00600D10 PIo2
-#define func_001A8738 __kernel_rem_pio2f
-#define func_001A9360 floorf
-#define func_001A9438 scalbnf
 
 typedef int __int32_t;
 
-extern float func_001A9360 (float);
+extern float floorf (float);
 
-extern float func_001A9438 (float, int);
+extern float scalbnf (float, int);
 
-extern int func_001A8738 (float *, float *, int, int, int, const __int32_t *);
+extern int __kernel_rem_pio2f (float *, float *, int, int, int, const __int32_t *);
 
-extern const int D_00600D00[];
+extern const int init_jk[];
 
-extern const float D_00600D10[];
+extern const float PIo2[];
 
 #define zero ((float)0.0)
 #define one ((float)1.0)
@@ -41,12 +34,12 @@ extern const float D_00600D10[];
    too close to zero to trust, take more digits and do it again; (5) turn what is left into the answer.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A8738.c func_001A8738
-int func_001A8738(float *x, float *y, int e0, int nx, int prec, const __int32_t *ipio2)  {
+// src: PES6 src/overlays/ntgui2eu/sdk/libkernel/__kernel_rem_pio2f.c __kernel_rem_pio2f
+int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const __int32_t *ipio2)  {
         __int32_t jz,jx,jv,jp,jk,carry,n,iq[20],i,j,k,m,q0,ih;
         float z,fw,f[20],fq[20],q[20];
         /* Step 1. How many digits of 2/pi are needed for this precision, and where in the table to start. */
-        jk = D_00600D00[prec];
+        jk = init_jk[prec];
         jp = jk;
         jx = nx-1;
         jv = (e0-3)/8; if(jv<0) jv=0;
@@ -65,8 +58,8 @@ recompute:
             iq[i] = (__int32_t)(z-two8*fw);
             z = q[j-1]+fw;
         }
-        z = func_001A9438(z,(int)q0);
-        z -= (float)8.0*func_001A9360(z*(float)0.125);
+        z = scalbnf(z,(int)q0);
+        z -= (float)8.0*floorf(z*(float)0.125);
         n = (__int32_t) z;
         z -= (float)n;
         /* Is the remainder over a half? If so it is nearer the next quarter turn: count one more and flip the
@@ -99,7 +92,7 @@ recompute:
             }
             if(ih==2) {
                 z = one - z;
-                if(carry!=0) z -= func_001A9438(one,(int)q0);
+                if(carry!=0) z -= scalbnf(one,(int)q0);
             }
         }
         /* Step 4. The remainder came out as exactly zero. If every low piece is zero the digits used were too few:
@@ -123,7 +116,7 @@ recompute:
             jz -= 1; q0 -= 8;
             while(iq[jz]==0) { jz--; q0-=8;}
         } else {
-            z = func_001A9438(z,-(int)q0);
+            z = scalbnf(z,-(int)q0);
             if(z>=two8) {
                 fw = (float)((__int32_t)(twon8*z));
                 iq[jz] = (__int32_t)(z-two8*fw);
@@ -132,13 +125,13 @@ recompute:
             } else iq[jz] = (__int32_t) z ;
         }
         /* Turn the pieces back into numbers with fractions. */
-        fw = func_001A9438(one,(int)q0);
+        fw = scalbnf(one,(int)q0);
         for(i=jz;i>=0;i--) {
             q[i] = fw*(float)iq[i]; fw*=twon8;
         }
         /* Multiply by pi/2, held as a short table, to get the remainder in the angle's own units. */
         for(i=jz;i>=0;i--) {
-            for(fw=0.0,k=0;k<=jp&&k<=jz-i;k++) fw += D_00600D10[k]*q[i+k];
+            for(fw=0.0,k=0;k<=jp&&k<=jz-i;k++) fw += PIo2[k]*q[i+k];
             fq[jz-i] = fw;
         }
         /* Add the terms up in the way the precision asks for: one number, two, or three that together carry the full

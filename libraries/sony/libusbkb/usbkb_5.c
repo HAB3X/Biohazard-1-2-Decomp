@@ -1,20 +1,15 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > usbkb_5.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_5.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_0048AB18 semaid_rpc
-#define D_004F5780 USBKB
-#define D_004F5820 cdUsbKeybd
 
-extern int D_0048AB18;
+extern int semaid_rpc;
 
-extern char D_004F5820[];
+extern char cdUsbKeybd[];
 
 extern void WaitSema(int);
 
@@ -31,17 +26,17 @@ extern int sceSifCheckStatRpc(void *);
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c sceUsbKbSync
 int sceUsbKbSync(int mode, int *out)  {
-    if (D_0048AB18 == -1) return -1;
+    if (semaid_rpc == -1) return -1;
     switch (mode) {
     /* Waiting form: the lock is free once the answer has arrived. */
     case 0:
-        WaitSema(D_0048AB18);
+        WaitSema(semaid_rpc);
         *out = SetResult();
-        SignalSema(D_0048AB18);
+        SignalSema(semaid_rpc);
         return 0;
     /* Checking form: look whether the request is still out. */
     case 1:
-        if (sceSifCheckStatRpc(D_004F5820) == 0) {
+        if (sceSifCheckStatRpc(cdUsbKeybd) == 0) {
             *out = SetResult();
             return 0;
         }
@@ -60,7 +55,7 @@ void iSignalSema(int);
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c rpccall_end
 void rpccall_end(void)  {
-    iSignalSema(D_0048AB18);
+    iSignalSema(semaid_rpc);
 }
 
 typedef int (*Fn223410)(void);
@@ -88,7 +83,7 @@ typedef struct {
     int f98;
 } G223410;
 
-extern G223410 D_004F5780;
+extern G223410 USBKB;
 
 extern void * const dat_0048AB00[6];
 
@@ -99,10 +94,10 @@ extern void * const dat_0048AB00[6];
 // src: SYPHON src/lib/usbkb/usbkb_5.c SetResult
 int SetResult(void)  {
     int r = 0;
-    int m = D_004F5780.mode;
+    int m = USBKB.mode;
     if (m >= 1 && m <= 5) r = ((Fn223410*)dat_0048AB00)[m]();
-    D_004F5780.mode = 0;
-    D_004F5780.f98 = 0;
+    USBKB.mode = 0;
+    USBKB.f98 = 0;
     return r;
 }
 
@@ -114,8 +109,8 @@ int SetResult(void)  {
 int vblank_e_handler(void) {
     int i;
 
-    for (i = 0; i < D_004F5780.device_count; i++) {
-        KbdRepeat *repeat = &D_004F5780.devices[i].repeat;
+    for (i = 0; i < USBKB.device_count; i++) {
+        KbdRepeat *repeat = &USBKB.devices[i].repeat;
 
         if (repeat->unk8 > 0 && repeat->unkC > 0 && repeat->state != 0 && repeat->state >= 0 && repeat->state < 3) {
             repeat->count++;

@@ -8,15 +8,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_004F85C8 cd_base
-#define D_004F85F0 cd_send_data2
-#define D_004F8618 cd_send_data3
-#define D_004F8640 sif_buffer
-#define D_004F88C0 sif_buffer2
-#define D_004F99C0 sif_buffer3
-#define D_004FBAC0 sif_dma_buf
-#define D_004FBB40 link_state_table
-#define D_004FBB80 sema_id
 #ifdef VERSION_F2
 #define D_00223600 D_0022A148
 #define D_00223620 D_0022A168
@@ -49,23 +40,23 @@ typedef struct { unsigned char b[64]; } Blk64;
 
 int D_002122B8 = 0;
 
-extern SifRpcClientData D_004F85C8;
+extern SifRpcClientData cd_base;
 
-extern SifRpcClientData D_004F85F0;
+extern SifRpcClientData cd_send_data2;
 
-extern SifRpcClientData D_004F8618;
+extern SifRpcClientData cd_send_data3;
 
-extern int D_004F8640[];
+extern int sif_buffer[];
 
-extern DbcSD2 D_004F88C0;
+extern DbcSD2 sif_buffer2;
 
-extern DbcSD3 D_004F99C0;
+extern DbcSD3 sif_buffer3;
 
-extern Blk64 D_004FBAC0;
+extern Blk64 sif_dma_buf;
 
-extern Blk64 D_004FBB40;
+extern Blk64 link_state_table;
 
-extern int D_004FBB80;
+extern int sema_id;
 
 extern int DIntr(void);
 
@@ -89,8 +80,8 @@ void DPRINT(const char *fmt, ...);
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetModVersion
 int sceDbcGetModVersion(void)  {
-    sceSifCallRpc(&D_004F85C8, 0x80001363, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0);
-    return D_004F8640[0];
+    sceSifCallRpc(&cd_base, 0x80001363, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0);
+    return sif_buffer[0];
 }
 
 /* Shuts down the layer under the controller library. Out: 1 when shut down, 0 when it was not started.
@@ -100,7 +91,7 @@ int sceDbcGetModVersion(void)  {
 int sceDbcEnd(void)  {
     if (D_002122B8 == 0) return 0;
     D_002122B8 = 0;
-    if (D_004FBB80 >= 0) DeleteSema(D_004FBB80);
+    if (sema_id >= 0) DeleteSema(sema_id);
     return 1;
 }
 
@@ -113,12 +104,12 @@ const char D_00223580[] = "sceDbcSetWorkAddr: rpc error\n";
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSetWorkAddr
 int sceDbcSetWorkAddr(int addr)  {
-    D_004F8640[1] = addr;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001304, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[1] = addr;
+    if (sceSifCallRpc(&cd_base, 0x80001304, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223580 /* "sceDbcSetWorkAddr: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[0];
+    return sif_buffer[0];
 }
 
 const char D_002235A0[] = "sceDbcCreateSocket: rpc error\n";
@@ -135,7 +126,7 @@ int sceDbcCreateSocket(DbcSock *s, int a, int b)  {
     /* Step 1. The layer must be started. */
     if (D_002122B8 == 0) return 0;
     /* Step 2. Copy the choices, the two memory halves and the 16-letter name into the request. */
-    p = (DbcSock *)D_004F8640;
+    p = (DbcSock *)sif_buffer;
     p->h.f0 = s->h.f0;
     p->a = a;
     p->h.f4 = s->h.f4;
@@ -145,7 +136,7 @@ int sceDbcCreateSocket(DbcSock *s, int a, int b)  {
     p->h.f10 = s->h.f10;
     for (i = 0; i < 16; i++) p->name[i] = s->name[i];
     /* Step 3. Send it and wait for the connection's number. */
-    if (sceSifCallRpc(&D_004F85C8, 0x80001301, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd_base, 0x80001301, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_002235A0 /* "sceDbcCreateSocket: rpc error\n" */);
         return 0;
     }
@@ -161,12 +152,12 @@ const char D_002235C0[] = "sceDbcDeleteSocket: rpc error\n";
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcDeleteSocket
 int sceDbcDeleteSocket(int a)  {
     if (D_002122B8 == 0) return 0;
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001302, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = a;
+    if (sceSifCallRpc(&cd_base, 0x80001302, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_002235C0 /* "sceDbcDeleteSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 const char D_002235E0[] = "sceDbcGetDepNumber: rpc error\n";
@@ -178,19 +169,19 @@ const char D_002235E0[] = "sceDbcGetDepNumber: rpc error\n";
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDepNumber
 int sceDbcGetDepNumber(int sock)  {
     /* Step 1. Take a fresh copy of the shared "what is plugged in" state, with interruptions off for the copy. */
-    SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
+    SyncDCache(&sif_dma_buf, (char *)&sif_dma_buf + 0x80);
     DIntr();
-    D_004FBB40 = D_004FBAC0;
+    link_state_table = sif_dma_buf;
     EIntr();
     /* Step 2. Nothing connected: say so without asking. */
-    if (((int *)&D_004FBB40)[sock] != 1) return -12;
+    if (((int *)&link_state_table)[sock] != 1) return -12;
     /* Step 3. Ask the driver and wait. */
-    D_004F8640[0] = sock;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001303, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = sock;
+    if (sceSifCallRpc(&cd_base, 0x80001303, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_002235E0 /* "sceDbcGetDepNumber: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 /* Says whether something is plugged in on a connection. In: `sock`, the connection. Out: 1 when connected, 3 when not.
@@ -199,11 +190,11 @@ int sceDbcGetDepNumber(int sock)  {
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetConnection
 int sceDbcGetConnection(int sock)  {
     /* Take a fresh copy of the shared "what is plugged in" state, with interruptions off for the copy. */
-    SyncDCache(&D_004FBAC0, (char *)&D_004FBAC0 + 0x80);
+    SyncDCache(&sif_dma_buf, (char *)&sif_dma_buf + 0x80);
     DIntr();
-    D_004FBB40 = D_004FBAC0;
+    link_state_table = sif_dma_buf;
     EIntr();
-    return ((int *)&D_004FBB40)[sock] == 1 ? 1 : 3;
+    return ((int *)&link_state_table)[sock] == 1 ? 1 : 3;
 }
 
 const char D_00223600[] = "sceDbcInitSocket: rpc error\n";
@@ -214,12 +205,12 @@ const char D_00223600[] = "sceDbcInitSocket: rpc error\n";
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
 int sceDbcInitSocket(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001315, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = a;
+    if (sceSifCallRpc(&cd_base, 0x80001315, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223600 /* "sceDbcInitSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 const char D_00223620[] = "sceDbcResetSocket: rpc error\n";
@@ -230,12 +221,12 @@ const char D_00223620[] = "sceDbcResetSocket: rpc error\n";
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
 int sceDbcResetSocket(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001316, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = a;
+    if (sceSifCallRpc(&cd_base, 0x80001316, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223620 /* "sceDbcResetSocket: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 /* sceDbcGetDeviceStatus (by its message) */
@@ -247,12 +238,12 @@ const char D_00223640[] = "sceDbcGetDeviceStatus: rpc error\n";
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
 int sceDbcGetDeviceStatus(int a)  {
-    D_004F8640[0] = a;
-    if (sceSifCallRpc(&D_004F85C8, 0x80001317, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[0] = a;
+    if (sceSifCallRpc(&cd_base, 0x80001317, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223640 /* "sceDbcGetDeviceStatus: rpc error\n" */);
         return 0;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 /* RPC 0x1D; reuses the GetDeviceStatus error message. */
@@ -264,14 +255,14 @@ int sceDbcGetDeviceStatus(int a)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSearchPortSpecific
 int sceDbcSearchPortSpecific(int *p)  {
-    D_004F8640[2] = 2;
-    D_004F8640[4] = p[2];
-    D_004F8640[5] = p[3];
-    if (sceSifCallRpc(&D_004F85C8, 0x8000131D, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    sif_buffer[2] = 2;
+    sif_buffer[4] = p[2];
+    sif_buffer[5] = p[3];
+    if (sceSifCallRpc(&cd_base, 0x8000131D, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223640 /* "sceDbcGetDeviceStatus: rpc error\n" */);
         return -1;
     }
-    return D_004F8640[1];
+    return sif_buffer[1];
 }
 
 const char D_00223668[] = "sceDbcSRData: rpc error\n";
@@ -284,7 +275,7 @@ const char D_00223668[] = "sceDbcSRData: rpc error\n";
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSRData
 int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsigned char *rdata)  {
-    DbcSR *p = (DbcSR *)D_004F8640;
+    DbcSR *p = (DbcSR *)sif_buffer;
     int i;
     /* Step 1. Build the request and copy in the bytes to send. */
     p->x0 = a;
@@ -293,7 +284,7 @@ int sceDbcSRData(int a, int b, int *slen, unsigned char *sdata, int *rlen, unsig
     p->xC = *rlen;
     for (i = 0; i < *slen; i++) p->sdata[i] = sdata[i];
     /* Step 2. Send it and wait. */
-    if (sceSifCallRpc(&D_004F85C8, 0x80001318, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd_base, 0x80001318, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223668 /* "sceDbcSRData: rpc error\n" */);
         return 0;
     }
@@ -317,22 +308,22 @@ int sceDbcSendData(int a, int b, int *len, unsigned char *in)  {
     DbcSD *p;
     int i;
     /* Step 1. Take the layer's lock, so sends go one at a time. */
-    WaitSema(D_004FBB80);
+    WaitSema(sema_id);
     /* Step 2. Build the request and copy in the bytes. */
-    p = (DbcSD *)D_004F8640;
+    p = (DbcSD *)sif_buffer;
     p->x0 = a;
     p->x4 = b;
     p->x8 = *len;
     for (i = 0; i < *len; i++) p->data[i] = in[i];
     /* Step 3. Send it and wait. On failure let go of the lock. */
-    if (sceSifCallRpc(&D_004F85C8, 0x80001319, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd_base, 0x80001319, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223688 /* "sceDbcSendData: rpc error\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
     /* Step 4. Report how many went and let go of the lock. */
     if (p->x20C >= 0) *len = p->x8;
-    SignalSema(D_004FBB80);
+    SignalSema(sema_id);
     return p->x20C;
 }
 
@@ -357,25 +348,25 @@ int sceDbcSendData2(int a, int b, int *len, unsigned char *in)  {
         return 0;
     }
     /* Step 2. Take the lock and build the request. */
-    WaitSema(D_004FBB80);
-    p = &D_004F88C0;
+    WaitSema(sema_id);
+    p = &sif_buffer2;
     p->x0 = a;
     p->x4 = b;
     p->x8 = *len;
     for (i = 0; i < *len; i++) p->data[i] = in[i];
     /* Step 3. An earlier send of this kind still going: give up. */
-    if (sceSifCheckStatRpc(&D_004F85F0) == 1) {
+    if (sceSifCheckStatRpc(&cd_send_data2) == 1) {
         DPRINT(D_002236D8 /* "dbcman : SendData2 BUSY\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
     /* Step 4. Send without waiting, and let go of the lock. */
-    if (sceSifCallRpc(&D_004F85F0, 0x8000131B, 1, &D_004F88C0, 0x1090, &D_004F88C0, 0x1090, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd_send_data2, 0x8000131B, 1, &sif_buffer2, 0x1090, &sif_buffer2, 0x1090, 0, 0) < 0) {
         DPRINT(D_002236F8 /* "sceDbcSendData2: rpc error\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
-    SignalSema(D_004FBB80);
+    SignalSema(sema_id);
     return 1;
 }
 
@@ -398,24 +389,24 @@ int sceDbcSendData3(int a, int b, int *len, unsigned char *in, void *endf)  {
         return 0;
     }
     /* Step 2. Take the lock and build the request. */
-    WaitSema(D_004FBB80);
-    p = &D_004F99C0;
+    WaitSema(sema_id);
+    p = &sif_buffer3;
     p->x0 = a;
     p->x4 = b;
     p->x8 = *len;
     for (i = 0; i < *len; i++) p->data[i] = in[i];
     /* Step 3. An earlier send of this kind still going: give up. */
-    if (sceSifCheckStatRpc(&D_004F8618) == 1) {
+    if (sceSifCheckStatRpc(&cd_send_data3) == 1) {
         DPRINT(D_00223740 /* "dbcman : SendData3 BUSY\n" */);
-        SignalSema(D_004FBB80);
+        SignalSema(sema_id);
         return 0;
     }
     /* Step 4. Send without waiting, and let go of the lock. */
-    if (sceSifCallRpc(&D_004F8618, 0x8000131C, 1, &D_004F99C0, 0x2090, &D_004F99C0, 0x2090, endf, 0) < 0) {
-        SignalSema(D_004FBB80);
+    if (sceSifCallRpc(&cd_send_data3, 0x8000131C, 1, &sif_buffer3, 0x2090, &sif_buffer3, 0x2090, endf, 0) < 0) {
+        SignalSema(sema_id);
         return 0;
     }
-    SignalSema(D_004FBB80);
+    SignalSema(sema_id);
     return 1;
 }
 
@@ -428,13 +419,13 @@ const char D_00223760[] = "sceDbcReceiveData: rpc error\n";
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcReceiveData
 int sceDbcReceiveData(int a, int b, int *len, unsigned char *out)  {
-    DbcRD *p = (DbcRD *)D_004F8640;
+    DbcRD *p = (DbcRD *)sif_buffer;
     int i;
     /* Step 1. Build the request, send it and wait. */
     p->x0 = a;
     p->x4 = b;
     p->x8 = *len;
-    if (sceSifCallRpc(&D_004F85C8, 0x8000131A, 0, D_004F8640, DBC_RPC_SIZE, D_004F8640, DBC_RPC_SIZE, 0, 0) < 0) {
+    if (sceSifCallRpc(&cd_base, 0x8000131A, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223760 /* "sceDbcReceiveData: rpc error\n" */);
         return 0;
     }

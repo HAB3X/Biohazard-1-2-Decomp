@@ -4,7 +4,6 @@
    Words used here: a scrambled sound needs its key text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SKG_Init increment_adxb_key_module_reference_word_without_setup
 
 extern const short skg_prim_tbl[1024];
 extern int skg_init_count;

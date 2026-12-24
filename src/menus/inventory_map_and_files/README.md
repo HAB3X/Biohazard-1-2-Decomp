@@ -162,17 +162,17 @@ Drafts that do not match the game yet: `func_006AAE20`.
 
 | Function | What it does |
 |---|---|
-| `project_integer_world_xz` | Turns a world position into the map view's units, from the scale and origin of the map it shows; returns 0 when the map screen is off or that map has no origin |
-| `append_sprite_geometry` | Writes the drawing packet of an item message sprite from its geometry and returns the end of the packet |
-| `get_or_mark_marker_group` | Finds the index-th marker group |
-| `draw_message_subtitle` | Draws the current message as subtitles: one or two centred lines at the bottom, the second text in vertical layout on the right, fading out in the last 20 ... |
-| `load_storage_cells` | Copies the local player's thirty-two storage items into the panel's cells, with their item information |
-| `test_same_content_inventory_pair` | Tells whether the two inventory entries hold the same content in a way that lets them stack or pair up |
-| `count_sprites` | How many sprites there are in the list (it ends with a negative id) |
-| `draw_options_screen` | Draws the options screen: the frame, the row labels and each setting's value, the row under the cursor in bright colours |
-| `deactivate_type_four_position_records` | Frees every type-four record, then packs the pool so that the used records come first |
-| `update_options_screen` | Runs one frame of the options screen: moves between rows, changes the selected setting, resets all settings to their defaults, and handles the quit question ... |
-| `SuspendScreen_Run` | Runs one frame of the suspend question (menu screen 5): asks whether to suspend the game; on yes, saves it to the memory card and marks it suspended, on no, ... |
+| `project_integer_world_xz` | Turns a place in the world (x, z) into a place on the map screen, by the scale and corner of the floor the map shows |
+| `append_sprite_geometry` | Writes the drawing commands for one picture of an item message (a 0x40-byte packet: its texture, then two corners with their texture places) and gives the end ... |
+| `get_or_mark_marker_group` | Finds the map's index-th group of room marks |
+| `draw_message_subtitle` | Draws the current message as subtitles |
+| `load_storage_cells` | Fills the item box panel's 32 cells from the owner's stored items, for our own player only: each cell gets its item, text and details (an empty cell, or an ... |
+| `test_same_content_inventory_pair` | Says whether two item entries hold the same item in a way that lets them go together: two stackable items (flag 2) of the same kind, or the same item among a ... |
+| `count_sprites` | Counts the pictures in a list (it ends with a negative id) |
+| `draw_options_screen` | Draws File 2's OPTIONS page |
+| `deactivate_type_four_position_records` | Frees every place record of type 4, then packs the 64-record pool so the records in use come first |
+| `update_options_screen` | Runs one frame of the in-game OPTIONS page |
+| `SuspendScreen_Run` | Runs one frame of File 1's suspend question (menu page 5): "Suspend the game?" On yes it saves the game to the memory card and marks it suspended; on no it ... |
 
 Drafts that do not match the game yet: `mark_room_seen`.
 

@@ -4,9 +4,8 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/sj/obj_0015E830.gcc_g8.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_005945D8 D_0021F4C8
 
-extern char D_005945D8[];      /* "PS2RNA_ClearBuf: not implemented\n" */
+extern char D_0021F4C8[];      /* "PS2RNA_ClearBuf: not implemented\n" */
 
 int scePrintf(const char *fmt, ...);
 
@@ -15,5 +14,5 @@ int scePrintf(const char *fmt, ...);
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/sj/obj_0015E830.gcc_g8.c MWSFLIB_SetErrCode (the same bytes as this function, under the donor's name)
 void PS2RNA_ClearBuf() {
-    scePrintf(D_005945D8);
+    scePrintf(D_0021F4C8);
 }

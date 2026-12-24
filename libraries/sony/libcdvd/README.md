@@ -15,7 +15,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [cdvd000_f2.c](cdvd000_f2.c) | File 2 only | `sceCdLayerSearchFile`, `sceCdDiskReady` |
 | [cdvd000_scan.c](cdvd000_scan.c) | Both games | `_sceCd_cd_read_intr`, `sceCdLayerSearchFile`, `_sceCd_ncmd_prechk`, `_sceCd_scmd_prechk`, `sceCdDiskReady_old` and 1 more |
 | [func_001924B0.c](func_001924B0.c) | Both games | `checkModelVersion` |
-| [func_00192008_f1.c](func_00192008_f1.c) | File 1 only | `func_00192008` |
+| [func_00192008_f1.c](func_00192008_f1.c) | File 1 only | `sceCdPowerOff` |
 | [libcdvd.c](libcdvd.c) | Both games | `sceCdPOffCallback`, `_sceCd_Poff_Intr` |
 | [libcdvd_1_f2.c](libcdvd_1_f2.c) | File 2 only | `_sceCd_scmd_prechk` |
 | [libcdvd_callback.c](libcdvd_callback.c) | Both games | `sceCdCallback` |

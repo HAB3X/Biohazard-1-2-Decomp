@@ -8,12 +8,11 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_004A5A50 Keypad_table
 #define D_004F5780 USBKB
 
 typedef struct { unsigned char key; char pad; unsigned short val; } K223F10;
 
-extern K223F10 D_004A5A50[2][21];
+extern K223F10 Keypad_table[2][21];
 
 /* Works out what a number-pad key stands for: a digit when Num Lock is on, an arrow or editing key when it is off. In:
    `set`, the lock lights; `k`, the raw key. Out: the key's value marked as a number-pad key, or the raw key when it is
@@ -26,8 +25,8 @@ unsigned int cnv_keypad(int set, unsigned char k)  {
     unsigned int i;
     int t = set & 1;
     for (i = 0; i < 21; i++) {
-        if (k == D_004A5A50[t][i].key) {
-            c = D_004A5A50[t][i].val | 0x4000;
+        if (k == Keypad_table[t][i].key) {
+            c = Keypad_table[t][i].val | 0x4000;
             break;
         }
     }

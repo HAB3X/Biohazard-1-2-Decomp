@@ -1,14 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_124058.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_124058.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_00489738 _impure_ptr
 #define Newlib_Smakebuf __smakebuf
 #define Newlib_Sseek __sseek
 
@@ -27,7 +24,7 @@ typedef struct {
 
 extern struct stat { int st_dev; unsigned int st_mode; int a, b; long st_size; char rest[0x50]; };
 
-extern struct _reent *D_00489738;
+extern struct _reent *_impure_ptr;
 
 extern void __sinit(struct _reent *);
 
@@ -44,7 +41,7 @@ extern int __srefill(FILE *);
 extern fpos_t Newlib_Sseek(void *, fpos_t, int);
 
 #define POS_ERR (-(fpos_t)1)
-#define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = D_00489738; if (!(fp)->_data->__sdidinit) __sinit((fp)->_data); } while (0)
+#define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = _impure_ptr; if (!(fp)->_data->__sdidinit) __sinit((fp)->_data); } while (0)
 #define HASUB(fp) ((fp)->_ub._base != 0)
 #define FREEUB(fp) { if ((fp)->_ub._base != (fp)->_ubuf) _free_r(fp->_data, (char *)(fp)->_ub._base); (fp)->_ub._base = 0; }
 

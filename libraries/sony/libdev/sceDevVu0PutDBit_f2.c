@@ -7,7 +7,6 @@
    unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define sceDevVu0PutDBit func_00101F00
 #include "sdk/libdev/libdev_internal.h"
 
 /* Lets VU0 (the first vector unit, a maths helper processor) stop its program at its "D" marks, or stops it

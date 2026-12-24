@@ -2574,8 +2574,8 @@ ADXB_ExecOneAu8 = 0x00123E98; // type:func
 ADXB_ExecOneAuUlaw = 0x00124018; // type:func
 // src: MH1-SYM 0x001F5370
 ADXB_ExecOneAu = 0x001241C0; // type:func
-// MH1's table has SKG_NopFunc at the paired place (0x001F53B0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
-ADXKEY_NopFunc = 0x00124200; // type:func
+// src: MH1-SYM 0x001F53B0 (the SKG module ADXB uses; DW4's layout list has the SKG_ and ADXKEY_ modules side by side)
+SKG_NopFunc = 0x00124200; // type:func
 // src: MH1-SYM 0x001F5448
 SKG_GenerateKey = 0x00124298; // type:func
 // src: MH1-SYM 0x001F5670
@@ -9491,8 +9491,8 @@ ADXSJD_Init = 0x0012C688; // type:func
 ADXSJD_GetDecPos = 0x0012D430; // type:func
 // src: DW4
 ADXSJD_SetDefExtString = 0x0012D450; // type:func
-// src: DMC3
-func_0012D7A8 = 0x0012D7A8; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_NopFunc (the copy beside ADXKEY_Init; DMC3 has the same bytes)
+ADXKEY_NopFunc = 0x0012D7A8; // type:func
 // src: DW4
 ADXKEY_GenerateKey = 0x0012D840; // type:func
 // src: DW4
@@ -10830,14 +10830,14 @@ copy_bytes_forward_for_original_exec_argument_service = 0x0011D830; // type:func
 SetSyscall_kernel_wrapper_candidate_0011D860 = 0x0011D860; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 copy_whole_words_for_timer_mode_gated_kernel_patch_service = 0x0011DAE0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-register_adxb_diagnostic_callback_and_cookie_pair = 0x00124208; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-invoke_registered_adxb_diagnostic_callback_with_cookie_and_input = 0x00124220; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-increment_adxb_key_module_reference_word_without_setup = 0x00124258; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes = 0x00124450; // type:func
+// src: MH1-SYM 0x001F53B8
+SKG_EntryErrFunc = 0x00124208; // type:func
+// src: MH1-SYM 0x001F53D0
+SKG_CallErrFunc = 0x00124220; // type:func
+// src: MH1-SYM 0x001F5408
+SKG_Init = 0x00124258; // type:func
+// src: MH1-SYM 0x001F5600
+SKG_GetDefKey = 0x00124450; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 configure_and_request_ADXB_mono_predictor_output_window_candidate = 0x00125010; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10856,12 +10856,12 @@ expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BE00; //
 ADXM_SetupThrdEx = 0x0012BF10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 set_htci_and_dvci_debug_level = 0x0012C1E0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_optional_ADX_encoder_module_callback_and_context = 0x0012D7B0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-invoke_optional_ADX_encoder_module_callback_with_value = 0x0012D7C8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes = 0x0012D9F8; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
+ADXKEY_EntryErrFunc = 0x0012D7B0; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc
+ADXKEY_CallErrFunc = 0x0012D7C8; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_GetDefKey
+ADXKEY_GetDefKey = 0x0012D9F8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 get_CRI_file_stream_owned_open_file_flag = 0x001302F0; // type:func
 // src: MH1-SYM 0x002018C0
@@ -13801,3 +13801,6 @@ gGiantBeeBobFrames = 0x0023B080; // guess
 gGiantBeeBobSpeeds = 0x0023B088; // guess
 gGiantBeeKnockPairs = 0x0023B058; // guess
 gGiantBeeWanderTurns = 0x0023B060; // guess
+gMatchEntryStep = 0x0023C1D0; // guess
+gMatchEntryResult = 0x0023C1CC; // guess
+kUserSearchHeaderParts = 0x0023B7F8; // guess

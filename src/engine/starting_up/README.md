@@ -190,66 +190,66 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `reset_packet_groups_in_use` | Marks all 700 entries of the list of packet groups in use as free |
-| `reset_memory_handles_in_use` | Marks all 64 entries of the list of memory handles in use as free |
-| `clear_640_motion_store` | Clears one of the six 0x640-motion stores |
+| `reset_packet_groups_in_use` | Marks all 700 entries of the list of packet groups in use as free (-1) |
+| `reset_memory_handles_in_use` | Marks all 64 entries of the list of motion handles in use as free (-1) |
+| `clear_640_motion_store` | Clears one of the six enemy motion stores (0x640 motions each) |
 | `clear_motion_set` | Clears one motion set |
-| `clear_500_motion_store` | Clears one of the six 500-motion stores |
-| `zero_motion_stores_reset_id_map` | Clears every character and scene motion store and resets the id map that says which motion each slot holds |
-| `NodeBlocks_Reset` | Rebuilds the stack of 0x480 free 0x190-byte blocks that the game's systems borrow from |
-| `take_node_block` | A free 0x190-byte block from the stack (NULL: none left) |
-| `Materials_Clear` | Clears the 600 materials and marks them free |
-| `take_material_slot` | Takes the first free material (of 600) and returns its id; 0 when none is free |
-| `release_scene_subsystems` | Resets the sound, options, textures, fades and the rest of the shell's own state |
-| `clr_shell_work` | Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, is_overlay_loaded), textures, packet groups and memory handles, then ... |
-| `clear_two_scene_state_blocks` | Clears the game's state (gGame) and the block at gWorldState |
-| `clear_session_byte_3243CD` | Clears the settings byte at offset 0xD |
-| `func_001B69A0` | Left empty in the release (it took arguments) |
-| `set_session_byte_3243CD` | Sets the settings byte at offset 0xD |
-| `func_001CF590` | Left empty in the release |
-| `Movie_UseTexture` | Draws with the movie picture's texture from here on and notes its handle in p[1] |
-| `clear_scene_resource_trackers` | Forgets which resource each scene slot holds |
-| `clear_resource_selectors_reset_ids` | Clears the motion and scene resource selectors and resets their id arrays |
-| `release_cached_models` | Frees every packet group in use and resets the materials, the block stack and the model part buffers |
-| `release_all_motion_cache_tokens` | Frees every memory handle in use |
-| `add_packet_group_in_use` | Notes a packet group as in use, in the first free entry |
+| `clear_500_motion_store` | Clears one of the six enemy extra motion stores (500 motions each) |
+| `zero_motion_stores_reset_id_map` | Clears every character, player, shared and enemy motion store, and marks every enemy type as having no motion bank (0xFF) |
+| `NodeBlocks_Reset` | Clears the 1,152 node blocks (0x190 bytes each) and puts them all on the free stack |
+| `take_node_block` | Takes a free node block off the stack |
+| `Materials_Clear` | Clears the 600 materials and marks them all free |
+| `take_material_slot` | Takes the first free material of the 600 |
+| `release_scene_subsystems` | Stops and resets the game's shared parts: sound, the streams, the movie effect, the textures, the options, the fades, the movie's video memory and the text ... |
+| `clr_shell_work` | Clears the game's work when leaving a game (Capcom's name: "clear shell work") |
+| `clear_two_scene_state_blocks` | Clears the running game's state (gGame) and the world state (gWorldState) |
+| `clear_session_byte_3243CD` | Clears the options' byte unkD (0x3243CD) |
+| `func_001B69A0` | Does nothing (left empty in the release; it took arguments) |
+| `set_session_byte_3243CD` | Sets the options' byte unkD (0x3243CD) to 1 |
+| `func_001CF590` | Does nothing (left empty in the release) |
+| `Movie_UseTexture` | Draws with the movie picture's texture from here on, and notes its handle in p[1] |
+| `clear_scene_resource_trackers` | Forgets which enemy resources the room's slots hold: clears the counters and marks every room's enemy kinds empty (0xFF) |
+| `clear_resource_selectors_reset_ids` | Clears the four resource counters and marks every room's enemy kinds empty (0xFF) |
+| `release_cached_models` | Frees every packet group in use, then clears the materials, the node blocks and the model parts' memory |
+| `release_all_motion_cache_tokens` | Frees every motion handle in use |
+| `add_packet_group_in_use` | Notes a packet group as in use, in the first free entry of the list |
 | `remove_packet_group_in_use` | Takes a packet group off the list of those in use |
-| `add_memory_handle_in_use` | Notes a memory handle as in use, in the first free entry |
-| `remove_memory_handle_in_use` | Takes a memory handle off the list of those in use |
-| `is_block_free` | is_block_free: a check used when memory is handed back |
-| `return_node_block` | Gives a block back to the pool |
-| `recycle_model_node_arrays` | Gives a model's node blocks back to the block pool and clears the model's pointers to them |
+| `add_memory_handle_in_use` | Notes a motion handle as in use, in the first free entry of the list |
+| `remove_memory_handle_in_use` | Takes a motion handle off the list of those in use |
+| `is_block_free` | Says whether a node block is already on the free stack (so it must not be given back twice): 1 yes, 0 no |
+| `return_node_block` | Gives a node block back to the free stack and clears it, unless it is there already |
+| `recycle_model_node_arrays` | Gives a model's node blocks back to the stack and clears the model's tables of them: the bone blocks, then the second table (unless it is shared, unk81C 1) |
 | `release_model_materials` | Frees the materials a model owns |
-| `clear_model_part_span` | Clears the span of 0x98-byte model parts that starts at this buffer |
-| `release_scene_caches_variant` | Clears the game's work as clr_shell_work does, but keeps the session's options (no start_session_options) |
-| `return_to_front_end` | Ends a game: stops sound and effects, clears the tasks and the game's work |
-| `destroy_model_nodes_and_parts` | Frees a model's part groups, materials, node blocks, motion handle and part span |
-| `release_model_parts_and_motion` | Releases a model's part groups, materials and motion handle, keeping its part buffer and node blocks |
-| `release_model_storage_by_status` | Releases a model's parts: their groups only when no scenario model shares them (returned: 1 when one does, or when there are no parts) |
-| `release_model_and_node_ownership` | Frees a model's parts and node blocks, and its materials unless a scenario model shares its groups |
-| `release_model_alt_status_gate` | As release_model_and_node_ownership, asking scenario_model_shares_part_group_twin whether a scenario model shares the part groups |
-| `release_model_parts_keep_motion` | Releases a model's parts and materials and leaves its motion handle and node blocks alone |
-| `release_active_model_record` | What a character holds: frees its model when there's one |
-| `release_motion_token_halfword_range` | Frees anims first..first+n-1 |
-| `release_char_motion_record` | A motion set, let go: its 2000 anims freed and its table cleared |
-| `release_500_motion_tokens` | The whole motion list of a set: 500 entries |
-| `CharMotions_ReleaseAll` | Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) and the eight characters' |
-| `release_global_motion_stores` | Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) |
+| `clear_model_part_span` | Clears the parts memory that starts at buf (0x98 bytes a part) and frees its owner mark, when buf is one of the 100 spans the pool lent out |
+| `release_scene_caches_variant` | Clears the game's work as clr_shell_work does, but keeps the options (it does not start them again) |
+| `return_to_front_end` | Ends a game and goes back to the title's front end |
+| `destroy_model_nodes_and_parts` | Frees all of a model: its packet groups, materials, node blocks, motion handle and parts memory |
+| `release_model_parts_and_motion` | Frees a model's packet groups, materials and motion handle; keeps its parts memory and node blocks |
+| `release_model_storage_by_status` | Frees a model's parts, motion handle and parts memory |
+| `release_model_and_node_ownership` | Frees a model's parts and node blocks, and its materials unless a scenario model shares its packet groups |
+| `release_model_alt_status_gate` | The same as release_model_and_node_ownership, asking the second copy of the test (scenario_model_shares_part_group_twin) |
+| `release_model_parts_keep_motion` | Frees a model's packet groups, materials and parts memory; keeps its motion handle and node blocks |
+| `release_active_model_record` | Frees the model of what a character holds, when it holds something, and marks it empty |
+| `release_motion_token_halfword_range` | Frees the motions first to first + n - 1 of a motion list and clears them |
+| `release_char_motion_record` | Lets go of a motion set: frees its 2000 motions and clears its table and counts |
+| `release_500_motion_tokens` | Frees a 500-motion list |
+| `CharMotions_ReleaseAll` | Lets go of the three shared motion sets (D_004BBA40, the player's D_004B9AF0, the shared D_004B7BA0) and the eight characters', and marks the player's motions ... |
+| `release_global_motion_stores` | Lets go of the three shared motion sets (D_004BBA40, the player's D_004B9AF0, the shared D_004B7BA0) and marks the player's motions not loaded |
 | `CharMotionSet_Release` | Lets go of character i's motion set |
-| `release_char_motion_stores` | Releases the motion records of the eight character slots |
-| `release_extra_motion_stores` | Releases the motion records of the ten extra motion slots |
-| `release_motion_store_pairs` | Drops the roster motion sets: a set whose motions nobody on the roster uses is freed, else only cleared |
-| `release_scene_motion_resources` | When the game state's msgPlaying is set: frees the motion of each of 16 entries of 0x11A0 bytes and the three roster motion tables |
-| `release_all_motion_handles` | Frees the 0x640 motions of an animation list |
-| `MotionSet_FreePart` | Frees one end of a motion set: mode 1 the motions marked 0x8000 stay and the anims at the end go; any other mode drops the marked ones and the anims from 5 |
-| `release_char_motion_subranges` | Clears the index and animation entries that one motion family (mode) uses in a motion set |
-| `release_motion_resource_family` | Releases one motion family's entries in the player's and the shared motion set |
-| `release_motion_family0` | Releases motion family 0 and clears its flag |
-| `release_motion_families_one_and_two` | Releases motion family 1 (File 2 has no family 2) |
-| `release_all_char_motion_families` | Releases every motion family and the eight characters' motion sets, and clears the two shared sets' counts |
-| `load_model_materials` | The model's materials, each given a material id; their textures by the model's own texture list (tex) or by number from the texture base (gAssetKeyBase), else ... |
-| `load_model_parts` | The model's parts: their materials (state commands 0x3A on), lighting blocks and packets |
-| `write_part_render_commands` | A part's render block (a mesh's 0x48 bytes, plAMOGetModelAttribute) as drawing state commands |
+| `release_char_motion_stores` | Lets go of the eight characters' motion sets |
+| `release_extra_motion_stores` | Lets go of the ten extra motion sets |
+| `release_motion_store_pairs` | Lets go of the six enemy motion banks |
+| `release_scene_motion_resources` | While a message plays (msgPlaying): frees the motion of each of the 16 scene characters (0x11A0 bytes each) and the three scene motion tables |
+| `release_all_motion_handles` | Frees a 0x640-motion list |
+| `MotionSet_FreePart` | Frees one part of a motion set |
+| `release_char_motion_subranges` | Frees the motions and clears the index entries that motion family mode uses in a motion set (by D_00216910's ranges) |
+| `release_motion_resource_family` | Frees one motion family in the player's and the shared motion set |
+| `release_motion_family0` | Frees motion family 0 and marks the player's motions not loaded |
+| `release_motion_families_one_and_two` | Frees motion family 1 |
+| `release_all_char_motion_families` | Frees every motion family, clears the player's and the shared sets' counts, and lets go of the eight characters' sets |
+| `load_model_materials` | Sets up a model's materials from its file: each gets a free material, its three colours and shine |
+| `load_model_parts` | Sets up a model's parts from its file: each part's materials, its drawing settings and its packet group (the drawing commands built from its mesh) |
+| `write_part_render_commands` | Turns a part's drawing settings (0x48 bytes from the file, plAMOGetModelAttribute) into drawing states: material, shine, fog, lighting, fade, texture scroll, ... |
 
 ### [gameinit.c](gameinit.c)
 
@@ -329,75 +329,75 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `clamp_saved_options` | Puts each saved option back in range: an invalid button layout, sound or vibration flag, volume, screen offset or brightness is reset |
-| `reset_saved_settings` | Resets the settings block that the save keeps to its defaults |
+| `clamp_saved_options` | Puts each option back in range after loading a save, so a damaged save cannot break the game: a button layout past 5, a volume past 7, a screen shift past 10 ... |
+| `reset_saved_settings` | Puts the settings the save keeps back to their defaults (D_00231B30: stereo, both volumes 7, button layout 0, vibration on, brightness 0x80, no screen shift) |
 | `func_001B6970` | Does nothing (left empty in the release) |
-| `func_001B6990` | An empty function (File 1's copy) |
-| `store_screen_adjust` | Stores two display values, the second with its lowest bit cleared |
-| `set_screen_adjust` | Moves the picture by the screen adjustment x, y: it only passes them to store_screen_adjust |
-| `set_sound_effect_volume` | Sound effect master volume (ch -1) or one channel's; volume 0 mutes everything |
-| `queue_sdr_toggle_command_42` | Sets the sound driver's output mode: stereo when mono is 0, mono otherwise |
-| `forward_stream_parameter_and_return_zero` | Passes the mono switch (1 mono, 0 stereo) on to the music stream library; returns 0 |
-| `apply_stereo_mono_option` | Applies the stereo or mono option to the sound driver and to the music streams |
-| `set_stream_channel_max_level` | Sets the output volume of music stream channel n from the volume table and lowers its current level to the new maximum when it is above it |
+| `func_001B6990` | Does nothing (File 1's copy; File 2 has it in not_sorted_yet/stubs_f2.c as func_001B7A80) |
+| `store_screen_adjust` | Keeps the screen shift for the display: x as given, y made even (its lowest bit cleared) |
+| `set_screen_adjust` | Moves the picture by the screen shift from the OPTIONS menu (x, y); it passes them to store_screen_adjust |
+| `set_sound_effect_volume` | Sets the sound effects' volume: the master volume (ch -1) or one channel's |
+| `queue_sdr_toggle_command_42` | Sets the sound driver to stereo (mono 0) or mono (mono 1) |
+| `forward_stream_parameter_and_return_zero` | Sets the music streams to mono (1) or stereo (0) |
+| `apply_stereo_mono_option` | Applies the OPTIONS menu's stereo or mono setting to the sound effects and to the streams |
+| `set_stream_channel_max_level` | Sets stream n's loudest level (vol 0 to 127, through the volume table gStreamVolumeLevels, in tenths of a decibel) and lowers its current level to it when it ... |
 | `apply_se_volume` | Sets the voice and sound streams (1 and 2) to the sound effect volume (0 to 7) from the OPTIONS menu |
-| `apply_bgm_volume` | Sets the music volume (0 to 7) from the OPTIONS menu: the music stream (0), and (File 2 only) the sound effects' master gain |
-| `apply_saved_effect_gain` | Sets the sound effects' master gain from the saved effect volume and clears the room sound records |
-| `clear_all_four_room_sound_work_records` | Clears the four room sound records |
-| `start_session_options` | Starts a game's options from the saved ones: copies them in, puts each in range, and applies the screen's place, the stereo or mono setting and the volumes |
-| `apply_saved_options` | Takes the saved options into the running ones and applies the screen position and volumes |
-| `stop_three_stream_channels` | Stops the three sound streams (music, voices, sounds) that are playing |
-| `init_audio_streams` | Sets up the three ADX audio streams and their buffers; stops them and returns -1 when they were already set up |
+| `apply_bgm_volume` | Sets the music volume (0 to 7) from the OPTIONS menu: the music stream (0) and the sound effects' master volume |
+| `apply_saved_effect_gain` | Sets the sound effects' master volume from the effect volume in the options, and clears the room sound records |
+| `clear_all_four_room_sound_work_records` | Clears the four room sound records (the sounds placed in the room, gRoomSounds) |
+| `start_session_options` | Sets up the running options for a new game |
+| `apply_saved_options` | Takes the saved settings into the running options and applies the screen shift, stereo or mono and both volumes |
+| `stop_three_stream_channels` | Stops the three sound streams (music, voices, sounds) |
+| `init_audio_streams` | Sets up the three ADX sound streams |
 | `pause_ADXT_channel` | Pauses stream n |
-| `stop_stream_channel` | Stops music stream channel n and clears its paused flag |
-| `Stream_StopChannel` | Lets go of stream n |
-| `set_stream_channel_level` | Sets stream n's volume now (vol 0-127, scaled by its set volume), stopping any fade |
-| `arm_stream_start_wait` | The next start of stream n waits for release_stream_start_wait |
-| `release_stream_start_wait` | Lets stream n play, at its set volume |
-| `prepare_stream_channel_afs_start` | Starts an ADX file on stream n, paused until conditionally_release_stream_start_wait: by name from partition 3, or (byId) file `file` of partition ptid (0 if ... |
-| `query_stream_channel_start_ready` | Whether stream n is ready to start (1 when there's nothing to wait for) |
-| `conditionally_release_stream_start_wait` | Starts stream n playing |
-| `select_stream_backend_afs_entry_by_name` | Queues the AFS file name on ADXT slot (partition 3) unless sound is off (disabled_feature_query_zero(14)) |
-| `configure_stream_channel_level_ramp` | Fades stream n's volume to limit (at most its set volume) over the given frames |
-| `test_stream_channel_ramp_nonzero` | Whether stream n is fading |
-| `get_session_mode_byte` | Returns the session mode that the options hold |
-| `is_session_submode_1_or_2` | Answers 1 when the session's sub-mode (gOptions.unk3B) is 1 or 2, else 0 |
-| `is_session_offline` | Answers 1 for an offline game (SINGLE.BIN loaded), 0 online |
-| `is_locally_controlled_actor` | Whether player o is played here: offline the first (the others are partners), online ours |
-| `is_secondary_actor_in_mode_zero` | Whether o (type 0) is a character other than the first while offline |
-| `run_pending_player_resets` | The players whose reset is pending: offline all of them, online ours |
-| `Session_SendMessage` | Sends a message to the others (offline: to the partners' code) |
-| `announce_own_player_left_room` | Tells the other consoles that this console's player is leaving its room, through the overlay for the session mode (offline: the single-player handler, which ... |
-| `is_session_up` | The session is up (always, outside the network modes) |
-| `is_player_in_session` | Player i is in the session |
-| `get_first_room_owner` | Which player is in room (-1: nobody; outside the network modes, us when it's ours) |
-| `route_session_op_8101D0_or_811BB0` | Hands a call to the loaded game mode's overlay |
-| `route_session_op_810200_or_811DE0` | Once a frame: the game mode overlay's work |
-| `route_session_op_810840_or_812920` | Once a frame, after the game's work: the game mode overlay's |
-| `invoke_overlay_810F40_in_mode1` | Calls the overlay's entry at 0x820F30 when the session mode is 1 |
-| `route_session_op_two_zero_args` | A player is in the room now |
-| `route_session_op_810AC0_or_812B80` | Calls the overlay entry for the session mode (0: 0x820AA0, 1: 0x8229C0); modes 2 and 3 do nothing |
-| `unpause_three_nonnull_stream_channels` | Unpauses the three ADXT streams that are open |
-| `service_stream_volume_ramps` | Volume fades of the three ADX streams, once a frame |
-| `random_number` | Random numbers: 0 the game seed as is, 1 and 3 the next number from each generator (x \* 176 mod 65363), 2 a byte the game keeps |
-| `query_stream_channel` | What stream n is doing: 0 its ADXT status, 1 its volume, 2 / 3 two more of its handle's, 4 whether it's in use |
-| `request_stream_or_prior_transition` | Plays music `bgm` on stream n; if it's already playing (paused), fades it back in |
-| `start_ADXT_archive_member` | Starts file `fid` of partition ptid (0 if negative) on stream n at its set volume |
-| `start_named_AFS_member` | Starts stream n on file name from the voice archive's partition 3, paused (nothing for stream 0 while slot 10 is playing, or any while slot 14 is) |
-| `request_actor_voice_stream` | Says voice clip id for o on stream 2 (its character's archive, 5 for any but players), at the volume its distance gives (table 1); -1 if there's none or the ... |
+| `stop_stream_channel` | Stops stream n and clears its paused mark (File 2 also its "started" mark) |
+| `Stream_StopChannel` | Ends stream n's seamless playlist and stops it (not while debug switch 0xE, streams off, is on; always off) |
+| `set_stream_channel_level` | Sets stream n's volume now and stops any fade |
+| `arm_stream_start_wait` | Makes the next start of stream n wait (it loads but does not play) until release_stream_start_wait |
+| `release_stream_start_wait` | Lets stream n play, at its loudest level |
+| `prepare_stream_channel_afs_start` | Starts an ADX file on stream n, held until conditionally_release_stream_start_wait |
+| `query_stream_channel_start_ready` | Says whether stream n is ready to play: 1 ready or nothing to wait for, else CRI's answer |
+| `conditionally_release_stream_start_wait` | Lets stream n play, when it exists |
+| `select_stream_backend_afs_entry_by_name` | Adds the file name (from the sound archive, partition 3) to stream slot's seamless playlist |
+| `configure_stream_channel_level_ramp` | Starts a fade of stream n's volume to limit (at most its loudest level) over the given frames |
+| `test_stream_channel_ramp_nonzero` | Says whether stream n is fading: 1 yes, 0 no |
+| `get_session_mode_byte` | Gives the game's session mode: 0 offline, 1 online (2 and 3 are other modes) |
+| `is_session_submode_1_or_2` | Says whether the session's sub-mode (gOptions.unk3B) is 1 or 2: 1 yes, 0 no |
+| `is_session_offline` | Says whether the game is offline (SINGLE.BIN loaded): 1 offline, 0 online |
+| `is_locally_controlled_actor` | Says whether player o is played on this console: offline the first character (the others are partners), online our own |
+| `is_secondary_actor_in_mode_zero` | Says whether o is an offline partner: a player character other than the first while offline |
+| `run_pending_player_resets` | Runs the player resets that are waiting: offline every character's, online only ours |
+| `Session_SendMessage` | Sends a message to the other players through the loaded game mode program: SINGLE.BIN offline, NETAQ.BIN online |
+| `announce_own_player_left_room` | Tells the other consoles that this console's player is leaving its room (message 4, sub-type 1), through the game mode program |
+| `is_session_up` | Says whether the session is running, from the game mode program |
+| `is_player_in_session` | Says whether player i is in the session, from the game mode program |
+| `get_first_room_owner` | Gives the player who is in room (its first player), or -1 when nobody is, from the game mode program |
+| `route_session_op_8101D0_or_811BB0` | Starts the game mode program's session (offline: func_008201D0; online: func_00821B50) |
+| `route_session_op_810200_or_811DE0` | Runs the game mode program's frame work before the game's (offline: not while the map is open) |
+| `route_session_op_810840_or_812920` | Runs the game mode program's frame work after the game's (offline: not while the map is open; it sends what the frame collected) |
+| `invoke_overlay_810F40_in_mode1` | Online only: calls NETAQ.BIN's entry func_00820F30 |
+| `route_session_op_two_zero_args` | Tells the game mode program that player is in the room now (the enter message) |
+| `route_session_op_810AC0_or_812B80` | Calls the game mode program's entry (offline func_00820AA0, online func_008229C0) |
+| `unpause_three_nonnull_stream_channels` | Unpauses every stream that exists |
+| `service_stream_volume_ramps` | Runs the streams' volume fades |
+| `random_number` | Gives a random number |
+| `query_stream_channel` | Tells what stream n is doing |
+| `request_stream_or_prior_transition` | Plays music bgm on stream n |
+| `start_ADXT_archive_member` | Starts file fid of partition ptid (0 when negative) on stream n, at its loudest level |
+| `start_named_AFS_member` | Starts stream n on the named file from the sound archive (partition 3), at its loudest level |
+| `request_actor_voice_stream` | Plays voice clip id for character o on stream 2, at the volume its distance gives (falloff table 1) |
 | `clear_voice_archive_slot_bytes` | Clears the five bytes that say which voice archives are loaded |
-| `start_owned_e3_mix_adx_on_channel_zero` | Starts the stream for an event on the BGM stream (paused until it is ready) |
-| `load_voice_archive_slot` | Player p's voice archive (the name it builds is left unused) |
-| `set_object_pad` | Hands character obj the pad (controller) number pad |
-| `Players_AssignPads` | Each character in the game is handed its pad |
-| `compute_placed_sound_volume_pan` | A placed sound's volume (from tbl, one entry per 300 units, eased between) and pan (from where pos is on screen) as the camera hears it: 0 when out of range ... |
-| `service_room_sound_spatial` | Runs one positional room sound: plays it and adjusts its volume and pan as the player moves |
-| `restore_channel_level_and_unpause` | Resets stream n's volume level and takes it out of the paused state |
-| `announce_player_left_room` | Tells the other consoles that a player (0-3) is leaving its room, through the overlay for the session mode (the same message as above, but sent whichever ... |
-| `test_first_room_owner_by_session_mode` | Asks the overlay for the session mode whether the player is the first room owner; modes 2 and 3 answer 1 |
-| `test_any_room_owner_by_session_mode` | Asks the overlay for the session mode whether the player owns any room; modes 2 and 3 answer 1 |
-| `Options_CopyToSave` | Copies the current settings the save keeps (sound, volumes, buttons, vibration, brightness, screen position) from gOptions into gSavedOptions, ready to be saved |
-| `restart_stream_backend` | Restarts stream n's playlist from its files, seamless, at its target volume |
+| `start_owned_e3_mix_adx_on_channel_zero` | Starts the event music file (D_00231B18) on the music stream, held until it is let go (conditionally_release_stream_start_wait) |
+| `load_voice_archive_slot` | Loads player's voice archive kind; notes kind + 1 for the player when it loaded, else 0 |
+| `set_object_pad` | Gives character obj the controller (pad) number pad |
+| `Players_AssignPads` | Gives each active character a controller, in order, from the connected pads |
+| `compute_placed_sound_volume_pan` | Works out how a sound at pos sounds to the camera |
+| `service_room_sound_spatial` | Runs one sound placed in the room: starts it, then each frame follows the camera's distance and side, easing the volume and pan over 4 frames |
+| `restore_channel_level_and_unpause` | Puts stream n's volume back to its kept level and unpauses it |
+| `announce_player_left_room` | Tells the other consoles that a player (0 to 3) is leaving its room (the same message as announce_own_player_left_room, but for any player), through the game ... |
+| `test_first_room_owner_by_session_mode` | Says whether player is the first player in their room, from the game mode program |
+| `test_any_room_owner_by_session_mode` | Says whether player is in the current room, from the game mode program |
+| `Options_CopyToSave` | Copies the settings the save keeps (sound, volumes, buttons, vibration, brightness, screen shift) from the running options into gSavedOptions, ready to be saved |
+| `restart_stream_backend` | Starts stream n's seamless playlist from its first file, at its loudest level (not while debug switch 0xE is on) |
 
 ### [room_links_f2.c](room_links_f2.c)
 

@@ -1,16 +1,13 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libusbkb > usbkb_10_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/usbkb_6.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define D_004F5780 USBKB
-#define D_004F58C0 RDATA
 
-extern unsigned char D_004F58C0[];
+extern unsigned char RDATA[];
 
 typedef struct { int led; int mkey; int len; unsigned short keycode[62]; } KbData;
 
@@ -20,7 +17,7 @@ typedef struct { int f0; int f4; int f8; int raw; KbRep rep; } KbEnt;
 
 typedef struct { int f0; KbEnt* ents; KbData cur; int mode; int idx; KbData* out; } KbCtx;
 
-extern KbCtx D_004F5780;
+extern KbCtx USBKB;
 
 extern int clear_repbuf(int i);
 
@@ -40,9 +37,9 @@ extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, uns
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
 int SetResult_Read(void)  {
-    unsigned char* raw = D_004F58C0;
-    KbData* out = D_004F5780.out;
-    KbEnt* e = &D_004F5780.ents[D_004F5780.idx];
+    unsigned char* raw = RDATA;
+    KbData* out = USBKB.out;
+    KbEnt* e = &USBKB.ents[USBKB.idx];
     KbRep* q = &e->rep;
     KbData tmp;
     unsigned short buf[64];
@@ -69,7 +66,7 @@ int SetResult_Read(void)  {
                 out->keycode[0] = 0;
                 out->len = 1;
             }
-            cnv_keycode(D_004F5780.idx, out->mkey, out->led, out->len, out->keycode, out->keycode);
+            cnv_keycode(USBKB.idx, out->mkey, out->led, out->len, out->keycode, out->keycode);
         }
         return 0;
     }
@@ -81,28 +78,28 @@ int SetResult_Read(void)  {
     case 1:
         if (q->cnt >= q->delay) {
             q->cnt = 0;
-            clear_repbuf(D_004F5780.idx);
-            if (q->delay >= 2) push_repbuf(D_004F5780.idx, 0);
-            push_repbuf(D_004F5780.idx, q->last);
-            if (q->interval >= 2) push_repbuf(D_004F5780.idx, 0);
+            clear_repbuf(USBKB.idx);
+            if (q->delay >= 2) push_repbuf(USBKB.idx, 0);
+            push_repbuf(USBKB.idx, q->last);
+            if (q->interval >= 2) push_repbuf(USBKB.idx, 0);
             q->state = 2;
         }
         break;
     case 2:
         if (q->cnt >= q->interval) {
             q->cnt = 0;
-            push_repbuf(D_004F5780.idx, q->last);
-            if (q->interval >= 2) push_repbuf(D_004F5780.idx, 0);
+            push_repbuf(USBKB.idx, q->last);
+            if (q->interval >= 2) push_repbuf(USBKB.idx, 0);
         }
         break;
     }
     /* Step 4. The driver has nothing new. If a repeated key is queued, report it; otherwise report no keys. */
     if (raw[1] == 0) {
-        if (pop_repbuf(D_004F5780.idx, &key) == 0) {
+        if (pop_repbuf(USBKB.idx, &key) == 0) {
             out->len = 1;
             out->keycode[0] = key;
-            out->led = D_004F5780.cur.led;
-            out->mkey = D_004F5780.cur.mkey;
+            out->led = USBKB.cur.led;
+            out->mkey = USBKB.cur.mkey;
         } else {
             out->len = 0;
         }
@@ -123,9 +120,9 @@ int SetResult_Read(void)  {
         if (raw[i + 4]) tmp.keycode[n++] = raw[i + 4];
     }
     tmp.len = n;
-    clear_repbuf(D_004F5780.idx);
+    clear_repbuf(USBKB.idx);
     /* No key held, or the modifier keys changed: report "nothing" and stop repeating. */
-    if (tmp.keycode[0] == 0 || tmp.mkey != D_004F5780.cur.mkey) {
+    if (tmp.keycode[0] == 0 || tmp.mkey != USBKB.cur.mkey) {
         out->keycode[0] = 0;
         out->len = 1;
         q->last = 0;
@@ -134,13 +131,13 @@ int SetResult_Read(void)  {
         q->state = 0;
     /* Otherwise report only the keys that were not already held last time, turned into characters. */
     } else {
-        if (D_004F5780.cur.keycode[0]) {
+        if (USBKB.cur.keycode[0]) {
             k = 0;
             for (i = 0; i < tmp.len; i++) {
-                for (j = 0; j < D_004F5780.cur.len; j++) {
-                    if (tmp.keycode[i] == D_004F5780.cur.keycode[j]) break;
+                for (j = 0; j < USBKB.cur.len; j++) {
+                    if (tmp.keycode[i] == USBKB.cur.keycode[j]) break;
                 }
-                if (j == D_004F5780.cur.len) out->keycode[k++] = tmp.keycode[i];
+                if (j == USBKB.cur.len) out->keycode[k++] = tmp.keycode[i];
             }
             out->len = k;
         } else {
@@ -149,14 +146,14 @@ int SetResult_Read(void)  {
         }
         out->led = tmp.led;
         out->mkey = tmp.mkey;
-        cnv_keycode(D_004F5780.idx, out->mkey, out->led, out->len, out->keycode, out->keycode);
+        cnv_keycode(USBKB.idx, out->mkey, out->led, out->len, out->keycode, out->keycode);
         /* A new key starts the repeat timer for that key. With no new key, check the repeating key is still held; if
            not, stop repeating. */
         if (out->len > 0) {
             q->last = out->keycode[out->len - 1];
             if (q->delay > 0 && q->interval > 0) q->state = 1;
         } else {
-            cnv_keycode(D_004F5780.idx, tmp.mkey, tmp.led, tmp.len, tmp.keycode, buf);
+            cnv_keycode(USBKB.idx, tmp.mkey, tmp.led, tmp.len, tmp.keycode, buf);
             for (i = 0; i < tmp.len; i++) {
                 if (buf[i] == q->last) break;
             }
@@ -171,7 +168,7 @@ int SetResult_Read(void)  {
     }
     /* Remember this report for next time. */
     s = (unsigned char*)&tmp;
-    d = (unsigned char*)&D_004F5780.cur;
+    d = (unsigned char*)&USBKB.cur;
     for (i = 0; i < sizeof(KbData); i++) *d++ = *s++;
     return 0;
 }

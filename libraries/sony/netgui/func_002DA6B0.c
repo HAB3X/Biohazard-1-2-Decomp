@@ -9,7 +9,6 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
-#define func_002DA6B0 sceNetcnfifSetLatestEntry
 #define func_002DB028 sce_call_rpc
 #include "netgui/netcnf_string_request.h"
 
@@ -17,7 +16,7 @@
    the entry's name. Out: the request's result.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-// src: PES6 src/sdk/netcnfif/func_002DA6B0.c func_002DA6B0
-s32 func_002DA6B0(const char *first, s32 setting, const char *second) {
+// src: PES6 src/sdk/netcnfif/sceNetcnfifSetLatestEntry.c sceNetcnfifSetLatestEntry
+s32 sceNetcnfifSetLatestEntry(const char *first, s32 setting, const char *second) {
     return sendNetcnfStringRequest(first, setting, second, 6);
 }

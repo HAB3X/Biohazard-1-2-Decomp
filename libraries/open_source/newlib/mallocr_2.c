@@ -1,18 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > mallocr_2.c */
 /* From Kingdom Hearts' decomp (ShayVD/kh1-decomp, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libc/mallocr.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_0046A9D0 __malloc_av_
-#define D_0046ADE0 __malloc_top_pad
-#define D_0046ADE8 __malloc_sbrk_base
-#define D_0046ADF0 __malloc_max_sbrked_mem
-#define D_0046ADF8 __malloc_max_total_mem
-#define D_0046AE00 __malloc_current_mallinfo
 #include "libc/reent_3.h"
 #define INTERNAL_SIZE_T size_t
 #define Void_t void
@@ -52,15 +45,15 @@ typedef struct malloc_chunk *mchunkptr;
 
 typedef struct malloc_chunk *mbinptr;
 
-extern mbinptr D_0046A9D0[NAV * 2 + 2];
+extern mbinptr __malloc_av_[NAV * 2 + 2];
 
-extern unsigned long D_0046ADE0;
+extern unsigned long __malloc_top_pad;
 
-extern char *D_0046ADE8;
+extern char *__malloc_sbrk_base;
 
-extern unsigned long D_0046ADF0;
+extern unsigned long __malloc_max_sbrked_mem;
 
-extern unsigned long D_0046ADF8;
+extern unsigned long __malloc_max_total_mem;
 
 extern struct mallinfo {
     int arena;     
@@ -75,14 +68,14 @@ extern struct mallinfo {
     int keepcost;  
 };
 
-extern struct mallinfo D_0046AE00;
+extern struct mallinfo __malloc_current_mallinfo;
 
-#define av_ D_0046A9D0
-#define top_pad D_0046ADE0
-#define sbrk_base D_0046ADE8
-#define max_sbrked_mem D_0046ADF0
-#define max_total_mem D_0046ADF8
-#define current_mallinfo D_0046AE00
+#define av_ __malloc_av_
+#define top_pad __malloc_top_pad
+#define sbrk_base __malloc_sbrk_base
+#define max_sbrked_mem __malloc_max_sbrked_mem
+#define max_total_mem __malloc_max_total_mem
+#define current_mallinfo __malloc_current_mallinfo
 #define sbrked_mem current_mallinfo.arena
 #define bin_at(i) ((mbinptr) ((char *) &(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
 #define top (bin_at(0)->fd)            /* The topmost chunk */

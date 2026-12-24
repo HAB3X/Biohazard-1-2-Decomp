@@ -49,7 +49,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_0013F7B0.gcc.c](obj_0013F7B0.gcc.c) | Both games | `ADXAMP_GetFrmLen`, `ADXAMP_SetFrmPrd`, `ADXAMP_GetFrmPrd` |
 | [obj_0014A3E0.gcc.c](obj_0014A3E0.gcc.c) | Both games | `SFX_SetColAdj`, `SFX_GetColAdj` |
 | [obj_0014A8A0.gcc.c](obj_0014A8A0.gcc.c) | Both games | `ADXSJD_SetTrapDtLen`, `ADXSJD_GetTrapDtLen`, `ADXSJD_GetFormat`, `ADXSJD_GetSfreq` |
-| [obj_0014AAA0.gcc.c](obj_0014AAA0.gcc.c) | Both games | `ADXSJD_GetSpsdInfo`, `ADXSJD_TakeSnapshot`, `func_0012D7A8` |
+| [obj_0014AAA0.gcc.c](obj_0014AAA0.gcc.c) | Both games | `ADXSJD_GetSpsdInfo`, `ADXSJD_TakeSnapshot`, `ADXKEY_NopFunc` |
 | [obj_0014AAA0.gcc_1.c](obj_0014AAA0.gcc_1.c) | Both games | `ADXSJD_RestoreSnapshot` |
 | [obj_0014CE50.gcc.c](obj_0014CE50.gcc.c) | Both games | `ADXSJE_SetLpStartOfst` |
 | [obj_0014DA70.gcc_f1.c](obj_0014DA70.gcc_f1.c) | File 1 only | `ADXSTM_EntryErrFunc` |
@@ -80,7 +80,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_00145A80.gcc_7.c](obj_00145A80.gcc_7.c) | Both games | `MEM_CopySq8` |
 | [obj_00145A80.gcc_8.c](obj_00145A80.gcc_8.c) | Both games | `MEM_CopySq32` |
 | [obj_00145A80.gcc_9.c](obj_00145A80.gcc_9.c) | Both games | `MWSFD_SetCcirFx` |
-| [obj_00145A80.gcc_11_f1.c](obj_00145A80.gcc_11_f1.c) | File 1 only | `func_00145E38` |
+| [obj_00145A80.gcc_11_f1.c](obj_00145A80.gcc_11_f1.c) | File 1 only | `func_001865E0` |
 | [obj_00145A80.gcc_12_f1.c](obj_00145A80.gcc_12_f1.c) | File 1 only | `delegate_libmc2_card_geometry_probe` |
 | [obj_00145A80.gcc_13_f1.c](obj_00145A80.gcc_13_f1.c) | File 1 only | `delegate_libmc2_card_device_status_query` |
 | [obj_00145A80.gcc_14_f1.c](obj_00145A80.gcc_14_f1.c) | File 1 only | `delegate_libmc2_single_cluster_read_through_bulk_cache` |
@@ -130,8 +130,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_00190910.gcc_3.c](obj_00190910.gcc_3.c) | Both games | `SFUO_AddRead` |
 | [obj_00193240.gcc.c](obj_00193240.gcc.c) | Both games | `SFX_SetOutZoffset`, `SFXSET_SetTblPtn`, `AHXSJD_GetTrapDtLen` |
 | [obj_00193510.gcc.c](obj_00193510.gcc.c) | Both games | `SFXSUD_Finish` |
-| [rofs_state_8a80_f2.c](rofs_state_8a80_f2.c) | File 2 only | `func_001241A0` |
-| [rofs_state_8a80_1_f2.c](rofs_state_8a80_1_f2.c) | File 2 only | `func_0012D748` |
 | [run6_lib_sfxcnv_f2.c](run6_lib_sfxcnv_f2.c) | File 2 only | `sfxcnv_MakeTable` |
 | [sfadx_f2.c](sfadx_f2.c) | File 2 only | `sfadxt_RingAddRead` |
 | [sfadx_scan2.c](sfadx_scan2.c) | Both games | `sfadxt_HeadDecCallBack`, `sfadxt_GetTermSrc`, `sfadxt_GetTermDst`, `sfadxt_SetTermDst`, `sfadxt_DoPause` and 1 more |

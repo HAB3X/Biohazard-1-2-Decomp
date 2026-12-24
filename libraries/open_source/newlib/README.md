@@ -39,17 +39,17 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 | [findfp_0_std.c](findfp_0_std.c) | Both games | `std` |
 | [freer.c](freer.c) | Both games | `_malloc_trim_r` |
 | [fstatr_f2.c](fstatr_f2.c) | File 2 only | `_fstat_r` |
-| [func_0011D310.c](func_0011D310.c) | Both games | `func_0011D310` |
+| [func_0011D310.c](func_0011D310.c) | Both games | `modff` |
 | [func_0011D310_f2.c](func_0011D310_f2.c) | File 2 only | `modff` |
-| [func_00120F38.c](func_00120F38.c) | Both games | `func_00120F38`, `Double_IsNaN`, `Libc_Atanf`, `func_00121648`, `Libc_Cosf` and 2 more |
-| [func_00120F38_f2.c](func_00120F38_f2.c) | File 2 only | `func_00120F38`, `Double_IsNaN`, `Libc_Atanf`, `func_00121648`, `Libc_Cosf` and 2 more |
+| [func_00120F38.c](func_00120F38.c) | Both games | `isinf`, `Double_IsNaN`, `Libc_Atanf`, `copysignf`, `Libc_Cosf` and 2 more |
+| [func_00120F38_f2.c](func_00120F38_f2.c) | File 2 only | `isinf`, `Double_IsNaN`, `Libc_Atanf`, `copysignf`, `Libc_Cosf` and 2 more |
 | [fvwrite.c](fvwrite.c) | Both games |  |
 | [getenv.c](getenv.c) | Both games | `_findenv`, `getenv` |
 | [getenv_r.c](getenv_r.c) | Both games | `_findenv_r`, `_getenv_r` |
 | [libc.c](libc.c) | Both games | `__env_lock`, `__errno` |
 | [libc_1.c](libc_1.c) | Both games | `__env_unlock` |
 | [libc_11_f2.c](libc_11_f2.c) | File 2 only | `strtok` |
-| [libc_12AC90.c](libc_12AC90.c) | Both games | `func_0012AC90` |
+| [libc_12AC90.c](libc_12AC90.c) | Both games | `strtok_r` |
 | [libc_12DD18.c](libc_12DD18.c) | Both games | `Libc_Vsprintf`, `vsprintf_r`, `Newlib_WriteR`, `__swsetup` |
 | [libc_123AE0.c](libc_123AE0.c) | Both games | `Newlib_FopenR` |
 | [libc_123BE8.c](libc_123BE8.c) | Both games | `fread`, `_free_r` |
@@ -79,8 +79,8 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 | [mprec.c](mprec.c) | Both games | `_ulp` |
 | [mprec_2.c](mprec_2.c) | Both games |  |
 | [newlib_2.c](newlib_2.c) | Both games |  |
-| [newlib_8.c](newlib_8.c) | Both games | `func_0019F6E8` |
-| [newlib_fclose_0011B380.c](newlib_fclose_0011B380.c) | Both games | `func_0011B380` |
+| [newlib_8.c](newlib_8.c) | Both games | `__svfscanf` |
+| [newlib_fclose_0011B380.c](newlib_fclose_0011B380.c) | Both games | `fclose` |
 | [printf.c](printf.c) | Both games | `_printf_r`, `printf` |
 | [qsort.c](qsort.c) | Both games | `swapfunc`, `med3`, `qsort` |
 | [rand.c](rand.c) | Both games | `srand` |

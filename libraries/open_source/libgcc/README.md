@@ -28,7 +28,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [libgcc_11E950_1.c](libgcc_11E950_1.c) | Both games | `Math_RemPio2` |
 | [libgcc_11FBF8.c](libgcc_11FBF8.c) | Both games | `Math_CosKernel`, `Math_SinKernel` |
 | [libgcc_119F58.c](libgcc_119F58.c) | Both games | `__muldi3` |
-| [libgcc_port.c](libgcc_port.c) | Both games | `func_0011BA88` |
+| [libgcc_port.c](libgcc_port.c) | Both games | `__fixdfdi` |
 | [moddi3.c](moddi3.c) | Both games | `__moddi3` |
 | [run6_donor_fixunssfdi.c](run6_donor_fixunssfdi.c) | Both games | `__fixunssfdi` |
 

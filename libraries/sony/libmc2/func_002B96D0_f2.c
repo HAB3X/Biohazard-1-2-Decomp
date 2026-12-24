@@ -1,26 +1,22 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libmc2 > func_002B96D0_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B96D0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define D_00513DC0 D_00278400
 #define _sceMcFatGetNextClust func_00182B88
 #define _sceMcFatReadFile func_001856C8
 #define _sceMcFatSearchFile func_00184320
-#define func_002B8188 func_00183FA0
 #define func_002B8188b func_00184048
-#define func_002BB2D0 func_00187390
 /* _sceMcFatReadFile: libmc2 file read (read len bytes at off from path into buf). */
 typedef struct { unsigned short mode; unsigned short pad; int size; int f8; int fC; int cl; char pad2[0x1EC]; } MC2Dirent;
-extern char D_00513DC0[];
+extern char D_00278400[];
 extern void *memcpy(void *, const void *, unsigned int);
-extern int func_002B8188(int);
+extern int func_00183FA0(int);
 extern int func_002B8188b(int, char *, char *);
 extern int _sceMcFatSearchFile(int, char *, MC2Dirent *, int *, int *);
-extern int func_002BB2D0(int, void *, unsigned int, int);
+extern int func_00187390(int, void *, unsigned int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
 /* Reads part of a file from a memory card. This is the worker behind loading a save.
@@ -40,7 +36,7 @@ int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len) {
     unsigned int cl;
 
     /* Step 1. The card must be usable. Turn the path into a full one and find the file. */
-    r = func_002B8188(idx);
+    r = func_00183FA0(idx);
     if (r) {
         return r;
     }
@@ -78,17 +74,17 @@ int _sceMcFatReadFile(int idx, char *path, char *buf, int off, int len) {
     total = len;
     while (len) {
         if (off < 0x400) {
-            err = func_002BB2D0(idx, D_00513DC0, cl, 1);
+            err = func_00187390(idx, D_00278400, cl, 1);
             if (!err) {
                 return 0x8101006F;
             }
             if (0x400 - off < len) {
-                memcpy(buf, D_00513DC0 + off, 0x400 - off);
+                memcpy(buf, D_00278400 + off, 0x400 - off);
                 buf += 0x400 - off;
                 len += off - 0x400;
                 off = 0;
             } else {
-                memcpy(buf, D_00513DC0 + off, len);
+                memcpy(buf, D_00278400 + off, len);
                 break;
             }
         }

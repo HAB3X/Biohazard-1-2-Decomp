@@ -1,9 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > libusbkb_1.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libusbkb.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -11,7 +10,6 @@
 #define data_001E41C0 USBKB
 #define data_001E4260 cdUsbKeybd
 #define data_001E4390 KeybdAtrb
-#define func_001BF600 vblank_e_handler
 
 typedef unsigned int u_int;
 
@@ -108,7 +106,7 @@ extern int EnableIntc(int);
 
 extern int sceUsbKbSync(int mode, int *result);
 
-int func_001BF600(int);
+int vblank_e_handler(int);
 
 extern UsbKbDev data_001E4390[];
 
@@ -196,7 +194,7 @@ int sceUsbKbInit(int *max)  {
 	}
 	data_001E41C0.old.len = 0;
 	/* Step 5. Listen for the screen-timing signal, which drives key repeat. */
-	if ((data_001E41C0.intc = AddIntcHandler(3, func_001BF600, -1)) < 0) {
+	if ((data_001E41C0.intc = AddIntcHandler(3, vblank_e_handler, -1)) < 0) {
 		DeleteSema(data_001CE5D8);
 		data_001CE5D8 = -1;
 		return -1;
@@ -209,4 +207,4 @@ int sceUsbKbGetInfo(UsbKbInfo *info);
 
 int sceUsbKbSync(int mode, int *result);
 
-int func_001BF600(int ca);
+int vblank_e_handler(int ca);

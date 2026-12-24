@@ -1,15 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > func_00192560.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00192438 sceGsGetGParam
-#define func_00192560 sceGsSetDefDispEnv
-#define func_0019DBD0 scePrintf
 
 typedef signed short s16;
 typedef unsigned short u16;
@@ -24,8 +19,8 @@ extern struct sceGsDispEnv {
     u64 display;
     u64 bgcolor;
 };
-extern void *func_00192438(void);
-extern int func_0019DBD0(const char *, ...);
+extern void *sceGsGetGParam(void);
+extern int scePrintf(const char *, ...);
 extern s32 checkModelVersion(void);
 typedef struct {
     s16 nSInterlace;
@@ -47,8 +42,8 @@ extern const char D_0021A248[];
    picture's place for NTSC, PAL or the 480-line progressive mode.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c func_00192560
-void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 width, s16 height,
+// src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/sceGsSetDefDispEnv.c sceGsSetDefDispEnv
+void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 width, s16 height,
                    s16 horizontal_offset, s16 vertical_offset) {
     enum { GS_FRAME_MODE_FIELD = 0 };
     GsVideoModeState *video_mode_state;
@@ -65,7 +60,7 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
     u64 progressive_width;
     /* Step 1. Get the current TV mode. For modes other than NTSC and PAL on a newer console, also read the
        screen-position adjustment kept in the console's settings; otherwise use none. */
-    video_mode_state = func_00192438();
+    video_mode_state = sceGsGetGParam();
     if ((!(((u32)(video_mode_state->wMode - 2)) < 2)) && (checkModelVersion() != 0)) {
         _GetGsDxDyOffset((s16)video_mode_state->wMode, &kernel_horizontal, &kernel_vertical,
                       &kernel_width, &kernel_height);
@@ -169,7 +164,7 @@ void func_00192560(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 wi
             (((u64)((s64)((width * 2) - 1))) << 32);
     /* Any other mode is not supported: print a message for developers. */
     } else {
-        func_0019DBD0(D_0021A248);
+        scePrintf(D_0021A248);
     }
     /* The colour shown outside the picture is black. */
     output->bgcolor = 0;

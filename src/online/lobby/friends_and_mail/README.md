@@ -104,54 +104,55 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `init_member_lookup_modal` | Starts the user search: clears its text, copies the friend data to the working list and builds the four-entry menu |
-| `UserSearch_RunMenu` | The user search's four-entry menu (pick a saved member, type an ID, send a message, find the member): confirm opens the chosen entry after 8 frames (the last ... |
-| `dispatch_saved_member_list` | Runs the saved member list's step: 0 sets it up, 1 moves through it, 2 takes the chosen member, 3 deletes it |
-| `init_saved_member_list` | Starts the saved member list: counts the saved names (up to 50) and builds its menu |
-| `dispatch_member_id_keyboard` | Runs the ID keyboard's step: 0 opens it, 1 reads it |
-| `init_member_id_keyboard` | Opens the soft keyboard for a member ID of 6 characters |
-| `MemberId_ReadKeyboard` | Reads the ID keyboard: when the ID is confirmed it looks it up in the saved list and copies that member's comment; either way it goes back to the menu and ... |
-| `MessageEntry_Run` | Runs the message entry's step: 0 builds its menu, 1 the three-way choice, 2 types the text, 3 the send question and request, 4 goes back to the menu |
-| `MessageEntry_BuildMenu` | Builds the message entry's three-entry menu with the cursor on the second entry |
-| `MessageEntry_AskSend` | The send question: asks yes or no; yes shows the sending message for 76 frames, sends the ID and text, waits for the answer and shows the result; no goes back ... |
-| `MemberMenu_Return` | Goes back to the four-entry menu with its cursor on the third entry |
-| `MemberSearch_Run` | Runs the member search's step: 0 shows the searching message, 1 waits for the answer, 2 ends the search, 3 shows an error |
-| `MemberSearch_Start` | Shows the searching message for 46 frames, then asks the server where the member is (UserSearch_RequestMember) |
-| `MemberSearch_WaitAnswer` | Waits for the search answer: a failure goes to the error step with a refusal sound, a result to the end step with its sound |
-| `MemberSearch_StartJoin` | The search found the member: moves on to the join phase (phase 6) |
-| `MemberSearch_ShowError` | Waits, shows the server's error message for 76 frames, then goes back to the menu |
-| `MemberJoin_Run` | Runs the join's step: 0 and 1 ask whether to follow the member, 2 shows the progress message, 3 sends the request, 4 waits for the answer, 5 shows a failure ... |
-| `MemberSearch_CanFollow` | Returns 1 when the member found stands on the same level as we do, in an area of kind 3 and in an area or floor other than ours, so that we can follow them |
-| `MemberSearch_AskJoin` | Starts the join question: builds its two-entry menu, a different one when we cannot follow the member |
-| `MemberJoin_MoveCursor` | Moves the join question's cursor; confirm on the first entry follows the member when we can (else a refusal sound), confirm on the second backs out to the ... |
-| `show_member_join_progress` | After a wait, shows the entering message for 46 frames |
-| `request_found_member_join` | After a wait, asks the server to enter the member's level, area and floor (UserSearch_RequestEnter) |
-| `poll_member_room_join_async_result` | Waits for the enter request's answer: a failure goes to the failure step, a success to the room check |
-| `validate_found_member_room` | Asks for the member's room details and checks its rules against this disc and scenario file, then waits up to 1,800 frames for the answer; any refusal shows a ... |
-| `RoomDetails_TakeAnswer` | Answer to the room details request: on success moves to the next step; on failure goes to the message step and shows the server's message |
-| `MemberEnter_TakeAreaAnswer` | Answer to the enter request: on success takes the level and area it gives, on failure goes to error screen mode 4 |
-| `UserSearch_IsIdLengthValid` | Returns 1 when the typed member ID is exactly 6 characters long |
-| `UserSearch_SendMessage` | Sends the typed message to the typed member ID (request 0x1C) and waits for the answer |
-| `MessageSend_TakeAnswer` | Answer to the send message request: records success or failure and, on failure, the server's message |
-| `UserSearch_RequestMember` | Asks the server where the member with the typed ID is (LobbyReq_SearchUser, request 0x1D) and waits for the answer |
-| `MemberSearch_TakeAnswer` | Answer to the member search: on success records the member's level, area, floor and message, on failure the server's message |
-| `UserSearch_RequestEnter` | Asks the server to enter the level, area and floor of the member found (LobbyReq_EnterLevels, request 0x1E) |
-| `MemberEnter_TakeAnswer` | Answer to the enter request: on success takes the level, area and floor it gives; on failure keeps the server's message |
-| `UserSearch_OpenMemberFloor` | Takes over the member's level, area and floor and opens the lobby front end for it: the floor list when the floor is zero, else the joined room |
-| `MatchEntry_Reset` | Clears the state of the match entry request |
-| `MatchEntry_Cancel` | Cancels our match entry (Lobby_AskMatchEntry with 0, request 0x17) once on screen 4 and waits for the answer; returns 1 when it worked, -1 when it failed, 2 ... |
-| `MatchEntry_Enter` | Enters the match (Lobby_AskMatchEntry with 1, request 0x16) once on screen 4 and waits for the answer; returns 1 when it worked, -1 when it failed, 2 when not ... |
-| `func_005B9610` | The answer to request 0x16: counts it, noting whether it worked |
-| `func_005B9680` | The answer to request 0x17, counted the same way |
-| `run_member_page` | Runs the member page: sets it up, then runs it until it ends and returns to the screen it was opened from |
-| `show_join_failure` | Shows the server's failure message after a wait, then goes back to the menu with its cursor on the fourth entry |
-| `MessageEntry_TypeText` | Types the message text (up to 96 characters) with the soft keyboard; confirming or cancelling closes it |
-| `RoomHeader_MakeWidgets` | Makes the room header's widgets from the list of its kind, which ends with a negative entry |
-| `navigate_saved_members` | Moves through the saved members; confirm takes the chosen one after 8 frames, cancel goes back to the menu |
-| `MessageEntry_Choose` | The message entry's three-way choice: the first entry sends (step 3), the second types the text (step 2), the third goes back (step 4); cancel jumps to the ... |
-| `apply_saved_member_selection` | After a short wait, takes the picked friend's ID and name, or goes on to the next step |
-| `service_member_lookup_modal` | Runs the user search: the first call clears its state, then its phases run until one returns -2, which returns to the screen the search was opened from |
-| `dispatch_member_lookup_phases` | Runs the user search's phase: 0 sets up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4 the message, 5 the search and 6 the join |
+| `get_member_lookup_async_result_byte` | Gives the answer to the last member request (search, enter or send): 0 still waiting, 1 failed, 2 done |
+| `init_member_lookup_modal` | Opens the user search, the lobby screen for finding another player by their member ID. It clears the last search's answer, copies the saved friend list to a ... |
+| `UserSearch_RunMenu` | The user search's menu |
+| `dispatch_saved_member_list` | Phase 2 of the user search: the list of saved members (friends) |
+| `init_saved_member_list` | Sets up the saved member list: counts the saved names (up to 50), puts the cursor on the first, and builds the list (none when no names are saved) |
+| `dispatch_member_id_keyboard` | Phase 3 of the user search: typing a member ID on the on-screen keyboard |
+| `init_member_id_keyboard` | Opens the on-screen keyboard for a member ID of exactly 6 characters, typed into w->memberId |
+| `MemberId_ReadKeyboard` | Reads the member ID keyboard each frame |
+| `MessageEntry_Run` | Phase 4 of the user search: writing a message to the member |
+| `MessageEntry_BuildMenu` | Builds the message screen's three-entry menu (send, type the text, back), with the cursor on the middle entry |
+| `MessageEntry_AskSend` | Asks "Send this message?" and, on yes, sends it |
+| `MemberMenu_Return` | Goes back from the message screen to the user search's menu, with the cursor on its third entry (send a message) |
+| `MemberSearch_Run` | Phase 5 of the user search: finding the member on the server |
+| `MemberSearch_Start` | Shows "Searching" (message 0x64) for 46 frames, then asks the server where the member is (UserSearch_RequestMember) |
+| `MemberSearch_WaitAnswer` | Waits for the search's answer |
+| `MemberSearch_StartJoin` | The member was found: move on to phase 6, the join question, and close the search's parts |
+| `MemberSearch_ShowError` | The member was not found: after the wait, shows the server's message for 76 frames, then goes back to the search menu |
+| `MemberJoin_Run` | Phase 6 of the user search: going to the member found |
+| `MemberSearch_CanFollow` | Says whether the player can follow the member found: 1 when the member is on the same lobby level as us, that level is 2, the search's fourth answer is 3, and ... |
+| `MemberSearch_AskJoin` | Starts the join question ("Go to this member?"): two entries, cursor on the first |
+| `MemberJoin_MoveCursor` | The join question's two entries: follow the member, or not |
+| `show_member_join_progress` | After the wait, shows "Entering" (message 0x34) for 46 frames and goes on to the request step |
+| `request_found_member_join` | After the wait, asks the server to take us to the member's level, area and floor (UserSearch_RequestEnter), and goes on to the next step |
+| `poll_member_room_join_async_result` | Waits for the server's answer to the enter request |
+| `validate_found_member_room` | Checks the member's room before the player goes in |
+| `RoomDetails_TakeAnswer` | The server's answer to the room details request (8) |
+| `MemberEnter_TakeAreaAnswer` | The server's answer to the leave-area request (0x13) after a refusal |
+| `UserSearch_IsIdLengthValid` | Says whether the typed member ID is exactly 6 characters long: 1 yes, 0 no |
+| `UserSearch_SendMessage` | Sends the typed message to the typed member ID (request 0x1C) |
+| `MessageSend_TakeAnswer` | The server's answer to the send message request (0x1C): notes 2 (sent) or 1 (failed, and keeps the server's message) |
+| `UserSearch_RequestMember` | Asks the server where the member with the typed ID is (request 0x1D) |
+| `MemberSearch_TakeAnswer` | The server's answer to the member search (0x1D) |
+| `UserSearch_RequestEnter` | Asks the server to take us to the member's level, area and floor (request 0x1E) |
+| `MemberEnter_TakeAnswer` | The server's answer to the enter request (0x1E) |
+| `UserSearch_OpenMemberFloor` | We are in: makes the member's level, area and floor ours, then opens the floor list (when the member is on no floor) or the room screen |
+| `MatchEntry_Reset` | Clears the match entry request's step and answer, ready for the next one |
+| `MatchEntry_Cancel` | Takes the player out of the match they had entered (request 0x17) |
+| `MatchEntry_Enter` | Puts the player into the room's match (request 0x16) |
+| `MatchEntry_TakeEnterAnswer` | The server's answer to the match entry request (0x16): moves MatchEntry_Enter on with 1 (done) or -1 (failed) |
+| `MatchEntry_TakeCancelAnswer` | The server's answer to the match cancel request (0x17): moves MatchEntry_Cancel on with 1 (done) or -1 (failed) |
+| `run_member_page` | The member page: adds players from the chat to the friend list |
+| `show_join_failure` | Shows why the join failed: after the wait, the server's message for 136 frames, then back to the search menu with the cursor on its fourth entry (find the ... |
+| `MessageEntry_TypeText` | The message screen's typing step: the on-screen keyboard for the message (up to 96 characters) |
+| `RoomHeader_MakeWidgets` | Puts up the user search's header: the parts in list kind (0 the menu, 1 the saved member list), each at its place on screen; the list ends with a negative entry |
+| `navigate_saved_members` | The saved member list's step 1: the cursor moves through the rows (7 on screen) and through the row's three-entry menu |
+| `MessageEntry_Choose` | The message screen's three-way choice: send (entry 0), type the text (entry 1), or go back (entry 2) |
+| `apply_saved_member_selection` | The saved member list's step 2: after the wait, does what the row's menu chose |
+| `service_member_lookup_modal` | Runs the user search each frame while it is open |
+| `dispatch_member_lookup_phases` | Runs the user search's current phase (state[0]): 0 set up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4 the message, 5 the search, 6 the join |
 
 ### [message_dialogs_f2.c](message_dialogs_f2.c)
 

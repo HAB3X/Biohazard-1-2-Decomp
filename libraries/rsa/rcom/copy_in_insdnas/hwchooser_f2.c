@@ -7,7 +7,6 @@
 #define CountAmList func_006C3280
 
 /* File 2's lists name this table after File 2's address. */
-#define D_0075A9E0 f2_D_00746780
 
 #include "rcom/hwchooser.h"
 

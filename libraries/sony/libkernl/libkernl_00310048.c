@@ -1,9 +1,8 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > libkernl_00310048.c */
 /* From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libkernl_00310048.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -13,9 +12,6 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
-#define func_00310670 iSetTimerHandler
-#define func_00310890 TimerUSec2BusClock
-#define func_00310900 TimerBusClock2Freq
 
 extern void func_0030fc28_c(void *) asm("UnlinkAlarm");
 
@@ -60,8 +56,8 @@ extern struct KS D_00367118_f asm("g_Timer");
    Out: 0. 0x80008002 for a ticket that is not current. 0x80000010 when that stopwatch's alarm is ringing right now.
    Games: Both games.
    Versions: Japanese. */
-// src: KH2 src/sdk/libkernl_00310048.c func_00310670
-int func_00310670(int id, long long time, void (*handler)(), void *arg)  {
+// src: KH2 src/sdk/libkernl_00310048.c iSetTimerHandler
+int iSetTimerHandler(int id, long long time, void (*handler)(), void *arg)  {
     /* Find the stopwatch's record from the ticket. */
     struct AL *p = (struct AL *)(((unsigned int)id >> 10) << 6);
     /* Step 1. Check the ticket. */
@@ -108,8 +104,8 @@ void TimerBusClock2USec(unsigned long clock, int *sec, int *usec)  {
    millionths. Out: the ticks.
    Games: Both games.
    Versions: Japanese. */
-// src: KH2 src/sdk/libkernl_00310048.c func_00310890
-unsigned long func_00310890(unsigned int s, unsigned int u)  {
+// src: KH2 src/sdk/libkernl_00310048.c TimerUSec2BusClock
+unsigned long TimerUSec2BusClock(unsigned int s, unsigned int u)  {
     unsigned long x = (unsigned long)s * 147456000;
     return x + __udivdi3((unsigned long)u * 147456000, 1000000);
 }
@@ -120,8 +116,8 @@ extern float __floatdisf(long);
    ticks. Out: times a second.
    Games: Both games.
    Versions: Japanese. */
-// src: KH2 src/sdk/libkernl_00310048.c func_00310900
-float func_00310900(unsigned long x)  {
+// src: KH2 src/sdk/libkernl_00310048.c TimerBusClock2Freq
+float TimerBusClock2Freq(unsigned long x)  {
     float d;
     float n = 147456000.0f;
     float r;
