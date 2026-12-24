@@ -16,7 +16,8 @@ void Enemy_EnterAction(Thing *t, s32 act,
     s32 step);
 
 /* Sets the actor's flags and a 30-frame wait, starts its scene program and motion 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_StartDoorScriptB(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->act[2]++; /* on to the next piece */
@@ -28,7 +29,8 @@ void Zombie_StartDoorScriptB(Thing *t) {
 }
 
 /* Plays the motion out with flag 0x20 of unk54A off, then sends the enemy to action 1, substate 0x24.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ThirdGrabRelease(Thing *t) {
     t->moveFlags &= 0xFFDF;
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {

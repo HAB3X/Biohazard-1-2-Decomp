@@ -124,7 +124,7 @@ void RoomSlots_Build(void) {
             row = f2_D_005EBF90[i];
             w->x = row[0];
             w->y = row[1];
-            w->unk3 = i;
+            w->index = i;
         }
         for (j = 0; j < 2; j++) {
             w = (NetWidget *)allocate_first_free_overlay_callback();
@@ -134,7 +134,7 @@ void RoomSlots_Build(void) {
             w->inUse = 1;
             w->drawn = 1;
             w->task = RoomSlots_DrawCount;
-            w->unk3 = j;
+            w->index = j;
         }
     }
 }
@@ -152,11 +152,11 @@ void RoomSlots_DrawSlot(NetWidget *w) {
     case 0:
         w->drawn = 1;
         w->step++;
-        if (w->unk3 == 2) {
+        if (w->index == 2) {
             ui_task_anim_reset(w);
         }
     case 1:
-        if (w->unk3 == 2) {
+        if (w->index == 2) {
             RoomSlots_Blink(w);
             w->unk30 = 1;
             w->x = f2_D_005EBF90[front->unk444F2[0]][0];
@@ -180,12 +180,12 @@ void RoomSlots_DrawCount(NetWidget *w) {
     case 0:
         w->step++;
         w->drawn = 1;
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             ui_task_anim_reset(w);
             w->pic = 0x123;
         }
     case 1:
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             RoomSlots_Blink(w);
             if (D_0062E682[0] >= 4) {
                 w->drawn = 0;

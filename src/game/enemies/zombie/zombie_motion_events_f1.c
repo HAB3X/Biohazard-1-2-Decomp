@@ -20,7 +20,8 @@
 
 /* The zombie's frame events: sounds (steps and the like) on frames of its motions; standing in water picks the other
    set. Enemy_RunMotionEvents calls it for ENEMY_ZOMBIE.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
     s32 snd;
     s32 snd2;

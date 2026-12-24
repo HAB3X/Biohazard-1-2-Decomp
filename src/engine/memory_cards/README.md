@@ -120,9 +120,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `SaveScreen_CheckedSave` | File 2's screen 5 (its screen runner is SaveScreen_RunF2): saving: checks the card, asks before writing or formatting, then writes the save |
+| `SaveScreen_CheckedSave` | File 2's saving screen (screen 5; its runner is SaveScreen_RunF2): checks the memory card, asks before making a new save or formatting the card, then writes ... |
 | `SaveScreen_Saving` | SaveScreen_Saving: the "save your game" screen, one frame at a time |
-| `SaveScreen_ConfirmedSave` | File 1's screen 5: saving with the player's confirmation: checks the card, asks one of three questions, then formats and writes |
-| `SaveScreen_AutomaticSave` | File 1's screen 4: the automatic save: reads the save first, then writes it back; failures turn it off |
+| `SaveScreen_ConfirmedSave` | File 1's screen 5: the save the game makes when the player turns the automatic save on |
+| `SaveScreen_AutomaticSave` | File 1's screen 4: the automatic save, made without asking when it is on |
 
 Made by `tools/signs.py`.

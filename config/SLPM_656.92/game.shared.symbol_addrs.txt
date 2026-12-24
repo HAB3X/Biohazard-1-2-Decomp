@@ -591,7 +591,8 @@ ItemSlot_ClearReservations = 0x00585CE0; // type:func
 ItemSlot_PickUp = 0x00585D30; // type:func
 ItemSlot_RemoveActor = 0x00585E20; // type:func
 ItemSlot_ShowInHand = 0x00585EA0; // type:func
-recreate_resource_instance = 0x00585FA0; // type:func guess
+// src: BEHAVIOUR makes a carried item's hand model again (rp-C11)
+ItemSlot_RemakeHandModel = 0x00585FA0; // type:func
 ItemSlot_PutAway = 0x00586060; // type:func
 ItemSlot_UseUp = 0x005860C0; // type:func
 ItemSlot_Remove = 0x00586120; // type:func
@@ -602,17 +603,21 @@ Item_Combine = 0x005871E0; // type:func
 Combine_TopUp = 0x00587620; // type:func
 ItemSlot_MergePair = 0x005876E0; // type:func
 Combine_ChangeUseUp = 0x00587790; // type:func
-fill_first_quantity = 0x00587A70; // type:func guess
+// src: BEHAVIOUR combination kinds 13 and 14: as much of the second's count as fits goes into the first (rp-C11)
+Combine_FillFirst = 0x00587A70; // type:func
 ItemSlot_ChangeWithFollowUp = 0x00587EB0; // type:func
 ItemSlot_CombinePair = 0x00587FC0; // type:func
 Combine_MergeStacks = 0x005880C0; // type:func
 Combine_ChangeRemove = 0x00588170; // type:func
 ItemSlot_MovePairQuantity = 0x005881C0; // type:func
-configure_resource_instance_use_vectors = 0x005884D0; // type:func guess
-remap_active_resource_content_zero_one_b = 0x005885C0; // type:func guess
+// src: BEHAVIOUR an item's model leaves the hand and moves on its own (rp-C11)
+ItemSlot_LetGoOfModel = 0x005884D0; // type:func
+// src: BEHAVIOUR handgun, handgun SG, shotgun become their broken copies (rp-C11)
+ItemSlot_BreakGun = 0x005885C0; // type:func
 Item_GetCombineKind = 0x00588720; // type:func
 Item_FindCombine = 0x00588790; // type:func
-Item_LookUpCombination = 0x00588B20; // type:func
+// src: BEHAVIOUR the item another item combines with by a given kind (rp-C11)
+Item_FindComboByKind = 0x00588B20; // type:func
 Item_TypeOfId = 0x00588BF0; // type:func
 ItemSlot_TypeInfo = 0x00588C60; // type:func
 ItemSlot_GetInfo = 0x00588CC0; // type:func
@@ -623,7 +628,8 @@ ItemSlot_UseOne = 0x00588E90; // type:func
 send_item_operation_if_held = 0x00588F20; // type:func
 // src: BEHAVIOUR takes the first copy of the item out of the actor's items (blind reading round 2)
 Char_ConsumeItemById = 0x005890F0; // type:func
-transform_resource_to_template_half = 0x00589220; // type:func guess
+// src: BEHAVIOUR turns a carried item into the item its row names (flag 0x80000) (rp-C11)
+ItemSlot_TurnIntoNextItem = 0x00589220; // type:func
 ItemSlot_FindOwned = 0x005892E0; // type:func
 ItemSlot_ChangeItem = 0x005894D0; // type:func
 ItemSlot_SetItem = 0x00589570; // type:func
@@ -633,11 +639,13 @@ get_resource_template_signed_byte = 0x005896A0; // type:func guess
 ItemSlot_GetFullCount = 0x00589750; // type:func
 // src: BEHAVIOUR blind reading round 4: reader name says what the code returns; ours spells offsets
 ItemType_GetScale = 0x005897C0; // type:func
-get_content_property_signed_half_six = 0x005899B0; // type:func guess
+// src: BEHAVIOUR how far up or down the item screen moves an item's model (rp-C11)
+ItemType_GetMenuRaise = 0x005899B0; // type:func
 ItemSlot_GetClass = 0x00589A50; // type:func
 // src: BEHAVIOUR tests whether a character carries an item matching selector 0..7 across its main slots and Yoko's 32 extra slots
 Char_HasItemOfSort = 0x00589C10; // type:func
-set_resource_instance_high_flag = 0x0058A110; // type:func guess
+// src: BEHAVIOUR 0 hides the item's model (top flag), else shows it (rp-C11)
+ItemSlot_SetModelShown = 0x0058A110; // type:func
 Item_SendOperation = 0x0058A180; // type:func
 ItemActor_FindNearestToPos = 0x0058A330; // type:func
 f2_func_0058A9A0 = 0x0058A9A0; // type:func
@@ -3488,33 +3496,33 @@ gScriptOpHandlers = 0x00725540;
 D_006E4930 = 0x00726480;
 D_006E49C0 = 0x00726510;
 D_006E49D0 = 0x00726520;
-jtbl_006E4A10 = 0x00726560;
-jtbl_006E4AF0 = 0x00726640;
-jtbl_006E4C40 = 0x00726780;
-jtbl_006E5200 = 0x00726860;
-D_006E5230 = 0x00726870;
-jtbl_006E5310 = 0x00726950;
-jtbl_006E5320 = 0x00726960;
+gZombieMoveSteps = 0x00726560;
+gZombieHurtSteps = 0x00726640;
+gZombieDoorSteps = 0x00726780;
+gZombieWalkRoutePieces = 0x00726860;
+gZombieChaseMotions = 0x00726870;
+gZombieHoldPosePieces = 0x00726950;
+gZombieLieStillPieces = 0x00726960;
 D_006E5330 = 0x00726970;
-jtbl_006E5340 = 0x00726980;
-jtbl_006E5360 = 0x007269A0;
+gZombieChaseAroundPieces = 0x00726980;
+gZombieApproachObstaclePieces = 0x007269A0;
 D_006E5380 = 0x007269C0;
 D_006E5382 = 0x007269C2;
 D_006E5384 = 0x007269C4;
 D_006E5386 = 0x007269C6;
-jtbl_006E53E8 = 0x00726A10;
-jtbl_006E53F8 = 0x00726A20;
-jtbl_006E5410 = 0x00726A30;
-jtbl_006E5518 = 0x00726B18;
-jtbl_006E5530 = 0x00726B30;
+gZombieLieWaitPieces = 0x00726A10;
+gZombieSlowRouteWalkPieces = 0x00726A20;
+gZombieGoToTargetNodePieces = 0x00726A30;
+gZombieTurnGrabPieces = 0x00726B18;
+gZombieHalfTurnGrabPieces = 0x00726B30;
 D_006E5548 = 0x00726B48;
 D_006E5568 = 0x00726B68;
-jtbl_006E55C8 = 0x00726BC8;
+gZombieDropPieces = 0x00726BC8;
 D_006E5670 = 0x00726C58;
 D_006E5680 = 0x00726C68;
-jtbl_006E5690 = 0x00726C90;
+gZombieGoThroughDoorPieces = 0x00726C90;
 D_006E56B8 = 0x00726CC8;
-D_006E5740 = 0x00726DA0;
+gZombieChoosersAfterMove = 0x00726DA0;
 D_006E5800 = 0x00726E40;
 D_006E5820 = 0x00726E60;
 D_006E5840 = 0x00726E80;
@@ -4544,7 +4552,7 @@ D_00477986 = 0x0047C8FA;
 D_006D5CD0 = 0x0074E350;
 D_006D5D30 = 0x0074E3A0;
 D_006D8030 = 0x0071A210;
-D_006E4B60 = 0x0071CD00;
+gZombieHiddenSteps = 0x0071CD00;
 D_006FFCB0 = 0x00740AA0;
 // src: BEHAVIOUR function: Unidentified enemy type 30's attack action: shows it and runs the current step. (APPLY ONLY AFTER the four crossed File 2 symbol lines are swapped. C name func_005DB980; table 6DACB0[2]; src
 Enemy30_Attack = 0x005E1EC0; // type:func

@@ -30,9 +30,9 @@ typedef struct {
     s32 status;         /* 0xBA0 */
 } Target;
 
-extern void (*D_006E57A0[])(Thing *t);
-extern void (*D_006E5770[])(Thing *t);
-extern void (*D_006E5740[])(Thing *t);
+extern void (*gZombieChoosersAfterAction[])(Thing *t);
+extern void (*gZombieChoosersOnWander[])(Thing *t);
+extern void (*gZombieChoosersAfterMove[])(Thing *t);
 
 /* Starts action act, step step on t (the old pair kept in unkBE8), and picks the motion change
    that suits it. */
@@ -49,7 +49,8 @@ void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 ble
 
 /* Enters action `act`, step `step`: keeps the old action as the previous one, clears its sub-steps and tells the
    other players.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_EnterAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -74,11 +75,12 @@ void Enemy_EnterAction(Thing *t, s32 act, s32 step) {
 }
 
 #ifdef VERSION_F2
-extern void (*D_00726DD0[])(Thing *t);
+extern void (*gZombieChoosersOnWander[])(Thing *t);
 #endif
 /* Starts wandering: when the zombie is not run by this console it goes to its idle step for its kind and sets its
    wait; otherwise it runs the start function of its kind.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_StartWander(Thing *t) {
     if (Enemy_IsRunByThisMachine(t) == 0) {
         t->prevAct[0] = t->act[0];
@@ -98,19 +100,20 @@ void Zombie_StartWander(Thing *t) {
         Zombie_SetWait(t);
     } else {
 #ifdef VERSION_F2
-        D_00726DD0[t->unk4](t);
+        gZombieChoosersOnWander[t->unk4](t);
 #else
-        D_006E5770[t->unk4](t);
+        gZombieChoosersOnWander[t->unk4](t);
 #endif
     }
 }
 
 #ifdef VERSION_F2
-extern void (*D_00726E00[])(Thing *t);
+extern void (*gZombieChoosersAfterAction[])(Thing *t);
 #endif
 /* Ends the current action: when the zombie is not run by this console it waits (a grab pose for kind 6, lying and
    waiting for kind 9, else idling); otherwise it runs the end function of its kind.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_EndAction(Thing *t) {
     if (!Enemy_IsRunByThisMachine(t)) {
         t->prevAct[0] = t->act[0];
@@ -130,9 +133,9 @@ void Enemy_EndAction(Thing *t) {
         Zombie_SetWait(t);
     } else {
 #ifdef VERSION_F2
-        D_00726E00[t->unk4](t);
+        gZombieChoosersAfterAction[t->unk4](t);
 #else
-        D_006E57A0[t->unk4](t);
+        gZombieChoosersAfterAction[t->unk4](t);
 #endif
     }
 }
@@ -153,7 +156,8 @@ static inline s32 IdS32(s32 v) {
 /* Picks the next action when there is a target: state 2 step 0xC if Zombie_CanAttackTarget allows it and the enemy
    notices the target within 150; otherwise state 1 step 4 when it is well aware of the target (4000 or more in the
    table at 0xC00) and step 0 when not.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ChooseReactStep(ActorF2 *a) {
     ActorF2 *target;
 
@@ -184,7 +188,8 @@ void Zombie_ChooseReactStep(ActorF2 *a) {
 #endif
 
 /* Turns the zombie toward a heading by at most one step; returns 1 when it has reached the heading, else 0.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 u8 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step) {
     u8 r;
 
@@ -204,7 +209,8 @@ u8 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step) {
 
 /* Kind 1 (scripted zombies): runs the next command of its script, trying again until one is accepted and counting
    the tries.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_RunScriptCommand(Thing *t) {
     s8 done = 0;
 
@@ -221,7 +227,8 @@ void Zombie_RunScriptCommand(Thing *t) {
 /* Starts a motion, blending into it over a time chosen by its action and the motions it goes between; the same
    motion just runs on. The two games number the zombie's motions differently; File 2 also calls func_00688410 first
    whenever it blends.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
     f32 start;
     f32 blend = 10.0f * (f32)(u32)gFrameStep;
@@ -348,7 +355,8 @@ extern u8 D_0071A05A[];
 #ifdef VERSION_F2
 /* Clears the enemy's event bytes and records its state change: code 0x32 when the flag is 0, or, after setting its goal
    position from the node under it, code 0x1E.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ClearAndSendEvent(Thing *t, s32 flag) {
     FIELD(t, u8, 0xC48) = 0;
     D_0071A05A[t->set * 0x60] = 0;
@@ -362,7 +370,8 @@ void Enemy_ClearAndSendEvent(Thing *t, s32 flag) {
 #else
 /* Clears the enemy's event byte, then sends the changed message: 0x32 if found is 0, otherwise 0x1E after
    looking up the node position of its goal.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_ClearAndSendEvent(Thing *t, s32 found) {
     t->unkC2B = 0;
     if (found == 0) {
@@ -375,7 +384,8 @@ void Enemy_ClearAndSendEvent(Thing *t, s32 found) {
 #endif
 
 /* Tells whether the zombie is in its down action (action 4) and has played its motion past frame 90.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 Zombie_HasFinishedActionFourMotion(Thing *t) {
     if (t->act[0] != ZOMBIE_ACT_DOWNED) {
         return 0;
@@ -401,7 +411,8 @@ s32 Zombie_HasFinishedActionFourMotion(Thing *t) {
 
 /* 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a
    respawn point (action 4, step 0xA or 0xB) instead of lying where it fell.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Zombie_IsDeadToRespawn(Thing *t) {
     if (FIELD(t, s16, 0x544) > 0) {
         return 0;
@@ -410,7 +421,8 @@ s32 Zombie_IsDeadToRespawn(Thing *t) {
 }
 
 /* Puts the enemy's colour back to opaque white (all four colour bytes 255).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_ResetColour(Thing *t) {
     t->color[2] = 0xFF;
     t->color[1] = 0xFF;
@@ -419,7 +431,8 @@ void Enemy_ResetColour(Thing *t) {
 }
 
 /* Like the function above that ends an action, but keeps the zombie's old action first so it can come back to it.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_SaveOldActionAndEnd(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -438,13 +451,14 @@ void Enemy_SaveOldActionAndEnd(Thing *t) {
         }
         Zombie_SetWait(t);
     } else {
-        D_006E5740[t->unk4](t);
+        gZombieChoosersAfterMove[t->unk4](t);
     }
 }
 
 /* The zombie starts the action that suits where its target is (higher, level or lower) when the target is in range,
    and returns 1 when it started one.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
     Thing *target = t->target;
     s32 changed = 0;
@@ -521,7 +535,8 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
 /* Tells whether the zombie can go for its target: it has been interested for long enough, it is not idle or
    attacking, the target is not more than 100 units above it, is not in a state that rules it out and the zombie is
    not in action 5.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Zombie_CanChaseTarget(Thing *t) {
     Target *p = t->target;
 
@@ -547,7 +562,8 @@ s32 Zombie_CanChaseTarget(Thing *t) {
 }
 
 /* Turns the zombie toward a point by at most one step; returns 1 when it faces it.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a) {
     Enemy_TurnYawLimited(&t->actor, Geom_HeadingTo(t->pos, pos) - t->rot[1], a);
 }
@@ -555,7 +571,8 @@ void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a) {
 #ifdef VERSION_F2
 /* Returns 1 when the actor has a target no more than a hundred units above it, without any of the flags 0x8DC8 and with
    a score (0xC00) of at least 4000, and is in neither action 0 nor 2; otherwise 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static s32 Zombie_CanAttackTarget(ActorF2 *a) {
     ActorF2 *target;
 
@@ -584,7 +601,8 @@ static s32 Zombie_CanAttackTarget(ActorF2 *a) {
 
 /* Returns 1 when the zombie may attack its target and has started the action that suits where the target is;
    otherwise 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 f2_func_00687AD0(ActorF2 *a) {
     if (Zombie_CanAttackTarget(a) && Zombie_ChooseActionByTargetHeight((Thing *)a)) {
         return 1;
@@ -595,7 +613,8 @@ s32 f2_func_00687AD0(ActorF2 *a) {
 
 /* Sets the code that tells the other players which event just happened to this zombie (0 only for ours, by kind),
    unless events are switched off.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_SetEventCode(Thing *t, s32 n) {
     u8 m;
 
@@ -664,7 +683,8 @@ void Enemy_SetEventCode(Thing *t, s32 n) {
 /* Starts a motion at a chosen frame, or lets it run on if it is already playing. It blends in over 10 frames (none
    at action 2 step 10; File 1: 10 frames from motion 0x5B to 5; File 2: none at action 5 step 10, 6 frames into
    motion 0x1B, and it calls func_00688410 first whenever it blends).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
     f32 blend = 10.0f * (f32)gFrameStep;
     s16 cur = t->motion;
@@ -717,7 +737,8 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
 
 /* Starts a motion without blending into it, at frame 56 for the motion after unkC37 is set (File 1 also starts
    motion 5 at frame 62 straight after motion 7).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
     f32 start = 0.0f;
     s16 cur = t->motion;
@@ -757,7 +778,8 @@ void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
 
 /* Starts the hit reaction (action 3) at the step that suits its kind: step 6 for kind 6, 8 for kind 9, otherwise by
    how hard it was hit.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_EnterHitReaction(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -792,7 +814,8 @@ void Zombie_EnterHitReaction(Thing *t) {
 
 /* Picks what a zombie does after getting up: ends its action when the target test says so, otherwise it idles
    (lying and waiting for kind 9).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ChooseAfterGetUp(Thing *t) {
     if (Enemy_TakeNoticedTarget(t, t->unkD55)) {
         Enemy_EndAction(t);
@@ -804,7 +827,8 @@ void Zombie_ChooseAfterGetUp(Thing *t) {
 }
 
 /* Brings both of the zombie's pushes back toward zero, 200 a frame, in the direction the slope sets.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_DecayPushes(Thing *t) {
     if (t->unkD45 == 1) {
         t->pushA.v += 200;
@@ -830,7 +854,8 @@ void Zombie_DecayPushes(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/zombie/zombie_enemy45_f2.c. */
 /* Tells whether the zombie is in a hit reaction step (action 3, step 2, 3, 4, 6 or 8). File 1 only (File 2 has its
    own).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 static s32 Zombie_IsInHitStep(Thing *t) {
     if (t->act[0] != 3) {
         return 0;
@@ -853,7 +878,8 @@ static s32 Zombie_IsInHitStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/zombie/zombie_enemy45_f2.c. */
 /* Tells whether the zombie is in none of the hit reaction steps (action 3, step 2, 3, 4, 6, 8) and none of the down
    steps (action 4, step 0, 2, 7 to 11). File 1 only (File 2 has its own).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Zombie_IsNotInHitOrDownStep(Thing *t) {
     if (Zombie_IsInHitStep(t)) {
         return 0;

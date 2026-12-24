@@ -1257,3 +1257,5 @@ MWSTM_Init = 0x001640C0; // type:func
 sceDevVu0PutDBit = 0x00101F00; // type:func
 // src: BEHAVIOUR (File 1's name for the same function: sceDevVu1PutTBit with VU0's switch)
 sceDevVu0PutTBit = 0x00101F30; // type:func
+// src: BEHAVIOUR (File 1's name for the same function: stops a movie file reader with ADXSTM_Stop, then ADXSTM_ReleaseFile)
+MWSTM_Stop = 0x001643C0; // type:func

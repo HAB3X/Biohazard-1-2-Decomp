@@ -54,31 +54,31 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLbc_Init_NgServerId` | Forgets which accounts have been tried already: clears the list and its count |
+| `cnLbc_Init_NgServerId` | Forgets which accounts have been tried already: clears the tried list and its count |
 | `AccountList_Build` | Builds the list of up to ten accounts |
-| `AccountList_ChooseCurrent` | Makes the account chosen in the list the current one and returns 1 |
+| `AccountList_ChooseCurrent` | Makes the account the list's cursor (D_008B90A4) is on the chosen one, with its settings text, and returns 1 |
 | `AccountScreens_Restart` | Starts the account screens again from their first state |
-| `arm_screen_state1_mode7` | Starts the account screens again at their second state |
-| `AccountPage_StartSecondMode` | Starts the account web page in its second mode |
-| `set_substate5_with_val` | Sets the screen's state to 5 and stores a value for it |
-| `AccountScreens_FirstState` | First state of the account screens |
-| `MailScreen_NextAccount` | Moves the mail screen on to the next stored account, by why the screen opened: tries the next account, opens the account menu when there is a choice, or ends ... |
-| `AccountScreens_NextAndWait` | Moves the account screens to their next state and starts a wait: 5 minutes of frames in File 1, a stored length in File 2 |
-| `AccountScreens_RunMenu` | Account screens, state 3: runs the account menu |
-| `AccountScreens_OpenPage` | Account screens, state 4: waits until the sound has stopped, then clears the widgets and starts the account web page in its second mode |
-| `AccountScreens_Leave` | Account screens, state 5: leaves them for a reason (set_substate5_with_val: 0 the connection failed, 1 the idle count ran out) |
-| `AccountFolder_RunMenu` | The account folder menu: moves the cursor through the accounts; confirm opens the chosen one when its total is not zero, cancel switches to the leave question |
-| `confirm_leave_account_menu` | Asks yes or no before leaving the account menu: yes leaves (the folder menu then returns -2), no goes back to the folder list |
-| `build_menu_node_list` | Makes the account menu's widgets from their table, then the screen header and the black backdrop |
+| `arm_screen_state1_mode7` | Starts the account screens again at state 1 (the next account) |
+| `AccountPage_StartSecondMode` | Starts the account web page in its second mode (the support page, gBrowserKeepAccount 2) |
+| `set_substate5_with_val` | Sends the account screens to state 5 (leave), with v as the reason: 0 the connection failed, 1 the player did nothing for too long, 2 no account is left |
+| `AccountScreens_FirstState` | State 0 of the account screens |
+| `MailScreen_NextAccount` | State 1 of the account screens: moves on to the next account after one failed, by why the screens opened: tries the next account, opens the account menu when ... |
+| `AccountScreens_NextAndWait` | State 2 of the account screens: moves to state 3 and starts the count of frames the player may do nothing |
+| `AccountScreens_RunMenu` | State 3 of the account screens: runs the account menu |
+| `AccountScreens_OpenPage` | State 4 of the account screens: once the fade has ended it stops the film and the music, clears the widgets (the small screen parts) and starts the account web ... |
+| `AccountScreens_Leave` | State 5 of the account screens: leaves them |
+| `AccountFolder_RunMenu` | The account menu's list: up and down move the cursor through the accounts; confirm (0x20) opens the chosen one when its total is not 0 (else a refusal sound); ... |
+| `confirm_leave_account_menu` | The question "leave?" with Yes and No, before leaving the account menu: Yes leaves (the list then answers -2), No or cancel goes back to the list |
+| `build_menu_node_list` | Makes the account menu's widgets (the small screen parts that draw and run it) from their table, then the screen header and the black backdrop |
 | `register_render_callback` | Makes the widget that draws the account page (AccountPage_Draw) |
-| `AccountPage_Draw` | Draws the account page of the account chosen in the menu: its text, the account's name centred at the top and its two amounts with their labels |
-| `AccountPage_Start` | Starts the account web page: sets the account screens to the page state and clears the page's steps |
-| `AccountPage_Run` | Runs the account web page: starts the built-in web browser on the address of the account (the page for mode 1 or mode 2), runs it each frame and, when it ends, ... |
-| `run_account_screens_frame` | Runs one frame of the account screens by their state, then runs the widgets |
-| `run_account_menu_step` | Runs the account menu's current step: 0 lists the accounts, 1 builds the menu, 2 the folder menu, 3 the wait and 4 the leave question; -1 when there is no step |
-| `wait_for_account_notice` | Waits about five seconds, cut short by the confirm button after half a second |
-| `AccountMenu_BuildStep` | Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on (to the wait step when asked) |
-| `AccountMenu_Start` | Starts the account menu: lists the accounts of the first kind (1 or 3) and then those of the second kind (2 or 3) for the two-column menu, then builds the ... |
+| `AccountPage_Draw` | Draws the page of the account the menu's cursor is on: its text (by the account's column in the menu), its name centred at the top, and its two numbers (used ... |
+| `AccountPage_Start` | Starts the account web page: sends the lobby to the page screen (6) and clears the page's steps |
+| `AccountPage_Run` | Runs the account web page each frame: starts the built-in web browser on the sign-in page (mode 1), the support page (mode 2) or the default page, runs it, and ... |
+| `run_account_screens_frame` | Runs one frame of the account screens by their state (see the top of the file), then runs the widgets |
+| `run_account_menu_step` | Runs the account menu's current step: 0 starts it, 1 builds it, 2 the list, 3 the wait for a notice and 4 the leave question |
+| `wait_for_account_notice` | Shows a notice (message -0x65) for about five seconds (316 frames); the confirm button closes it after the first half second |
+| `AccountMenu_BuildStep` | Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on to the list (or to the notice when one is asked for) |
+| `AccountMenu_Start` | Starts the account menu: makes its widgets and the account page's widget |
 
 ### [mail_account_screens_f1.c](mail_account_screens_f1.c)
 

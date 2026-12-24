@@ -1,10 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > adx > adxt_0_ADXT_GetDecNumSmpl_f1.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
+   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
    Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); the
    decoder (unpacker) turns packed sound data back into sound values; the sound player (ADXT) plays one sound from its
    start to its end.

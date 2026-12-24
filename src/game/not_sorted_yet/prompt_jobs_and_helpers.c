@@ -28,7 +28,7 @@
 #include "enums/character.h"
 #include "world_state.h"
 
-s32 Item_LookUpCombination(ItemSlot *it, s32 id, s16 *out);
+s32 Item_FindComboByKind(ItemSlot *it, s32 id, s16 *out);
 /* Returns its argument unchanged; keeps the compiler from folding the value away.
    Both games. */
 static inline f32 Identity_F32(f32 v) { return v; }
@@ -85,7 +85,7 @@ u8 Char_FindItemPlaceForUse(DrawObjFull *o, s32 slot, s32 kind) {
     s16 i;
     s32 mode;
 
-    type = Item_LookUpCombination(&gRoomItems[(u8)slot], kind, &extra);
+    type = Item_FindComboByKind(&gRoomItems[(u8)slot], kind, &extra);
     if (type == 0) {
         return 0xFF;
     }

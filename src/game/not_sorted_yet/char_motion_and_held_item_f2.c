@@ -319,7 +319,7 @@ void Char_ShowHeldItem(OwnerItemFx *fx) {
     switch (fx->step) {
     case 0:
         fx->step++;
-        id = Item_LookUpCombination(&gRoomItems[owner->handItem], 0xC, &extra);
+        id = Item_FindComboByKind(&gRoomItems[owner->handItem], 0xC, &extra);
         if (id <= 0) {
             fx->step = 0xFF;
             return;

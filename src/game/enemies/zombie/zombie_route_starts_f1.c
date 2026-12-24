@@ -64,7 +64,8 @@ void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Enemy_ResetColour(Thing *t);
 
 /* Action 1, step 0xA, sub-step 0: picks its next motion from a table and starts it.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_PatrolStart(Thing *t) {
     RouteMotionView *m = (RouteMotionView *)t;
     u16 v;
@@ -93,7 +94,8 @@ void Zombie_PatrolStart(Thing *t) {
 
 /* Action 1, step 0x12, sub-step 0: probes ahead; when it finds something solid it records that spot as its goal and
    turns toward it, otherwise it picks what to do next.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ApproachObstacleStart(Thing *t) {
     Vec3 c;
     Vec3 b;
@@ -117,7 +119,8 @@ void Zombie_ApproachObstacleStart(Thing *t) {
 }
 
 /* Takes the next point of the zombie's route table as its goal, checks the path and starts the walking motion.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_WalkToMarkStart(Thing *t) {
     TableDestView *v = (TableDestView *)t;
     ZombieMark *r;
@@ -130,7 +133,7 @@ void Zombie_WalkToMarkStart(Thing *t) {
         Enemy_EndAction(t);
         return;
     }
-    r = D_0023AD68[v->slot];
+    r = gZombieMarks[v->slot];
     v->goal.x = r[v->point].x;
     v->goal.y = r[v->point].y;
     v->goal.z = r[v->point].z;
@@ -149,7 +152,8 @@ void Zombie_WalkToMarkStart(Thing *t) {
 }
 
 /* Action 7, waiting at a door: runs its motion and, by what the door is doing, starts the matching reaction.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_WaitAtDoor(Thing *t) {
     t->moveFlags = 0xC;
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
@@ -179,7 +183,8 @@ void Zombie_WaitAtDoor(Thing *t) {
 }
 
 /* Action 7: shows the zombie at its saved place and starts the walking motion for its slope.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_WalkOutOfDoorStart(Thing *t) {
     s8 dir;
 
@@ -207,7 +212,8 @@ void Zombie_WalkOutOfDoorStart(Thing *t) {
 }
 
 /* Hides the zombie, puts its colour back to opaque white, and after 10 frames starts action 7, step 6.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ReturnToRoomStart(Thing *t) {
 
     t->moveFlags = 5;

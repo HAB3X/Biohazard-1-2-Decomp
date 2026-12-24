@@ -143,7 +143,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
    frame rate) the zombie is gone; it then appears at its standing place and walks from there, with the walk that suits
    the slope it is on.
    When the game runs it: once a frame while the zombie is in step 16 of its waiting-and-entering steps (the table
-   D_006E4B60).
+   gZombieHiddenSteps).
    In: t, the zombie. Out: nothing; at the end its action ends.
 
    unkD45 is the slope under the zombie: 1 uphill, -1 downhill, 0 flat. slopeStep is which walk it plays for it:

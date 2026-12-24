@@ -1,6 +1,10 @@
 /* FILE 1 ONLY | menus > inventory map and files > item_screen_icons_f1.c */
-/* File 1's item screen: the item and file icon buffers, the icons, counts and action buttons, the item combine and
-   the page cycle, and draw_inventory_screen, which draws it all. */
+/* File 1's item screen (the screen the player opens to see, use and combine their items): the picture buffers of the
+   map and file screens, the item icons, the counts beside them and the buttons of what can be done with an item, the
+   item combine, the page cycle, and draw_inventory_screen, which draws it all each frame. An icon is a small picture of
+   an item; the atlas is the one big picture all icons are cut from.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -99,7 +103,8 @@ void draw_text_at_cursor(u8 *text);
 /* Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload
    the picture's colour tables, whose alpha is halved first in video mode 2; returns the first free address, aligned to
    64 bytes. `clutBase` is the GS address the colour tables go to.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {
     s32 n;
     u8 *alpha;
@@ -172,7 +177,8 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
 
 /* The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the
    first free address after the buffer, aligned to 64 bytes.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {
     s32 n;
     u8 *alpha;
@@ -238,7 +244,8 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
 }
 
 /* Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
     MapState *map = &gMapScreen;
     MapFloor *def;
@@ -263,7 +270,8 @@ s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
 /* Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2: remembers the old page,
    resets the state of the page it leaves, plays sound 2 of bank 0 and clears the view's unk33C0. Input 0 only clears
    unk33C0.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void cycle_ui_subpage(void) {
     Menu *v = &gMenu;
 
@@ -295,7 +303,8 @@ void cycle_ui_subpage(void) {
 }
 
 /* Shows the "obtained <item>" line, centred, when the item went to the local player.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void show_local_player_obtained_item_text(s32 item, u8 slot) {
     s32 name;
     s32 x;
@@ -315,19 +324,26 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
     }
 }
 
-/* Combines the item in hand (slot) with the selected inventory item and applies the result: refusal
-   sound, the two items merged into one, or one of them consumed.
-   File 1 only. */
-/* match: D_00389742 (the selected slot) is volatile: the original reads it again for each use instead of
-   keeping the first read. */
+/* Combines the item in hand (slot) with the item picked in the list, as the player asked from the item screen, and
+   applies the result Item_Combine gives: 0 the items do not go together (a refusal sound), 1 the items change in place,
+   2 the item in hand is used up and the picked one goes to the spare slot, 3 the picked item is used up and the one in
+   hand goes to the spare slot. Any change is sent to the other players online.
+
+   match: D_00389742 (the selected slot) is volatile: the original reads it again for each use instead of keeping the
+   first read.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void combine_selected_items(DrawObjFull *o, u8 *slot) {
     o->itemA = *slot;
     o->itemB = o->extraItems[D_00389742[0]];
     switch (Item_Combine(*slot, o->extraItems[D_00389742[0]])) {
     case 0:
+        /* 0: no combine; the refusal sound. */
         request_bank_zero_sound_event_three();
         break;
     case 1:
+        /* 1: the items changed in place; tell the other consoles. */
         play_bank_sound_default(5, 0);
         mark_own_items_changed(o);
         if (o->itemEvents != 0) {
@@ -337,6 +353,8 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         request_bank_zero_sound_event_zero();
         break;
     case 2:
+        /* 2: the item in hand is used up (put away first when it is held); the picked item moves to the spare slot
+           (0x1C). */
         play_bank_sound_default(5, 0);
         if (*slot == o->handItem) {
             ItemSlot_PutAway(*slot);
@@ -355,6 +373,7 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         request_bank_zero_sound_event_zero();
         break;
     case 3:
+        /* 3: the picked item is used up; the one in hand moves to the spare slot. */
         play_bank_sound_default(5, 0);
         if (o->extraItems[D_00389742[0]] == o->handItem) {
             ItemSlot_PutAway(o->handItem);
@@ -379,7 +398,8 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
 
 /* Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells
    wide, at (x, y); mode 1 draws it fully opaque white, any other value half-transparent.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     Sprite2D s;
     s32 tex;
@@ -408,7 +428,8 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
 /* For an entry in use whose record (the pointer at 0x94) names an icon (its byte 1 is not 0xFF): draws that icon with
    append_consecutive_item_icon_uploads, or with draw_item_atlas_icon when the entry's byte 0x4D is
    set. The sixth parameter is passed on unchanged.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_icon_entry(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode) {
     u8 *d;
     s32 id;
@@ -435,7 +456,8 @@ void draw_item_icon_entry(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode
 /* Draws a row of digit sprites from a zero-terminated string of digit codes, skipping leading
    zeros; an all-zero string still draws one zero. D_006FEDC0 and D_006FEDC2 hold the row's x and y
    per index.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_count_digits(s32 idx, s8 *digits) {
     UiSprite s;
     s32 started;
@@ -466,7 +488,8 @@ void draw_item_count_digits(s32 idx, s8 *digits) {
 
 /* Draws, for the local player, the item count next to each of its listed slots (and the extra storage slot),
    marking the slot of the item in hand. With the selection mode on it draws the grouped counts instead.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_counts(s32 player) {
     InvCell *c;
     s32 i;
@@ -540,7 +563,8 @@ void draw_item_counts(s32 player) {
 
 /* Draws the item action popup: a background and a label for each action of the open menu, and a highlight behind the
    chosen one.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_action_buttons(void) {
     UiSprite row;
     UiSprite highlight;
@@ -593,8 +617,10 @@ void draw_item_action_buttons(void) {
     }
 }
 
-/* Draws the whole inventory screen (backdrop pieces, the player tabs and every list) when a player is selected.
-   File 1 only. */
+/* Draws the whole item screen when a player is picked: the backdrop pieces, the player tabs, each player's list, the
+   action buttons, the icons, the counts, the message line, the virus meter and the turning item model.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_inventory_screen(void) {
     UiSprite s;
     s32 i;
@@ -610,6 +636,7 @@ void draw_inventory_screen(void) {
         i = 0;
         pw = &s.w;
         ph = &s.h;
+        /* The backdrop: pieces 3 and 4 show the player's own colours. */
         for (; i < 5; i++) {
             s = *p++;
             if (i == 3 || i == 4) {
@@ -631,11 +658,13 @@ void draw_inventory_screen(void) {
         s.x = D_0023B208;
         draw_ui_sprites(&s, 1, -1);
         draw_ui_sprites(D_006FEDE0, 1, -1);
+        /* Each player's item list. */
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
                 func_006B5B60(gUiScreen->players[i], i);
             }
         }
+        /* Then the buttons, icons, counts, message, virus meter and item model. */
         draw_item_action_buttons();
         send_item_icon_packets();
         draw_item_counts(gGamePlayerNo[0]);
@@ -650,7 +679,8 @@ void draw_inventory_screen(void) {
 
 /* Like open_file_by_number, but it counts only the entries whose byte-bank flag is set (the feature 0x5B query always
    returns 0 here, so that branch is the one that runs): selects the n-th such entry.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void open_found_file(s32 n) {
     s32 i;
     s32 *p;
@@ -696,7 +726,8 @@ void open_found_file(s32 n) {
 
 /* Selects entry n of the bank at D_0023BFB4 (each entry holds the offset of the next) and hands its
    text range to decode_message_text_range; returns 0 when no bank is loaded.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 open_file_by_number(s32 n) {
     s32 *p;
     s32 i;

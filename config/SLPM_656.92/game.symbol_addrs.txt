@@ -581,7 +581,7 @@ Crow_ShowModelPartsF2 = 0x005BA0A0; // type:func
 Char_RunActionOneChecks = 0x006200B0; // type:func
 // src: BEHAVIOUR same test as File 1's Zombie_SendEventOnce for types 0 and 8
 Zombie_SendEventOnceF2 = 0x00674F70; // type:func
-// src: BEHAVIOUR slot 1 of the zombie action table D_00726530, File 1's Zombie_Move
+// src: BEHAVIOUR slot 1 of the zombie action table gZombieActions, File 1's Zombie_Move
 Zombie_Move = 0x00675690; // type:func
 // src: BEHAVIOUR slot 0 of the zombie step table (also slots 21 and 22)
 Zombie_Idle = 0x006757D0; // type:func
@@ -589,7 +589,7 @@ Zombie_Idle = 0x006757D0; // type:func
 Zombie_WalkSlopePlus = 0x00675C80; // type:func
 // src: BEHAVIOUR slot 3 of the zombie step table; empty
 Zombie_WalkSlopeMinus = 0x00675C90; // type:func
-// src: BEHAVIOUR slot 4 of the zombie step table; jtbl_007268B0[act[2]]
+// src: BEHAVIOUR slot 4 of the zombie step table; gZombieChasePieces[act[2]]
 Zombie_Chase = 0x00675CA0; // type:func
 // src: BEHAVIOUR slot 2 of the zombie action table; File 1's Zombie_RunGrab
 Zombie_RunGrab = 0x006793E0; // type:func
@@ -2360,3 +2360,20 @@ gSeveredArmsGrabPiecesF2 = 0x00740DD0; // guess
 gGiantBeeActionsF2 = 0x0073CCE0; // guess
 gGiantBeeMoveStepsF2 = 0x0073CC00; // guess
 gGiantBeeHiddenStepsF2 = 0x0073CC90; // guess
+gZombieActions = 0x00726530; // guess
+gZombieMoveByKind = 0x00726820; // guess
+gZombieIdlePieces = 0x00726850; // guess
+gZombieChasePieces = 0x007268B0; // guess
+gZombieChaseNearHomePieces = 0x00726A00; // guess
+gZombiePatrolPieces = 0x00726940; // guess
+gZombieTurnAttackPieces = 0x00726BB0; // guess
+gZombieDownSteps = 0x00726670; // guess
+gZombieReenterSteps = 0x007267A0; // guess
+gZombieOpenDoorPieces = 0x00726CE0; // guess
+gZombieComeInByDoorPieces = 0x00726D30; // guess
+gZombieGrabSteps = 0x00726600; // guess
+gZombieSecondGrabPieces = 0x00726AB0; // guess
+gZombieThirdGrabPieces = 0x00726AF0; // guess
+gZombiePlacedGrabPieces = 0x00726B80; // guess
+gZombieChoosersOnWander = 0x00726DD0; // guess
+gZombieChoosersAfterAction = 0x00726E00; // guess

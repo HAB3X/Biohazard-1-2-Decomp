@@ -176,7 +176,7 @@ void func_005B00C0(NetF2Work *w) {
             t->drawn = 1;
             t->pic = d->pic;
             if ((u16)t->pic == 0x67) {
-                t->unk3 = 1;
+                t->index = 1;
             }
             if (d->unk4 != 0) {
                 t->unk34 = d->unk4;

@@ -463,7 +463,7 @@ void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        set_resource_instance_high_flag(o->handItem, 0);
+        ItemSlot_SetModelShown(o->handItem, 0);
         if (is_locally_controlled_actor(o) == 1) {
             Log_EventRecordWithValues(0x10, 0, 0);
         }
@@ -522,7 +522,7 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         o->status |= STATUS_BIT17;
-        set_resource_instance_high_flag(o->handItem, 1);
+        ItemSlot_SetModelShown(o->handItem, 1);
     case 1:
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
@@ -646,7 +646,7 @@ void delay_resource_release(DrawObjFull *o) {
         o->rootMove[2] = 0;
         o->status |= STATUS_BIT17;
         o->timer0 = gOptions.halfRate ? 0xFU : 0x1EU;
-        set_resource_instance_high_flag(o->handItem, 1);
+        ItemSlot_SetModelShown(o->handItem, 1);
         if (is_locally_controlled_actor(o) == 1) {
             Log_EventRecordWithValues(0x11, 0, 0);
         }

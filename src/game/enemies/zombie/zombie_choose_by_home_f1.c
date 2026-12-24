@@ -21,14 +21,16 @@ typedef struct {
 } HomeView;
 
 /* Returns its argument unchanged; keeps the compiler from folding the value away.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 x) {
     return x;
 }
 
 /* Picks its next step by how far it is from home: idling when it is within its circle, going back home when it is
    outside it.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ChooseStepByHomeDistance(Thing *t) {
     HomeView *v = (HomeView *)t;
     u8 k = v->home;

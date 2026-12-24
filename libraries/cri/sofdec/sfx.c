@@ -35,7 +35,7 @@ void sfx_InitLibWork(void) {
     sfx_libwork.maxhn = 8;
     SFX_SetCcirFx(1);
     CFT_Init();
-    CFT_Ycc420rgbToArgb8888();
+    CFT_InitYcc420plnToArgb8888();
 }
 
 /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact

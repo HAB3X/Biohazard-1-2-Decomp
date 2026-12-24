@@ -24,7 +24,7 @@ void Screen_BuildKindWidgets(s8 kind) {
         o->drawn = 1;
         o->pic = d->unk0;
         o->task = (void *)d->unk8;
-        o->unk3 = d->unk5;
+        o->index = d->unk5;
         o->x = D_005E9710[d->unk2].a;
         o->y = D_005E9710[d->unk2].b;
     }

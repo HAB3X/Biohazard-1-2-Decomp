@@ -255,7 +255,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->x = 0x28;
                 w->y = D_005E8118[i];
                 w->task = PlayerList_ShowRowMark;
-                w->unk3 = i;
+                w->index = i;
                 w->unk10 = d;
                 if ((w = allocate_first_free_overlay_callback()) == NULL) {
                     return;
@@ -263,7 +263,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->inUse = 1;
                 w->unk30 = 1;
                 w->task = PlayerList_DrawLine;
-                w->unk3 = i;
+                w->index = i;
                 w->unk10 = d;
             }
             if ((w = allocate_first_free_overlay_callback()) != NULL) {
@@ -334,9 +334,9 @@ void PlayerList_DrawLine(NetWidget *w) {
 
     w->unk30 = 0;
     d = w->unk10;
-    n = d->top + w->unk3;
+    n = d->top + w->index;
     w->x = 0x28;
-    w->y = D_005E8118[w->unk3];
+    w->y = D_005E8118[w->index];
     w->drawn = 0;
     if (d->shown != 0) {
         NetListLine *l;
@@ -356,7 +356,7 @@ void PlayerList_DrawLine(NetWidget *w) {
         draw_lobby_text(w->x + 0xD8, w->y + 7, 0, buf);
         len = (s16)strlen(buf); /* match: the length is its own local */
         x = w->x + 0xDE + len * 9;
-        if (d->sel == w->unk3) {
+        if (d->sel == w->index) {
             ui_draw_set_color(0xF);
         } else {
             ui_draw_set_color(0);
@@ -487,7 +487,7 @@ void FriendRows_Build(u8 *owner, s32 kind) {
         o->drawn = 1;
         o->pic = d->kind;
         o->task = d->fn;
-        o->unk3 = d->chan;
+        o->index = d->chan;
         o->unk10 = owner;
         o->x = D_005EBAC0[d->pos].x;
         o->y = D_005EBAC0[d->pos].y;

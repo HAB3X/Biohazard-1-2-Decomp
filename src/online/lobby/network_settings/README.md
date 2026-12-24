@@ -50,37 +50,37 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `func_00596D80` | Always 1 |
-| `ms_network_sub` | One frame of the network menus: runs the task of the current mode (D_005E6AC0) and, when it has finished, picks the next mode from its result |
-| `connect_to_network` | Brings the network up: shows the connecting window, then connects until it is up or has failed |
-| `set_network_start_flags` | Sets the network screens' start-up flags from the saved network byte, and returns it |
-| `open_portal_page` | Opens the portal's top page in the browser and runs the browser until it ends: 1 or 2 when it was left with or without a reason in page, -1 when it failed |
-| `go_to_lobby` | Goes on to the lobby: after the wait its caller set, in frames, releases the network screens' pictures and starts the lobby, then runs the lobby's frame each ... |
-| `func_00598800` | Always 1 |
-| `disconnect_from_network` | Leaves the menus (a fade, the small movie behind them stopped), then disconnects from the network; 1 once the disconnection has finished |
-| `leave_net_menus` | Leaves the menus: starts fade 7, stops the small movie after 20 frames and ends the fade 10 frames later; 1 once done |
-| `init_card_work` | Sets the memory card work up, with 1 |
-| `start_card_save` | Starts saving `data` to the memory card in slot 1, as a new save (libmc's McActSave0Set) |
+| `func_00596D80` | Answers 1: the task of the network front end's modes that do nothing |
+| `ms_network_sub` | Runs one frame of the network front end: the task of the current mode, then, when that task has finished, the next mode from its result (1 is "yes" or "done", ... |
+| `connect_to_network` | Brings the network up: shows the "connecting" window with its progress bar, then tries until the connection is up or has failed |
+| `set_network_start_flags` | Sets the network screens' start-up flags from the saved byte at 0xC7E of the settings file (CNFile) and returns it |
+| `open_portal_page` | Opens the portal's top page in the built-in web browser and runs the browser until the player leaves it |
+| `go_to_lobby` | Goes on to the lobby: waits the frames its caller set (gNetCommonSub), releases the network screens' pictures and starts the lobby, then runs the lobby a frame ... |
+| `func_00598800` | Answers 1 (the task of mode 0x27: done) |
+| `disconnect_from_network` | Leaves the network screens and disconnects: fades out (20 frames), stops the small movie (10 frames more), then disconnects |
+| `leave_net_menus` | Leaves the network screens without disconnecting: fades out (20 frames), stops the small movie and ends the fade 10 frames later |
+| `init_card_work` | Sets the memory card code up |
+| `start_card_save` | Starts saving data to the memory card in slot 1 as a new save |
 | `run_card_job` | Runs the memory card job for a frame and returns its result (-1 while it runs) |
-| `start_card_load` | Starts loading from the memory card in slot 1 into `data` (McActLoadSet) |
-| `save_net_settings` | Copies the network settings to dst, puts their flags right and starts saving them |
-| `start_card_check` | Starts the check of the memory card |
-| `step_card_check` | Runs one step of the memory card job and returns the card check's result for slot 1 |
+| `start_card_load` | Starts loading the save from the memory card in slot 1 into data |
+| `save_net_settings` | Copies the network settings file to dst, puts its option bytes right (check_sum_set_cn_file) and starts saving it |
+| `start_card_check` | Starts checking the memory card |
+| `step_card_check` | Runs the memory card job for a frame and returns the check's result for slot 1 |
 | `start_card_format` | Starts formatting the memory card in slot 1 |
-| `measure_save_size` | Works out how much room the save needs |
-| `open_lobby_afs` | Opens the archive lobby.afs |
-| `run_front_end_task` | The front end's task: its set-up, then its frames |
-| `init_front_end_task` | The front end task's set-up: fonts, textures, network, sound archive, dictionary and the browser's work, with the network settings cleared |
-| `run_front_end_frame` | The front end task's frame: reads the USB keyboard and runs the network screens |
-| `dispatch_net_frontend_reentry` | The task for coming back to the front end: its set-up, then its frames |
-| `init_net_frontend_reentry` | The set-up of coming back to the front end: loads what it needs, closes the connection, then starts the lobby |
-| `load_net_pictures` | Loads the eight pictures of the network screens from one packed file, six into the first cache and two into the second, reusing any already cached |
+| `measure_save_size` | Works out how much room on the memory card the save needs |
+| `open_lobby_afs` | Opens the lobby's archive, lobby.afs (one file on the disc holding many) |
+| `run_front_end_task` | The network front end's task: its set-up on the first frame, then one frame of the screens each frame |
+| `init_front_end_task` | Sets the network front end up: fonts, pictures, the network module (once), the lobby archive, the USB keyboard, the dictionary for typing, the browser's work ... |
+| `run_front_end_frame` | Runs a frame of the network front end: reads the USB keyboard and runs the screens |
+| `dispatch_net_frontend_reentry` | The task for coming back to the network front end after a game: its set-up, then the lobby's frames |
+| `init_net_frontend_reentry` | Sets up coming back to the lobby after a game: loads the fonts and the lobby archive, leaves the game's session, closes its connection, then starts the lobby |
+| `load_net_pictures` | Loads the eight pictures of the network screens from one packed file: six into first and two into second, reusing any already loaded |
 | `clr_set_work` | Releases the network screens' pictures |
-| `start_game_from_lobby` | Starts the game from the online lobby: copies the room's scenario and settings into the start-up cache the offline game reads, releases the lobby's pictures ... |
-| `start_frontend_movie` | Starts the small movie behind the menus, unless it is on |
-| `restart_frontend_movie` | Starts the small movie behind the menus and its frame count |
-| `stop_frontend_movie` | Stops the small movie, if it is on |
-| `pause_frontend_movie` | Stops the small movie but leaves it marked as on, so that run_front_end_frame starts it again; with none on, clears its frame count |
+| `start_game_from_lobby` | Starts the game from the lobby: copies the room's scenario and settings into gBootInfo, the record the game is started from, releases the lobby's pictures and ... |
+| `start_frontend_movie` | Starts the small movie behind the menus, unless it is on already |
+| `restart_frontend_movie` | Starts the small movie behind the menus again, with its frame count from 1 |
+| `stop_frontend_movie` | Stops the small movie behind the menus, if it is on |
+| `pause_frontend_movie` | Stops the small movie but leaves it marked as on, so run_front_end_frame starts it again; with none on, it clears its frame count |
 
 ### [network_save_dialog.c](network_save_dialog.c)
 
@@ -286,38 +286,38 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `check_sum_set_cn_file` | Sets to 0 each of the 16 option bytes from 0xC7D of the saved network settings that is not 0, 1 or 2 |
-| `load_netcnf_modules` | Loads the two network configuration modules and starts Sony's netcnfif library on a memory card thread, giving it room in the settings screens' work for its ... |
-| `yn_netcnf_exit` | Stops netcnfif's thread and module use and unloads the two network configuration modules |
-| `yn_netcnf_search_usr_name` | The display name of the interface setting whose internal name is `name`, or NULL |
-| `yn_netcnf_work_to_ifc` | Fills Sony's interface data from the screens' work: PPPoE (user, password, packet size 1454), DHCP or a fixed address, and the DNS servers, given or left to ... |
+| `check_sum_set_cn_file` | Puts each of the 16 option bytes from 0xC7D of the saved network settings right: any that is not 0, 1 or 2 becomes 0 |
+| `load_netcnf_modules` | Loads the two network settings modules onto the IOP and starts netcnfif on a memory card thread (a job that runs beside the game) |
+| `yn_netcnf_exit` | Stops netcnfif's thread and the library, and unloads the two network settings modules from the IOP |
+| `yn_netcnf_search_usr_name` | Answers the name the player sees for the interface entry whose file name is name, or NULL when there is none |
+| `yn_netcnf_work_to_ifc` | Fills an interface entry for the file from the settings screens' work: the provider's login (PPPoE: user name, password, packets of 1,454 bytes), an address ... |
 | `yn_netcnf_ifc_to_work` | Fills the screens' work, cleared first, from Sony's interface data: the PPPoE user and password, or the DHCP host name or fixed addresses, and the DNS servers ... |
-| `yn_netcnf_work_to_dev` | Fills Sony's device data from the screens' work: the adapter's vendor and product, the kind of device and the Ethernet speed setting |
-| `yn_netcnf_dev_to_work` | Copies the adapter's vendor and product from the device data into the screens' work, and the Ethernet speed setting (0 for automatic or unknown) |
+| `yn_netcnf_work_to_dev` | Fills a device entry for the file from the settings screens' work: the adapter's maker and product names, its kind and the Ethernet speed setting (the screens' ... |
+| `yn_netcnf_dev_to_work` | Copies the adapter's maker and product names from a device entry into the settings screens' work, with the Ethernet speed setting (0 for automatic or not known) |
 | `yn_netcnf_setup_devwork` | For each combination setting on the card, records its data, vendor and product, what kind of device that is and which attached device matches |
 | `yn_netcnf_pastdata_check` | Returns the index of the first combo whose data matches the work settings' device identity, login and addresses, or -1 |
-| `yn_netcnf_pastproxy_check` | 0 when two proxy settings are the same (in use, both addresses and both ports), else -1 |
-| `Yn_IsAddressSet` | 1 when any of the four bytes of the IP address is not 0 |
-| `yn_netcnf_set_current` | Selects which of the card's three lists of settings the calls that follow read: 0 combinations, 1 interfaces, 2 devices |
-| `yn_netcnf_get_num` | Asks netcnfif how many settings of the selected kind the file on the card holds, waits and stores the count; returns it, or netcnfif's error |
-| `yn_netcnf_get_list` | Reads the selected kind's list of settings, waiting for it; returns the count, or netcnfif's result when that is 0 or less |
-| `yn_netcnf_net_allload` | Reads every combination setting on the card into the work: counts and lists them, then loads each one |
-| `yn_netcnf_magicno_check` | Checks the game's mark in the settings file: tries the first entry of the first list that has one (interfaces, then devices, then combinations) and returns -1 ... |
-| `yn_netcnf_magicno_check_sub` | Loads the first entry of the selected list and returns -1 when netcnfif answers -15 (wrong magic number), else 0; then selects the list that was selected before |
-| `yn_netcnf_get_filename` | Writes into n the path of the network settings file on the memory card in `slot` (mc0: or mc1:, /BWNETCNF/BWNETDCNF) |
-| `Yn_ParseAddress` | Parses a dotted address string into its four bytes (no checks) |
+| `yn_netcnf_pastproxy_check` | Compares two proxy settings (a proxy is a computer the browser sends its requests through): 0 when they are the same (on or off, both addresses and both ... |
+| `Yn_IsAddressSet` | Answers 1 when an IP address (the four numbers that name a computer on the network) has been set, that is when any of its four bytes is not 0; else 0 |
+| `yn_netcnf_set_current` | Picks which of the file's three lists the calls that follow use: 0 combinations, 1 interfaces, 2 devices |
+| `yn_netcnf_get_num` | Asks netcnfif how many entries the picked list holds, waits for the answer and keeps it |
+| `yn_netcnf_get_list` | Reads the picked list's entries, waiting for them |
+| `yn_netcnf_net_allload` | Reads every combination in the file into the work: counts and lists them, then loads each one |
+| `yn_netcnf_magicno_check` | Checks the file is a real settings file (its magic number, a fixed number every such file starts with): tries the first entry of the first list that has one ... |
+| `yn_netcnf_magicno_check_sub` | Loads the first entry of the picked list and returns -1 when netcnfif answers -15 (wrong magic number), else 0; then picks the list that was picked before |
+| `yn_netcnf_get_filename` | Writes into n the path of the network settings file on the memory card in slot ("mc0:" or "mc1:" then /BWNETCNF/BWNETDCNF) |
+| `Yn_ParseAddress` | Turns an address written as text ("192.168.0.1") into its four bytes (it does not check the text) |
 | `yn_netcnf_num_to_ip` | Writes the four bytes of an IP address as text, "a.b.c.d" |
-| `shutdown_net_interface` | Stops the network device in use, if any, and looks for the devices again |
-| `find_device_slot` | The slot of the attached device with this vendor and product name, or -1 |
-| `yn_hard_status_check` | The state of the device with this vendor and product name: 0 not present, 1 ready, 2 present but not ready |
-| `yn_hard_type_check` | Takes device n into use and loads its driver, despite the name's "check". Returns 1 when it did, -2 when the device is not ready, and, with a device already in ... |
-| `utf8_kana_to_sjis` | The Shift-JIS kana for a UTF-8 kana's last two bytes |
-| `yn_utf8_to_sjis` | Copies src to dst, turning three-byte UTF-8 kana into Shift-JIS. Any other three-byte character becomes the long-vowel dash |
-| `sjis_kana_to_utf8` | The last two bytes of the UTF-8 kana for a Shift-JIS kana |
-| `yn_sjis_to_utf8` | Copies src to dst, turning Shift-JIS kana into UTF-8, and cuts the result off before it reaches 256 bytes |
-| `unload_iop_module` | Stops and unloads a module |
-| `load_iop_module` | Loads a module, starting it too when result is given; tries == 0 retries for ever |
-| `set_yn_font` | Sets how the settings screens start (mode), resets their step and makes font 1 active |
+| `shutdown_net_interface` | Stops the network adapter or modem in use, if any, and looks for the attached ones again |
+| `find_device_slot` | Answers the slot of the attached adapter or modem with this maker and product name, or -1 |
+| `yn_hard_status_check` | Answers the state of the adapter or modem with this maker and product name: 0 not attached, 1 ready, 2 attached but not ready |
+| `yn_hard_type_check` | Takes adapter or modem n into use and loads its driver (the program that runs it), despite "check" in the name |
+| `utf8_kana_to_sjis` | Answers the Shift-JIS code for a Japanese kana letter (hiragana or katakana) given as the last two bytes of its UTF-8 code; any other letter becomes the ... |
+| `yn_utf8_to_sjis` | Copies src to dst, turning each three-byte UTF-8 letter into its two-byte Shift-JIS code (kana; any other becomes the long-vowel dash) |
+| `sjis_kana_to_utf8` | Answers the last two bytes of the UTF-8 code for a Shift-JIS kana letter; any other becomes the long-vowel dash |
+| `yn_sjis_to_utf8` | Copies src to dst, turning each two-byte Shift-JIS letter into its three-byte UTF-8 code, and stops before the result reaches 256 bytes |
+| `unload_iop_module` | Stops a module on the IOP and unloads it, trying each until it is taken |
+| `load_iop_module` | Loads a module onto the IOP, and starts it too when result is given |
+| `set_yn_font` | Sets how the settings screens start (mode), sends them back to their first step and makes font 1 the one text is drawn in |
 
 ### [settings_line_tables_f1.c](settings_line_tables_f1.c)
 

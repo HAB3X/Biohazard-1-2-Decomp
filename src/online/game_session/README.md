@@ -48,48 +48,48 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `send_peer_action_result_message` | Sends message 0 (7 bytes) from this console's player: three values |
-| `unpack_bundled_messages` | Hands each gameplay update bundled in msg (after its 4-byte header, each padded to a whole word) to Char_ReceiveUpdate |
-| `func_00820F20` | 1 when this console is the session's host: receive_session_packets sets D_00825CF5 when the library says so |
-| `func_00820F30` | Empty |
-| `apply_room_table_update` | Applies the room table update a message carries: each 5-byte entry names a room and gives its four players |
-| `func_008214A0` | Whether player i (0 to 3) is the first player listed for the current room (gOptionsRoom) |
-| `func_008214F0` | Whether player i (0 to 3) is one of the four players listed for the current room |
-| `func_00821570` | Byte i of D_00825D28 |
-| `func_00821590` | The first player listed for room i, or -1 (none, or i out of range) |
-| `count_nonempty_peer_roster_slots` | Counts the entries of gPeerCharacters (of 4) that are in use (not 0xFF) |
-| `save_players_to_boot_info` | Copies the first n of the three-byte entries gPeerCharacters into gBootInfo's players (character, costume, model), clears the other slots |
-| `reset_aq_session_state` | Clears the AQ session's state, the room player tables (0xFF for no player) and the pending message lists |
-| `start_online_session` | Joins the online session and counts the attempt |
-| `poll_session_up` | Once the session is up, takes its connection id and whether this console hosts it; 1 when up |
-| `copy_room_table_to_snapshots` | Copies the room player table gRoomPlayers (128 rooms of four players) into its two copies: D_00825410, which joins and leaves change, and D_00825610, which ... |
-| `get_next_received_command` | Fetches the next received command due by now from a sender's lists (the second list when bit 7 of mode is set); 0 when none is due |
-| `func_00822760` | When the session runs and this frame queued anything: sends the peers' buffers and then the frame's packet |
-| `refresh_joined_player_flags` | Marks the joined players (the AQ state's bytes 0x38 + i), clears the rest of the four; returns the number joined |
-| `func_008229C0` | Leaves the offline session and clears the session flags |
-| `leave_online_session` | Leaves the online session and clears the session flags |
-| `configure_network_backend` | Sets the network device module up |
-| `set_session_time_clamped` | Sets the time gSessionTime, clamped to 0 .. 0x405F76F8 (which time it is has not been proven) |
-| `func_00822DC0` | Copies the 0x800 bytes at D_008B4C40 to dst |
-| `clamp_time_value` | Stores t in gClampedTime, at most 999,999,999 (it returns nothing; which value it is has not been proven) |
-| `get_stored_times` | Returns the two stored times (gSessionTime, then gClampedTime) |
-| `count_result_record_lines` | Counts over up to 0x80 entries of 16 bytes: 1 for each of kind 1 and the table D_00824640's value for each of kind 2; any other kind ends the list |
-| `format_aq_record_text` | Writes a record as text: hours (at most 99), minutes of the rest, and the name decode_event_list_text gives |
-| `Result_FormatRecordLines` | Writes the three lines of text of result record r: the time (hours, at most 99, and minutes) and what happened, by its id, with the names and map label it ... |
-| `copy_record_label_one_line` | Copies the record label of id into dst with its line breaks turned into spaces; empty when there is none |
-| `MatchPlayer_IsCoded` | 1 if the match player slot (of 4) whose id byte is id is in use and coded |
-| `MatchPlayer_Set` | Fills match player slot id (0 to 3): marks it used, with state 1, its code, the user id and the handle (0x14 bytes) |
-| `MatchPlayer_Get` | Copies match player slot id's code and coded bytes, its user id and handle out; returns its flag |
-| `MatchPlayer_GetNames` | Finds the match player slot (of 4) in use by id and copies its user id and handle out; 0 when there is none |
-| `MatchPlayer_SetState` | Writes the state of the in-use match player slot (of 4) whose id byte is id |
-| `MatchPlayer_GetState` | The state of the in-use match player slot whose id byte is id, or 0 when there is none |
+| `send_peer_action_result_message` | Tells the other consoles the result of an action this player took: message 0, 7 bytes, with the three values a + 1, b and c |
+| `unpack_bundled_messages` | Unpacks a bundle of character updates another console sent: hands each one to Char_ReceiveUpdate, which moves that console's character |
+| `func_00820F20` | Answers 1 once this console is the session's host (receive_session_packets sets D_00825CF5 on the first frame the library says so) |
+| `func_00820F30` | Does nothing |
+| `apply_room_table_update` | Takes a room table update another console sent: each 5-byte entry names a room and the four players now in it |
+| `func_008214A0` | Answers 1 when player i (0 to 3) is the first player listed in the room this console is in (gOptionsRoom), 0 otherwise or when i or the room is out of range |
+| `func_008214F0` | Answers 1 when player i (0 to 3) is one of the four players listed in the room this console is in, else 0 |
+| `func_00821570` | Answers whether player i is in the session (D_00825D28[i]; aq_msg.c clears it when that console drops out) |
+| `func_00821590` | Answers the first player listed in room i, or -1 when the room is empty or i is out of range |
+| `count_nonempty_peer_roster_slots` | Counts the players in the match: the entries of gPeerCharacters (of 4) in use (not 0xFF) |
+| `save_players_to_boot_info` | Writes the match's players into gBootInfo, the record the game is started from: the first n players' character, costume and model; the other places are cleared |
+| `reset_aq_session_state` | Clears the AQ session before a match: its state, the room table and its two copies (0xFF: nobody) and each player's list of messages still to run |
+| `start_online_session` | Asks the library to join the online session and counts the attempt |
+| `poll_session_up` | Checks each frame whether the session is up yet |
+| `copy_room_table_to_snapshots` | Copies the room table into its two copies: D_00825410, which joins and leaves change, and D_00825610, which holds what was last sent (send_room_table_changes ... |
+| `get_next_received_command` | Gets the next message from another console that is due by now (from its second list when bit 7 of mode is set); 0 when none is due |
+| `func_00822760` | Sends this frame's packet to the other consoles: when the session runs and this frame queued anything, it first adds the bundled messages, then sends |
+| `refresh_joined_player_flags` | Notes which of the four players have joined (the AQ state's bytes 0x38 to 0x3B: 1 joined, 0 not) and returns how many have |
+| `func_008229C0` | Leaves the session through the library's plain exit (leave_online_session uses its online exit) and clears the "session ready" flags |
+| `leave_online_session` | Leaves the online session and clears the "session ready" flags |
+| `configure_network_backend` | Starts the PlayStation 2's network module |
+| `set_session_time_clamped` | Stores the time t in gSessionTime, kept between 0 and 0x405F76F8 (which time it is has not been proven) |
+| `func_00822DC0` | Copies the 0x800 bytes at D_008B4C40 to dst (the joined room screen copies them into its page) |
+| `clamp_time_value` | Stores t in gClampedTime, at most 999,999,999 (which time it is has not been proven) |
+| `get_stored_times` | Gives the two stored times: gSessionTime in \*a, gClampedTime in \*b |
+| `count_result_record_lines` | Counts the lines of text the result records need, over up to 128 records of 16 bytes: a record of kind 1 takes one line, one of kind 2 the number D_00824640 ... |
+| `format_aq_record_text` | Writes a record as one line of text: the hours (at most 99) and minutes it happened at, and the name of the event |
+| `Result_FormatRecordLines` | Writes the three lines of text the results screen shows for record r: when it happened (hours, at most 99, and minutes), and what happened, by the record's ... |
+| `copy_record_label_one_line` | Copies the map label id (a place name) into dst with its line breaks turned into spaces, so it fits on one line; dst is empty when there is no such label |
+| `MatchPlayer_IsCoded` | Answers 1 when the match player whose id byte is id is a computer player ("coded": in use, with its coded byte set), else 0 |
+| `MatchPlayer_Set` | Fills match player slot id (0 to 3): in use, state 1, its code, the user id (8 bytes) and handle (0x14 bytes) |
+| `MatchPlayer_Get` | Copies match player slot id's code, coded byte, user id and handle out, and returns its flag |
+| `MatchPlayer_GetNames` | Copies the user id and handle of the match player whose id byte is id out |
+| `MatchPlayer_SetState` | Sets the state of the match player in use whose id byte is id |
+| `MatchPlayer_GetState` | Answers the state of the match player in use whose id byte is id, or 0 when there is none |
 | `set_network_auxiliary_flag_byte` | Stores v in gNetAuxFlag (only get_network_auxiliary_flag_byte reads it; what it is for is not proven) |
-| `get_network_auxiliary_flag_byte` | The byte set_network_auxiliary_flag_byte stored in gNetAuxFlag |
-| `clear_saved_session_record` | Clears entry i of the 12-byte records at 0x4154 in gSystemSave |
-| `count_free_name_rows` | Counts the free rows of the table of 50 names |
-| `lookup_session_name` | Looks a name up in the table of 50: 1 if its entry's second string matches too, 2 if not, 0 if the name is absent |
-| `MatchPlayer_SetFlag` | Sets the flag of the match player slot (of 4) whose id byte is id |
-| `func_008244F0` | Stores v in D_008B910C (game_start.c sets it to 1 and the results code to 3; what it stands for is not proven) |
+| `get_network_auxiliary_flag_byte` | Answers the byte set_network_auxiliary_flag_byte stored |
+| `clear_saved_session_record` | Clears slot list i of the top menu (12 bytes each at 0x4154 in the system save, gSystemSave) |
+| `count_free_name_rows` | Counts the free rows of the settings file's table of 50 names (CNFile) |
+| `lookup_session_name` | Looks a player up in the table of 50 names by their user id (8 bytes) |
+| `MatchPlayer_SetFlag` | Sets the flag of the match player whose id byte is id |
+| `func_008244F0` | Stores v in D_008B910C (game_start.c sets it to 1, lobby_server_connect.c to 3; what it stands for is not proven) |
 
 ### [aq_msg.c](aq_msg.c)
 

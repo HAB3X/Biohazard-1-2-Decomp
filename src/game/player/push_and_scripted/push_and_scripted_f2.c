@@ -214,7 +214,7 @@ void func_00605820(ActorD *a) {
         a->unk4E4 = 0;
         a->unk4E8 = 0;
         a->unk4EC = 0;
-        set_resource_instance_high_flag(a->unkC8C, 0);
+        ItemSlot_SetModelShown(a->unkC8C, 0);
     case 1:
         a->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */

@@ -31,7 +31,7 @@ void ItemSlot_RemoveActor(s32 i);
 s8 Item_RemoveFromBankList(s8 bank, s8 id);
 
 s32 Char_FindItemSlot(ActorD *a, u16 id);
-s8 remap_active_resource_content_zero_one_b(s32 id);
+s8 ItemSlot_BreakGun(s32 id);
 
 /* Copies one of two language texts (by the item in the slot) into a shared buffer and returns it.
    File 2 only. */
@@ -189,7 +189,7 @@ s32 remap_item_content(ActorD *a, s32 mode, s32 id) {
         }
     }
     if (!(Char_FindItemSlot(a, ITEM_LUCKY_COIN) & 0xFF)) {
-        result = remap_active_resource_content_zero_one_b(id);
+        result = ItemSlot_BreakGun(id);
     }
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the default case comes
        first, as in the original's block order. */

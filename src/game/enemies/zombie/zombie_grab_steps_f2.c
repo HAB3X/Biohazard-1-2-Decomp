@@ -18,7 +18,8 @@
    beside the
    player (spread over five frames) and answers the player with 0x62. When the timer in timer2 runs out first, it picks
    its next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_FirstGrabConnect(ActorF2 *a) {
     ActorF2 *target;
     Vec3 off;
@@ -46,7 +47,8 @@ void Zombie_FirstGrabConnect(ActorF2 *a) {
 /* Grab step: makes the move that Zombie_FirstGrabConnect worked out, a fifth of it a frame, and starts motion 0x1F when
    motion 0x1D ends; it then sets timer1 to 4 and timer2 to 0, which Zombie_GrabHold counts down. When the player
    answers 6 (unkB36) it goes to step 6 with motion 0x20 instead.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_FirstGrabPullIn(ActorF2 *a) {
     s16 left;
 
@@ -76,7 +78,8 @@ void Zombie_FirstGrabPullIn(ActorF2 *a) {
    and
    0x2A take turns until the count in timer1 runs out; then it answers the player with 2 and goes to step 7 with motion
    0x2D. Which of the zombie's grabs starts this step is not known.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_GrabHold(ActorF2 *a) {
     ActorF2 *target;
     Vec3 off;

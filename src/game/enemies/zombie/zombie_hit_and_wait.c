@@ -57,7 +57,8 @@ void Knockback_StartRandomPair(u8 *args, u8 *slots);
 
 /* Reacts to a hit on an enemy that is in a hit-reaction action: reports the hit, takes its damage and picks its next
    reaction from its action and step. Always returns 1.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 Zombie_ReactToHit(HitEnemy *t) {
     HitEnemy *held;
     void (*handler)(HitEnemy *, u8);
@@ -259,7 +260,8 @@ extern u8 gFrameStep;           /* frames per game frame */
    File 1 only. */
 /* REG-ONLY, 95 words off, confidence high: asm read in full; the divisions by the frame-rate byte and the signed
    remainders compile to different shift and compare sequences; next: try the remainders on s32 temporaries
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 void Zombie_SetWait(WaitEnemy *t) {
     u8 step;

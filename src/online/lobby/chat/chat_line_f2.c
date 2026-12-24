@@ -107,7 +107,7 @@ void ChatLog_SpawnLineObjs(s32 side) {
         w->inUse = 1;
         w->drawn = 0;
         w->channel = side;
-        w->unk3 = i;
+        w->index = i;
         w->task = update_chat_row_markers;
     }
 }

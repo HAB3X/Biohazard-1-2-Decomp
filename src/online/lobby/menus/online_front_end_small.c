@@ -1544,7 +1544,7 @@ void FourLine_BuildWidgets(u8 *w) {
         /* Then a moving mark, picture 0x10, which BlinkMark_Update runs; it knows its line (unk3) and the menu's
            notes (unk10). */
         o->pic = 0x10;
-        o->unk3 = i;
+        o->index = i;
         o->x = 0xC0;
         o->y = D_0023B3F0[i];
         o->unk10 = ((NetFrontWork *)w)->unk8D0;
@@ -1560,7 +1560,7 @@ void FourLine_BuildWidgets(u8 *w) {
         o->drawn = 1;
         /* Then a second moving mark, picture 0x19, on another channel. */
         o->pic = 0x19;
-        o->unk3 = i;
+        o->index = i;
         o->x = 0xC0;
         o->y = D_0023B3F0[i];
         o->unk10 = ((NetFrontWork *)w)->unk8D0;
@@ -7587,14 +7587,14 @@ void draw_choice_row(NetWidget *w) {
         } else if (gNetMenuPartsClose[0] == 1) {
             release_overlay_callback_record(w);
         } else {
-            if (w->channel == 8 && w->unk3 >= *(u16 *)gLobbyCount) {
+            if (w->channel == 8 && w->index >= *(u16 *)gLobbyCount) {
                 return;
             }
             line = D_005DDBD0[w->channel];
             if (line != NULL) {
-                line += w->unk3;
+                line += w->index;
                 ui_draw_set_size(line->size);
-                if (page[0] == w->unk3) {
+                if (page[0] == w->index) {
                     ui_draw_set_color(0xF);
                     w->drawn = 1;
                 } else {
@@ -7603,7 +7603,7 @@ void draw_choice_row(NetWidget *w) {
                 }
                 draw_lobby_text(line->x, line->y, line->align, line->text);
             } else {
-                if (page[0] == w->unk3) {
+                if (page[0] == w->index) {
                     w->drawn = 1;
                 } else {
                     w->drawn = 0;
@@ -7704,7 +7704,7 @@ void Widget_CbIconAnim(NetWidget *w) {
         } else if (gNetMenuPartsClose[0] == 1) {
             release_overlay_callback_record(w);
         } else {
-            if (page[0] == w->unk3) {
+            if (page[0] == w->index) {
                 w->drawn = 1;
             } else {
                 w->drawn = 0;
@@ -7990,7 +7990,7 @@ void draw_id_and_handle_windowsF2(NetWidget *w) {
                 D_0062E66E[0] = 0;
             }
             return;
-        } else if (w->unk3 != 0) {
+        } else if (w->index != 0) {
             for (e = (DrawItem *)D_005DBD90[w->channel];; e++) {
                 ui_draw_set_size(e->size);
                 ui_draw_set_color(e->color);
@@ -8125,7 +8125,7 @@ void draw_header_label(u8 *obj) {
            runs on into step 1. */
         w->step++;
         w->drawn = 1;
-        id = D_005DF1B0[w->unk3];
+        id = D_005DF1B0[w->index];
         w->pic = id;
         if (id == 0) {
             release_overlay_callback_record(w);
@@ -8725,7 +8725,7 @@ void ChoiceArrow_Step(NetWidget *w) {
         }
         switch (w->channel) {
         case 8:
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 if (D_0062E674[0] == 0) {
                     w->drawn = 0;
                 }
@@ -8738,7 +8738,7 @@ void ChoiceArrow_Step(NetWidget *w) {
             }
             break;
         case 6:
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 if (D_0062E676[0] == 0) {
                     w->drawn = 0;
                 }
@@ -8752,7 +8752,7 @@ void ChoiceArrow_Step(NetWidget *w) {
             break;
         case 0x11:
         case 0xA:
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 if ((s8)D_0062EB07[0] == 0) {
                     w->drawn = 0;
                 }
@@ -8772,7 +8772,7 @@ void ChoiceArrow_Step(NetWidget *w) {
             break;
         case 0x22:
             list = w->unk10;
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 if (list->unk_E == 0) {
                     w->drawn = 0;
                 }
@@ -8788,7 +8788,7 @@ void ChoiceArrow_Step(NetWidget *w) {
         case 2:
             cur = page[0];
             last = w->unkB - 1;
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 if (!cur) {
                     w->drawn = 0;
                 }
@@ -8809,7 +8809,7 @@ void ChoiceArrow_Step(NetWidget *w) {
         default:
             cur = page[0];
             last = w->unkB - 1;
-            if (w->unk3 == 0) {
+            if (w->index == 0) {
                 if (!cur) {
                     w->drawn = 0;
                 }

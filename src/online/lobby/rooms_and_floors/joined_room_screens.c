@@ -1178,7 +1178,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     o->unk30 = 0;
     o->unk34 = -0x1A;
     o->task = (void *)Widget_PickPicture;
-    o->unk3 = 1;
+    o->index = 1;
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
@@ -1188,7 +1188,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     o->unk30 = 0;
     o->unk34 = -0x1A;
     o->task = (void *)ScrollBar_Place;
-    o->unk3 = 1;
+    o->index = 1;
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
@@ -1256,7 +1256,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     o->unk30 = 0;
     o->unk34 = -0x1A;
     o->task = (void *)Widget_PickPicture;
-    o->unk3 = 1;
+    o->index = 1;
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
@@ -1266,7 +1266,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     o->unk30 = 0;
     o->unk34 = -0x1A;
     o->task = (void *)ScrollBar_Place;
-    o->unk3 = 1;
+    o->index = 1;
     alloc_chat_row_marker_cbs(1);
     enable_special_black_overlay_pass();
 }
@@ -1834,7 +1834,7 @@ void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
         return;
     }
     o->channel = kind;
-    o->unk3 = 1;
+    o->index = 1;
     o->task = (void *)func_005BAF50;
     /* Page 0: each player's line and picture, then the room's header. */
     if (kind == 0) {
@@ -1865,7 +1865,7 @@ void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
                 return;
             }
             o->channel = i;
-            o->unk3 = 0;
+            o->index = 0;
             o->task = (void *)JoinedRoom_DrawText;
             o->x = 0x28;
             o->y = D_005E9C60[i];
@@ -1876,7 +1876,7 @@ void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
                 return;
             }
             o->channel = i;
-            o->unk3 = 1;
+            o->index = 1;
             o->task = (void *)JoinedRoom_DrawText;
             o->x = 0x28;
             o->y = D_005E9C60[i + 2];
@@ -1886,7 +1886,7 @@ void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
             return;
         }
         o->channel = i;
-        o->unk3 = 9;
+        o->index = 9;
         o->task = (void *)JoinedRoom_DrawText;
         o->x = 0x28;
         o->y = D_005E9C60[9];
@@ -1920,7 +1920,7 @@ void func_005BB050(NetWidget *w) {
     case 1:
         /* A player is in this place: comment, name, then the pick. */
         if (D_00630E54[w->channel * 0x3A8] != 0) {
-            if (D_0062EB06[0] == w->unk3) {
+            if (D_0062EB06[0] == w->index) {
                 ui_draw_set_color(0xF);
             } else {
                 /* An empty place. */
@@ -1971,7 +1971,7 @@ void JoinedRoom_DrawText(NetWidget *w) {
     case 0:
         w->step++;
     case 1:
-        if (w->unk3 == 0 && w->channel == 0) {
+        if (w->index == 0 && w->channel == 0) {
             ui_draw_set_size(0x10);
             ui_draw_set_color(0x15);
             draw_lobby_text(0x48, 0x3C, 0, D_005DE254[0][0]);
@@ -2155,7 +2155,7 @@ void MemberList_DrawTexts(NetWidget *o) {
     case 1:
         /* The top lines. */
         line = BY_GAME(D_005DDFCC, D_005DC70C)[0];
-        if (BY_GAME(gNetFront[0] != 0xE, o->unk3 == 0)) {
+        if (BY_GAME(gNetFront[0] != 0xE, o->index == 0)) {
             ui_draw_set_size(line[0].size);
             ui_draw_set_color((s8)line[0].unk2);
             plaza = (s8)(cnLbc_CheckInFloorOrder(2) - 1);

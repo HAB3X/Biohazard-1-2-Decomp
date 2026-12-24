@@ -6,35 +6,35 @@
 /* Movement and route following. */
 
 /* Zombie_Idle */
-ZombieStep jtbl_00726850[3] = {
+ZombieStep gZombieIdlePieces[3] = {
     Zombie_StartIdle,
     Zombie_IdleLoop,
     Zombie_WaitThenReact,
 };
 
 /* Zombie_Chase */
-ZombieStep jtbl_007268B0[3] = {
+ZombieStep gZombieChasePieces[3] = {
     (ZombieStep)Zombie_ChaseStart,
     (ZombieStep)Zombie_ChaseSetOff,
     (ZombieStep)Zombie_ChaseLoop,
 };
 
 /* Zombie_ChaseNearHome */
-ZombieStep jtbl_00726A00[3] = {
+ZombieStep gZombieChaseNearHomePieces[3] = {
     (ZombieStep)Zombie_ChaseDirectStart,
     Zombie_ChaseDirectLoop,
     Zombie_ChaseInHomeCircle,
 };
 
 /* Zombie_SlowRouteWalk */
-ZombieStep jtbl_006E53F8[3] = {
+ZombieStep gZombieSlowRouteWalkPieces[3] = {
     Zombie_SlowRouteWalkStart,
     Zombie_WalkRouteGoalUntilWait,
     Zombie_SlowRouteWalkLoop,
 };
 
 /* Zombie_Move */
-ZombieActorStep D_00726820[11] = {
+ZombieActorStep gZombieMoveByKind[11] = {
     (ZombieActorStep)Zombie_RunMoveStep,
     (ZombieActorStep)Zombie_RunMoveStep,
     (ZombieActorStep)Zombie_RunMoveStep,
@@ -49,7 +49,7 @@ ZombieActorStep D_00726820[11] = {
 };
 
 /* Zombie_WalkRoute */
-ZombieStep jtbl_006E5200[4] = {
+ZombieStep gZombieWalkRoutePieces[4] = {
     Zombie_WalkRouteStart,
     Zombie_WalkRouteTurnTimer,
     tick_enemy_wait_step,
@@ -57,7 +57,7 @@ ZombieStep jtbl_006E5200[4] = {
 };
 
 /* Zombie_Patrol */
-ZombieStep jtbl_00726940[4] = {
+ZombieStep gZombiePatrolPieces[4] = {
     (ZombieStep)Zombie_PatrolStart,
     (ZombieStep)Zombie_PatrolSetOff,
     (ZombieStep)Zombie_PatrolLoop,
@@ -65,7 +65,7 @@ ZombieStep jtbl_00726940[4] = {
 };
 
 /* Zombie_ChaseAround */
-ZombieStep jtbl_006E5340[5] = {
+ZombieStep gZombieChaseAroundPieces[5] = {
     Zombie_ChaseAroundStart,
     (ZombieStep)Zombie_ChaseAroundTurn,
     (ZombieStep)Zombie_ChaseAroundWalk,
@@ -74,7 +74,7 @@ ZombieStep jtbl_006E5340[5] = {
 };
 
 /* Zombie_ApproachObstacle */
-ZombieStep jtbl_006E5360[5] = {
+ZombieStep gZombieApproachObstaclePieces[5] = {
     Zombie_ApproachObstacleStart,
     Zombie_ApproachObstacleTurn,
     Zombie_ApproachObstacleNext,
@@ -83,7 +83,7 @@ ZombieStep jtbl_006E5360[5] = {
 };
 
 /* Zombie_GoToTargetNode */
-ZombieStep jtbl_006E5410[5] = {
+ZombieStep gZombieGoToTargetNodePieces[5] = {
     Zombie_GoToTargetNodeStart,
     (ZombieStep)Zombie_GoToTargetWalkAndTurn,
     (ZombieStep)Zombie_GoToTargetPlayTurn,
@@ -94,14 +94,14 @@ ZombieStep jtbl_006E5410[5] = {
 /* Grabs and turning attacks. */
 
 /* Zombie_TurnGrab */
-ZombieStep jtbl_006E5518[3] = {
+ZombieStep gZombieTurnGrabPieces[3] = {
     Zombie_TurnGrabStart,
     Zombie_TurnGrabTurn,
     Zombie_TurnGrabEnd,
 };
 
 /* Zombie_RunGrab */
-ZombieActorStep D_00726600[13] = {
+ZombieActorStep gZombieGrabSteps[13] = {
     (ZombieActorStep)Enemy_RunStepWhileTargetInMotionB0,
     (ZombieActorStep)Zombie_SecondGrab,
     (ZombieActorStep)Zombie_ThirdGrab,
@@ -130,7 +130,7 @@ ZombieStep D_00726A60[8] = {
 };
 
 /* Zombie_SecondGrab */
-ZombieStep D_00726AB0[8] = {
+ZombieStep gZombieSecondGrabPieces[8] = {
     (ZombieStep)Zombie_SecondGrabStart,
     (ZombieStep)Zombie_SecondGrabConnect,
     (ZombieStep)Zombie_SecondGrabPullIn,
@@ -142,7 +142,7 @@ ZombieStep D_00726AB0[8] = {
 };
 
 /* Zombie_ThirdGrab */
-ZombieStep D_00726AF0[6] = {
+ZombieStep gZombieThirdGrabPieces[6] = {
     (ZombieStep)Zombie_ThirdGrabStart,
     (ZombieStep)Zombie_ThirdGrabConnect,
     Zombie_NextPhaseMotion25,
@@ -152,7 +152,7 @@ ZombieStep D_00726AF0[6] = {
 };
 
 /* Zombie_HalfTurnGrab */
-ZombieStep jtbl_006E5530[5] = {
+ZombieStep gZombieHalfTurnGrabPieces[5] = {
     Zombie_HalfTurnGrabStart,
     Zombie_TurnGrabHalfTurn,
     Zombie_TurnGrabSettle,
@@ -161,7 +161,7 @@ ZombieStep jtbl_006E5530[5] = {
 };
 
 /* Zombie_PlacedGrab */
-ZombieActorStep D_00726B80[6] = {
+ZombieActorStep gZombiePlacedGrabPieces[6] = {
     Zombie_PlacedGrabStart,
     Zombie_PlacedGrabWait,
     (ZombieActorStep)Zombie_PlacedGrabHold,
@@ -171,7 +171,7 @@ ZombieActorStep D_00726B80[6] = {
 };
 
 /* Zombie_TurnAttack */
-ZombieStep jtbl_00726BB0[5] = {
+ZombieStep gZombieTurnAttackPieces[5] = {
     Zombie_TurnAttackStart,
     Zombie_TurnAttackHalfTurn,
     Zombie_TurnAttackSettle,
@@ -182,21 +182,21 @@ ZombieStep jtbl_00726BB0[5] = {
 /* Taking damage, getting up and waiting. */
 
 /* Zombie_HoldPose */
-ZombieStep jtbl_006E5310[3] = {
+ZombieStep gZombieHoldPosePieces[3] = {
     Zombie_HoldPoseStart,
     Zombie_HoldPoseLoop,
     Zombie_HoldPoseRecheck,
 };
 
 /* Zombie_LieStill */
-ZombieStep jtbl_006E5320[3] = {
+ZombieStep gZombieLieStillPieces[3] = {
     Zombie_LieStillStart,
     Zombie_LieStillThenGetUp,
     Zombie_LieStillRecheck,
 };
 
 /* Zombie_LieWait */
-ZombieStep jtbl_006E53E8[3] = {
+ZombieStep gZombieLieWaitPieces[3] = {
     Zombie_LieWaitStart,
     Zombie_LieWaitLoop,
     Zombie_LieWaitRecheck,
@@ -210,14 +210,14 @@ ZombieStep jtbl_00726B58[3] = {
 };
 
 /* Zombie_Drop */
-ZombieStep jtbl_006E55C8[3] = {
+ZombieStep gZombieDropPieces[3] = {
     Zombie_DropStart,
     Zombie_FallToFloor,
     Zombie_LandThenGetUp,
 };
 
 /* Zombie_MarkSetAndRunStep */
-ZombieStep jtbl_006E4AF0[10] = {
+ZombieStep gZombieHurtSteps[10] = {
     Zombie_Flinch,
     Zombie_PlayFallBySide,
     (ZombieStep)Zombie_FallAction,
@@ -231,7 +231,7 @@ ZombieStep jtbl_006E4AF0[10] = {
 };
 
 /* Zombie_Downed */
-ZombieStep jtbl_00726670[13] = {
+ZombieStep gZombieDownSteps[13] = {
     func_0067D020,
     Zombie_GetUpPoseA,
     func_0067D4E0,
@@ -270,7 +270,7 @@ ZombieStep jtbl_00726C40[6] = {
 /* Opening doors, crossing and coming back into the room. */
 
 /* Zombie_UseDoor */
-ZombieStep jtbl_006E4C40[6] = {
+ZombieStep gZombieDoorSteps[6] = {
     Zombie_GoThroughDoor,
     Zombie_OpenDoor,
     Zombie_DoorDelay,
@@ -280,7 +280,7 @@ ZombieStep jtbl_006E4C40[6] = {
 };
 
 /* Zombie_ReturnToRoom */
-ZombieStep jtbl_007267A0[5] = {
+ZombieStep gZombieReenterSteps[5] = {
     (ZombieStep)Zombie_ReturnToRoomStart,
     (ZombieStep)Zombie_EntranceWait,
     (ZombieStep)Zombie_EntranceGetUp,
@@ -289,7 +289,7 @@ ZombieStep jtbl_007267A0[5] = {
 };
 
 /* Zombie_GoThroughDoor */
-ZombieStep jtbl_006E5690[14] = {
+ZombieStep gZombieGoThroughDoorPieces[14] = {
     Zombie_GoThroughDoorStart,
     Zombie_WalkToDoorSpot,
     func_00682BC0,
@@ -307,7 +307,7 @@ ZombieStep jtbl_006E5690[14] = {
 };
 
 /* Zombie_OpenDoor */
-ZombieStep jtbl_00726CE0[4] = {
+ZombieStep gZombieOpenDoorPieces[4] = {
     Zombie_OpenDoorStart,
     Zombie_TurnToDoorFacing,
     (ZombieStep)Zombie_OpenDoorWait,
@@ -315,7 +315,7 @@ ZombieStep jtbl_00726CE0[4] = {
 };
 
 /* Zombie_ComeInByDoor */
-ZombieStep jtbl_00726D30[13] = {
+ZombieStep gZombieComeInByDoorPieces[13] = {
     func_00683880,
     (ZombieStep)Zombie_DoorWalkStart,
     Zombie_WaitThenFollowRoute,
@@ -334,7 +334,7 @@ ZombieStep jtbl_00726D30[13] = {
 /* Choosing the next action by zombie kind. */
 
 /* Enemy_SaveOldActionAndEnd */
-ZombieStep D_006E5740[11] = {
+ZombieStep gZombieChoosersAfterMove[11] = {
     (ZombieStep)Zombie_ChooseIdleOrPatrol,
     (ZombieStep)Zombie_ChooseIdleOrPatrol,
     (ZombieStep)Zombie_ChooseIdleOrPatrol,
@@ -349,7 +349,7 @@ ZombieStep D_006E5740[11] = {
 };
 
 /* Zombie_StartWander */
-ZombieStep D_00726DD0[11] = {
+ZombieStep gZombieChoosersOnWander[11] = {
     func_006852F0,
     func_006852F0,
     func_006852F0,
@@ -364,7 +364,7 @@ ZombieStep D_00726DD0[11] = {
 };
 
 /* Enemy_EndAction */
-ZombieStep D_00726E00[11] = {
+ZombieStep gZombieChoosersAfterAction[11] = {
     func_006852F0,
     func_006852F0,
     func_006852F0,

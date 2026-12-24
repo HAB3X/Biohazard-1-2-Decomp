@@ -31,7 +31,8 @@ void Zombie_SetWait();
 void Enemy_SetEventCode(Thing *t, s32 a);
 
 /* Returns bit n of a flag array.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 static inline u32 FlagTest(u32 *flags, s32 n) {
     u32 w = flags[n >> 5];
 
@@ -44,7 +45,8 @@ s32 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 
 /* Action 1, step 0x13, sub-step 1: steps its motion and turns toward its target; picks what to do next when it
    faces the target close by or has lost its target.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ChaseDirectLoop(Thing *t) {
     s16 err;
     s16 lim;
@@ -76,7 +78,8 @@ void Zombie_ChaseDirectLoop(Thing *t) {
 
 /* Action 2, step 7, sub-step 1: moves along its offset while its motion plays and, at frame 18, starts the next
    motion at its saved place.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_HopToSetPlaceLoop(Thing *t) {
     Vec3 v;
 
@@ -99,7 +102,8 @@ void Zombie_HopToSetPlaceLoop(Thing *t) {
 
 /* Action 2, step 8: keeps the zombie at a fixed offset, turned to its heading, from its enemy set's place while its
    entry motion plays, then starts its next motion.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_PlacedGrabHold(Thing *t) {
     Vec3 v;
 
@@ -123,7 +127,8 @@ void Zombie_PlacedGrabHold(Thing *t) {
 
 /* The zombie stays at its enemy set's place plus a fixed offset until its target has answered, then tells it it is
    done.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_HoldAtPlace(Thing *t) {
     Thing *partner = t->target;
     Vec3 v = D_006E5568;
@@ -163,7 +168,8 @@ void Zombie_HoldAtPlace(Thing *t) {
 
 /* Plays a motion picked at random until its enemy set may start, waits the set's seconds, then picks what to do
    next.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_IdleUntilSetReleased(Thing *t) {
     s16 delay;
 
@@ -197,7 +203,8 @@ void Zombie_IdleUntilSetReleased(Thing *t) {
 }
 
 /* Sets the zombie's speed sideways, 40 units, turned by the direction it faces.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_SetSideSpeedFromFacing(Thing *t) {
     Vec3 off = D_006E56B8;
 
@@ -207,7 +214,8 @@ void Zombie_SetSideSpeedFromFacing(Thing *t) {
 
 /* Turns the zombie to the facing of its door and, when it is there, puts it on the door's spot and goes on to the
    next sub-step.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_TurnToDoorFacing(Thing *t) {
     if (Enemy_TurnYawLimited(&t->actor, t->standHeading - t->rot[1],
                                                                    VER(0x80, 0x800)) != 0) {
@@ -219,7 +227,8 @@ void Zombie_TurnToDoorFacing(Thing *t) {
 
 /* Picks the next action for kind 6 zombies: it saves its action and goes to action 1, step 0x18 or action 2, step
    7, by its event flag.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_ChooseActionKind6(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];

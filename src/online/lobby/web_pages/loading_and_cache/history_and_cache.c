@@ -1,7 +1,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > loading and cache > history_and_cache.c */
-/* NETWK.BIN: the browser's page history, request queue and caches of pages and images.
+/* NETWK.BIN: the lobby web browser's lists of pages. The browser keeps four lists, each a chain of entries ("nodes")
+   where each node holds one web address (URL) and points to the next node:
+     - the history: the pages visited, newest first, with the page shown now (BcRoute_cur) somewhere in it. Back moves
+       to an older page, forward to a newer one.
+     - the request queue: the pages and pictures waiting to be fetched from the server.
+     - the page cache and the picture cache: copies of pages and pictures already fetched, so they need not be fetched
+       again. The most recently used is at the front; when a cache is full, the one at the back is dropped.
+   A node's tag holds a load number (each new page gets the next one) and its marks: posted (the page answered a form
+   the player sent, so it is never fetched again by itself), and Shift-JIS (the page's Japanese text came in that form).
+   A form is the boxes and buttons on a page the player fills in and sends.
+
    Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_cache.c. Two functions still listed by
-   address keep plain names through the #defines below. */
+   address keep plain names through the #defines below.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #include "netwk_ver.h"
 #include "capcom/common_9.h"
@@ -19,8 +32,6 @@
 
 void bs_request_queue_free_node(void *list, void *node);
 void ImgCache_FreeUsed(BrowserNode *list);
-#ifdef VERSION_F2
-#endif
 
 /* match: static in this file, as in the game, so that their callers keep values in temporary registers across
  * the calls. */
@@ -33,18 +44,17 @@ static void bs_page_status_flag_set(BrowserNodeFlags *tag, u8 bit, s32 on);
 #define HIST_LIST ((BrowserNode *)gBrowserWork->histList)
 #define REQ_LIST ((BrowserNode *)gBrowserWork->reqList)
 
-/*
- * Takes the first free node of a name list without moving it, copies the
- * URL name into it and marks it taken (BNODE_TAKEN). Returns the node, or NULL
- * when every node is in use. The request queue's makers (BrowserReq_Page,
- * BrowserReq_Post, BrowserReq_Image, the history moves) use it.
- * File 1 JP/US + File 2 only.
- */
+/* Takes the first free node of a list without moving it, writes the address name into it and marks it taken
+   (BNODE_TAKEN). Returns the node, or NULL when every node is in use. The request makers (BrowserReq_Page,
+   BrowserReq_Post, BrowserReq_Image, the history moves) use it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722360
 // src: MH1 0x005E5F90
 BrowserNode *bs_request_queue_add(BrowserNode *list, char *name) {
     BrowserNode *node;
 
+    /* Walk the chain to the first free node; NULL when the chain ends first. */
     for (;;) {
         node = list->next;
         if (node == NULL) {
@@ -60,8 +70,9 @@ BrowserNode *bs_request_queue_add(BrowserNode *list, char *name) {
     return node;
 }
 
-/* Takes a request off the queue and clears it.
-   File 1 JP/US + File 2 only. */
+/* Takes a finished request off the queue and empties it for the next one.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void reset_browser_request_slot(BrowserReqNode *reqNode) {
     bs_request_queue_free_node(gBrowserWork->reqList, reqNode);
     reqNode->loadKind = 0;
@@ -74,13 +85,10 @@ void reset_browser_request_slot(BrowserReqNode *reqNode) {
     reqNode->result = 0;
 }
 
-/*
- * Takes the last node of a name list (a free one, or else the oldest),
- * moves it to the front, copies the URL name into it and marks it taken.
- * Returns the node. bs_route_commit uses it to add a page to the
- * history.
- * File 1 JP/US + File 2 only.
- */
+/* Takes the last node of a list (a free one, or else the oldest page), moves it to the front, writes the address name
+   into it and marks it taken. Returns the node. bs_route_commit uses it to add a page to the history.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007224B0
 // src: MH1 0x005E60D0
 BrowserNode *bs_route_queue_add(BrowserNode *list, char *name) {
@@ -88,6 +96,7 @@ BrowserNode *bs_route_queue_add(BrowserNode *list, char *name) {
     BrowserNode *last = list;
     BrowserNode *nextNode;
 
+    /* Walk to the last node, keeping the one before it. */
     for (;;) {
         nextNode = last->next;
         if (nextNode == NULL) {
@@ -96,6 +105,7 @@ BrowserNode *bs_route_queue_add(BrowserNode *list, char *name) {
         prev = last;
         last = nextNode;
     }
+    /* Unhook it from the end and put it at the front. */
     last->next = list->next;
     list->next = last;
     prev->next = NULL;
@@ -104,12 +114,10 @@ BrowserNode *bs_route_queue_add(BrowserNode *list, char *name) {
     return last;
 }
 
-/*
- * Returns the node before node in the list (in the history: the next
- * newer page), or node itself when it is the first. The node must be in
- * the list: the walk does not stop otherwise.
- * File 1 JP/US + File 2 only.
- */
+/* Returns the node in front of node in the list (in the history: the next newer page), or node itself when it is the
+   first. The node must be in the list: the walk does not stop otherwise.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722520
 // src: MH1 0x005E6140
 static BrowserNode *bs_route_queue_forward(BrowserNode *list, BrowserNode *node) {
@@ -124,11 +132,10 @@ static BrowserNode *bs_route_queue_forward(BrowserNode *list, BrowserNode *node)
     }
 }
 
-/*
- * Returns the node after node when there is one and it is in use (in the
- * history: the next older page), else node itself.
- * File 1 JP/US + File 2 only.
- */
+/* Returns the node after node when there is one and it is in use (in the history: the next older page), else node
+   itself.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722560
 // src: MH1 0x005E6180
 static BrowserNode *bs_route_queue_back(BrowserNode *list, BrowserNode *node) {
@@ -140,18 +147,17 @@ static BrowserNode *bs_route_queue_back(BrowserNode *list, BrowserNode *node) {
     return nextNode->status ? nextNode : node;
 }
 
-/*
- * Frees the first node of a name list: moves it to the end of the chain
- * and clears its name, status and tag. Returns cur, or the new first node
- * when cur was the one freed.
- * File 1 JP/US + File 2 only.
- */
+/* Frees the first node of a list: moves it to the end of the chain and clears its name, its status and its tag. Returns
+   cur, or the new first node when cur was the one freed.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722590
 BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
     BrowserNode *last = list;
     BrowserNode *nextNode;
     BrowserNode *first;
 
+    /* Walk to the last node. */
     for (;;) {
         nextNode = last->next;
         if (nextNode == NULL) {
@@ -163,6 +169,7 @@ BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
         }
         last = nextNode;
     }
+    /* Move the first node to the end and empty it. */
     first = list->next;
     list->next = first->next;
     last->next = first;
@@ -170,6 +177,7 @@ BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
     memset(first->name, 0, sizeof(first->name));
     first->status = BNODE_FREE;
     memset(&first->tag, 0, 2);
+    /* The node the caller held was freed: give back the new first one. */
     if (cur == first) {
         cur = list->next;
     }
@@ -178,12 +186,13 @@ BrowserNode *NameList_DropFirst(BrowserNode *list, BrowserNode *cur) {
 
 /* History moves and the nodes' tags. */
 
-/*
- * Frees every node in front of cur (in the history: the pages newer than
- * cur, the forward history) with NameList_DropFirst, and returns cur. The
- * goto loop is the form whose code matches the game's.
- * File 1 JP/US + File 2 only.
- */
+/* Frees every node in front of cur (in the history: the pages newer than cur, the forward history), and returns cur.
+   The browser does this when the player opens a new page from an older one.
+
+   match: the goto loop is the form whose code matches the game's.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722640
 // src: MH1 0x005E6260
 BrowserNode *bs_route_queue_free_after(BrowserNode *list, BrowserNode *cur) {
@@ -197,8 +206,9 @@ loop:
 
 void bs_route_commit(BrowserNode *list, BrowserReqNode *reqNode, char *name);
 
-/* Sets bit in a node's tag flags when on is non-zero, else clears it.
-   File 1 JP/US + File 2 only. */
+/* Turns mark bit of a node's tag on when on is not 0, else off.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007227F0
 // src: MH1 0x005E6380
 static void bs_page_status_flag_set(BrowserNodeFlags *tag, u8 bit, s32 on) {
@@ -209,11 +219,9 @@ static void bs_page_status_flag_set(BrowserNodeFlags *tag, u8 bit, s32 on) {
     }
 }
 
-/*
- * Returns the tag's flags masked by flag (non-zero when one of those bits
- * is set).
- * File 1 JP/US + File 2 only.
- */
+/* Answers whether one of the marks in flag is on in the tag (not 0 when it is, 0 when none is).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722830
 // src: MH1 0x005E63C0
 static s32 bs_page_status_flag_get(BrowserNodeFlags *tag, s32 flag) {
@@ -221,12 +229,10 @@ static s32 bs_page_status_flag_get(BrowserNodeFlags *tag, s32 flag) {
 }
 
 
-/*
- * Looks up a cache list (pages or images) for the node in use whose URL
- * matches name (BsUrlCompare_SS) and moves it to the front, so that the front
- * is the most recently used. Returns the node, or NULL when none matches.
- * File 1 JP/US + File 2 only.
- */
+/* Looks in a cache (pages or pictures) for the node in use with the address name, and moves it to the front, so the
+   front is always the most recently used. Returns the node, or NULL when the cache does not have it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722850
 // src: MH1 0x005E63E0
 BrowserNode *bs_cache_queue_check(BrowserNode *list, char *name) {
@@ -239,6 +245,7 @@ BrowserNode *bs_cache_queue_check(BrowserNode *list, char *name) {
     node = list;
     found = NULL;
     foundPrev = NULL;
+    /* Walk the chain, skipping free nodes, until one has the same address. */
     for (;;) {
         nextNode = node->next;
         if (nextNode == NULL) {
@@ -256,6 +263,7 @@ BrowserNode *bs_cache_queue_check(BrowserNode *list, char *name) {
         foundPrev = prev;
         break;
     }
+    /* Found: move it to the front (unless it is there already). */
     if (found != NULL) {
         if (found != list->next) {
             foundPrev->next = found->next;
@@ -267,12 +275,10 @@ BrowserNode *bs_cache_queue_check(BrowserNode *list, char *name) {
     return NULL;
 }
 
-/*
- * Returns the last node in use of a cache list (the least recently used),
- * or NULL when the list holds nothing. The page and image caches free it
- * to make room.
- * File 1 JP/US + File 2 only.
- */
+/* Returns the last node in use of a cache (the least recently used), or NULL when the cache holds nothing. The page and
+   picture caches free it to make room.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722920
 // src: MH1 0x005E64B0
 BrowserNode *bs_cache_queue_get_last(BrowserNode *list) {
@@ -293,17 +299,16 @@ BrowserNode *bs_cache_queue_get_last(BrowserNode *list) {
     return oldest;
 }
 
-/*
- * Frees a node of a cache list: moves it to the end of the chain and
- * clears its name, status and tag, as NameList_Release does for the other
- * lists. Does nothing when the node is not in the list.
- * File 1 JP/US + File 2 only.
- */
+/* Frees a node of a cache: moves it to the end of the chain and clears its name, its status and its tag. Does nothing
+   when the node is not in the cache.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00722960
 void NameCache_Release(BrowserNode *list, BrowserNode *node) {
     BrowserNode *prev = NULL;
     BrowserNode *nextNode;
 
+    /* Walk to the end, noting the node before the one to free. */
     for (;;) {
         nextNode = list->next;
         if (nextNode == NULL) {
@@ -314,6 +319,7 @@ void NameCache_Release(BrowserNode *list, BrowserNode *node) {
         }
         list = nextNode;
     }
+    /* Found: move it to the end (when it is not there already) and empty it. */
     if (prev != NULL) {
         if (node->next != NULL) {
             prev->next = node->next;
@@ -326,12 +332,10 @@ void NameCache_Release(BrowserNode *list, BrowserNode *node) {
     }
 }
 
-/*
- * Takes the first free node of a cache list, moves it to the front, copies
- * the URL name into it and marks it taken (BNODE_TAKEN). Returns the node, or
- * NULL when every node is in use.
- * File 1 JP/US + File 2 only.
- */
+/* Takes the first free node of a cache, moves it to the front, writes the address name into it and marks it taken
+   (BNODE_TAKEN). Returns the node, or NULL when every node is in use.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007229F0
 // src: MH1 0x005E6580
 BrowserNode *bs_cache_queue_get(BrowserNode *list, char *name) {
@@ -339,6 +343,7 @@ BrowserNode *bs_cache_queue_get(BrowserNode *list, char *name) {
     BrowserNode *candidate;
     BrowserNode *prev;
 
+    /* Walk to the first free node; NULL when there is none. */
     for (;;) {
         candidate = node->next;
         if (candidate == NULL) {
@@ -350,6 +355,7 @@ BrowserNode *bs_cache_queue_get(BrowserNode *list, char *name) {
             break;
         }
     }
+    /* Move it to the front (unless it is there already), then fill it in. */
     if (prev != list) {
         prev->next = candidate->next;
         candidate->next = list->next;
@@ -360,12 +366,11 @@ BrowserNode *bs_cache_queue_get(BrowserNode *list, char *name) {
     return candidate;
 }
 
-/*
- * Moves the history for a request that has finished (or failed in a way that still counts): forward and back move
- * the current page one step, a reload gives it the request's new tag, and any other load drops the forward history
- * and adds name as the new current page with the request's tag. list is the history list.
- * File 1 JP/US + File 2 only.
- */
+/* Moves the history once a page has loaded (or failed in a way that still counts): forward and back move the page shown
+   one step; a reload gives it the request's new tag; any other load drops the forward history and adds name as the new
+   page shown, with the request's tag. In: list, the history.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 bs_route_commit
 void bs_route_commit(BrowserNode *list, BrowserReqNode *reqNode, char *name) {
     switch (reqNode->loadKind) {
@@ -386,10 +391,11 @@ void bs_route_commit(BrowserNode *list, BrowserReqNode *reqNode, char *name) {
     }
 }
 
-/* BsRouteForward: lobby web browser, route forward.
- * Queues the load of the next newer page of the history, or a reload of the current one when there is none.
- * Returns the URL to load.
- * File 1 JP/US + File 2 only. */
+/* BsRouteForward: Bs stands for lobby web browser.
+   Queues the load of the next newer page of the history (the browser's forward button), or a reload of the page shown
+   when there is none. Returns the address to load.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BsRouteForward
 char *BsRouteForward(void) {
     BrowserNode *dest;
@@ -398,6 +404,7 @@ char *BsRouteForward(void) {
     dest = bs_route_queue_forward(HIST_LIST, BcRoute_cur);
     reqNode = (BrowserReqNode *)bs_request_queue_add(REQ_LIST, dest->name);
     reqNode->node.status = BNODE_QUEUED;
+    /* No newer page: reload this one. */
     if (dest == BcRoute_cur) {
         reqNode->loadKind = BLOAD_RELOAD;
         reqNode->type = BREQ_PAGE;
@@ -405,6 +412,7 @@ char *BsRouteForward(void) {
         reqNode->node.tag = dest->tag;
         BcCurrentPage[0] = BNAV_RELOAD;
     } else {
+        /* Else load the newer page, with the page shown as the one the player came from. */
         reqNode->loadKind = BLOAD_FORWARD;
         reqNode->type = BREQ_PAGE;
         reqNode->referer = BcRoute_cur->name;
@@ -414,9 +422,10 @@ char *BsRouteForward(void) {
     return dest->name;
 }
 
-/* BsRouteForwardCheck: lobby web browser, route forward check.
-   1 when the history has a page newer than the current one.
-   File 1 JP/US + File 2 only. */
+/* BsRouteForwardCheck: Bs stands for lobby web browser.
+   Answers 1 when the history has a page newer than the one shown (forward can be used), 0 when it does not.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BsRouteForwardCheck
 s32 BsRouteForwardCheck(void) {
     BrowserNode *cur = BcRoute_cur;
@@ -424,9 +433,10 @@ s32 BsRouteForwardCheck(void) {
     return cur != bs_route_queue_forward(HIST_LIST, cur);
 }
 
-/* Queues the load of the next older page of the history, or a reload of the current one when there is none.
- * Returns the URL to load.
- * File 1 JP/US + File 2 only. */
+/* Queues the load of the next older page of the history (the browser's back button), or a reload of the page shown when
+   there is none. Returns the address to load.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserHist_Back
 char *BrowserHist_Back(void) {
     BrowserNode *dest;
@@ -435,6 +445,7 @@ char *BrowserHist_Back(void) {
     dest = bs_route_queue_back(HIST_LIST, BcRoute_cur);
     reqNode = (BrowserReqNode *)bs_request_queue_add(REQ_LIST, dest->name);
     reqNode->node.status = BNODE_QUEUED;
+    /* No older page: reload this one. */
     if (dest == BcRoute_cur) {
         reqNode->loadKind = BLOAD_RELOAD;
         reqNode->type = BREQ_PAGE;
@@ -442,6 +453,7 @@ char *BrowserHist_Back(void) {
         reqNode->node.tag = dest->tag;
         BcCurrentPage[0] = BNAV_RELOAD;
     } else {
+        /* Else load the older page. */
         reqNode->loadKind = BLOAD_BACK;
         reqNode->type = BREQ_PAGE;
         reqNode->referer = dest->name;
@@ -451,8 +463,9 @@ char *BrowserHist_Back(void) {
     return dest->name;
 }
 
-/* 1 when the history has a page older than the current one.
-   File 1 JP/US + File 2 only. */
+/* Answers 1 when the history has a page older than the one shown (back can be used), 0 when it does not.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserHist_CanBack
 s32 BrowserHist_CanBack(void) {
     BrowserNode *cur = BcRoute_cur;
@@ -460,16 +473,18 @@ s32 BrowserHist_CanBack(void) {
     return cur != bs_route_queue_back(HIST_LIST, cur);
 }
 
-/* The current history page's tag.
-   File 1 JP/US + File 2 only. */
+/* Returns the tag of the page shown.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005E6C60
 static BrowserNodeFlags *bs_route_current_page_status(void) {
     return &BcRoute_cur->tag;
 }
 
-/* BrowserReq_Reload: browser request, reload.
-   Queues a reload of the current history page with a new load serial and the page's flags. Returns its URL.
-   File 1 JP/US + File 2 only. */
+/* BrowserReq_Reload: Req stands for request.
+   Queues a reload of the page shown, with the next load number and the page's marks. Returns its address.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserReq_Reload
 char *BrowserReq_Reload(void) {
     BrowserReqNode *reqNode;
@@ -485,16 +500,19 @@ char *BrowserReq_Reload(void) {
     return BcRoute_cur->name;
 }
 
-/* Frees a node of the page cache and clears its page.
-   File 1 JP/US + File 2 only. */
+/* Frees a node of the page cache and clears its page (0x8000 bytes).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void PageCache_Free(BrowserPageNode *page) {
     NameCache_Release((BrowserNode *)gBrowserWork->pageList, &page->node);
     memset(page->buf, 0, 0x8000);
     page->size = 0;
 }
 
-/* Frees a node of the image cache and its texture.
-   File 1 JP/US + File 2 only. */
+/* Frees a node of the picture cache and the picture made from it (its texture: the picture as the graphics chip draws
+   it).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void ImgCache_Free(BrowserNode *node) {
     BrowserImgNode *img = (BrowserImgNode *)node;
 
@@ -509,19 +527,18 @@ void ImgCache_Free(BrowserNode *node) {
     img->h = 0;
 }
 
-/* Frees every image of the cache.
-   File 1 JP/US + File 2 only. */
+/* Frees every picture of the cache.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void ImgCache_Clear(void) {
     ImgCache_FreeUsed((BrowserNode *)gBrowserWork->imgList);
 }
 
-/*
- * BsRouteReloadCheck: lobby web browser, route reload check.
- * Returns 0 when the current page came from a form post (BTAG_POSTED), as
- * a post is not sent again; else 1. It also tests tag flag 2 and drops the
- * answer, as the game's code does.
- * File 1 JP/US + File 2 only.
- */
+/* BsRouteReloadCheck: Bs stands for lobby web browser.
+   Answers 0 when the page shown came from a form the player sent (posted), since a form is not sent again; else 1. It
+   also tests mark 2 and drops the answer, as the game's code does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00723830
 // src: MH1 0x005E6D00
 s32 BsRouteReloadCheck(void) {
@@ -543,14 +560,19 @@ BrowserNode *ImgCache_Get(char *name, s32 unused, BrowserNodeFlags *reqTag);
 s32 ImgCache_MakeTexture(BrowserImgNode *img);
 
 
-/* Clears the form's query.
-   File 1 JP/US + File 2 only. */
+/* Empties the form's text to send (its name=value list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void clear_form_query(void) {
     memset(gBrowserWork->formData, 0, sizeof(gBrowserWork->formData));
 }
 
-/* Frees the used nodes of an image cache list, the least recently used first.
-   File 1 JP/US + File 2 only. */
+/* Frees every picture in a picture cache, the least recently used first. File 2 then packs the free memory together.
+
+   How the games differ: only File 2 packs the free memory together afterwards (flCompact).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void ImgCache_FreeUsed(BrowserNode *list) {
     BrowserNode *n = bs_cache_queue_get_last(list);
 
@@ -563,14 +585,13 @@ void ImgCache_FreeUsed(BrowserNode *list) {
 #endif
 }
 
-/*
- * Fills an HttpReq for a request: the URL, the proxy mode and the two
- * proxy URLs, no-cache, the reply buffer and its size, the user names and
- * passwords, POST with the post data or GET, and whether to convert the
- * reply to Shift-JIS. The referer is kept only when it is an http:// or
- * https:// URL. start_page_request (a page) and bs_request_set_task_image call it.
- * File 1 JP/US + File 2 only.
- */
+/* Fills in the request the HTTP code sends to the server for a page or a picture (HTTP is how web pages are fetched):
+   the address, the proxy settings and the two proxy addresses (a proxy is a server that fetches pages for the PS2),
+   no-cache, where the answer goes and its size, the names and passwords, whether it sends a form (POST) or only asks
+   (GET), and whether to turn the answer's text into Shift-JIS. The page the player came from (referer) is passed only
+   when it is an http:// or https:// address. start_page_request (a page) and bs_request_set_task_image call it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00724310
 // src: MH1 0x005E76A0
 void bs_request_set_task_core(HttpReq *http, char *targetUrl, s8 proxyMode, char *httpProxy, char *httpsProxy,
@@ -585,6 +606,7 @@ void bs_request_set_task_core(HttpReq *http, char *targetUrl, s8 proxyMode, char
     http->noCache = bypassCache;
     http->buf = (char *) replyBuf;
     http->bufSize = replySize;
+    /* Pass the page the player came from only for web addresses. */
     if (refererUrl == NULL) {
         http->referer = NULL;
     } else {
@@ -601,10 +623,12 @@ void bs_request_set_task_core(HttpReq *http, char *targetUrl, s8 proxyMode, char
             break;
         }
     }
+    /* The names and passwords for the site and the proxy. */
     http->user = (char *) userName;
     http->pass = (char *) password;
     http->proxyUser = (char *) proxyUserName;
     http->proxyPass = (char *) proxyPassword;
+    /* Sending a form (method 2, with its text) or only asking (method 1). */
     if (isPost != 0) {
         http->method = 2;
         http->postData = (char *) postBody;
@@ -617,25 +641,25 @@ void bs_request_set_task_core(HttpReq *http, char *targetUrl, s8 proxyMode, char
 }
 
 
-#ifdef VERSION_F2
-/* File 2's lists name these two */
-#endif
 
-/* BsRequestCancelHtml: lobby web browser, request cancel HTML.
-   The history moves back to where it was before a page that failed to load.
-   File 1 JP/US + File 2 only. */
+/* BsRequestCancelHtml: Bs stands for lobby web browser.
+   Puts the history back where it was before a page that failed to load.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BsRequestCancelHtml
 void BsRequestCancelHtml(void) {
     switch (BcCurrentPage[0]) {
     case BNAV_NONE:
     case BNAV_RELOAD:
         break;
+    /* A new page or a form was added: step back and drop it. */
     case BNAV_PAGE:
     case BNAV_POST:
         BcRoute_cur = bs_route_queue_back(HIST_LIST, BcRoute_cur);
         BcRoute_cur = bs_route_queue_free_after(HIST_LIST, BcRoute_cur);
         break;
     case BNAV_FORWARD:
+        /* Forward or back: step the other way. */
         BcRoute_cur = bs_route_queue_back(HIST_LIST, BcRoute_cur);
         break;
     case BNAV_BACK:
@@ -644,9 +668,12 @@ void BsRequestCancelHtml(void) {
     }
 }
 
-/* Adds name=value to the form's query, converted to EUC unless the page came in Shift-JIS. Returns the query's
- * new length, or -1 when it does not fit.
- * File 1 JP/US + File 2 only. */
+/* Adds name=value to the form's text to send, with an & between entries. The text is turned into EUC (the Japanese text
+   form servers use) unless the page came in Shift-JIS, and the value is written the way addresses need it (percent
+   encoding: "%" and a number for each other letter). Returns the text's new length, or -1 when it does not fit (0xFFF
+   letters in all, 255 for the name or the value).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserForm_Add
 s32 BrowserForm_Add(char *name, char *value) {
     char converted[256];
@@ -654,16 +681,19 @@ s32 BrowserForm_Add(char *name, char *value) {
     s32 nameLen = strlen(name);
     s32 valueLen = strlen(value);
 
+    /* Too long: refuse. */
     if (queryLen + nameLen + valueLen + 2 > 0xFFF) {
         return -1;
     }
     if ((u32)valueLen > 255 || (u32)nameLen >= 256) {
         return -1;
     }
+    /* An & before every entry but the first. */
     if (queryLen != 0) {
         gBrowserWork->formData[queryLen] = '&';
         queryLen++;
     }
+    /* The page is not in Shift-JIS: turn the name and the value into EUC first. */
     if (bs_page_status_flag_get(bs_route_current_page_status(), BTAG_SJIS) == 0) {
         memset(converted, 0, sizeof(converted));
         strncpy(converted, name, sizeof(converted));
@@ -678,6 +708,7 @@ s32 BrowserForm_Add(char *name, char *value) {
         sjis_string_to_euc_in_place((u8 *)converted);
         queryLen += percent_encode_text((char *)&gBrowserWork->formData[queryLen], (u8 *)converted);
     } else {
+        /* Shift-JIS page: add them as they are. */
         memcpy(gBrowserWork->formData + queryLen, name, nameLen);
         queryLen += nameLen;
         gBrowserWork->formData[queryLen] = '=';
@@ -687,9 +718,11 @@ s32 BrowserForm_Add(char *name, char *value) {
     return queryLen;
 }
 
-/* BrowserReq_Image: browser request, image.
-   Queues the load of an image of the current page; it fails at once when the URL is of no known file type.
-   File 1 JP/US + File 2 only. */
+/* BrowserReq_Image: Req stands for request.
+   Queues the load of a picture of the page shown. The request fails at once when the address does not end in a picture
+   file type the browser knows.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserReq_Image
 void BrowserReq_Image(char **url) {
     BrowserReqNode *reqNode;
@@ -708,13 +741,15 @@ void BrowserReq_Image(char **url) {
     }
 }
 
-/* Finds or makes the page cache node for url; NULL when a posted page is no longer cached on a history move or
- * a reload.
- * File 1 JP/US + File 2 only. */
+/* Finds or makes the page cache node for url. Returns NULL when a posted page is no longer cached and the player moved
+   through the history or reloaded (a form is not sent again).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 PageCache_Get
 BrowserPageNode *PageCache_Get(char *url, s32 loadKind, BrowserNodeFlags *reqTag) {
     BrowserPageNode *page;
 
+    /* A memory:// page (one held in memory) is always made again, never taken from the cache. */
     switch ((u8)BsUrlSchemeGet(url)) {
     case 4:
         if (loadKind == BLOAD_PAGE) {
@@ -723,6 +758,7 @@ BrowserPageNode *PageCache_Get(char *url, s32 loadKind, BrowserNodeFlags *reqTag
         break;
     }
     page = (BrowserPageNode *)bs_cache_queue_check((BrowserNode *)gBrowserWork->pageList, url);
+    /* Back or forward: use the cached page; a posted page no longer cached stops here. */
     switch (loadKind) {
     case BLOAD_FORWARD:
     case BLOAD_BACK:
@@ -731,12 +767,14 @@ BrowserPageNode *PageCache_Get(char *url, s32 loadKind, BrowserNodeFlags *reqTag
         }
         /* falls through: a page that is cached is used as it is */
     case BLOAD_PAGE:
+        /* A new page: use the cached copy when there is one. */
         if (page != NULL) {
             page->node.status = BNODE_CACHED;
             return page;
         }
         goto make;
     case BLOAD_RELOAD:
+        /* A reload of a posted page stops here. */
         if (bs_page_status_flag_get(reqTag, BTAG_POSTED)) {
             return NULL;
         }
@@ -745,6 +783,7 @@ BrowserPageNode *PageCache_Get(char *url, s32 loadKind, BrowserNodeFlags *reqTag
     case BLOAD_REFETCH:
     case BLOAD_POST:
     default:
+    /* Fetch it: take a free node, or drop the oldest page to make room. */
     make:
         if (page == NULL) {
             page = (BrowserPageNode *)bs_cache_queue_get((BrowserNode *)gBrowserWork->pageList, url);
@@ -758,13 +797,16 @@ BrowserPageNode *PageCache_Get(char *url, s32 loadKind, BrowserNodeFlags *reqTag
     }
 }
 
-/* Makes the texture of a loaded image, freeing older images while texture memory runs out.
-   File 1 JP/US + File 2 only. */
+/* Makes the texture of a picture just loaded (PNG or BMP). While the graphics memory is full, it frees the oldest
+   picture and tries again, but never one the page shown uses. Returns 0 when it is made, 6 when it fails.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 ImgCache_MakeTexture
 s32 ImgCache_MakeTexture(BrowserImgNode *img) {
     s32 texResult;
     BrowserNode *oldest;
 
+    /* Make the texture from the picture's file type (-3: a type the browser cannot read). */
 retry:
     texResult = -3;
     switch ((u8)Url_ExtToContentType(img->node.name)) {
@@ -777,6 +819,8 @@ retry:
     }
     switch (texResult) {
     case -1:
+        /* Out of graphics memory: free the oldest picture and try again; give up when none is left or it is the page's
+           own. */
         oldest = bs_cache_queue_get_last((BrowserNode *)gBrowserWork->imgList);
         if (oldest == NULL) {
             img->node.status = BNODE_FAILED;
@@ -790,12 +834,14 @@ retry:
         }
         ImgCache_Free(oldest);
         goto retry;
+    /* Any other failure: give up. */
     case -2:
     case -3:
         img->node.status = BNODE_FAILED;
         img->handles = 0;
         return 6;
     default:
+        /* Made: keep it. */
         img->handles = texResult;
         return 0;
     }
@@ -818,10 +864,11 @@ typedef struct NetHttpReply {
     s8 used;                    /* 0x68: 2 = finished */
 } NetHttpReply;
 
-/* BrowserReq_Post: browser request, post.
- * Queues a form post with a new load serial and BTAG_POSTED, so that the page is not fetched again from the
- * history.
- * File 1 JP/US + File 2 only. */
+/* BrowserReq_Post: Req stands for request.
+   Queues the sending of a form, with the next load number and the posted mark, so the answer page is never fetched
+   again from the history.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserReq_Post
 void BrowserReq_Post(char **url) {
     BrowserReqNode *reqNode;
@@ -837,9 +884,10 @@ void BrowserReq_Post(char **url) {
     BcCurrentPage[0] = BNAV_POST;
 }
 
-/* BrowserReq_TakeHttpResult: browser request, take HTTP result.
-   Takes the outcome of a request's HTTP request once it has finished.
-   File 1 JP/US + File 2 only. */
+/* Takes the answer to a request once the HTTP code has finished with it (used is 2), and turns the HTTP code's error
+   number into the browser's own result (0: fine; the others are each kind of failure).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 BrowserReq_TakeHttpResult
 void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode) {
     NetHttpReply *http = (NetHttpReply *)reqNode->req;
@@ -849,6 +897,7 @@ void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode) {
     }
     switch (http->err) {
     case 0:
+        /* Fine: keep the answer and whether it came in Shift-JIS; an HTTP error page still loads (step 9). */
         reqNode->node.status = BNODE_DONE;
         reqNode->buf = http->buf;
         reqNode->len = http->len;
@@ -865,6 +914,7 @@ void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode) {
             reqNode->errStep = 9;
         }
         break;
+    /* Each kind of failure: mark the request failed and keep the browser's own number for it. */
     case 4:
     case 5:
     case 6:
@@ -917,14 +967,16 @@ void BrowserReq_TakeHttpResult(BrowserReqNode *reqNode) {
     }
 }
 
-/* Finds or makes the image cache node for name: a loaded image, or NULL while another request is loading it or
- * when a reload finds it from an older load.
- * File 1 JP/US + File 2 only. */
+/* Finds or makes the picture cache node for name. Returns the loaded picture, or NULL while another request is still
+   loading it or when a reload finds it from an older load (it is freed to be fetched again).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 ImgCache_Get
 BrowserNode *ImgCache_Get(char *name, s32 unused, BrowserNodeFlags *reqTag) {
     BrowserNode *img;
 
     img = bs_cache_queue_check((BrowserNode *)gBrowserWork->imgList, name);
+    /* Cached: use it, unless this is a reload and it came from an older load. */
     if (img != NULL) {
         if (img->status == BNODE_DONE) {
             if (BcCurrentPage[0] == BNAV_RELOAD && img->tag.serial != reqTag->serial) {
@@ -936,6 +988,7 @@ BrowserNode *ImgCache_Get(char *name, s32 unused, BrowserNodeFlags *reqTag) {
         }
         return NULL;
     }
+    /* Not cached: take a free node, or drop the oldest picture to make room. */
     if (img == NULL) {
         img = bs_cache_queue_get((BrowserNode *)gBrowserWork->imgList, name);
         if (img == NULL) {

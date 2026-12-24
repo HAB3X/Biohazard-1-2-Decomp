@@ -35,7 +35,8 @@ void Enemy_ClearAndSendEvent(ActorF2 *a, s32 x);
 
 /* Step of a walk: steers the actor toward its route goal (0xC60) and starts the motion stored at 0xD7A when the current
    one ends.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PatrolSetOff(ActorF2 *a) {
     Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
@@ -48,7 +49,8 @@ void Zombie_PatrolSetOff(ActorF2 *a) {
 
 /* Step of a walk: steers toward the route goal (0xC60) and counts the timer at 0xE down. The end of the timer saves the
    state and starts the next action; flag 0x800 at 0xCB0 moves to the next step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PatrolLoop(ActorF2 *a) {
     s16 left;
 
@@ -68,7 +70,8 @@ void Zombie_PatrolLoop(ActorF2 *a) {
 
 /* The same walk step for a motion that closes the walk: when it ends, flag 0x800 at 0xCB0 starts the alternate control
    route, otherwise it goes back to step 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_PatrolFinish(ActorF2 *a) {
     Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
@@ -83,7 +86,8 @@ void Zombie_PatrolFinish(ActorF2 *a) {
 
 /* Plays the action out and picks the next one when the motion ends. Before that, a hit answer of 1 (byte 0xB36) that
    Enemy_TakeCachedTarget accepts enters state 2 step 2 with sound 0xE.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ReachGrabTry(ActorF2 *a) {
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
         Enemy_EndAction(a);
@@ -97,7 +101,8 @@ void Zombie_ReachGrabTry(ActorF2 *a) {
 }
 
 /* Starts motion 3 with a timer of 120 ticks (over gFrameStep) and picks the scene program for the door at 0xAD0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_OpenDoorWalkStart(ActorF2 *a) {
     a->moveFlags = 0xF;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -111,7 +116,8 @@ void Zombie_OpenDoorWalkStart(ActorF2 *a) {
 }
 
 /* Starts motion 3 with a timer from D_00726CF0, chosen by the halfword at 0x3E of its set.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_DoorWalkStart(ActorF2 *a) {
     a->act[2]++; /* on to the next piece */
     a->castsShadow = 1;
@@ -123,7 +129,8 @@ void Zombie_DoorWalkStart(ActorF2 *a) {
 
 /* Action handler of a hidden enemy: step 0 copies its set's byte 0x43 to 0x24 and byte 0x41 (modulo 8) to the halfword
    at 0x3E and starts a 10 frame wait, step 1 counts it down and then switches to action 7 step 4.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ReturnToRoomStart(ActorF2 *a) {
     s16 left;
 
@@ -159,7 +166,8 @@ void Zombie_ReturnToRoomStart(ActorF2 *a) {
 }
 
 /* 1 when the actor is in action 3 and the count at 0x140 is above the action's step (0 or 1 only), otherwise 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Zombie_IsStrongerHit(ActorF2 *a) {
     u8 n;
 

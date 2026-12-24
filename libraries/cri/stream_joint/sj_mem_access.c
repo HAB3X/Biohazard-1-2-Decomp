@@ -12,8 +12,8 @@ typedef struct {
     SJ_OBJ sj;
     Sint32 used;
     UUID* uuid;
-    Sint32 unkC;
-    Sint32 unk10;
+    Sint32 data_len;  /* bytes of data still waiting to be read */
+    Sint32 read_pos;  /* how far into the memory the reading has got, in bytes */
     Sint8* buf_ptr;
     Sint32 bsize;
     void (*err_func)(void* obj, Sint32 ecode);

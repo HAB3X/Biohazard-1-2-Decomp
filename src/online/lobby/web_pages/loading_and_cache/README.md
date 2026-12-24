@@ -75,41 +75,41 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `bs_request_queue_add` | Takes the first free node of a name list without moving it, copies the URL name into it and marks it taken (BNODE_TAKEN) |
-| `reset_browser_request_slot` | Takes a request off the queue and clears it |
-| `bs_route_queue_add` | Takes the last node of a name list (a free one, or else the oldest), moves it to the front, copies the URL name into it and marks it taken |
-| `bs_route_queue_forward` | Returns the node before node in the list (in the history: the next newer page), or node itself when it is the first |
+| `bs_request_queue_add` | Takes the first free node of a list without moving it, writes the address name into it and marks it taken (BNODE_TAKEN) |
+| `reset_browser_request_slot` | Takes a finished request off the queue and empties it for the next one |
+| `bs_route_queue_add` | Takes the last node of a list (a free one, or else the oldest page), moves it to the front, writes the address name into it and marks it taken |
+| `bs_route_queue_forward` | Returns the node in front of node in the list (in the history: the next newer page), or node itself when it is the first |
 | `bs_route_queue_back` | Returns the node after node when there is one and it is in use (in the history: the next older page), else node itself |
-| `NameList_DropFirst` | Frees the first node of a name list: moves it to the end of the chain and clears its name, status and tag |
-| `bs_route_queue_free_after` | Frees every node in front of cur (in the history: the pages newer than cur, the forward history) with NameList_DropFirst, and returns cur |
-| `bs_page_status_flag_set` | Sets bit in a node's tag flags when on is non-zero, else clears it |
-| `bs_page_status_flag_get` | Returns the tag's flags masked by flag (non-zero when one of those bits is set) |
-| `bs_cache_queue_check` | Looks up a cache list (pages or images) for the node in use whose URL matches name (BsUrlCompare_SS) and moves it to the front, so that the front is the most ... |
-| `bs_cache_queue_get_last` | Returns the last node in use of a cache list (the least recently used), or NULL when the list holds nothing |
-| `NameCache_Release` | Frees a node of a cache list: moves it to the end of the chain and clears its name, status and tag, as NameList_Release does for the other lists |
-| `bs_cache_queue_get` | Takes the first free node of a cache list, moves it to the front, copies the URL name into it and marks it taken (BNODE_TAKEN) |
-| `bs_route_commit` | Moves the history for a request that has finished (or failed in a way that still counts): forward and back move the current page one step, a reload gives it ... |
-| `BsRouteForward` | Queues the load of the next newer page of the history, or a reload of the current one when there is none |
-| `BsRouteForwardCheck` | 1 when the history has a page newer than the current one |
-| `BrowserHist_Back` | Queues the load of the next older page of the history, or a reload of the current one when there is none |
-| `BrowserHist_CanBack` | 1 when the history has a page older than the current one |
-| `bs_route_current_page_status` | The current history page's tag |
-| `BrowserReq_Reload` | Queues a reload of the current history page with a new load serial and the page's flags |
-| `PageCache_Free` | Frees a node of the page cache and clears its page |
-| `ImgCache_Free` | Frees a node of the image cache and its texture |
-| `ImgCache_Clear` | Frees every image of the cache |
-| `BsRouteReloadCheck` | Returns 0 when the current page came from a form post (BTAG_POSTED), as a post is not sent again; else 1 |
-| `clear_form_query` | Clears the form's query |
-| `ImgCache_FreeUsed` | Frees the used nodes of an image cache list, the least recently used first |
-| `bs_request_set_task_core` | Fills an HttpReq for a request: the URL, the proxy mode and the two proxy URLs, no-cache, the reply buffer and its size, the user names and passwords, POST ... |
-| `BsRequestCancelHtml` | The history moves back to where it was before a page that failed to load |
-| `BrowserForm_Add` | Adds name=value to the form's query, converted to EUC unless the page came in Shift-JIS. Returns the query's new length, or -1 when it does not fit |
-| `BrowserReq_Image` | Queues the load of an image of the current page; it fails at once when the URL is of no known file type |
-| `PageCache_Get` | Finds or makes the page cache node for url; NULL when a posted page is no longer cached on a history move or a reload |
-| `ImgCache_MakeTexture` | Makes the texture of a loaded image, freeing older images while texture memory runs out |
-| `BrowserReq_Post` | Queues a form post with a new load serial and BTAG_POSTED, so that the page is not fetched again from the history |
-| `BrowserReq_TakeHttpResult` | Takes the outcome of a request's HTTP request once it has finished |
-| `ImgCache_Get` | Finds or makes the image cache node for name: a loaded image, or NULL while another request is loading it or when a reload finds it from an older load |
+| `NameList_DropFirst` | Frees the first node of a list: moves it to the end of the chain and clears its name, its status and its tag |
+| `bs_route_queue_free_after` | Frees every node in front of cur (in the history: the pages newer than cur, the forward history), and returns cur |
+| `bs_page_status_flag_set` | Turns mark bit of a node's tag on when on is not 0, else off |
+| `bs_page_status_flag_get` | Answers whether one of the marks in flag is on in the tag (not 0 when it is, 0 when none is) |
+| `bs_cache_queue_check` | Looks in a cache (pages or pictures) for the node in use with the address name, and moves it to the front, so the front is always the most recently used |
+| `bs_cache_queue_get_last` | Returns the last node in use of a cache (the least recently used), or NULL when the cache holds nothing |
+| `NameCache_Release` | Frees a node of a cache: moves it to the end of the chain and clears its name, its status and its tag |
+| `bs_cache_queue_get` | Takes the first free node of a cache, moves it to the front, writes the address name into it and marks it taken (BNODE_TAKEN) |
+| `bs_route_commit` | Moves the history once a page has loaded (or failed in a way that still counts): forward and back move the page shown one step; a reload gives it the request's ... |
+| `BsRouteForward` | Queues the load of the next newer page of the history (the browser's forward button), or a reload of the page shown when there is none |
+| `BsRouteForwardCheck` | Answers 1 when the history has a page newer than the one shown (forward can be used), 0 when it does not |
+| `BrowserHist_Back` | Queues the load of the next older page of the history (the browser's back button), or a reload of the page shown when there is none |
+| `BrowserHist_CanBack` | Answers 1 when the history has a page older than the one shown (back can be used), 0 when it does not |
+| `bs_route_current_page_status` | Returns the tag of the page shown |
+| `BrowserReq_Reload` | Queues a reload of the page shown, with the next load number and the page's marks |
+| `PageCache_Free` | Frees a node of the page cache and clears its page (0x8000 bytes) |
+| `ImgCache_Free` | Frees a node of the picture cache and the picture made from it (its texture: the picture as the graphics chip draws it) |
+| `ImgCache_Clear` | Frees every picture of the cache |
+| `BsRouteReloadCheck` | Answers 0 when the page shown came from a form the player sent (posted), since a form is not sent again; else 1 |
+| `clear_form_query` | Empties the form's text to send (its name=value list) |
+| `ImgCache_FreeUsed` | Frees every picture in a picture cache, the least recently used first |
+| `bs_request_set_task_core` | Fills in the request the HTTP code sends to the server for a page or a picture (HTTP is how web pages are fetched): the address, the proxy settings and the two ... |
+| `BsRequestCancelHtml` | Puts the history back where it was before a page that failed to load |
+| `BrowserForm_Add` | Adds name=value to the form's text to send, with an & between entries |
+| `BrowserReq_Image` | Queues the load of a picture of the page shown |
+| `PageCache_Get` | Finds or makes the page cache node for url |
+| `ImgCache_MakeTexture` | Makes the texture of a picture just loaded (PNG or BMP) |
+| `BrowserReq_Post` | Queues the sending of a form, with the next load number and the posted mark, so the answer page is never fetched again from the history |
+| `BrowserReq_TakeHttpResult` | Takes the answer to a request once the HTTP code has finished with it (used is 2), and turns the HTTP code's error number into the browser's own result (0: ... |
+| `ImgCache_Get` | Finds or makes the picture cache node for name |
 
 ### [request_queue.c](request_queue.c)
 

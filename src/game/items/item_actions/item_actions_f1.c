@@ -13,7 +13,7 @@
 #include "game_items_item_actions_f1_decls.h"
 #include "enums/actor_type.h"
 
-s8 remap_active_resource_content_zero_one_b(s8 slot);
+s8 ItemSlot_BreakGun(s8 slot);
 extern u8 gPlayers[];
 extern u16 gRoomItemId[];
 
@@ -37,7 +37,7 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
             break;
         }
     }
-    result = remap_active_resource_content_zero_one_b(slot);
+    result = ItemSlot_BreakGun(slot);
     switch (result) {
     case 1:
         if (o->handItem == (u8)slot) {

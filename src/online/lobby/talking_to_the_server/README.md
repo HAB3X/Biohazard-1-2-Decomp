@@ -320,9 +320,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `__cnet_Recv_PatchData` | Appends a part of a patch to the download buffer |
 | `_cnet_RecvFromLbs_RequestPatchFinish` | The patch is complete: checks its sum and gives the login's callback result 3, or 9 when it is wrong |
 | `cnLBS_Get_PatchInformation` | Gives the patch's version and its two names |
-| `cnLBS_Init_LobbyBgBurstProcess` | Clears the burst slots |
-| `__cnetSub_Return_BgProcess` | Frees a request's slot and calls its callback: mode 1 finds it by the packet's sequence number, mode 2 takes slot |
-| `__cnetSub_Run_BgProcess` | Runs the requests and burst jobs that have work to do each frame |
+| `cnLBS_Init_LobbyBgBurstProcess` | Clears the burst jobs |
+| `__cnetSub_Return_BgProcess` | Ends a request: frees its slot and runs its callback with the answer res |
+| `__cnetSub_Run_BgProcess` | Runs, each frame, every request slot waiting for its next step (state 2) and every burst job that is running |
 | `__cnet_SendReq_MatchRejection` | Refuses the match (0x6918); returns the packet's sequence number |
 | `_cnet_RecvFromLbs_AnswerPersonalRecordHeader` | The header of the player's record: how many parts it has, 2 at least, and their types |
 | `_cnet_RecvFromLbs_AnswerPersonalRecordData` | One entry of the player's record: its numbers and, for part 1, the ids and handles of two groups of three users |

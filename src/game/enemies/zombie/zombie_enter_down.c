@@ -16,7 +16,8 @@
 
 
 /* Puts the zombie into its down action (action 4) at the step its kind and whether it has health left decide.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Zombie_EnterDown(Thing *t) {
     u8 kind;
 

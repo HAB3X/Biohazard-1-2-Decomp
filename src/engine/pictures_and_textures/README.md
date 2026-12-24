@@ -27,31 +27,31 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2DmaAddCntTag` | DMA cnt tag: qwc quadwords follow |
-| `flPS2DmaAddNextTag` | DMA next tag: qwc quadwords follow, then the chain goes on at next |
-| `flPS2DmaAddCallTag` | DMA call tag: qwc quadwords follow, then the chain at addr runs and comes back |
-| `flPS2DmaAddRetTag` | DMA ret tag: qwc quadwords follow, then back to the caller |
-| `flPS2VIF1CodeAddMscnt` | VIF MSCNT (run the VU1 program from where it stopped), after three NOPs |
-| `flPS2VIF1CodeAddUnpackr` | VIF STCYCL 4/4 and UNPACK V4-32 of qwc quadwords to VU address addr (relative to TOPS) |
-| `flPS2VIF1CodeAddDirectHL` | VIF DIRECTHL (code 0x51) of n quadwords (after three NOPs) |
-| `flPS2VIF1CalcLoadImageSize` | Bytes of upload packet for an image of size bytes (0x70000 bytes a transfer) |
-| `flPS2VIF1CalcEndLoadImageSize` | Returns the fixed size (0x40) of the packet that ends an image load |
-| `Tex_AlphaToGs` | PS2 alpha is 0-128: halves 32-bit pixels' alpha (255 becomes 128, others at least 1) |
-| `Tex_FindFree` | A free texture slot (+1; 0x101 when full) |
-| `flReleaseTextureHandle` | Free texture handle tex: out of VRAM, its pixels released, its slot cleared |
-| `flReleasePaletteHandle` | Free palette slot pal (1-based), the same way |
-| `Pal_FindFree` | A free palette slot, as a handle's high half (0x101 &lt;&lt; 16 when full) |
-| `flPS2GetTextureVramBlock` | VRAM blocks a texture needs: whole pages per mipmap level |
-| `flPS2GetPaletteVramBlock` | VRAM blocks a palette needs |
-| `flPS2GetVramFreeArea` | Gives each handle's texture and palette VRAM if they haven't any |
-| `flRetrieveTextureInfo` | Describes a texture's pixels |
-| `flPS2ReloadTexture` | Makes the textures and palettes of n handles resident in VRAM (uploading what isn't) |
-| `flReloadTexture` | Makes sure the textures and palettes of the n listed handles are in VRAM; it only calls flPS2ReloadTexture |
-| `flFCVSetBaseAddress` | Sets gMotionData (the current motion's data) |
-| `flReleasePaletteHandle_NOWAITDMA` | Frees palette handle pal like flReleasePaletteHandle, but without ending the DMA first |
-| `flCreateTextureFromBMP_mem` | A texture from a 24-bit BMP file in memory (stored bottom-up, B G R); 0 for any other depth |
-| `flPS2ConvertTextureFromContext` | Fills the texture's pixel memory from the pixel format of each of its mipmap levels, converting the pixels to the texture's GS format and swizzling 4- and ... |
-| `flPS2ConvertContext` | Converts a context's pixels to another's format: direction 0 to GS alpha (0-0x80), else back; type 1 reorders a 256-colour palette |
+| `flPS2DmaAddCntTag` | Writes a DMA "cnt" tag at p: qwc quadwords of data follow it, then the next tag (with irq 1 the copy signals when it gets there) |
+| `flPS2DmaAddNextTag` | Writes a DMA "next" tag at p: qwc quadwords follow, then the chain goes on at next (a scratchpad address, 0x70000000 up, is marked as one; the scratchpad is a ... |
+| `flPS2DmaAddCallTag` | Writes a DMA "call" tag at p: qwc quadwords follow, then the chain at addr runs and comes back here |
+| `flPS2DmaAddRetTag` | Writes a DMA "ret" tag at p: qwc quadwords follow, then the chain goes back to where it was called from |
+| `flPS2VIF1CodeAddMscnt` | Writes the VIF code MSCNT (go on with VU1's program from where it stopped) after three empty codes |
+| `flPS2VIF1CodeAddUnpackr` | Writes the VIF codes that copy qwc quadwords into VU1's memory at addr (STCYCL 4/4 then UNPACK V4-32, the address counted from the current half of that memory) |
+| `flPS2VIF1CodeAddDirectHL` | Writes the VIF code DIRECTHL: the n quadwords that follow go straight to the GS. Returns the place after it |
+| `flPS2VIF1CalcLoadImageSize` | Answers how many bytes of DMA tags an image of size bytes needs to go up to VRAM: 128 for each 0x70000 bytes (one copy) or part of them |
+| `flPS2VIF1CalcEndLoadImageSize` | Answers 0x40, the size of the packet that ends an image upload |
+| `Tex_AlphaToGs` | Turns a 32-bit picture's see-through values (alpha) into the GS's scale: the GS takes 0 to 128 (128 solid), so 255 becomes 128 and the others are halved (at ... |
+| `Tex_FindFree` | Answers a free texture slot + 1 (0x101 when all 256 are in use) |
+| `flReleaseTextureHandle` | Frees texture handle tex: waits for DMA to stop, takes it out of VRAM, frees its pixels and clears its slot |
+| `flReleasePaletteHandle` | Frees palette slot pal (counted from 1) the same way as flReleaseTextureHandle |
+| `Pal_FindFree` | Answers a free palette slot + 1 as a handle's high half (0x101 &lt;&lt; 16 when all 256 are in use) |
+| `flPS2GetTextureVramBlock` | Answers how many VRAM blocks a texture needs: whole pages (the GS's 8 KB units, whose size in dots depends on the pixel format) for each mipmap level, 32 ... |
+| `flPS2GetPaletteVramBlock` | Answers how many VRAM blocks a palette needs: 2 for a palette one line high, 4 for a taller one in a 32-, 24- or 16-bit format |
+| `flPS2GetVramFreeArea` | Gives each of the n handles' texture and palette a place in VRAM if it has none |
+| `flRetrieveTextureInfo` | Describes a texture's pixels into fmt: its size, bytes per dot, and for each colour (red, green, blue, alpha) how many bits it has and where they sit |
+| `flPS2ReloadTexture` | Makes sure the textures and palettes of the n handles are in VRAM, uploading those that are not; when VRAM is full it pushes another texture out ... |
+| `flReloadTexture` | Makes sure the textures and palettes of the n handles are in VRAM (it only calls flPS2ReloadTexture) |
+| `flFCVSetBaseAddress` | Sets gMotionData, the data of the motion in use (the name is Capcom's; FCV is its animation curve code) |
+| `flReleasePaletteHandle_NOWAITDMA` | Frees palette handle pal like flReleasePaletteHandle, but without waiting for DMA to stop first |
+| `flCreateTextureFromBMP_mem` | Makes a texture from a BMP picture file in memory: 24-bit only (any other depth returns 0) |
+| `flPS2ConvertTextureFromContext` | Fills a texture's pixel memory from the source pixels of each of its mipmap levels, in the texture's GS format: 4- and 8-bit pictures are copied (or swizzled: ... |
+| `flPS2ConvertContext` | Converts each dot of a picture from one pixel format to another |
 
 ### [fltex01.c](fltex01.c)
 

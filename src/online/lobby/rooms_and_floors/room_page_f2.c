@@ -131,7 +131,7 @@ void Panel_Setup(NetWidget *w) {
         w->inUse = 1;
         w->drawn = 1;
     case 1:
-        if (w->unk3 == 0) {
+        if (w->index == 0) {
             if (gLobbyFloor[0] != 0) {
                 w->drawn = 0;
             } else {
@@ -141,7 +141,7 @@ void Panel_Setup(NetWidget *w) {
         } else {
             w->pic = 0x10C;
         }
-        w->x = w->unk3 * 0x68 + 0x18;
+        w->x = w->index * 0x68 + 0x18;
         w->y = 0x140;
         break;
     }
@@ -295,7 +295,7 @@ void RoomIcon_SetLabel(NetWidget *w) {
     case 0:
         w->step++;
         w->drawn = 1;
-        w->unk3 = 0;
+        w->index = 0;
     case 1:
         if (s->kind == 0) {
             msg = f2_D_005E88B0[s->sub + s->id * 5];

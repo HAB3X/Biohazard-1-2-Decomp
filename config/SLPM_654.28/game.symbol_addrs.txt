@@ -2024,8 +2024,8 @@ RegisLicker_AimTongueSlash = 0x00580BE0; // type:func
 RegisLicker_TickBlendedMotion = 0x00580E50; // type:func
 // src: BEHAVIOUR Regis Licker close-range target check to start tongue snare
 RegisLicker_TryCloseSnare = 0x00580F00; // type:func
-// src: COMMUNITY unverified community label (probable)
-recreate_resource_instance = 0x005814A0; // type:func guess
+// src: BEHAVIOUR makes a carried item's hand model again (rp-C11)
+ItemSlot_RemakeHandModel = 0x005814A0; // type:func
 // src: COMMUNITY unverified community label (probable)
 Item_SwapHeldWithRoomItem = 0x005816C0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2054,12 +2054,12 @@ admit_use_flag40 = 0x00582390; // type:func
 ItemSlot_MergePair = 0x00582870; // type:func
 // src: COMMUNITY unverified community label (probable)
 ItemSlot_ReplaceAndSplitCount = 0x005829B0; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-swap_pair_quantities = 0x00582B30; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-fill_first_quantity = 0x00582BA0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-replace_target_content = 0x00582C60; // type:func guess
+// src: BEHAVIOUR combination kinds 11 and 12: the two items swap counts (rp-C11)
+Combine_SwapCounts = 0x00582B30; // type:func
+// src: BEHAVIOUR combination kinds 13 and 14: as much of the second's count as fits goes into the first (rp-C11)
+Combine_FillFirst = 0x00582BA0; // type:func
+// src: BEHAVIOUR combination kinds 15 and 16: George's medical set turns a herb or medicine into another (rp-C11)
+Combine_UseMedicalSet = 0x00582C60; // type:func
 // src: BEHAVIOUR a recipe that also spends one charge of the vinyl tape (item 0x199) the owner carries (blind reading round 2)
 ItemCombine_UseVinylTape = 0x00582CB0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -2070,23 +2070,23 @@ ItemSlot_ChangeWithFollowUp = 0x00582EB0; // type:func
 ItemSlot_CombinePair = 0x00582F40; // type:func
 // src: COMMUNITY unverified community label (probable)
 ItemSlot_MovePairQuantity = 0x00583140; // type:func
-// src: COMMUNITY unverified community label (probable)
-transfer_resource_quantity = 0x005832D0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-swap_positive_resource_quantity = 0x005833D0; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-transfer_resource_quantity_to_capacity = 0x00583450; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-use_resource_instance = 0x00583550; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-configure_resource_instance_use_vectors = 0x00583630; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-remap_active_resource_content_zero_one_b = 0x00583720; // type:func guess
+// src: BEHAVIOUR moves up to an amount of one item's count to another (rp-C11)
+ItemSlot_MoveCount = 0x005832D0; // type:func
+// src: BEHAVIOUR two items swap counts when the first is not full (rp-C11)
+ItemSlot_SwapCounts = 0x005833D0; // type:func
+// src: BEHAVIOUR a copy of ItemSlot_MoveCount (rp-C11)
+ItemSlot_MoveCountCopy = 0x00583450; // type:func
+// src: BEHAVIOUR spends one of an item as its model leaves the hand (rp-C11)
+ItemSlot_SpendAndLetGo = 0x00583550; // type:func
+// src: BEHAVIOUR an item's model leaves the hand and moves on its own (rp-C11)
+ItemSlot_LetGoOfModel = 0x00583630; // type:func
+// src: BEHAVIOUR handgun, handgun SG, shotgun become their broken copies (rp-C11)
+ItemSlot_BreakGun = 0x00583720; // type:func
 // src: COMMUNITY unverified community label (probable)
 // src: COMMUNITY unverified community label (probable)
 Item_ClassifyBank199Recipe = 0x00583AD0; // type:func
-// src: COMMUNITY unverified community label (probable)
-Item_LookUpCombination = 0x00583C90; // type:func
+// src: BEHAVIOUR the item another item combines with by a given kind (rp-C11)
+Item_FindComboByKind = 0x00583C90; // type:func
 // src: BEHAVIOUR uses one of an item the actor holds (blind reading round 2)
 Char_UseItemById = 0x00583F10; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2097,37 +2097,37 @@ consume_item_by_type_flags = 0x00584150; // type:func
 Char_ConsumeItemById = 0x005842A0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 ItemSlot_UseUpAndCloseGap = 0x005843B0; // type:func
-// src: COMMUNITY unverified community label (probable)
-transform_resource_to_template_half = 0x00584440; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-replace_depleted_owned_resource = 0x00584580; // type:func guess
+// src: BEHAVIOUR turns a carried item into the item its row names (flag 0x80000) (rp-C11)
+ItemSlot_TurnIntoNextItem = 0x00584440; // type:func
+// src: BEHAVIOUR an empty weapon becomes its next item with a full count (rp-C11)
+ItemSlot_SwapEmptyWeapon = 0x00584580; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 get_resource_template_signed_byte = 0x00584870; // type:func guess
 // src: BEHAVIOUR blind reading round 4: reader name says what the code returns; ours spells offsets
 ItemType_GetScale = 0x005849B0; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-get_content_property_unsigned_half_two = 0x00584A80; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-get_content_property_unsigned_half_four = 0x00584B10; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-get_content_property_signed_half_six = 0x00584BA0; // type:func guess
+// src: BEHAVIOUR the item screen's first turn angle for an item's model (rp-C11)
+ItemType_GetMenuTurnX = 0x00584A80; // type:func
+// src: BEHAVIOUR the item screen's second turn angle for an item's model (rp-C11)
+ItemType_GetMenuTurnZ = 0x00584B10; // type:func
+// src: BEHAVIOUR how far up or down the item screen moves an item's model (rp-C11)
+ItemType_GetMenuRaise = 0x00584BA0; // type:func
 // src: BEHAVIOUR tests whether a character carries an item matching selector 0..7 across its main slots and Yoko's 32 extra slots
 Char_HasItemOfSort = 0x00584E00; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-set_resource_instance_high_flag = 0x00585300; // type:func guess
+// src: BEHAVIOUR 0 hides the item's model (top flag), else shows it (rp-C11)
+ItemSlot_SetModelShown = 0x00585300; // type:func
 // src: COMMUNITY unverified community label (probable)
 Item_SendOperation = 0x00585370; // type:func
 // src: COMMUNITY unverified community label (probable)
 Item_SendOperationWithPosition = 0x005853F0; // type:func
-// src: COMMUNITY unverified community label (probable)
-dispatch_routed_resource_operation = 0x00585490; // type:func guess
+// src: BEHAVIOUR online: does an item operation another machine reported (rp-C11)
+Item_DoRemoteOperation = 0x00585490; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 count_active_type3200_instances = 0x005855A0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 // src: COMMUNITY unverified community label (confirmed/static)
 ItemSlot_FreeType3200AndSendOp4 = 0x00585880; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-release_and_destroy_resource = 0x005858C0; // type:func guess
+// src: BEHAVIOUR removes a placed item 0x3200 (rp-C11)
+ItemSlot_RemoveIfType3200 = 0x005858C0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 ItemSlot_FindUnownedFlagged = 0x00585920; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2140,8 +2140,8 @@ Item_RegroupBankList = 0x00585DA0; // type:func
 Char_TickTimedItems = 0x00585EF0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 Item_LogUseEvent = 0x005860B0; // type:func
-// src: COMMUNITY unverified community label (probable)
-record_local_actor_resource_recipe = 0x005861E0; // type:func guess
+// src: BEHAVIOUR records George's medicines, David's weapons and the firebomb in the player's file (rp-C11)
+Item_RecordCombineInFile = 0x005861E0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 dispatch_guest_callback_category = 0x00586440; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -7239,7 +7239,8 @@ EnemySet_SetPoseResetAndTell = 0x00577270; // type:func
 EnemySet_MoveToRoomAndTell = 0x005775E0; // type:func
 // src: BEHAVIOUR picks the motion for its action by water and step
 GammaHunter_RestartMotion = 0x0057E0C0; // type:func
-start_item_action_nine = 0x005837B0; // type:func guess
+// src: BEHAVIOUR puts a carried item 90 units above its holder and makes its pick-up area (rp-C11)
+ItemSlot_PlaceAboveHolder = 0x005837B0; // type:func
 collect_unowned_flagged_item_positions = 0x00584CF0; // type:func guess
 convert_item_3201_to_3200 = 0x00585750; // type:func guess
 camera_halfspace_ramp = 0x005906C0; // type:func guess
@@ -9665,3 +9666,49 @@ gScenarioRouteLists = 0x006FD570;
 gEnemyTypeRouteWait = 0x006FD620;
 // src: BEHAVIOUR empty; called every frame of play (rp-C9)
 Play_DoNothingEachFrame = 0x00602160; // type:func
+gZombieActions = 0x006E49E0; // guess
+gZombieMoveByKind = 0x006E4CF0; // guess
+gZombieGrabSteps = 0x006E4AB0; // guess
+gZombieHiddenSteps = 0x006E4B60; // guess
+gZombieMoveSteps = 0x006E4A10; // guess
+gZombieHurtSteps = 0x006E4AF0; // guess
+gZombieDownSteps = 0x006E4B20; // guess
+gZombieDoorSteps = 0x006E4C40; // guess
+gZombieReenterSteps = 0x006E4C60; // guess
+gZombieIdlePieces = 0x006E51E8; // guess
+gZombieWalkRoutePieces = 0x006E5200; // guess
+gZombieWalkSlopePlusPieces = 0x006E5210; // guess
+gZombieWalkSlopeMinusPieces = 0x006E5220; // guess
+gZombieChasePieces = 0x006E5270; // guess
+gZombiePatrolPieces = 0x006E5300; // guess
+gZombieHoldPosePieces = 0x006E5310; // guess
+gZombieLieStillPieces = 0x006E5320; // guess
+gZombieChaseAroundPieces = 0x006E5340; // guess
+gZombieApproachObstaclePieces = 0x006E5360; // guess
+gZombieChaseDirectPieces = 0x006E53C0; // guess
+gZombieActAtMarkPieces = 0x006E53D0; // guess
+gZombieLieWaitPieces = 0x006E53E8; // guess
+gZombieSlowRouteWalkPieces = 0x006E53F8; // guess
+gZombieGoToTargetNodePieces = 0x006E5410; // guess
+gZombieTurnGrabPieces = 0x006E5518; // guess
+gZombieHalfTurnGrabPieces = 0x006E5530; // guess
+gZombieHopToSetPlacePieces = 0x006E5558; // guess
+gZombieTurnAttackPieces = 0x006E55B0; // guess
+gZombieDropPieces = 0x006E55C8; // guess
+gZombieTurnSwipePieces = 0x006E55E0; // guess
+gZombieRelocatePieces = 0x006E5600; // guess
+gZombieRelocateOtherPosePieces = 0x006E5620; // guess
+gZombieGoThroughDoorPieces = 0x006E5690; // guess
+gZombieOpenDoorPieces = 0x006E56D0; // guess
+gZombieComeInDoorPieces = 0x006E5700; // guess
+gZombieComeInLinkedDoorPieces = 0x006E5720; // guess
+gZombieGrabAPieces = 0x006E5440; // guess
+gZombieGrabBPieces = 0x006E54A0; // guess
+gZombieGrabCPieces = 0x006E54F0; // guess
+gZombiePlacedGrabPieces = 0x006E5580; // guess
+gZombieChoosersAfterMove = 0x006E5740; // guess
+gZombieChoosersOnWander = 0x006E5770; // guess
+gZombieChoosersAfterAction = 0x006E57A0; // guess
+gZombieChaseMotions = 0x006E5230; // guess
+gZombieScriptsOffline = 0x006E5180; // guess
+gZombieScriptsOnline = 0x006E5160; // guess

@@ -176,7 +176,7 @@ void Mailbox_BuildWidgets(u8 *owner, s8 kind) {
         o->drawn = 1;
         o->pic = d->kind;
         o->task = d->fn;
-        o->unk3 = d->chan;
+        o->index = d->chan;
         o->unk10 = owner;
         o->x = D_005EBD40[d->pos].x;
         o->y = D_005EBD40[d->pos].y;
@@ -192,7 +192,7 @@ void Mailbox_DrawCursor(NetWidget *w) {
 
     if (w->step == 0) {
         w->step++;
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             w->flags |= 0x400;
             w->colour = 0xFF804000;
             w->fadeSpeed = 1;
@@ -207,7 +207,7 @@ void Mailbox_DrawCursor(NetWidget *w) {
         w->x = 0x28;
     }
     w->y = D_005EBDB0[d->sel];
-    if (w->unk3 != 0) {
+    if (w->index != 0) {
         *(u16 *)&w->pic += 1;
         w->unk42 = 0;
         w->unk44 = 0x40;

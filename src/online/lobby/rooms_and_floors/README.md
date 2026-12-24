@@ -108,14 +108,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `start_game_start_screen` | Opens the screen shown before the game starts: closes the keyboard and any message box, and clears the match buffer |
-| `wait_then_next_phase` | Counts the timer down, then goes on to the next phase with 150 frames on it |
-| `run_game_start_screen` | The room scene's phases, by s[0xE] |
+| `start_game_start_screen` | Opens the screen shown before the game starts: closes the keyboard and any message box, and clears the match information |
+| `wait_then_next_phase` | Counts the timer down, then goes on to the next phase with 150 frames (5 seconds) on the timer |
+| `run_game_start_screen` | Runs a frame of the game start screen: its current phase (byte 0xE of the work), unless a request to the server is being handled |
 | `TakeMatchInfo` | Takes the match information read from the lobby into the screen's room list and moves to the next phase |
 | `read_match_info` | Shows a message, reads the match information and takes it |
 | `close_intro_message` | Waits a moment, closes the message and waits again before the next phase |
 | `take_match_characters` | Lists each match player's character and loads their pictures |
-| `leave_lobby_for_game` | Fades the sound out, closes the windows, logs out of the lobby server and starts the game |
+| `leave_lobby_for_game` | Leaves the lobby for the game: fades the sound and screen out, logs out of the lobby server, then takes the room's players and starts the game |
 | `reread_match_info` | Reads the match information again and takes it |
 | `leave_lobby_after_reread` | Does the same as leave_lobby_for_game after the match information was read again |
 | `run_member_notice` | Runs the member notice screen's current step |
@@ -127,14 +127,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `leave_member_notice_late` | Does the same as leave_member_notice, as the notice's last step |
 | `open_member_notice_screen` | Opens the member notice screen; arg chooses between the game's message and the server's text |
 | `reset_to_frontend_mode_11` | Closes the keyboard and goes to the screen that enters the lobby's levels |
-| `enter_lobby_levels` | Screen 11: enters the lobby's levels (the answer in unk967 from on_enter_levels_answer), fades out for 16 frames, then returns to the mode 1 entry (1) or ... |
+| `enter_lobby_levels` | Screen 11: asks the server to enter the lobby's levels, then fades out for 16 frames and starts the lobby's music |
 | `spawn_screen_widgets` | Creates the screen's widgets from its widget list |
-| `draw_big_text` | Draws s at (x, y), scaled by 1.25; centred shifts it left by half its width of width per byte |
+| `draw_big_text` | Draws text s at (x, y), 1.25 times the usual size; when centred is set it moves it left by half its width (width dots a byte) |
 | `on_match_info_answer` | The answer to the match information request: goes on when it worked, else reads the server's message |
 | `on_logout_answer` | The log-out request's callback: when its answer is still awaited, moves the screen to its next step |
 | `on_enter_levels_answer` | The callback of entering the lobby's levels: when its answer is still awaited, goes to step 4 with unk967 set to 1 on success, else 2 |
 | `reset_card_screen` | Puts a memory card screen's work back to its first step and prepares the card work for save layout 0 |
-| `yn_mc_device_check_all` | One frame of the check of the memory card in slot 1: reads the card, then watches it, and returns -1 while it runs (or when a card is put in or taken out, ... |
+| `yn_mc_device_check_all` | Checks the memory card in slot 1, one step a frame: reads it, then watches it |
 
 ### [hit_geometry_f1.c](hit_geometry_f1.c)
 

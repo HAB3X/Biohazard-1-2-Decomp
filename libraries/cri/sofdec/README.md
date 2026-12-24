@@ -319,7 +319,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwstm_0_MWSTM_Start_f1.c](mwstm_0_MWSTM_Start_f1.c) | File 1 only | `MWSTM_Start` |
 | [mwstm_0_MWSTM_Stop_f1.c](mwstm_0_MWSTM_Stop_f1.c) | File 1 only | `MWSTM_Stop` |
 | [mwstm_1.c](mwstm_1.c) | Both games | `MWSTM_ExecServer`, `MWSTM_ReqStop` |
-| [obj_0017D290.gcc.c](obj_0017D290.gcc.c) | Both games | `SFX_GetMaxAlpha` |
+| [obj_0017D290.gcc.c](obj_0017D290.gcc.c) | Both games | `SFBUF_RingGetRead` |
 | [obj_00145A80.gcc_10.c](obj_00145A80.gcc_10.c) | Both games | `MWSFD_GetCcirFx`, `MWSFD_CnvFrmUpHalfARGB8888`, `MWSFD_CnvFrmLowHalfARGB8888`, `MWSFD_CnvFrmUpHalfYUV422`, `MWSFD_CnvFrmLowHalfYUV422` |
 | [obj_00177750.gcc_g8_f1.c](obj_00177750.gcc_g8_f1.c) | File 1 only | `MWSFD_SetMaxAlpha`, `MWSFD_GetMaxAlpha` |
 | [sceInsockSetErrnoMode_f2.c](sceInsockSetErrnoMode_f2.c) | File 2 only | `sceInsockSetErrnoMode` |

@@ -286,7 +286,7 @@ void build_joined_room_summary(NetFrontWork *w) {
     o->unk30 = 0;
     o->unk34 = -0x1A;
     o->task = (void *)Widget_PickPicture;
-    o->unk3 = 0;
+    o->index = 0;
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;

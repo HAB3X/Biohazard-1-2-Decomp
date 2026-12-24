@@ -492,7 +492,6 @@ condition_other_actor_distance_800
 condition_player_is_out_of_game
 conditionally_release_stream_start_wait
 configure_network_backend
-configure_resource_instance_use_vectors
 configure_scene_actor
 configure_stream_channel_level_ramp
 confirm_leave_account_menu
@@ -662,7 +661,6 @@ dispatch_room8_four_demo_phases
 dispatch_room_join_frontend_seven_phases
 dispatch_room_leave_modal
 dispatch_room_one_two_script
-dispatch_routed_resource_operation
 dispatch_saved_member_list
 dispatch_single_actor_off_room_action
 dispatch_single_control_channel
@@ -907,7 +905,6 @@ fill_and_sign_save_image
 fill_card_icon_sys
 fill_character_entries_menu
 fill_character_records_menu
-fill_first_quantity
 fill_item_cell_text
 fill_picked_list
 fill_play_summary_menu
@@ -1043,9 +1040,6 @@ get_character_log_sp_item_text
 get_character_log_tab_text
 get_character_profile_text
 get_collision_header_two_bits
-get_content_property_signed_half_six
-get_content_property_unsigned_half_four
-get_content_property_unsigned_half_two
 get_costume_names
 get_current_asset_registry_key
 get_default_character_name_unchecked
@@ -1810,10 +1804,8 @@ receive_session_packets
 reconcile_enemy_asset_caches
 record_battle_result
 record_hit_on_target
-record_local_actor_resource_recipe
 record_pool_reserve
 record_volume_hit
-recreate_resource_instance
 recycle_model_node_arrays
 redraw_movie_frame
 refresh_joined_player_flags
@@ -1837,7 +1829,6 @@ release_all_enemy_motion_slots
 release_all_motion_cache_tokens
 release_all_motion_handles
 release_all_motion_resources
-release_and_destroy_resource
 release_asset_key_range_from_pair_table
 release_assets_by_key_range
 release_auxiliary_actor_attachment_slot
@@ -1883,7 +1874,6 @@ release_unused_npc_models
 release_vram_block
 reload_map_if_loaded
 reload_motion_banks_on_room_change
-remap_active_resource_content_zero_one_b
 remap_byte_to_extended_pair
 remap_item_content
 remap_single_byte_font_code
@@ -1902,10 +1892,8 @@ repeat_item_operation_bounded
 repeat_menu_directions
 repeat_npc_sound
 repeat_room_announcement
-replace_depleted_owned_resource
 replace_lobby_room_texture_key
 replace_resident_callback_slot
-replace_target_content
 report_item_transfer
 reproject_only_proxy_corners_one
 request_actor_sound_by_type
@@ -2510,7 +2498,6 @@ set_object_pad
 set_or_clear_auxiliary_spk_bit
 set_push_wall
 set_remapped_model_slot_style_word
-set_resource_instance_high_flag
 set_resting_mode
 set_room_offset_from_camera
 set_screen_adjust
@@ -2673,7 +2660,6 @@ start_heading_cell_tag
 start_html_tag
 start_image_tag
 start_image_with_attributes_tag
-start_item_action_nine
 start_item_selection
 start_member_notice
 start_message_queue
@@ -2782,8 +2768,6 @@ submit_vibration_bytes
 submit_visible_lobby_avatars
 sum_compatible_item_quantities
 suppress_overlapping_text
-swap_pair_quantities
-swap_positive_resource_quantity
 switch_account_marker
 switch_file_source_hdd_or_disc
 switch_front_subscreen
@@ -2871,10 +2855,7 @@ tick_upward_falling_pose_work
 tick_variant_e_stand_sequence
 to_half_width
 trace_contact_surface
-transfer_resource_quantity
-transfer_resource_quantity_to_capacity
 transform_local_offset_by_actor_yaw
-transform_resource_to_template_half
 trigger_scenario_event
 trim_model_part_arena_tail
 truncate_float
@@ -2943,7 +2924,6 @@ upload_bmp_palette_to_clut
 use_net_picture
 use_one_try
 use_percent_recovery_items
-use_resource_instance
 use_status_recovery_items
 use_up_item_charge
 validate_found_member_room

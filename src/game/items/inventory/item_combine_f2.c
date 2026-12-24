@@ -27,7 +27,7 @@ s32 ItemSlot_MergePair(ItemSlot *a, ItemSlot *b);
 s8 Combine_ChangeUseUp(ItemSlot *a, ItemSlot *b, s32 arg);
 s8 ItemSlot_ConvertTo(ItemSlot *a, ItemSlot *b, s16 arg);
 s8 func_00587A50(ItemSlot *a, ItemSlot *b);
-s8 fill_first_quantity(ItemSlot *a, ItemSlot *b);
+s8 Combine_FillFirst(ItemSlot *a, ItemSlot *b);
 s32 ItemSlot_ReplaceAndSplitCountF2(ItemSlot *a, ItemSlot *b, s32 item);
 s32 ItemCombine_ReplaceTarget(ItemSlot *item, ItemSlot *target, s32 id);
 s32 ItemCombine_UseVinylTapeF2(ItemSlot *a, ItemSlot *b, s32 id);
@@ -37,7 +37,7 @@ s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b);
 s8 ItemSlot_TransferCount(ItemSlot *a, ItemSlot *b, s16 n);
 void func_0058B360(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 
-void configure_resource_instance_use_vectors(s32 slot, void *vecA, void *vecB);
+void ItemSlot_LetGoOfModel(s32 slot, void *vecA, void *vecB);
 
 /* Takes step - 1 off the item's count, leaving at least 1. Returns 2, taking nothing, when bit 0 of unkC6 is set, 0
    when the count is used up already, otherwise 1.
@@ -119,10 +119,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
             r = func_00587A50(b, a);
             break;
         case 13:
-            r = fill_first_quantity(a, b);
+            r = Combine_FillFirst(a, b);
             break;
         case 14:
-            r = fill_first_quantity(b, a);
+            r = Combine_FillFirst(b, a);
             if (r == 3) {
                 r = 2;
             }
@@ -266,7 +266,7 @@ s32 ItemSlot_ReplaceAndSplitCountF2(ItemSlot *a, ItemSlot *b, s32 item) {
 }
 
 /* Turns the target's item into the one made with item 0x195 and sets its count; 1 when it did. File 2's
-   replace_target_content.
+   Combine_UseMedicalSet.
    File 2 only. */
 s32 ItemCombine_ReplaceTarget(ItemSlot *item, ItemSlot *target, s32 id) {
     s32 r = 0;
@@ -377,7 +377,7 @@ s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n) {
                 s16 k = Item_FindCombine(a, b, &out);
 
                 if (k == 13) {
-                    result = fill_first_quantity(a, b);
+                    result = Combine_FillFirst(a, b);
                 } else if (k == 11) {
                     result = func_00587A50(a, b);
                 } else if (k == 12) {
@@ -401,10 +401,10 @@ s32 use_up_item_charge(s32 i, void *vecA, void *vecB) {
         return 0;
     }
     if (gGame.unkC6 & 1) {
-        configure_resource_instance_use_vectors(i, vecA, vecB);
+        ItemSlot_LetGoOfModel(i, vecA, vecB);
         return 2;
     }
     e->count--;
-    configure_resource_instance_use_vectors(i, vecA, vecB);
+    ItemSlot_LetGoOfModel(i, vecA, vecB);
     return e->count <= 0 ? 1 : 2;
 }

@@ -12,21 +12,21 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Layout_CellChainEnd` | The first cell of a ROWSPAN chain (followed up its spanPrev links); its index |
-| `Layout_RowSpanCell` | A cell of a row that a cell above spans into (ROWSPAN): it takes that cell's place, width and span, and is closed at once |
-| `Layout_CellColSpan` | After a cell with COLSPAN: the cells it covers (each continues it) |
-| `Layout_BeforeOpen` | Before &lt;TABLE>, &lt;TR>, &lt;TH> or &lt;TD> (kind, HTML_CELL_\*): closes what the new one cannot be inside, and opens a missing &lt;TABLE> or &lt;TR> |
-| `Layout_BeforeClose` | Before &lt;/TABLE>, &lt;/TR>, &lt;/TH> or &lt;/TD> (kind, HTML_CELL_\*): closes what is open inside it, and opens a missing &lt;TR> or &lt;TD> (an empty table or row) |
-| `Html_CloseTables` | Closes every open table, row and cell |
-| `Layout_DrawCellBox` | Draws a cell's box and background (from the background stack) |
-| `Layout_CellSkipSpaces` | Skips spaces at text in a cell, but only while the cell's line is still empty and the cell is not PRE |
-| `Layout_CellRule` | Layout_Rule in a cell: an &lt;HR> (measuring: widens the cell) |
-| `Layout_CellWrapBefore` | Layout_WrapBefore in a cell: wraps before a thing of width w unless it fits (or NOWRAP); moves \*xPtr, \*yPtr to where it goes (measuring: widens the cell) |
-| `Layout_CellSelectEnd` | Layout_SelectEnd in a cell: &lt;/SELECT>'s box (measuring: widens the cell) |
-| `Layout_CellImage` | Layout_Image in a cell: an &lt;IMG> laid out (measuring: widens the cell) and drawn |
-| `Layout_CellPlaceRun` | Layout_PlaceRun in a cell: lays out the run of text at the cell pen |
-| `Layout_CellBreakLine` | Layout_BreakLine in a cell |
-| `Layout_CellText` | Lays out text in a cell (Layout_Text's cell version, from the cell's pen and wrapping at the cell's width); measuring a table, only the cell's least and widest ... |
+| `Layout_CellChainEnd` | Answers the number of the first cell of a ROWSPAN chain, found by following each cell's link to the one above |
+| `Layout_RowSpanCell` | Fills a cell of a row that a cell above reaches down into (ROWSPAN): it takes that cell's place, width and span, and is closed at once |
+| `Layout_CellColSpan` | After a cell with COLSPAN: fills the cells it covers in its row (each carries it on) |
+| `Layout_BeforeOpen` | Runs before &lt;TABLE>, &lt;TR>, &lt;TH> or &lt;TD> (kind) to keep the table whole when a page leaves tags out: it closes what the new one cannot be inside, and opens a ... |
+| `Layout_BeforeClose` | Runs before &lt;/TABLE>, &lt;/TR>, &lt;/TH> or &lt;/TD> (kind): closes what is still open inside it, and adds a missing &lt;TR> or &lt;TD>, so an empty table or row still has a ... |
+| `Html_CloseTables` | Closes every table, row and cell still open (at the page's end or on an error) |
+| `Layout_DrawCellBox` | Draws a cell's box and its background (the picture or colour on the stack of backgrounds) |
+| `Layout_CellSkipSpaces` | Skips the spaces at text while the cell's line is still empty and the cell is not &lt;PRE> (text kept as typed) |
+| `Layout_CellRule` | Lays out an &lt;HR> (a line across) in a cell; on the measuring pass it widens the cell |
+| `Layout_CellWrapBefore` | Before something w wide in a cell (a picture, a box): starts a new line unless it fits (or the cell is NOWRAP), and moves \*xPtr, \*yPtr to where it goes |
+| `Layout_CellSelectEnd` | Lays out the box of a drop-down list (&lt;/SELECT>) in a cell; on the measuring pass it widens the cell |
+| `Layout_CellImage` | Lays out an &lt;IMG> picture in a cell and draws it; on the measuring pass it widens the cell |
+| `Layout_CellPlaceRun` | Places the run of words just laid out at the cell's pen |
+| `Layout_CellBreakLine` | Starts a new line in a cell |
+| `Layout_CellText` | Lays words out in a cell: from the cell's pen, starting a new line when the cell's width is reached |
 
 ### [cell_widths.c](cell_widths.c)
 

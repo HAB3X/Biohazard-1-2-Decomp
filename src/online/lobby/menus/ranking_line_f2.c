@@ -31,22 +31,22 @@ void func_005B8390(NetWidget *w) {
     case 0:
         w->step++;
         w->flags |= 0x200;
-        w->unk3C = D_24AA38[w->unk3];
+        w->unk3C = D_24AA38[w->index];
         w->unk3E = 8;
-        w->x = D_24AA40[w->unk3];
-        w->y = D_005E8BC0[(u8)w->unk38][w->unk3];
+        w->x = D_24AA40[w->index];
+        w->y = D_005E8BC0[(u8)w->unk38][w->index];
         w->unk39 = v->choice;
         w->unk44 = v->scale;
     case 1:
         if (w->unk39 != v->choice) {
-            w->y = D_005E8BC0[(u8)w->unk38][w->unk3];
+            w->y = D_005E8BC0[(u8)w->unk38][w->index];
             w->unk39 = v->choice;
         }
         if (w->unk44 != v->scale) {
-            w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E8BC0[(u8)w->unk38][w->unk3];
+            w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E8BC0[(u8)w->unk38][w->index];
             w->unk44 = v->scale;
         }
-        if (w->unk3 != 0) {
+        if (w->index != 0) {
             break;
         }
         if ((u8)w->unk38 == 5) {

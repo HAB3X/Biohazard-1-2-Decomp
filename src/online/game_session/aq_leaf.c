@@ -1,6 +1,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > game session > aq_leaf.c */
-/* NETAQ.BIN: small functions of the AQ session layer: the room player table (up to four players for each of 128
-   rooms), the four match player slots, the stored times and the text of result records. */
+/* NETAQ.BIN (the online play program): small functions of the AQ session layer. AQ is Capcom's network library for a
+   game in progress: it keeps the four consoles of a match in step (see aq_msg.c). What is here:
+     - the room table: for each of the 128 rooms of the map, the four players in it (0xFF: nobody).
+     - the four match player slots (lbShop): who each player is, their user id, handle and state.
+     - joining and leaving the session, and the two stored times.
+     - the result records: the lines of text the results screen shows for what happened in the match.
+   Record times count the game's ticks: 30 a second, so 1,800 is a minute and 108,000 an hour.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "aq_shop.h"
@@ -55,11 +62,14 @@ u8 CngNetAQJoinNumGet(s32);
 void CngNetAQPacketSend(s32, s32);
 char *Map_FindLabel(u16);
 
-/* Sends message 0 (7 bytes) from this console's player: three values.
-   File 1 JP/US + File 2 only. */
+/* Tells the other consoles the result of an action this player took: message 0, 7 bytes, with the three values a + 1, b
+   and c.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void send_peer_action_result_message(int a, u8 b, u8 c) {
     u8 m[16];
 
+    /* The message: its length (7), the values, its number (0) and the player who sends it. */
     m[1] = 7;
     m[4] = a + 1;
     m[5] = b;
@@ -67,12 +77,15 @@ void send_peer_action_result_message(int a, u8 b, u8 c) {
     m[0] = 0;
     m[3] = 0;
     m[2] = gGamePlayerNo[0];
+    /* Queue it to go out with this frame's packet. */
     enqueue_outgoing_net_message(7, m, 0, 4);
 }
 
-/* Hands each gameplay update bundled in msg (after its 4-byte header, each padded to a whole word) to
-   Char_ReceiveUpdate.
-   File 1 JP/US + File 2 only. */
+/* Unpacks a bundle of character updates another console sent: hands each one to Char_ReceiveUpdate, which moves that
+   console's character. After its 4-byte header the bundle holds the updates one after another, each padded to a whole
+   word (4 bytes).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void unpack_bundled_messages(s32 a, u8 *msg) {
     s32 n;
     u8 *p;
@@ -80,6 +93,7 @@ void unpack_bundled_messages(s32 a, u8 *msg) {
     p = msg + 4;
     n = msg[1] - 4;
 
+    /* For each update: pass it on, then step past it (its length rounded up to 4). */
     while (n > 0) {
         s32 len = p[1];
 
@@ -90,24 +104,29 @@ void unpack_bundled_messages(s32 a, u8 *msg) {
     }
 }
 
-/* 1 when this console is the session's host: receive_session_packets sets D_00825CF5 when the library says so.
-   File 1 JP/US + File 2 only. */
+/* Answers 1 once this console is the session's host (receive_session_packets sets D_00825CF5 on the first frame the
+   library says so). options.c's is_session_up asks it in online play.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s8 func_00820F20(void) {
     return D_00825CF5[0];
 }
 
-/* Empty.
-   File 1 JP/US + File 2 only. */
+/* Does nothing.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_00820F30(void) {
 }
 
-/* Applies the room table update a message carries: each 5-byte entry names a room and gives its four players.
-   File 1 JP/US + File 2 only. */
+/* Takes a room table update another console sent: each 5-byte entry names a room and the four players now in it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void apply_room_table_update(u8 *msg) {
     u8 *p = msg + 6;
     s32 i;
     s32 n = (msg[1] - 6) / 5;
 
+    /* Copy each entry's four players into that room's row. */
     for (i = 0; i < n; i++) {
         u8 *e = gRoomPlayers[p[0]];
         e[0] = p[1];
@@ -118,8 +137,10 @@ void apply_room_table_update(u8 *msg) {
     }
 }
 
-/* Whether player i (0 to 3) is the first player listed for the current room (gOptionsRoom).
-   File 1 JP/US + File 2 only. */
+/* Answers 1 when player i (0 to 3) is the first player listed in the room this console is in (gOptionsRoom), 0
+   otherwise or when i or the room is out of range.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 func_008214A0(s32 i) {
     u16 r;
 
@@ -133,8 +154,9 @@ s32 func_008214A0(s32 i) {
     return (u8)i == gRoomPlayers[r][0];
 }
 
-/* Whether player i (0 to 3) is one of the four players listed for the current room.
-   File 1 JP/US + File 2 only. */
+/* Answers 1 when player i (0 to 3) is one of the four players listed in the room this console is in, else 0.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 func_008214F0(s32 i) {
     u16 r;
     u8 *p;
@@ -147,6 +169,7 @@ s32 func_008214F0(s32 i) {
     if (r >= 0x80) {
         return 0;
     }
+    /* Look through the room's four places for the player. */
     p = gRoomPlayers[r];
     for (k = 0; k < 4; k++, p++) {
         if (*p == (u8)i) {
@@ -156,14 +179,16 @@ s32 func_008214F0(s32 i) {
     return 0;
 }
 
-/* Byte i of D_00825D28.
-   File 1 JP/US + File 2 only. */
+/* Answers whether player i is in the session (D_00825D28[i]; aq_msg.c clears it when that console drops out).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 u8 func_00821570(int i) {
     return D_00825D28[i];
 }
 
-/* The first player listed for room i, or -1 (none, or i out of range).
-   File 1 JP/US + File 2 only. */
+/* Answers the first player listed in room i, or -1 when the room is empty or i is out of range.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 func_00821590(s32 i) {
     s32 v;
 
@@ -177,8 +202,9 @@ s32 func_00821590(s32 i) {
     return v;
 }
 
-/* Counts the entries of gPeerCharacters (of 4) that are in use (not 0xFF).
-   File 1 JP/US + File 2 only. */
+/* Counts the players in the match: the entries of gPeerCharacters (of 4) in use (not 0xFF).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 count_nonempty_peer_roster_slots(void) {
     s32 n = 0;
     s32 i;
@@ -191,18 +217,21 @@ s32 count_nonempty_peer_roster_slots(void) {
     return n;
 }
 
-/* Copies the first n of the three-byte entries gPeerCharacters into gBootInfo's players (character, costume, model),
-   clears the other slots.
-   File 1 JP/US + File 2 only. */
+/* Writes the match's players into gBootInfo, the record the game is started from: the first n players' character,
+   costume and model; the other places are cleared.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void save_players_to_boot_info(s32 n) {
     BootInfo *s = &gBootInfo;
     s32 i;
 
+    /* The players in the match. */
     for (i = 0; i < n; i++) {
         s->playerCharacter[i] = gPeerCharacters[i][0];
         s->playerCostume[i] = gPeerCharacters[i][1];
         s->playerModel[i] = gPeerCharacters[i][2];
     }
+    /* The empty places. */
     for (; i < 4; i++) {
         s->playerCharacter[i] = 0;
         s->playerCostume[i] = 0;
@@ -211,17 +240,21 @@ void save_players_to_boot_info(s32 n) {
     s->playerCount = n;
 }
 
-/* reset_aq_session_state: reset online packet queue session state.
-   Clears the AQ session's state, the room player tables (0xFF for no player) and the pending message lists.
-   File 1 JP/US + File 2 only. */
+/* reset_aq_session_state: aq stands for online packet queue.
+   Clears the AQ session before a match: its state, the room table and its two copies (0xFF: nobody) and each player's
+   list of messages still to run.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void reset_aq_session_state(void) {
     s32 i;
 
     memset(gAqState, 0, 0x60);
     memset(D_0023C278, 0, 8);
+    /* The room table and its copies: every place empty (0xFF). */
     memset(gRoomPlayers, 0xFF, 0x200);
     memset(D_00825610, 0xFF, 0x200);
     memset(D_00825410, 0xFF, 0x200);
+    /* Each player's message list: empty, with no message read yet (-1). */
     for (i = 0; i < 4; i++) {
         D_00825CC0[i].unk4 = D_00825CC0[i].unk8 = D_00825A10[i];
         D_00825CC0[i].unk2 = 0;
@@ -229,20 +262,24 @@ void reset_aq_session_state(void) {
     }
 }
 
-/* Joins the online session and counts the attempt.
-   File 1 JP/US + File 2 only. */
+/* Asks the library to join the online session and counts the attempt.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void start_online_session(void) {
     CngNetAQSessionInit_online(gAqHandle);
     gAqState[0]++;
 }
 
-/* Once the session is up, takes its connection id and whether this console hosts it; 1 when up.
-   File 1 JP/US + File 2 only. */
+/* Checks each frame whether the session is up yet. Once it is, it notes this console's player number (its connection
+   id), whether it hosts, and the time it came up. Returns 1 when up, else 0.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 poll_session_up(void) {
     s32 r = 0;
     AQSession *s = (AQSession *)gAqState;
 
     D_00825CF4[0] = CngNetAQSessionCheck(gAqHandle);
+    /* Up: note who this console is and tell the rest of the game the session is ready. */
     if (D_00825CF4[0] != 0) {
         s->n++;
         s->id = CngNetAQConnectIdGet(gAqHandle);
@@ -256,23 +293,27 @@ s32 poll_session_up(void) {
     return r;
 }
 
-/* Copies the room player table gRoomPlayers (128 rooms of four players) into its two copies: D_00825410, which joins
-   and leaves change, and D_00825610, which holds what was last sent (send_room_table_changes sends the difference).
-   File 1 JP/US + File 2 only. */
+/* Copies the room table into its two copies: D_00825410, which joins and leaves change, and D_00825610, which holds
+   what was last sent (send_room_table_changes sends only what differs).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void copy_room_table_to_snapshots(void) {
     memcpy(D_00825610, gRoomPlayers, 0x200);
     memcpy(D_00825410, gRoomPlayers, 0x200);
 }
 
-/* Fetches the next received command due by now from a sender's lists (the second list when bit 7 of mode is set);
-   0 when none is due. It runs nothing itself.
-   File 1 JP/US + File 2 only. */
+/* Gets the next message from another console that is due by now (from its second list when bit 7 of mode is set); 0
+   when none is due. It runs nothing itself.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 u8 *get_next_received_command(void *sender, int mode, int now) {
     return CngNetAQcommandExec(sender, mode, now);
 }
 
-/* When the session runs and this frame queued anything: sends the peers' buffers and then the frame's packet.
-   File 1 JP/US + File 2 only. */
+/* Sends this frame's packet to the other consoles: when the session runs and this frame queued anything, it first adds
+   the bundled messages, then sends.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_00822760(void) {
     AQPlTime *t = &D_00825CC0[gGamePlayerNo[0]];
     AQState *s = (AQState *)gAqState;
@@ -286,9 +327,10 @@ void func_00822760(void) {
     }
 }
 
-/* Marks the joined players (the AQ state's bytes 0x38 + i), clears the rest of the four; returns the number
-   joined.
-   File 1 JP/US + File 2 only. */
+/* Notes which of the four players have joined (the AQ state's bytes 0x38 to 0x3B: 1 joined, 0 not) and returns how many
+   have.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 refresh_joined_player_flags(void) {
     s32 n = (u8)CngNetAQJoinNumGet(gAqHandle);
     s32 i;
@@ -302,30 +344,35 @@ s32 refresh_joined_player_flags(void) {
     return n;
 }
 
-/* Leaves the offline session and clears the session flags.
-   File 1 JP/US + File 2 only. */
+/* Leaves the session through the library's plain exit (leave_online_session uses its online exit) and clears the
+   "session ready" flags.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_008229C0(void) {
     CngNetAQSessionExit(gAqHandle);
     gOptionsSessionReady[0] = 0;
     gOptionsSessionReady[1] = 0;
 }
 
-/* Leaves the online session and clears the session flags.
-   File 1 JP/US + File 2 only. */
+/* Leaves the online session and clears the "session ready" flags.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void leave_online_session(void) {
     CngNetAQSessionExit_online(gAqHandle);
     gOptionsSessionReady[0] = 0;
     gOptionsSessionReady[1] = 0;
 }
 
-/* Sets the network device module up.
-   File 1 JP/US + File 2 only. */
+/* Starts the PlayStation 2's network module.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void configure_network_backend(void) {
     CngNetPS2ModuleBootInitialize(1, 11);
 }
 
-/* Sets the time gSessionTime, clamped to 0 .. 0x405F76F8 (which time it is has not been proven).
-   File 1 JP/US + File 2 only. */
+/* Stores the time t in gSessionTime, kept between 0 and 0x405F76F8 (which time it is has not been proven).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void set_session_time_clamped(s32 t) {
     s32 v;
 
@@ -336,14 +383,16 @@ void set_session_time_clamped(s32 t) {
     gSessionTime = v;
 }
 
-/* Copies the 0x800 bytes at D_008B4C40 to dst.
-   File 1 JP/US + File 2 only. */
+/* Copies the 0x800 bytes at D_008B4C40 to dst (the joined room screen copies them into its page).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_00822DC0(void *dst) {
     memcpy(dst, D_008B4C40, 0x800);
 }
 
-/* Stores t in gClampedTime, at most 999,999,999 (it returns nothing; which value it is has not been proven).
-   File 1 JP/US + File 2 only. */
+/* Stores t in gClampedTime, at most 999,999,999 (which time it is has not been proven).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void clamp_time_value(u32 t) {
     if (t > 999999999) {
         t = 999999999;
@@ -351,16 +400,18 @@ void clamp_time_value(u32 t) {
     gClampedTime = t;
 }
 
-/* Returns the two stored times (gSessionTime, then gClampedTime).
-   File 1 JP/US + File 2 only. */
+/* Gives the two stored times: gSessionTime in *a, gClampedTime in *b.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void get_stored_times(s32 *a, u32 *b) {
     *a = gSessionTime;
     *b = gClampedTime;
 }
 
-/* Counts over up to 0x80 entries of 16 bytes: 1 for each of kind 1 and the table D_00824640's value for each of
-   kind 2; any other kind ends the list.
-   File 1 JP/US + File 2 only. */
+/* Counts the lines of text the result records need, over up to 128 records of 16 bytes: a record of kind 1 takes one
+   line, one of kind 2 the number D_00824640 gives for its id; any other kind ends the list.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 count_result_record_lines(u8 *e) {
     s32 n = 0;
     s32 i;
@@ -381,9 +432,10 @@ s32 count_result_record_lines(u8 *e) {
     return n;
 }
 
-/* format_aq_record_text: format online packet queue record text.
-   Writes a record as text: hours (at most 99), minutes of the rest, and the name decode_event_list_text gives.
-   File 1 JP/US + File 2 only. */
+/* format_aq_record_text: aq stands for online packet queue.
+   Writes a record as one line of text: the hours (at most 99) and minutes it happened at, and the name of the event.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void format_aq_record_text(AQRESULT *r, char *out) {
     u16 h;
     u32 t = r->time;
@@ -397,9 +449,12 @@ void format_aq_record_text(AQRESULT *r, char *out) {
 }
 
 #ifndef VERSION_F2   /* File 2 has its own (stubs_f2.c) */
-/* Writes the three lines of text of result record r: the time (hours, at most 99, and minutes) and what happened,
-   by its id, with the names and map label it carries. Ids 12 and 13 and unknown ones write nothing.
-   File 1 JP/US only. */
+/* Writes the three lines of text the results screen shows for record r: when it happened (hours, at most 99, and
+   minutes), and what happened, by the record's kind (r->id). Most kinds name a player (their handle, or their
+   character's name when they are a computer player, "coded") and the place (the map label). Kinds 12, 13 and those with
+   no text (15 to 30 and others) leave the lines alone.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Result_FormatRecordLines(AQRESULT *r, char *line1, char *line2, char *line3) {
     char label[64];
     u16 h;
@@ -411,7 +466,9 @@ void Result_FormatRecordLines(AQRESULT *r, char *line1, char *line2, char *line3
     if (h > 99) {
         h = 99;
     }
+    /* The time: hours, then the minutes left over. */
     min = t / 1800;
+    /* Each kind has its own text; kinds 1 to 4 name the player by their handle. */
     switch (r->id) {
     case 1:
         sprintf(line1, D_00824BE0, h, min, func_599D00(r->who));
@@ -672,8 +729,10 @@ void Result_FormatRecordLines(AQRESULT *r, char *line1, char *line2, char *line3
 }
 #endif
 
-/* Copies the record label of id into dst with its line breaks turned into spaces; empty when there is none.
-   File 1 JP/US + File 2 only. */
+/* Copies the map label id (a place name) into dst with its line breaks turned into spaces, so it fits on one line; dst
+   is empty when there is no such label.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void copy_record_label_one_line(char *dst, s32 id) {
     char *s = Map_FindLabel((u16)id);
     s32 i;
@@ -690,8 +749,10 @@ void copy_record_label_one_line(char *dst, s32 id) {
     }
 }
 
-/* 1 if the match player slot (of 4) whose id byte is id is in use and coded.
-   File 1 JP/US only. */
+/* Answers 1 when the match player whose id byte is id is a computer player ("coded": in use, with its coded byte set),
+   else 0.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MatchPlayer_IsCoded(u8 id) {
     s32 i;
 
@@ -706,15 +767,17 @@ s32 MatchPlayer_IsCoded(u8 id) {
 #pragma push
 /* match: -O3 swaps the table base and temporary registers */
 #pragma optimization_level 4
-/* Fills match player slot id (0 to 3): marks it used, with state 1, its code, the user id and the handle (0x14 bytes).
-   Its id byte is the code, or, with `coded` set, the byte gNpcIdRecords lists for code - 1.
-   File 1 JP/US + File 2 only. */
+/* Fills match player slot id (0 to 3): in use, state 1, its code, the user id (8 bytes) and handle (0x14 bytes). Its id
+   byte is the code; for a computer player (coded set) it is the byte gNpcIdRecords lists for code - 1.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void MatchPlayer_Set(int id, int code, int coded, void *name, void *second) {
     s32 n = (s8)id;
     u16 i;
     AQSHOPSLOT *e;
 
     if (n < 4) {
+        /* A computer player: look its id up in the table (it ends at 999). */
         if (coded != 0) {
             for (i = 0; gNpcIdRecords[i].id != 999; i++) {
 #ifdef VERSION_F2
@@ -730,6 +793,7 @@ void MatchPlayer_Set(int id, int code, int coded, void *name, void *second) {
         } else {
             lbShop[n].id = code;
         }
+        /* Fill in the rest of the slot. */
         e = &lbShop[n];
         e->used = 1;
         lbShop[n].state = 1;
@@ -741,8 +805,9 @@ void MatchPlayer_Set(int id, int code, int coded, void *name, void *second) {
 }
 #pragma pop
 
-/* Copies match player slot id's code and coded bytes, its user id and handle out; returns its flag.
-   File 1 JP/US + File 2 only. */
+/* Copies match player slot id's code, coded byte, user id and handle out, and returns its flag.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 MatchPlayer_Get(s8 id, s8 *a, s8 *b, void *name, void *second) {
     *a = lbShop[id].code;
     *b = lbShop[id].coded;
@@ -751,8 +816,10 @@ s32 MatchPlayer_Get(s8 id, s8 *a, s8 *b, void *name, void *second) {
     return lbShop[id].flag;
 }
 
-/* Finds the match player slot (of 4) in use by id and copies its user id and handle out; 0 when there is none.
-   File 1 JP/US only. */
+/* Copies the user id and handle of the match player whose id byte is id out. Returns 1, or 0 when no slot in use has
+   that id.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MatchPlayer_GetNames(s8 id, void *a, void *b) {
     s32 i;
 
@@ -766,8 +833,9 @@ s32 MatchPlayer_GetNames(s8 id, void *a, void *b) {
     return 0;
 }
 
-/* Writes the state of the in-use match player slot (of 4) whose id byte is id.
-   File 1 JP/US only. */
+/* Sets the state of the match player in use whose id byte is id.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MatchPlayer_SetState(s32 kind, s32 id) {
     s32 i;
     s8 k = kind;
@@ -780,8 +848,9 @@ void MatchPlayer_SetState(s32 kind, s32 id) {
     }
 }
 
-/* The state of the in-use match player slot whose id byte is id, or 0 when there is none.
-   File 1 JP/US only. */
+/* Answers the state of the match player in use whose id byte is id, or 0 when there is none.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MatchPlayer_GetState(s8 id) {
     s32 i;
 
@@ -794,25 +863,29 @@ s32 MatchPlayer_GetState(s8 id) {
 }
 
 /* Stores v in gNetAuxFlag (only get_network_auxiliary_flag_byte reads it; what it is for is not proven).
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void set_network_auxiliary_flag_byte(u8 v) {
     gNetAuxFlag = v;
 }
 
-/* The byte set_network_auxiliary_flag_byte stored in gNetAuxFlag.
-   File 1 JP/US only. */
+/* Answers the byte set_network_auxiliary_flag_byte stored.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 u8 get_network_auxiliary_flag_byte(void) {
     return gNetAuxFlag;
 }
 
-/* Clears entry i of the 12-byte records at 0x4154 in gSystemSave.
-   File 1 JP/US only. */
+/* Clears slot list i of the top menu (12 bytes each at 0x4154 in the system save, gSystemSave).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void clear_saved_session_record(u8 i) {
     memset(gSystemSave + i * 12 + 0x4154, 0, 12);
 }
 
-/* Counts the free rows of the table of 50 names.
-   File 1 JP/US + File 2 only. */
+/* Counts the free rows of the settings file's table of 50 names (CNFile).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int count_free_name_rows(void) {
     int n = 0;
     int i;
@@ -826,9 +899,10 @@ int count_free_name_rows(void) {
     return n;
 }
 
-/* Looks a name up in the table of 50: 1 if its entry's second string matches too, 2 if not, 0 if the name is
-   absent.
-   File 1 JP/US + File 2 only. */
+/* Looks a player up in the table of 50 names by their user id (8 bytes). Answers 1 when their handle (16 bytes) matches
+   too, 2 when it differs, 0 when the user id is not there.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 lookup_session_name(const char *name, const char *second) {
     s32 i;
     AQSLOT *p = CNFile;
@@ -841,8 +915,9 @@ s32 lookup_session_name(const char *name, const char *second) {
     return 0;
 }
 
-/* Sets the flag of the match player slot (of 4) whose id byte is id.
-   File 1 JP/US + File 2 only. */
+/* Sets the flag of the match player whose id byte is id.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void MatchPlayer_SetFlag(s32 id) {
     s32 i;
 
@@ -854,8 +929,9 @@ void MatchPlayer_SetFlag(s32 id) {
     }
 }
 
-/* Stores v in D_008B910C (game_start.c sets it to 1 and the results code to 3; what it stands for is not proven).
-   File 1 JP/US + File 2 only. */
+/* Stores v in D_008B910C (game_start.c sets it to 1, lobby_server_connect.c to 3; what it stands for is not proven).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void func_008244F0(s32 v) {
     D_008B910C[0] = v;
 }

@@ -29,7 +29,8 @@ typedef struct {
 /* Action 5, timed entrance: it stays hidden until its enemy set is ready and takes that set's delay; then it shows
    itself and walks for a time its parameters name, plays its next motion and gets up (action 4, step 0xC); when the
    stage values are all 1 it skips the walk.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_HideThenWalkAndGetUp(Thing *t) {
     s16 left;
     u8 who;
@@ -96,7 +97,8 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
 }
 
 /* Tells whether event flag id is set in the global event-flag table (a bit array of 32 flags per word).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 EvFlagIsSet(s32 id) {
     u8 b = id;
     u32 word = gWorldState.flagBanks[6][b >> 5];
@@ -106,7 +108,8 @@ static inline s32 EvFlagIsSet(s32 id) {
 /* Action 5, entrance with an event flag: the zombie stands in view (or skips ahead when its event flag is already
    set), waits for its enemy set, counts the set's timer down, sets its event flag, plays its next motion and goes
    back to idling.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_StandThenRaiseFlag(Thing *t) {
     s16 left;
     u8 flag;

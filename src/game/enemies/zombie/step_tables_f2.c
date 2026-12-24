@@ -4,7 +4,7 @@
 #include "zombie_steps.h"
 
 /* Actions. */
-ZombieStep D_00726530[12] = {
+ZombieStep gZombieActions[12] = {
     /*  0 */ func_00674FC0,
     /*  1 */ (ZombieStep)Zombie_Move,
     /*  2 */ (ZombieStep)Zombie_RunGrab,
@@ -20,7 +20,7 @@ ZombieStep D_00726530[12] = {
 };
 
 /* Movement. */
-ZombieStep jtbl_006E4A10[38] = {
+ZombieStep gZombieMoveSteps[38] = {
     /*  0 */ Zombie_Idle,
     /*  1 */ Zombie_WalkRoute,
     /*  2 */ (ZombieStep)Zombie_WalkSlopePlus,

@@ -131,7 +131,7 @@ void Room_UiBuildTasks(void *owner) {
             w->inUse = 1;
             w->drawn = 1;
             w->channel = i;
-            w->unk3 = 0;
+            w->index = 0;
             w->pic = i + 0xD9;
             w->task = RoomSlots_DrawBlinkMark;
             w->unk10 = owner;

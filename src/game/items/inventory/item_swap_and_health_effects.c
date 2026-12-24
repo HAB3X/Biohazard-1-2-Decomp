@@ -1,5 +1,14 @@
 /* BOTH GAMES | game > items > inventory > item_swap_and_health_effects.c */
-/* Carried items: picking up, swapping, using up, sending to other players. */
+/* Carried items: swapping a held item for one in the room, using items (healing, sprays), and small questions about
+   an item slot (its kind, its full count, its weapon).
+
+   How to read this file: carried_items_and_combining.c's top says what an item slot (gRoomItems) and an item's row
+   of facts (gItemInfo) hold. A "character" is a person in the game; "status" is a number of yes/no marks on a
+   character (one bit each), such as status bits 1 and 2: two ailments that items cure (poison and bleeding; which is
+   which is not proven here).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -38,13 +47,14 @@ s32 resource_effect_mask40_returns_zero(ItemSlot *it, DrawObjFull *user);
 void Player_StartVibration(DrawObjFull *o, s32 a);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, char *f);
 void Item_LogUseEvent(ItemSlot *it, s32 mode, DrawObjFull *p);
+/* How much health each healing item gives back, by item number. */
 extern s16 D_006D62B8[];
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
 
 extern ItemInfo D_00717580;     /* (for no type) */
 extern u8 *gLastItemObj;
 
-s32 transform_resource_to_template_half(DrawObjFull *o, s32 slot);
+s32 ItemSlot_TurnIntoNextItem(DrawObjFull *o, s32 slot);
 void Item_SendOperation(u8 slot, s32 player, s32 value);
 void rebind_room_item_to_id(ItemObj *obj, u16 id);
 s16 ItemSlot_GetFullCount(u8 i);
@@ -52,6 +62,7 @@ s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *p);
 
 #ifdef VERSION_F2
+/* File 2's own copy of the item rows' "full stack" numbers, one 0x18-byte row per item kind. */
 typedef struct {
     s16 max;
     u8 pad[0x16];
@@ -59,9 +70,19 @@ typedef struct {
 extern ItemMaxView D_0075D108[];
 #endif
 
-/* Puts the carried item `held` where the room item `item` lies and gives `item` to held's owner. Returns 1 when
-   swapped, 2 when the owner cannot take it, 0 when there was nothing to swap.
-   Both games. */
+/* Swaps a carried item for one lying in the room: the room item is now carried, and the carried item lies where the
+   room item was.
+
+   What the player sees: the character puts down what it holds and picks up the item on the floor in one go.
+   When the game runs it: when a player or partner swaps items at a pick-up spot.
+   In: item, the room item's slot; held, the carried item's slot. Out: 1 when swapped; 2 when the holder cannot take
+   the room item; 0 when there was nothing to swap.
+
+   How the games differ: File 2 takes its "look" table from D_0073039C (bytes) and makes the dropped item's model only
+   when it lies in the room the game is showing.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
     ItemSlot *taken;
     ItemSlot *left;
@@ -78,14 +99,17 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
     }
     taken->flags |= 1;
     left->flags |= 1;
+    /* Only a room item (no owner) for a carried one (an owner). */
     if (taken->owner == 0 && left->owner != 0) {
         if (!Item_CanTake(left->owner - 1, item)) {
             return 2;
         }
+        /* The room item is now the holder's. */
         taken->owner = left->owner;
         taken->unk2C = ItemSlot_TypeInfo(taken)->unkC + 2;
         taken->flags |= 0x800;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: unk1 is read
+        /* The carried item takes the room item's room, place and look, and nobody owns it now.
+           Written this way so it rebuilds the original exactly; the game plays the same. match: unk1 is read
            unsigned here (lbu) and unk2D signed (lb); plain copies load them the other way. */
         *(u8 *)&left->room = *(u8 *)&taken->room;
         left->place = taken->place;
@@ -99,6 +123,7 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
         left->unk2C = D_006EF3AC[(s8)left->unk2D][info->unkC];
 #endif
         taken->flags &= ~0x400;
+        /* The dropped item goes where the room item lay (its in-room position when it had one). */
         if (taken->inRoom != 0) {
             *(Vec3 *)left->pos = *(Vec3 *)taken->unk30;
             left->unk14 = 0;
@@ -108,6 +133,7 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
             *(Vec3 *)left->pos = *(Vec3 *)taken->pos;
             memcpy(&left->unk14, &taken->unk14, 4);
         }
+        /* The picked-up item's floor model goes; the dropped item gets one. */
         ItemSlot_RemoveActor(item);
 #ifdef VERSION_F2
         if ((u8)left->room == gOptionsRoom[0])
@@ -120,15 +146,17 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
     return result;
 }
 
-/* For an item slot in use with an owner: runs the cost update when its type has flag 1, takes one off the count when
-   the
-   update says 1, uses the slot up when the count has run out and the type has flag 0x40000. Returns 0, 1 (used), 2
-   (used
-   up) or 3 (the update said 3).
-   File 1 only. */
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: K&R parameters, so the u8
-   item reaches ItemSlot_UseUp unmasked.
+/* Uses one of a carried item, for items that cost something to use (a gun's bullet, for example).
+
+   When the game runs it: when a character uses an item with flag 1 (a weapon) in its row.
+   In: item, the item slot; user, the character. Out: 0 nothing happened; 1 one was used; 2 the last one was used and
+   the item is gone (only items with flag 0x40000 go); 3 ItemSlot_TakeUseCost answered 3.
+   ItemSlot_TakeUseCost answers 1 when one should come off the count.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: K&R parameters (the old way
+   of writing them below the line), so the u8 item reaches ItemSlot_UseUp unmasked.
+
    Games: File 1 only.
    Versions: Japanese. */
 s8 Item_UseOne(item, user)
@@ -144,7 +172,7 @@ DrawObjFull *user;
     r = 0;
     res = 0;
     if (s->active == 0 || s->count <= 0) {
-        return 0;
+        return 0; /* empty slot, or nothing left */
     }
     if (s->owner != 0) {
         flags = ItemSlot_TypeInfo(s)->flags;
@@ -156,6 +184,7 @@ DrawObjFull *user;
                 s->count--;
             }
             res = 1;
+            /* The last one used: items that get used up go. */
             if (s->count <= 0 && (flags & 0x40000)) {
                 ItemSlot_UseUp(item);
                 res = 2;
@@ -169,10 +198,21 @@ DrawObjFull *user;
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
-/* As Item_UseOne for the item types with an effect (flags 4, 8 or 0x40 give the effect call; the result 4 counts as 2
-   used up),
-   and a local actor hears the item sound (trigger_scenario_event) when anything happened.
-   File 1 only. */
+/* Uses an item on a character: a herb or medicine heals, a spray or other item does its own thing.
+
+   What the player sees: the character uses the item (health goes up, an ailment is cured), and the item's count goes
+   down; the last one used is gone.
+   When the game runs it: when a player or partner uses an item on itself or another character.
+   In: item, the item slot; user, the character it is used on. Out: 0 nothing happened; 1 one was used; 2 the item is
+   gone; 3 the item's effect answered 3.
+
+   Pieces: the row's flags pick the effect: 4 healing and curing (Item_ApplyHealthEffects), 8 placing a thing in the
+   room (Item_DeployType3201IfRoom), 0x40 an effect that does nothing yet. The effect answers 1 when one should come
+   off the count; 4 counts as "gone". When anything happened, the player at this machine starts the scenario's event
+   for the item.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Item_UseOnCharacter(item, user)
 u8 item;
 DrawObjFull *user;
@@ -190,6 +230,7 @@ DrawObjFull *user;
     }
     if (s->owner != 0) {
         flags = ItemSlot_TypeInfo(s)->flags;
+        /* Run the item's effect. */
         switch (flags & 0x4C) {
         case 4:
             r = Item_ApplyHealthEffects(s, user);
@@ -201,6 +242,7 @@ DrawObjFull *user;
             r = resource_effect_mask40_returns_zero(s, user);
             break;
         }
+        /* It worked: take one off, and the last one goes when the item gets used up. */
         if (s->count > 0 && r) {
             if (r == 1) {
                 s->count--;
@@ -224,14 +266,22 @@ DrawObjFull *user;
     return res;
 }
 
-/* Applies the type's effect bits (ItemInfo.unkA[0]) to user: 1 heals (300 under status 8, else D_006D62B8[item id]),
-   2/4/8
-   set a status flag, 0x10 and 0x20 act on its status bits 1 and 2; item 0x138 shows two prompts. Returns whether
-   anything
-   happened (0 when there is no user or its status has one of the bits 0x1E0). The mode switch recovers the character;
-   the effect is then recorded.
+/* Heals and cures a character with a herb or medicine.
+
+   What the player sees: health goes up, an ailment goes away, or (for the Daylight, item 0x138) the controller shakes
+   and two lines of text appear.
+   When the game runs it: from Item_UseOnCharacter, for items with flag 4.
+   In: it, the item slot; user, the character. Out: 1 when anything happened, 0 when not (no character, or a character
+   whose status has any of the bits 0x1E0: one that cannot take items now).
+
+   Pieces: the item row's effect bits (unkA[0]) say what it does: 1 heals (300 when the character's status has bit 8,
+   otherwise the item's amount in D_006D62B8, never past full health); 2, 4 or 8 sets one of three marks on the
+   character (flags 0x20, 8 or 0x10); 0x10 cures status bit 1; 0x20 cures status bit 2. The Daylight sets flag 0x1000
+   once. When anything happened, Char_Recover clears the cured ailments and the use is recorded (Item_LogUseEvent).
+
    Written this way so it rebuilds the original exactly; the game plays the same. match: amount is s16, which is how
-   the original merges the two sources. File 1 only.
+   the original merges the two sources.
+
    Games: File 1 only.
    Versions: Japanese. */
 s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
@@ -242,8 +292,8 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
     s32 events;
 
     ret = 0;
-    mode = 0;
-    events = 0;
+    mode = 0; /* which ailments to cure: 2 status bit 1, 4 status bit 2 */
+    events = 0; /* what happened, for the record */
     if (user == NULL) {
         return 0;
     }
@@ -251,6 +301,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
         return 0;
     }
     bits = ItemSlot_TypeInfo(it)->unkA[0];
+    /* Healing, when the character is not at full health. */
     if (user->maxHp > user->hp) {
         if (bits & 1) {
             if (user->status & 8) {
@@ -266,6 +317,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
             events |= 1;
         }
     }
+    /* One of three marks on the character (what each does is not known yet). */
     if (bits & 0xE) {
         if (bits & 2) {
             user->flags |= 0x20;
@@ -277,6 +329,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
         ret = 1;
         events |= 2;
     }
+    /* Curing the first ailment (status bit 1), when the character has it. */
     if (bits & 0x10) {
         if (user->status & 1) {
             mode |= 2;
@@ -284,6 +337,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
             events |= 4;
         }
     }
+    /* Curing the second ailment (status bit 2), when the character has it. */
     if (bits & 0x20) {
         if (user->status & 2) {
             mode |= 4;
@@ -291,6 +345,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
             events |= 8;
         }
     }
+    /* The Daylight works once (flag 0x1000); the player at this machine gets a shake and two lines of text. */
     if (it->itemId == ITEM_DAYLIGHT) {
         if (!(user->flags & 0x1000)) {
             user->flags |= 0x1000;
@@ -303,6 +358,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
             }
         }
     }
+    /* Cure what was cured (Char_Recover's number for each mix of ailments), then record the use. */
     if (ret != 0) {
         switch (mode) {
         case 1:
@@ -338,9 +394,14 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
     return ret;
 }
 
-/* Changes item 0, 1 or 0xB in an active slot to item 0x1C5, 0x1C8 or 0x1C6; returns 1 when it did, else 0.
-   Both games. */
-s32 remap_active_resource_content_zero_one_b(u8 id) {
+/* Breaks a gun: the handgun, the handgun SG or the shotgun turns into its broken copy.
+
+   When the game runs it: from the item actions, when a gun breaks.
+   In: id, the item slot. Out: 1 when it broke, 0 when the slot is empty or holds another item.
+
+   Games: Both games.
+   Versions: Japanese. */
+s32 ItemSlot_BreakGun(u8 id) {
     ItemSlot *e = &gRoomItems[id];
     s16 item;
 
@@ -348,11 +409,11 @@ s32 remap_active_resource_content_zero_one_b(u8 id) {
         return 0;
     }
     if (e->itemId == ITEM_HANDGUN) {
-        item = 0x1C5;
+        item = ITEM_BROKEN_HANDGUN;
     } else if (e->itemId == ITEM_HANDGUN_SG) {
-        item = 0x1C8;
+        item = ITEM_BROKEN_HANDGUN_SG;
     } else if (e->itemId == ITEM_SHOTGUN) {
-        item = 0x1C6;
+        item = ITEM_BROKEN_SHOTGUN;
     } else {
         return 0;
     }
@@ -360,8 +421,13 @@ s32 remap_active_resource_content_zero_one_b(u8 id) {
     return 1;
 }
 
-/* By item id (ids from 10000 are id % 100 + 500).
-   Both games. */
+/* Finds an item's kind (its row in gItemInfo) from its item number.
+
+   In: id, the item number; numbers from 10000 up count as (id % 100) + 500. Out: the kind; 0 for a number out of
+   range.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Item_TypeOfId(s16 id) {
     if (id >= 10000) {
         id = id % 100 + 500;
@@ -372,8 +438,10 @@ s8 Item_TypeOfId(s16 id) {
     return gItemTypeById[id];
 }
 
-/* The type info of the item in slot i.
-   Both games. */
+/* Gives the row of facts for the item in slot i; the blank row D_00717580 for an empty slot or one with no kind.
+
+   Games: Both games.
+   Versions: Japanese. */
 ItemInfo *ItemSlot_GetInfo(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -383,8 +451,11 @@ ItemInfo *ItemSlot_GetInfo(u8 i) {
     return &gItemInfo[e->type];
 }
 
-/* The flags of item slot i's type that are in mask; 0 for an empty slot.
-   Both games. */
+/* Asks whether the item in slot i has the given flags in its row: the answer is those of the flags in mask it has; 0
+   for an empty slot.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemSlot_TestFlags(u8 i, s32 mask) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -397,8 +468,13 @@ s32 ItemSlot_TestFlags(u8 i, s32 mask) {
     return mask & gItemInfo[e->type].flags;
 }
 
-/* Uses one of item slot's count for o; at 0 the item leaves o's inventory and its slot.
-   Both games. */
+/* Takes one off a carried item's count; the last one used, the character lets go of it, its other items close up and
+   the item is used up.
+
+   In: o, the character; slot, the item slot. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_UseOne(DrawObjFull *o, s32 slot) {
     ItemSlot *e;
 
@@ -415,9 +491,14 @@ void ItemSlot_UseOne(DrawObjFull *o, s32 slot) {
     }
 }
 
-/* The first item slot in use with flag 1 that holds item id and has an owner; out gets the
-   owner's number. NULL when there is none.
-   Both games. */
+/* Finds who carries a given item: the first item slot in use, with flag 1, holding item id and carried by someone.
+
+   When the game runs it: when a room script or a room item asks who has an item.
+   In: id, the item number; out, where the carrier's player number goes. Out: the item slot, or NULL when nobody
+   carries it.
+
+   Games: Both games.
+   Versions: Japanese. */
 ItemSlot *ItemSlot_FindOwned(s16 id, s16 *out) {
     ItemSlot *e = gRoomItems;
     s32 i;
@@ -431,8 +512,13 @@ ItemSlot *ItemSlot_FindOwned(s16 id, s16 *out) {
     return NULL;
 }
 
-/* Turns the carried item in slot i into item id (with its count, ItemSlot_GetFullCount); 1 if done.
-   Both games. */
+/* Turns a carried item into another item, with a full count.
+
+   In: i, the item slot; id, the new item number. Out: 1 when it changed; 0 when the slot is empty, already holds id,
+   or the item is not carried.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemSlot_ChangeItem(u8 i, s16 id) {
     ItemSlot *e = &gRoomItems[i];
     s32 r = 0;
@@ -451,8 +537,10 @@ s32 ItemSlot_ChangeItem(u8 i, s16 id) {
     return r;
 }
 
-/* Slot e now holds item id: its type, and its thing in the room's look.
-   Both games. */
+/* Makes slot e hold item id: its kind is looked up, and its model, if it has one, changes to the new item's look.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemSlot_SetItem(ItemSlot *e, s16 id) {
     e->itemId = id;
     e->type = Item_TypeOfId(id);
@@ -461,8 +549,10 @@ void ItemSlot_SetItem(ItemSlot *e, s16 id) {
     }
 }
 
-/* The weapon kind of item slot i's type; -1 for an empty slot.
-   Both games. */
+/* Gives the sound bank (set of sounds) of the weapon in slot i; -1 for an empty slot or an item with none.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 func_00584790(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -475,8 +565,11 @@ s8 func_00584790(u8 i) {
     return gItemInfo[e->type].weapon;
 }
 
-/* Byte 0xF of item slot i's type; 0 for an empty slot.
-   Both games. */
+/* Gives the weapon number of the item in slot i (its row in the weapon table gWeapons, kept in byte 0xF of the item's
+   row); 0 for an empty slot or an item that is no weapon.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 ItemSlot_GetWeapon(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -490,8 +583,11 @@ s8 ItemSlot_GetWeapon(u8 i) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_2_f2.c. */
-/* The byte at 0xA of item slot i's type when the type has flag 0x10; -1 otherwise.
-   File 1 only. */
+/* Gives byte 0xA of the item's row (for an item with flag 0x10); -1 for an empty slot or an item without the flag.
+   What the byte stands for is not known yet.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 get_resource_template_signed_byte(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -507,8 +603,13 @@ s8 get_resource_template_signed_byte(u8 i) {
     return (s8)gItemInfo[e->type].unkA[0];
 }
 
-/* A full stack of the item in slot i (item 0x3717: 1200, or 600 with option unkC).
-   Both games. */
+/* Gives a full count of the item in slot i (a full gun, a full spray); 0 for an empty slot.
+
+   How the games differ: File 1's item 0x3717 (a timed item, see Char_TickTimedItems) is full at 1200, or 600 with the
+   options' halfRate setting on. File 2 reads the count from its own table, D_0075D108.
+
+   Games: Both games.
+   Versions: Japanese. */
 s16 ItemSlot_GetFullCount(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
@@ -528,9 +629,11 @@ s16 ItemSlot_GetFullCount(u8 i) {
 #endif
 }
 
-/* The class of item slot i by its type's flags: 1 (flag 4), 2 (flag 1), 3 (flag 2), else 4; 0
-   for an empty slot.
-   Both games. */
+/* Sorts the item in slot i into one of four classes by its row's flags: 1 (flag 4, a healing item), 2 (flag 1, a
+   weapon), 3 (flag 2), 4 anything else; 0 for an empty slot.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemSlot_GetClass(u8 i) {
     ItemSlot *e = &gRoomItems[i];
     u32 flags;
@@ -555,9 +658,14 @@ s32 ItemSlot_GetClass(u8 i) {
     return r;
 }
 
-/* Sets (on 0) or clears the top flag of item slot i's room object.
-   Both games. */
-void set_resource_instance_high_flag(u8 i, s8 on) {
+/* Hides or shows the model of the item in slot i (a held item during an animation, for example). The model's top flag
+   (0x80000000) stops it being drawn (ItemActor_Update).
+
+   In: i, the item slot; on, 0 to hide it, anything else to show it again. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
+void ItemSlot_SetModelShown(u8 i, s8 on) {
     ItemSlot *e = &gRoomItems[i];
     ItemObj *o;
 
@@ -575,9 +683,7 @@ void set_resource_instance_high_flag(u8 i, s8 on) {
     }
 }
 
-/* Online: sends message 9/8 (item slot, player, value) to the others with Session_SendMessage 5. */
-
-/* The kind of item actor looked for below, and how far up or down it may lie: File 2 looks for 0x2B01 within 200. */
+/* The kind of item model looked for below, and how far above or below the point it may lie. */
 #ifdef VERSION_F2
 #define NEAR_ITEM_KIND 0x2B01
 #define NEAR_ITEM_HEIGHT 200.0f
@@ -586,21 +692,28 @@ void set_resource_instance_high_flag(u8 i, s8 on) {
 #define NEAR_ITEM_HEIGHT 100.0f
 #endif
 
-/* The nearest pickup (kind 0x3200, active, its item present) to pos within 100 in height: its
-   place into out and its item slot returned; 0 when none.
-   Both games. */
+/* Finds the nearest item model of one kind (0x3200; File 2 0x2B01) to a point, for enemies that go for it.
+
+   When the game runs it: from some enemies' steps (the leech man's, for example) and one File 2 player step.
+   In: pos, the point; out, where the model's position goes. Out: the item slot of the nearest one, or 0 when there is
+   none within 100 units up or down (File 2: 200).
+
+   Games: Both games.
+   Versions: Japanese. */
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
        gotos because that form compiles to the original. */
-    f32 best = 10000;
+    f32 best = 10000; /* the nearest so far: none yet */
     u8 r = 0;
     u8 *p;
     u8 *hit = NULL;
     f32 d;
 
+    /* Walk the list of item models, from the last one made back through each one's "previous" link (0x1C). */
     p = gLastItemObj;
     goto test;
 loop:
+    /* In use, loaded, the right kind, its slot still in use, and near enough in height. */
     if ((s8)p[0] != 0 && (s8)p[1] != 0 && FIELD(p, u16, 0x36) == NEAR_ITEM_KIND && *(s8 *)&gRoomItems[p[0x240]] != 0 &&
         flAbs(pos[1] - FIELD(p, f32, 0x204)) < NEAR_ITEM_HEIGHT) {
         d = flvecCalcDistance(pos, (f32 *)(p + 0x200));
@@ -621,16 +734,24 @@ test:
     return r;
 }
 
-/* File 2 keeps the function but not the timed items: it returns 0.
-   File 2 only. */
 #ifdef VERSION_F2
+/* File 2 has no timed items: it keeps this function, which does nothing and answers 0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_TickTimedItems(void) {
     return 0;
 }
 #else
-/* (Scenario 0x29) the timed items (id 0x3717) o has on it count down (0xC84; 0xC88 too for character 6); one at 0
-   that transform_resource_to_template_half takes goes through Item_SendOperation. 1 when one did.
-   File 1 only. */
+/* Counts down the timed items (item 0x3717) a character carries, in scenario "Decisions, Decisions" only.
+
+   When the game runs it: once a frame for each character (from player.c).
+   In: o, the character. Out: 1 when a timed item ran out and changed into its next item, 0 when not.
+   Each one's count goes down by one a frame; at 0 it changes (ItemSlot_TurnIntoNextItem) and the other
+   players' machines are told (online, operation 5). Yoko's rucksack slots are counted down too.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_TickTimedItems(DrawObjFull *o) {
     s32 i;
     s32 r = 0;
@@ -644,6 +765,7 @@ s32 Char_TickTimedItems(DrawObjFull *o) {
     if (gOptions.scenario != SCENARIO_DECISIONS_DECISIONS) {
         return 0;
     }
+    /* The four hand slots. */
     for (i = 0; i < 4; i++) {
         p = &o->items[i];
         if (*p != 0) {
@@ -654,7 +776,7 @@ s32 Char_TickTimedItems(DrawObjFull *o) {
                 }
                 if (it->count == 0) {
                     s = *p;
-                    if ((s8)transform_resource_to_template_half(o, s)) {
+                    if ((s8)ItemSlot_TurnIntoNextItem(o, s)) {
                         Item_SendOperation(s, o->kind, 5);
                         r = 1;
                     }
@@ -662,6 +784,7 @@ s32 Char_TickTimedItems(DrawObjFull *o) {
             }
         }
     }
+    /* Yoko's rucksack: the same for its 32 slots. */
     if (o->character == CHARACTER_YOKO) {
         for (i = 0; i < 32; i++) {
             p = &o->extraItems[i];
@@ -673,7 +796,7 @@ s32 Char_TickTimedItems(DrawObjFull *o) {
                     }
                     if (it->count == 0) {
                         s = *p;
-                        if ((s8)transform_resource_to_template_half(o, s)) {
+                        if ((s8)ItemSlot_TurnIntoNextItem(o, s)) {
                             Item_SendOperation(s, o->kind, 5);
                             r = 1;
                         }
@@ -687,10 +810,17 @@ s32 Char_TickTimedItems(DrawObjFull *o) {
 #endif
 #ifdef NON_MATCHING   /* the original's jump table is indexed with addi, ours with addiu */
 
-/* After combining (kind, giving item arg), the file notes it unlocks for o's character
-   (Log_EventRecordWithValues): character 3's (kinds 15/16) and 4's (17-19), anyone's 0x19.
-   File 1 only. */
-void record_local_actor_resource_recipe(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
+/* Records a combination in the player's file (Log_EventRecordWithValues), for the ones the file lists.
+
+   When the game runs it: after Item_Combine combined two items.
+   In: kind, the combination kind; arg, the item made; x, the item that went in (for George's medicines); o, the
+   character. Out: nothing. Only the player at this machine records anything.
+   George (kinds 15 and 16) records each medicine he mixes (events 0x13-0x18); David (kinds 17-19) each weapon he makes
+   (0x1A-0x1E); anyone making the firebomb (kinds 9 and 10) records event 0x19.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Item_RecordCombineInFile(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
     u8 c;
 
     if (is_locally_controlled_actor(o) == 0) {

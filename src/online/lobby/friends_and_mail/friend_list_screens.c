@@ -182,7 +182,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
         o->x = 0x28;
         o->y = D_005E9C30[i];
         o->task = (void *)show_friend_row;
-        o->unk3 = i;
+        o->index = i;
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
@@ -192,7 +192,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
         o->pic = BY_GAME(0x60, 0x64);
         o->unk30 = 1;
         o->task = (void *)UserList_DrawLine;
-        o->unk3 = i;
+        o->index = i;
     }
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {

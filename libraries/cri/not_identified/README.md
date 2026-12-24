@@ -43,9 +43,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [get_fp_from_fname_f2.c](get_fp_from_fname_f2.c) | File 2 only | `get_fp_from_fname` |
 | [glue_f2.c](glue_f2.c) | File 2 only | `close`, `sfuo_IsTerm` |
 | [glue_1_f2.c](glue_1_f2.c) | File 2 only | `func_001149D0`, `sfuo_IsPrepEnd` |
-| [libkernl_5_f2.c](libkernl_5_f2.c) | File 2 only | `Exit` |
+| [libkernl_5_f2.c](libkernl_5_f2.c) | File 2 only | `MWSTM_Stop` |
 | [obj_0013ED80.gcc.c](obj_0013ED80.gcc.c) | Both games | `get_PS2RNA_sampling_frequency`, `SFX_GetOutZoffset`, `get_PS2RNA_volume` |
-| [obj_0013ED80.gcc_1.c](obj_0013ED80.gcc_1.c) | Both games | `get_PS2RNA_sampling_frequency` |
+| [obj_0013ED80.gcc_1.c](obj_0013ED80.gcc_1.c) | Both games | `SFX_GetOutZscale` |
 | [obj_0013F7B0.gcc.c](obj_0013F7B0.gcc.c) | Both games | `ADXAMP_GetFrmLen`, `ADXAMP_SetFrmPrd`, `ADXAMP_GetFrmPrd` |
 | [obj_0014A3E0.gcc.c](obj_0014A3E0.gcc.c) | Both games | `SFX_SetColAdj`, `SFX_GetColAdj` |
 | [obj_0014A8A0.gcc.c](obj_0014A8A0.gcc.c) | Both games | `ADXSJD_SetTrapDtLen`, `ADXSJD_GetTrapDtLen`, `ADXSJD_GetFormat`, `ADXSJD_GetSfreq` |
@@ -111,13 +111,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_001872E0.gcc_f1.c](obj_001872E0.gcc_f1.c) | File 1 only | `SFMPV_Start`, `SFMPV_Stop`, `SFMPV_Pause` |
 | [obj_001898B0.gcc.c](obj_001898B0.gcc.c) | Both games | `SFMPVP_GetSizeSceMpegHn` |
 | [obj_001905C0.gcc.c](obj_001905C0.gcc.c) | Both games | `SFUO_Init`, `SFUO_ExecServer`, `sfuo_IsTerm` |
-| [obj_00147270.gcc.c](obj_00147270.gcc.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
-| [obj_00147270.gcc_1.c](obj_00147270.gcc_1.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
-| [obj_00147270.gcc_2.c](obj_00147270.gcc_2.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
-| [obj_00147270.gcc_3.c](obj_00147270.gcc_3.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
-| [obj_00147270.gcc_4.c](obj_00147270.gcc_4.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
-| [obj_00147270.gcc_5.c](obj_00147270.gcc_5.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
-| [obj_00147270.gcc_6.c](obj_00147270.gcc_6.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
+| [obj_00147270.gcc.c](obj_00147270.gcc.c) | Both games | `CFT_Ycc420plnToYcc422pix2` |
+| [obj_00147270.gcc_1.c](obj_00147270.gcc_1.c) | Both games | `CFT_Ycc420plnToY84C44` |
+| [obj_00147270.gcc_2.c](obj_00147270.gcc_2.c) | Both games | `CFT_InitYcc420mbToArgb8888` |
+| [obj_00147270.gcc_3.c](obj_00147270.gcc_3.c) | Both games | `CFT_Ycc420mbToYcc422pix2` |
+| [obj_00147270.gcc_4.c](obj_00147270.gcc_4.c) | Both games | `CFT_Argb420ToArgb8` |
+| [obj_00147270.gcc_5.c](obj_00147270.gcc_5.c) | Both games | `CFT_Ycc420plnToA3V` |
+| [obj_00147270.gcc_6.c](obj_00147270.gcc_6.c) | Both games | `CFT_Ycc420plnToA256V` |
 | [obj_00147270.gcc_7.c](obj_00147270.gcc_7.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
 | [obj_00149650.gcc.c](obj_00149650.gcc.c) | Both games | `func_0012C628`, `ADXRNA_SetStmHdInfo`, `SFA_Init` |
 | [obj_00157780.gcc.c](obj_00157780.gcc.c) | Both games | `dvCiSetOutputDebugLevel`, `SFMEM_Create`, `sfmps_ErrFn` |

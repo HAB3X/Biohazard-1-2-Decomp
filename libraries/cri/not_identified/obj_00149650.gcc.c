@@ -9,7 +9,8 @@ extern int sfa_init_cnt;         /* how often SFA was started */
 
 int PS2RNA_SetStmHdInfo(void *rna, char *info);
 
-/* Does nothing.
+/* An empty function of CRI's ADX sound library, kept so the code that calls it still links. What it stood for is
+   not known yet: the donor's name for it is only its address.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00149650.gcc.c func_0012C628

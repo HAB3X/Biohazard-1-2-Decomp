@@ -47,8 +47,8 @@ void sfxcnv_CnvYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst, int tbl
 void sfxcnv_CnvAlphFulYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst);
 void SFX_SetMaxRowToYccPln(SfxFrame *frm, int height);
 void SFX_ShiftYccPtrByLine(SfxFrame *frm, int lines);
-void CFT_Ycc420plnToA256V(CftYccPln *src, CftOutPic *out, void *table);
-void empty_original_second_partition_conversion_hook_candidate(CftYccPln *src, CftOutPic *out);
+void CFT_Ycc420plnToA256UserTable(CftYccPln *src, CftOutPic *out, void *table);
+void CFT_Ycc420plnToA256V(CftYccPln *src, CftOutPic *out);
 int sfxcnv_IsCnvUpHalf();
 void sfxcnv_CallYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, CftYccPln *src, CftOutPic *out, void *table);
 void sfxcnv_CallYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, CftYccPln *src, CftOutPic *out, void *table);
@@ -60,7 +60,7 @@ void CFT_Ycc420mbToA256UserTable(SfxPlane *src, CftOutPic *out, void *table);
 void CFT_Ycc420mbToA256mbUserTable(SfxPlane *src, CftOutPic *out, void *table);
 void CFT_Ycc420mbToArgb8888mb(SfxPlane *src, CftOutPic *out);
 void CFT_Ycc420mbToArgb8888mbUserTable(SfxPlane *src, CftOutPic *out, void *table);
-void empty_original_split_plane_auxiliary_output_hook_candidate(CftYccPln *src, void *dst, void *cbuf, int stride,
+void CFT_Ycc420plnToY84C44(CftYccPln *src, void *dst, void *cbuf, int stride,
                                                               int height);
 
 /* Finishes a picture that the movie chip already delivered as 32-bit colour in blocks. Plain pictures need nothing;
@@ -786,9 +786,9 @@ void sfxcnv_CnvAlphFulYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
         out.stride = hn->width;
     }
     if (SFX_GetCcirFx() == 1) {
-        CFT_Ycc420plnToA256V(&src, &out, hn->tbl[0]);
+        CFT_Ycc420plnToA256UserTable(&src, &out, hn->tbl[0]);
     } else {
-        empty_original_second_partition_conversion_hook_candidate(&src, &out);
+        CFT_Ycc420plnToA256V(&src, &out);
     }
 }
 
@@ -823,5 +823,5 @@ void sfxcnv_CnvOpeqYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void 
     if (sfxcnv_IsCnvUpHalf(hn) == 1) {
         height /= 2;
     }
-    empty_original_split_plane_auxiliary_output_hook_candidate(&src, ybuf, cbuf, stride, height);
+    CFT_Ycc420plnToY84C44(&src, ybuf, cbuf, stride, height);
 }

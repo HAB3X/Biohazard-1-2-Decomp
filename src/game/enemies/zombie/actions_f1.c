@@ -8,7 +8,8 @@
 
 /* Steps along its detour goal until facing a close target, timing out, arriving within 50 units, losing target lock, or
    switching to a slope step (7 or 8).
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ApproachDetourGoal(Thing *t) {
     f32 goalDist;
     s16 halfCone;
@@ -47,7 +48,8 @@ void Zombie_ApproachDetourGoal(Thing *t) {
 
 /* Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when
    grabAnswer 1 claims a candidate target.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_HoldSetOffset(Thing *t) {
     Vec3 ofs;
 
@@ -70,7 +72,8 @@ void Zombie_HoldSetOffset(Thing *t) {
 
 /* Plays recovery motion 0x25 (unkBA3 == 2) or 0x26, adjusts slope posture past frame 100, and routes to the matching
    step of action 4 by health and enemy-set status.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_StandUp(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     gEnemySets[t->set].unk45 &= 0xF7;
@@ -111,7 +114,8 @@ void Zombie_StandUp(Thing *t) {
 
 /* Counts down t->timer1 before entering action 1, step 1, switching between flat (8), uphill (0xC), and downhill (0xE)
    idle motions as t->unkD45 changes.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_SwitchIdleByIncline(Thing *t) {
     ZombieInclineView *z = (ZombieInclineView *)t;
 
@@ -167,7 +171,8 @@ static inline f32 Z_F32(f32 v) {
 }
 
 /* Executes one decoded op (0..7) from the zombie's scripted command stream.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (kind 1 scripted command execution)
 s32 Zombie_RunScriptOp(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
@@ -227,7 +232,8 @@ s32 Zombie_RunScriptOp(Thing *t) {
 }
 
 /* Holds motion 0x58 until the door opens or triggers, stepping toward spotPos.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (door wait and approach)
 void Zombie_HoldDoorAndStepToSpot(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
@@ -282,7 +288,8 @@ void Zombie_HoldDoorAndStepToSpot(Thing *t) {
 }
 
 /* Plays slope-matched wait motions until timer1 expires and crosses the linked door.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (directional slope wait)
 void Zombie_WaitSlopeAndCrossDoor(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
@@ -344,7 +351,8 @@ void Zombie_WaitSlopeAndCrossDoor(Thing *t) {
 }
 
 /* Selects category-0 idle, wall-probe, or pursuit step from target distance and probes.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (category 0 action choice)
 void Zombie_ChooseBaseAction(Thing *t) {
     Thing *target = t->target;
@@ -407,7 +415,8 @@ void Zombie_ChooseBaseAction(Thing *t) {
 /* Picks the zombie's next action by its plan byte (unkD60): mostly chasing its target when it can (else action 1
    step 6, 0xE or 0x11); plan 1 also steps 0xD toward a target in its zone more than 50 away, and plans 3 and 4 take
    action 7 (step 0 or 1) within 50 of their goal at 0xD48. Then sets its wait and clears its event code.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_ChooseNextAction(Thing *t) {
     Thing *target = t->target;
     ZombieGoalView *g = (ZombieGoalView *)t;
@@ -513,7 +522,8 @@ static inline s32 Zombie_FlagSet(s16 id) {
 
 /* Evaluates the active scripted command's completion condition (countdown, event flag, goal proximity, or door latch)
    and advances the zombie's script cursor through Zombie_RunScriptCommand when satisfied.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_TickScriptWait(Thing *t) {
     ZombieStreamView *v = (ZombieStreamView *)t;
     f32 dx;
@@ -588,7 +598,8 @@ void Zombie_TickScriptWait(Thing *t) {
 
 /* Waits out the enemy set's initial gZombieWaitTimes start delay while matching flat (8), uphill (0xC), or
    downhill (0xE) idle posture, then enters the zombie's initial authority bank.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Zombie_WaitInitialIncline(Thing *t) {
     ZombieInitInclineView *z = (ZombieInitInclineView *)t;
 

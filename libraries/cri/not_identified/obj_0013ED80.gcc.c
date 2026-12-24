@@ -13,8 +13,8 @@ int get_PS2RNA_sampling_frequency(char *rna) {
     return *(int *)(rna + 40);
 }
 
-/* Gives the number at byte 44 of a record. In the copy for the picture-conversion worker it is an offset used in its
-   output.
+/* Gives the Z offset set on a movie picture converter (SFX): the amount added to every depth (Z) value when the
+   converter turns a movie picture into depth values for the graphics chip. It starts at 0 (sfx_InitHn).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013ED88 (the same bytes as this function, under the donor's name)
