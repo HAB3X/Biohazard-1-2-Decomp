@@ -19,6 +19,9 @@ extern void SSLCERT_PKEY_reference_inc(EVP_PKEY *key);
 
 extern void X509_PUBKEY_free(X509_PUBKEY *key);
 
+/* Reads a packed public key (in the form certificates carry) into a key record. Out: the key, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAB6B8.c func_00BAB6B8
 EVP_PKEY *sslcert_do_d2i_PublicKey(s32 type, EVP_PKEY **out, u8 **input, long length) {
     X509_PUBKEY *encoded;

@@ -68,7 +68,8 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* SSL-C: through the EVP API, not MD5_* directly.
+/* SSL 2: makes the connection's key material by MD5 over the master key, a counter digit, the client's challenge and
+   the server's connection number, 16 bytes a round.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_keymat.c ssl2_generate_key_material

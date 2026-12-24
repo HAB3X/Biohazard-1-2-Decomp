@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_00720440[];
 
+/* Checks the signature on a certificate with the signer's public key. The secure-connection layer does all its
+   certificate work through a table of installed functions, so the certificate code can be swapped; this one calls
+   the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BABED8.c func_00BABED8
 s32 SSLCERT_verify(X509 *cert, EVP_PKEY *key) {
     typedef s32 (*Operation)(X509 *cert, EVP_PKEY *key);

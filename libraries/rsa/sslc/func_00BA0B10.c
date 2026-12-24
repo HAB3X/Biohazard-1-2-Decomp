@@ -9,6 +9,9 @@
 
 extern void ASN1_TYPE_component_free(ASN1_TYPE *a);
 
+/* Puts a value of a given kind into an any-kind holder, freeing what it held.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0B10.c func_00BA0B10
 void ASN1_TYPE_set(ASN1_TYPE *a, int type, char *value) {
     if (a->value.ptr != 0) {

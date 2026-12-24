@@ -20,7 +20,7 @@ extern char E02080812_ADXT_StartSj_parameter_error[];
 extern char E02080810_ADXT_StartMemIdx_parameter_error[];
 extern char E8101207_can_t_create_sj_ADXT_StartMemIdx[];
 
-/* Starts a player on sound data that arrives through a pipe the caller supplies. Movies use this for their sound
+/* Starts a sound player on sound data that arrives through a pipe the caller supplies. Movies use this for their sound
    track. A missing player or pipe is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
@@ -38,7 +38,8 @@ void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
     ADXCRS_Unlock();
 }
 
-/* Puts silent ADX blocks into a player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values of one
+/* Puts silent ADX blocks into a sound player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values
+   of one
    channel; all zeros is silence. It is done in two goes because the input ring's free room may be in two pieces. In:
    `adxt`; `nch`, the channels; `nsmpl`, how many sound values. Out: how many values of silence went in.
    Games: File 2 only.
@@ -80,7 +81,7 @@ int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
 }
 
 /* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of
-   where each sound starts). In: `adxt`, the player; `acx`, the bundle; `no`, the sound's number.
+   where each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartMemIdx

@@ -1,3 +1,7 @@
+/* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
+   that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /*
  * The type-coded extra items of RCOM: an R_EITEM holds one component of a key (its keys, type and
  * data), an R_EITEMS list holds the items of a key object.

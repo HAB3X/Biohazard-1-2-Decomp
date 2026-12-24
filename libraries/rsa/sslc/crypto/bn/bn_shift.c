@@ -70,6 +70,9 @@
 
 void bn_fix_top(BIGNUM *a);
 
+/* Shifts a big number left by `n` bits (multiplies it by 2 that many times). Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_lshift
 int BN_lshift(r, a, n)
 BIGNUM *r;
@@ -109,6 +112,10 @@ int n;
     return (1);
 }
 
+/* Shifts a big number right by `n` bits (halves it that many times, dropping remainders). Out: 1, or 0 when memory
+   runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_rshift
 int BN_rshift(r, a, n)
 BIGNUM *r;

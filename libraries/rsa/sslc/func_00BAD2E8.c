@@ -16,6 +16,9 @@ M2C_UNK R_EITEMS_add(s32, M2C_UNK, M2C_UNK, M2C_UNK, s32, M2C_UNK, M2C_UNK);
 
 extern s32 R_rand_get_default(void);
 
+/* Gets a Diffie-Hellman key agreement ready with the shared numbers given. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD2E8.c func_00BAD2E8
 s32 crypto_sslc_dh_key_exch_init(SslcCryptoCtx *ctx, s32 params) {
     s32 status;

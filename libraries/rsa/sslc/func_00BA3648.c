@@ -16,6 +16,9 @@ extern int BN_uadd(BIGNUM *r, BIGNUM *a, BIGNUM *b);
 
 extern int BN_usub(BIGNUM *r, BIGNUM *a, BIGNUM *b);
 
+/* Subtracts one big number from another, minding their signs. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3648.c func_00BA3648
 int BN_sub(BIGNUM *r, BIGNUM *a, BIGNUM *b) {
     int max;

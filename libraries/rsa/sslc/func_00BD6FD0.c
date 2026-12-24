@@ -92,7 +92,9 @@ extern enum {
     RSA_ALGORITHM_MISMATCH = 118
 };
 
-/* @bug: when the allocation fails the cleanup path wipes the null buffer. SSLeay does the same.
+/* Checks an RSA signature in the standard way: undoes it with the public key, unpacks the method name and
+   fingerprint, and compares both with what is expected. Out: 1 when it fits, 0 when not.
+   @bug: when the allocation fails the cleanup path wipes the null buffer. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD6FD0.c func_00BD6FD0

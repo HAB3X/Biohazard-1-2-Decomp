@@ -11,6 +11,9 @@
 
 extern void BN_clear_free(BIGNUM *a);
 
+/* Wipes and frees a pool of scratch big numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4558.c func_00BA4558
 void BN_CTX_free(BN_CTX *c) {
     int i;

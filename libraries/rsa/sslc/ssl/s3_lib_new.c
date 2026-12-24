@@ -72,9 +72,12 @@
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_new
 #line 495
 
-/* @bug: when a digest context cannot be allocated the new state is leaked.
+/* SSL 3: makes a connection's SSL 3 state record with its two running-fingerprint records, and resets it. Out: 1, or
+   0 with an error noted.
+   @bug: when a digest context cannot be allocated the new state is leaked.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_new
 int ssl3_new(s)
 SSL *s;
 {

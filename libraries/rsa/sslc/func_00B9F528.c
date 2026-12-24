@@ -77,6 +77,10 @@ typedef struct asn1_string_st {
     unsigned long flags;
 } ASN1_STRING;
 
+/* Gives a string record a copy of some bytes (a negative length: measure the text). Out: 1, or 0 when memory runs
+   out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F528.c func_00B9F528
 int ASN1_STRING_set(ASN1_STRING *str, unsigned char *data, int len) {
     char *c;

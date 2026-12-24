@@ -68,7 +68,9 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* SSL-C: a switch(cmd) dispatcher, not the stock one-liner.
+/* A secure connection's general control function: read-ahead, options, the session's lifetime, the limits on message
+   sizes, the number of users and so on; anything else goes to the version's own control function. Out: the command's
+   answer.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctrl.c SSL_ctrl

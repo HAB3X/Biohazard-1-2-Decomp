@@ -1,3 +1,7 @@
+/* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
+   that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /*
  * The machine-independent time of RCOM (time_mi_*, R_mtime_*): a time value and the scratch
  * object the time_mi_* functions work on.

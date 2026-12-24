@@ -15,6 +15,9 @@ typedef struct {
     /* 0x10 */ s32 save_parameters;
 } EvpPkey;
 
+/* Gives the RSA key inside a key record, or 0 when it holds another kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA890.c func_00BBA890
 s32 EVP_PKEY_get_RSA(void *pkey) {
     s32 key;

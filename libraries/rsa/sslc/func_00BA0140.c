@@ -11,6 +11,10 @@ extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int
 
 extern int ASN1_object_size(int constructed, int length, int tag);
 
+/* Packs a list of records as a set, each packed by the given function. With no output given it only works out the
+   length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0140.c func_00BA0140
 int i2d_ASN1_SET(STACK *a, unsigned char **pp, int (*func)(), int ex_tag, int ex_class) {
     int ret = 0;

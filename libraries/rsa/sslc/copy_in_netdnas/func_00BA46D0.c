@@ -66,6 +66,9 @@ extern BIGNUM *func_006D4F60(BIGNUM *number, int words); /* bn_expand2 */
 extern void *memcpy(void *dst, const void *src, unsigned int length);
 
 /* likely: BN_copy (high; same instructions as nethttp's BN_copy; name held: already a symbol of the game) */
+/* Copies one big number into another. Out: the destination, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA46D0.c func_00BA46D0
 BIGNUM *func_006D5068(BIGNUM *to, const BIGNUM *from) {
     if (to == from) {

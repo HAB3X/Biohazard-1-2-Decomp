@@ -42,6 +42,9 @@ typedef struct dsa_st {
     int references;
 } DSA;
 
+/* Packs a DSA key's three shared numbers. With no output given it only works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5BF8.c func_00BB5BF8
 int i2d_DSAparams(DSA *a, unsigned char **pp) {
     BIGNUM *num[3];

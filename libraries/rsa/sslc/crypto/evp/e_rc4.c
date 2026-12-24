@@ -87,6 +87,9 @@ typedef struct {
 
 extern EVP_CIPHER r4_40_cipher;
 
+/* Scrambles or unscrambles data with RC4 (the same step does both).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c rc4_cipher
 void rc4_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;
@@ -98,6 +101,9 @@ unsigned int inl;
     RC4(&(k->ks), inl, in, out);
 }
 
+/* Gives the method record for RC4 with a 40-bit key, the weak strength once allowed for export.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c EVP_rc4_40
 EVP_CIPHER *EVP_rc4_40() {
     return (&r4_40_cipher);

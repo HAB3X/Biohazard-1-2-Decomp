@@ -24,6 +24,10 @@ typedef struct x509_st X509;
 
 extern EVP_PKEY *X509_get_pubkey(X509 *x);
 
+/* Fills in the shared numbers a DSA key in a chain lacks, copying them down from the first certificate above it that
+   has them. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE270.c func_00BDE270
 int X509_get_pubkey_parameters(EVP_PKEY *pkey, STACK *chain) {
     EVP_PKEY *ktmp = (void *)0;

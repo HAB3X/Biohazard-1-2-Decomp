@@ -14,7 +14,7 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/asn1/asn1_2.h"
 
-/* ASN1err(ASN1_F_D2I_ASN1_OCTET_STRING,ASN1_R_EXPECTING_AN_OCTET_STRING);
+/* Packs a string of bytes as a packed item. Out: the length.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_octet.c i2d_ASN1_OCTET_STRING

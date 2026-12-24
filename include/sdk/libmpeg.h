@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* libmpeg (Sony runtime 2.8.0): the public stream handle and the decoder state it points at. */
 #ifndef DW4_SONY_LIBMPEG_H
 #define DW4_SONY_LIBMPEG_H

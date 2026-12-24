@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Compares two cipher choices by their identity numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE108.c func_00BCE108
 int ssl_cipher_id_cmp(const SSL_CIPHER *a, const SSL_CIPHER *b) {
     long difference = a->id - b->id;

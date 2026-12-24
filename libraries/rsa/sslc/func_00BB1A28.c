@@ -26,6 +26,10 @@ M2C_UNK R_free(void *);
 
 extern char D_0071C110[];
 
+/* Lets go of a Diffie-Hellman key record: counts one user out and, when nobody is left, frees its working record,
+   its list of values and itself.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1A28.c func_00BB1A28
 void DH_free(void *dh) {
     s32 pkCtx;

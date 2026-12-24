@@ -23,7 +23,8 @@ typedef struct {
 extern ErrorState *func_006DD668(void); /* returns the address of the error library's state */
 extern char D_00776038[];               /* "./err/../err/err.c" */
 
-/* likely: ERR_free_strings (medium; err.c, the same lock, free and clear as ref/sslc-2.1.0's, though its line numbers
+/* Clears the error list of the job that is running.
+   likely: ERR_free_strings (medium; err.c, the same lock, free and clear as ref/sslc-2.1.0's, though its line numbers
    differ, and the table here is reached through the library's state structure)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

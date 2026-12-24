@@ -542,7 +542,8 @@ int ADX_DecodeSte4(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, sho
     return ADX_DecodeSte4AsMono(ibuf, nblk, obufl, dlyl, obufr, dlyr, k0, k1, seed, mul, add);
 }
 
-/* Sets the "mono output" switch: whether two-channel sounds are mixed down to one. A game would set it for a player
+/* Sets the "mono output" switch: whether two-channel sounds are mixed down to one. A game would set it for a sound
+   player
    who chose mono in the sound options.
    Games: Both games.
    Versions: Japanese. */

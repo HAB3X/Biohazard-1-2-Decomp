@@ -12,7 +12,7 @@
 
 extern char E02080860_ADXT_SetKeyString_parameter_error[];
 
-/* Sets the key text for a player's scrambled sound. A missing player is reported as an error.
+/* Sets the key text for a sound player's scrambled sound. A missing player is reported as an error.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetKeyString

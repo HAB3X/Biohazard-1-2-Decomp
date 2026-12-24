@@ -1,3 +1,7 @@
+/* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
+   libraries/sony/libhttp shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef PES6_HTTPS_BYTE_SOURCE_H
 #define PES6_HTTPS_BYTE_SOURCE_H
 

@@ -12,7 +12,8 @@ extern volatile int adxm_vsync_thid;
 extern volatile long long adxm_vsync_exit_request;
 extern volatile long long adxm_vsync_exited;
 
-/* Stops the library's screen-refresh job: sets its "stop" mark and keeps waking it until it reports it has ended.
+/* Stops the library's screen-refresh job: sets its "stop" mark, raises it to the highest priority and keeps waking
+   it until it reports it has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownVsyncThrd

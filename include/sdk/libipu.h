@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* libipu.h - Sony libipu: IPU reset, the IPU DMA pause/resume pair libmpeg's default callbacks use,
  * and the busy wait (Sony libipu.h). */
 #ifndef DW4_SONY_LIBIPU_H

@@ -76,6 +76,10 @@ int X509_REVOKED_seq_cmp();
 
 #endif
 
+/* Compares two withdrawn-certificate entries by their place in the list, for sorting them back into their first
+   order.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_crl.c X509_REVOKED_seq_cmp
 int X509_REVOKED_seq_cmp(a, b)
 X509_REVOKED **a, **b;

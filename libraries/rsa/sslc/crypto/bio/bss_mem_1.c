@@ -74,6 +74,9 @@
 
 extern BIO_METHOD D_00715428;
 
+/* Gives the function table of the network channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_s_mem
 BIO_METHOD *BIO_s_socket() {
     return (&D_00715428);

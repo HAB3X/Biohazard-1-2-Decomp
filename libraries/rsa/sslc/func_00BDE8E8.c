@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Gives the certificate extra at a given place. Out: the extra, or nothing for a bad place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE8E8.c func_00BDE8E8
 X509_EXTENSION *X509v3_get_ext(STACK *x, int loc) {
     if (((x == 0) || (x->num <= loc)) || (loc < 0)) {

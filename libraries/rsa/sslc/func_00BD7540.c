@@ -16,6 +16,9 @@ typedef struct cipher_order_st {
     struct cipher_order_st *prev;
 } CIPHER_ORDER;
 
+/* Moves one entry of the cipher ordering list to the list's end.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD7540.c func_00BD7540
 void ll_append_tail(CIPHER_ORDER **head, CIPHER_ORDER *curr, CIPHER_ORDER **tail) {
     if (curr == (*tail)) {

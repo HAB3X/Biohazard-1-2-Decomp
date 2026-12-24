@@ -73,6 +73,10 @@ extern char D_0071C1A0[];
 
 extern char D_0071C1A8[];
 
+/* Reads the oldest error on the list with its source place and extra text, and takes it off the list when asked.
+   Out: its packed number, or 0 when the list is empty.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB35C0.c func_00BB35C0
 unsigned long err_get_error_values(int consume, char **file, int *line, char **data, int *flags) {
     ERR_STATE *state = ERR_get_state();

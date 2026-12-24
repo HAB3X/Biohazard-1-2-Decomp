@@ -74,7 +74,9 @@ extern void ASN1_STRING_free(ASN1_STRING *string);
 
 extern ASN1_STRING *ASN1_STRING_type_new(int type);
 
-/* @bug: a negative INTEGER is negated byte by byte, one added to each, so values of more than one byte decode wrongly
+/* Reads a packed whole number into a string record, making the record if none is given, and moves the read position
+   past it. Out: the record, or nothing with an error noted.
+   @bug: a negative INTEGER is negated byte by byte, one added to each, so values of more than one byte decode wrongly
    (as SSLeay 0.9.1b does).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

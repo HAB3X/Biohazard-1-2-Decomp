@@ -23,6 +23,10 @@ const char D_0071C1F8[] = "00";
 
 const char D_0071C200[] = "\\\n";
 
+/* Writes a whole number to a data channel as hexadecimal text, 35 bytes to a line with a backslash at each line
+   break. Out: the number of characters, or -1 on a failed write.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5160.c func_00BB5160
 int i2a_ASN1_INTEGER(BIO *bp, ASN1_STRING *a) {
     unsigned int i;

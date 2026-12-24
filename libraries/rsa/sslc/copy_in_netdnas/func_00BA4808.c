@@ -67,6 +67,9 @@
 #include "http/bignum.h"
 
 /* likely: BN_set_word (high; same instructions as nethttp's BN_set_word; name held: already a symbol of the game) */
+/* Sets a big number to one ordinary number. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4808.c func_00BA4808
 int func_006D51A0(BIGNUM *number, unsigned long word) {
     int i, n;

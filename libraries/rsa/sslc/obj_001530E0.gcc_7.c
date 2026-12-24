@@ -17,6 +17,9 @@ void *D_00716A50[18] = {
     0, (void *)0x10, (void *)0x98, 0, 0, 0,
 };
 
+/* Gives the method record for the MD2 fingerprint, signed with RSA.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_md2(void) {
     return D_00716A50;

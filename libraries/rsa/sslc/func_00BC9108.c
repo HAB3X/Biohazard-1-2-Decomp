@@ -37,6 +37,10 @@ typedef struct ssl2_ctx_st {
 
 extern int ssl2_do_write(SSL *s);
 
+/* SSL 2: sends the client's closing message of the opening exchange, which carries the connection number the server
+   sent.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC9108.c func_00BC9108
 int client_finished(SSL *s) {
     unsigned char *p;

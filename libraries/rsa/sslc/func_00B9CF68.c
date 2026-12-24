@@ -87,6 +87,10 @@ unsigned long D_00715230[32] = {
     0x00000100UL, 0x00001000UL, 0x00000800UL, 0x00001000UL,
 };
 
+/* Reads a packed text value of any of the kinds the caller allows into a string record, making the record if none is
+   given, and moves the read position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9CF68.c func_00B9CF68
 ASN1_STRING *d2i_ASN1_type_bytes(ASN1_STRING **out, unsigned char **input, long length, int types) {
     ASN1_STRING *ret = 0;

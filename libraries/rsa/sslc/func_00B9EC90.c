@@ -12,7 +12,9 @@ typedef struct asn1_string_st {
     unsigned char *data;
 } ASN1_STRING;
 
-/* @bug: the tests after each step use > where >= is needed, so a string that ends early is read one byte past its
+/* Checks that a text holds a well-formed short date and time (two-digit year, month 1 to 12, day 1 to 31 and so on,
+   then "Z" or a time-zone offset). Out: 1 when it does, 0 when not.
+   @bug: the tests after each step use > where >= is needed, so a string that ends early is read one byte past its
    end (as SSLeay 0.9.1b does).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

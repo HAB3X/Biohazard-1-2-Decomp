@@ -1,3 +1,7 @@
+/* Declarations for the web and secure-connection code in the game's network programs: the names, record layouts and
+   function lists that its files share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /*
  * The SSLCERT_* layer of RCOM, a table of methods over the X509 and SSL_EVP_PKEY
  * functions: the record its info getters fill, and the layer functions, with the

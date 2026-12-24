@@ -7,6 +7,9 @@
 
 extern char d_cbc_cipher[];
 
+/* Gives the method record for single DES with chaining.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_des_cbc(void) {
     return d_cbc_cipher;

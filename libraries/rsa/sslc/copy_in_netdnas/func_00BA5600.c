@@ -68,7 +68,8 @@
 
 extern void *func_006F09F0(size_t size); /* R_malloc */
 
-/* likely: BN_MONT_CTX_new (high; same instructions as nethttp's BN_MONT_CTX_new; name held: already a symbol of the
+/* Makes an empty record for the Montgomery speed-up. Out: the record, or nothing when memory runs out.
+   likely: BN_MONT_CTX_new (high; same instructions as nethttp's BN_MONT_CTX_new; name held: already a symbol of the
    game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

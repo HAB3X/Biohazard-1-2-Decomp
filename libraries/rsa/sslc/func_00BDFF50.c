@@ -16,6 +16,10 @@ extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int
 
 extern int ASN1_object_size(int constructed, int length, int tag);
 
+/* Packs a method record (the method's name and its settings). With no output given it only works out the length.
+   Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFF50.c func_00BDFF50
 int i2d_X509_ALGOR(X509_ALGOR *a, unsigned char **pp) {
     int r = 0;

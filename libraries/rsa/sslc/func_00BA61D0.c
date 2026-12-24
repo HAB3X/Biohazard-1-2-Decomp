@@ -12,6 +12,9 @@ extern unsigned long bn_mul_words(unsigned long *rp, unsigned long *ap, int num,
 
 extern BIGNUM *bn_expand2(BIGNUM *b, int words);
 
+/* Multiplies a big number by one ordinary number. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA61D0.c func_00BA61D0
 int BN_mul_word(BIGNUM *a, unsigned long w) {
     unsigned long carry;

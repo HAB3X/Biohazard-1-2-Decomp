@@ -70,7 +70,7 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #line 500 /* the line number is part of the binary */
 
-/* SSL-C: the read buffer is allocated by ssl3_alloc_read_buf.
+/* SSL 3: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_bufs.c ssl3_setup_buffers

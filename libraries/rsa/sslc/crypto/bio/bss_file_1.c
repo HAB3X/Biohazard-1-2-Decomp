@@ -81,6 +81,9 @@
 extern BIO_METHOD D_007153D8;
 
 /*  likely: BIO_s_fd (medium; the method it returns is named "file descriptor" and has BIO type 0x504) */
+/* Gives the function table of the file channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
 BIO_METHOD *BIO_s_file() {
     return (&D_007153D8);

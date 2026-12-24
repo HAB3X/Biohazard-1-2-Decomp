@@ -69,6 +69,9 @@
 #define func_00BA6058 BN_sub_word
 #include "http/bignum.h"
 
+/* Adds one ordinary number to a big number, carrying upwards. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5F08.c func_00BA5F08
 int BN_add_word(BIGNUM *number, unsigned long word) {
     unsigned long sum;

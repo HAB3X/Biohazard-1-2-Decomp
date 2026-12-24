@@ -107,7 +107,9 @@ extern ASN1_STRING *d2i_ASN1_INTEGER(ASN1_STRING **out, unsigned char **in, long
 
 extern void ASN1_STRING_free(ASN1_STRING *value);
 
-/* @bug: c.error is never set, so the ASN.1 error path reports a reason from uninitialised stack.
+/* Checks a DSA signature against a fingerprint: unpacks the signature's two numbers and runs the DSA sums with the
+   public key. Out: 1 when it fits, 0 when not, -1 on an error.
+   @bug: c.error is never set, so the ASN.1 error path reports a reason from uninitialised stack.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD5398.c func_00BD5398

@@ -80,8 +80,8 @@ extern int D_00718BBC;
 /* 1 until the table is sorted */
 extern SSL_CIPHER *D_00720800[];
 
-/* This function needs to check if the ciphers required are actually
- * available
+/* SSL 2: finds a cipher choice from its 3-byte code, by searching the sorted list. Out: the choice, or nothing when
+   it is unknown or not usable.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_get_cipher_by_char

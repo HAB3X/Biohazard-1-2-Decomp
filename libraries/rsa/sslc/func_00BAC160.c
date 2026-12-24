@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_00720464[];
 
+/* Gives the public key inside a certificate. The secure-connection layer does all its certificate work through a
+   table of installed functions, so the certificate code can be swapped; this one calls the table's entry for the
+   job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC160.c func_00BAC160
 EVP_PKEY *SSLCERT_get_pubkey(X509 *cert) {
     typedef EVP_PKEY *(*Operation)(X509 *cert);

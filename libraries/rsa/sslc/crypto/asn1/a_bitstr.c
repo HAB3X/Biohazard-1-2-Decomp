@@ -65,8 +65,8 @@
 #include "ssl/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
 
-/* ASN1err(ASN1_F_ASN1_STRING_NEW,ASN1_R_STRING_TOO_SHORT);
- * ASN1err(ASN1_F_D2I_ASN1_BIT_STRING,ASN1_R_EXPECTING_A_BIT_STRING);
+/* Packs a string of bits as a packed item, leaving trailing zero bits out as the rules ask. With no output given it
+   only works out the length. Out: the length.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c i2d_ASN1_BIT_STRING
@@ -111,6 +111,10 @@ unsigned char **pp;
     return (r);
 }
 
+/* Reads a packed string of bits into a string record, making the record if none is given, and moves the read
+   position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bitstr.c d2i_ASN1_BIT_STRING
 #line 102
 

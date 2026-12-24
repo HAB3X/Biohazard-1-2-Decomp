@@ -22,6 +22,9 @@ typedef struct ssl_st {
     unsigned char reserved_18[152];
 } SSL;
 
+/* Gives a secure connection the data channels it reads from and writes to, freeing the old ones.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDB08.c func_00BCDB08
 void SSL_set_bio(SSL *s, BIO *rbio, BIO *wbio) {
     if (s->bbio != ((void *)0)) {

@@ -20,6 +20,10 @@ extern int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pc
 
 extern int ASN1_check_infinite_end(unsigned char **p, long len);
 
+/* Reads a packed set into a list, each member unpacked by the given function. Out: the list, or nothing with an
+   error noted (members read so far are freed).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0268.c func_00BA0268
 STACK *d2i_ASN1_SET(STACK **a, unsigned char **pp, long length, char *(*func)(), void (*free_func)(), int ex_tag,
                     int ex_class) {

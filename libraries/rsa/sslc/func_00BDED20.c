@@ -12,6 +12,10 @@ extern int OBJ_obj2nid(ASN1_OBJECT *o);
 
 extern int X509v3_data_type_by_NID(int nid);
 
+/* Gives the kind of data a certificate extra of a given name holds. Out: the kind, or -1 when the extra is not
+   known.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDED20.c func_00BDED20
 int X509v3_data_type_by_OBJ(ASN1_OBJECT *obj) {
     int nid;

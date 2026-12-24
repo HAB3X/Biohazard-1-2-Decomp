@@ -23,6 +23,9 @@ extern void cleanup2(ADDED_OBJ *a);
 
 extern void cleanup3(ADDED_OBJ *a);
 
+/* Empties and frees the table of added method names, in three passes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7F70.c func_00BB7F70
 void OBJ_cleanup(void) {
     if (added == 0) {

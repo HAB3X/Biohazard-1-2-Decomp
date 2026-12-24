@@ -15,6 +15,9 @@ typedef struct {
     const void *buffer;
 } HttpsInputBuffer;
 
+/* Stirs the given bytes into the library's source of random numbers. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD8F8.c func_00BAD8F8
 s32 crypto_sslc_random_seed(void *context, const HttpsInputBuffer *input) {
     R_rand_seed(R_rand_get_default(), input->buffer, input->size);

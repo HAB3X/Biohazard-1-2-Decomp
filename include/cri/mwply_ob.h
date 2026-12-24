@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* The MWSFD player handle (MWPLY) as Outbreak's older Sofdec lays it out: 168 bytes shorter than DW4's
  * (dw4/cri/mwply.h): it has no compoSet, logWrite or picture log; the offsets come from Outbreak's code. It uses mwply.h's include guard: a file includes it first, and mwply.h then adds nothing. */
 #ifndef DW4_CRI_MWPLY_H

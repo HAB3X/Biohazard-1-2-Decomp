@@ -51,6 +51,10 @@ extern LHASH *added;
 
 extern int obj_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp);
 
+/* Finds the number of a method name from its packed form: among the added names first, then by searching the
+   built-in table. Out: the number, or 0 when it is not known.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8398.c func_00BB8398
 int OBJ_obj2nid(ASN1_OBJECT *a) {
     ASN1_OBJECT **op;

@@ -69,6 +69,10 @@
 #include "http/bignum.h"
 
 /* likely: BN_bin2bn (high; same instructions as nethttp's BN_bin2bn; name held: already a symbol of the game) */
+/* Reads a number stored as bytes, highest byte first, into a big number, making one if none is given. Out: the big
+   number, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4890.c func_00BA4890
 BIGNUM *func_006D5228(const unsigned char *source, int length, BIGNUM *result) {
     unsigned int i, offset, remaining;

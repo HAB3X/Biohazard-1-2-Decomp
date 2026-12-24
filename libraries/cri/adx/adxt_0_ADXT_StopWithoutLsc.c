@@ -8,7 +8,7 @@
 #include "cri/adxrna.h"
 #include "cri/adxcrs.h"
 
-/* Stops a player's sound output and decoder but leaves its file queue alone. A pipe made for a sound in memory is
+/* Stops a sound player's sound output and decoder but leaves its file queue alone. A pipe made for a sound in memory is
    freed; the loudness meter is stopped.
    Games: Both games.
    Versions: Japanese. */

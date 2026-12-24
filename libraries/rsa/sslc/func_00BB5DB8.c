@@ -111,6 +111,10 @@ typedef struct evp_pkey_st {
     STACK *attributes;
 } EVP_PKEY;
 
+/* Packs a public key, by the writer for its kind (RSA or DSA). Out: the length, or -1 with an error noted for
+   another kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5DB8.c func_00BB5DB8
 int i2d_PublicKey(EVP_PKEY *a, unsigned char **pp) {
     switch (a->type) {

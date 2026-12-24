@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* (Outbreak's layout of the SFX handles, from DW4's cri/sfx.h: no fxtype, 24 more bytes at the end. The only copy:
  * DW4's layout, once beside it as cri/sfx.h, was folded in on 2026-12-23.) */
 /* CRI SFX: the frame effects of Sofdec (Z conversion, alpha and luminance keys, colour tables). */

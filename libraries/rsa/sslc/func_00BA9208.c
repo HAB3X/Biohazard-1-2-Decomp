@@ -18,6 +18,9 @@ extern Bio *BIO_new(BioMethod *);
 
 extern int BIO_open_file(Bio *, const char *, const char *), BIO_free(Bio *);
 
+/* Makes a file channel and opens a named file on it. Out: the channel, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9208.c func_00BA9208
 Bio *BIO_new_file(const char *name, const char *mode) {
     Bio *bio = BIO_new(BIO_s_file());

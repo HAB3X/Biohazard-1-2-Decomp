@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI MPV hooks: the table mpv_InstallHooks (mpvinst.c) fills with the M2V entry points and the mpvhook_
  * wrappers (mpvhook.c) call through. Kept out of mpv.h: declaring these pointer types in every MPV and SFD
  * file changes how sfmpv.c schedules sfmpv_SetStartTtu. */

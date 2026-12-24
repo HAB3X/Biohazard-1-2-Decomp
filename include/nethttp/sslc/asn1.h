@@ -1,3 +1,7 @@
+/* Declarations for the web and secure-connection code in the game's network programs: the names, record layouts and
+   function lists that its files share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* NETHTTP.BIN: the ASN.1 types and helpers many of SSL-C's decoders and encoders here share.
    The layouts are adapted from SSLeay 0.9.1b: Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com). See
    LICENSES/SSLeay.txt and THIRD_PARTY.md. */

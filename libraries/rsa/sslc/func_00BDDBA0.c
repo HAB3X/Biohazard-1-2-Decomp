@@ -16,6 +16,9 @@ extern void X509_free(X509 *a);
 
 extern STACK *D_00719AB8;
 
+/* Empties a chain-checking record: frees the chain it built and its extra data.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDBA0.c func_00BDDBA0
 void X509_STORE_CTX_cleanup(X509_STORE_CTX *ctx) {
     if (ctx->chain != 0) {

@@ -10,6 +10,9 @@
 
 extern int fclose(FILE *);
 
+/* Closes a file channel's file, when the channel was told to, and marks it not open. Out: 1; 0 for no channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9308.c func_00BA9308
 int file_free(BIO *a) {
     if (a == 0) {

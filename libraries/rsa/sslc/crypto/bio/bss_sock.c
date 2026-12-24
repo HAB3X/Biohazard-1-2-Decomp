@@ -86,6 +86,9 @@ int sock_free();
 
 #endif
 
+/* Sets a new channel for this console's files up as not yet open.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_new
 int scefd_new(bi)
 
@@ -100,7 +103,8 @@ BIO *bi;
 
 int sock_free();
 
-/* fork RCOM: BIO_C_SET_NBIO goes through the SIO_* layer (rcom/sio.h)
+/* The network channel's control function: attach or give the connection number, set whether closing the channel
+   closes the connection, and switch waiting on or off. Out: the command's answer.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_ctrl

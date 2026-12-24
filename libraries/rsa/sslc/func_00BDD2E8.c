@@ -9,6 +9,10 @@
 
 #include "http/ssl_records.h"
 
+/* Asks a look-up for the certificate with a given owner's name. Out: its answer; 0 when the way cannot do this or
+   the look-up is switched off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD2E8.c func_00BDD2E8
 int X509_LOOKUP_by_subject(X509_LOOKUP *ctx, int type, X509_NAME *name, X509_OBJECT *ret) {
     if ((ctx->method == 0) || (ctx->method->get_by_subject == 0)) {

@@ -12,6 +12,9 @@ s32 EVP_PKEY_size(s32 *);
 
 s32 SSL_feature_test(M2C_UNK);
 
+/* Gives the most bytes a signature by a key can take; 0 for no key, or for a DSA key when DSA is switched off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9698.c func_00BD9698
 s32 SSL_EVP_PKEY_size(s32 *key) {
     if (key != NULL) {

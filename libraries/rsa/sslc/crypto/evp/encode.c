@@ -65,12 +65,7 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/evp/evp_2.h"
 
-/* 64 char lines
- * pad input with 0
- * left over chars are set to =
- * 1 byte  => xx==
- * 2 bytes => xxx=
- * 3 bytes => xxxx
+/* Frees a base-64 working record.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_ENCODE_CTX_free
@@ -81,6 +76,9 @@ void EVP_ENCODE_CTX_free(ctx) EVP_ENCODE_CTX *ctx;
     R_free(ctx);
 }
 
+/* Starts turning bytes into base-64 text: 48 bytes to each 64-character line.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeInit
 void EVP_EncodeInit(ctx) EVP_ENCODE_CTX *ctx;
 {
@@ -89,6 +87,9 @@ void EVP_EncodeInit(ctx) EVP_ENCODE_CTX *ctx;
     ctx->line_num = 0;
 }
 
+/* Feeds bytes into the base-64 writer; whole lines come out, and the rest waits for more.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeUpdate
 void EVP_EncodeUpdate(ctx, out, outl, in, inl) EVP_ENCODE_CTX *ctx;
 unsigned char *out;
@@ -136,6 +137,9 @@ int inl;
     *outl = total;
 }
 
+/* Starts turning base-64 text back into bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_DecodeInit
 void EVP_DecodeInit(ctx) EVP_ENCODE_CTX *ctx;
 {

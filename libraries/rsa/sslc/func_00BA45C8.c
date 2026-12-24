@@ -79,6 +79,10 @@ extern void *memcpy(void *dest, const void *src, u32 size);
 
 extern char D_0071B448[];
 
+/* Gives a big number room for at least `words` pieces, moving its digits to new memory. Out: the number, or 0 when
+   memory runs out or the number's memory is fixed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA45C8.c func_00BA45C8
 BIGNUM *bn_expand2(BIGNUM *number, int words) {
     char stackMarker = 0;

@@ -9,7 +9,8 @@
 
 extern char E02080843_ADXT_GetErrCode_parameter_error[];
 
-/* Gives a player's error: none, a decoding fault, or the data not arriving fast enough. -1 with an error report when
+/* Gives a sound player's error: none, a decoding fault, or the data not arriving fast enough. -1 with an error
+   report when
    no player is given.
    Games: Both games.
    Versions: Japanese. */

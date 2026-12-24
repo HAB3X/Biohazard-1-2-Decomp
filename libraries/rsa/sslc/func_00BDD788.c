@@ -47,6 +47,10 @@ extern void X509_OBJECT_up_ref_count(X509_OBJECT *a);
 
 extern void X509_OBJECT_free_contents(X509_OBJECT *a);
 
+/* Adds a certificate to a store. Out: 1; 0 when memory runs out or the certificate is already there (both noted as
+   errors).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD788.c func_00BDD788
 int X509_STORE_add_cert(X509_STORE *ctx, X509 *x) {
     X509_OBJECT *obj;

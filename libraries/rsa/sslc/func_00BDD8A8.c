@@ -47,7 +47,8 @@ extern void X509_OBJECT_up_ref_count(X509_OBJECT *a);
 
 extern void X509_OBJECT_free_contents(X509_OBJECT *a);
 
-/* @bug: obj's type and data are never filled in with the revocation list x, so an uninitialised record is referenced
+/* Adds a list of withdrawn certificates to a store. Out: 1; 0 when memory runs out or it is already there.
+   @bug: obj's type and data are never filled in with the revocation list x, so an uninitialised record is referenced
    and inserted into the table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

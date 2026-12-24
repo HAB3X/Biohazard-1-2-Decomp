@@ -14,6 +14,9 @@ extern int BN_mul(BIGNUM *r, BIGNUM *a, BIGNUM *b, BN_CTX *ctx);
 
 extern int BN_sqr(BIGNUM *r, BIGNUM *a, BN_CTX *ctx);
 
+/* Multiplies two big numbers and takes the remainder by a third. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA8BA8.c func_00BA8BA8
 int BN_mod_mul(BIGNUM *ret, BIGNUM *a, BIGNUM *b, BIGNUM *m, BN_CTX *ctx) {
     BIGNUM *t;

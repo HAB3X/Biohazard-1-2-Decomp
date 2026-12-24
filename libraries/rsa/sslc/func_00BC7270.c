@@ -22,6 +22,10 @@ extern int ssl23_connect(struct ssl_st *);
 
 extern SSL_METHOD *ssl23_get_client_method(int version);
 
+/* Gives the function table a connection uses to speak whichever version the server accepts (it opens in a form both
+   old and new servers understand). The table is filled in on first use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7270.c func_00BC7270
 SSL_METHOD *SSLv23_client_method(void) {
     if (D_007189A0) {

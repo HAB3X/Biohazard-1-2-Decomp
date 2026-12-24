@@ -14,6 +14,11 @@
 
 extern RcomApiFunction D_007204D4[];
 
+/* Reads a value from an extra-data slot of a chain-checking record. The secure-connection layer does all its
+   certificate work through a table of installed functions, so the certificate code can be swapped; this one calls
+   the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BACB50.c func_00BACB50
 char *SSLCERT_STORE_CTX_get_ex_data(X509_STORE_CTX *ctx, s32 index) {
     typedef char *(*Operation)(X509_STORE_CTX *ctx, s32 index);

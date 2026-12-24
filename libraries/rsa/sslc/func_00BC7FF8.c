@@ -25,6 +25,10 @@ extern int SSL_state(SSL *ssl);
 
 extern int ssl_undefined_function(SSL *s);
 
+/* Writes through a connection whose version is not yet settled: finishes the opening exchange first, then writes
+   with the version agreed. Out: the bytes written, or -1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7FF8.c func_00BC7FF8
 int ssl23_write(SSL *s, const char *buf, int len) {
     int n;

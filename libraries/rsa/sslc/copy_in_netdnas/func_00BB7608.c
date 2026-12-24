@@ -35,6 +35,10 @@ extern void func_006E7340(unsigned char *md, MD5_CTX *c); /* likely MD5_Final */
 extern void *memset(void *to, int value, size_t length);
 
 /* likely: MD5 (high; SSLeay's md5_one.c function: init, update, final into a static buffer by default) */
+/* Works out the MD5 fingerprint of a block of data in one call. Out: where the 16 bytes were put (the library's own
+   memory when none is given).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7608.c func_00BB7608
 unsigned char *func_006E75F8(unsigned char *d, unsigned int n, unsigned char *md) {
     MD5_CTX c;

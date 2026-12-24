@@ -94,6 +94,10 @@ extern int R_locked_add(int *reference, int amount, int lock, char *file, int li
 
 extern char D_0071FAC0[];
 
+/* Builds a certificate's public-key part from a key record: names the method, adds a DSA key's shared numbers when
+   they are to be written, and packs the key bits. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE24D0.c func_00BE24D0
 int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     int ok = 0;

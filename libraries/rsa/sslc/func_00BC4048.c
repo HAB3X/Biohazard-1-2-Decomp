@@ -37,6 +37,9 @@
         a -= schedule[d & 63];                                                                     \
     }
 
+/* Unscrambles one 8-byte block of RC2: the rounds of scrambling run backwards.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC4048.c func_00BC4048
 void RC2_decrypt(u64 *block, const u16 *key) {
     u16 t;

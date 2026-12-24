@@ -22,6 +22,9 @@ extern s32 EVP_CIPHER_CTX_key_length(void *);
 
 extern void RC4_set_key(void *, s32, s32);
 
+/* Sets RC4 up with a key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB29D0.c func_00BB29D0
 void rc4_init_key(s32 ctx, s32 key) {
     void *cipherData;

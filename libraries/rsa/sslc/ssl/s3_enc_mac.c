@@ -80,7 +80,8 @@ int ssl3_handshake_mac();
 
 #endif
 
-/* SSL-C: same derivation as the stock one, with allocated EVP digest contexts.
+/* SSL 3: stretches the master secret into as much key material as the cipher needs, 16 bytes a round, by SHA-1
+   inside MD5 over a growing run of letters ("A", "BB", "CCC"...).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_generate_key_block
@@ -136,8 +137,8 @@ int num;
 
 #line 145 /* the line number is part of the binary */
 
-/* SSL-C: no EVP_MD_CTX on the stack: the context is the SSL's md_ctx, copied with
- * EVP_MD_CTX_copy.
+/* SSL 3: finishes a copy of one running fingerprint of the exchange the SSL 3 way: with the sender's label, the
+   master secret and two rounds of filling. Out: the fingerprint's length, or 0 on failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_handshake_mac
@@ -176,6 +177,10 @@ unsigned char *p;
     return ((int)ret);
 }
 
+/* SSL 3: works out the check fingerprint of one record from the direction's secret key, the record's running number,
+   kind, length and data. Out: the fingerprint's length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_mac
 int ssl3_mac(ssl, md, send)
 SSL *ssl;

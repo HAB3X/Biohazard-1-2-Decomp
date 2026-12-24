@@ -12,6 +12,9 @@ extern void *memcpy(void *, const void *, size_t);
 
 extern void md2_block(MD2_CTX *c, unsigned char *d);
 
+/* Feeds more data into an MD2 sum, working through whole 16-byte blocks and keeping the rest.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB69A8.c func_00BB69A8
 void MD2_Update(MD2_CTX *c, register unsigned char *data, unsigned long len) {
     register unsigned char *p;

@@ -24,6 +24,9 @@ s32 R_malloc(s32);
 
 M2C_UNK R_free(s32);
 
+/* Adds a method name from its dotted numbers, short name and long name. Out: 1 when added, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8868.c func_00BB8868
 s32 OBJ_create(s32 oid, s32 shortName, s32 longName) {
     s32 written;

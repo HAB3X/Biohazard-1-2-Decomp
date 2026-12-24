@@ -17,6 +17,9 @@ void *D_00716A08[18] = {
     0, (void *)0x40, (void *)0xC4, 0, 0, 0,
 };
 
+/* Gives the method record for the SHA-1 fingerprint, signed with DSA.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_dss1(void) {
     return D_00716A08;

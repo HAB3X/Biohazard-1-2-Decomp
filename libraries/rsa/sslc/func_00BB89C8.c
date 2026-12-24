@@ -21,6 +21,10 @@ extern size_t strlen_call(const char *);
 
 extern ASN1_OBJECT *ASN1_OBJECT_new(void);
 
+/* Makes a full copy of a method-name record; a built-in one is given back as it is. Out: the copy, or nothing with
+   an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB89C8.c func_00BB89C8
 ASN1_OBJECT *OBJ_dup(ASN1_OBJECT *o) {
     ASN1_OBJECT *r;

@@ -78,7 +78,10 @@
 extern int func_006EAA20(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size,
                          EVP_PKEY *key); /* EVP_VerifyFinal */
 
-/* likely: ASN1_verify (high; same instructions as nethttp's ASN1_verify; name held: already a symbol of the game)
+/* Checks the signature on a packed record: finds the fingerprint method the signature names, packs the record,
+   fingerprints the bytes, and checks the signature against that with the signer's public key. Out: 1 when it is
+   good, 0 or less when not.
+   likely: ASN1_verify (high; same instructions as nethttp's ASN1_verify; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08

@@ -22,7 +22,8 @@ extern char D_0071D7F0[];
 
 extern char D_0071D800[];
 
-/* RSA_sign: maps the digest NID to its OID, then PK_encode_pkcs1_digest and PK_sign.
+/* Signs a fingerprint with an RSA private key: wraps the fingerprint with the name of its method in the standard
+   way, then signs that. Out: 1, or 0 or less on failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_sign.c RSA_sign

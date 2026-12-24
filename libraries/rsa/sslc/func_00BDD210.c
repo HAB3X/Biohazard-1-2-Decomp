@@ -9,6 +9,9 @@
 #include "nethttp/sslc/mem.h"
 #include "http/ssl_records.h"
 
+/* Frees a certificate look-up record, through its way's own "free" function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD210.c func_00BDD210
 void X509_LOOKUP_free(X509_LOOKUP *ctx) {
     if (ctx == 0) {

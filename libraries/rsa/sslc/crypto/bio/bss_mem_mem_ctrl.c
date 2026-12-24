@@ -82,6 +82,10 @@ int mem_free();
 
 int mem_free();
 
+/* The memory channel's control function: empty it, ask whether it is empty, say how much it holds, set what an empty
+   read answers, hand its memory in or out, and set whether closing frees the memory. Out: the command's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_ctrl
 long mem_ctrl(b, cmd, num, ptr)
 BIO *b;

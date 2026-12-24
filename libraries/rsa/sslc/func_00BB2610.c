@@ -14,6 +14,9 @@ extern int i2d_ASN1_INTEGER(ASN1_STRING *a, unsigned char **pp);
 
 extern int ASN1_object_size(int constructed, int length, int tag);
 
+/* Works out the most bytes a DSA signature by this key can take, from the length of its number q.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2610.c func_00BB2610
 int dsa_size_cb(DSA *r) {
     int ret;

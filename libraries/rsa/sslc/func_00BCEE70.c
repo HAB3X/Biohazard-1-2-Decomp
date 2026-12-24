@@ -26,6 +26,10 @@ extern struct ssl_st {
 
 extern int SSL_state(SSL *ssl);
 
+/* Runs the opening exchange of a secure connection when one is due. Out: 1 when done; 0 or less when it failed or
+   needs more data; -1 with an error noted when the side (client or server) was never set.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCEE70.c func_00BCEE70
 int SSL_do_handshake(SSL *s) {
     int ret = 1;

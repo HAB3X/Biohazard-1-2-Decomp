@@ -16,18 +16,26 @@
 
 extern PK_METH *(*rsa_default_meth_hook)(void);
 
+/* Makes an empty RSA key record with the standard set of methods.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_new
 RSA *RSA_new(void) {
     return RSA_new_meth((*rsa_default_meth_hook)());
 }
 
+/* Sets the function that supplies the standard RSA methods.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_set_default_meth
 void RSA_set_default_meth(PK_METH *(*fn)(void)) {
     rsa_default_meth_hook = fn;
 }
 
 /* ---- accessor eitems ---- */
-/* @bug: it returns 0, success, also when the value is missing.
+/* Fetches one part of an RSA key (the modulus, an exponent, a prime and so on) from the record's list of named
+   values.
+   @bug: it returns 0, success, also when the value is missing.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_get
@@ -55,6 +63,10 @@ int RSA_get(RSA *r, int component, unsigned char **data, int *len) {
     }
 }
 
+/* Gives the length in bytes of an RSA key's modulus, which is the size of everything the key signs or scrambles; 0
+   when it has none.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_size
 int RSA_size(RSA *r) {
     int result = 0;

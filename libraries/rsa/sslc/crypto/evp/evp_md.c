@@ -67,8 +67,8 @@
 #include "ssl/crypto/objects/objects_2.h"
 #include "ssl/crypto/evp/evp_2.h"
 
-/* SSL-C: the EVP_MD_CTX has an allocated md_data buffer (ctx_size bytes) instead of the md union;
- * EVP_DigestInit returns an int and calls the optional init_ex hook of the EVP_MD before init.
+/* Copies a fingerprint sum in mid-work into another working record, so the two can go on separately. Out: 1, or 0 on
+   failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md.c EVP_MD_CTX_copy

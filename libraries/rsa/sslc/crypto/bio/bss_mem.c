@@ -82,12 +82,15 @@ int mem_gets();
 
 extern BIO_METHOD mem_method;
 
+/* Gives the function table of the memory channel: a channel that keeps what is written in memory for later reading.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_s_mem
 BIO_METHOD *BIO_s_mem() {
     return (&mem_method);
 }
 
-/* SSL-C: a memory BIO, without arguments.
+/* Makes a new memory channel. Out: the channel, or nothing.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_new_mem
@@ -100,6 +103,10 @@ BIO *BIO_new_mem() {
     return (ret);
 }
 
+/* Reads from a memory channel: copies bytes out and closes the gap. With nothing to read it answers -1 and marks
+   "try again", unless the channel was told that empty is the end.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_read
 int mem_read(b, out, outl)
 BIO *b;
@@ -133,6 +140,9 @@ int outl;
     return (ret);
 }
 
+/* Reads one line from a memory channel, line end included. Out: its length; 0 when the channel is empty.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_gets
 int mem_gets(bp, buf, size)
 BIO *bp;

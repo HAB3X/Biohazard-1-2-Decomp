@@ -1,3 +1,7 @@
+/* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
+   that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* netdnas and File 2's insdnas: types and prototypes of the DNAS overlay's RSA crypto engine (BSAFE, the part of RCOM
    that SSLeay does not have) and of the DNAS helpers beside it. Where the code is the same as in open-bn's rcom
    reconstruction (rcom-1.1.0 and src/rcom), functions, types and members take its names; each name's evidence is in the

@@ -92,7 +92,7 @@ struct AdxEnc {
 short pflt_get_rsig(PredictFilt *f, int i);
 
 /* Lays one channel's packed block out as bytes. For each sound value: scale its difference to full range, cut it
-   down to 4 bits (rounded, from -8 to 7), note what the player will
+   down to 4 bits (rounded, from -8 to 7), note what the sound player will
    rebuild from it (the 4 bits times the scale, brought to full range again), and pack the 4 bits into the output
    bytes, two values to a byte.
    Games: Both games.

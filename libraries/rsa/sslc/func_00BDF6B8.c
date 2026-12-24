@@ -12,6 +12,10 @@ extern ASN1_OBJECT *OBJ_nid2obj(int n);
 
 extern int X509_NAME_get_text_by_OBJ(X509_NAME *name, ASN1_OBJECT *obj, char *buf, int len);
 
+/* Copies the text of one part of a certificate name, picked by number, into the caller's memory. Out: its length, or
+   -1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF6B8.c func_00BDF6B8
 int X509_NAME_get_text_by_NID(X509_NAME *name, int nid, char *buf, int len) {
     ASN1_OBJECT *obj;

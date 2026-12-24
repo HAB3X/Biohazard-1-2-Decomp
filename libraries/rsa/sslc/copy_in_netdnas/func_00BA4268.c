@@ -67,6 +67,9 @@
 #include "http/bignum.h"
 
 /* likely: BN_num_bits (high; same instructions as nethttp's BN_num_bits; name held: already a symbol of the game) */
+/* Counts the bits a big number really uses; 0 for the value 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4268.c func_00BA4268
 int func_006D4C00(const BIGNUM *number) {
     unsigned long high;

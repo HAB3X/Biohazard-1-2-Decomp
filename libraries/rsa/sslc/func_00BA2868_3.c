@@ -51,6 +51,9 @@ typedef struct bio_st {
 
 extern int mem_write(BIO *b, char *data, int len);
 
+/* Writes a text to a memory channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2868.c func_00BA2868
 int mem_puts(BIO *b, char *str) {
     return mem_write(b, str, strlen_call(str));

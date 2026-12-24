@@ -18,6 +18,9 @@ extern void ASN1_STRING_free(ASN1_STRING *a);
 
 extern void X509_ALGOR_free(X509_ALGOR *a);
 
+/* Frees a signature record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0280.c func_00BE0280
 void X509_SIG_free(X509_SIG *a) {
     if (a == 0) {

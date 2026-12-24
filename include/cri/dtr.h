@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI DTR: moves the data line of an EE-side SJ into an IOP-side SJ by SIF DMA; src/cri/dtr.c. */
 #ifndef DW4_CRI_DTR_H
 #define DW4_CRI_DTR_H

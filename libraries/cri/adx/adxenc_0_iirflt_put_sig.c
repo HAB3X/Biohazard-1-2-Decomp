@@ -15,7 +15,7 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Rebuilds one sound value the way the player will: the guess from the last two rebuilt values plus the stored
+/* Rebuilds one sound value the way the sound player will: the guess from the last two rebuilt values plus the stored
    difference, kept within the 16-bit range, and remembered as the newest. In: `state`, the worker; `input`, the
    difference. Out: the rebuilt value.
    Games: Both games.

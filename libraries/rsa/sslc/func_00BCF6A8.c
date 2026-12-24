@@ -56,6 +56,10 @@ extern int ssl_cert_type(X509 *x, EVP_PKEY *pkey);
 
 extern void SSLCERT_reference_inc(X509 *);
 
+/* Files a certificate in a side's record under the kind of its key; a private key already there that does not fit it
+   is dropped. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF6A8.c func_00BCF6A8
 int ssl_set_cert(CERT *c, X509 *x) {
     EVP_PKEY *pkey;

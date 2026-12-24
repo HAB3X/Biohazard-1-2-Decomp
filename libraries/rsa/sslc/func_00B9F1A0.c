@@ -7,6 +7,9 @@
 
 extern void asn1_put_length(unsigned char **pp, int length);
 
+/* Writes the head of a packed item: kind number, class, whether it holds other items, and length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F1A0.c func_00B9F1A0
 void ASN1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass) {
     unsigned char *p = *pp;

@@ -81,6 +81,10 @@ extern void lh_free(LHASH *table);
 
 void cleanup(X509_OBJECT *object);
 
+/* Lets go of a store of trusted certificates: counts one user out and, when nobody is left, shuts down and frees its
+   look-ups, its table of certificates and its extra data.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD458.c func_00BDD498
 void X509_STORE_free(X509_STORE *store) {
     int i;

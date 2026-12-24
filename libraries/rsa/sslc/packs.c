@@ -10,6 +10,9 @@ typedef struct {
     /* 0x00 */ int nid;
 } EVP_CIPHER;
 
+/* Gives a scrambling method's number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x003362E0
 // src: MH1-SYM dnas_net 0x00A2AD28
 int EVP_CIPHER_nid(const EVP_CIPHER *cipher) {

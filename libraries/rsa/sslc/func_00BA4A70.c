@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Compares two big numbers ignoring signs. Out: 1, 0 or -1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4A70.c func_00BA4A70
 int BN_ucmp(BIGNUM *a, BIGNUM *b) {
     int i;

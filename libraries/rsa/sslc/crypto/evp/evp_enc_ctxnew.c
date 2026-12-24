@@ -65,8 +65,7 @@
 #include "ssl/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 
-/* SSL-C: the EVP_CIPHER_CTX has an allocated cipher_data buffer instead of the union c, which
- * init, new, free and cleanup manage.
+/* Makes an empty scrambling working record. Out: the record, or nothing with an error noted.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_ctxnew.c EVP_CIPHER_CTX_new

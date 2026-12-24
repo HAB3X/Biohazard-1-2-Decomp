@@ -69,6 +69,10 @@ extern void *memcpy(void *dest, const void *source, size_t size);
 
 /* likely: d2i_ASN1_bytes (high; same instructions as nethttp's d2i_ASN1_bytes; name held: already a symbol of the
    game) */
+/* Reads one packed text or byte-string value of an expected kind into a string record, making the record if none is
+   given, and moves the caller's read position past it. Out: the record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D240.c func_00B9D240
 ASN1_STRING *func_006CDDB0(ASN1_STRING **out, unsigned char **input, long length, int expectedTag, int expectedClass) {
     ASN1_STRING *ret = 0;

@@ -36,7 +36,7 @@ void adxt_trap_entry_lps(void *obj) {
     ADXSJD_EntryTrapFunc(sjd, adxt_trap_entry, adxt);
 }
 
-/* Runs when a player's file reader reaches the disc block where the loop ends. With looping on, the reader jumps
+/* Runs when a sound player's file reader reaches the disc block where the loop ends. With looping on, the reader jumps
    back to the block where the loop starts; with it off, the reader is left to run on to the end of the file.
    Games: Both games.
    Versions: Japanese. */
@@ -59,7 +59,7 @@ void adxt_eos_entry(void *obj) {
     }
 }
 
-/* Sets the left-right position of a player's one or two channels, from the position the game set and the one the
+/* Sets the left-right position of a sound player's one or two channels, from the position the game set and the one the
    sound's header asks for (-128 stands for "not set"). Both set: their sum. One set: that one. Neither: the middle
    for mono, far left and far right for stereo.
    Games: Both games.
@@ -136,7 +136,8 @@ void adxt_set_outpan(AdxtObj *adxt) {
     }
 }
 
-/* Runs when a player in "end to end" mode reaches the end of one file's sound. It steps over the end block of that
+/* Runs when a sound player in "end to end" mode reaches the end of one file's sound. It steps over the end block of
+   that
    file and the header of the next, which may lie across two pieces of the input ring, and restarts the decoder on
    the next file, so the sound carries on without a gap.
    Games: Both games.
@@ -221,8 +222,8 @@ extern char D_0021D3C8[]; /* "E02080842 ADXT_ExecHndl: parameter error" */
 extern int adxt_dbg_nch;
 extern int adxt_dbg_ndt;
 
-/* A player's "reading the header" stage, run each round until the sound's header has been read. It then sets
-   everything up from the header and moves the player on to "getting ready". In: `adxt`, the player.
+/* A sound player's "reading the header" stage, run each round until the sound's header has been read. It then sets
+   everything up from the header and moves the sound player on to "getting ready". In: `adxt`, the sound player.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_decinfo
@@ -261,7 +262,7 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
         return;
     }
 
-    /* Step 3. A sound with more channels than the player was made for cannot be played: report it and stop. */
+    /* Step 3. A sound with more channels than the sound player was made for cannot be played: report it and stop. */
     num_chan = ADXSJD_GetNumChan(sjd);
 
     if (adxt->maxnch < num_chan) {
@@ -351,8 +352,9 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
     adxt->stat = ADXT_STAT_PREP;
 }
 
-/* A player's "getting ready" stage. Sound is unpacked ahead until enough is waiting (or the whole sound is
-   unpacked); then the player is marked ready and, unless told to wait, starts sounding and moves on to "playing". A
+/* A sound player's "getting ready" stage. Sound is unpacked ahead until enough is waiting (or the whole sound is
+   unpacked); then the sound player is marked ready and, unless told to wait, starts sounding and moves on to
+      "playing". A
    sound so short that it is already fully unpacked gets silence added after it, so the output has enough to start
    on.
    Games: Both games.
@@ -397,8 +399,9 @@ void adxt_stat_prep(AdxtObj *adxt) {
     }
 }
 
-/* A player's "playing" stage. It only watches for the end: once the decoder has finished and every channel's waiting
-   sound has nearly run out, the player moves on to "finishing".
+/* A sound player's "playing" stage. It only watches for the end: once the decoder has finished and every channel's
+   waiting
+   sound has nearly run out, the sound player moves on to "finishing".
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_playing
@@ -428,9 +431,10 @@ void adxt_stat_playing(AdxtObj *adxt) {
     }
 }
 
-/* A player's "finishing" stage. The sound output still holds the last of the sound, so each round silence is fed in
+/* A sound player's "finishing" stage. The sound output still holds the last of the sound, so each round silence is
+   fed in
    behind it to push it out. Once more silence has gone in than there was sound waiting, the output is stopped and
-   the player is marked "ended".
+   the sound player is marked "ended".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_decend
@@ -480,14 +484,15 @@ void adxt_stat_decend(AdxtObj *adxt) {
     }
 }
 
-/* A player's "ended" stage: nothing is left to do.
+/* A sound player's "ended" stage: nothing is left to do.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_playend
 void adxt_stat_playend(AdxtObj *adxt) {
 }
 
-/* Starts a player's sound again from the beginning after a fault: stops the output, decoder and file reader, empties
+/* Starts a sound player's sound again from the beginning after a fault: stops the output, decoder and file reader,
+   empties
    every pipe, and starts the reader and decoder afresh.
    Games: Both games.
    Versions: Japanese. */
@@ -516,8 +521,8 @@ void adxt_RcvrReplay(AdxtObj *adxt) {
     ADXCRS_Unlock();
 }
 
-/* Watches a player for trouble, once a round. Two faults are looked for, and what happens next depends on the
-   player's recovery setting (nothing, stop, or play again from the start). In: `adxt`, the player.
+/* Watches a sound player for trouble, once a round. Two faults are looked for, and what happens next depends on the
+   player's recovery setting (nothing, stop, or play again from the start). In: `adxt`, the sound player.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecErrChk
@@ -528,7 +533,7 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
 
     stat = adxt->stat;
     /* Check 1. While playing, the decoder's position has not moved for 5 seconds' worth of rounds: a decoding fault.
-       The player is stopped (for both the "stop" and "play again" settings). */
+       The sound player is stopped (for both the "stop" and "play again" settings). */
     if (stat == ADXT_STAT_PLAYING && adxt->pause_flag == 0 && ADXSJD_GetStat(adxt->sjd) != stat) {
         pos = ADXSJD_GetDecNumSmpl(adxt->sjd);
         if (adxt->edecpos == pos) {
@@ -553,7 +558,7 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
         adxt->edeccnt = 0;
     }
     /* Check 2. The input has stayed almost empty (under 64 bytes) for 5 seconds while playing, or 20 seconds before:
-       the data is not arriving. The player is stopped or started again, by its setting. */
+       the data is not arriving. The sound player is stopped or started again, by its setting. */
     if (stat >= ADXT_STAT_DECINFO && stat <= ADXT_STAT_PLAYING && adxt->pause_flag == 0
         && ADXSJD_GetStat(adxt->sjd) != ADXSJD_STAT_DECEND) {
         n = (adxt->sji != 0) ? adxt->sji->vtbl->getNumData(adxt->sji, SJ_LIN_DATA) : 0;
@@ -599,7 +604,7 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
     }
 }
 
-/* Marks a player as failed when its file reader or its file queue reports a disc read that could not be done.
+/* Marks a sound player as failed when its file reader or its file queue reports a disc read that could not be done.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecRdErrChk
@@ -614,7 +619,8 @@ void ADXT_ExecRdErrChk(AdxtObj *adxt) {
     }
 }
 
-/* Says whether a disc read is under way for a player right now, through its own file reader or its file queue's; 0
+/* Says whether a disc read is under way for a sound player right now, through its own file reader or its file
+   queue's; 0
    when it has neither.
    Games: Both games.
    Versions: Japanese. */
@@ -635,7 +641,8 @@ int ADXT_GetStatRead(AdxtObj *adxt) {
     return ADXSTM_GetReadFlg(adxt->stm);
 }
 
-/* Does one round of work for a player: runs the function for its present stage, then checks for a finished read and
+/* Does one round of work for a sound player: runs the function for its present stage, then checks for a finished
+   read and
    for read errors.
    Games: Both games.
    Versions: Japanese. */

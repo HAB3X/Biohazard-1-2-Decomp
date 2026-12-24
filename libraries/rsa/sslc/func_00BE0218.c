@@ -41,6 +41,9 @@ typedef struct X509_algor_st {
     ASN1_TYPE *parameter;
 } X509_ALGOR;
 
+/* Makes an empty method record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0218.c func_00BE0218
 X509_ALGOR *X509_ALGOR_new() {
     X509_ALGOR *ret = (void *)0;

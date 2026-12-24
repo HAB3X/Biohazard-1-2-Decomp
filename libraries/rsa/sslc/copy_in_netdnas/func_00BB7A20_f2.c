@@ -16,7 +16,9 @@ extern void *func_006E0128(size_t size);            /* likely Malloc */
 extern void func_006E0178(void *memory);            /* likely Free */
 
 /* @bug: the new entry is not freed when the table's insert fails. */
-/* likely: OBJ_NAME_add (high; the same bytes' shape as File 1's func_006E7A10, SSLeay's o_names.c function)
+/* Adds a name to the library's table of named methods, replacing an older entry of the same name and kind. Out: 1,
+   or 0 on failure.
+   likely: OBJ_NAME_add (high; the same bytes' shape as File 1's func_006E7A10, SSLeay's o_names.c function)
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB7A20.c func_00BB7A20

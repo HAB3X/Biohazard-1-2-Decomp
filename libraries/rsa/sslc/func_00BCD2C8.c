@@ -14,6 +14,10 @@ extern void *R_rand_get_default(void);
 extern void EVP_OBJ_cleanup(void), R_rand_free(void *), OBJ_NAME_cleanup(s32), OBJ_cleanup(void),
     SSLCERT_STORE_CTX_cleanup_ex_data(void), SSL_feature_reset(void), ERR_remove_state(s32), ERR_free_strings(void);
 
+/* Shuts the secure-connection library down: empties the method tables, the random-number source and the error lists.
+   Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD2C8.c func_00BCD2C8
 s32 SSL_library_cleanup(void) {
     EVP_OBJ_cleanup();

@@ -53,7 +53,10 @@ extern void SSL_SESSION_free(SSL_SESSION *ss);
 
 extern void SSL_SESSION_list_add(SSL_CTX *ctx, SSL_SESSION *s);
 
-/* @bug: while the cache is over its size and session_cache_tail is null, the loop never ends.
+/* Adds a session to the settings record's store of saved sessions, so a later connection can pick it up. An older
+   session with the same identity is replaced, and the oldest are dropped when the store is over its limit. Out: 1
+   when added.
+   @bug: while the cache is over its size and session_cache_tail is null, the loop never ends.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8D10.c func_00BD8D10

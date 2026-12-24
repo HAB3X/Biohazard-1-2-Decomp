@@ -9,7 +9,7 @@
 
 extern char E02080819_ADXT_GetSfreq_parameter_error[];
 
-/* Gives the sampling rate of a player's sound; 0 before the header has been read; -1 with an error report when no
+/* Gives the sampling rate of a sound player's sound; 0 before the header has been read; -1 with an error report when no
    player is given.
    Games: Both games.
    Versions: Japanese. */

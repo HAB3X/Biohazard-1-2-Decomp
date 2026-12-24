@@ -84,10 +84,8 @@ const char D_0071F850[] = "%c%02d:%02d";
 
 const char D_0071F860[] = "Bad time value";
 
-/* SSL-C 2.1.0 build: of this file only ASN1_UTCTIME_print is compiled.
- * X509_print_fp, X509_print, ASN1_STRING_print and X509_NAME_print are not
- * in the binary, and neither are their literals: in .rodata the months of
- * ASN1_UTCTIME_print follow the __FILE__ of x_exten.c directly.
+/* Writes a short date-and-time value to a data channel in a readable form, such as "Jan  5 12:00:00 2004 GMT". Out:
+   1; 0 for a bad value (it writes "Bad time value") or a failed write.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/t_x509.c ASN1_UTCTIME_print

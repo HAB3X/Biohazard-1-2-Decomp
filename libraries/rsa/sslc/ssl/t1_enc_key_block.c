@@ -69,6 +69,10 @@
 
 int tls1_PRF();
 
+/* TLS: stretches the master secret into the key material, with the label "key expansion" and both sides' random
+   bytes. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_generate_key_block
 int tls1_generate_key_block(s, km, tmp, num)
 SSL *s;

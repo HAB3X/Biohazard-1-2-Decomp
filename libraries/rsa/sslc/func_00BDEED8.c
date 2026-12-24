@@ -73,7 +73,8 @@ extern int xem_cmp(const void *, const void *);
 
 extern int sk_push(STACK *stack, void *item);
 
-/* @bug: only the identifier and the two types are copied; the copy's callbacks are left uninitialised.
+/* Registers a handling record for one kind of certificate extra. Out: 1, or 0 with an error noted.
+   @bug: only the identifier and the two types are copied; the copy's callbacks are left uninitialised.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEED8.c func_00BDEED8

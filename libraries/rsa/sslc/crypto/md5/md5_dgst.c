@@ -79,7 +79,7 @@ extern int D_0071C3A8[];            /* 1: its first byte tells the byte order */
 
 void md5_block_small(Md5Ctx *c, unsigned int *block);
 
-/* Starts an MD5 context: the four starting words, no length, no held bytes.
+/* Starts an MD5 fingerprint sum: the four fixed starting numbers, nothing counted, nothing held.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Init
@@ -94,7 +94,8 @@ void MD5_Init(Md5Ctx *c) {
     memset(c->data, 0, 64);
 }
 
-/* Hashes `len` more bytes: fills and hashes the held block first, then whole blocks, and keeps the rest.
+/* Feeds more data into an MD5 sum: fills and works through the held block first, then whole 64-byte blocks, and
+   keeps the rest.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
@@ -139,8 +140,7 @@ void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
 
 #define ROTATE(a, n) (((a) << (n)) | (((a) & 0xffffffff) >> (32 - (n))))
 
-/* The 64 steps of MD5 over one block, with the constants and message order from tables. The four values turn
-   through a 64-bit temporary (SSLeay's ULONG), which is why each step ends by cutting the new b back to 32 bits.
+/* The heart of MD5: stirs one 64-byte block into the four running numbers in 64 steps.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: BEHAVIOUR body: SSL-C's small MD5 block function is not in the reference sources; written from the game's code
@@ -257,7 +257,7 @@ void md5_block_small(Md5Ctx *ctx, unsigned int *block) {
      *((out)++) = (unsigned char)(((word) >> 16) & 0xff),       \
      *((out)++) = (unsigned char)(((word) >> 24) & 0xff))
 
-/* Pads the message, appends its length in bits, writes the 16 byte digest to md and empties the buffer.
+/* Finishes an MD5 sum: adds the closing filling and the length, writes the 16-byte fingerprint and wipes the record.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void MD5_Final(unsigned char *md, Md5Ctx *c) {
@@ -306,7 +306,7 @@ void MD5_Final(unsigned char *md, Md5Ctx *c) {
      l |= (((unsigned int)(*((c)++))) << 16),       \
      l |= (((unsigned int)(*((c)++))) << 24))
 
-/* Hashes one 64 byte block given as bytes.
+/* Stirs one 64-byte block, given as bytes, into an MD5 sum.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Transform

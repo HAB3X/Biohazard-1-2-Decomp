@@ -31,6 +31,9 @@ extern void CRYPTO_new_ex_data(s32, s32, s32);
 
 extern s32 D_00719AB8;
 
+/* Sets a chain-checking record up with the store, the certificate to check and the others that came with it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDAE8.c func_00BDDAE8
 void X509_STORE_CTX_init(s32 ctx, s32 store, s32 cert, s32 untrusted) {
     s32 *exData;

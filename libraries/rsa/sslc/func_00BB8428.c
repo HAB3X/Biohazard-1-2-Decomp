@@ -52,6 +52,9 @@ extern LHASH *added;
 
 extern int ln_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp);
 
+/* Finds a method's number by its long name. Out: the number, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8428.c func_00BB8428
 int OBJ_ln2nid(char *s) {
     ASN1_OBJECT o;

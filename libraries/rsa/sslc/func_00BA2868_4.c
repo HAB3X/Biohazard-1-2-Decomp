@@ -51,6 +51,9 @@ typedef struct bio_st {
 
 extern int sock_write(BIO *b, char *data, int len);
 
+/* Writes a text to a network channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2868.c func_00BA2868
 int sock_puts(BIO *b, char *str) {
     return sock_write(b, str, strlen_call(str));

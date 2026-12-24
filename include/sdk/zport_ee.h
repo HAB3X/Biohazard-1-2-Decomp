@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* <zport_ee.h>: what the port's C stands on where the PS2 source has inline assembly (the port's
  * M1, docs/native-port-scope.md sections 1.3, 9, 10). Reached through <zport.h> only when Z_PORT
  * is set: the PS2 build never reads this file. Each asm site in the tree is

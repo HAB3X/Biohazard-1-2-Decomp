@@ -126,7 +126,9 @@ extern void SSL_EVP_PKEY_reference_inc(void);
 
 extern void X509_get_version(void);
 
-/* @bug: slot 0x38 (X509_get_version) is one SSLCERT_set_field does not store, so SSLCERT_get_version never has a
+/* Fills the certificate function table with the library's own certificate functions. The game calls it once while
+   starting the secure-connection library. Out: 1.
+   @bug: slot 0x38 (X509_get_version) is one SSLCERT_set_field does not store, so SSLCERT_get_version never has a
    function.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

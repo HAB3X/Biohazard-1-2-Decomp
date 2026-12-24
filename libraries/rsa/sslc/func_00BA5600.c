@@ -21,6 +21,10 @@ typedef struct bn_mont_ctx_st {
 
 extern void BN_MONT_CTX_init(BN_MONT_CTX *ctx);
 
+/* Makes an empty record for the Montgomery speed-up (a way of doing many multiply-and-take-remainder steps quickly).
+   Out: the record, or nothing when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5600.c func_00BA5600
 BN_MONT_CTX *BN_MONT_CTX_new() {
     BN_MONT_CTX *ret;

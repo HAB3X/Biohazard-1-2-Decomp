@@ -10,6 +10,9 @@
 
 extern char *sk_delete(STACK *st, int loc);
 
+/* Takes the first entry off a list. Out: the entry, or nothing for an empty list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9ED8.c func_00BD9ED8
 char *sk_shift(STACK *st) {
     if (st == 0) {

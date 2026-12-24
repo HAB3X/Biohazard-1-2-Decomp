@@ -9,7 +9,7 @@
 
 extern char E02080844_ADXT_ClearErrCode_parameter_error[];
 
-/* Clears a player's error and the counts behind it. A missing player is reported as an error.
+/* Clears a sound player's error and the counts behind it. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_ClearErrCode

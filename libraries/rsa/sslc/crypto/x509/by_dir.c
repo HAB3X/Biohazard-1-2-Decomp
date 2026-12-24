@@ -23,6 +23,9 @@
 
 extern X509_LOOKUP_METHOD D_00715450;
 
+/* Gives the function table for finding trusted certificates in a folder of files.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/by_dir.c X509_LOOKUP_hash_dir
 X509_LOOKUP_METHOD *X509_LOOKUP_hash_dir() {
     return (&D_00715450);

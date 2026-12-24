@@ -15,6 +15,10 @@
 extern unsigned char D_00756010[65];
 
 /* likely: EVP_EncodeBlock (high; SSLeay's encode.c function with its alphabet in D_00756010) */
+/* Turns bytes into base-64 text (the 64-character alphabet used to carry bytes as text), three bytes to four
+   characters, with "=" filling at the end. Out: the number of characters.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2CE8.c func_00BB2CE8
 int func_006E31B0(unsigned char *t, unsigned char *f, int dlen) {
     int i;

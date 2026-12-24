@@ -10,6 +10,9 @@
 
 extern char *sk_delete(STACK *st, int loc);
 
+/* Takes the certificate extra at a given place out of its list. Out: the extra, or nothing for a bad place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE920.c func_00BDE920
 X509_EXTENSION *X509v3_delete_ext(STACK *x, int loc) {
     X509_EXTENSION *ret;

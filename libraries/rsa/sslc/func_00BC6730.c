@@ -28,6 +28,10 @@ M2C_UNK R_free(void *);
 
 extern char D_0071D7A8[];
 
+/* Lets go of an RSA key record: counts one user out and, when nobody is left, frees its working record, its list of
+   values and itself.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6730.c func_00BC6730
 void RSA_free(void *rsa) {
     s32 pkCtx;

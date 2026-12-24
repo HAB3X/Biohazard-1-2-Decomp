@@ -10,6 +10,9 @@
 
 M2C_UNK PK_CTX_free(s32);
 
+/* Frees a working record's RSA data. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE248.c func_00BAE248
 s32 crypto_sslc_rsa_ctx_final(SslcCryptoCtx *ctx) {
     s32 pkCtx;

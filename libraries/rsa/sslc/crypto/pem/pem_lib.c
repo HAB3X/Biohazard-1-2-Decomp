@@ -154,6 +154,11 @@ extern char D_0071D390[];
 
 extern char D_0071D3A0[];
 
+/* Reads the heading lines of a text-armoured file that say its contents are scrambled, and sets an unscrambling
+   record up from them (the method and the starting value). Out: 1 (also when the file is not scrambled), or 0 with
+   an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib.c PEM_get_EVP_CIPHER_CTX
 #line 140
 

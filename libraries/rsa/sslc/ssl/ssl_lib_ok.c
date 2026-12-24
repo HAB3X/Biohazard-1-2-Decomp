@@ -67,6 +67,9 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* An entry for function tables where the step always succeeds. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ok.c ssl_ok
 int ssl_ok(s)
 SSL *s;

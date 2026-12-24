@@ -10,6 +10,9 @@
 
 extern s32 CRYPTO_set_ex_data(void *, s32, s8 *);
 
+/* Stores a value in an extra-data slot of a chain-checking record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDA58.c func_00BDDA58
 s32 X509_STORE_CTX_set_ex_data(s32 context, s32 index, s8 *value) {
     return CRYPTO_set_ex_data((context + 0x2C), index, value);

@@ -84,6 +84,9 @@ int pid_cmp();
 
 #endif
 
+/* Works out the look-up number of an error list from its job's number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_hash
 unsigned long pid_hash(a)
 ERR_STATE *a;
@@ -91,6 +94,9 @@ ERR_STATE *a;
     return (a->pid * 13);
 }
 
+/* Compares two error lists by their jobs' numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_getst.c pid_cmp
 int pid_cmp(a, b)
 ERR_STATE *a, *b;

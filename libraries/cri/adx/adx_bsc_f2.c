@@ -26,7 +26,7 @@ SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
     return stm->sj;
 }
 
-/* Gives the decoding position set earlier on a sound decoder.
+/* Gives a sound decoder's current position in the sound. It can be set, and it moves on as sound is unpacked.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454D4

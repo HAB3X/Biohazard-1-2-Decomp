@@ -70,6 +70,10 @@
 
 /* likely: ERR_put_error (high; same instructions as nethttp's ERR_put_error; name held: already a symbol of the
    game) */
+/* Adds an error to the running job's error list: which part of the library, which function, what went wrong, and
+   where in the source. The list holds the last few errors; the oldest drops off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3380.c func_00BB3380
 void func_006E3848(int library, int function, int reason, char *file, int line) {
     ERR_STATE *state;

@@ -32,7 +32,9 @@ extern void func_006DCCD0(void *store);                                       /*
 extern void func_00708FB8(SSL_CTX *ctx, int time);                            /* likely SSL_CTX_flush_sessions */
 extern char D_00777F50[];                                                     /* "./ssl/../ssl/ssl_lib.c" */
 
-/* likely: SSL_CTX_free (high; SSLeay's ssl_lib.c function: counted release, flush sessions, then each owned member)
+/* Lets go of a secure-connection settings record (the shared settings connections are made from): counts one user
+   out and, when nobody is left, frees its saved sessions, certificate store, lists and keys.
+   likely: SSL_CTX_free (high; SSLeay's ssl_lib.c function: counted release, flush sessions, then each owned member)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720

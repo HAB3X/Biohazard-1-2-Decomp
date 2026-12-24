@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_00720510[];
 
+/* Counts one more user of a key record. The secure-connection layer does all its certificate work through a table of
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Does
+   nothing when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BABFF8.c func_00BABFF8
 void SSLCERT_PKEY_reference_inc(EVP_PKEY *key) {
     typedef s32 (*Operation)(EVP_PKEY *key);

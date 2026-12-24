@@ -9,6 +9,11 @@
 
 extern int asn1_get_length(unsigned char **pp, int *inf, long *rl, int max);
 
+/* Reads the head of a packed item: its kind number, its class and its length, and moves the read position to its
+   contents. Out: marks saying whether it holds other items and whether its length is open-ended; 0x80 with an error
+   noted when the head is bad or the item runs past the data.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EFB0.c func_00B9EFB0
 int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pclass, long omax) {
     int i;

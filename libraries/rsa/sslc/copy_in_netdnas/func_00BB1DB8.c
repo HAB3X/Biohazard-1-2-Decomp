@@ -10,7 +10,8 @@ extern SslcDh *func_006E1D98(void *method);                           /* DH_new_
 extern void *func_006EFBE8(void *to, void *from, u32 group);          /* R_EITEMS_dup */
 extern s32 func_006EFFB0(void *eitems, u32 group, s32 key, s32 type); /* R_EITEMS_delete */
 
-/* likely: DH_params_dup (high; same instructions as nethttp's DH_params_dup; name held: already a symbol of the
+/* Makes a copy of a Diffie-Hellman key record with all its named values. Out: the copy, or 0 on failure.
+   likely: DH_params_dup (high; same instructions as nethttp's DH_params_dup; name held: already a symbol of the
    game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

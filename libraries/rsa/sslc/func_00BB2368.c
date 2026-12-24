@@ -32,6 +32,10 @@ M2C_UNK R_free(void *);
 
 extern char D_0071C160[];
 
+/* The real work of freeing a DSA key record: counts one user out and, when nobody is left, wipes and frees every
+   number in it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2368.c func_00BB2368
 void DSA_free_internal(void *dsa) {
     s32 p;

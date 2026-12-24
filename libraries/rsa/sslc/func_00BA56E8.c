@@ -74,6 +74,9 @@
 
 extern void bn_mul_normal(unsigned long *out, unsigned long *a, int aWords, unsigned long *b, int bWords);
 
+/* Multiplies two big numbers. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA56E8.c func_00BA56E8
 int BN_mul(BIGNUM *result, BIGNUM *a, BIGNUM *b, BN_CTX *ctx) {
     BIGNUM *work;

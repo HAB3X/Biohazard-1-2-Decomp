@@ -18,7 +18,9 @@
 extern void func_006EA7E0(EVP_PKEY *pkey); /* likely EVP_PKEY_free_it */
 extern char D_007770E0[];                  /* "./evp/../evp/p_lib.c" */
 
-/* likely: EVP_PKEY_free (high; counted release in p_lib.c under the EVP_PKEY lock; references at 0x8 as in SSLeay)
+/* Lets go of a key record. Counts one user of the record out (with the library's lock held) and frees the record
+   when nobody is left.
+   likely: EVP_PKEY_free (high; counted release in p_lib.c under the EVP_PKEY lock; references at 0x8 as in SSLeay)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA788.c func_00BBA788

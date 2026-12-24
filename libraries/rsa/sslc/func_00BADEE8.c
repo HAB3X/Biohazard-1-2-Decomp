@@ -10,6 +10,9 @@
 
 M2C_UNK EVP_CIPHER_CTX_free(s32);
 
+/* Frees a working record's scrambling data. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BADEE8.c func_00BADEE8
 s32 crypto_sslc_cipher_ctx_final(SslcCryptoCtx *ctx) {
     s32 cipherCtx;

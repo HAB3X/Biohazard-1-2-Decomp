@@ -10,6 +10,9 @@
 
 extern size_t Libc_Fwrite(const void *, size_t _size, size_t _n, FILE *);
 
+/* Writes bytes to a file channel's file. Out: the number written, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA93A8.c func_00BA93A8
 int file_write(BIO *b, char *in, int inl) {
     int ret = 0;

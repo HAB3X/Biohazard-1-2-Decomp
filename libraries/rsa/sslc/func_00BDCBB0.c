@@ -43,6 +43,10 @@ typedef struct X509_name_st {
     unsigned char reserved_0008[16];
 } X509_NAME;
 
+/* Compares two certificate names part by part: number of parts, then each part's text, grouping and kind. Out: 0
+   when the same.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCBB0.c func_00BDCBB0
 int X509_NAME_cmp(X509_NAME *a, X509_NAME *b) {
     int i;

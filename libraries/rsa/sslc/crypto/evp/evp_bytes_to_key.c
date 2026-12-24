@@ -70,8 +70,8 @@
 #ifdef NO_DES
 #endif
 
-/* SSL-C: c is an EVP_MD_CTX allocated with EVP_MD_CTX_new, and the result of EVP_DigestInit is
- * checked on every pass (on failure c is freed and 0 returned). The final memset clears 20 bytes.
+/* Stretches a password into a key and a starting value for a scrambling method, by fingerprinting it (with an
+   optional salt) `count` times and as many rounds as needed. Out: the key's length, or 0 on failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_bytes_to_key.c EVP_BytesToKey

@@ -8,6 +8,10 @@
 
 #include "nethttp/sslc/err.h"
 
+/* Reads a starting value written as hexadecimal text from a heading line. Out: 1, or 0 with an error noted on a bad
+   character.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBB3D0.c func_00BBB3D0
 int load_iv(unsigned char **fromp, unsigned char *to, int num) {
     int v;

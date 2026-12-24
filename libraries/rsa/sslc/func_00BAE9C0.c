@@ -56,6 +56,10 @@ extern int asn1_Finish(ASN1_CTX *c);
 
 extern int asn1_GetSequence(ASN1_CTX *c, long *length);
 
+/* Reads a packed DSA private key (a version number, the three shared numbers, the public and the private number)
+   into a DSA record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE9C0.c func_00BAE9C0
 DSA *d2i_DSAPrivateKey(DSA **a, unsigned char **pp, long length) {
     int i = 130;

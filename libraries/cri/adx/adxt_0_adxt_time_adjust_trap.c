@@ -10,7 +10,7 @@
 
 extern int adxt_time_resync_cnt;
 
-/* Counts a correction of a player's playing time. A developers' counter.
+/* Counts a correction of a sound player's playing time. A developers' counter.
    Games: Both games; File 2 also has its own copy in adx_tlk_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_time_adjust_trap

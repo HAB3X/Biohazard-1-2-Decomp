@@ -67,6 +67,9 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Gives the number of the protocol version a connection speaks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_version
 int SSL_version(s)
 SSL *s;
@@ -89,6 +92,9 @@ void (*SSL_get_alert_info_cb_arg(ssl))() SSL *ssl;
     return (ssl->info_callback);
 }
 
+/* Gives the value handed to the program's own function stored on a connection.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb_arg
 char *SSL_get_app_data_cb_arg(s)
 SSL *s;

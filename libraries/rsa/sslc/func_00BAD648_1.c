@@ -9,6 +9,9 @@
 
 extern void *memset(void *dst, s32 value, u32 length);
 
+/* Second half of the "no key agreement" method: writes 256 zero bytes. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD648.c func_00BAD648
 s32 crypto_sslc_null_key_exch_phase_2(void *context, const void *input, u32 length, void *out, u32 *outSize) {
     if (!memset(out, 0, 256)) {

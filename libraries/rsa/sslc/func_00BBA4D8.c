@@ -10,6 +10,10 @@
 
 extern int BN_cmp(BIGNUM *a, BIGNUM *b);
 
+/* Compares the shared numbers of two DSA keys. Out: 0 when the same, 1 when different, -1 when the keys are not both
+   DSA.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA4D8.c func_00BBA4D8
 int EVP_PKEY_cmp_parameters(EVP_PKEY *a, EVP_PKEY *b) {
     if ((a->type == 116) && (b->type == 116)) {

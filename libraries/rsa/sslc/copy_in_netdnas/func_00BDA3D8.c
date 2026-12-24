@@ -67,7 +67,10 @@
 extern s32 func_00709E28(const EVP_MD *digest, const u8 *secret, s32 secretLength, const u8 *seed, s32 seedLength,
                          u8 *out, s32 outputLength); /* tls1_P_hash */
 
-/* likely: tls1_PRF (high; same instructions as nethttp's tls1_PRF; name held: already a symbol of the game)
+/* The key-stretching sum of the TLS 1.0 protocol: splits the secret in two halves, stretches one with MD5 and one
+   with SHA-1 over the same seed, and mixes the two results. All the keys of a connection come from it. Out: 1, or 0
+   on failure.
+   likely: tls1_PRF (high; same instructions as nethttp's tls1_PRF; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDA3D8.c func_00BDA3D8

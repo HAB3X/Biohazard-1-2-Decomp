@@ -14,6 +14,9 @@ M2C_UNK BIO_int_ctrl(s32, M2C_UNK, s32, s32);
 
 extern s32 *BIO_s_socket(void);
 
+/* Makes a network channel around an open connection. Out: the channel, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA170.c func_00BAA170
 s32 BIO_new_socket(s32 socket, s32 closeFlag) {
     s32 bio;

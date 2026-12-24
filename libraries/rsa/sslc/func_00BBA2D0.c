@@ -12,6 +12,9 @@ extern int RSA_size(RSA *);
 
 extern int DSA_size(DSA *);
 
+/* Gives the most bytes a signature by this key can take; 0 for no key or another kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA2D0.c func_00BBA2D0
 int EVP_PKEY_size(EVP_PKEY *pkey) {
     if (pkey == 0) {

@@ -20,7 +20,9 @@ extern void func_006EDD20(void *context); /* likely PK_CTX_free */
 extern void func_006EFD58(void *items);   /* likely R_EITEMS_free */
 extern char D_00775FC0[]; /* "./pubkey/dh/../../pubkey/dh/dh_meth.c" */
 
-/* likely: DH_free (high; dh_meth.c line 0x70 and lock 0x17, as DH_free in ref/sslc-2.1.0 (open-bn's reconstruction of
+/* Lets go of a Diffie-Hellman key record. Counts one user of the record out (with the library's lock held) and frees
+   the record when nobody is left.
+   likely: DH_free (high; dh_meth.c line 0x70 and lock 0x17, as DH_free in ref/sslc-2.1.0 (open-bn's reconstruction of
    this library), and func_006FD3A0 frees its temporary DH keys with it)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

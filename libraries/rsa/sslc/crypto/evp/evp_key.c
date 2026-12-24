@@ -76,7 +76,7 @@ extern char prompt_string[80];
 #ifdef NO_DES
 #endif
 
-/* should be init to zeros.
+/* Sets the text shown when the library asks for a password; nothing clears it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_set_pw_prompt
@@ -89,6 +89,9 @@ void EVP_set_pw_prompt(prompt) char *prompt;
     }
 }
 
+/* Gives the text shown when the library asks for a password, or nothing when none is set.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_get_pw_prompt
 char *EVP_get_pw_prompt() {
     if (prompt_string[0] == '\0') {

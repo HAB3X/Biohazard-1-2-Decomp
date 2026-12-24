@@ -67,6 +67,9 @@
 #include "ssl/crypto/asn1/asn1_2.h"
 #include "ssl/crypto/asn1/asn1_mac_2.h"
 
+/* Makes an empty string record of the byte-string kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/asn1_lib_octnew.c ASN1_STRING_new
 ASN1_STRING *ASN1_STRING_new() {
     return (ASN1_STRING_type_new(V_ASN1_OCTET_STRING));

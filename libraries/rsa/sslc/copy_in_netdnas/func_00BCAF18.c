@@ -71,6 +71,10 @@ extern s32 func_006DC508(X509 *cert);
 
 /* likely: ssl_cert_type (high; same instructions as nethttp's ssl_cert_type; name held: already a symbol of the
    game) */
+/* Checks that a private key belongs to a certificate, by the kind of key and by comparing it with the certificate's
+   public key. Out: the kind of use the pair is good for, or -1 when they do not fit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCAF18.c func_00BCAF18
 s32 func_006FAED0(X509 *cert, EVP_PKEY *key) {
     EVP_PKEY *pubkey;

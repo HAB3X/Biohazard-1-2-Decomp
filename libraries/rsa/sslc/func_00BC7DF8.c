@@ -10,6 +10,9 @@ extern int ssl2_num_ciphers(void);
 
 extern int ssl3_num_ciphers(void);
 
+/* Counts the cipher choices of SSL 2 and SSL 3 together.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7DF8.c func_00BC7DF8
 int ssl23_num_ciphers() {
     return ssl3_num_ciphers() + ssl2_num_ciphers();

@@ -26,6 +26,9 @@ typedef struct X509_extension_st {
     void (*ex_free)();
 } X509_EXTENSION;
 
+/* Makes an empty certificate extra. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2060.c func_00BE2060
 X509_EXTENSION *X509_EXTENSION_new() {
     X509_EXTENSION *ret = (void *)0;

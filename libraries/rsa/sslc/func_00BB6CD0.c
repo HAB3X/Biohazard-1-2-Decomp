@@ -12,7 +12,8 @@ extern void *memset(void *, int, size_t);
 
 extern void md2_block(MD2_CTX *c, unsigned char *d);
 
-/* @bug: the closing memset wipes the local pointer c (sizeof(c)), not the context. SSLeay does the same.
+/* Finishes an MD2 sum: adds the closing filling and the check block, and writes the 16-byte fingerprint.
+   @bug: the closing memset wipes the local pointer c (sizeof(c)), not the context. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6CD0.c func_00BB6CD0

@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Compares two cipher choices by identity number, for sorting a list of them.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE138.c func_00BCE138
 int ssl_cipher_ptr_id_cmp(SSL_CIPHER **ap, SSL_CIPHER **bp) {
     long l;

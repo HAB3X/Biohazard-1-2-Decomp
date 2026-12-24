@@ -77,7 +77,8 @@ int ssl3_handshake_mac();
 
 /* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
  * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
-/* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context.
+/* SSL 3: works out the fingerprint of the exchange so far for the client's proof-of-key message.
+   SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_cert_verify_mac

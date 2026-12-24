@@ -18,6 +18,9 @@ typedef struct buf_mem_st {
     int max;
 } BUF_MEM;
 
+/* Wipes and frees a growing memory area.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA588.c func_00BAA588
 void BUF_MEM_free(BUF_MEM *a) {
     if (a == 0) {

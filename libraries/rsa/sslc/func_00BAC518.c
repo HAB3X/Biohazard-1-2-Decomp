@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_0072048C[];
 
+/* Packs a certificate name into bytes. The secure-connection layer does all its certificate work through a table of
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Out:
+   the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC518.c func_00BAC518
 s32 SSLCERT_NAME_to_binary(X509_NAME *name, u8 **out) {
     typedef s32 (*Operation)(X509_NAME *name, u8 **out);

@@ -70,6 +70,10 @@
 #include "ssl/crypto/x509/x509_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Turns the reason a certificate check failed into the alert to send the other side (bad certificate, expired,
+   withdrawn, unknown authority and so on).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_verify_alarm_type
 int ssl_verify_alarm_type(type)
 long type;

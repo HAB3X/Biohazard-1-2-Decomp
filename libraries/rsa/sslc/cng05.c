@@ -13,6 +13,9 @@ typedef struct {
     /* 0x48 */ unsigned char session_id[32];
 } SSL_SESSION;
 
+/* Gives a session's identity number, by which a later connection can ask to pick the session up again.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0022E880
 // src: MH1-SYM dnas_net 0x00A4F448
 unsigned char *SSL_SESSION_get_session_id(SSL_SESSION *s) {

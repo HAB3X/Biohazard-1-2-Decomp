@@ -9,7 +9,7 @@
 
 extern char E02080814_ADXT_GetStat_parameter_error[];
 
-/* Gives a player's state: stopped, reading the header, getting ready, playing, finishing or ended, or failed. The
+/* Gives a sound player's state: stopped, reading the header, getting ready, playing, finishing or ended, or failed. The
    game checks it to know when a voice line or tune is over. -1 with an error report when no player is given.
    Games: Both games; File 2 also has its own copy in adxt_0_ADXT_GetStat_f2.c.
    Versions: Japanese. */

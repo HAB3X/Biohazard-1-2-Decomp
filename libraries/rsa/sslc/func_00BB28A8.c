@@ -73,6 +73,10 @@ extern void *memcpy(void *dest, const void *src, u32 length);
 
 extern void RC2_set_key(u16 *schedule, s32 keyLength, const u8 *key, s32 effectiveBits);
 
+/* Sets RC2 up with a key and a starting value; the working record's spare number gives the key's effective strength
+   in bits.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB28A8.c func_00BB28A8
 void rc2_cbc_init_key(CipherState *ctx, const u8 *key, const u8 *iv, s32 encrypt) {
     u16 *schedule = ctx->algorithmData;

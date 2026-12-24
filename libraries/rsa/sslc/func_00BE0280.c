@@ -13,6 +13,9 @@ extern void ASN1_TYPE_free(ASN1_TYPE *a);
 
 extern void ASN1_OBJECT_free(ASN1_OBJECT *a);
 
+/* Frees a method record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0280.c func_00BE0280
 void X509_ALGOR_free(X509_ALGOR *a) {
     if (a == 0) {

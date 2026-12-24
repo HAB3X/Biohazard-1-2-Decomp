@@ -38,38 +38,65 @@ typedef struct {
 void *EVP_OBJ_get_cipherbyname(const char *name);
 void *EVP_OBJ_get_digestbyname(const char *name);
 
+/* Finds a fingerprint method by its number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *EVP_OBJ_get_digestbynid(int n) {
     return EVP_OBJ_get_digestbyname(OBJ_nid2sn(n));
 }
 
+/* Finds a scrambling method by its number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *EVP_OBJ_get_cipherbynid(int n) {
     return EVP_OBJ_get_cipherbyname(OBJ_nid2sn(n));
 }
 
+/* Finds a fingerprint method from a packed method name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *EVP_OBJ_get_digestbyobj(void *o) {
     return EVP_OBJ_get_digestbynid(OBJ_obj2nid(o));
 }
 
+/* Finds a scrambling method from a packed method name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *EVP_OBJ_get_cipherbyobj(void *o) {
     return EVP_OBJ_get_cipherbynid(OBJ_obj2nid(o));
 }
 
+/* Counts a certificate's extras.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int X509_get_ext_count(X509 *x) {
     return X509v3_get_ext_count(x->cert_info->extensions);
 }
 
+/* Gives a certificate's format version number (0 for version 1, 2 for version 3).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long X509_get_version(X509 *x) {
     return ASN1_INTEGER_get(*(void **)x->cert_info);
 }
 
+/* Gives the strength in bits of a certificate's public key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int X509_get_pubkey_bits(X509 *x) {
     return EVP_PKEY_bits(X509_get_pubkey(x));
 }
 
+/* Prepares a DES key (another name for des_set_key).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int des_key_sched(void *key, void *schedule) {
     return des_set_key(key, schedule);
 }
 
+/* Counts the parts of a certificate name; 0 for no name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int X509_NAME_get_entry_count(X509_NAME *name) {
     if (name == 0) {
         return 0;

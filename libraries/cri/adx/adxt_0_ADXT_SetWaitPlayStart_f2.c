@@ -10,7 +10,7 @@
 
 extern char E02080830_ADXT_SetWaitPlayStart_parameter_error[];
 
-/* Sets whether a player, once ready, waits to be told before it starts sounding. Used to start sound and picture
+/* Sets whether a sound player, once ready, waits to be told before it starts sounding. Used to start sound and picture
    together. A missing player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */

@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_0072044C[];
 
+/* Reads a certificate from packed bytes. The secure-connection layer does all its certificate work through a table
+   of installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Out:
+   the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BABFB0.c func_00BABFB0
 X509 *SSLCERT_from_binary(X509 **cert, u8 **input, long length) {
     typedef X509 *(*Operation)(X509 **cert, u8 **input, long length);

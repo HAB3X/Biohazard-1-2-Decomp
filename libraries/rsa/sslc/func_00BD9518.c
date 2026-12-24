@@ -20,6 +20,9 @@ typedef struct ssl_ctx_st {
     unsigned char reserved_30[144];
 } SSL_CTX;
 
+/* Takes a session out of the store's chain of sessions in order of age.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9518.c func_00BD9518
 void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s) {
     if ((s->next == ((void *)0)) || (s->prev == ((void *)0))) {

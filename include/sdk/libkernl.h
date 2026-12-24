@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* libkernl.h - what Sony libkernl's files share and export: the kernel patch tables, the interrupt
  * and DMA-channel switches, data-cache maintenance, the kernel printf, the start-up calls, threads,
  * timers and alarms, the DECI2 console and newlib's system-call glue. */

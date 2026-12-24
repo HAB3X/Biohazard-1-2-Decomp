@@ -69,7 +69,7 @@
 #include "ssl/crypto/bio/bio.h"
 #include "ssl/crypto/stack/stack_2.h"
 
-/* Remove the first and return the rest
+/* Gives the special reason a data channel stopped for.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_pop.c BIO_get_retry_reason

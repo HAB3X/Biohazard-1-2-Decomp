@@ -25,6 +25,10 @@ extern int BIO_gets(BIO *bp, char *buf, int size);
 
 extern int OBJ_create(char *oid, char *sn, char *ln);
 
+/* Reads lines of "numbers short-name long-name" from a data channel and adds each as a method name. Out: how many
+   were added.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8648.c func_00BB8648
 int OBJ_create_objects(BIO *in) {
     char buf[512];

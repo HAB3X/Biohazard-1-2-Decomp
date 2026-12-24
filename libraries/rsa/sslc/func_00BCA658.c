@@ -42,6 +42,10 @@ extern struct SSL {
 
 extern int ssl3_do_write(SSL *, int);
 
+/* SSL 3: sends this side's closing message of the opening exchange. It carries a fingerprint of the whole exchange,
+   so each side can tell nobody tampered with it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA658.c func_00BCA658
 int ssl3_send_finished(SSL *s, int a, int b, unsigned char *sender, int slen) {
     unsigned char *p;

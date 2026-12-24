@@ -7,6 +7,9 @@
 
 extern char D_0071F9D0[];
 
+/* Gives the standard base folder of the library's files.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 char *X509_get_default_cert_area(void) {
     return D_0071F9D0;

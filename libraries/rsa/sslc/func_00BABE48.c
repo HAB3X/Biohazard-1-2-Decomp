@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_00720438[];
 
+/* Makes an empty certificate record. The secure-connection layer does all its certificate work through a table of
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Out:
+   the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BABE48.c func_00BABE48
 X509 *SSLCERT_new(void) {
     typedef X509 *(*Operation)(void);

@@ -17,7 +17,9 @@ extern int func_006E8388(ASN1_OBJECT *o);                                    /* 
 extern char D_007753B8[];                                                    /* "%d.%ld" */
 extern char D_007753C0[];                                                    /* ".%ld" */
 
-/* likely: i2t_ASN1_OBJECT (high; SSLeay's a_object.c function: long name, else short name, else the base-128 arcs as
+/* Writes a packed method name out as dotted numbers (such as "1.2.840.113549"). Out: the number of characters, or 0
+   on failure.
+   likely: i2t_ASN1_OBJECT (high; SSLeay's a_object.c function: long name, else short name, else the base-128 arcs as
    dotted text)
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */

@@ -14,6 +14,9 @@ extern int ssl3_num_ciphers(void);
 
 extern SSL_CIPHER *ssl3_get_cipher(unsigned int u);
 
+/* Gives one cipher choice by its place in the joint list: SSL 3's first, then SSL 2's.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7E28.c func_00BC7E28
 SSL_CIPHER *ssl23_get_cipher(unsigned int u) {
     unsigned int uu = ssl3_num_ciphers();

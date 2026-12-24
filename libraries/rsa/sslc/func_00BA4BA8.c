@@ -10,6 +10,9 @@
 
 extern BIGNUM *bn_expand2(BIGNUM *b, int words);
 
+/* Sets one bit of a big number, growing it when the bit lies beyond its end. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4BA8.c func_00BA4BA8
 int BN_set_bit(BIGNUM *a, int n) {
     int i;

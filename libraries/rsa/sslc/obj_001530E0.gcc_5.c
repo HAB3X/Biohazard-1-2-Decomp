@@ -7,6 +7,9 @@
 
 extern char n_cipher[];
 
+/* Gives the method record for "no scrambling".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_enc_null(void) {
     return n_cipher;

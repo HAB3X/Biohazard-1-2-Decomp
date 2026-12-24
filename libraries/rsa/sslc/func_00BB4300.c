@@ -14,6 +14,9 @@
 /* match: the calls go through labels so that gcc cannot use its built-in functions */
 void *memset_call(void *, s32, u32) __asm__("memset");
 
+/* Wipes a scrambling working record, letting its method tidy up first.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void EVP_CIPHER_CTX_cleanup(CipherState *ctx) {
     if (ctx->cipher && ctx->cipher->cleanup) {
         ctx->cipher->cleanup(ctx);

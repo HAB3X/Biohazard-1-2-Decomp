@@ -68,6 +68,11 @@ typedef struct X509_name_st {
     unsigned char reserved_0008[16];
 } X509_NAME;
 
+/* Writes a certificate name on one line, as "/C=JP/O=.../CN=...", into the caller's memory or fresh memory.
+   Characters that cannot be shown are written as
+   nd two hexadecimal digits. Out: the text, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE398.c func_00BDE398
 char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
     X509_NAME_ENTRY *ne;

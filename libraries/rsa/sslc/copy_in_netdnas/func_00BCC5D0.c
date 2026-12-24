@@ -9,7 +9,9 @@
 extern SslcDh *func_006E2280(SslcDh *dh); /* DH_params_dup */
 extern s32 func_006E2160(SslcDh *dh);     /* DH_generate_key */
 
-/* likely: set_dh (high; same instructions as nethttp's set_dh; name held: already a symbol of the game)
+/* Gives a slot its own copy of a Diffie-Hellman key with a freshly made secret; any key the slot held is freed. Out:
+   1, or 0 with an error noted.
+   likely: set_dh (high; same instructions as nethttp's set_dh; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC5D0.c func_00BCC5D0

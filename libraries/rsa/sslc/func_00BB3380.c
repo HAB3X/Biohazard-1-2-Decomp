@@ -70,6 +70,10 @@
 #define func_00BC0A88 R_free
 #include "http/error_state.h"
 
+/* Adds an error to the running job's error list: which part of the library, which function, what went wrong, and
+   where in the source. The list holds the last few errors; the oldest drops off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3380.c func_00BB3380
 void ERR_put_error(int library, int function, int reason, char *file, int line) {
     ERR_STATE *state;

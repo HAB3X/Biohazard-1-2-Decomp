@@ -51,6 +51,9 @@ typedef struct lookup_dir_st {
     int num_dirs_alloced;
 } BY_DIR;
 
+/* Frees a folder look-up's list of folders.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA998.c func_00BAA998
 void free_dir(X509_LOOKUP *lu) {
     BY_DIR *a;

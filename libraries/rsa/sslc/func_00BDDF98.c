@@ -24,6 +24,10 @@ s32 R_time_cmp(s32, s32);
 
 M2C_UNK R_time_import(s32, s32, M2C_UNK, s32);
 
+/* Compares a certificate date with the clock. Out: less than 0 when the date has passed, more than 0 when it is
+   still to come, 0 when the date cannot be read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDF98.c func_00BDDF98
 s32 X509_cmp_current_time(void *asn1Time) {
     s32 result;

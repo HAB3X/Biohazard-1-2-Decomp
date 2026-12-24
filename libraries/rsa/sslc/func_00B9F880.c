@@ -47,6 +47,10 @@ extern X509_NAME_ENTRY *X509_NAME_ENTRY_new();
 
 extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
+/* Reads one packed part of a certificate name, making the record if none is given, and moves the read position past
+   it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F880.c func_00B9F880
 X509_NAME_ENTRY *d2i_X509_NAME_ENTRY(X509_NAME_ENTRY **a, unsigned char **pp, long length) {
     ASN1_CTX c;

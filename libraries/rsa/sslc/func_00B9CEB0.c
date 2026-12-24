@@ -9,6 +9,10 @@
 
 extern int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pclass, long omax);
 
+/* Reads a packed yes/no value and moves the read position past it. Out: the value (0 or not 0), or -1 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9CEB0.c func_00B9CEB0
 int d2i_ASN1_BOOLEAN(int *a, unsigned char **pp, long length) {
     int ret = -1;

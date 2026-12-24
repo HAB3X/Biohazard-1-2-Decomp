@@ -15,6 +15,9 @@ void *memset_call(void *buffer, s32 value, u32 size) __asm__("memset");
 
 extern void *memset_call(void *buffer, s32 value, u32 size);
 
+/* Finishes a fingerprint sum: writes the fingerprint and, when asked, its length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1F80.c func_00BB1F80
 void EVP_DigestFinal(RcomEvpDigest *ctx, u8 *output, u32 *size) {
     ctx->method->final(output, ctx->state);

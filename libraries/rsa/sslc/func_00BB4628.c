@@ -8,6 +8,9 @@
 
 #include "http/types_5.h"
 
+/* Gives the fingerprint method a working record uses.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4628.c func_00BB4628
 s32 EVP_MD_CTX_digest(s32 *context) {
     return *context;

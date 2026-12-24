@@ -86,7 +86,7 @@ int MS_CALLBACK file_new();
 
 extern BIO_METHOD D_0071B500;
 
-/* SSL-C: BIO_new_file goes through BIO_open_file, which uses BIO_ctrl command 136.
+/* Opens a named file on a file channel, in the given mode (read, write and so on). Out: 1, or 0 on failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_open_file
@@ -109,11 +109,17 @@ char *mode;
     return (ret);
 }
 
+/* Gives a ready-made table of the library. (The name is a guess; the code only gives the table's address.)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c BIO_s_file
 BIO_METHOD *BN_get_default_exp_table() {
     return (&D_0071B500);
 }
 
+/* Sets a new file channel up as not yet open.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_new
 int MS_CALLBACK file_new(bi)
 BIO *bi;

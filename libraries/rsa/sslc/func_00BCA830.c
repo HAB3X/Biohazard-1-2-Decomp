@@ -24,6 +24,9 @@ typedef struct ssl_st {
 
 extern int ssl3_do_write(SSL *s, int type);
 
+/* SSL 3: sends the one-byte message that says "from here on I use the keys we agreed".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA830.c func_00BCA830
 int ssl3_send_change_cipher_spec(SSL *s, int a, int b) {
     unsigned char *p;

@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Finds the next certificate extra that is, or is not, marked "must be understood". Out: its place, or -1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE870.c func_00BDE870
 int X509v3_get_ext_by_critical(STACK *sk, int crit, int lastpos) {
     int n;

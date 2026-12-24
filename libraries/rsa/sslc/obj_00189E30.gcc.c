@@ -8,6 +8,9 @@
 void sk_clear();
 void sk_free();
 
+/* Frees every entry of a list with a given function, then the list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_00189E30.gcc.c func_00189F48
 void sk_pop_free(int stack) {
     sk_clear(); /* match: the stack passes through */

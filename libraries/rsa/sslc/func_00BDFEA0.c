@@ -21,6 +21,9 @@ extern X509_NAME *X509_NAME_dup(X509_NAME *xn);
 
 extern void X509_NAME_free(X509_NAME *a);
 
+/* Copies a list of certificate names, name by name. Out: the new list, or nothing when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFEA0.c func_00BDFEA0
 STACK *X509_NAME_dup_stack(STACK *sk) {
     int i;

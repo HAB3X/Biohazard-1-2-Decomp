@@ -12,11 +12,17 @@ typedef struct {
     /* 0x10 */ void *wbio;
 } SSL;
 
+/* Gives the data channel a secure connection reads from.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/convjobs.c ADXPD_GetStat
 void *SSL_get_rbio(const SSL *s) {
     return s->rbio;
 }
 
+/* Gives the data channel a secure connection writes to.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/convjobs.c ADXPD_GetNumBlk
 void *SSL_get_wbio(const SSL *s) {
     return s->wbio;

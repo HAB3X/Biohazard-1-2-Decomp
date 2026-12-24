@@ -10,6 +10,9 @@
 
 extern void ASN1_TYPE_component_free(ASN1_TYPE *a);
 
+/* Frees an any-kind holder and what it holds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0AB0.c func_00BA0AB0
 void ASN1_TYPE_free(ASN1_TYPE *a) {
     if (a == 0) {

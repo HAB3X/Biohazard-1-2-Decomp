@@ -76,6 +76,10 @@ typedef struct {
     const void *parameter;
 } RcomDigestMethod;
 
+/* Starts a fingerprint sum with a given method (or the record's own when none is given), getting memory for it when
+   needed. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1E68.c func_00BB1E68
 s32 EVP_DigestInit(RcomEvpDigest *ctx, const EVP_MD *method) {
     const RcomDigestMethod *extended;

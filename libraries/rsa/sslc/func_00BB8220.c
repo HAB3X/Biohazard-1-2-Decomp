@@ -22,6 +22,9 @@ typedef struct added_obj_st {
 
 extern LHASH *added;
 
+/* Finds a method's short name by its number. Out: the name, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8220.c func_00BB8220
 char *OBJ_nid2sn(int n) {
     ADDED_OBJ ad;

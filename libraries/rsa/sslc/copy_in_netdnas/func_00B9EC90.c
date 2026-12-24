@@ -21,6 +21,10 @@ extern int D_00754A50[8];
 
 /* likely: ASN1_UTCTIME_check (high; SSLeay's a_utctm.c function: type 0x17 is V_ASN1_UTCTIME, same field tables and
    parse) */
+/* Checks that a text holds a well-formed short date and time (two-digit year, month 1 to 12, day 1 to 31 and so on,
+   then "Z" or a time-zone offset). Out: 1 when it does, 0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90
 int func_006CF628(ASN1_STRING *d) {
     /* min is initialized to {0, 1, 1, 0, 0, 0, 0, 0}. */

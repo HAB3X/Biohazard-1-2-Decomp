@@ -80,6 +80,9 @@ void des_cbc_cipher();
 
 #endif
 
+/* Sets single DES up with a key and a starting value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_init_key
 void des_cbc_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -97,6 +100,9 @@ int enc;
     }
 }
 
+/* Scrambles or unscrambles data with single DES, each block chained to the one before.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_d.c des_cbc_cipher
 void des_cbc_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

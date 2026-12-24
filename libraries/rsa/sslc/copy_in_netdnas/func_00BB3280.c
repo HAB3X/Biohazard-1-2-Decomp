@@ -68,6 +68,9 @@
 
 /* likely: ERR_STATE_free (high; same instructions as nethttp's ERR_STATE_free; name held: already a symbol of the
    game) */
+/* Frees the extra texts kept with the errors in one job's error list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3280.c func_00BB3280
 void func_006E3748(ERR_STATE *state) {
     int i;

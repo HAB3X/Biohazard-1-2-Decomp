@@ -29,6 +29,10 @@ extern int X509_EXTENSION_set_critical(X509_EXTENSION *ex, int crit);
 
 extern int X509_EXTENSION_set_data(X509_EXTENSION *ex, ASN1_STRING *data);
 
+/* Makes a certificate extra (or fills the one given) from a name, the "must be understood" mark and its contents.
+   Out: the extra, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEB18.c func_00BDEB18
 X509_EXTENSION *X509_EXTENSION_create_by_OBJ(X509_EXTENSION **ex, ASN1_OBJECT *obj, int crit, ASN1_STRING *data) {
     X509_EXTENSION *ret;

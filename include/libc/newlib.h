@@ -1,3 +1,6 @@
+/* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 /* What newlib's libc units here need of newlib's headers (the toolchain's newlib, ee-gcc 2.96):
  * the reentrancy block's fields at the offsets the image reads them at, the ctype table and its
  * macros. In our own words; the layout is newlib's struct _reent for the EE (long is 64-bit). */

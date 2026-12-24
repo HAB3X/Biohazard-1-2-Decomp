@@ -80,7 +80,9 @@ typedef struct X509_name_st {
 
 extern char *sk_delete(STACK *stack, int index);
 
-/* @bug: the renumbering loop lowers the set number of the entry before the removed one on every pass, not the
+/* Takes the part at a given place out of a certificate name and renumbers the groups after it. Out: the part, or 0
+   for a bad place.
+   @bug: the renumbering loop lowers the set number of the entry before the removed one on every pass, not the
    numbers of the entries after it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

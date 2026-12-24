@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_007204C0[];
 
+/* Frees a chain-checking record. The secure-connection layer does all its certificate work through a table of
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Does
+   nothing when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC9E8.c func_00BAC9E8
 void SSLCERT_STORE_CTX_free(X509_STORE_CTX *ctx) {
     typedef void (*Operation)(X509_STORE_CTX *ctx);

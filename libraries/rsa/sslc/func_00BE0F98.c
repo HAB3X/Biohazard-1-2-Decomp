@@ -27,7 +27,9 @@ extern int i2d_X509_REVOKED(X509_REVOKED *a, unsigned char **pp);
 
 extern int X509_REVOKED_seq_cmp(X509_REVOKED **a, X509_REVOKED **b);
 
-/* @bug: the revoked list is read to sort it before the later tests for a null list.
+/* Packs the main body of a list of withdrawn certificates. With no output given it only works out the length. Out:
+   the length.
+   @bug: the revoked list is read to sort it before the later tests for a null list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0F98.c func_00BE0F98

@@ -10,6 +10,9 @@
 
 extern BUF_MEM *BUF_MEM_new(void);
 
+/* Sets a new memory channel up with an empty growing memory area. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9CC8.c func_00BA9CC8
 int mem_new(BIO *bi) {
     BUF_MEM *b;

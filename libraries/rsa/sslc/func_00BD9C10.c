@@ -10,6 +10,9 @@
 
 extern char *sk_delete(STACK *st, int loc);
 
+/* Takes a given entry out of a list. Out: the entry, or nothing when it is not in the list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9C10.c func_00BD9C10
 char *sk_delete_ptr(STACK *st, char *p) {
     int i;

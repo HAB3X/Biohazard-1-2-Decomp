@@ -99,9 +99,13 @@ int ssl3_check_cert_and_algorithm();
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_certificate
 #line 672
 
-/* @bug: a bad public key sends SSL3_AL_FATAL as the alert description. SSLeay does the same.
+/* SSL 3: reads the server's certificate message: unpacks each certificate in the list, checks the chain against the
+   trusted store, and keeps the server's certificate and public key for the session. Out: 1 when done; 0 or less
+   while more data is needed or on an error (an alert goes to the server first).
+   @bug: a bad public key sends SSL3_AL_FATAL as the alert description. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_certificate
 int ssl3_get_server_certificate(s)
 SSL *s;
 {
@@ -251,9 +255,13 @@ err:
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_key_exchange
 #line 820
 
-/* @bug: the temporary RSA key made for the server's parameters is leaked when its modulus or exponent is rejected.
+/* SSL 3: reads the server's key message, sent when its certificate alone is not enough: a temporary RSA key or
+   Diffie-Hellman numbers, with the server's signature over them, which is checked. Out: 1 when done; 0 or less while
+   more data is needed or on an error (an alert goes to the server first).
+   @bug: the temporary RSA key made for the server's parameters is leaked when its modulus or exponent is rejected.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_key_exchange
 int ssl3_get_key_exchange(s)
 SSL *s;
 {
@@ -551,6 +559,11 @@ err:
     return (-1);
 }
 
+/* SSL 3: reads the server's request for a client certificate: the kinds it accepts and the names of the authorities
+   it trusts. Out: 1 when done; 0 or less while more data is needed or on an error (an alert goes to the server
+   first).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_certificate_request
 #line 1165
 
@@ -695,10 +708,14 @@ int ca_dn_cmp();
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_check_cert_and_algorithm
 #line 1674
 
-/* @bug: the export checks compare RSA_size and DH_size, which are bytes, with a limit in bits, so keys up to eight
+/* SSL 3: checks that what the server sent fits the cipher agreed: a certificate of the right kind for signing or
+   scrambling, or the right temporary key, and key lengths within the export limits where they apply. Out: 1 when it
+   fits; 0 with an alert sent when not.
+   @bug: the export checks compare RSA_size and DH_size, which are bytes, with a limit in bits, so keys up to eight
    times the export length pass.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_check_cert_and_algorithm
 int ssl3_check_cert_and_algorithm(s)
 SSL *s;
 {

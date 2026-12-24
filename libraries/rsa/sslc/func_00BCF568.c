@@ -18,6 +18,9 @@ extern void ssl_cert_free(Cert *);
 
 extern int ssl_set_pkey(Cert *, CertInput *);
 
+/* Gives a connection the private key that goes with its certificate. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF568.c func_00BCF568
 int SSL_use_PrivateKey(SSL *ssl, CertInput *pkey) {
     Cert *c;

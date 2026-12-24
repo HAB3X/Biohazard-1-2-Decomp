@@ -12,6 +12,9 @@ extern int i2d_X509_NAME_ENTRY(X509_NAME_ENTRY *a, unsigned char **pp);
 
 extern X509_NAME_ENTRY *d2i_X509_NAME_ENTRY(X509_NAME_ENTRY **a, unsigned char **pp, long length);
 
+/* Copies one part of a certificate name by packing and unpacking it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/X509_NAME_ENTRY_dup.c X509_NAME_ENTRY_dup
 X509_NAME_ENTRY *X509_NAME_ENTRY_dup(X509_NAME_ENTRY *entry) {
     return (X509_NAME_ENTRY *)ASN1_dup((int (*)())i2d_X509_NAME_ENTRY, (char *(*)())d2i_X509_NAME_ENTRY, (char *)entry);

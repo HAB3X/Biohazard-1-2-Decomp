@@ -10,6 +10,9 @@
 
 extern SSL_METHOD *TLSv1_client_method();
 
+/* Gives the TLS 1 client table for version 0x301, nothing for other versions.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDA088.c func_00BDA088
 SSL_METHOD *tls1_get_client_method(int ver) {
     if (ver == 0x0301) {

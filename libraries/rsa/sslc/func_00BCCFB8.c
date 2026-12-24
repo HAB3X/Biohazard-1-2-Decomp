@@ -33,6 +33,9 @@ typedef struct ssl3_ctx_st {
 
 extern int ssl3_read(SSL *s, char *buf, int len);
 
+/* Looks at waiting application data on an SSL 3 or TLS connection without taking it. Out: the bytes copied.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCCFB8.c func_00BCCFB8
 int ssl3_peek(SSL *s, char *buf, int len) {
     SSL3_RECORD *rr;

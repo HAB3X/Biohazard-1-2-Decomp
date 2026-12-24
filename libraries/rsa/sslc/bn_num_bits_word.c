@@ -6,7 +6,7 @@
 
 extern const char D_0071B438[];
 
-/* bits of 0..15
+/* Counts the bits a 64-bit number really uses, by a 16-entry table on its top non-zero part.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int BN_num_bits_word(unsigned long l) {

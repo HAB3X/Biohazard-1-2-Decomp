@@ -10,6 +10,10 @@
 
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
+/* Frees a DSA key record. DSA's functions are installed in the library's shared settings so that a build can leave
+   DSA out; this one calls the installed function. With none installed it only notes an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2260.c func_00BB2260
 void DSA_free(s32 dsa) {
     M2C_UNK (*method)(s32);

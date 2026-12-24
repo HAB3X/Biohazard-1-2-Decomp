@@ -17,6 +17,9 @@ typedef struct {
 
 extern void BN_CTX_init(BN_CTX *);
 
+/* Makes a pool of 12 scratch big numbers that the bigger sums borrow from. Out: the pool, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA44D8.c func_00BA44D8
 BN_CTX *BN_CTX_new(void) {
     BN_CTX *ctx = (BN_CTX *)R_malloc(sizeof(BN_CTX));

@@ -34,6 +34,9 @@ typedef struct X509_name_st {
 
 extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
+/* Frees a certificate-name record with all its parts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FFD8.c func_00B9FFD8
 void X509_NAME_free(X509_NAME *a) {
     BUF_MEM_free(a->bytes);

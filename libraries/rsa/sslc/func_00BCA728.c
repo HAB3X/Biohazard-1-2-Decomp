@@ -86,6 +86,10 @@ extern void ssl3_send_alert(SSL *s, int level, int desc);
 
 extern long ssl3_get_message(SSL *s, int st1, int stn, int mt, long max, int *ok);
 
+/* SSL 3: reads the other side's closing message and checks its fingerprint of the exchange against our own. Out: 1
+   when it fits; 0 or less on a mismatch (an alert is sent) or while more data is needed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA728.c func_00BCA728
 int ssl3_get_finished(SSL *s, int a, int b) {
     int al;

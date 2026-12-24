@@ -20,6 +20,10 @@ extern X509_VAL *X509_VAL_new();
 
 extern void X509_VAL_free(X509_VAL *a);
 
+/* Reads a certificate's packed validity record (its two dates), making the record if none is given. Out: the record,
+   or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2C38.c func_00BE2C38
 X509_VAL *d2i_X509_VAL(X509_VAL **a, unsigned char **pp, long length) {
     ASN1_CTX c;

@@ -10,6 +10,9 @@
 
 extern int ssl3_new(SSL *s);
 
+/* Sets a connection's state up for TLS 1: the SSL 3 state, cleared the TLS way. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDB388.c func_00BDB388
 int tls1_new(SSL *s) {
     if (!ssl3_new(s)) {

@@ -10,6 +10,9 @@
 #define func_00BAF0D0 passwd_read_pw_string
 #include "http/evp_prompt.h"
 
+/* Asks the user for a password, with the stored prompt when none is given. On this console nothing is asked.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB43C0.c func_00BB43C0
 int EVP_read_pw_string(char *buffer, int size, char *prompt, int verify) {
     if (!prompt && D_007206A8[0]) {

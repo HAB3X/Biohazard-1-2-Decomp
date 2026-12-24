@@ -29,6 +29,10 @@ typedef struct bio_st {
 
 extern long BIO_ctrl(BIO *, int, long, void *);
 
+/* Writes to a data channel, through the kind's own function, telling any watcher function before and after. Out: the
+   bytes written; 0 or -1 when nothing went; -2 when the channel cannot write or is not set up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2D20.c func_00BA2D20
 int BIO_write(BIO *b, char *in, int inl) {
     int i;

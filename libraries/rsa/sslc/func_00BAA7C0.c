@@ -21,6 +21,9 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 void *R_malloc(u32);
 
+/* Makes a copy of a text in fresh memory. Out: the copy, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA7C0.c func_00BAA7C0
 s32 BUF_strdup(s32 string) {
     u32 size;

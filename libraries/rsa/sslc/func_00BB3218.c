@@ -10,6 +10,9 @@
 
 extern int EVP_DecodeBlock(unsigned char *t, unsigned char *f, int n);
 
+/* Finishes reading base-64 text: turns any characters still held into bytes. Out: 1, or -1 on bad text.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3218.c func_00BB3218
 int EVP_DecodeFinal(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl) {
     int i;

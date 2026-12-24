@@ -73,7 +73,7 @@
 
 extern STACK *x509_store_meth;
 
-/* SSL-C: compares the key type with EVP_PKEY_key_type, and RSA keys with RSA_get and memcmp.
+/* Works out the look-up number of a store entry, from its owner's name.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_hash
@@ -95,6 +95,9 @@ X509_OBJECT *a;
     return (h);
 }
 
+/* Compares two store entries: by kind, then by owner's name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_cmp
 int x509_object_cmp(a, b)
 X509_OBJECT *a, *b;
@@ -118,6 +121,9 @@ X509_OBJECT *a, *b;
     return (ret);
 }
 
+/* Makes an empty store of trusted certificates. Out: the store, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_STORE_new
 X509_STORE *X509_STORE_new() {
     X509_STORE *ret;
@@ -136,7 +142,7 @@ X509_STORE *X509_STORE_new() {
     return (ret);
 }
 
-/* SSL-C: only certificates are counted.
+/* Counts one more user of what a store entry holds (only certificates are counted).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_OBJECT_free_contents
@@ -149,6 +155,10 @@ void X509_OBJECT_up_ref_count(a) X509_OBJECT *a;
     }
 }
 
+/* Checks that a private key belongs to a certificate, by comparing the public parts. Out: 1 when they fit; 0 with an
+   error noted when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_check_private_key
 int X509_check_private_key(x, k)
 X509 *x;

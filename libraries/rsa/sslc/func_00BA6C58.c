@@ -6,6 +6,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* Subtracts one row of digits from another of the same length. Out: the borrow left over (0 or 1).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6C58.c func_00BA6C58
 unsigned long bn_sub_words(unsigned long *r, unsigned long *a, unsigned long *b, int n) {
     unsigned long t1;

@@ -32,6 +32,9 @@ typedef struct lhash_st {
     unsigned char reserved_a4[4];
 } LHASH;
 
+/* Shrinks a look-up table by one slot, joining the last slot's entries onto the slot they came from.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB65E8.c func_00BB65E8
 void contract(LHASH *lh) {
     LHASH_NODE **n;

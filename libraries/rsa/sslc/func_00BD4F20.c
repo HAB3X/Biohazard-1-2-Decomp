@@ -32,6 +32,9 @@ des_cblock D_00719280[16] = {
     { 0xFE, 0xE0, 0xFE, 0xE0, 0xFE, 0xF1, 0xFE, 0xF1 },
 };
 
+/* Says whether a DES key is one of the 16 known weak keys. Out: 1 when it is.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4F20.c func_00BD4F20
 int des_is_weak_key(des_cblock *key) {
     int i;

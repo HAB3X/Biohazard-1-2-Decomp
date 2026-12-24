@@ -8,6 +8,9 @@
 
 extern unsigned long err_get_error_values(int consume, char **file, int *line, char **data, int *flags);
 
+/* Takes the oldest error off the running job's list. Out: its packed number, or 0 when the list is empty.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3560.c func_00BB3560
 unsigned long ERR_get_error(void) {
     return err_get_error_values(1, 0, 0, 0, 0);

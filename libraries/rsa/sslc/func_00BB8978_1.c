@@ -12,6 +12,9 @@ typedef struct {
 
 extern int ASN1_STRING_cmp(const char *, const char *);
 
+/* Compares two withdrawn-certificate entries by serial number, for sorting.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/sn_cmp.c sn_cmp
 int X509_REVOKED_cmp(X509_REVOKED **ap, X509_REVOKED **bp) {
     return ASN1_STRING_cmp((*ap)->serialNumber, (*bp)->serialNumber);

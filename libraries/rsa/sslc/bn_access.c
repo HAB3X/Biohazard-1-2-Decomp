@@ -16,7 +16,7 @@ typedef struct {
 /* 0x14 */
 extern BIGNUM D_0071B420;
 
-/* one
+/* Gives the ready-made big number 1.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 BIGNUM *BN_value_one(void) {

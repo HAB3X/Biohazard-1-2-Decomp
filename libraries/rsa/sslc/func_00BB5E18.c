@@ -35,6 +35,10 @@ typedef struct dsa_st {
 
 extern int i2d_ASN1_INTEGER(ASN1_STRING *a, unsigned char **pp);
 
+/* Packs a DSA public key: the public number alone, or with the three shared numbers when the key says to write them.
+   With no output given it only works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5E18.c func_00BB5E18
 int i2d_DSAPublicKey(DSA *a, unsigned char **pp) {
     BIGNUM *num[4];

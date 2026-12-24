@@ -10,6 +10,9 @@
 
 extern s32 SSLv2_client_method(void);
 
+/* Gives the SSL 2 client table for version 2, nothing for other versions.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC8218.c func_00BC8218
 s32 ssl2_get_client_method(s32 version) {
     if (version == 2) {

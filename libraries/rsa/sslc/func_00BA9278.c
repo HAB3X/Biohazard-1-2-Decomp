@@ -14,6 +14,9 @@ extern long BIO_ctrl(BIO *bp, int cmd, long larg, char *parg);
 
 extern BIO_METHOD *BIO_s_file();
 
+/* Makes a file channel around a file that is already open. Out: the channel, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9278.c func_00BA9278
 BIO *BIO_new_fp(FILE *stream, int close_flag) {
     BIO *ret;

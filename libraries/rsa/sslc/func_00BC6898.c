@@ -20,6 +20,9 @@ typedef struct {
 
 s32 R_EITEMS_add(s32, M2C_UNK, s32, M2C_UNK, s32, s32, M2C_UNK);
 
+/* Stores one part of an RSA key in the record's list of named values. Out: 1 when stored.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6898.c func_00BC6898
 s32 RSA_set(void *rsa, s32 id, s32 data, s32 length) {
     return R_EITEMS_add(((RsaKey *)rsa)->eitems, 0x10, id, 0, data, length, 0x12) == 0;

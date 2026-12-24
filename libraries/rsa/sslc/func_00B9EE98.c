@@ -78,6 +78,10 @@ extern void ERR_put_error(s32 library, s32 function, s32 reason, const char *fil
 
 extern enum { UTC_TIME_TYPE = 23, UTC_BUFFER_SIZE = 17, UTC_ENCODE_LENGTH = 14 };
 
+/* Writes a given time into a string record as a short date-and-time text, making the record if none is given. Out:
+   the record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EE98.c func_00B9EE98
 ASN1_STRING *ASN1_UTCTIME_set(ASN1_STRING *value, const HttpsTime *time) {
     if (!time) {

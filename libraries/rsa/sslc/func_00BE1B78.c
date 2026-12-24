@@ -13,6 +13,9 @@ extern void ASN1_STRING_free(ASN1_STRING *a);
 
 extern void X509_EXTENSION_free(X509_EXTENSION *a);
 
+/* Frees one entry of a list of withdrawn certificates.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1B78.c func_00BE1B78
 void X509_REVOKED_free(X509_REVOKED *a) {
     if (a == 0) {

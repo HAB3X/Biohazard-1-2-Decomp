@@ -798,7 +798,6 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
    values by length; 5 make each code and fill the table entries.
    match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
    machine code. static and above its callers, as in zlib: inflate_trees_dynamic sets its second call up by that.
-   File 1 JP/US + File 2 only.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 src/lobby/inflate.c huft_build (mh2-decomp, CC0); zlib 1.1.4 inftrees.c

@@ -19,6 +19,9 @@ typedef struct bio_f_buffer_ctx_struct {
     int obuf_off;
 } BIO_F_BUFFER_CTX;
 
+/* Frees a holding channel's two holding areas. Out: 1; 0 for no channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA1ED8.c func_00BA1ED8
 int buffer_free(BIO *a) {
     BIO_F_BUFFER_CTX *b;

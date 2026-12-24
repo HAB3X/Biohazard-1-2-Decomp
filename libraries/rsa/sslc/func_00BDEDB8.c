@@ -23,6 +23,10 @@ typedef struct x509_extension_method_st {
 
 extern X509_EXTENSION_METHOD *find_by_nid(int nid);
 
+/* Gives how the contents of a certificate extra of a given number are wrapped. Out: the way; 1 when the extra is not
+   known.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEDB8.c func_00BDEDB8
 int X509v3_pack_type_by_NID(int nid) {
     X509_EXTENSION_METHOD *x;

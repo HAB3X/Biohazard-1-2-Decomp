@@ -19,6 +19,9 @@ typedef struct X509_val_st {
     ASN1_STRING *notAfter;
 } X509_VAL;
 
+/* Makes an empty validity record with its two dates. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2DF0.c func_00BE2DF0
 X509_VAL *X509_VAL_new() {
     X509_VAL *ret = (void *)0;

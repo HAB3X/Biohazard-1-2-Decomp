@@ -1,3 +1,7 @@
+/* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
+   that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /*
  * The modular exponentiation methods of RCOM (BN_ME_CTX_new/free/set, BN_ME_CTX_mod_exp, the BN_bnme_*
  * cache): the method table and the context that points to it.

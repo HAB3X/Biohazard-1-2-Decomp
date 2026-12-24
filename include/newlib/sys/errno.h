@@ -1,3 +1,7 @@
+/* Declarations for the C library (newlib): the standard names, record layouts and function lists that C programs
+   share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
 /* errno is not a global variable, because that would make using it
    non-reentrant.  Instead, its address is returned by the function
    __errno.  */

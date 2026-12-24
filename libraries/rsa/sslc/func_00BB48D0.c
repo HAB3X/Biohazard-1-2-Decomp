@@ -21,6 +21,9 @@ extern s32 memset_call(s32 *, s32, s32);
 
 M2C_UNK R_free(s32 *);
 
+/* Wipes and frees a fingerprint working record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB48D0.c func_00BB48D0
 void EVP_MD_CTX_free(s32 *ctx) {
     s32 *mdData;

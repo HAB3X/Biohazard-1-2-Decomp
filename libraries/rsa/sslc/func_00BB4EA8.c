@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Reads a value from one of a record's numbered extra-data slots. Out: the value, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4EA8.c func_00BB4EA8
 char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx) {
     if (ad->sk == 0) {

@@ -67,7 +67,8 @@
 #include "ssl/crypto/hmac/hmac_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
-/* SSL-C: the two HMAC contexts are allocated (HMAC_new/HMAC_free)
+/* TLS: stretches a secret into any number of bytes with one fingerprint method: a chain of keyed fingerprints over
+   the seed, each round giving one fingerprint's worth of output. Out: 1, or 0 on failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_P_hash
@@ -145,7 +146,9 @@ err:
     return (ret);
 }
 
-/* SSL-C: tls1_PRF returns a status (1 ok, 0 error)
+/* The key-stretching sum of TLS 1.0: splits the secret in two halves, stretches one with MD5 and one with SHA-1 over
+   the same label and seed, and mixes the two results. All the keys of a connection come from it. Out: 1, or 0 on
+   failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_PRF
@@ -179,6 +182,10 @@ int olen;
     return (1);
 }
 
+/* TLS: finishes a copy of one running fingerprint of the exchange, for the client's proof-of-key message. Out: the
+   fingerprint's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_cert_verify_mac
 int tls1_cert_verify_mac(s, in_ctx, out)
 SSL *s;

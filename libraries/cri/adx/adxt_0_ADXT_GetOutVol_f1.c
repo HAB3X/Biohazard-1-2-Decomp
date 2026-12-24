@@ -12,7 +12,7 @@
 
 extern char E02080824_ADXT_GetOutVol_parameter_error[];
 
-/* Gives a player's volume; 0 with an error report when no player is given.
+/* Gives a sound player's volume; 0 with an error report when no player is given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutVol

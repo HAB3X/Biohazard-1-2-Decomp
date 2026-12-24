@@ -7,7 +7,8 @@
 #include "cri/string_2.h"
 
 #ifndef VERSION_F2    /* File 2 builds it from its own file */
-/* Puts silent ADX blocks into a player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values of one
+/* Puts silent ADX blocks into a sound player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values
+   of one
    channel; all zeros is silence. It is done in two goes because the input ring's free room may be in two pieces. In:
    `adxt`; `nch`, the channels; `nsmpl`, how many sound values. Out: how many values of silence went in.
    Games: File 1 only.

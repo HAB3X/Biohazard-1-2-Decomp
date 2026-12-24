@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* <eetypes.h>: the EE SDK's integer types, in our own words. `long` is 64-bit under this
  * compiler; a 128-bit type is spelt with GCC's mode attribute, which MW accepts and mangles
  * as `1` (CVU::Code(u_long128 *) is Code__3CVUFP1) -- through <zport.h>'s Z_QWORD_TYPEDEF, which

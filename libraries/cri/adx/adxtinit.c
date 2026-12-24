@@ -39,7 +39,8 @@ void ADXT_VsyncProc(void) {
     ADXT_ExecServer();
 }
 
-/* Puts an ADX header into a player's input for a movie's sound track, which arrives without one. A temporary packer
+/* Puts an ADX header into a sound player's input for a movie's sound track, which arrives without one. A temporary
+   packer
    writes the header from the track's details and it is copied in. In: `adxt`; `nch`, `sfreq`, `nsmpl`, the track's
    channels, sampling rate and length.
    Games: Both games.
@@ -63,7 +64,7 @@ void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     ADXSJE_SetConfigSfa(enc, nch, sfreq, nsmpl);
     ADXSJE_Start(enc);
     ADXSJE_ExecServer();
-    /* Step 3. Copy the header into the player's input. No header, or no room, halts. */
+    /* Step 3. Copy the header into the sound player's input. No header, or no room, halts. */
     in->vtbl->getChunk(in, 1, 1024, &ckIn);
     if (ckIn.len == 0) {
         for (;;) {

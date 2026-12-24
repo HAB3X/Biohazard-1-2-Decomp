@@ -81,6 +81,10 @@ extern void CRYPTO_free_ex_data(STACK *methods, char *object, CRYPTO_EX_DATA *ex
 
 extern char D_0071B3D0[];
 
+/* Lets go of a data channel: counts one user out and, when nobody is left, tells any watcher function, frees its
+   extra data and calls the kind's own "free". Out: 1; 0 for no channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2B20.c func_00BA2B20
 int BIO_free(PalBio *bio) {
     STACK *methods = (STACK *)get_common_global()->bio_ex_meth;

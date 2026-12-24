@@ -8,6 +8,9 @@
 #include "ssl/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 
+/* Gives a fingerprint working record the memory its method needs. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md_init.c EVP_MD_CTX_init
 #line 11
 

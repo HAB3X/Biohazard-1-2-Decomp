@@ -25,7 +25,9 @@ extern LHASH *added;
 
 extern int init_added();
 
-/* @bug: when OBJ_dup fails, the error path frees the four entries of ao before any has been set (as SSLeay's
+/* Adds a new method name to the library's table of names, so it can be found by number, by short name, by long name
+   and by its packed form. Out: the name's number, or 0 on failure.
+   @bug: when OBJ_dup fails, the error path frees the four entries of ao before any has been set (as SSLeay's
    obj_dat.c does).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

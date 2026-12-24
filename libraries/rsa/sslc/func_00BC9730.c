@@ -56,6 +56,10 @@ extern void *memcpy(void *, const void *, unsigned int);
 
 extern int memcmp_call(const void *, const void *, unsigned int);
 
+/* SSL 2: reads the server's verify message and then its closing message, which carries the session's identity
+   number. Out: 1 when done, a value of 0 or less while more data is needed or on an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC9730.c func_00BC9730
 int get_server_finished(SSL *s) {
     unsigned char *buf;

@@ -10,6 +10,9 @@
 
 extern LHASH_NODE **getrn(LHASH *lh, char *data, unsigned long *rhash);
 
+/* Finds an entry in a look-up table. Out: the entry, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6378.c func_00BB6378
 char *lh_retrieve(LHASH *lh, char *data) {
     unsigned long hash;

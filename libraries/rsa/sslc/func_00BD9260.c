@@ -13,6 +13,9 @@ M2C_UNK memcpy_call(s32, s32, s32) __asm__("memcpy");
 
 extern s32 R_time_size(void);
 
+/* Sets the time a session was made from the caller's time record. Out: that record, or 0 when either is missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9260.c func_00BD9260
 s32 SSL_SESSION_set_time(void *session, s32 value) {
     s32 stored;

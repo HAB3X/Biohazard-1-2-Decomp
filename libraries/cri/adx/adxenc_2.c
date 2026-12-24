@@ -213,9 +213,10 @@ int adxsje_calc_rsig(AdxEnc *e, int ch) {
         pflt_put_sig(f, i, *(e->osig[ch] + i));
     }
     pflt_calc_gain(f);
-    /* Step 2. Run it through again as the player will hear it: for each value, guess from the values as rebuilt so
+    /* Step 2. Run it through again as the sound player will hear it: for each value, guess from the values as
+       rebuilt so
        far, cut the difference down to 4 bits (rounded, from -8 to 7), and rebuild the value from those 4 bits so the
-       next guess starts from the same place the player's will. */
+       next guess starts from the same place the sound player's will. */
     iirflt_set_delay(f->iflt, e->preblk_d0[ch], e->preblk_d1[ch]);
     for (i = 0; i < e->nsmpl_blk; i++) {
         sample = *(e->osig[ch] + i);

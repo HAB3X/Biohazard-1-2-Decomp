@@ -9,7 +9,8 @@
 #define func_00BBF920 PK_encode_rsa_public_key
 #include "http/rsa_encoding.h"
 
-/* @bug: *output is not advanced past the key, unlike SSLeay's i2d functions.
+/* Packs an RSA public key. With no output given it only works out the length. Out: the length, or -1 on failure.
+   @bug: *output is not advanced past the key, unlike SSLeay's i2d functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6F30.c func_00BC6F30

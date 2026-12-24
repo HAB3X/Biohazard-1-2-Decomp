@@ -8,7 +8,7 @@
 
 extern int adxt_vsync_cnt;
 
-/* Starts a player's decoder on a pipe of packed sound: empties the output pipes, sets the decoder to read the
+/* Starts a sound player's decoder on a pipe of packed sound: empties the output pipes, sets the decoder to read the
    header, and clears the play counts, loop count and clock.
    Games: Both games.
    Versions: Japanese. */

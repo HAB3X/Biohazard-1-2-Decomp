@@ -67,6 +67,9 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL 2: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_setup_buffers
 #line 69
 
@@ -100,6 +103,9 @@ err:
     return (0);
 }
 
+/* SSL 2: makes the read area at least `len` bytes, moving what it holds. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib_buf.c ssl2_alloc_read_buf
 #line 99
 

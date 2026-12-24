@@ -53,6 +53,10 @@ extern X509_EXTENSION *X509_EXTENSION_new();
 
 extern void X509_EXTENSION_free(X509_EXTENSION *a);
 
+/* Reads a packed certificate extra, making the record if none is given, and moves the read position past it. Out:
+   the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1E10.c func_00BE1E10
 X509_EXTENSION *d2i_X509_EXTENSION(X509_EXTENSION **a, unsigned char **pp, long length) {
     int i;

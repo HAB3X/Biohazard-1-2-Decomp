@@ -84,11 +84,17 @@ void null_cipher();
 
 extern EVP_CIPHER D_007168D8;
 
+/* Gives the method record for RC4 with a 128-bit key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c EVP_enc_null
 EVP_CIPHER *EVP_rc4() {
     return (&D_007168D8);
 }
 
+/* Sets the "no scrambling" method up: there is nothing to prepare.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_init_key
 void null_init_key(ctx, key, iv, enc) EVP_CIPHER_CTX *ctx;
 unsigned char *key;
@@ -100,6 +106,9 @@ int enc;
     ctx->cipher_data_size = 0;
 }
 
+/* The "no scrambling" method: copies the data across unchanged.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_cipher
 void null_cipher(ctx, out, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

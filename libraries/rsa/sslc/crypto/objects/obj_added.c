@@ -86,6 +86,10 @@ extern int D_0071849C;
 
 /* the next free object number */
 
+/* Works out the look-up number of an entry in the table of added method names, by whichever of its four keys the
+   entry is filed under.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_hash
 unsigned long add_hash(ca)
 ADDED_OBJ *ca;
@@ -122,6 +126,10 @@ ADDED_OBJ *ca;
     return (ret);
 }
 
+/* Compares two entries of the table of added method names by the key they are filed under: packed form, short name,
+   long name or number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c add_cmp
 int add_cmp(ca, cb)
 ADDED_OBJ *ca, *cb;
@@ -167,6 +175,9 @@ ADDED_OBJ *ca, *cb;
     return (1);
 }
 
+/* First pass of emptying the table of added names: clears each name's number and marks it as owned.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c cleanup1
 void cleanup1(a) ADDED_OBJ *a;
 {
@@ -174,7 +185,7 @@ void cleanup1(a) ADDED_OBJ *a;
     a->obj->flags |= ASN1_OBJECT_FLAG_DYNAMIC | ASN1_OBJECT_FLAG_DYNAMIC_STRINGS | ASN1_OBJECT_FLAG_DYNAMIC_DATA;
 }
 
-/* Hands out the next num object numbers.
+/* Hands out the next `num` unused method numbers. Out: the first of them.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c OBJ_new_nid

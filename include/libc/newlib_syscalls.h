@@ -1,3 +1,6 @@
+/* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* newlib's reentrant system-call stubs (libc/reent) over the kernel's file calls, and the process exit. */
 #ifndef DW4_NEWLIB_SYSCALLS_H
 #define DW4_NEWLIB_SYSCALLS_H

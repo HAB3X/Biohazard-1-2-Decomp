@@ -68,6 +68,9 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/objects/objects_2.h"
 
+/* Gives a fingerprint method's number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_type
 int EVP_MD_type(md)
 EVP_MD *md;
@@ -75,6 +78,9 @@ EVP_MD *md;
     return (md->type);
 }
 
+/* Gives the fingerprint length of the method a working record uses.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_MD_CTX_size
 int EVP_MD_CTX_size(ctx)
 EVP_MD_CTX *ctx;
@@ -82,6 +88,9 @@ EVP_MD_CTX *ctx;
     return (ctx->digest->md_size);
 }
 
+/* Gives the block size of the method a scrambling record uses.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_CIPHER_CTX_block_size
 int EVP_CIPHER_CTX_block_size(ctx)
 EVP_CIPHER_CTX *ctx;

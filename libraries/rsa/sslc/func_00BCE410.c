@@ -13,6 +13,9 @@ int memcmp_call(const void *, const void *, size_t) __asm__("memcmp");
 
 extern int memcmp_call(const void *, const void *, size_t);
 
+/* Compares two sessions: by version, then by identity. Out: 0 when the same.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE410.c func_00BCE410
 int SSL_SESSION_cmp(SSL_SESSION *a, SSL_SESSION *b) {
     if (a->ssl_version != b->ssl_version) {

@@ -9,6 +9,10 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* The work of resetting a connection: drops its session (unless told to keep it), clears errors, counters and
+   closing marks, empties the message area, and has the version's own state reset. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_clear.c ssl_clear_internal
 #line 17
 

@@ -73,6 +73,10 @@ int do_ssl_write(SSL *s, char *buf, unsigned int len);
 int do_ssl_write();
 
 #endif
+/* SSL 2: writes application data, finishing the opening exchange first when it is still under way, then sending
+   record after record. Out: the bytes written, or the failing step's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 234 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_pkt.c ssl2_write

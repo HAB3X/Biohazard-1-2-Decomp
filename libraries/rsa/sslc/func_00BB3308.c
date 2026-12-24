@@ -14,6 +14,9 @@ M2C_UNK R_lock_ctrl(M2C_UNK, M2C_UNK, M2C_UNK *, M2C_UNK);
 
 extern char D_0071C188[];
 
+/* Frees the library's tables of error texts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3308.c func_00BB3308
 void ERR_free_strings(void) {
     s32 strings;

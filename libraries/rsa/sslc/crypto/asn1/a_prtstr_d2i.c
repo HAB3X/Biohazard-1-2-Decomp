@@ -9,6 +9,10 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/asn1/asn1_2.h"
 
+/* Reads a packed text value of the "printable" kind (letters, digits and a few signs). Out: the string record, or
+   nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_prtstr_d2i.c d2i_ASN1_PRINTABLESTRING
 ASN1_PRINTABLESTRING *d2i_ASN1_PRINTABLESTRING(a, pp, l)
 ASN1_PRINTABLESTRING **a;

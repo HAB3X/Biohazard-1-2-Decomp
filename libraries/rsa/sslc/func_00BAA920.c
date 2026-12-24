@@ -28,6 +28,9 @@ extern BUF_MEM *BUF_MEM_new(void);
 
 extern void R_free(void *ptr);
 
+/* Sets a folder look-up up with an empty list of folders. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA920.c func_00BAA920
 int new_dir(X509_LOOKUP *lookup) {
     BY_DIR *dir = (BY_DIR *)R_malloc(sizeof(BY_DIR));

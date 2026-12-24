@@ -14,6 +14,10 @@ size_t strlen_call(const char *) __asm__("strlen");
 
 extern size_t strlen_call(const char *);
 
+/* Turns a method name written as dotted numbers ("1.2.840...") into its packed bytes. Out: the number of bytes, or 0
+   with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E0B0.c func_00B9E0B0
 int a2d_ASN1_OBJECT(unsigned char *out, int olen, char *buf, int num) {
     int i;

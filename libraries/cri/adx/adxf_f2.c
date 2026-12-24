@@ -60,6 +60,8 @@ extern char D_002229D8[];
 extern char D_00222A60[];
 extern char D_00222A90[];
 
+/* The line below gives this function the name the game's symbol list has for it (ADXF_LoadPtFromAfsNw), so the two
+   names are one function. */
 int ADXF_LoadPartitionFromAfsFmgLongNw(int ptid, int afsid, int flid, AdxfPtInfo *ptinfo)
     __asm__("ADXF_LoadPtFromAfsNw");
 

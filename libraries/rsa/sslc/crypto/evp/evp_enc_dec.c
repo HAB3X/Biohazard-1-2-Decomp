@@ -66,6 +66,9 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/evp/evp_2.h"
 
+/* Starts scrambling: sets the method (when given) and hands it the key and starting value. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_EncryptInit
 int EVP_EncryptInit(ctx, cipher, key, iv)
 EVP_CIPHER_CTX *ctx;
@@ -84,8 +87,8 @@ unsigned char *iv;
     return (1);
 }
 
-/* SSL-C: keeps the last full block in ctx->buf, for the padding EVP_DecryptFinal removes; the rest
- * goes through EVP_EncryptUpdate, since do_cipher follows ctx->encrypt.
+/* Feeds data in for unscrambling. The last whole block is held back each time, because the end step must strip the
+   filling from it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_DecryptUpdate

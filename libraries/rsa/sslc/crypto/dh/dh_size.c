@@ -9,8 +9,8 @@
 #include "rcom/r_eitems.h"
 #include "ssl/crypto/dh/dh.h"
 
-/* The DH object of SSL-C: the key is an R_EITEMS list and the operations go through a PK_CTX that
- * DH_new_meth creates.
+/* Gives the length in bytes of a Diffie-Hellman key's prime, which is also the length of its shared secrets; 0 when
+   the record has no prime.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_size.c DH_size

@@ -28,6 +28,9 @@ typedef struct bio_st {
 
 extern void BIO_clear_retry_flags(BIO *);
 
+/* Adds bytes to the end of a memory channel's area, growing it. Out: the number added, or -1 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9E58.c func_00BA9E58
 int mem_write(BIO *b, char *in, int inl) {
     int ret = -1;

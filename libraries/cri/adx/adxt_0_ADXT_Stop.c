@@ -10,7 +10,8 @@
 extern AdxtHookFunc adxt_stop_func;
 extern char E02080813_ADXT_Stop_parameter_error[];
 
-/* Stops a player: its decoder, its file reading, its file queue and its sound output. The game calls it to cut music
+/* Stops a sound player: its decoder, its file reading, its file queue and its sound output. The game calls it to
+   cut music
    or a voice off. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */

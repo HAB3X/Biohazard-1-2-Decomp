@@ -88,9 +88,7 @@ char *str;
     return(ret);
     } */
 
-/* The following hash seems to work very well on normal text strings
- * no collisions on /usr/dict/words and it distributes on %2^n quite
- * well, not as good as MD5, but still good.
+/* Works out the look-up number of a text.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_strhash

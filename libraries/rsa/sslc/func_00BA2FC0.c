@@ -43,6 +43,10 @@ typedef struct bio_st {
     CRYPTO_EX_DATA ex_data;
 } BIO;
 
+/* Sends a command to a data channel, telling any watcher function before and after. Out: the command's answer; -2
+   when the channel takes no commands.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2FC0.c func_00BA2FC0
 long BIO_ctrl(BIO *b, int cmd, long larg, char *parg) {
     long ret;

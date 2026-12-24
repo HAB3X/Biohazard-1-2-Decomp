@@ -7,6 +7,9 @@
 
 void EVP_PKEY_free(unsigned int pkey);
 
+/* Frees a key record (the secure-connection layer's name for EVP_PKEY_free).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
 void SSL_EVP_PKEY_free(unsigned int pkey) {
     EVP_PKEY_free(pkey);

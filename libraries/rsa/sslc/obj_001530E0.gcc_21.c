@@ -7,6 +7,9 @@
 
 extern char D_0071FA20[];
 
+/* Gives the name of the setting that can override the standard certificate file.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 char *X509_get_default_cert_file_env(void) {
     return D_0071FA20;

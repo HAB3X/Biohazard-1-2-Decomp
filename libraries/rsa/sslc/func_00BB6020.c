@@ -43,6 +43,10 @@ typedef struct lhash_st {
 
 extern unsigned long lh_strhash(char *c);
 
+/* Makes an empty look-up table with the caller's two functions: one that works out a short number from an entry and
+   one that compares two entries. Out: the table, or nothing when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6020.c func_00BB6020
 LHASH *lh_new(unsigned long (*h)(), int (*c)()) {
     LHASH *ret;

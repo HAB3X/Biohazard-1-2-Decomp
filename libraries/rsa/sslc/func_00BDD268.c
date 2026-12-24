@@ -8,6 +8,9 @@
 
 #include "http/ssl_records.h"
 
+/* Shuts a certificate look-up down, through its way's own function. Out: 1, or 0 when it has no way.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD268.c func_00BDD268
 int X509_LOOKUP_shutdown(X509_LOOKUP *ctx) {
     if (ctx->method == 0) {

@@ -68,6 +68,9 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #include "rcom/pk_int.h"
 
+/* Switches DSA on: installs the DSA functions in the shared settings and sets the feature mark. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_dsa.c SSL_enable_DSA
 int SSL_enable_DSA() {
     DSA_enable_default_method();
@@ -79,6 +82,9 @@ int SSL_enable_DSA() {
     return (1);
 }
 
+/* Switches Diffie-Hellman on: installs its standard set of methods. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_dsa.c SSL_enable_DH
 int SSL_enable_DH() {
     DH_set_default_meth(PK_METH_dh);

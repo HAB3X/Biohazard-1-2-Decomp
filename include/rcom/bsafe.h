@@ -1,3 +1,7 @@
+/* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
+   that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /*
  * The core objects of BSAFE: memory pools, info caches, key and algorithm objects, and the AH object
  * an algorithm object dispatches to. Every function returns a status (0 = success) and its results

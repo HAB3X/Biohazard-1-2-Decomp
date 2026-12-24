@@ -12,6 +12,9 @@ s32 *__sceNetGlueErrnoLoc(s32);
 
 s32 SIO_sock_non_fatal_error(s32);
 
+/* Says whether a network read or write that gave 0 or -1 only needs trying again, by the error it left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD7168.c func_00BD7168
 s32 SIO_sock_should_retry(s32 result) {
     s32 failed;

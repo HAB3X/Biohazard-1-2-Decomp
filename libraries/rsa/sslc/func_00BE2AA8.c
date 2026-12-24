@@ -48,6 +48,9 @@ typedef struct X509_sig_st {
 
 extern X509_ALGOR *X509_ALGOR_new(void);
 
+/* Makes an empty signature record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2AA8.c func_00BE2AA8
 X509_SIG *X509_SIG_new() {
     X509_SIG *ret = (void *)0;

@@ -15,7 +15,8 @@ extern LHASH *D_00716FC0;
 
 extern STACK *D_00716FD0;
 
-/* @bug: a type registered without a free function has a null slot, which is called. SSLeay does the same.
+/* Takes a name out of the table of named methods and frees it. Out: 1, or 0 when it was not there.
+   @bug: a type registered without a free function has a null slot, which is called. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7B40.c func_00BB7B40

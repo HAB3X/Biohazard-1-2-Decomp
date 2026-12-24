@@ -69,6 +69,9 @@
 #ifndef NOPROTO
 #else
 #endif
+/* Sets how long a session stays usable, in seconds. Out: 1; 0 for no session.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 157 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_SESSION_set_timeout
@@ -83,6 +86,9 @@ long t;
     return (1);
 }
 
+/* Gives how long a session stays usable, in seconds; 0 for no session.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_SESSION_get_timeout
 long SSL_SESSION_get_timeout(s)
 SSL_SESSION *s;
@@ -96,6 +102,9 @@ SSL_SESSION *s;
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout
 
+/* Sets how long new sessions of a settings record stay usable. Out: the earlier value; 0 for no record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_set_timeout
 long SSL_CTX_set_timeout(ctx, t)
 SSL_CTX *ctx;
@@ -111,6 +120,9 @@ long t;
     return (l);
 }
 
+/* Gives how long new sessions of a settings record stay usable; 0 for no record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c SSL_CTX_get_timeout
 long SSL_CTX_get_timeout(ctx)
 SSL_CTX *ctx;

@@ -27,7 +27,7 @@ void adxt_time_adjust_trap(void);
 
 /* Says how far a sound has played, as a count and how many of that count make a second. The library can keep time in
    two ways: by counting sound values played, or by counting screen refreshes, which gives a steadier clock for
-   keeping pictures in step. In: `adxt`, the player; `ncount`, `tscale`, where to put the two numbers.
+   keeping pictures in step. In: `adxt`, the sound player; `ncount`, `tscale`, where to put the two numbers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTime
@@ -69,7 +69,7 @@ void ADXT_GetTime(AdxtObj *adxt, int *ncount, int *tscale) {
             adxt->vtime = (float)nsmpl / (float)sfreq * (float)adxt_time_unit;
             adxt->vbase = adxt_vsync_cnt;
         }
-    /* After the end: the sound's full length. */
+    /* After the end: the sound's full length, plus the screen-refresh clock's reading and 1. */
     } else if (adxt->stat == ADXT_STAT_PLAYEND) {
         nsmpl = ADXSJD_GetTotalNumSmpl(adxt->sjd);
         sfreq = ADXSJD_GetSfreq(adxt->sjd);
@@ -79,7 +79,7 @@ void ADXT_GetTime(AdxtObj *adxt, int *ncount, int *tscale) {
     } else {
         *ncount = 0;
     }
-    /* Add the player's time offset. */
+    /* Add the sound player's time offset. */
     *ncount += adxt->time_ofst;
     *tscale = adxt_time_unit;
 }

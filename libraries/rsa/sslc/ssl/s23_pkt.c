@@ -68,6 +68,10 @@
 #include "ssl/crypto/buffer/buffer.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* Sends what is left of the any-version greeting straight to the write channel. Out: the total sent when done; the
+   channel's answer when it could not go yet.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_pkt.c ssl23_write_bytes
 int ssl23_write_bytes(s)
 SSL *s;
@@ -97,7 +101,8 @@ SSL *s;
     }
 }
 
-/* only return when we have read 'n' bytes
+/* Reads straight from the read channel until `n` bytes of the server's first answer are in. Out: `n`, or the
+   channel's answer when they are not all in yet.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_pkt.c ssl23_read_bytes

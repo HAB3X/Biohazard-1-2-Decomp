@@ -85,10 +85,15 @@ extern char D_0071E150[];
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_bytes
 #line 733
 
-/* @bug: on renegotiation the new state is chosen by new_session OR SSL_ST_BEFORE, which is never zero, so it is
+/* SSL 3: reads data of a given kind (application data, or opening-exchange messages). Records of other kinds that
+   turn up are dealt with on the way: alerts (a closing alert ends the read with 0; a fatal one ends the connection),
+   the "new keys" message, and a request to agree keys afresh. Out: the bytes read; 0 or less when nothing came or on
+   an error.
+   @bug: on renegotiation the new state is chosen by new_session OR SSL_ST_BEFORE, which is never zero, so it is
    always SSL_ST_ACCEPT, even on a client. SSLeay has the same precedence slip.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_bytes
 int ssl3_read_bytes(s, type, buf, len)
 SSL *s;
 int type;

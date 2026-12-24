@@ -71,6 +71,9 @@ extern char D_0071FAF0[];
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071FAF0
+/* Counts one more user of a certificate, with the library's lock held.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_x509.c X509_reference_inc
 void X509_reference_inc(x) X509 *x;
 {

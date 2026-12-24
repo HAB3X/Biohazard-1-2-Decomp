@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* Shared basic types for kh1-decomp. Keep this header free of PS2-specific
  * declarations so it can be reused unchanged by the Vita port. */
 #ifndef KH1_COMMON_H

@@ -12,6 +12,9 @@ extern void ssl_clear_internal(s32, s32);
 
 extern s32 SSL_state(void *);
 
+/* Runs the opening exchange as the server side, starting afresh when the connection is not already in one.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDC18.c func_00BCDC18
 void SSL_accept(s32 ssl) {
     if (!(SSL_state((void *)ssl) & 0x3000) || (SSL_state((void *)ssl) & 0x4000)) {

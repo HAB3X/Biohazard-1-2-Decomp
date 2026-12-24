@@ -32,7 +32,9 @@ unsigned int strlen_call(const char *) __asm__("strlen");
 
 extern unsigned int strlen_call(const char *);
 
-/* @bug: an empty entry (leading, doubled or trailing ':') hits `continue` without advancing, and the next pass
+/* Adds folders to a folder look-up from a list written with ':' between the names, leaving out any already there.
+   Out: 1, or 0 on failure.
+   @bug: an empty entry (leading, doubled or trailing ':') hits `continue` without advancing, and the next pass
    computes a length of -1, which strncpy gets as a huge count. The duplicate test's `continue` only advances its own
    loop, so duplicates are added too. Both are in SSLeay.
    Games: Both games.

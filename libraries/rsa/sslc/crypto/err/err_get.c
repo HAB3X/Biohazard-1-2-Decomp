@@ -72,6 +72,9 @@
 #ifndef NO_ERR
 #endif
 
+/* Empties the running job's list of errors.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_get.c ERR_clear_error
 #line 77
 

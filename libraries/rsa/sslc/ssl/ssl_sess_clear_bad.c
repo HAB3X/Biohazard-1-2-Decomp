@@ -73,6 +73,10 @@
 #undef SSL_CTX_get_timeout
 #undef SSL_CTX_set_timeout
 
+/* Drops a connection's session from the store when the connection is ending without a proper close, so the session
+   cannot be picked up again. Out: 1 when it was dropped, 0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c ssl_clear_bad_session
 int ssl_clear_bad_session(s)
 SSL *s;

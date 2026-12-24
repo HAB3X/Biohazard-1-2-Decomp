@@ -12,6 +12,9 @@ extern BIGNUM *BN_new();
 
 extern BIGNUM *BN_copy(BIGNUM *a, BIGNUM *b);
 
+/* Makes a copy of a big number. Out: the copy, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4690.c func_00BA4690
 BIGNUM *BN_dup(BIGNUM *a) {
     BIGNUM *r;

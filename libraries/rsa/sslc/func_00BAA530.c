@@ -17,6 +17,9 @@ typedef struct buf_mem_st {
     int max;
 } BUF_MEM;
 
+/* Makes an empty growing memory area. Out: the area, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA530.c func_00BAA530
 BUF_MEM *BUF_MEM_new() {
     BUF_MEM *ret;

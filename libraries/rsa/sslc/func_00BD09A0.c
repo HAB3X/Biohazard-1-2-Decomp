@@ -6,6 +6,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* Turns an SSL 2 error number from the other side into the library's own reason number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD09A0.c func_00BD09A0
 int ssl_mt_error(int n) {
     int ret;

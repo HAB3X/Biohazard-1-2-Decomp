@@ -39,7 +39,9 @@ extern void BN_MONT_CTX_free(BN_MONT_CTX *mont);
 
 extern int BN_MONT_CTX_set_word(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);
 
-/* @bug: with both exponents zero the 1 is put in a temporary, rr is never written and the two BN_CTX temporaries are
+/* Works out two power sums multiplied together in one go: `a1` to the power `p1` times `a2` to the power `p2`,
+   remainder taken by `m`. Out: 1, or 0 on failure.
+   @bug: with both exponents zero the 1 is put in a temporary, rr is never written and the two BN_CTX temporaries are
    not given back.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

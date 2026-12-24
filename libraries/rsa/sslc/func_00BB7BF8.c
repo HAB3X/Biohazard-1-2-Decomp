@@ -12,6 +12,9 @@ extern int free_type;
 
 extern int OBJ_NAME_remove(const char *, int);
 
+/* Removes one entry while the table of named methods is being emptied, when it is of the kind being emptied.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7BF8.c func_00BB7BF8
 void names_lh_free(OBJ_NAME *entry) {
     if (free_type < 0 || free_type == entry->type) {

@@ -9,6 +9,10 @@
 
 extern char D_0071DF20[];
 
+/* Gives the number of the extra-data slot in which a chain-checking record carries its connection, reserving it on
+   first use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD328.c func_00BCD328
 int SSL_get_ex_data_X509_STORE_CTX_idx() {
     /* ssl_x509_store_ctx_idx is initialized to -1. */

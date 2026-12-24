@@ -12,6 +12,9 @@
 
 /* likely: EVP_MD_CTX_free (high; same instructions as nethttp's EVP_MD_CTX_free; name held: already a symbol of the
    game) */
+/* Wipes and frees a fingerprint working record's state.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB48D0.c func_00BB48D0
 void func_006E4D98(RcomEvpDigest *ctx) {
     if (ctx->state) {

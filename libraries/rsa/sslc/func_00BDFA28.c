@@ -32,7 +32,9 @@ extern X509_NAME_ENTRY *X509_NAME_ENTRY_dup(X509_NAME_ENTRY *ne);
 
 extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
-/* @bug: when a new set is opened, the renumbering raises the inserted entry and leaves out the last one. SSLeay does
+/* Puts a copy of a part into a certificate name at a given place, in the group before, the group after, or a new
+   group of its own. Out: 1, or 0 with an error noted.
+   @bug: when a new set is opened, the renumbering raises the inserted entry and leaves out the last one. SSLeay does
    the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

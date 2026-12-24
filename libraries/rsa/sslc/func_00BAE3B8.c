@@ -12,6 +12,9 @@ M2C_UNK R_rand_free(s32);
 
 extern s32 R_rand_get_default(void);
 
+/* Shuts the library's source of random numbers down. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE3B8.c func_00BAE3B8
 s32 crypto_sslc_random_ctx_final(void) {
     R_rand_free(R_rand_get_default());

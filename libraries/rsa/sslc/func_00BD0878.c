@@ -24,6 +24,10 @@ typedef struct {
 
 extern int ssl_mt_error(int error);
 
+/* SSL 2: notes that a read stopped part-way; when what came is an error message from the other side, notes that
+   error. Out: the count when negative, otherwise 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD0878.c func_00BD0878
 int ssl2_part_read(SSL *s, unsigned long function, int count) {
     unsigned char *data;

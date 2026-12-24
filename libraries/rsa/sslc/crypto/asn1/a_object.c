@@ -72,9 +72,8 @@ const char D_0071B2D8[] = "%d.%ld";
 
 const char D_0071B2E0[] = ".%ld";
 
-/* ASN1err(ASN1_F_ASN1_OBJECT_NEW,ASN1_R_EXPECTING_AN_OBJECT);
- * ASN1err(ASN1_F_D2I_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
- * ASN1err(ASN1_F_I2T_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
+/* Writes a method name as text: its known name when the library's table has one, otherwise its dotted numbers. Out:
+   the number of characters, or 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_object.c i2t_ASN1_OBJECT

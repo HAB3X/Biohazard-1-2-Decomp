@@ -12,6 +12,9 @@ extern int strcmp(const char *, const char *);
 
 extern STACK *names_cmp;
 
+/* Compares two entries of the table of named methods: by kind, then by name with the kind's comparing function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7858.c func_00BB7858
 int obj_name_cmp(OBJ_NAME *a, OBJ_NAME *b) {
     int ret;

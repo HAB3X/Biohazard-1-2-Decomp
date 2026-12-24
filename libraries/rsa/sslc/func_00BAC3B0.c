@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_00720478[];
 
+/* Frees a certificate-name record. The secure-connection layer does all its certificate work through a table of
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Does
+   nothing when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC3B0.c func_00BAC3B0
 void SSLCERT_NAME_free(X509_NAME *name) {
     typedef void (*Operation)(X509_NAME *name);

@@ -5,6 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* Writes the length field of a packed item, in the short or the long form.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F2A8.c func_00B9F2A8
 void asn1_put_length(unsigned char **pp, int length) {
     unsigned char *p = *pp;

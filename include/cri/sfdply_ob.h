@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* (Outbreak's layout, from dw4/cri/sfdply.h with sfd_ob.h's and sfmpv_ob.h's types; offsets from Outbreak's
  * code. It uses sfdply.h's include guard.)
  * The SFD handle (SFD_Create): the one object every SFD file reads, with the seek record it is given. */

@@ -70,6 +70,9 @@
 #define func_00BA5F08 BN_add_word
 #include "http/bignum.h"
 
+/* Subtracts one ordinary number from a big number, borrowing upwards. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6058.c func_00BA6058
 int BN_sub_word(BIGNUM *number, unsigned long word) {
     unsigned long first;

@@ -10,6 +10,9 @@
 
 extern void des_encrypt2(unsigned long *data, des_key_schedule ks, int enc);
 
+/* Unscrambles one block of triple DES: the three steps of scrambling undone in reverse order.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB0780.c func_00BB0780
 void des_decrypt3(unsigned long *data, des_key_schedule ks1, des_key_schedule ks2, des_key_schedule ks3) {
     register unsigned long l;

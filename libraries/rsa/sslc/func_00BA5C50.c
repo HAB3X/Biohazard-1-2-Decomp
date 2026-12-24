@@ -14,6 +14,9 @@ extern void bn_sqr_words(unsigned long *rp, unsigned long *ap, int num);
 
 extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned long *bp, int num);
 
+/* Squares a row of digits the schoolbook way, doing each cross product once and doubling.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5C50.c func_00BA5C50
 void bn_sqr_normal(unsigned long *r, unsigned long *a, int n, unsigned long *tmp) {
     int i;

@@ -67,8 +67,7 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 
-/* RCOM: X509_gmtime_adj/X509_cmp_current_time are not stock: they are
- * written on the RCOM time object (R_time_* of r_com.h).
+/* Writes the time `adj` seconds from now as a certificate date, making the record if none is given.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_time.c X509_gmtime_adj

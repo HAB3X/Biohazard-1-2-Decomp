@@ -1,3 +1,6 @@
+/* Declarations that come with the compiler: number limits and the like.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
 /* stdarg.h for GNU.
    Note that the type used in va_arg is supposed to match the
    actual type **after default promotions**.

@@ -66,6 +66,9 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/asn1/asn1_mac_2.h"
 
+/* Packs a signature record (the method and the fingerprint). Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_sig.c i2d_X509_SIG
 int i2d_X509_SIG(a, pp)
 X509_SIG *a;

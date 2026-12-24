@@ -10,6 +10,11 @@
 
 M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
 
+/* Copies a DSA key's three shared numbers into a new record. DSA's functions are installed in the library's shared
+   settings so that a build can leave DSA out; this one calls the installed function. Out: the copy, or 0 with an
+   error noted when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB22B8.c func_00BB22B8
 s32 DSA_params_dup(s32 dsa) {
     s32 (*method)(s32);

@@ -22,6 +22,10 @@ extern EVP_CIPHER *ssl_cipher_methods[7];
 
 extern EVP_MD *ssl_digest_methods[2];
 
+/* Finds the scrambling method and the fingerprint method a cipher choice stands for. Out: 1 when both are available,
+   0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD73A8.c func_00BD73A8
 int ssl_cipher_get_evp(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {
     int i;

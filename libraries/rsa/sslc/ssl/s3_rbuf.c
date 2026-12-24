@@ -85,7 +85,7 @@
  * SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSLV3_ALERT_ILLEGAL_PARAMETER);
  */
 
-/* SSL-C: not in SSLeay 0.9.0b: grows or allocates s->s3->rbuf.buf
+/* SSL 3: makes the read area at least `len` bytes, moving what it holds. Out: 1, or 0 when memory runs out.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_rbuf.c ssl3_alloc_read_buf

@@ -70,7 +70,7 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
-/* stock: macro `#define SSL_want(s) ((s)->rwstate)`; a function in the fork.
+/* Says whether a connection picked up an earlier session, skipping the full key agreement.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_feature.c SSL_reuse
@@ -82,6 +82,9 @@ SSL *s;
 
 extern int ssl_feature_mask;
 
+/* Switches every optional part of the library off. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_feature.c SSL_feature_reset
 int SSL_feature_reset() {
     ssl_feature_mask = 0;

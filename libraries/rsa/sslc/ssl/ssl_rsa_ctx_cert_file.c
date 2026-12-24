@@ -69,6 +69,10 @@
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #ifndef NO_STDIO
+/* Loads the certificate a settings record's connections show from a file, text-armoured or plain packed. Out: 1, or
+   0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 589 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_rsa_ctx_cert_file.c SSL_CTX_use_certificate_file

@@ -68,6 +68,9 @@
 #include "ssl/crypto/pem/pem_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Sets the kind of a side's certificate record. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_type.c ssl_set_cert_type
 int ssl_set_cert_type(c, type)
 CERT *c;

@@ -12,6 +12,9 @@ typedef struct {
     /* 0x08 */ int key_len;
 } EVP_CIPHER;
 
+/* Gives how long a key a scrambling method wants, in bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxb.c ADXB_GetAdxpd
 int EVP_CIPHER_key_length(const EVP_CIPHER *cipher) {
     return cipher->key_len;

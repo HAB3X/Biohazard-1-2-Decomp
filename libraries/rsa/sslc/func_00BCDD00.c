@@ -8,6 +8,10 @@
 
 #include "http/ssl_records.h"
 
+/* Reads application data from a secure connection, through its version's function. Out: the bytes read; 0 when the
+   other side has closed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDD00.c func_00BCDD00
 int SSL_read(SSL *s, char *buf, int num) {
     if (s->shutdown & 2) {

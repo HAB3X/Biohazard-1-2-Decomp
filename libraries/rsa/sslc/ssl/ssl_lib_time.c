@@ -68,6 +68,10 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #include "rcom/time_mi_2.h"
 
+/* Installs the library's clock functions (the console's clock), so certificate dates and session ages can be
+   checked. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_time.c SSL_enable_time
 int SSL_enable_time() {
     R_time_set_func(R_mtime);

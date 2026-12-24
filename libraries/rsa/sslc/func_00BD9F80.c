@@ -10,6 +10,9 @@
 
 extern void sk_zero(STACK *st);
 
+/* Calls a function on every entry of a list (to free them), then empties the list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9F80.c func_00BD9F80
 void sk_clear(STACK *st, void (*func)()) {
     int i;

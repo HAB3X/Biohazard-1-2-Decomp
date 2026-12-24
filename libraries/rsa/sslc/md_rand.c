@@ -16,8 +16,9 @@ void EVP_DigestUpdate(RcomEvpDigest *ctx, const void *data, unsigned int n);
 void EVP_DigestFinal(RcomEvpDigest *ctx, unsigned char *out, unsigned int *size);
 int md_seed(HttpsByteSource *source, const void *buf, int n);
 
-/* Fills out with n random bytes, first seeding the generator with what out holds. Returns n, or 0 without a digest
-   context.
+/* Fills memory with random bytes from the fingerprint-based source: stirs in what the memory held, then hands out
+   fingerprint output half at a time while turning the hidden state over. Out: the count, or 0 when the source is not
+   set up.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
@@ -71,7 +72,8 @@ int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
     return n;
 }
 
-/* Mixes n bytes of buf into the generator's seeds. Returns n, or 0 without a digest context.
+/* Stirs bytes into the hidden state of the fingerprint-based random source. Out: the count, or 0 when the source is
+   not set up.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int md_seed(HttpsByteSource *source, const void *buf, int n) {

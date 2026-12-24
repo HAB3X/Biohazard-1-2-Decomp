@@ -24,6 +24,9 @@ M2C_UNK EVP_MD_CTX_free(s32);
 
 M2C_UNK R_free(s32 *);
 
+/* Frees a keyed-fingerprint record and its three working parts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5708.c func_00BB5708
 void HMAC_free(s32 *ctx) {
     s32 mdCtx;

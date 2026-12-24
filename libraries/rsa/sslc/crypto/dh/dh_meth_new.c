@@ -12,6 +12,10 @@
 #include "ssl/crypto/dh/dh.h"
 #include "rcom/r_rand.h"
 
+/* Makes an empty Diffie-Hellman key record that works through a given set of methods. (Diffie-Hellman is the way two
+   sides agree on a shared secret over an open line.) Out: the record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_meth_new.c DH_new_meth
 #line 16
 

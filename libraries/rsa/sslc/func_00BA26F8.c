@@ -28,7 +28,8 @@ extern int BIO_read(BIO *b, char *data, int len);
 
 extern void BIO_copy_next_retry(BIO *b);
 
-/* @bug: size is lowered before it is compared with i, so a line can be cut where the two happen to be equal.
+/* Reads one line through a holding channel. Out: its length; the channel behind's answer when nothing was read.
+   @bug: size is lowered before it is compared with i, so a line can be cut where the two happen to be equal.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA26F8.c func_00BA26F8

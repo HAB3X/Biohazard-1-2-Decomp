@@ -13,6 +13,9 @@ extern void HMAC_Update(HmacContext *ctx, const u8 *data, int length);
 
 extern void EVP_DigestUpdate(void *ctx, const void *data, u32 length);
 
+/* Feeds more data into a fingerprint sum on a working record, keyed or plain. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD258.c func_00BAD258
 s32 crypto_sslc_digest_update(RcomDigest *ctx, const u8 *data, s32 length) {
     if (ctx->type == 3) {

@@ -9,7 +9,7 @@
 int adxsje_nsmpl_to_ofst(int nch, int hdrlen, int nsmpl);
 
 /* Works out the layout of a looping ADX sound before it is packed. A loop must start on a block boundary, and the
-   block must start on a disc-block boundary (2,048 bytes), so that the player can jump straight to it. In: `nch`,
+   block must start on a disc-block boundary (2,048 bytes), so that the sound player can jump straight to it. In: `nch`,
    the channels; `spos`, `epos`, the loop's start and end in sound values; then where to put the header's length, how
    many silent values to add in front, and the loop's start and end in bytes.
    Games: Both games.

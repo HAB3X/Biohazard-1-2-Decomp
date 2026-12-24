@@ -66,7 +66,8 @@
 
 extern char *lh_retrieve(LHASH *table, char *key);
 
-/* @bug: only a certificate lookup fills in the key; for any other type lh_retrieve compares an unset one.
+/* Finds an entry in a store's table by its kind and its owner's name. Out: the entry, or nothing.
+   @bug: only a certificate lookup fills in the key; for any other type lh_retrieve compares an unset one.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748

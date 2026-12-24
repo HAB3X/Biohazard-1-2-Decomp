@@ -9,6 +9,9 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/evp/evp_2.h"
 
+/* Gives where a scrambling record keeps its current starting value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib_iv.c EVP_CIPHER_CTX_iv
 unsigned char *EVP_CIPHER_CTX_iv(ctx)
 EVP_CIPHER_CTX *ctx;

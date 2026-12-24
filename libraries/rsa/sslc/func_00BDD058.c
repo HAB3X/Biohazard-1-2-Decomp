@@ -17,6 +17,9 @@ extern s32 OBJ_obj2nid(void *);
 
 extern s32 EVP_PKEY_type(s32);
 
+/* Works out the basic kind of key a certificate was signed with.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD058.c func_00BDD058
 void X509_get_signature_type(void *cert) {
     EVP_PKEY_type(OBJ_obj2nid(*((CertSig *)cert)->sig_alg));

@@ -7,6 +7,9 @@
 
 extern char D_007185A8[];
 
+/* Gives the set of methods for RSA with the filling that lets a server spot a forced step-down to SSL 2.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *PK_METH_rsa_pkcs1_SSLv23(void) {
     return D_007185A8;

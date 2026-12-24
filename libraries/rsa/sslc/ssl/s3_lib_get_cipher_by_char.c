@@ -84,6 +84,10 @@ extern int D_00719264;
 /* a static of ssl3_get_cipher_by_char in the donor; it stays in the game's data */
 extern SSL_CIPHER *D_00720820[SSL3_NUM_CIPHERS];
 
+/* SSL 3: finds a cipher choice from its 2-byte code, by searching the sorted list. Out: the choice, or nothing when
+   it is unknown or not usable.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_get_cipher_by_char
 SSL_CIPHER *ssl3_get_cipher_by_char(p)
 unsigned char *p;

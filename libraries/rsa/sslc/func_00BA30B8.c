@@ -9,6 +9,10 @@
 
 extern long BIO_ctrl(BIO *b, int cmd, long larg, char *parg);
 
+/* Joins a channel onto the end of a chain of channels, so data flows through one into the next. Out: the head of the
+   chain.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA30B8.c func_00BA30B8
 BIO *BIO_push(BIO *b, BIO *bio) {
     BIO *lb;

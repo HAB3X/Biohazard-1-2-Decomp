@@ -7,6 +7,9 @@
 
 extern char D_00716B70[];
 
+/* Gives the method record for the SHA-1 fingerprint, signed with RSA.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_sha1(void) {
     return D_00716B70;

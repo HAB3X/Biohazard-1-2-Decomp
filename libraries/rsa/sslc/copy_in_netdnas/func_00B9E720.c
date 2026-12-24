@@ -69,6 +69,10 @@ extern void *memcpy(void *dest, const void *source, size_t size);
 
 /* likely: d2i_ASN1_OBJECT (high; same instructions as nethttp's d2i_ASN1_OBJECT; name held: already a symbol of the
    game) */
+/* Reads one packed method name into a name record, making the record if none is given. Out: the record, or 0 with an
+   error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E720.c func_00B9E720
 ASN1_OBJECT *func_006CF0B8(ASN1_OBJECT **out, unsigned char **input, long length) {
     ASN1_OBJECT *ret = 0;

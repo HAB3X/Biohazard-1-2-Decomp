@@ -82,6 +82,9 @@ extern SSL_CIPHER ssl3_ciphers[35];
 
 extern SSL_METHOD SSLv3_data;
 
+/* Gives how long an SSL 3 session stays usable: 2 hours, in seconds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_default_timeout
 long ssl3_default_timeout() {
     /* 2 hours, the 24 hours mentioned in the SSLv3 spec
@@ -89,11 +92,17 @@ long ssl3_default_timeout() {
     return (60 * 60 * 2);
 }
 
+/* Gives the base function table for SSL 3 connections.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c sslv3_base_method
 SSL_METHOD *sslv3_base_method() {
     return (&SSLv3_data);
 }
 
+/* Gives the number of SSL 3 cipher choices the library knows.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_num_ciphers
 int ssl3_num_ciphers() {
     return (SSL3_NUM_CIPHERS);

@@ -12,6 +12,9 @@ extern unsigned long lh_strhash(char *c);
 
 extern STACK *names_hash;
 
+/* Works out the look-up number of an entry of the table of named methods, from its name and kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB78D0.c func_00BB78D0
 unsigned long obj_name_hash(OBJ_NAME *a) {
     unsigned long ret;

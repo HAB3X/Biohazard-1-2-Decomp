@@ -14,6 +14,10 @@ extern ASN1_STRING *d2i_ASN1_bytes(ASN1_STRING **a, unsigned char **pp, long len
 
 extern int ASN1_UTCTIME_check(ASN1_STRING *d);
 
+/* Reads a packed short date and time and checks it is well formed. Out: the string record, or nothing with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EBE8.c func_00B9EBE8
 ASN1_STRING *d2i_ASN1_UTCTIME(ASN1_STRING **a, unsigned char **pp, long length) {
     ASN1_STRING *ret = (void *)0;

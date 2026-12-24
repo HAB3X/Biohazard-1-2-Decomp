@@ -33,6 +33,9 @@ typedef struct asn1_type_st {
     } value;
 } ASN1_TYPE;
 
+/* Makes an empty any-kind holder. Out: the holder, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0A58.c func_00BA0A58
 ASN1_TYPE *ASN1_TYPE_new() {
     ASN1_TYPE *ret = (void *)0;

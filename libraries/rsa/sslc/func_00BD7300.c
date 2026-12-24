@@ -31,6 +31,10 @@ extern char D_0071F418[];
 
 extern char D_0071F420[];
 
+/* Looks up, once, the scrambling and fingerprint methods the cipher choices use, by name, and keeps them in two
+   tables.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD7300.c func_00BD7300
 void load_ciphers(void) {
     init_ciphers = 0;

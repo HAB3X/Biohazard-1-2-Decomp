@@ -11,6 +11,9 @@
 
 typedef unsigned int size_t;
 
+/* Makes an empty string record of a given kind. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F628.c func_00B9F628
 ASN1_STRING *ASN1_STRING_type_new(int type) {
     ASN1_STRING *ret;

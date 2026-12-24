@@ -22,6 +22,10 @@ unsigned char D_00716980[128] = {
 
 extern int EVP_DecodeBlock(unsigned char *t, unsigned char *f, int n);
 
+/* Feeds base-64 text into the line-by-line reader, skipping spaces and line ends and stopping at the "=" that ends
+   the data. Out: 1 while more may follow, 0 at the end, -1 on bad text.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2E68.c func_00BB2E68
 int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigned char *in, int inl) {
     int seof = -1;

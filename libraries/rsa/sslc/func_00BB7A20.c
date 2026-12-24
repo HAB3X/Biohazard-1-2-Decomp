@@ -16,7 +16,9 @@ extern STACK *D_00716FD0;
 
 extern int OBJ_NAME_init();
 
-/* @bug: when lh_insert fails, the new entry is not freed.
+/* Adds a name to the table of named methods, replacing an older entry of the same name and kind. Out: 1, or 0 on
+   failure.
+   @bug: when lh_insert fails, the new entry is not freed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7A20.c func_00BB7A20

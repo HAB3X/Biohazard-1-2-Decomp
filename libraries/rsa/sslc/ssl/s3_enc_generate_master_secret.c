@@ -72,6 +72,10 @@
 /* a static of ssl3_generate_master_secret in the donor; it stays in the game's data */
 extern unsigned char *D_00718C20[3];
 
+/* SSL 3: works the 48-byte master secret out from the shared secret and both sides' random bytes, in three rounds of
+   SHA-1 inside MD5. Out: the secret's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_generate_master_secret
 int ssl3_generate_master_secret(s, out, p, len)
 SSL *s;

@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI SRD (sector read): the one read request at a time that the DVD and host file systems queue for the
  * file-system server, and the host-file calls it serialises; src/cri/srd.c. */
 #ifndef DW4_CRI_CRI_SRD_H

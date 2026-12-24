@@ -21,7 +21,7 @@ Built into NETHTTP.BIN, NETDNAS.BIN. A file whose name ends in `_f1` or `_f2` is
 | [EVP_CIPHER_iv_length.c](EVP_CIPHER_iv_length.c) | Both games | `EVP_CIPHER_iv_length` |
 | [EVP_CIPHER_key_length.c](EVP_CIPHER_key_length.c) | Both games | `EVP_CIPHER_key_length` |
 | [SSL_EVP_PKEY_free.c](SSL_EVP_PKEY_free.c) | Both games | `SSL_EVP_PKEY_free` |
-| [SSL_EVP_PKEY_new.c](SSL_EVP_PKEY_new.c) | Both games | `SSL_EVP_PKEY_reference_inc`, `SSL_EVP_PKEY_assign` |
+| [SSL_EVP_PKEY_new.c](SSL_EVP_PKEY_new.c) | Both games | `SSL_EVP_PKEY_new`, `SSL_EVP_PKEY_reference_inc`, `SSL_EVP_PKEY_assign` |
 | [SSL_SESSION_get_master_key_length.c](SSL_SESSION_get_master_key_length.c) | Both games | `SSL_SESSION_get_master_key_length`, `EVP_MD_block_size`, `EVP_MD_pkey_type`, `SSL_SESSION_get_peer_certificate`, `EVP_MD_size` |
 | [SSL_get_rbio.c](SSL_get_rbio.c) | Both games | `SSL_get_rbio`, `SSL_get_wbio` |
 | [bio_scefd.c](bio_scefd.c) | Both games | `scefd_ctrl`, `scefd_gets` |
@@ -31,7 +31,7 @@ Built into NETHTTP.BIN, NETDNAS.BIN. A file whose name ends in `_f1` or `_f2` is
 | [bn_num_bits_word.c](bn_num_bits_word.c) | Both games | `BN_num_bits_word` |
 | [cng05.c](cng05.c) | Both games | `SSL_SESSION_get_session_id` |
 | [crypto_access.c](crypto_access.c) | Both games | `get_common_global`, `crypto_sslc_ecdh_key_exch_init`, `crypto_sslc_dh_set_info`, `crypto_sslc_null_key_exch_set_info`, `passwd_read_pw` and 7 more |
-| [crypto_bridge.c](crypto_bridge.c) | Both games | `crypto_sslc_digest_init`, `crypto_sslc_dh_key_exch_phase_1`, `crypto_sslc_dh_key_exch_phase_2`, `crypto_sslc_rsa_public_decrypt_init`, `crypto_sslc_rsa_private_encrypt_init` and 10 more |
+| [crypto_bridge.c](crypto_bridge.c) | Both games | `crypto_sslc_digest_init`, `crypto_sslc_dh_key_exch_phase_1`, `crypto_sslc_dh_key_exch_phase_2`, `crypto_sslc_rsa_public_encrypt_init`, `crypto_sslc_rsa_public_decrypt_init` and 11 more |
 | [func_00B9CEB0.c](func_00B9CEB0.c) | Both games | `d2i_ASN1_BOOLEAN` |
 | [func_00B9CF68.c](func_00B9CF68.c) | Both games | `d2i_ASN1_type_bytes` |
 | [func_00B9D160.c](func_00B9D160.c) | Both games | `i2d_ASN1_bytes` |

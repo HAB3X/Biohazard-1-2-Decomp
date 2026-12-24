@@ -28,6 +28,9 @@ SslCipherEntry D_00718A20[8] = {
     { 1, "EXP-RC4-64-MD5", 0x2080080UL, 0x01521021UL, 0x408UL, 0x0037FFFFUL },
 };
 
+/* Gives one of SSL 2's 8 cipher choices by its place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA090.c func_00BCA090
 void *ssl2_get_cipher(u32 index) {
     if (index < 8U) {

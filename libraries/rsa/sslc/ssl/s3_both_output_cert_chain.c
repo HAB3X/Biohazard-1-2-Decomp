@@ -75,6 +75,10 @@
              (c)[2]=(((l)    )&0xff), \
              (c)+=3)
 
+/* SSL 3: builds the certificate message: this side's certificate, then each certificate above it found in the store,
+   then any extra ones set, each with a 3-byte length before it. Out: the message's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 80 /* the line number is part of the binary */
 #line 163 /* the line number is part of the binary */
 

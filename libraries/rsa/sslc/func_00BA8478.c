@@ -26,6 +26,9 @@ typedef struct {
 
 extern void *memset(void *dst, int value, size_t size);
 
+/* Makes the working memory for the one-digit form of the Montgomery speed-up. Out: 0, or 1 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA8478.c func_00BA8478
 int bn_mont_ctx_new_word(int method, MontgomeryWork **out) {
     MontgomeryAllocation *allocation = R_malloc(sizeof(*allocation));

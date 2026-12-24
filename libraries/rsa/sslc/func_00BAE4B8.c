@@ -53,7 +53,9 @@ extern int asn1_Finish(ASN1_CTX *c);
 
 extern int asn1_GetSequence(ASN1_CTX *c, long *length);
 
-/* @bug: bs is freed before asn1_Finish; when that fails, the error path frees it a second time. SSLeay does the
+/* Reads the three shared numbers of a DSA key (p, q and g) from packed bytes into a DSA record, making it if none is
+   given. Out: the record, or nothing with an error noted.
+   @bug: bs is freed before asn1_Finish; when that fails, the error path frees it a second time. SSLeay does the
    same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

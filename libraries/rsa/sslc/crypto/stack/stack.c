@@ -79,7 +79,7 @@
 #endif
 #include <errno.h>
 
-/* SSL-C: moves the element at loc to the end of the stack.
+/* Moves one entry of a list to the list's end. Out: 1, or -1 for a bad place.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_move
@@ -105,6 +105,9 @@ int to_end;
     return (ret);
 }
 
+/* Adds an entry at the end of a list. Out: the list's new length, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_push
 int sk_push(st, data)
 STACK *st;
@@ -113,6 +116,9 @@ char *data;
     return (sk_insert(st, data, st->num));
 }
 
+/* Adds an entry at the start of a list. Out: the list's new length, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/stack/stack.c sk_unshift
 int sk_unshift(st, data)
 STACK *st;

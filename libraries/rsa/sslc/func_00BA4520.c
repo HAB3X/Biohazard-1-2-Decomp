@@ -17,6 +17,9 @@ typedef struct bignum_ctx {
     unsigned char reserved_010c[4];
 } BN_CTX;
 
+/* Clears a pool of scratch big numbers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4520.c func_00BA4520
 void BN_CTX_init(BN_CTX *ctx) {
     memset(ctx, 0, sizeof(BN_CTX));
