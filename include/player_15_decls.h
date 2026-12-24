@@ -8,7 +8,7 @@
 extern DrawObjFull *gNpcList; /* enemies in use */
 void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj);
 #ifdef VERSION_F2
-void func_0063F970(DrawObjFull *obj);
+void Player_ResetProgressF2(DrawObjFull *obj);
 #endif
 extern MotionEntry D_00355A40[]; /* (SUBMAIN.BIN) */
 

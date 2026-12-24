@@ -135,7 +135,6 @@ func_006FE190 = 0x006FE190; // type:func
 func_006FF250 = 0x006FF250; // type:func
 func_00701BF0 = 0x00701BF0; // type:func
 func_00703EF0 = 0x00703EF0; // type:func
-func_007043F0 = 0x007043F0; // type:func
 func_00708040 = 0x00708040; // type:func
 // src: BEHAVIOUR function: The G-Mutant flinches from a hit with one of eight motions taken in turn for the side it was hit on. (C name func_00656F60; table 6E0530[0]; src/file1_only/game/enemies/g_mutant/g_mutant_2.c
 GMutant_Flinch = 0x00668430; // type:func
@@ -2799,3 +2798,95 @@ Effect_UpdateFallingFlare = 0x00561750; // type:func
 Task_SoundWhenSwingPasses = 0x005AB190; // type:func
 // src: BEHAVIOUR adds a triangle to the list of the room's things, its corners in the order of its normal
 Grid_AddRoomTriangle = 0x005F54D0; // type:func
+// src: BEHAVIOUR walks to its spot for at most 30 seconds, until it is within 200 units or out of health, then plays its last motion there and ends the step
+Enemy44_StepWalkToSpot = 0x0070C080; // type:func
+// src: BEHAVIOUR watches the player its message names: more than 135 degrees off, it starts to turn round, and while it turns it follows the player
+Enemy44_StepTurnToPlayer = 0x0070C3B0; // type:func
+// src: BEHAVIOUR starts a motion on one of its tracks, with a blend that fits what it does now, or lets the track run on when it plays that motion already
+Enemy44_StartTrackMotion = 0x0070E4B0; // type:func
+// src: BEHAVIOUR moves it by its motion, turned as it stands: how high the motion lifts it depends on its step and its size, and a lean is taken in while it holds on
+Enemy18_MoveByMotion = 0x00659C90; // type:func
+// src: BEHAVIOUR falls once its motion reaches the end of the jump, and stops at the floor
+Enemy18_FallAndLand = 0x0065B0A0; // type:func
+// src: BEHAVIOUR falls once its motion reaches the end of the jump, going on the way it moved, and stops at the floor
+Enemy_FallAndLand = 0x0065B2C0; // type:func
+// src: BEHAVIOUR takes a hit: who did it, from which side, its effect and sound, and the damage
+Enemy16_TakeHit = 0x0058D7B0; // type:func
+// src: BEHAVIOUR takes a hit: who did it, from which of eight sides, and the damage, a fifth of it but for a hit of kind 4
+Boss_TakeHit = 0x006DE5B0; // type:func
+// src: BEHAVIOUR is thrown away from its attacker at 10 units a frame, falling, then lies down where it lands
+Dog_StepThrownBack = 0x005DCD90; // type:func
+// src: BEHAVIOUR waits, unseen, until its set is let out, then drops from above, lands with a shake and dust, and begins
+Enemy43_StepDropIn = 0x007043F0; // type:func
+// src: BEHAVIOUR comes in through the door its set names, or through one it breaks first, then goes on
+Enemy41_StepComeThroughDoor = 0x00701870; // type:func
+// src: BEHAVIOUR sets up enemy type 13: its shapes and marks, and its first step, or its death when its set was already dead
+Enemy13_Start = 0x00561A30; // type:func
+// src: BEHAVIOUR reaches for its target's head between two frames of its motion: step 0 works out the way, the others turn its spine to it and slide there
+Enemy12_ReachForHead = 0x0056A5D0; // type:func
+// src: BEHAVIOUR comes out of a spot to hide in with a motion and an effect, tells the others, and goes for its next step
+Enemy32_StepComeOutOfHiding = 0x005D89C0; // type:func
+// src: BEHAVIOUR tells the others and makes an effect before it, then attacks when its motion ends
+Scissortail_StepCallOut = 0x0062AF50; // type:func
+// src: BEHAVIOUR is stunned after a hit: rears up, lies for a time the difficulty sets, gets up and goes on
+Caterpillar_StepStunned = 0x0069DD90; // type:func
+// src: BEHAVIOUR stands in the motion of its step until its time is up, then roars, dodges or attacks
+Thanatos_StepStand = 0x006D0A70; // type:func
+// src: BEHAVIOUR on the machine that runs the room, picks three nav points to fire at and, one time in three, a player who is in the room
+Enemy_PickShotSpots = 0x00551360; // type:func
+// src: BEHAVIOUR every 10 frames fires at the next of its three spots; when a player was picked the last two go to where the player stood
+Enemy_FireAtShotSpots = 0x00551560; // type:func
+// src: BEHAVIOUR keeps the ends of an enemy's arm at its target's chest while it holds on, then lets go and ends
+Task_HoldPartsAtChest = 0x0054D0E0; // type:func
+// src: BEHAVIOUR applies a message with an enemy's step, both timers, its place and what it is interested in
+EnemyMsg_ApplyStepAndTimers = 0x006E8B00; // type:func
+// src: BEHAVIOUR applies a message with an enemy's step, both timers, the part that was hit and its place
+EnemyMsg_ApplyStepAndPart = 0x006EC2A0; // type:func
+// src: BEHAVIOUR applies a message with an enemy's step, its place and how it leans
+EnemyMsg_ApplyStepAndTilt = 0x006EA0A0; // type:func
+// src: BEHAVIOUR writes the message of a hurt enemy: its step, both timers, its place and health, and what hit it
+EnemyMsg_WriteHurtStep = 0x006E90D0; // type:func
+// src: BEHAVIOUR enemyMsg_WriteHurtStep with one more byte of the enemy, which its set keeps too
+EnemyMsg_WriteHurtStepB = 0x006E9580; // type:func
+// src: BEHAVIOUR motion kinds 0x27 and 0x31: is thrown down, in one of two ways, then gets up or stands again
+Char_StepThrownDown = 0x00558E50; // type:func
+// src: BEHAVIOUR runs action 5, being held: the step for what holds the character
+Char_RunHeldAction = 0x00567D90; // type:func
+// src: BEHAVIOUR step 0x81's check: mashing frees the character, to the side its wall leaves open
+Char_CheckStruggleFree = 0x00602610; // type:func
+// src: BEHAVIOUR step 0xC8's check: a player nearby who helps, mashing, or the time running out ends it, the last by the scenario
+Char_CheckHeldByMany = 0x0055BCC0; // type:func
+// src: BEHAVIOUR answers a hit by the motion kind the character is in: a new step for one who is held, crawls or hangs, or no health left
+Char_AnswerHitByMotion = 0x00634500; // type:func
+// src: BEHAVIOUR motion kind 0x33: waits at a door for up to a minute, then goes on to the step that leaves it
+Char_StepWaitThenLeaveDoor = 0x00607FA0; // type:func
+// src: BEHAVIOUR motion kind 0x43: goes to its spot, plays a motion with the item in its hand put away, and stands again
+Char_StepPlayAtSpot = 0x006DEF70; // type:func
+// src: BEHAVIOUR step 0x4A's check of a player: what it may go on to, from nothing at all to a walk or a turn
+Char_CheckLyingStep = 0x006217B0; // type:func
+// src: BEHAVIOUR moves a player that another machine runs along to where that machine says it is
+Player_StepBeingMoved = 0x00638990; // type:func
+// src: BEHAVIOUR starts a player's chances and virus over: the virus by character and difficulty when online, and what the scenario adds
+Player_ResetProgressF2 = 0x0063F970; // type:func
+// src: TWIN f1 Char_StepDirectionalPose
+Char_StepDirectionalPose = 0x005A7530; // type:func
+// src: BEHAVIOUR follows its player: walks when more than 100 units away, stands when nearer, and gives up beyond 300
+Npc_StepFollowPlayer = 0x006F87C0; // type:func
+// src: BEHAVIOUR shows a door being damaged: fragments and a sound at each blow, by the room, and its flag once it is broken
+Job_ShowDoorDamage = 0x006E6F20; // type:func
+// src: BEHAVIOUR asks the player and sets a flag with a sound for a yes
+Job_AskToSetFlag = 0x006E63C0; // type:func
+// src: BEHAVIOUR asks the player, and for a yes claims the thing: its flag is set, or a line says that someone else has it
+Job_AskAndClaim = 0x006E72F0; // type:func
+// src: BEHAVIOUR asks the player with a camera of the room on, and sets a flag with a sound for a yes
+Job_AskWithCamera = 0x006FC910; // type:func
+// src: BEHAVIOUR shows a camera and a prompt for a second, the player still
+Job_ShowCameraUntilFlag = 0x006FABB0; // type:func
+// src: BEHAVIOUR turns a model of the room one way while a flag is set and back when it is not, over 10 frames, with a sound
+Room_TurnModelByFlag = 0x00713770; // type:func
+// src: BEHAVIOUR starts the effects of an enemy's death or arrival, by its type
+Effect_SpawnForEnemy = 0x005B29C0; // type:func
+// src: BEHAVIOUR starts a fragment, rolled from the eight of a set, that is thrown any way and falls
+Effect_SpawnRolledFragment = 0x005B3430; // type:func
+// src: BEHAVIOUR flickers a light until its character's motion comes to one of three, then fades it out over a third of a second and ends
+Task_FlickerLightThenFade = 0x005A92B0; // type:func

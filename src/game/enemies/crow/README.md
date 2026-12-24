@@ -57,7 +57,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_AttackF2` | Action 2 of the crow, attacking: when it has a target it runs the function of its current step |
 | `Crow_AttackSpinFall` | Attack sub-step 4 of the crow: it moves by its velocity and acceleration and spins; when the time is up it stops, starts motion 0xC and goes to the next ... |
 | `Crow_AttackTurnAway` | Attack sub-step 5 of the crow: it keeps moving; when its motion ends it turns round, starts motion 7 and goes to action 1, step 8 |
-| `func_005B8020` | Keeps the crow at or above its floor limit, finds the floor 500 units above its position down to it, and starts func_005B29C0 when it dropped through that ... |
+| `func_005B8020` | Keeps the crow at or above its floor limit, finds the floor 500 units above its position down to it, and starts Effect_SpawnForEnemy when it dropped through ... |
 | `Crow_LandWhenOnFloor` | When the crow's timer is set and it has fallen to its resting height, it runs its landing and clears the timer |
 | `Crow_ChooseActionF2` | Chooses what the crow does about its target: it keeps flying (action 1, step 8) when the target is in a state it ignores, is not noticed within 800 units or ... |
 | `Crow_ReadStepForMatchF2` | Reads the step of a flying crow with a target and drops it |

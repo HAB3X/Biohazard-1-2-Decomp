@@ -381,7 +381,7 @@ void Enemy_StepDropToFloor(ActorF2 *o) {
             Vec3_Add(o->pos, o->pos, &o->unkD18);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        if ((s8)f2_func_0065B2C0(o) != 0 && !(o->motionTracks < o->unk1EC)) {
+        if ((s8)Enemy_FallAndLand(o) != 0 && !(o->motionTracks < o->unk1EC)) {
             o->act[2]++;
         }
         break;

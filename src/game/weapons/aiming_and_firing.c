@@ -27,7 +27,6 @@
 #ifdef VERSION_F2
 #define evaluate_curve_matrix func_0055FB50
 #define select_actor_resource_pose_motion_and_secondary_channel_pair_candidate func_005A7050
-#define Char_StepDirectionalPose func_005A7530
 #define Player_PutAwayHandItem func_00631C50
 #define Char_EndItemUse func_00557680
 #endif

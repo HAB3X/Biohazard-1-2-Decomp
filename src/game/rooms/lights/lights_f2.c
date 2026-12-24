@@ -186,7 +186,7 @@ void Light_SpawnActionFlash(ActorF2 *a, Vec3 *pos) {
             }
         }
         def.pos = *pos;
-        if ((task = create_callback_task(NULL, func_005A92B0)) != NULL) {
+        if ((task = create_callback_task(NULL, Task_FlickerLightThenFade)) != NULL) {
             task->primary = allocate_lighting_primary_record(&def, a->floorSubKind, 0);
             task->aux = a;
         }

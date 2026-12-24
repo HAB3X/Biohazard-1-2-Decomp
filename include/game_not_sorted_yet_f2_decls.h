@@ -86,7 +86,7 @@ extern void *D_0076AE20[];
 void func_00548D70(Thing *t, u8 state);
 u8 TentacleTip_PickTarget(Thing *t);
 extern Obj250L *D_0024AF94;
-void func_00551560(Thing *t);
+void Enemy_FireAtShotSpots();
 s32 Enemy_TakeHitAndMarkDead();
 extern Job D_00387890[];
 void Job_End(Job *j, DrawObjFull *o);

@@ -25,6 +25,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_00713BB0` | Sets up the actor's record and returns it to state 0; the first transition's length depends on its mode |
 | `func_00713D80` | Waits for global flag 0x40 to start the actor's single transition (pose 0x65E), then hides the actor once the flag 0x10 it set is seen |
 
+### [npc_follow_player_f2.c](npc_follow_player_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
+| `Npc_StepFollowPlayer` | Follows its player: walks when more than 100 units away, stands when nearer, and gives up beyond 300 |
+
 ### [npc_small_f2.c](npc_small_f2.c)
 
 **File 2 only.**

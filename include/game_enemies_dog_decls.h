@@ -26,7 +26,7 @@ void Dog_PickIdleStepF2();
 extern void (*D_006DA8A0[])(Thing *t); /* its actions */
 extern void (*D_0071C590[])(Thing *t); /* the steps of action 1 */
 
-s32 func_0058D7B0(Thing *t);
+s32 Enemy16_TakeHit();
 void Enemy16_StayAtWaterSurface();
 void Char_RotatedDisplacement(DrawObjFull *o);
 void Enemy16_SetStepTimer();

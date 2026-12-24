@@ -20,7 +20,7 @@ void Char_UpdateHeldItem(DrawObjFull *o);
 void Char_UpdateHeadLook(DrawObjFull *p, u8 mode);
 void Char_UpdateFace(DrawObjFull *o);
 #ifdef VERSION_F2
-s32 func_00638990(DrawObjFull *p);
+s32 Player_StepBeingMoved(DrawObjFull *p);
 #endif
 #ifdef VERSION_F2
 s32 Grid_FindOccupantUnder(s8 *area, f32 *pos);

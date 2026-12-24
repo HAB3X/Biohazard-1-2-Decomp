@@ -57,7 +57,7 @@ void func_0069CDF0(Thing *t);
 void Caterpillar_NoHurtStep(void);
 void Caterpillar_ReactToHit(ActorF2 *a);
 void Caterpillar_KnockedDown(ActorF2 *a);
-void func_0069DD90(Thing *t);
+void Caterpillar_StepStunned();
 #endif
 
 #endif

@@ -80,7 +80,7 @@ void Dog_Update(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0,
+/* Dog_Update's copy for another enemy (its hit, timers and step tables are its own: Enemy16_TakeHit,
    Enemy16_SetStepTimer, D_007186C0): no slope pitch, a call to Enemy16_StayAtWaterSurface before its action, and while
    it lies (posture not 0) it is kept still and cannot be hit.
    File 2 only. */
@@ -99,7 +99,7 @@ void func_0058B640(Thing *t) {
     Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        result = func_0058D7B0(t) & 0xFF;
+        result = Enemy16_TakeHit(t) & 0xFF;
         if (result != 0) {
             if (result == 1) {
                 Enemy16_SetStepTimer(t);

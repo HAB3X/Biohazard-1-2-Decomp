@@ -127,8 +127,8 @@ void Enemy44_PickMotion(ActorF2 *o, s32 how, s32 motion) {
         }
     }
     o->unkC55 = how;
-    func_0070E4B0((Thing *)o, motion, 1, start);
-    func_0070E4B0((Thing *)o, motion, 0, start);
+    Enemy44_StartTrackMotion((DrawObjFull *)o, motion, 1, start);
+    Enemy44_StartTrackMotion((DrawObjFull *)o, motion, 0, start);
 }
 
 /* Starts the motions of all six tracks: standing, or lying (two ways) when it is dying.
@@ -136,27 +136,27 @@ void Enemy44_PickMotion(ActorF2 *o, s32 how, s32 motion) {
 void Enemy44_StartMotions(ActorF2 *o) {
     if (o->act[0] == 4) {
         if (o->act[1] == 2) {
-            func_0070E4B0((Thing *)o, 0x1C, 1, 136.0f);
-            func_0070E4B0((Thing *)o, 0x1C, 0, 136.0f);
-            func_0070E4B0((Thing *)o, 0x21, 2, 156.0f);
-            func_0070E4B0((Thing *)o, 0x24, 3, 8.0f);
-            func_0070E4B0((Thing *)o, 0x28, 4, 166.0f);
-            func_0070E4B0((Thing *)o, 0x28, 5, 162.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x1C, 1, 136.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x1C, 0, 136.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x21, 2, 156.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x24, 3, 8.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x28, 4, 166.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x28, 5, 162.0f);
         } else {
-            func_0070E4B0((Thing *)o, 0x18, 1, 136.0f);
-            func_0070E4B0((Thing *)o, 0x18, 0, 136.0f);
-            func_0070E4B0((Thing *)o, 0x1E, 2, 0.0f);
-            func_0070E4B0((Thing *)o, 0x23, 3, 0.0f);
-            func_0070E4B0((Thing *)o, 0x25, 4, 0.0f);
-            func_0070E4B0((Thing *)o, 0x26, 5, 0.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x18, 1, 136.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x18, 0, 136.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x1E, 2, 0.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x23, 3, 0.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x25, 4, 0.0f);
+            Enemy44_StartTrackMotion((DrawObjFull *)o, 0x26, 5, 0.0f);
         }
     } else {
-        func_0070E4B0((Thing *)o, 0, 1, 0.0f);
-        func_0070E4B0((Thing *)o, 0, 0, 0.0f);
-        func_0070E4B0((Thing *)o, 0x1E, 2, 0.0f);
-        func_0070E4B0((Thing *)o, 0x23, 3, 0.0f);
-        func_0070E4B0((Thing *)o, 0x25, 4, 0.0f);
-        func_0070E4B0((Thing *)o, 0x26, 5, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)o, 0, 1, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)o, 0, 0, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)o, 0x1E, 2, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)o, 0x23, 3, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)o, 0x25, 4, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)o, 0x26, 5, 0.0f);
     }
 }
 

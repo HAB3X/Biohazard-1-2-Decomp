@@ -8,6 +8,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [aim_pose_and_combo_f2.c](aim_pose_and_combo_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepDirectionalPose` | Advances the aim's motions and blends them by how far up or down it is; while the weapon comes up the pose is blended in |
+
 ### [aiming_and_firing.c](aiming_and_firing.c)
 
 | Function | What it does |

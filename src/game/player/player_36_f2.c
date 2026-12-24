@@ -78,7 +78,7 @@ void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Player_OwnsActorRoom(ActorF2 *a);
 s32 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
 void Job_Clear(void *j);
-void func_005B29C0(ActorF2 *a, s32 b);
+void Effect_SpawnForEnemy();
 void Zone_FindKind1ById(s32 id, s32 player);
 void Actor_QueueReaction(ActorF2 *a, s32 code);
 
@@ -588,7 +588,7 @@ void Actor_BeginSlide(ActorF2 *a) {
 }
 
 /* Keeps the actor at or above its floor limit, finds the floor 500 units above its position down to it, and starts
-   func_005B29C0 when it dropped through that floor this frame.
+   Effect_SpawnForEnemy when it dropped through that floor this frame.
    File 2 only. */
 void Actor_CheckSpecialFloor(ActorF2 *a) {
     u8 kind;
@@ -604,7 +604,7 @@ void Actor_CheckSpecialFloor(ActorF2 *a) {
     a->unkD40 = Coll_GetFloorHeight(&probe.x, &kind, 0x81);
     if (kind == 0x81) {
         if (!(a->prevPos[1] <= a->unkD40) && a->pos[1] <= a->unkD40) {
-            func_005B29C0(a, 0);
+            Effect_SpawnForEnemy(a, 0);
         }
     }
 }

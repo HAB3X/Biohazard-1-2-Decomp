@@ -70,7 +70,7 @@ void Thanatos_WaitStep(Thing *t);
 void Thanatos_BurstIntoRoom(Thing *t);
 void Thanatos_PauseAfterEntryStep(Thing *t);
 #else
-void func_006D0A70(Thing *t);
+void Thanatos_StepStand();
 void func_006D38B0(Thing *t);
 void Thanatos_StepBreakIn();
 void Thanatos_WaitThenChooseNext(Thing *t);

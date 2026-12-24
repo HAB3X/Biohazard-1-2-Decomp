@@ -363,7 +363,7 @@ void Players_Update(void) {
         }
         Player_StepHeldStill(p);
         Player_Step(p);
-        if (func_00638990(p) != 0) {
+        if (Player_StepBeingMoved(p) != 0) {
             Char_UpdateMatrix(p);
             p->moveFlags |= 4;
         } else {

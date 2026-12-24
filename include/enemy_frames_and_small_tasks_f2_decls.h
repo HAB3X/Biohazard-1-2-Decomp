@@ -9,8 +9,8 @@
 void SetVector(Vec3 *v, f32 x, f32 y, f32 z);
 extern f32 D_00239D7C;
 extern u8 gFrameStep;
-void func_00551560(Thing *t);
-void func_00551360(Thing *t);
+void Enemy_FireAtShotSpots();
+void Enemy_PickShotSpots();
 extern u32 D_00718828[];
 void func_00590010(Job *j, Thing *t);
 void Effect_UpdateFragmentShower(Obj250L *e);
@@ -29,7 +29,7 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
 Obj250L *Effect_FindByKind(u8 id);
 void Effect_UpdateThenFadeOut();
 void Actor_PlayKindSound();
-void func_005B29C0(Thing *t, s32 a);
+void Effect_SpawnForEnemy();
 s32 Char2_IsInMotion41(DrawObjFull *t);
 void Job_Clear(Job *job);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);

@@ -172,7 +172,10 @@ typedef struct ActorF2 {
     u8 unkBC5; /* 0xBC5 */
     u8 unkBC6; /* 0xBC6 */
     u8 unkBC7; /* 0xBC7 */
-    u16 unkBC8; /* 0xBC8 */
+    union {
+        u16 unkBC8; /* 0xBC8 */
+        u8 layerBusy[2]; /* 0xBC8: a motion runs on layer 4, on layer 5 */
+    };
     u8 unkBCA; /* 0xBCA */
     u8 padBCB;
     u8 unkBCC; /* 0xBCC */
@@ -314,8 +317,13 @@ typedef struct ActorF2 {
     f32 unkD60; /* 0xD60 */
     u8 padD64[0xD66 - 0xD64];
     s16 unkD66; /* 0xD66 */
-    u8 padD68[0xD69 - 0xD68];
-    s8 unkD69; /* 0xD69 */
+    union {
+        s16 unkD68; /* 0xD68 */
+        struct {
+            u8 unkD68_byte;
+            s8 unkD69; /* 0xD69 */
+        };
+    };
     u8 padD6A[0xD6B - 0xD6A];
     u8 unkD6B; /* 0xD6B */
     u8 padD6C[0xD6D - 0xD6C];

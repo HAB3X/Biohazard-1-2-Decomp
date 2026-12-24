@@ -176,8 +176,8 @@ CharStep jtbl_006DED10[226] = {
     Char_StepToSpotAndPlay,
     Char_StepToSpotAndPlay,
     /* 0x90 to 0x9F */
-    func_00607FA0,
-    func_00607FA0,
+    Char_StepWaitThenLeaveDoor,
+    Char_StepWaitThenLeaveDoor,
     play_visual33_exit_descriptors,
     play_visual33_exit_descriptors,
     play_visual33_exit_descriptors,
@@ -250,7 +250,7 @@ CharStep jtbl_006DED10[226] = {
     play_d2_d3_recovery_motion,
     play_d4_d5_two_motions,
     play_d4_d5_two_motions,
-    f2_func_00558E50,
+    Char_StepThrownDown,
     Char_StepScriptedMotionD7,
     Char_StepScriptedMotionD8,
     Char_StepScriptedMotionD9,
@@ -262,7 +262,7 @@ CharStep jtbl_006DED10[226] = {
     func_0054E290,
     /* 0xE0 to 0xE1 */
     delay_resource_release,
-    func_006DEF70,
+    Char_StepPlayAtSpot,
 };
 
 /* Action 5, paired motions. */

@@ -339,7 +339,7 @@ s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed) {
     f32 blend;
 
     for (i = 0; i < (u8)o->layerCount; i++) {
-        done = (o->motionTracks[0].unk18[2] & 1) ? -1 : (s8)advance_track_and_extract_motion(o, i, speed);
+        done = (o->motionTracks[0].unk1A & 1) ? -1 : (s8)advance_track_and_extract_motion(o, i, speed);
         if (done == 1 && o->unk_4 <= 1) {
             blend = 8.0f * gFrameStep;
             if (o->motion == 1 || o->motion == 2) {

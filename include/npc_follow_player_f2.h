@@ -1,0 +1,21 @@
+/* FILE 2 ONLY | include > npc_follow_player_f2.h */
+#ifndef NPC_FOLLOW_PLAYER_F2_H
+#define NPC_FOLLOW_PLAYER_F2_H
+
+#include "common.h"
+#include "enemy_f2_steps.h"
+#include "effect.h"
+
+extern DrawObjFull gPlayers[];
+extern NpcRecord gNpcRecords[];
+
+s32 Npc_LetGoOfPlayerF2();
+s32 func_006F9940();
+f32 Char_GetDistance();
+void Npc_StopFollowing();
+s32 func_006F99C0();
+void func_006F9420();
+
+void Npc_StepFollowPlayer(Npc *n);
+
+#endif

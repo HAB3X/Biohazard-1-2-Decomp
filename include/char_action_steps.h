@@ -150,7 +150,7 @@ void loop_ab9_pair_descriptor_plus_three(DrawObjFull *o);
 void play_ab9_pair_descriptor_plus_four(DrawObjFull *o);
 void func_005FABC0(DrawObjFull *o);
 void Char_StepToSpotAndPlay(DrawObjFull *o);
-void func_00607FA0(DrawObjFull *o);
+void Char_StepWaitThenLeaveDoor(DrawObjFull *o);
 void play_visual33_exit_descriptors(DrawObjFull *o);
 void func_00608D70(DrawObjFull *o);
 void Char_ShoulderPartner(DrawObjFull *o);
@@ -189,7 +189,7 @@ void f2_func_00558440(DrawObjFull *o);
 void Char_StepSideRoll(DrawObjFull *o);
 void play_d2_d3_recovery_motion(DrawObjFull *o);
 void play_d4_d5_two_motions(DrawObjFull *o);
-void f2_func_00558E50(DrawObjFull *o);
+void Char_StepThrownDown(DrawObjFull *o);
 void Char_StepScriptedMotionD7(DrawObjFull *o);
 void Char_StepScriptedMotionD8(DrawObjFull *o);
 void Char_StepScriptedMotionD9(DrawObjFull *o);
@@ -199,7 +199,7 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o);
 void play_descriptor2e3_turn_half_circle(DrawObjFull *o);
 void func_0054E290(DrawObjFull *o);
 void delay_resource_release(DrawObjFull *o);
-void func_006DEF70(DrawObjFull *o);
+void Char_StepPlayAtSpot(DrawObjFull *o);
 
 /* Action 5, paired motions. */
 void func_00617530(ActorD *a);

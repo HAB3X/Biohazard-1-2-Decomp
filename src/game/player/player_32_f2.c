@@ -95,7 +95,7 @@ void Enemy_StepThrown(Thing *t);
 void Enemy_StepKnockedBack(Thing *t);
 extern void (*jtbl_0074ECB0[])(Thing *);
 extern void (*jtbl_0074FFD0[])(Thing *);
-void func_005B29C0(Thing *t, s32 a);
+void Effect_SpawnForEnemy();
 extern void (*jtbl_24A408[2])(Thing *t);
 extern void (*jtbl_007501B0[])(Thing *t);
 extern void (*jtbl_0074ECD0[])(Thing *t);
@@ -949,7 +949,7 @@ void func_006F5A10(Thing *t) {
 void func_006F64C0(Thing *t) {
     /* match: the test reads through an integer address, so the store does not share its base register. */
     if (*(s16 *)((s32)t + 0xC) != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
-        func_005B29C0(t, 0);
+        Effect_SpawnForEnemy(t, 0);
         t->timer0 = 0;
     }
 }

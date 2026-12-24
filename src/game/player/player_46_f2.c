@@ -252,7 +252,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         if (o->status & 0x68) {
             return;
         }
-        if (func_00634500(o) != 0) {
+        if (Char_AnswerHitByMotion(o) != 0) {
             return;
         }
         o->act[0] = 5;
@@ -275,7 +275,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         }
         if (Char_ChangeHealthIfOurs(o, (s16)hit->damage, 0) != 0) {
             o->hp = 0;
-            if (func_00634500(o) != 0) {
+            if (Char_AnswerHitByMotion(o) != 0) {
                 return;
             }
             Char_CancelHitReactionOnEasy(o);
@@ -289,7 +289,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
             Char_SaveStart(o);
             Char_SendUpdate(o, 5);
         } else {
-            if (func_00634500(o) != 0) {
+            if (Char_AnswerHitByMotion(o) != 0) {
                 return;
             }
             Char_CancelHitReactionOnEasy(o);

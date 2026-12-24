@@ -86,7 +86,7 @@ void Dog_FlinchF2(ActorD *a);
 void Dog_TurnBackToAttackerStepF2(ActorD *a);
 void Dog_RecoilStepF2(Thing *t);
 void Dog_FallDownStepF2(Thing *t);
-void func_005DCD90(ActorD *a);
+void Dog_StepThrownBack();
 
 /* Down. */
 void Dog_PlayHurtMotionF2(ActorD *a);

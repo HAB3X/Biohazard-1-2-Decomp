@@ -3,6 +3,7 @@
 #define ROOM_CAMERA_AND_DOOR_JOBS_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "options.h"
 #include "game.h"
 #include "job.h"
@@ -20,11 +21,6 @@ typedef struct {
     u8 v;
     u8 unk1[0x197];
 } CameraRowByte;
-
-/* A light's colour. */
-typedef struct {
-    f32 v[4];
-} LightColour;
 
 /* By room: which doors are open. */
 typedef struct {

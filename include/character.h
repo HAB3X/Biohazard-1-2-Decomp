@@ -75,8 +75,9 @@ typedef struct Character {
     u8 unkFAB;
     s32 unkFAC;                      /* 0xFAC / 0xFBC: (players, online) */
 #ifdef VERSION_F2
-    u8 f2_unkFC0[0x8];
-    s16 aimWait;                     /* 0xFC8 (File 2 only): frames the aim step waits, set as the weapon comes up */
+    f32 aimBlendSpeed;               /* 0xFC0 (File 2 only): what aimBlend grows by a frame */
+    f32 aimBlend;                    /* 0xFC4 (File 2 only): how far the aim's motion is blended in */
+    u16 aimWait;                     /* 0xFC8 (File 2 only): frames the aim step waits, set as the weapon comes up */
 #endif
     u8 unk_FB0[VER(0x4, 0x6)];
     u8 held;                         /* 0xFB4 / 0xFD0: what it holds for others, 0xFF nothing */

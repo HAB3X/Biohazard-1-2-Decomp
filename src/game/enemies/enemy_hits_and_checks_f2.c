@@ -25,7 +25,7 @@ s32 Enemy_TakeHitAndMarkDead(ActorF2 *o) {
     o->unk11C = (s32)by;
     Player_ClearFrameCounterD2C(by);
     Enemy_ResetKindBAndEDelays();
-    func_00551360(o);
+    Enemy_PickShotSpots(o);
     func_00595390(0, 0, 2.0f, 6, 0);
     result = (s8)Enemy_ApplyHitDamage(o, by, 1000);
     if (result == 1) {
@@ -54,7 +54,7 @@ void Enemy_StartDeathWithSounds(ActorF2 *o) {
         D_0071A04C[o->set].hp = -1;
         Sound_StartFromBank(o, 0x98, 1);
         Sound_StartFromBank(o, 0x25, 1);
-        func_005B29C0(o, 0);
+        Effect_SpawnForEnemy(o, 0);
         request_spatial_actor_sound_bank12(o, 0, 0);
         gWorldState.flags[1] |= 0x800;
         break;

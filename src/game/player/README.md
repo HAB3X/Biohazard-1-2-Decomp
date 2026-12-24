@@ -82,6 +82,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepToSpotAndPlay` | Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a condition of 2 |
 | `Char_StartPickUpItem` | Starts picking an item up, by hand height or from another's hands |
 
+### [char_pushed_and_progress_f2.c](char_pushed_and_progress_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Player_StepBeingMoved` | Moves a player that another machine runs along to where that machine says it is |
+| `Player_ResetProgressF2` | Starts a player's chances and virus over: the virus by character and difficulty when online, and what the scenario adds |
+
 ### [char_steps_f2.c](char_steps_f2.c)
 
 **File 2 only.**
@@ -125,6 +134,23 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `Char_HeldAndDragged` | Action 5, step 13: the character is drawn to a spot in front of the enemy and turned round to face it, hurt there again and again, and when the enemy finishes ... |
+
+### [held_and_struggle_steps_f2.c](held_and_struggle_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `start_step` | Starts a step of an action |
+| `Char_StepThrownDown` | Motion kinds 0x27 and 0x31: is thrown down, in one of two ways, then gets up or stands again |
+| `Char_RunHeldAction` | Runs action 5, being held: the step for what holds the character |
+| `Char_CheckStruggleFree` | Step 0x81's check: mashing frees the character, to the side its wall leaves open |
+| `Char_CheckHeldByMany` | Step 0xC8's check: a player nearby who helps, mashing, or the time running out ends it, the last by the scenario |
+| `Char_AnswerHitByMotion` | Answers a hit by the motion kind the character is in: a new step for one who is held, crawls or hangs, or no health left |
+| `Char_StepWaitThenLeaveDoor` | Motion kind 0x33: waits at a door for up to a minute, then goes on to the step that leaves it |
+| `Char_StepPlayAtSpot` | Motion kind 0x43: goes to its spot, plays a motion with the item in its hand put away, and stands again |
+| `Char_CheckLyingStep` | Step 0x4A's check of a player: what it may go on to, from nothing at all to a walk or a turn |
 
 ### [held_and_taken_away_f2.c](held_and_taken_away_f2.c)
 
@@ -997,7 +1023,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Job_PlacePlayerAtProxy` | Once, hands the player's actor the interaction proxy named by the job (its own position and heading become the place to stand), then waits 150 frames and ends ... |
 | `Npc_InitActor` | Puts the actor into its start pose: builds its matrix from its rotation, clears its counters and flags and starts action 4 (hidden) when event flag 0x55 is up, ... |
 | `Actor_BeginSlide` | Moves to the next action step, sets a blend length from the frame rate and spreads its velocity and the return to level pitch over that time |
-| `Actor_CheckSpecialFloor` | Keeps the actor at or above its floor limit, finds the floor 500 units above its position down to it, and starts func_005B29C0 when it dropped through that ... |
+| `Actor_CheckSpecialFloor` | Keeps the actor at or above its floor limit, finds the floor 500 units above its position down to it, and starts Effect_SpawnForEnemy when it dropped through ... |
 | `func_006F6F10` | Chooses what the actor does about its target, as Crow_ChooseActionF2 does for the crow: keeps going (action 1, step 8) when the target is in a state it ... |
 | `Enemy_EnterActionStep` | Saves the actor's action and substate, enters a new action and substate and sets its control value (0x20 in action 10, 1 otherwise) |
 | `Job_SpawnFourEffects` | Starts effect 12 at four positions, giving each the job's first two values, then ends the job |

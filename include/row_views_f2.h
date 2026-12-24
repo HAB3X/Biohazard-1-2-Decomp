@@ -58,4 +58,47 @@ typedef struct {
     u8 unkC[0x10F4];
 } PlayerPlace;
 
+/* Three sizes, by kind of body. */
+typedef struct {
+    f32 v[3];
+} ThreeSizes;
+
+/* A light, as far as its colour. */
+typedef struct {
+    u8 unk0[4];
+    f32 r;              /* 0x04 */
+    f32 g;              /* 0x08 */
+    f32 b;              /* 0x0C */
+} LightColour;
+
+typedef struct {
+    f32 x;              /* 0x00 */
+    f32 y;              /* 0x04 */
+    f32 z;              /* 0x08 */
+    f32 w;              /* 0x0C */
+} FourFloats;
+
+typedef struct {
+    u8 unk0[0x828];
+    BonePlace *parts[1];
+} ModelPartsLast;
+
+/* A word of a player (0x1100 bytes). */
+typedef struct {
+    u32 v;
+    u8 unk4[0x10FC];
+} PlayerWord;
+
+/* A byte of a room camera (0x198 bytes). */
+typedef struct {
+    u8 v;
+    u8 unk1[0x197];
+} CameraByte;
+
+/* What a camera job keeps after its arguments. */
+typedef struct {
+    s32 args[6];
+    u16 left;
+} CameraWaitWork;
+
 #endif

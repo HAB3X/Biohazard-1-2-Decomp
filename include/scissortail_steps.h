@@ -84,7 +84,7 @@ void Scissortail_WalkRoute(Thing *t);
 void func_0062A6D0(ActorD *a);
 void Enemy_FlyChaseA(Thing *t);
 void Enemy_FlyChaseB(Thing *t);
-void func_0062AF50(Thing *t);
+void Scissortail_StepCallOut();
 void Scissortail_StepComeOut();
 void Enemy_SlideToSavedPos(ActorF2 *o);
 

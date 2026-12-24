@@ -133,11 +133,11 @@ void Enemy_TickWaitAsRoomOwner(Thing *t) {
     u8 me;
 
     t->noHitTimer = 0xFF;
-    func_00551560(t);
+    Enemy_FireAtShotSpots(t);
     me = gGame.playerNo;
     if (me == get_first_room_owner(t->room) && t->act[1] == 0) {
         if (--*(s16 *)t->unk10 < 0) {
-            func_00551360(t);
+            Enemy_PickShotSpots(t);
             *(s16 *)t->unk10 = (random_number(1) % 0x78 + 0xB4) / gFrameStep;
             t->tellOthers = 1;
         }

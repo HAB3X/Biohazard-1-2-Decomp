@@ -94,7 +94,7 @@ void func_0058D5F0();
 s32 Enemy_TakeCachedTarget();
 void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-s32 f2_func_0065B2C0();
+s32 Enemy_FallAndLand();
 void hand_actor_over_to_target();
 void func_005B8020();
 void func_005B7DE0();

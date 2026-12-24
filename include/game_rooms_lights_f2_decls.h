@@ -13,7 +13,7 @@ extern s32 D_24B1B4;
 extern s8 D_24B1BC;
 extern s8 D_24B1B8;
 extern s32 D_24B1B0;
-void func_005A92B0(void);
+void Task_FlickerLightThenFade();
 void func_005A90B0(void*);
 extern s8 D_3134CE[];
 

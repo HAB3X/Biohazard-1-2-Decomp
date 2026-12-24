@@ -243,7 +243,6 @@ initialize_numeric_action27_contact = 0x00558350; // type:func guess
 f2_func_00558440 = 0x00558440; // type:func
 Actor_CountDownMoveDistance = 0x005586E0; // type:func
 play_d4_d5_two_motions = 0x00558BF0; // type:func
-f2_func_00558E50 = 0x00558E50; // type:func
 func_00558440 = 0x00559240; // type:func
 Effect_SpawnRoom17Scrollers = 0x00559440; // type:func
 choose_step_3_or_4_by_chance_or_frames = 0x0055B8B0; // type:func
@@ -1856,7 +1855,6 @@ blend_six_face_matrix_banks_and_rebuild_basis_candidate = 0x006533C0; // type:fu
 f2_func_006567C0 = 0x006567C0; // type:func
 f2_func_00657550 = 0x00657550; // type:func
 f2_func_0065ACF0 = 0x0065ACF0; // type:func
-f2_func_0065B2C0 = 0x0065B2C0; // type:func
 // src: BEHAVIOUR Hides the actor, unless its variant byte at 5 is 2: while Options.scenario is 0x15 to 0x17 and the event flag  (blind reading round 4)
 Enemy_HideIfRoomDone = 0x0065B4E0; // type:func
 f2_func_0065B660 = 0x0065B660; // type:func

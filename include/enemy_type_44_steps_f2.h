@@ -29,7 +29,7 @@ s16 func_00710070();
 s8 func_0070E890(Thing *t, f32 speed);
 s32 func_0070F8F0();
 void func_0070DA60();
-void func_0070E4B0(Thing *t, s32 motion, s32 b, f32 start);
+void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start);
 void func_0070D990();
 void Enemy_UpdateRouteGoal();
 

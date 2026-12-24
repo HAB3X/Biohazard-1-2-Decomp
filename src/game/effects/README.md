@@ -178,6 +178,16 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 |---|---|
 | `Effect_InitSpark` | Starts a drifting spark: shows it at its start position with two random spins, an upward speed and a random sideways drift, for 5 frames before it fades |
 
+### [effect_spawns_and_flash_f2.c](effect_spawns_and_flash_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnForEnemy` | Starts the effects of an enemy's death or arrival, by its type |
+| `Effect_SpawnRolledFragment` | Starts a fragment, rolled from the eight of a set, that is thrown any way and falls |
+| `Task_FlickerLightThenFade` | Flickers a light until its character's motion comes to one of three, then fades it out over a third of a second and ends |
+
 ### [effect_spawns_by_kind_f2.c](effect_spawns_by_kind_f2.c)
 
 **File 2 only.**

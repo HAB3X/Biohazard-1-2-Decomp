@@ -47,7 +47,7 @@ void func_00709C60(Thing *t, s32 a, f32 x);
 s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
 void Actor_PlayMotionOnAllTracks(Thing *t, s32 id);
 void func_0056A330(Thing *t, s32 a, s32 b);
-void func_005B29C0(Thing *t, s32 a);
+void Effect_SpawnForEnemy();
 
 s32 Enemy_TakeCachedTarget(Thing *t);
 void func_006F7500(Thing *t, s32 motion, f32 start);
@@ -255,13 +255,13 @@ void func_00569B70(Thing *t) {
     case 0:
         t->act[2]++;
         Actor_PlayMotionOnAllTracks(t, (t->act[3] & 1) + 0x96);
-        func_0056A5D0(t, 0, 100.0f, 4.0f + t->motionTracks[0].endFrame);
+        Enemy12_ReachForHead((ActorF2 *)t, 0, 100.0f, 4.0f + t->motionTracks[0].endFrame);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             func_0056A330(t, 1, 0);
         }
-        func_0056A5D0(t, 1, 100.0f, 4.0f + t->motionTracks[0].endFrame);
+        Enemy12_ReachForHead((ActorF2 *)t, 1, 100.0f, 4.0f + t->motionTracks[0].endFrame);
         flmatScaleFactor33(((FlBone **)t->model->blockTable)[4]->local, 1.0f, 0.75f, 1.0f);
         break;
     }
@@ -1273,7 +1273,7 @@ void func_006F20D0(Thing *t) {
         if (gWorldState.flagBanks[6][2] & 0x200000) {
             t->act[2]++;
             Enemy_StartMotionBlended(t, 1);
-            func_005B29C0(t, 0);
+            Effect_SpawnForEnemy(t, 0);
         }
         break;
     case 2:
@@ -1653,8 +1653,8 @@ void func_0070C2B0(Thing *t) {
     case 0:
         t->act[2]++;
         Enemy44_PickMotion(t, 0, 8);
-        func_0070E4B0(t, 0x29, 4, 0.0f);
-        func_0070E4B0(t, 0x29, 5, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)t, 0x29, 4, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)t, 0x29, 5, 0.0f);
         break;
     case 1:
         if (func_0070E890(t, 1.0f) > 0) {

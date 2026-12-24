@@ -185,7 +185,7 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,629 |
 | `FILE 1 JP/US ONLY` | 78 |
 | `FILE 1 ONLY` | 649 |
-| `FILE 2 ONLY` | 1,224 |
+| `FILE 2 ONLY` | 1,252 |
 
 ## Code that differs by region
 
@@ -194,7 +194,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | Where | Asks | Holds for | Inside |
 |---|---|---|---|
 | include/alpha_hunter_actions.h:55 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
-| include/character.h:234 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
+| include/character.h:235 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
 | include/enemy.h:222 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
 | include/enemy.h:504 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
 | include/enemy.h:523 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
@@ -203,7 +203,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | include/message_cue.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `palB38` |
 | include/message_cue.h:146 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `padBB6` |
 | include/netwk_ver.h:15 | `#if defined(VERSION_F1_US) \|\| defined(NETFRONT_REGIONAL)` | File 1 US v1.01, File 1 US v2.00, File 2 US, File 2 PAL | `#define NETFRONT_US(n) (n)` |
-| include/npc.h:111 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
+| include/npc.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
 | include/person_fields.h:3 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unk_B1C` |
 | include/person_fields.h:81 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkBE4` |
 | include/rusted_rods.h:20 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad44` |

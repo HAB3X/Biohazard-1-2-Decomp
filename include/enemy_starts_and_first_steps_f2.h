@@ -9,13 +9,6 @@
 #include "effect.h"
 
 typedef struct {
-    f32 x;              /* 0x00 */
-    f32 y;              /* 0x04 */
-    f32 z;              /* 0x08 */
-    f32 w;              /* 0x0C */
-} FourFloats;
-
-typedef struct {
     u8 a;               /* 0x00 */
     u8 b;               /* 0x01 */
     u8 shape;           /* 0x02 */

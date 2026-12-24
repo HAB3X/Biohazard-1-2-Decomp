@@ -339,7 +339,7 @@ void Enemy_StepOrDieByHealth(Thing *t) {
         t->noHitTimer = 0xFF;
     } else {
         t->noHitTimer = 0;
-        func_00551560(t);
+        Enemy_FireAtShotSpots(t);
         if (t->parts[75]) {
             Enemy_TakeHitAndMarkDead(t);
         }

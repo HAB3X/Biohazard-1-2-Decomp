@@ -13,7 +13,7 @@ extern f32 gEnemySpeeds[][3];            /* per speed row (Enemy.speedRow): its 
 
 void Enemy_SetAction(Thing *t, s32 a, s32 b);
 void Enemy_ChangeAction();
-void func_0056A5D0(Thing *t, s32 a, f32 x, f32 y);
+void Enemy12_ReachForHead(ActorF2 *o, s32 step, f32 from, f32 to);
 void Enemy_StartMotionBlended(Thing *t, s32 a);
 s32 Enemy_PickTarget(Thing *t, s32 a);
 void func_0058D2D0(Thing *t);
@@ -26,7 +26,7 @@ void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 s32 Enemy_LookForTarget(Thing *t);
 void Scissortail_PlayMotion6(Thing *o);
 void Scissortail_ReactToTarget(Thing *t);
-void func_0070E4B0(Thing *t, s32 motion, s32 b, f32 start);
+void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start);
 extern ActorD gPlayers[];
 extern s16 gCharacterCount;
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);

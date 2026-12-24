@@ -140,6 +140,20 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `Effect_StartFiveFlares` | Starts five flares for an owner at a place: effect 0x15 at a place of kind 4, else 0x14 |
 | `Char_StepLeaveGame` | Motion kind 0xA0: a character that is out of the game |
 
+### [room_door_and_choice_jobs_f2.c](room_door_and_choice_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_ShowDoorDamage` | Shows a door being damaged: fragments and a sound at each blow, by the room, and its flag once it is broken |
+| `Job_AskToSetFlag` | Asks the player and sets a flag with a sound for a yes |
+| `Job_AskAndClaim` | Asks the player, and for a yes claims the thing: its flag is set, or a line says that someone else has it |
+| `Job_AskWithCamera` | Asks the player with a camera of the room on, and sets a flag with a sound for a yes |
+| `Job_ShowCameraUntilFlag` | Shows a camera and a prompt for a second, the player still |
+| `Room_TurnModelByFlag` | Turns a model of the room one way while a flag is set and back when it is not, over 10 frames, with a sound |
+
 ### [room_flag_and_claim_jobs_f2.c](room_flag_and_claim_jobs_f2.c)
 
 **File 2 only.**

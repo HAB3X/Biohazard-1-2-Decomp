@@ -117,7 +117,7 @@ void Crow_AttackTurnAway(TurnView *t) {
 }
 
 /* Keeps the crow at or above its floor limit, finds the floor 500 units above its position down to it, and starts
-   func_005B29C0 when it dropped through that floor (kind 0x81) this frame. The same as Actor_CheckSpecialFloor.
+   Effect_SpawnForEnemy when it dropped through that floor (kind 0x81) this frame. The same as Actor_CheckSpecialFloor.
    File 2 only. */
 void func_005B8020(ActorF2 *a) {
     u8 kind;
@@ -133,7 +133,7 @@ void func_005B8020(ActorF2 *a) {
     a->unkD40 = Coll_GetFloorHeight(&probe.x, &kind, 0x81);
     if (kind == 0x81) {
         if (!(a->prevPos[1] <= a->unkD40) && a->pos[1] <= a->unkD40) {
-            func_005B29C0((Enemy *)a, 0);
+            Effect_SpawnForEnemy((Enemy *)a, 0);
         }
     }
 }
@@ -143,7 +143,7 @@ void func_005B8020(ActorF2 *a) {
 void Crow_LandWhenOnFloor(Thing *t) {
     /* match: the test reads through an integer address, so the store does not share its base register. */
     if (*(s16 *)((s32)t + 0xC) != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
-        func_005B29C0(t, 0);
+        Effect_SpawnForEnemy(t, 0);
         t->timer0 = 0;
     }
 }

@@ -31,7 +31,10 @@ typedef struct Npc {
     u8 unkFB6;                       /* 0xFB6 / 0xFD2 */
     u8 way;                          /* 0xFB7 / 0xFD3: how it moves */
     s8 wayStep[4];                   /* 0xFB8 / 0xFD4 */
-    u8 unkFBC[8];
+    union {
+        u8 unkFBC[8];
+        s16 followWait;              /* 0xFBC / 0xFD8 (File 2): frames before it goes after its player again */
+    };
     s16 demoTimer;                   /* 0xFC4 / 0xFE0 */
     s16 demoStep;                    /* 0xFC6 / 0xFE2 */
     s16 demoCount;                   /* 0xFC8 / 0xFE4 */
@@ -46,7 +49,7 @@ typedef struct Npc {
     s8 unkFD7;                       /* 0xFD7 / 0xFF3 */
     f32 followDistance;              /* 0xFD8 / 0xFF4: how near it follows */
 #ifdef VERSION_F2
-    u8 f2_unkFF8[0x4];               /* File 2 reads the way point at 0xFFC */
+    f32 f2_unkFF8;                   /* File 2 reads the way point at 0xFFC */
 #endif
     f32 walkGoal[3];                 /* 0xFDC / 0xFFC: where it walks to */
     u8 unk_FE8[VER(0xC, 0x8)];

@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 138 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 143 |
 | [crow/](crow) | Crow (type 5) | 83 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 95 |
@@ -160,6 +160,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_StepFallAndLie` | Falls forward or back, by the side it was hit from, and lies: dead, or until it gets up from that side |
 | `TentacleTip_StepShrinkAway` | Darkens and shrinks for a second, then hides; whether for good is told to the others |
 
+### [enemy_fall_and_land_f2.c](enemy_fall_and_land_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_FallAndLand` | Falls once its motion reaches the end of the jump, going on the way it moved, and stops at the floor |
+
 ### [enemy_hit_answers_f2.c](enemy_hit_answers_f2.c)
 
 **File 2 only.**
@@ -189,6 +197,29 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_TestViewAndHeadingA` | Returns 1 when the enemy sees its saved point (within 0x6AA4 of straight ahead), 2 when it faces within a quarter turn of the heading it is to stand at, else 0 |
 | `Enemy_TestViewAndHeadingB` | The same test again, for another enemy |
 
+### [enemy_hits_and_throws_f2.c](enemy_hits_and_throws_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy16_TakeHit` | Takes a hit: who did it, from which side, its effect and sound, and the damage |
+| `Boss_TakeHit` | Takes a hit: who did it, from which of eight sides, and the damage, a fifth of it but for a hit of kind 4 |
+| `Dog_StepThrownBack` | Is thrown away from its attacker at 10 units a frame, falling, then lies down where it lands |
+| `Enemy43_StepDropIn` | Waits, unseen, until its set is let out, then drops from above, lands with a shake and dust, and begins |
+| `Enemy41_StepComeThroughDoor` | Comes in through the door its set names, or through one it breaks first, then goes on |
+| `Enemy13_Start` | Sets up enemy type 13: its shapes and marks, and its first step, or its death when its set was already dead |
+
+### [enemy_shots_from_above_f2.c](enemy_shots_from_above_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_PickShotSpots` | On the machine that runs the room, picks three nav points to fire at and, one time in three, a player who is in the room |
+| `Enemy_FireAtShotSpots` | Every 10 frames fires at the next of its three spots; when a player was picked the last two go to where the player stood |
+| `Task_HoldPartsAtChest` | Keeps the ends of an enemy's arm at its target's chest while it holds on, then lets go and ends |
+
 ### [enemy_starts_and_first_steps_f2.c](enemy_starts_and_first_steps_f2.c)
 
 **File 2 only.**
@@ -205,6 +236,36 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy41_StepDropIn` | Hidden until its set is let go; then it falls to the floor, shakes the screen with a cloud of dust, and goes on |
 | `Enemy60_StepSpark` | Gives off a spark and a flash with one of two sounds by the scenario, then hums, and is ready again after 1.5 seconds |
 
+### [enemy_steps_and_timers_f2.c](enemy_steps_and_timers_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy12_ReachForHead` | Reaches for its target's head between two frames of its motion: step 0 works out the way, the others turn its spine to it and slide there |
+| `Enemy32_StepComeOutOfHiding` | Comes out of a spot to hide in with a motion and an effect, tells the others, and goes for its next step |
+| `Scissortail_StepCallOut` | Tells the others and makes an effect before it, then attacks when its motion ends |
+| `Caterpillar_StepStunned` | Is stunned after a hit: rears up, lies for a time the difficulty sets, gets up and goes on |
+| `Thanatos_StepStand` | Stands in the motion of its step until its time is up, then roars, dodges or attacks |
+| `Licker_SetStepTimers` | Sets how long the licker's step lasts, from a random number and, when it lies, from the difficulty, and picks its variant |
+
+### [enemy_type_18_jump_f2.c](enemy_type_18_jump_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy18_FallAndLand` | Falls once its motion reaches the end of the jump, and stops at the floor |
+
+### [enemy_type_18_moves_f2.c](enemy_type_18_moves_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Identity_F32` | Its value as it is: the original adds two of the three sums in the other order |
+| `Enemy18_MoveByMotion` | Moves it by its motion, turned as it stands: how high the motion lifts it depends on its step and its size, and a lean is taken in while it holds on |
+
 ### [enemy_type_32_steps_f2.c](enemy_type_32_steps_f2.c)
 
 **File 2 only.**
@@ -215,6 +276,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy32_StepTurnToRoute` | Turns to the first point of its route, or to its target (variants 3 and 5), then goes on |
 | `Enemy32_ChooseNearStep` | Chooses its next step by where the target is: over the edge, behind it or near; a flag of the scenario sends it away |
 | `Enemy32_StepWalkToSpot` | Walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for |
+
+### [enemy_type_44_spot_and_turn_f2.c](enemy_type_44_spot_and_turn_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy44_StepWalkToSpot` | Walks to its spot for at most 30 seconds, until it is within 200 units or out of health, then plays its last motion there and ends the step |
+| `Enemy44_StepTurnToPlayer` | Watches the player its message names: more than 135 degrees off, it starts to turn round, and while it turns it follows the player |
+| `Enemy44_StartTrackMotion` | Starts a motion on one of its tracks, with a blend that fits what it does now, or lets the track run on when it plays that motion already |
 
 ### [enemy_type_44_steps_f2.c](enemy_type_44_steps_f2.c)
 

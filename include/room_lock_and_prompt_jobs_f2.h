@@ -11,24 +11,6 @@
 #include "row_views_f2.h"
 #include "model_slot_curve.h"
 
-/* A word of a player (0x1100 bytes). */
-typedef struct {
-    u32 v;
-    u8 unk4[0x10FC];
-} PlayerWord;
-
-/* A byte of a room camera (0x198 bytes). */
-typedef struct {
-    u8 v;
-    u8 unk1[0x197];
-} CameraByte;
-
-/* What a camera job keeps after its arguments. */
-typedef struct {
-    s32 args[6];
-    u16 left;
-} CameraWaitWork;
-
 typedef struct {
     s32 unk0;
     s32 last;           /* 0x04 */

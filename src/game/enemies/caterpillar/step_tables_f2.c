@@ -47,5 +47,5 @@ EnemyStep jtbl_0073C660[5] = {
     (EnemyStep)Caterpillar_ReactToHit,
     (EnemyStep)Caterpillar_ReactToHit,
     (EnemyStep)Caterpillar_KnockedDown,
-    func_0069DD90,
+    Caterpillar_StepStunned,
 };

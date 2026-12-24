@@ -47,9 +47,9 @@ EnemyStep jtbl_00707B20[6] = {
 
 /* Waiting. */
 EnemyStep D_0074C878[3] = {
-    func_006D0A70,
-    func_006D0A70,
-    func_006D0A70,
+    Thanatos_StepStand,
+    Thanatos_StepStand,
+    Thanatos_StepStand,
 };
 
 /* Entering the room. */

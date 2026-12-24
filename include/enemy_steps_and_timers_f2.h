@@ -1,0 +1,74 @@
+/* FILE 2 ONLY | include > enemy_steps_and_timers_f2.h */
+#ifndef ENEMY_STEPS_AND_TIMERS_F2_H
+#define ENEMY_STEPS_AND_TIMERS_F2_H
+
+#include "common.h"
+#include "actord.h"
+#include "vu0.h"
+#include "enemy_f2_steps.h"
+#include "row_views_f2.h"
+
+/* A spot to hide in: its room. */
+typedef struct {
+    s8 room;
+    u8 unk1[0xF];
+} HideSpot;
+
+/* Its model, as far as the bones that reach out. */
+typedef struct {
+    u8 unk0[0x82C];
+    Mat44 *spine;       /* 0x82C */
+    Mat44 *neck;        /* 0x830 */
+    u8 unk834[0x40];
+    BonePlace *head;    /* 0x874 */
+} ChaserModel;
+
+extern u8 gFrameStep;
+extern u16 gOptionsScenario[];
+extern EnemyRowByte D_0071A069[];
+extern EnemyRowByte D_00760670[];
+extern f32 D_0024928C;
+extern EnemyRowByte D_0071A05A[];
+extern EnemyRowByte D_0071A054[];
+extern EnemyRowByte D_00760650[];
+extern HideSpot D_007530B0[];    /* the spots to hide in */
+extern Vec3 D_0071F728;
+extern Vec3 D_00717D90;
+extern f32 D_002492E0;
+extern s8 D_0024B26C;    /* 1 while its motion ended this frame */
+
+s16 Enemy_RollWaitByDifficulty(Thing *t, u8 p);
+void func_005D8C20();
+void PointToPoint(f32 *out, const f32 *a, const f32 *b);
+void Thanatos_SetMotion(Thing *, s32, u8, f32, f32);
+void Thanatos_ChooseNext();
+void Actor_ClearTrackRestartMarks();
+u16 random_number(s32 n);
+void Effect_StartPairAtPoint();
+void Scissortail_StartMotion();
+void Vec3_Add();
+void Enemy_ForgetTargets();
+void or_primary_motion_track_flags_82();
+void Actor_ChangeMotionSlow(ActorD *, s32, f32);
+s16 Enemy_RandomWaitFrames();
+void Licker_PickStepVariant();
+s32 Spots_Get();
+s32 func_005DA920();
+void Effect_SpawnForEnemy();
+void Scissortail_SetAction();
+void Quat_FromDirections();
+void Enemy_RunHitReaction();
+void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void func_0069E9E0();
+s32 Enemy_IsRunHere();
+s32 func_006D0CA0();
+s32 func_006D54B0();
+
+void Enemy12_ReachForHead(ActorF2 *o, s32 step, f32 from, f32 to);
+void Enemy32_StepComeOutOfHiding(ActorF2 *o);
+void Scissortail_StepCallOut(ActorF2 *o);
+void Caterpillar_StepStunned(ActorF2 *o);
+void Thanatos_StepStand(ActorF2 *o);
+void Licker_SetStepTimers(ActorF2 *o);
+
+#endif

@@ -41,7 +41,7 @@ u32 D_007179C0[8] = {
 };
 
 u32 D_00717C20[20] = {
-    (u32)func_00561A30, (u32)func_00561C30, (u32)func_00561D50, (u32)func_00561E90, (u32)func_005620F0,
+    (u32)Enemy13_Start, (u32)func_00561C30, (u32)func_00561D50, (u32)func_00561E90, (u32)func_005620F0,
     0x00000000U, 0x00561EE0U, (u32)Enemy_StepHitReact1, (u32)func_00562040, 0x00000000U, 0x00562110U,
     (u32)func_00562250, (u32)func_005622F0, 0x00000000U, 0x0EA61770U, 0xE8900006U, 0x0006F15AU, 0x00000000U,
     0x00000000U, 0x00000000U,
@@ -221,7 +221,7 @@ void (*D_0071C450[8])() = {
 
 void (*D_0071C470[8])() = {
     hold_actor_hidden_until_scene_ready, func_005D7F70, func_005D80E0, func_005D8370,
-    func_005D8620, func_005D89C0, func_005D8BC0, NULL,
+    func_005D8620, Enemy32_StepComeOutOfHiding, func_005D8BC0, NULL,
 };
 
 u32 D_0071C490[4] = {
@@ -287,7 +287,7 @@ u32 D_0071ED30[296] = {
     (u32)func_00604CA0, (u32)func_00620110, (u32)Char_CheckStepEndButton,
     (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)func_00620110,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)func_006217B0,
+    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)Char_CheckLyingStep,
      (u32)Char_ChooseActionReadyTurningOnSpot,
     (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking,
             (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking,
@@ -307,7 +307,7 @@ u32 D_0071ED30[296] = {
     (u32)Player_CheckDownReleasedStep74,
     (u32)Player_CheckDownStep74Or7A,
     (u32)Player_CheckDownStep74Or7A, (u32)func_00602590,
-    (u32)func_006025A0, (u32)init_actor_frame_counts, (u32)func_00602600, (u32)func_00602610,
+    (u32)func_006025A0, (u32)init_actor_frame_counts, (u32)func_00602600, (u32)Char_CheckStruggleFree,
     (u32)func_00602810, (u32)func_00602860, (u32)func_0055BEF0, (u32)func_00620110, (u32)func_00620110,
     (u32)func_00620110, (u32)func_006028B0, (u32)func_006028C0, (u32)func_00602910, (u32)func_00602920,
     (u32)func_00602970, (u32)func_00602980, (u32)func_00602990, (u32)func_00602990,
@@ -323,7 +323,7 @@ u32 D_0071ED30[296] = {
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
     (u32)choose_step_3_or_4_by_chance_or_frames,
     (u32)func_0055BA30, (u32)func_0055BA40, (u32)func_0055BA50, (u32)func_0055BA60, (u32)Char_WaitForPartner,
-    (u32)func_0055BB50, (u32)Char_StepStruggle, (u32)func_0055BCA0, (u32)func_0055BCB0, (u32)func_0055BCC0,
+    (u32)func_0055BB50, (u32)Char_StepStruggle, (u32)func_0055BCA0, (u32)func_0055BCB0, (u32)Char_CheckHeldByMany,
     (u32)func_0055BED0, (u32)func_0055BEE0, (u32)func_00620110, (u32)func_00620110,
     (u32)Player_ReadControlsWhileWaiting, (u32)func_00620110,
     (u32)func_00620110, (u32)func_005582B0, (u32)func_00558300, (u32)func_00620110, (u32)func_00620110,
@@ -354,7 +354,7 @@ u32 D_0071F920[4] = {
 
 void (*D_006DEC90[16])() = {
     func_00640860, Char_RunActionOneChecks, func_00554C20, func_00567840, func_00640860,
-    func_00567D90, func_00640860, func_00640860, func_00640860, func_00640860,
+    Char_RunHeldAction, func_00640860, func_00640860, func_00640860, func_00640860,
     func_00640860, func_00640860, func_00640860, NULL, NULL, NULL,
 };
 
@@ -1433,9 +1433,9 @@ void (*D_0074ECD0[4])() = {
 };
 
 void (*D_0074EE20[20])() = {
-    func_006FA250, func_006FA960, func_006FABB0, func_006FADD0, func_006FB020,
+    func_006FA250, func_006FA960, Job_ShowCameraUntilFlag, func_006FADD0, func_006FB020,
     func_006FB080, func_006FB410, func_006FB7B0, func_006FB9F0, func_006FBAE0,
-    Job_PlayTwoChanceSounds, PoseJob_Run, func_006FC2D0, func_006FC910,
+    Job_PlayTwoChanceSounds, PoseJob_Run, func_006FC2D0, Job_AskWithCamera,
     Job_FlickerModelByFlag, Job_RunFourDigitLock, Job_AlternateTwoSounds, func_006FCFF0, tick_message64_then_flag60,
     Job_SpawnFourEffects,
 };
@@ -1598,7 +1598,7 @@ u32 D_0074FEB0[4] = {
 
 void (*D_0074FF30[12])() = {
     func_006FE170, func_006FE890, func_006FF230, func_00701A70, func_00701BC0,
-    Enemy_UpdateBrain, Enemy_RunWithTarget, func_00700190, func_00701870, func_006FE870,
+    Enemy_UpdateBrain, Enemy_RunWithTarget, func_00700190, Enemy41_StepComeThroughDoor, func_006FE870,
     Enemy_SlideToSavedPos10B, func_006FE5E0,
 };
 
@@ -1677,7 +1677,7 @@ void (*D_007507D0[8])() = {
 
 void (*D_007507F0[12])() = {
     func_0070BA50, Enemy44_StepRouteWalk, Enemy_PlayThenFinish, Enemy44_StepChase, Enemy_StepGoBackToSpot,
-    func_0070C080, func_0070C2B0, func_0070C3B0, Enemy_SlideToSavedPos20C, NULL,
+    Enemy44_StepWalkToSpot, func_0070C2B0, Enemy44_StepTurnToPlayer, Enemy_SlideToSavedPos20C, NULL,
     NULL, NULL,
 };
 
@@ -1740,12 +1740,6 @@ u32 D_007513E0[12] = {
 u32 D_00751480[12] = {
     0x00564244U, 0x00564270U, 0x0056429CU, 0x005642C8U, 0x00564358U, 0x005643E8U, 0x00564478U, 0x005644A4U,
     0x005644D0U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00751530[24] = {
-    0x00567E24U, 0x00567E34U, 0x00567E44U, 0x00567E54U, 0x00567E64U, 0x00567E74U, 0x00567E84U, 0x00567E94U,
-    0x00567EA4U, 0x00567EB4U, 0x00567EC4U, 0x00567ED4U, 0x00567EE4U, 0x00567EF4U, 0x00567F04U, 0x00567F14U,
-    0x00567F74U, 0x00567F24U, 0x00567F34U, 0x00567F44U, 0x00567F54U, 0x00567F74U, 0x00567F64U, 0x00000000U,
 };
 
 u32 D_007515C0[12] = {
@@ -1827,11 +1821,6 @@ u32 D_00751D10[8] = {
 
 u32 D_00751D30[8] = {
     0x005AB794U, 0x005AB794U, 0x005AB7A0U, 0x005AB7A0U, 0x005AB7ACU, 0x005AB7ACU, 0x005AB7B8U, 0x005AB7B8U,
-};
-
-u32 D_00751D90[16] = {
-    0x005AF388U, 0x005AF394U, 0x005AF39CU, 0x005AF3A4U, 0x005AF460U, 0x005AF374U, 0x005AF3DCU, 0x005AF3C0U,
-    0x005AF470U, 0x005AF470U, 0x005AF470U, 0x005AF470U, 0x005AF468U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
 u32 D_00751DD0[8] = {

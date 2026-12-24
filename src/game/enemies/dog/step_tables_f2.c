@@ -31,7 +31,7 @@ ActorDStep jtbl_0071C5D0[5] = {
     Dog_TurnBackToAttackerStepF2,
     (ActorDStep)Dog_RecoilStepF2,
     (ActorDStep)Dog_FallDownStepF2,
-    func_005DCD90,
+    Dog_StepThrownBack,
 };
 
 /* Down. */
