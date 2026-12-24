@@ -14,7 +14,7 @@
 
 extern unsigned int soft_reg[32];
 
-/* Reads one of the small status values the main processor and the IOP share.
+/* Reads one of the 32 small status numbers the two processors share. In: `reg`, which one. Out: its value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifGetSreg

@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > misc_small.c */
 /* NETHTTP.BIN: small functions of RSA SSL-C 2.1.0 and RCOM. Only the members used here are declared.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* A cipher suite of SSL-C. */
 struct SslCipher {
@@ -49,7 +49,7 @@ int PK_get_pubkey(struct PkCtx *ctx, void *a, void *b, void *c, void *d) {
 }
 
 /* Links sub under item, which has to be of a kind that holds items.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/ber_under.c BER_ITEMS_under
 int BER_ITEMS_under(struct BerItem *item, struct BerItem *sub) {

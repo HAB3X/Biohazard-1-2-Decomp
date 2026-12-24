@@ -53,8 +53,10 @@ void init_movie_player(void) {
     mwPlyInitSfdFx(&prm);
 }
 
-/* Empty function.
-   Both games. */
+/* Loading_Request: does nothing; the player sees nothing from it. Several screens call it while they load or fade.
+   What it did before the game was finished is not known (the name is our guess).
+   Games: Both games.
+   Versions: Japanese. */
 void Loading_Request(void) {
 }
 

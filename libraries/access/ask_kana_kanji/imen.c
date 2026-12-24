@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
@@ -83,7 +83,7 @@ int setu_end();
 /* Makes the clauses word ch can start at pos: ch with each run of particles and endings pword_list finds after it,
    and ch alone when its class can end a clause and the next character can begin one. Returns the first, or -1 when
    pword_list does.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245340
 BS *make_bsmem(int pos, int end, CH *ch) {
@@ -150,7 +150,7 @@ BS *make_bsmem(int pos, int end, CH *ch) {
 }
 
 /* Frees the clauses at pos that are not len characters long.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002455C0
 void unify_bsmem(int pos, int len) {
@@ -171,7 +171,7 @@ void unify_bsmem(int pos, int len) {
 }
 
 /* Keeps the first length of the clause at pos in x16, so a later change of it can be learned.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002456C0
 void save_fst_bslen(int pos) {

@@ -13,7 +13,8 @@
 M2C_UNK func_0019A4A8();
 
 
-/* extern
+/* Starts a fast memory copy on a channel in "chain" form, after waiting for the channel's last copy to end. In chain
+   form the data itself carries tags saying how much to copy and where the next piece is. In: `arg0`, the channel.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AA88.c func_0019AA88

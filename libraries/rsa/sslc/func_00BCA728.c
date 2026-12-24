@@ -4,7 +4,7 @@
    ssl3_get_finished: receives FINISHED after the cipher change and checks it against the expected digests, with an
    alert on failure.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCA728.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 

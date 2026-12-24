@@ -11,23 +11,30 @@
 
 typedef unsigned long u_long;
 
-/* An IEEE double's bits as an integer, rounded: 0 below 2^-53, 9999 from 2^13 up.
+/* Turns a decimal number, given as its raw stored bits, into a whole number, rounding to nearest. Made for printfloat,
+   which never passes more than a million. In: `bits`. Out: the number; 0 for anything tiny; 9999 for anything of 8,192
+   or more.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c ftoi
 int ftoi(u_long bits)  {
     long exponent;
 
+    /* Step 1. Pull the exponent (the power of two) out of the bits. */
     exponent = (bits << 1) >> 53;
     exponent -= 1075;
+    /* Step 2. Too small to count: 0. Too big for this routine: 9999. */
     if (exponent < -53) {
         return 0;
     }
     if (exponent >= 13) {
         return 9999;
     }
+    /* Step 3. Pull out the digits and put back the leading 1 that the stored form leaves off. */
     bits = (bits << 12) >> 12;
     bits |= 1UL << 52;
+    /* Step 4. Shift the digits into place. When shifting down, look at the last two bits dropped and round up if both
+       are set. */
     if (exponent < 0) {
         exponent = -exponent;
         bits >>= (int)(exponent - 2);

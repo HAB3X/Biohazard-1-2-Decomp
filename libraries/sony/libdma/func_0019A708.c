@@ -29,18 +29,20 @@ extern unsigned char D_006001F8[16];
 extern DmaEnv D_01200B58;
 
 
-/* Applies a set of DMA settings (which channels feed which, how copies take turns with the processor) to the DMA
-   hardware, after checking each one is in range. It matches Sony's sceDmaPutEnv. In: `env`, the settings. Out: 0
-   when applied, -1 to -4 naming the setting that was out of range.
+/* Applies a set of general settings to the fast memory copiers: which channels feed which, and how copies share time
+   with the processor. The body is Sony's sceDmaPutEnv. In: `env`, the settings. Out: 0 when applied; -1 to -4 naming
+   the first setting that was out of range.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A708.c func_0019A708
 int func_0019A708(DmaEnv *env) {
+    /* Step 1. Read the hardware's current values. */
     int ctrl = *((volatile int *)0x1000E000);
     int pcr = *((volatile int *)0x1000E020);
     int sqwc = *((volatile int *)0x1000E030);
     int rbor = *((volatile int *)0x1000E050);
     int rbsr = *((volatile int *)0x1000E040);
+    /* Step 2. Check the four numbered choices are in range. */
     if (env->mfd >= 10) {
         return -1;
     }
@@ -53,6 +55,7 @@ int func_0019A708(DmaEnv *env) {
     if (env->rcyc >= 7) {
         return -4;
     }
+    /* Step 3. Turn each choice into its hardware code and fit it into the control value. */
     ctrl = (ctrl & 0xFFFFFFCF) | (D_006001D8[env->mfd] << 4);
     ctrl = (ctrl & 0xFFFFFF3F) | (D_006001E8[env->sts] << 6);
     ctrl = (ctrl & 0xFFFFFFF3) | (D_006001F8[env->std] << 2);
@@ -62,10 +65,12 @@ int func_0019A708(DmaEnv *env) {
     } else {
         ctrl &= 0xFFFFFFFD;
     }
+    /* Step 4. Build the other four values from the settings. */
     pcr = (env->cde << 16) | env->cpc;
     sqwc = (env->tqwc << 16) | env->sqwc;
     rbor = (int)env->rbadr;
     rbsr = env->rbsize;
+    /* Step 5. Write all five to the hardware and keep a copy of the settings. */
     *((volatile int *)0x1000E000) = ctrl;
     *((volatile int *)0x1000E020) = pcr;
     *((volatile int *)0x1000E030) = sqwc;

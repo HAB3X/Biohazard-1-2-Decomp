@@ -15,7 +15,8 @@
 
 extern sceSifCmdState _data_table;
 
-/* Gives the command link a table for the system's command handlers. Out: the table used before.
+/* Gives the message link a table to hold the functions for Sony's kinds of message. In: `table`; `count`, how many it
+   holds. Out: the table used before.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifSetSysCmdBuffer

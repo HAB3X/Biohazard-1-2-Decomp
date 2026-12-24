@@ -12,7 +12,9 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Runs when the IOP says it has moved its command buffer: remembers the new address.
+/* Runs when the second processor says its message arrival area has moved. Remembers the new address so later messages
+   go to the right place.
+   In: `packet`, the message; `state`, the link's record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c _change_addr

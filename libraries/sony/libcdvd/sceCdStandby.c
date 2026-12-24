@@ -6,18 +6,21 @@
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
-/* sceCdStandby: spins the disc up and holds the head where it is (N-command 6). Gives 1 when the command was
-   sent, 0 when the drive was not ready, busy or the call failed.
-   Both games.
+/* Spins the disc up and holds the laser where it is, ready for a quick read. Out: 1 when the order was sent, 0 when
+   the disc is not ready or the drive is busy.
    Games: Both games.
    Versions: Japanese. */
 int sceCdStandby(void) {
+    /* Step 1. Check that a disc is in and ready. */
     if (sceCdNcmdDiskReady() == 6) {
         return 0;
     }
+    /* Step 2. Take the lock for reads and seeks and make sure the drive is free. */
     if (_sceCd_ncmd_prechk(CD_PRECHK_STANDBY) == 0) {
         return 0;
     }
+    /* Step 3. Mark the drive busy and send the order without waiting. If sending fails, clear the marks and let go of
+       the lock. */
     sceCdCbfunc_num = SCECdFuncStandby;
     _sceCd_c_cb_sem = 1;
     if (sceSifCallRpc(&_sceCd_cd_ncmd, CD_NCMD_STANDBY, SIF_RPCM_NOWAIT, 0, 0, 0, 0,

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > hmac > hmac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (hmac.c).
    HMAC over SSL-C's allocated digest contexts: set-up with a new key or digest, update and final.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* crypto/hmac/hmac.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -69,7 +69,7 @@
 
 /* SSL-C: HMAC_new, HMAC_free, HMAC_digest and HMAC_copy; md_ctx, i_ctx and o_ctx are allocated, and
  * HMAC_Init and HMAC_Final return an int. The allocator is R_malloc/R_free.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_digest
 EVP_MD *HMAC_digest(ctx)
@@ -80,7 +80,7 @@ HMAC_CTX *ctx;
 
 /* @bug: a key longer than the digest's block is hashed into ctx->key without clearing the bytes after the digest, so
    the pads take stale bytes.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Init
 int HMAC_Init(ctx, key, len, md)

@@ -15,7 +15,9 @@
 
 void _request_call(sceSifRpcCallPkt *call);
 
-/* The IOP calls an EE server: queue the request and wake the serving thread if it sleeps.
+/* Runs when the second processor sends a request to a service on the main processor. Puts the request in the service's
+   waiting line and wakes the job that serves it. sceSifExecRequest carries it out later.
+   In: `call`, the message.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_call
@@ -23,12 +25,15 @@ void _request_call(sceSifRpcCallPkt *call)  {
     sceSifServeData *serve = call->req.serve;
     sceSifQueueData *queue = serve->base;
 
+    /* Step 1. Add the service to the end of its waiting line. */
     if (queue->start == 0) {
         queue->start = serve;
     } else {
         ((sceSifServeData *)queue->end)->next = serve;
     }
     queue->end = serve;
+    /* Step 2. Copy the request's details from the message: who asked, which function, the data sizes, where the answer
+       goes. */
     serve->paddr = (unsigned int)call->rpch.pkt_addr;
     serve->client = call->req.client;
     serve->fno = call->req.fno;
@@ -37,6 +42,7 @@ void _request_call(sceSifRpcCallPkt *call)  {
     serve->rsize = call->req.rsize;
     serve->rmode = call->req.rmode;
     serve->rid = call->rpch.rec_id;
+    /* Step 3. If the serving job is asleep, wake it. */
     if (queue->key >= 0 && queue->active == 0) {
         iWakeupThread(queue->key);
     }

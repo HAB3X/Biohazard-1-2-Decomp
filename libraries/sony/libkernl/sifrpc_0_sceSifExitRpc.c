@@ -14,7 +14,7 @@
 
 extern int _sceSifInitCheck;
 
-/* Shuts down the request link to the IOP.
+/* Shuts down the request link to the second processor, and the message link under it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifExitRpc

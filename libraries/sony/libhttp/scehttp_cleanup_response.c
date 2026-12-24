@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
    sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
    library tables and settings.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -15,7 +15,7 @@
 
 /* Frees the response (header list, buffers) and clears the counters; with
    full also the thread-specific timer/abort values and sent.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_cleanup_response_impl
 int cleanup_response(struct sceHTTPClient *conn) {

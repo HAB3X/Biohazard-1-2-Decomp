@@ -11,7 +11,7 @@ extern E26B838 D_004FBB88[];
 extern int sceDbcGetDepNumber(int port);
 
 /* Finds out which kind of controller is on a connection and remembers it, so the library knows how to read it. In:
-   `port`, the connection. Out: the kind's number, or an error below 0.
+   `port`, the connection. Out: the kind's number, or a negative number on failure.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B838.c scePad2LinkDriver

@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > sceurl.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_urlCharClass enlen
@@ -15,7 +15,7 @@ extern char g_urlCharClass[256];
 /* clang-format on */
 
 /* Returns the length of s once percent-encoded.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c url_escaped_len
 int url_encoded_len(const unsigned char *s) {

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_evp.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_evp.c). SSL_EVP_PKEY_* and SSL_X509_certificate_type*: SSL-C
    wrappers of the EVP_PKEY_* functions.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/ssl/ssl_locl_2.h"
@@ -35,7 +35,7 @@ int SSL_EVP_PKEY_key_type(int type) {
 
 /* @bug: the export flag compares SSL_EVP_PKEY_size, which is bytes, with 512, so keys up to 4096 bits are marked
    export strength. SSLeay does the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type_ex
 int SSL_X509_certificate_type_ex(sig_type, pkey)

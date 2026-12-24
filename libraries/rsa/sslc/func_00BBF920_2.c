@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    PK_decode_rsa_private_key: PKCS#1 DER decoding of an RSA private key through OP_decode.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBF920.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/m2c.h"
 

@@ -10,7 +10,8 @@
 
 typedef unsigned int u_int;
 
-/* Adds an entry to the processor's memory map. One system call.
+/* Adds an entry to the processor's memory map (the table of which addresses lead to real memory). One built-in request
+   (number 85), written in assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c PutTLBEntry

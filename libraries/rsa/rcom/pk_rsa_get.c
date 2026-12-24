@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_get.c).
    pk_rsa_get: the RSA method's properties: the exponentiation method's name and the modulus length.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
@@ -12,7 +12,7 @@ extern char D_0071D408[];
 /* The getInfoFn of the RSA method. 258: the method name of the modular exponentiation context `which`
  * (0 the modulus, N the CRT context of factor N, limited to primeCount), "-" when there is none;
  * 259: the length of the modulus in bytes; otherwise 2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_get.c pk_rsa_get
 int pk_rsa_get(PK_CTX *ctxArg, int type, int which, void *out) {

@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE4118.c */
 /* netdnas: feeds data to the public-key cipher chosen at Init and translates its status.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

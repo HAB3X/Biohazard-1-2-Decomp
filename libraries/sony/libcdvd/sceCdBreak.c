@@ -10,23 +10,26 @@
 #include "sdk/libcdvd.h"
 
 
-/* Stops the disc command that is running, for example a long read the game no longer needs. Out: 1 when the drive
-   accepted the stop, 0 when it could not be sent.
+/* Stops the disc command that is running, such as a long read the game no longer needs. Out: 1 when the drive took the
+   order, 0 when it could not be sent.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdBreak.c sceCdBreak
 int sceCdBreak(void) {
     int result;
 
+    /* Step 1. Take the lock for short commands and make sure the drive is free. */
     if (_sceCd_scmd_prechk(CD_PRECHK_BREAK) == 0) {
         return 0;
     }
+    /* Step 2. Note that a "stop" is under way, send it and wait. On failure let go of the lock. */
     sceCdCbfunc_num = SCECdFuncBreak;
     if (sceSifCallRpc(&_sceCd_cd_scmd, CD_SCMD_BREAK, 0, 0, 0, _sceCd_scmdrdata, 4, 0, 0) < 0) {
         SignalSema(_sceCd_scmd_semid);
         sceCdCbfunc_num = 0;
         return 0;
     }
+    /* Step 3. Read the answer and let go of the lock. */
     sceCdCbfunc_num = 0;
     result = UNCACHED_WORD(_sceCd_scmdrdata);
     SignalSema(_sceCd_scmd_semid);

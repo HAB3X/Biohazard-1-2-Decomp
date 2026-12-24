@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_assemble.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). The request line and headers of a client's request as one
    string. Through a proxy, except for HTTPS, the absolute URI is sent.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "http/scehttp_2.h"
 
 struct HttpMethod {
@@ -23,7 +23,7 @@ const char D_0071A1C0[] = "1.0";
 const char D_0071A1C8[] = ": ";
 
 /* Returns the request as a string the caller frees, or null with the client's error set.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c assemble_request
 char *assemble_request(struct sceHTTPClient *conn) {

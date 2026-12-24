@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_aes.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_aes.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_aes.c
 /*
@@ -44,7 +44,7 @@ int AI_AES256_ECB(void **info)
 }
 
 /* AES: a 4-byte entry with the block size, 16.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int AIT_AESAddInfo(void *key, BsafeInfoCache *cache)
 {
@@ -58,7 +58,7 @@ int AIT_AESAddInfo(void *key, BsafeInfoCache *cache)
 
 
 /* Builds an AHFeedbackCipher already bound to the ECB feedback mode (type 3).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static int AITECBNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {

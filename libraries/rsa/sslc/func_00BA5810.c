@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_mul_normal: schoolbook product of two word arrays, longer one first, four rows per pass.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA5810.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 extern unsigned long bn_mul_add_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
 

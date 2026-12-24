@@ -81,7 +81,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Browser_ReadPad` | Copies this frame's buttons from the first pad, and sets each stick's tilt (3 from 126 on, 2 from 90, 1 from 40, else 0) and its direction: 4 less its angle in ... |
+| `Browser_ReadPad` | Reads the controller for the lobby's web browser (the pages from Capcom's server that the online lobby shows) |
 
 ### [scrolling_and_pointer.c](scrolling_and_pointer.c)
 

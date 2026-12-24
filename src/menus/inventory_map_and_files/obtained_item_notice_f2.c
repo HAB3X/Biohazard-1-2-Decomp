@@ -14,7 +14,6 @@
 #include "capcom/lobby_a.h"
 #include "inventory_map_and_files_f2_decls.h"
 
-extern u8 gMenu[];
 extern u8 D_00723F9E[];
 
 extern u8 D_00720BE5[];
@@ -33,7 +32,7 @@ s32 get_open_file_page(void) {
 
     if (gUiScreen != NULL && func_006AC490() != 0) {
         if (gOpenMenuPage[0] == 1) {
-            if (D_00723F9E[0] == 2 && gMenu[0] == 3) {
+            if (D_00723F9E[0] == 2 && gMenu.step == 3) {
                 r = (gUiScreen->unk3077 << 16) | gUiScreen->page;
             }
         }

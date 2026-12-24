@@ -15,8 +15,7 @@ void TerminateLibrary(s32 status);
 
 extern void libc_2DBAC0(s32 status);
 
-/* Sets the debug output level of the htCi layer and of the dvCi layer. The donor's Exit has the same code for other
-   calls.
+/* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c Exit

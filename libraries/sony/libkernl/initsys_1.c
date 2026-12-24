@@ -11,8 +11,8 @@
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 
-/* Copies a block of memory. It runs inside the console's kernel, where the ordinary copy routines cannot be called.
-   Out: 0.
+/* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
+   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy

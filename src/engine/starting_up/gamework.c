@@ -136,8 +136,11 @@ void reload_motion_banks_on_room_change(void) {
     }
 }
 
-/* Gives back every part buffer after the last one still owned.
-   Both games. */
+/* trim_model_part_arena_tail: tidies the memory that holds the pieces of 3D models. The game has 100 numbered
+   places for model pieces. This finds the last place still in use and empties every place after it, taking what they
+   held off the total in use, so that the free space at the end is whole again.
+   Games: Both games.
+   Versions: Japanese. */
 void trim_model_part_arena_tail(void) {
     GameWork *w = &gModelPartPool;
     s32 i;

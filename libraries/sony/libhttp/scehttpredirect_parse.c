@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpredirect_parse.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpredirect.c). HTTP redirection: the Location headers of a response
    and the redirection option of a connection.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/scehttp_2.h"
 
@@ -10,7 +10,7 @@ extern char D_0071A970[];
 
 /* Collects the new addresses a server gave in "Location" headers when it answered "this page has moved". Out: a list
    of the addresses ending in 0, or 0 when there are none.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPParseLocations
 char **sceHTTPParseLocations(struct sceHTTPResponse *resp) {

@@ -9,8 +9,8 @@ typedef struct {
 
 extern ScfBytes8 gConfig;
 
-/* Sets the settings (language, time zone and so on) that the other functions here report on a developer's test
-   console, which has no settings screen of its own. In: `p`, the eight settings bytes.
+/* Sets the values that the settings functions here report on a developer's test console, which has no settings screen
+   of its own. In: `p`, the eight settings bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326190.c sceScfSetT10kConfig

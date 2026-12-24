@@ -10,11 +10,14 @@ extern void WaitDma(DmaChan *);
 
 extern unsigned int CheckAddress(void *);
 
-/* Waits until the DMA channel is free, then sends qwc quadwords from addr through it in interleave mode.
+/* Starts a fast memory copy to a chip in "interleave" form, where the data is sent in stripes with gaps between. In:
+   `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendI
 void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
+    /* Turn the address into the hardware's form, wait for the channel to be free, then set the address and size and
+       start. */
     unsigned int a = CheckAddress(addr);
     int c;
     WaitDma(d);

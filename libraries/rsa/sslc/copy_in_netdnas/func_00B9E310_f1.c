@@ -4,7 +4,7 @@
    otherwise the dotted numbers. Returns the length of the text. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9E310.c.
-   Games: File 1 only (its Japanese and US discs). Versions: Japanese. */
+   Games: File 1 JP/US only. Versions: Japanese. */
 #include "http/ssleay_091b_types.h"
 
 extern int sprintf(char *to, const char *format, ...);
@@ -18,7 +18,7 @@ extern char D_007753C0[];                                                    /* 
 
 /* likely: i2t_ASN1_OBJECT (high; SSLeay's a_object.c function: long name, else short name, else the base-128 arcs as
    dotted text)
-   Games: File 1 only (its Japanese and US discs).
+   Games: File 1 JP/US only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00B9E310.c func_00B9E310
 int func_006CEE80(char *buf, int buf_len, ASN1_OBJECT *a) {

@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_pkt.c).
    The SSL 3 and TLS record layer: reading, checking and decrypting records, building and sending them, applying a
    change of cipher, and sending alerts.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* ssl/s3_pkt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -86,7 +86,7 @@ int do_change_cipher_spec();
 
 /* @bug: both branches of the final test add n to packet_length, where a read that does not extend should set it;
    harmless while the caller clears it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int ssl3_read_n(s, n, max, extend)
 SSL *s;
@@ -190,7 +190,7 @@ int extend;
  * ssl->s3->rrec.type   - is the type of record
  * ssl->s3->rrec.data,  - data
  * ssl->s3->rrec.length, - number of bytes
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_get_record
 #line 190
@@ -395,7 +395,7 @@ err:
 
 /* Call this to write data
  * It will return <= 0 if not all data has been sent or non-blocking IO.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_write_bytes
 #line 425
@@ -473,7 +473,7 @@ int len;
 }
 
 /* if s->s3->wbuf.left != 0, we need to call this
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_lwrite
 int ssl3_lwrite(s, type, buf, len)
@@ -669,7 +669,7 @@ SSL *s;
 }
 
 /* SSL-C: ssl3_send_alert returns an int
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_send_alert
 int ssl3_send_alert(s, level, desc)

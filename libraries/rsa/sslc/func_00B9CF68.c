@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9CF68.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_type_bytes; code derived from SSLeay / OpenSSL.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* PAL d2i_ASN1_type_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
  * See THIRD_PARTY.md. */

@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_ver.h"
@@ -51,7 +51,7 @@ void khmem_raw();
 
 /* Request 33: makes the chosen clause a character longer and converts again from there. Copies the clause to a[0] and
    the text after it to a[1]; returns its number of candidates, 0 at the end of the text.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249D90
 int api_khlong(int *a) {
@@ -76,7 +76,7 @@ int api_khlong(int *a) {
 }
 
 /* Request 34: the same, a character shorter; 0 when only one is left.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249E80
 int api_khshort(int *a) {
@@ -101,7 +101,7 @@ int api_khshort(int *a) {
 }
 
 /* Request 35: chooses the clause before and copies it out as request 33 does; 0 at the start of the text.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249F60
 int api_backbunsetu(int *a) {
@@ -136,7 +136,7 @@ int api_backbunsetu(int *a) {
 }
 
 /* Request 36: chooses the next clause; 0 at the end of the text.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0024A060
 int api_nextbunsetu(int *a) {
@@ -161,7 +161,7 @@ int api_nextbunsetu(int *a) {
 
 /* Requests 37 to 40: writes the chosen clause as it was typed, in katakana (37), hiragana (38) or the forms 3 and 4 of
    khmem_raw, and copies it out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0024A130
 int api_khhenkan(int *a) {
@@ -201,7 +201,7 @@ int api_khhenkan(int *a) {
 }
 
 /* A request number without a function.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0024A230
 int api_none(void) {

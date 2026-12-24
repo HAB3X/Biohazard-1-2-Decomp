@@ -23,19 +23,21 @@ extern int SetResult(void);
 extern int sceSifCheckStatRpc(void *);
 
 /* Collects the answer to the question last sent to the keyboard driver. In: `mode`, 0 to wait for it, 1 to check
-   without waiting; `out`, where to put the result of the request. Out: 0 when the answer was collected, 1 when it is
-   not in yet, -1 when the library is not started, -11 for a bad mode.
+   without waiting; `out`, where to put the request's result. Out: 0 when the answer was collected, 1 when it is not in
+   yet, -1 when the library is not started, -11 for a bad mode.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c sceUsbKbSync
 int sceUsbKbSync(int mode, int *out)  {
     if (D_0048AB18 == -1) return -1;
     switch (mode) {
+    /* Waiting form: the lock is free once the answer has arrived. */
     case 0:
         WaitSema(D_0048AB18);
         *out = SetResult();
         SignalSema(D_0048AB18);
         return 0;
+    /* Checking form: look whether the request is still out. */
     case 1:
         if (sceSifCheckStatRpc(D_004F5820) == 0) {
             *out = SetResult();
@@ -50,8 +52,8 @@ int sceUsbKbSync(int mode, int *out)  {
 
 void iSignalSema(int);
 
-/* Runs when the keyboard driver on the IOP has answered. It frees the library's lock so the answer can be collected
-   and the next question sent.
+/* Runs when the keyboard driver has answered. Frees the library's lock, so the answer can be collected and the next
+   question sent.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c rpccall_end
@@ -88,8 +90,8 @@ extern G223410 D_004F5780;
 
 extern void * const dat_0048AB00[6];
 
-/* Finishes the request that was last sent: it runs the step that copies that kind of answer to where the game asked
-   for it, then marks the library as having no request open. Out: the step's result, 0 when there was no request.
+/* Finishes the request that was last sent: runs the step that copies that kind of answer to where the game asked for
+   it, then marks the library as having no request out. Out: the step's result; 0 when there was no request.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c SetResult
@@ -102,7 +104,8 @@ int SetResult(void)  {
     return r;
 }
 
-/* The vertical blank interrupt: advances the repeat counter of every keyboard that is repeating a key.
+/* Runs each time the TV starts a new picture. Moves on the key-repeat timer of every keyboard that has a key held and
+   repeat switched on. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c vblank_e_handler

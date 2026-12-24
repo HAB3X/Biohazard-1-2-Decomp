@@ -94,9 +94,9 @@ void *scePowerOffHandler(void (*func)(void *), void *addr);
 
 void _sceFs_Poff_Intr(void *pkt, void *arg);
 
-/* Starts the file library, which lets the main program open, read and write files through the IOP (disc, memory
-   card, hard disk, the developer's PC). It registers the handlers for answers from the IOP, connects to the file
-   service and clears the table of open files. Out: 0.
+/* Starts the file library, which lets the game open, read and write files through the second processor. Runs once, the
+   first time any file function is used.
+   Out: 0 when ready. -1 when the file service could not be reached. -0x10001 when its first request failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/fileio.c sceFsInit
@@ -106,14 +106,17 @@ int sceFsInit(void)  {
 	struct _sceFsIob *io;
 	int oldei, i, mode;
 
+	/* Step 1. Start the request link, and clear the power-button function. */
 	sceSifInitRpc(0);
 	p->func = 0;
 	p->addr = 0;
+	/* Step 2. Register the two message functions: a file answer arrived, and the power button was pressed. */
 	oldei = DIntr();
 	sceSifAddCmdHandler(0x80000011, _sceFs_Rcv_Intr, _sif_FsRcv_Data);
 	sceSifAddCmdHandler(0x80000013, _sceFs_Poff_Intr, p);
 	if (oldei)
 		EIntr();
+	/* Step 3. Connect to the file service. If it is not up yet, wait a moment and ask again. */
 	while (1) {
 		if (sceSifBindRpc(&_cd, 0x80000001, 0) < 0)
 			return -1;
@@ -123,17 +126,20 @@ int sceFsInit(void)  {
 		while (i--)
 			;
 	}
+	/* Step 4. Mark all 32 open-file records as free. */
 	_sceFsIobSemaMK();
 	WaitSema(_fs_iob_semid);
 	for (io = _iob; io < &_iob[32]; io++)
 		io->i_flag = 0;
 	SignalSema(_fs_iob_semid);
+	/* Step 5. Tell the service where its answers should arrive, and read back its version and kind. */
 	rcv_adr[0] = _rcv_data_cmd;
 	rcv_adr[1] = _rcv_data_cmd + 1088;
 	if (sceSifCallRpc(&_cd, 255, 0, rcv_adr, 8, _rcv_data_rpc, 8, 0, 0) < 0)
 		return -0x10001;
 	memcpy(_fsversion, (void *)UNCACHED(_rcv_data_rpc), 4);
 	memcpy(&mode, (void *)UNCACHED(&_rcv_data_rpc[1]), 4);
+	/* Step 6. Kind 2 is the newer driver, which uses two answer areas. The library is now started. */
 	data_001CCD50 = mode == 2;
 	_fs_init = 1;
 	return 0;

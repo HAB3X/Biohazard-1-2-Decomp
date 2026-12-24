@@ -5,6 +5,7 @@
    its drawing in inventory_drawing_f2.c. */
 
 #include "common.h"
+#include "ctrl_bits.h"
 #include "inventory_screens_f2.h"
 #include "actord.h"
 #include "actor_f2.h"
@@ -71,7 +72,7 @@ s32 measure_text_width(char *s);
 
 s32 close_menu_if_not_usable(void);
 s32 count_found_files(void);
-void func_006C6520(s32 n);
+void FoundFile_OpenF2(s32 n);
 
 
 extern NameRange D_006FE4E0[];
@@ -357,12 +358,27 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
 /* match: copy propagation is off, which keeps the cursor step's values in the original's registers. */
 #pragma push
 #pragma opt_propagation off
-/* Pad control of both file pages, the list (page 1) and the open file (page 2): step 0 sets the list up, step 1 waits
-   for the entry count, step 2 moves the row
-   (six rows show) and scrolls, confirm opens the entry, step 3 moves between the open file's pages or goes back. Cancel
-   closes the menu with close_status_menu; the page buttons (pad bits 0x400 and 0x800) ask for the previous or next
-   screen.
-   File 2 only. */
+/* update_file_pages_menu: the file list and the file reader, one frame at a time.
+
+   What the player sees. The third page of the in-game menu: the list of files (the documents found in the scenario).
+   Six rows fit on screen; up and down move the highlight and scroll the list. Confirm opens the highlighted file to
+   read; left and right then turn its pages, and cancel goes back to the list.
+
+   When the game runs it. Once every frame while this page of the menu is open.
+
+   The steps (MenuListStep, kept in gMenu.step):
+     0 SET_UP   count the files found, highlight the first row          -> 1
+     1 WAIT     nothing to show until a file is found; cancel closes    -> 2
+     2 BROWSE   move the highlight, scroll, change page, open or close  -> 3
+     3 SHOWN    a file is open: turn its pages; cancel goes back        -> 2
+
+   This is File 2's version of File 1's update_file_reader_page (file_reader_page_f1.c). It does the same; it also
+   sets unk3077 at step 0 and opens the file with File 2's own function. The special item list
+   (update_special_item_list_page) is the same kind of page over the special items, without page turning.
+
+   Nothing comes out: the function changes the menu's memory and plays the menu sounds.
+   Games: File 2 only.
+   Versions: Japanese. */
 void update_file_pages_menu(void) {
     u8 *row;
     s16 *scroll;
@@ -371,23 +387,29 @@ void update_file_pages_menu(void) {
     UiScreen *list2;
     u8 *row2;
     UiScreen *list;
-    ItemMenuInput *menu = &gMenu;
+    Menu *menu = &gMenu;
 
+    /* The menu shuts by itself when the character whose items are shown can no longer use it. Then there is nothing
+       to do. */
     if (close_menu_if_not_usable() != 1) {
-        if (menu->step == 1 || menu->step == 2) {
-            if (menu->pressed & 0x400) {
-                menu->unk33C0 = 1;
+        /* While waiting or browsing, the two page buttons ask for the menu's next or previous page. */
+        if (menu->step == MENULIST_STEP_WAIT || menu->step == MENULIST_STEP_BROWSE) {
+            if (menu->pressed & CTRL_MENU_NEXT_PAGE) {
+                menu->changePage = MENU_PAGE_NEXT;
                 return;
             }
-            if (menu->pressed & 0x800) {
-                menu->unk33C0 = 2;
+            if (menu->pressed & CTRL_MENU_PREV_PAGE) {
+                menu->changePage = MENU_PAGE_PREVIOUS;
                 return;
             }
         }
         switch (menu->step) {
         default:
             return;
-        case 0:
+        case MENULIST_STEP_SET_UP:
+            /* Step 0: the highlight goes to the first row of an unscrolled list, and the files found are counted.
+               D_00720BA4 is a mark all three list pages set here; what reads it is not known. Nor is the use of
+               unk3074 and unk3075. unk3077 is set to 0xFF, "none"; the notice for a newly found file reads it. */
             D_00720BA4[0] = 1;
             gUiScreen->unk3074 = 0;
             gUiScreen->unk3075 = 0;
@@ -397,18 +419,24 @@ void update_file_pages_menu(void) {
             gUiScreen->scroll = 0;
             menu->step++;
             return;
-        case 1:
+        case MENULIST_STEP_WAIT:
+            /* Step 1: with a file to show, go on to browsing. With none, the close button and cancel shut the
+               menu. */
             if (gUiScreen->entryCount != 0) {
                 menu->step++;
                 break;
             }
-            if (menu->pressed & 0x8010) {
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
             }
             break;
-        case 2:
-            repeated = menu->repeated;
-            if (repeated & 1) {
+        case MENULIST_STEP_BROWSE:
+            /* Step 2: the player is looking through the list. repeated holds the directions pressed this frame, and
+               again every so often while one is held down. */
+            repeated = menu->repeat;
+            if (repeated & CTRL_MENU_UP) {
+                /* Up: move the highlight up a row; on the top row, scroll the list up by one instead. Each plays
+                   the cursor sound. */
                 list = gUiScreen;
                 row = &list->row;
                 if (list->row != 0) {
@@ -423,10 +451,12 @@ void update_file_pages_menu(void) {
                     return;
                 }
             }
-            if (repeated & 2) {
+            if (repeated & CTRL_MENU_DOWN) {
+                /* Down: above the bottom row the highlight moves down, unless it is already on the last file. On
+                   the bottom row the list scrolls down, unless its last file is showing. */
                 list2 = gUiScreen;
                 row2 = &list2->row;
-                if (list2->row != 5) {
+                if (list2->row != MENULIST_LAST_ROW) {
                     if (list2->row != list2->entryCount - 1) {
                         *row2 = list2->row + 1;
                         request_bank_zero_sound_event_two();
@@ -434,46 +464,53 @@ void update_file_pages_menu(void) {
                     }
                 } else {
                     scroll2 = &list2->scroll;
-                    if (list2->scroll + 5 != list2->entryCount - 1) {
+                    if (list2->scroll + MENULIST_LAST_ROW != list2->entryCount - 1) {
                         *scroll2 = list2->scroll + 1;
                         request_bank_zero_sound_event_two();
                         return;
                     }
                 }
             }
-            if (menu->pressed & 0x8010) {
+            /* The close button or cancel shuts the menu. */
+            if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;
             }
-            if (menu->pressed & 0x20) {
+            /* Confirm opens the highlighted file at its first page (step 3), with the confirm sound. The file's
+               place in the whole list is its row on screen plus the rows scrolled past. */
+            if (menu->pressed & CTRL_CONFIRM) {
                 gUiScreen->page = 0;
                 menu->step++;
-                func_006C6520(gUiScreen->row + gUiScreen->scroll);
+                FoundFile_OpenF2(gUiScreen->row + gUiScreen->scroll);
                 request_bank_zero_sound_event_zero();
                 return;
             }
             break;
-        case 3:
-            if (menu->pressed & 0x8000) {
+        case MENULIST_STEP_SHOWN:
+            /* Step 3: a file is open. The close button shuts the menu; cancel goes back to the list (step 2) with
+               the "back" sound. */
+            if (menu->pressed & CTRL_MENU_CLOSE) {
                 close_status_menu();
                 return;
             }
-            if (menu->pressed & 0x10) {
+            if (menu->pressed & CTRL_MENU_CANCEL) {
                 menu->step--;
                 request_bank_zero_sound_event_one();
                 return;
             }
-            if (menu->repeated & 8) {
+            /* Right turns to the next page, unless this is the last one. Sound 10 is the page turn. */
+            if (menu->repeat & CTRL_MENU_RIGHT) {
                 if (gUiScreen->page != gUiScreen->pageCount - 1) {
                     gUiScreen->page++;
-                    play_bank_sound_default(0xA, 0);
+                    play_bank_sound_default(10, 0);
                     return;
                 }
             }
-            if (menu->repeated & 4) {
+            /* Left turns back a page, unless this is the first one. */
+            if (menu->repeat & CTRL_MENU_LEFT) {
                 if (gUiScreen->page != 0) {
                     gUiScreen->page--;
-                    play_bank_sound_default(0xA, 0);
+                    play_bank_sound_default(10, 0);
                 }
             }
             break;

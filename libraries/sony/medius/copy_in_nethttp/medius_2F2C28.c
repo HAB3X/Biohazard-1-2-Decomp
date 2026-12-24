@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > medius > copy in nethttp > medius_2F2C28.c */
 /* NETHTTP.BIN: library code: md5Init.
    From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/medius/medius_2F2C28.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "libgcc/types_7.h"
 
@@ -12,8 +12,10 @@ typedef struct {
     unsigned char buffer[64];
 } MD5_CTX;
 
-/* MD5Init: sets the initial chaining values and clears the bit count.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Starts an MD5 checksum: sets the four starting values the method lays down and the count of data to zero. (MD5 turns
+   any amount of data into a 16-byte fingerprint; the online code uses it to check data and prove passwords.) In:
+   `context`, the checksum's working record.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/medius/medius_2F2C28.c md5Init
 void md5Init(MD5_CTX *context) {

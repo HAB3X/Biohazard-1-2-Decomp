@@ -17,7 +17,8 @@ M2C_UNK func_00199268(s32, s32, f32);
 M2C_UNK func_00199310(s32, s32, f32);
 
 
-/* extern
+/* Turns a matrix by three angles, one about each axis. The body is Sony's sceVu0RotMatrix (see libraries/sony/libvu0).
+   In: `arg0`, the matrix, turned in place; `arg2`, the three angles.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_001993B8.c func_001993B8

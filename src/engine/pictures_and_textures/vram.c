@@ -77,8 +77,12 @@ s32 flPS2DeleteVramList(FlTexture *t) {
 }
 
 /* flPS2DeleteAllVramList: Capcom's PS2 hardware code, delete all graphics memory list.
-   Frees every video memory record.
-   Both games. */
+   Throws away every picture held in video memory. Video memory is the graphics chip's own memory, where the pictures
+   ("textures") painted onto models and menus must sit before they can be drawn. The game keeps a list of what it has
+   put there (flVramList); this takes the entries off one by one until the list is empty, so the space can be used
+   again. Always answers 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0018B820
 s32 flPS2DeleteAllVramList(void) {
     while (flVramList != NULL) {

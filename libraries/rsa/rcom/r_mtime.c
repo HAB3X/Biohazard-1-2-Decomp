@@ -3,14 +3,14 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_mtime.c). R_mtime_*: the time object of R_time on
    top of the time_mi_* functions; R_mtime_set_all installs them in R_time. Each one copies the 12-byte time to or from
    a scratch whose time follows an 8-byte header.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/r_com.h"
 #include <string.h>
 #include "rcom/time_mi_2.h"
 
 /* The scratch of the time_mi_* functions: an 8-byte header and the time.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_mtime.c R_mtime_set_all
 int R_mtime_set_all(void) {

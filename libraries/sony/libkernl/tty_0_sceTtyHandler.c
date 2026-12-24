@@ -67,8 +67,9 @@ extern char D_0021A610[];
 
 extern char D_0021A628[];
 
-/* Handles events on the debug text channel of the developer's link: incoming text is put in the read queue, and when
-   a send finishes the next part goes out.
+/* Runs when something happens on the debug text channel of the developer's cable. A player's console has no such
+   cable, so this never runs for a player. In: `event`, what happened; `param`, how many bytes; `ti`, the channel's
+   record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyHandler
@@ -77,6 +78,8 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)  {
     TtyPacket *packet;
 
     switch (event) {
+    /* Text is arriving. While bytes keep coming, collect them. When the count is 0 the message is whole: copy its
+       text, after the header, into the waiting line for sceTtyRead. */
     case DECI2_READ:
     case DECI2_READDONE:
         if (param != 0) {
@@ -96,6 +99,7 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)  {
             ti->rlen = 0;
         }
         break;
+    /* The cable is ready to take text: send the next part of what is waiting to go. */
     case DECI2_WRITE:
         if ((n = sceDeci2ExSend(ti->s, ti->wptr, ti->wlen)) < 0) {
             kprintf(D_0021A610 /* "TTY: send err %d\n" */, n);
@@ -105,6 +109,7 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)  {
             ti->wlen -= n;
         }
         break;
+    /* The send is finished: the channel is free for the next sceTtyWrite. */
     case DECI2_WRITEDONE:
         if (ti->wlen != 0) {
             kprintf(D_0021A628 /* "TTY: err ti->wlen=%08x\n" */, ti->wlen);

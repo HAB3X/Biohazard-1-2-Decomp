@@ -12,11 +12,12 @@
 #define SIO_TXFIFO (*(volatile char *)0x1000F180)
 #define SIO_ISR_TX_FULL 0x8000
 
-/* Sends one character out of the console's serial port, waiting while the port is full.
+/* Sends one character out of the console's serial port. In: `c`. Out: `c`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kputchar
 int kputchar(int c)  {
+    /* Wait while the port is still busy with earlier characters. */
     while (SIO_ISR & SIO_ISR_TX_FULL)
         ;
     SIO_TXFIFO = c;

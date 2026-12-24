@@ -26,7 +26,8 @@ extern int D_00486248;
 
 extern int D_0048624C;
 
-/* Makes the two locks that guard the table of open files, the first time they are needed.
+/* Makes the two locks that guard the file library's table of open files and its list of no-wait requests, the first
+   time they are needed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_1108C8.c _sceFsIobSemaMK

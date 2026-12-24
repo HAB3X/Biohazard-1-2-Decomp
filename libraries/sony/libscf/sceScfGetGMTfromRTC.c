@@ -5,7 +5,8 @@
 
 extern void AdjustTime(int, int);
 
-/* The real-time clock reading as Greenwich time: AdjustTime moves it back by Japan's 540 minutes.
+/* Turns the console clock's reading, which is always Japan time, into Greenwich time by taking off 540 minutes. In:
+   the reading, changed in place.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/main/func_00326720.c sceScfGetGMTfromRTC

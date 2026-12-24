@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9DD38.c */
 /* netdnas: decodes a DER INTEGER into an ASN1_STRING, turning a negative value into its magnitude with the negative
    type (0x102). PAL d2i_ASN1_INTEGER, adapted from SSLeay 0.9.1b, crypto/asn1/a_int.c. See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

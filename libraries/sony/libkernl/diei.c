@@ -12,17 +12,21 @@ typedef unsigned int u_int;
 
 #define SR_EIE 0x10000
 
-/* Switches interrupts off (an interrupt is the hardware breaking in on the program to run a handler). Code does this
-   around steps that must not be broken into. Out: 1 when interrupts were on before, so the caller knows whether to
-   switch them back on.
+/* Switches interruptions off. An interruption is hardware breaking in on the program ("the disc has finished", "time
+   is up"). Code calls this before a few steps that must not be broken into, and EIntr after them. It runs thousands of
+   times a second all through the game.
+   Out: 1 when interruptions were allowed before, 0 when they were already off. The caller uses it to decide whether to
+   call EIntr.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/diei.c DIntr
 int DIntr(void)  {
     u_int eie;
     u_int stat;
+    /* Step 1. Read whether interruptions are allowed right now. */
     __asm__("mfc0 %0, $12" : "=r"(eie));
     eie &= SR_EIE;
+    /* Step 2. If they are, switch them off, and check until they really are off. */
     if (eie) {
         do {
             __asm__ volatile(".p2align 3\n"
@@ -31,5 +35,6 @@ int DIntr(void)  {
                              "mfc0 %0, $12" : "=r"(stat));
         } while (stat & SR_EIE);
     }
+    /* Step 3. Say whether they were allowed. */
     return eie != 0;
 }

@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    rc2_cbc_init_key: sets up RC2-CBC: keeps the IV and expands the key with the context's effective bit count, or the
    key length in bits. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/evp/e_cbc_r2.c (rc2_cbc_init_key). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

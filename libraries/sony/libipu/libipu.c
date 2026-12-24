@@ -26,8 +26,8 @@
 #define D_ENABLE_CPND 0x10000
 #define IPU_CTRL_IFC_FP_MASK 0xf0
 
-/* Sets the control value of DMA channel 3, which carries unpacked pictures out of the IPU (the movie chip). All DMA
-   is held for a moment and interrupts are off while it is changed, as the hardware requires. In: `chcr`, the new
+/* Sets the control value of the data channel that carries unpacked movie pictures out of the movie chip. All copying
+   is held for a moment and interruptions are off while it is changed, as the hardware requires. In: `chcr`, the new
    value.
    Games: Both games.
    Versions: Japanese. */
@@ -41,8 +41,8 @@ void setD3_CHCR(unsigned int chcr)  {
     if (intr) EIntr();
 }
 
-/* Sets the control value of DMA channel 4, which feeds packed movie data into the IPU (the movie chip). All DMA is
-   held for a moment and interrupts are off while it is changed. In: `chcr`, the new value.
+/* Sets the control value of the data channel that feeds packed movie data into the movie chip. All copying is held for
+   a moment and interruptions are off while it is changed. In: `chcr`, the new value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR
@@ -55,45 +55,54 @@ void setD4_CHCR(unsigned int chcr)  {
     if (intr) EIntr();
 }
 
-/* Pauses the flow of movie data in and out of the IPU and writes down exactly where it stopped, so that
-   sceIpuRestartDMA can carry on later. In: `env`, where to write it down.
+/* Pauses the flow of movie data in and out of the movie chip, and writes down exactly where it stopped so
+   sceIpuRestartDMA can carry on later. The movie player uses it when something else needs the chip for a moment. In:
+   `env`, where to write it down.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuStopDMA
 void sceIpuStopDMA(sceIpuDmaEnv *env)  {
+    /* Step 1. Stop the input channel and note its place, remaining size and settings. */
     setD4_CHCR(1);
     env->d4madr = D4_MADR;
     env->d4tadr = D4_TADR;
     env->d4qwc = D4_QWC;
     env->d4chcr = D4_CHCR;
+    /* Step 2. Wait for the chip to take in what it already has. */
     while (IPU_CTRL & IPU_CTRL_IFC_FP_MASK);
+    /* Step 3. Stop the output channel and note the same things. */
     setD3_CHCR(0);
     env->d3madr = D3_MADR;
     env->d3qwc = D3_QWC;
     env->d3chcr = D3_CHCR;
+    /* Step 4. Note the chip's own position in the data and its settings. */
     env->ipubp = IPU_BP;
     env->ipuctrl = IPU_CTRL;
 }
 
-/* Carries on the flow of movie data that sceIpuStopDMA paused. It backs the input up by the data that was still
-   waiting inside the chip, so nothing is lost. In: `env`, what sceIpuStopDMA wrote down.
+/* Carries on the flow of movie data that sceIpuStopDMA paused. In: `env`, what sceIpuStopDMA wrote down.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuRestartDMA
 void sceIpuRestartDMA(sceIpuDmaEnv *env)  {
+    /* Some data had been fed in but not used when the flow stopped. Work out how much, and back the input up by that
+       much so it is fed again. */
     unsigned int bp = env->ipubp & 0x7f;
     unsigned int fifo = ((env->ipubp >> 16) & 0x3) + ((env->ipubp >> 8) & 0xf);
     unsigned int madr = env->d4madr - (fifo << 4);
     unsigned int qwc = env->d4qwc + fifo;
 
+    /* Step 1. Restart the output channel, if it had anything left to do. */
     if (env->d3madr && env->d3qwc) {
         D3_MADR = env->d3madr;
         D3_QWC = env->d3qwc;
         setD3_CHCR(env->d3chcr | D_CHCR_STR);
     }
+    /* Step 2. Tell the chip to skip to the exact bit where it stopped. */
     while ((int)IPU_CTRL < 0);
     IPU_CMD = bp;
     while ((int)IPU_CTRL < 0);
+    /* Step 3. Restart the input channel from the backed-up place. */
     if (madr && qwc) {
         D4_MADR = madr;
         D4_TADR = env->d4tadr;
@@ -102,8 +111,8 @@ void sceIpuRestartDMA(sceIpuDmaEnv *env)  {
     }
 }
 
-/* Waits for the IPU (the movie chip) to finish its command, or checks whether it has. In: `mode`, 0 to wait, 1 to
-   only check; `timeout` is not used. Out: 0 when finished, non-zero when still busy.
+/* Waits for the movie chip to finish its command, or checks whether it has. In: `mode`, 0 to wait, 1 to check;
+   `timeout` is not used. Out: 0 when finished; non-zero when checking and it is still busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c sceIpuSync

@@ -22,13 +22,16 @@ int Deci2Call(int call, int *args);
 
 extern char userarea[64];
 
-/* Opens a channel to the developer's debugging link (DECI2), used on development consoles only. In: the protocol
-   number, an option value, and the function to call on events. Out: the channel's number.
+/* Opens a channel on the developer's debugging cable (DECI2). Only development consoles have one; on a player's
+   console nothing answers.
+   In: `protocol`, the channel's kind; `opt`, a value handed back on events; `handler`, the function to call on events.
+   Out: the channel's number, or below 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Open
 int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, int param, void *opt))  {
     int args[4];
+    /* Pack the values, with the library's work area, and make the request to the console's built-in program. */
     args[0] = protocol;
     args[1] = (int)opt;
     args[2] = (int)handler;
@@ -36,7 +39,7 @@ int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, 
     return Deci2Call(DECI2_OPEN, args);
 }
 
-/* Closes a channel of the debugging link.
+/* Closes a channel on the developer's debugging cable. In: `socket`, the channel's number. Out: the request's result.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Close
@@ -46,7 +49,8 @@ int sceDeci2Close(int socket)  {
     return Deci2Call(DECI2_CLOSE, args);
 }
 
-/* Asks the debugging link for permission to send on a channel.
+/* Asks the developer's debugging cable for leave to send on a channel. In: `socket`, the channel; `dest`, who the data
+   is for. Out: the request's result.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ReqSend
@@ -57,7 +61,7 @@ int sceDeci2ReqSend(int socket, char dest)  {
     return Deci2Call(DECI2_REQ_SEND, args);
 }
 
-/* Gives the debugging link a chance to do its waiting work for a channel.
+/* Lets the developer's debugging cable do its pending work for a channel. In: `socket`, the channel.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Poll
@@ -67,7 +71,8 @@ void sceDeci2Poll(int socket)  {
     Deci2Call(DECI2_POLL, args);
 }
 
-/* Opens a group of channels on the debugging link.
+/* Opens a group of channels on the developer's debugging cable. In: `group`, the group; `opt`, a value handed back on
+   events; `handler`, the function to call on events. Out: the group's number, or below 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2GrpOpen
@@ -79,7 +84,8 @@ int sceDeci2GrpOpen(unsigned char group, void *opt, void (*handler)(int event, i
     return Deci2Call(DECI2_GRP_OPEN, args);
 }
 
-/* Closes a group of channels on the debugging link.
+/* Closes a group of channels on the developer's debugging cable. In: `socket`, the group's number. Out: the request's
+   result.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2GrpClose
@@ -89,7 +95,8 @@ int sceDeci2GrpClose(int socket)  {
     return Deci2Call(DECI2_GRP_CLOSE, args);
 }
 
-/* Receives bytes from the debugging link. Out: how many came.
+/* Receives bytes from the developer's debugging cable. In: `socket`, the channel; `buf`, `size`, where to put them and
+   how many at most. Out: how many came.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ExRecv
@@ -101,7 +108,8 @@ int sceDeci2ExRecv(int socket, void *buf, unsigned short size)  {
     return Deci2Call(DECI2_EX_RECV, args);
 }
 
-/* Sends bytes over the debugging link. Out: how many went.
+/* Sends bytes over the developer's debugging cable. In: `socket`, the channel; `buf`, `size`, the bytes. Out: how many
+   went.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ExSend

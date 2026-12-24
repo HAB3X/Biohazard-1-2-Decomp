@@ -13,9 +13,9 @@
 extern char D_011FEDC0[];
 
 
-/* Sets one of a USB keyboard's two-way settings in the library's record of it (the value must be 0 or 1). It sits
-   where Sony's sceUsbKbSetReadMode sits and checks the same things. In: `arg0`, which keyboard; `arg1`, the setting.
-   Out: 0 when set, -11 for no such keyboard, -12 for a bad value.
+/* Sets one of a USB keyboard's two-way settings in the library's record of it. It sits where Sony's
+   sceUsbKbSetReadMode sits and makes the same checks. In: `arg0`, which keyboard; `arg1`, 0 or 1. Out: 0 when set, -11
+   for no such keyboard, -12 for a bad value.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_00197FE0.c func_00197FE0

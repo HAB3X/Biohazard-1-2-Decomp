@@ -3,14 +3,14 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_decode.c).
    OP_CTX_run: the coder interpreter, dispatching each code word to its operation table and calling the callback in
    the older mode.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
 /* Parses the encoding into the item vector of ctx; when items were added, the first of them becomes
  * the current one.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_decode.c OP_CTX_run
 int OP_CTX_run(OpCtx *ctx, void *arg) {

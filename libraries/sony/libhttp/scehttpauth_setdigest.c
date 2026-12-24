@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_setdigest.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    sceHTTPSetDigestAuth: builds the Digest Authorization or Proxy-Authorization header and adds it to the request.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define digestAlg D_00715198
@@ -63,7 +63,7 @@ extern char D_0071A938[];
 
 /* Adds a "digest" login to a request: it works out the answer from the user name, password and the server's one-time
    value, and writes the Authorization header that carries it. Out: 0, or -1 on missing details or no memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetDigestAuth
 #line 765

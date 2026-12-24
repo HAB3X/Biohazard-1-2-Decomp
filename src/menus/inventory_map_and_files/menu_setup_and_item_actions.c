@@ -30,7 +30,6 @@ extern u8 gPlayers[0x8800];
 #else
 extern u8 gPlayers[0x8700];
 #endif
-extern u8 gMenu[0x3444];
 extern u8 *gMapDefinition;
 extern u8 gPositionRecords[0x200];
 extern u8 (*D_006FFEB0[])(DrawObjFull *o, u8 *a);
@@ -40,7 +39,7 @@ void String_CopyInverted();
 /* Clears a work area and resets the pointers and flags of the first player's state.
    Both games. */
 void init_in_game_menu(void) {
-    memset(gMenu, 0, sizeof(gMenu));
+    memset(&gMenu, 0, sizeof(gMenu));
     D_00720890[0] = 0;
     gGame.unk63 = 1;
     gGame.unkBC = 1;
@@ -88,7 +87,7 @@ void draw_ui_sprites(UiSprite *s, s32 n, u32 color) {
 loop: {
     if (s->kind == 0) {
         d = &gMenuIcons[s->id];
-        tex = ((u32 *)gMenu)[d->tex + 0x32D4 / 4];
+        tex = gMenu.tex[d->tex];
         qp = &q;
         if (tex != 0) {
             set_blend_mode(4, 5);

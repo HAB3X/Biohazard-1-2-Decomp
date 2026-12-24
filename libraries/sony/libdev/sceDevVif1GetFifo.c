@@ -10,9 +10,9 @@
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Takes data waiting in the queue between the graphics chip and the main processor (VIF1's FIFO), 16 bytes at a
-   time, until the queue is empty or enough has been read. In: `destination`, where to put it; `quadword_count`, the
-   most 16-byte units to take. Out: how many it took.
+/* Takes data waiting in the line that runs back from the graphics chip (through VIF1), 16 bytes at a time, until the
+   line is empty or enough has been read. In: `destination`, where to put it; `quadword_count`, the most 16-byte units
+   to take. Out: how many it took.
    Games: Both games.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1GetFifo.c sceDevVif1GetFifo

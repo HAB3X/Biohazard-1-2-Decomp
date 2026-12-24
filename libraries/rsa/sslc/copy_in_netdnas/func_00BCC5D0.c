@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCC5D0.c */
 /* netdnas: installs a copy of the temporary Diffie-Hellman parameters, with a new key, in the given slot.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -9,7 +9,7 @@ extern SslcDh *func_006E2280(SslcDh *dh); /* DH_params_dup */
 extern s32 func_006E2160(SslcDh *dh);     /* DH_generate_key */
 
 /* likely: set_dh (high; same instructions as nethttp's set_dh; name held: already a symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BCC5D0.c func_00BCC5D0
 s32 func_006FC588(SslcDh **slot, SslcDh *key) {

@@ -12,7 +12,8 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Picks the next answer packet from a small ring of them, for replying to the IOP.
+/* Picks the next spare reply message. The spares are used in turn, round and round. In: `state`, the link's record.
+   Out: the message.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetFPacket

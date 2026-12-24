@@ -11,27 +11,30 @@
 extern char D_00219318[];
 extern char D_002192F8[];
 
-/* Reads the date and time from the console's built-in clock. The game uses it to stamp saves. It asks the disc
-   drive's helper program on the second processor (the IOP, see libraries/README.md) and waits for the answer. In:
-   `rtc`, where to put the date and time. Out: 1 when the drive answered, 0 when the drive was busy or the request
-   failed.
+/* Reads the date and time from the console's built-in clock, which the disc drive's chip looks after. The game uses it
+   to date its saves.
+   In: `rtc`, where to put the date and time. Out: 1 when read, 0 when the drive was busy or did not answer.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cd_clock.c sceCdReadClock
 int sceCdReadClock(sceCdCLOCK *rtc) {
 	int ret;
 
+	/* Step 1. Take the lock for the drive's short commands and make sure the drive is free. */
 	if (_sceCd_scmd_prechk(15) == 0)
 		return 0;
+	/* Step 2. Ask the drive's driver for the clock and wait. On failure let go of the lock. */
 	if (SCE_CD_debug > 0)
 		scePrintf(D_002192F8 /* "Libcdvd call Clock read 1\n" */);
 	if (sceSifCallRpc(&_sceCd_cd_scmd, 1, 0, 0, 0, _sceCd_scmdrdata, 16, 0, 0) < 0) {
 		SignalSema(_sceCd_scmd_semid);
 		return 0;
 	}
+	/* Step 3. Copy the date and time out of the answer. */
 	*rtc = *(sceCdCLOCK *)((u_int)(_sceCd_scmdrdata + 4) | 0x20000000);
 	if (SCE_CD_debug > 0)
 		scePrintf(D_00219318 /* "Libcdvd call Clock read 2\n" */);
+	/* Step 4. Read the driver's success mark, let go of the lock, and return the mark. */
 	ret = *(int *)((u_int)_sceCd_scmdrdata | 0x20000000);
 	SignalSema(_sceCd_scmd_semid);
 	return ret;

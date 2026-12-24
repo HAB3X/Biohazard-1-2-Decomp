@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA49D0.c */
 /* netdnas: writes a big number's magnitude as big-endian bytes and returns the length. Adapted from OpenSSL_0_9_2b,
    crypto/bn/bn_lib.c (BN_bn2bin). See THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,7 +65,7 @@
 extern int func_006D4C00(const BIGNUM *number); /* BN_num_bits */
 
 /* likely: BN_bn2bin (high; same instructions as nethttp's BN_bn2bin; name held: already a symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA49D0.c func_00BA49D0
 int func_006D5368(const BIGNUM *number, unsigned char *out) {

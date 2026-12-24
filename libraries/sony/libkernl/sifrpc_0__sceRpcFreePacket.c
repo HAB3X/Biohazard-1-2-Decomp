@@ -12,7 +12,7 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Marks a request packet as free again once its request has been answered.
+/* Marks a request message as free for reuse once its answer has arrived. In: `packet`, the message.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcFreePacket

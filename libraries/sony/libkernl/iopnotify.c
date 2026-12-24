@@ -31,7 +31,7 @@ extern unsigned int rebootNotifyCount;
 extern NotifyEntry rebootNotifySysTable[SYSTEM_NOTIFY_SLOTS];
 
 
-/* Clears the list of functions to call when the IOP is restarted.
+/* Empties the list of functions to call when the second processor is restarted. Runs once at start-up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifInitRebootNotify
@@ -42,13 +42,15 @@ void sceSifInitRebootNotify(void) {
 }
 
 
-/* Gives the library the program's table of `count` handlers; returns the table it had.
+/* Gives the library a table to hold the game's own "the second processor restarted" functions. In: `table`; `count`,
+   how many it holds. Out: the table used before.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifSetRebootNotifyBuffer
 NotifyEntry *sceSifSetRebootNotifyBuffer(NotifyEntry *table, int count) {
     int intr;
     NotifyEntry *old;
+    /* With interruptions off, swap the table in and clear it. */
     intr = DIntr();
     old = rebootNotifyTable;
     rebootNotifyTable = table;
@@ -59,8 +61,9 @@ NotifyEntry *sceSifSetRebootNotifyBuffer(NotifyEntry *table, int count) {
 }
 
 
-/* Registers a function to call when the IOP is restarted, so a library can reconnect to its driver. Out: 0, or an
-   error when the slot number is out of range.
+/* Registers a function to call when the second processor is restarted. A library uses it to reconnect to its driver
+   afterwards. In: `index`, which slot (top bit set for Sony's own slots); `func`; `data`, a value handed to it. Out:
+   0, or an error number for a slot out of range.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifAddRebootNotifyHandler
@@ -68,6 +71,7 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
     NotifyEntry *table;
     unsigned int count;
     int intr;
+    /* Step 1. Pick the table: Sony's own or the game's. */
     if ((int)index < 0) {
         index &= ~SCE_SIF_SYSTEM_NOTIFY;
         table = rebootNotifySysTable;
@@ -76,7 +80,9 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
         table = rebootNotifyTable;
         count = rebootNotifyCount;
     }
+    /* Step 2. Refuse a slot beyond the table's end. */
     if (index >= count) return KE_EINVAL;
+    /* Step 3. With interruptions off, store the function, its value and the caller's data base register. */
     intr = DIntr();
     table[index].func = func;
     table[index].data = data;
@@ -86,13 +92,15 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
 }
 
 
-/* Removes a function registered with sceSifAddRebootNotifyHandler. Out: 0, or an error.
+/* Removes a function registered with sceSifAddRebootNotifyHandler. In: `index`, the slot. Out: 0, or an error number
+   for a slot out of range.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifRemoveRebootNotifyHandler
 int sceSifRemoveRebootNotifyHandler(unsigned int index) {
     NotifyEntry *table;
     unsigned int count;
+    /* Pick the table: Sony's own or the game's. */
     if ((int)index < 0) {
         index &= ~SCE_SIF_SYSTEM_NOTIFY;
         table = rebootNotifySysTable;
@@ -107,7 +115,8 @@ int sceSifRemoveRebootNotifyHandler(unsigned int index) {
 }
 
 
-/* Calls every handler of the library's table (`system` set) or the program's, each with its own $gp.
+/* Calls every registered "the second processor restarted" function. In: `system`, non-zero for Sony's own table, 0 for
+   the game's; `arg`, a value handed to each function (0 before the restart, 1 after).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifExecNotifyHandler
@@ -116,6 +125,7 @@ void sceSifExecNotifyHandler(int system, void *arg) {
     int count;
     int i;
     void *savedGp;
+    /* Step 1. Pick the table. */
     if (system) {
         entry = rebootNotifySysTable;
         count = SYSTEM_NOTIFY_SLOTS;
@@ -123,6 +133,8 @@ void sceSifExecNotifyHandler(int system, void *arg) {
         entry = rebootNotifyTable;
         count = rebootNotifyCount;
     }
+    /* Step 2. Call each function that is set, with its own data base register in place. Put the register back at the
+       end. */
     savedGp = GetGp();
     for (i = 0; i < count; i++) {
         if (entry[i].func) {

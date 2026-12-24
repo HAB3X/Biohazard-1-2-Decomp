@@ -4,7 +4,7 @@
    R_DIAG_get_stack_low_water_mark: the deepest stack use so far and where it happened; 0x275d before the starting
    address is set.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC1160.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/types_5.h"
 

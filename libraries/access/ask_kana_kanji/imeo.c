@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define kouho_rest D_005E8248
@@ -125,7 +125,7 @@ int sstrtom();
 void trans_roman();
 
 /* True for the characters that are punctuation.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245C20
 int is_kuten(int c) {
@@ -152,7 +152,7 @@ int is_kuten(int c) {
 
 /* Gives the clause of len characters at pos a first candidate when it has none: the most recently learned word of the
    clause with the highest priority, or the typed kana when there is no word.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245CC0
 void first_kouho(int pos, int len) {
@@ -213,7 +213,7 @@ none:
 /* Puts the candidate list on the clause at cur_pos, starting at entry idx of its groups (the rest of an earlier
    group carries over to the next one); from the first group again when idx is past the last. With flag 1 it first
    makes all the candidates and, outside the function screens, draws them.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245E70
 void init_kouho(int idx, int flag) {
@@ -251,7 +251,7 @@ done:
 
 /* Frees the candidates of each entry of list l. */
 /* @bug: only the first node of each candidate list is freed (free_khmemlist frees a whole one).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246280
 void free_kouholists(KL *l) {
@@ -262,7 +262,7 @@ void free_kouholists(KL *l) {
 }
 
 /* Makes the candidate that shows the len typed characters as they are.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002462D0
 KH *null_kouho(int len) {
@@ -284,7 +284,7 @@ KH *null_kouho(int len) {
 /* Makes a candidate for the first len characters of a clause from the dictionary word at buf: its offset, learning
    counter and, from byte 5, its text. Text that does not fit the first node goes on in more nodes. Puts the first
    node in out and the last in tail; NULL when memory runs out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246320
 KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
@@ -330,7 +330,7 @@ KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
 
 /* Copies up to n bytes of text without cutting a two-byte character, ends it with a zero byte and returns how many
    bytes it copied.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246460
 int kstrncpy(u8 *dst, u8 *src, int n) {
@@ -354,7 +354,7 @@ int kstrncpy(u8 *dst, u8 *src, int n) {
 }
 
 /* Makes a candidate from the len characters typed at pos themselves, written the way mode says (trans_roman).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246520
 KH *raw_kouho(int pos, int len, int mode) {
@@ -371,7 +371,7 @@ KH *raw_kouho(int pos, int len, int mode) {
 }
 
 /* Takes the candidate with the highest priority off the lists and returns it; NULL when all are empty.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002466C0
 KH *kh_merge_getone(KL *list) {
@@ -398,7 +398,7 @@ KH *kh_merge_getone(KL *list) {
 }
 
 /* Cuts candidate k off its list and returns the one after it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246A10
 KH *kh_skip(KH *k) {
@@ -413,7 +413,7 @@ KH *kh_skip(KH *k) {
 }
 
 /* Returns the candidate after k, past the nodes k's text goes on in.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246A50
 KH *kh_followed(KH *k) {
@@ -424,7 +424,7 @@ KH *kh_followed(KH *k) {
 }
 
 /* Returns the last node of the list k.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246A90
 KH *kh_endof(KH *k) {
@@ -444,7 +444,7 @@ KH *kh_endof(KH *k) {
 }
 
 /* Returns the number of candidates in the list k.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246AD0
 int kh_count(KH *k) {
@@ -459,7 +459,7 @@ int kh_count(KH *k) {
 }
 
 /* Returns the candidate n places after k.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246BB0
 KH *take_kouho(KH *k, int n) {
@@ -471,7 +471,7 @@ KH *take_kouho(KH *k, int n) {
 
 /* Draws the candidate window: the count of those left, then each candidate of the group with its number, the chosen
    one (gun_nkh) in the selected style; the rest of the window up to kwin_len is blanked.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246C10
 void disp_kouho() {

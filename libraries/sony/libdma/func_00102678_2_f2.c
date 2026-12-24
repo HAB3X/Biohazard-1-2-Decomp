@@ -11,13 +11,15 @@ int Vu1_GetStat(void);
 void Vu1_Start(unsigned short addr);
 unsigned short Vu1_GetPc(void);
 
-/* Restarts VU1's program from its saved program counter when the VU1 status is 1, 2 or 3; returns whether it did.
+/* Lets the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) carry on after it stopped at
+   a break. A debugging aid. Out: 1 when it was stopped and has been started again, 0 when it was not stopped.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdma/func_00102678.c func_00102678
 int func_001023E8(void) {
     int resumed = 0;
 
+    /* Stopped in one of the three ways: start it again from where it stopped. */
     switch (Vu1_GetStat()) {
     case 1:
     case 2:

@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasmsg.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* netdnas: small routines of the DNAS library's message building: each lays one part of a message into a buffer. */
 
 #include "dnas2.h"
@@ -26,7 +26,7 @@ s32 func_006C3688(u8 *buf, void *in);
 s32 func_006C7B20(s32 arg);
 
 /* Lays out a message part of 0x28 bytes with three routines and returns its size.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C5388(void *a, void *b, u8 *out) {
     func_006C34A0(out);
@@ -36,7 +36,7 @@ s32 func_006C5388(void *a, void *b, u8 *out) {
 }
 
 /* Runs func_0072AB00 on the library's data at D_00744564; returns its error, or 0x90 when it succeeds.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C54D8(s32 arg) {
     u8 *p = D_00744564;
@@ -46,7 +46,7 @@ s32 func_006C54D8(s32 arg) {
 }
 
 /* Lays two parts one after the other; returns the bytes used.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C5530(u8 *a, void *b) {
     u8 *p = a + func_006C35A0(a);
@@ -56,7 +56,7 @@ s32 func_006C5530(u8 *a, void *b) {
 }
 
 /* Stores func_006C7B20's value for arg at 0x24 of the message, where its header keeps the body's length.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C55C0(s32 *obj, s32 arg) {
     obj[9] = func_006C7B20(arg);

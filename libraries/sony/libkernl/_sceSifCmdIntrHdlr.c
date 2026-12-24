@@ -31,14 +31,19 @@ extern CmdData D_0044EDD8;
 
 int func_00234E10(void); /* returns int, as include/sdk/functions.h declares isceSifSetDChain */
 
+/* Switches the data base register ($gp) to a given value and returns the old one. Each part of the program needs its
+   own value in place to find its data, so code swaps it around a call into another part. Assembly, because C cannot
+   move that register.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void *SetGP(void *gp)  {
     void *old;
     __asm__ volatile("move %0, $gp\n\tmove $gp, %1" : "=&r"(old) : "r"(gp) : "$28", "memory");
     return old;
 }
 
-/* Loads the saved data base register ($gp) for a handler and returns the old one. Assembly, because C cannot move
-   that register.
+/* Loads a handler's saved data base register ($gp) and returns the old one, so the handler finds its own data.
+   Assembly, because C cannot move that register.
    Games: Both games.
    Versions: Japanese. */
 static inline void *SetHandlerGP(void *const *home)  {
@@ -57,8 +62,10 @@ static inline void *SetHandlerGP(void *const *home)  {
    header declares it: the call's (unused) value in v0 moves the code's first read to v1. */
 typedef struct { unsigned int psize:8; unsigned int dsize:24; unsigned int dest; unsigned int fcode; unsigned int opt; } SifHdr;
 
-/* Runs when a command arrives from the IOP (the second processor). It copies the command out of the shared buffer,
-   finds the handler registered for the command's number, and calls it. Out: 0.
+/* Runs each time a short message arrives from the second processor (the chip that looks after disc, sound, controllers
+   and network). Every answer from those devices reaches the game through here. It finds the function registered for
+   that kind of message and calls it.
+   Out: always 0.
    Games: Both games.
    Versions: Japanese. */
 int _sceSifCmdIntrHdlr(void) {
@@ -69,20 +76,28 @@ int _sceSifCmdIntrHdlr(void) {
     qword *src;
     int size, i;
 
+    /* Step 1. Read the message's length. Nothing there: done. */
     size = h->psize;
     if (size == 0)
         return 0;
+    /* Step 2. Copy the message out of the shared arrival area, 16 bytes at a time, and mark the area empty so the next
+       one can arrive. */
     size = (size + 15) / 16;
     h->psize = 0;
     src = (qword *)h;
     for (i = 0; i < size; i++)
         buf[i] = *src++;
+    /* Step 3. Tell the link it may receive again. */
     func_00234E10();
+    /* Step 4. Read the message's kind. Kinds with the top bit set belong to Sony's libraries; the rest belong to the
+       game. Each has its own table of functions. */
     h = (volatile SifHdr *)buf;
     if (h->fcode & 0x80000000) {
         size = h->fcode & 0x7FFFFFFF;
         if (size < cd->nsys) {
             func = cd->sys[size].func;
+            /* Step 5. If a function is registered for this kind, call it with its owner's data base register in place,
+               then put the register back. */
             if (func) {
                 void *gp = SetGp(cd->sys[size].gp);
                 func(buf, cd->sys[size].data);
@@ -100,6 +115,7 @@ int _sceSifCmdIntrHdlr(void) {
             }
         }
     }
+    /* Step 6. End of a signal handler: allow interruptions again. */
     ExitHandler();
     return 0;
 }

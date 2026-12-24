@@ -20,19 +20,22 @@ s32 func_00272758(void);
 
 s32 func_00272A88(void);
 
-/* Sets whether VU0 stops on the D bit (FBRST bit 2).
+/* Switches on or off one of the first vector unit's debugging stops (the "D" stop). In: `a`, 1 for on, anything else
+   for off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
 void func_00101F00(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 4; else r &= ~4; CTC2(r, vi28); }
 
-/* Sets whether VU0 stops on the T bit (FBRST bit 3).
+/* Switches on or off one of the first vector unit's debugging stops (the "T" stop). In: `a`, 1 for on, anything else
+   for off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
 void func_00101F30(s32 a)  { u32 r; CFC2(r, vi28); if (a == 1) r |= 8; else r &= ~8; CTC2(r, vi28); }
 
-/* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+/* Halts VIF0, the unit that unpacks data for the first vector unit. A debugging aid. In: `mode`, 0 to halt at once, 1
+   to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
@@ -45,7 +48,8 @@ int sceDevVif0Pause(int mode)  {
     return 1;
 }
 
-/* Cancels VIF0's stall (FBRST bit 3). Returns 0 and does nothing unless VIF0 is in state 1.
+/* Lets VIF0 (the unit that unpacks data for the first vector unit) carry on after it was halted. Out: 1 when it was
+   halted and now carries on, 0 otherwise.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
@@ -55,7 +59,8 @@ int sceDevVif0Continue(void)  {
     return 1;
 }
 
-/* Writes quadwords to VIF0's FIFO and returns how many were written.
+/* Pushes data into VIF0's small waiting line, 16 bytes at a time. In: the data, and how many 16-byte units. Out: how
+   many were pushed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272928
@@ -70,7 +75,8 @@ int sceDevVif0PutFifo(u128 *p, int n)  {
     return i;
 }
 
-/* Halts VIF1: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+/* Halts VIF1, the unit that unpacks drawing data on its way to the graphics chip. A debugging aid. In: `mode`, 0 to
+   halt at once, 1 to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
@@ -83,7 +89,8 @@ int sceDevVif1Pause(int mode)  {
     return 1;
 }
 
-/* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1.
+/* Lets VIF1 (the unit that unpacks drawing data) carry on after it was halted. Out: 1 when it was halted and now
+   carries on, 0 otherwise.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
@@ -93,7 +100,8 @@ int sceDevVif1Continue(void)  {
     return 1;
 }
 
-/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written.
+/* Pushes data into VIF1's small waiting line, 16 bytes at a time, until it is full. In: the data, and how many 16-byte
+   units. Out: how many were pushed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0

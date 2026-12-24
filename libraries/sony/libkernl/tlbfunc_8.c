@@ -46,6 +46,11 @@ extern char D_0021A888[];
    then the program's, then clears the rest. Out: 0.
    Games: Both games.
    Versions: Japanese. */
+/* Writes the processor's whole memory map for an ordinary console with 32 MB of memory. The map has 48 entries and
+   says which addresses lead to real memory. Runs at start-up and again before the game hands over to another program.
+   Out: how many entries are in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB
 int InitTLB32MB(void)  {
     int i;
@@ -53,10 +58,13 @@ int InitTLB32MB(void)  {
     int n;
     int j;
 
+    /* Step 1. Print the plan for developers, and unlock every entry so all can be rewritten. */
     kprintf(D_0021A850 /* "# TLB spad=0 kernel=1:%d default=%d:%d extended=%d:%d\n" */, TLBInfo.nkernel - 1, TLBInfo.nkernel,
             TLBInfo.nkernel + TLBInfo.ndefault - 1, TLBInfo.nkernel + TLBInfo.ndefault,
             TLBInfo.nkernel + TLBInfo.ndefault + TLBInfo.nextended - 1);
     __asm__ __volatile__("mtc0 $0, $6\n\tsync.p");
+    /* Step 2. Write the built-in program's own entries first. More than 48 cannot fit: print a message and stop the
+       program. */
     n = TLBInfo.nkernel;
     i = 0;
     if (n > 48) {
@@ -66,6 +74,7 @@ int InitTLB32MB(void)  {
     for (e = TLBInfo.kernel; i < n; i++, e++) {
         _SetTLBEntry(i, e->pagemask, e->hi, e->lo0, e->lo1);
     }
+    /* Step 3. Write the standard entries for a game. */
     n = i + TLBInfo.ndefault;
     if (n > 48) {
         kprintf(D_0021A8A0 /* "# TLB over flow (2)" */);
@@ -74,8 +83,10 @@ int InitTLB32MB(void)  {
     for (e = TLBInfo.def; i < n; i++, e++) {
         _SetTLBEntry(i, e->pagemask, e->hi, e->lo0, e->lo1);
     }
+    /* Step 4. Lock the entries written so far, so the console never reuses them. */
     TLBInfo.wired = i;
     __asm__ __volatile__("mtc0 %0, $6\n\tsync.p" : : "r"(i));
+    /* Step 5. Write any extra entries a game has asked for. */
     if (TLBInfo.nextended > 0) {
         n = i + TLBInfo.nextended;
         if (n > 48) {
@@ -86,6 +97,7 @@ int InitTLB32MB(void)  {
             _SetTLBEntry(i, e->pagemask, e->hi, e->lo0, e->lo1);
         }
     }
+    /* Step 6. Fill the rest of the 48 with empty entries that point nowhere. */
     for (j = i; j < 48; j++) {
         _SetTLBEntry(j, 0, 0xE0000000 + j * 0x2000, 0, 0);
     }

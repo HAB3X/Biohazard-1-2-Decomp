@@ -70,10 +70,9 @@ extern s32 D_0046D800[];
 
 extern char D_00493218[], D_00493238[];
 
-/* Starts the disc library, or shuts it down. The game calls it once at start-up before any disc command. It connects
-   to the drive's service on the IOP, trying again until it is up, makes the helper thread, and sets up the power-off
-   handler. In: `mode`, 0 to start and wait for the drive, 1 to start without waiting, 5 to shut down. Out: 1 when it
-   worked, 0 when the drive was busy.
+/* Starts the disc library, or shuts it down. The game calls it once at start-up, before any other disc function.
+   In: `mode`, 0 to start and wait for the drive, 1 to start without waiting, 5 to shut down. Out: 1 when it worked; 2
+   when the drive's software is an old version; 0 when the drive was busy or did not answer.
    Games: Both games.
    Versions: Japanese. */
 // src: KH1 src/sdk/gcc991111/text_00260000_s8_w4.c sceCdInit
@@ -81,7 +80,10 @@ s32 sceCdInit(s32 mode)  {
     s32 r, b, j;
     s32 v3, v1, v2;
     s32 *res;
+    /* Step 1. Refuse while a short command is still running. */
     if (sceCdSyncS(1)) return 0;
+    /* Step 2. Start the request link, remember which job is starting the library, and mark every connection to the
+       drive's services as not made yet. */
     sceSifInitRpc(0);
     j = GetThreadId();
 
@@ -96,6 +98,8 @@ s32 sceCdInit(s32 mode)  {
     D_0046C634 = 0;
     D_0046C650++;
 
+    /* Step 3. Connect to the drive's start-up service, asking again after a short pause until it is up. Then send the
+       mode and wait. */
     while (1) {
         if ((b = sceSifBindRpc(D_00673568, 0x80000592, 0)) < 0) {
             if (D_0046C610 > 0) scePrintf(D_00493218, b, D_0046C650);
@@ -117,6 +121,8 @@ s32 sceCdInit(s32 mode)  {
         j = 0x100000;
         while (--j != -1);
     }
+    /* Step 4. Read the versions the drive reported. One special value turns on debug messages; versions below 2 give
+       the answer 2. */
     r = 1;
     v1 = UNC(res[1]);
     v2 = UNC(res[2]);
@@ -126,6 +132,7 @@ s32 sceCdInit(s32 mode)  {
         else if (v1 / 256 < 2 || v2 / 256 < 2) r = 2;
     }
     VS(D_0046C624) = 0;
+    /* Step 5. Shutting down (mode 5): run the library's shut-down routine and forget its locks. */
     switch (mode) {
     case 0:
     case 1:
@@ -138,6 +145,7 @@ s32 sceCdInit(s32 mode)  {
         VS(D_0046C620) = -1;
         goto out;
     }
+    /* Step 6. Starting: run the library's two set-up routines. */
     func_00269830();
     func_00269a18();
 out:

@@ -4,7 +4,7 @@
    opaque bytes whose functions an application installs (R_time_set_*_func). Each entry point calls the installed
    function, or returns 0 when there is none. R_time_from_int and R_time_to_int convert an int through a 4-byte
    big-endian buffer and format 3.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_cmpFunc D_007186BC

@@ -7,7 +7,8 @@
 #define sceDevVu0PutStop func_00101F00
 #include "sdk/libdev/libdev_internal.h"
 
-/* Sets whether VU0 stops on the D bit (FBRST bit 2).
+/* Switches on or off one of the first vector unit's debugging stops (the "D" stop). In: `on`, 1 for on, anything else
+   for off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0PutStop.c sceDevVu0PutStop

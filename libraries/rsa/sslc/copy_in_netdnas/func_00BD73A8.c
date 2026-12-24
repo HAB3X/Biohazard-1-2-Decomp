@@ -27,7 +27,7 @@ extern EVP_MD *D_00758A80[2];           /* digests by index; filled in at run ti
 
 /* The two range checks let one index past each table through; the switches never produce it. */
 /* likely: ssl_cipher_get_evp (high; SSLeay's ssl_ciph.c function: same algorithm masks and null-cipher case)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD73A8.c func_00BD73A8
 int func_00706FC0(SSL_CIPHER *c, EVP_CIPHER **enc, EVP_MD **md) {

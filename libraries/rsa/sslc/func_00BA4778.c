@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_get_word: the number's value as one machine word, or all ones when it does not fit. Derived from SSLeay /
    OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_get_word).
  * licence: ssleay (see THIRD_PARTY.md) */

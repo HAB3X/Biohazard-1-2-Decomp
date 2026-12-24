@@ -5,7 +5,8 @@
 #include "sdk/libkernl/eekernel_4.h"
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
-/* Switches the interrupt of a DMA channel on and waits for the write to finish.
+/* Switches on the "copy finished" signal of one of the console's fast memory copiers (DMA channels). Form for signal
+   handlers. In: `channel`. Out: the console's answer.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableDmac

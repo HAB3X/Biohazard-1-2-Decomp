@@ -82,8 +82,8 @@ void load_door_records_f2(void);
 s32 load_files_screen_data(void);
 s32 load_menu_icon_images(void);
 s32 mark_room_seen(s32 room);
-s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit);
-void move_item_cursor(UiScreen *input, s32 count, u8 *cursor);
+s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit);
+void move_item_cursor(Menu *menu, s32 count, u8 *cursor);
 void on_text_window_ended(void);
 void open_found_file(s32 n);
 f32 read_selected_map_view_float_scale(s32 n);
@@ -153,9 +153,9 @@ extern u8 D_00723EE4[];
 extern u8 D_00723F9F[];
 extern s32 gSysDispAdjX[];
 extern s32 gSysDispAdjY[];
-extern u8 D_00720BC9[];     /* per player: the pose icon */
-extern s8 D_00720BCD[];     /* per player: the health level */
-extern s8 D_00720BD1[];     /* per player: the virus level */
+extern u8 gMenuPlayerIcon[];     /* per player: the pose icon */
+extern s8 gMenuPlayerHealth[];     /* per player: the health level */
+extern s8 gMenuPlayerVirus[];     /* per player: the virus level */
 
 #ifdef VERSION_F1
 s32 request_actor_voice_stream(DrawObjFull *who, s32 a, s32 b);

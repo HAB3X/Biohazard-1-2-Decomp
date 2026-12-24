@@ -4,7 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
 
@@ -15,8 +15,8 @@ extern char D_005040C0[];
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(void*, void*, int);
 
-/* Tells the settings driver to let go of the memory it was given to work in. Out: the request's result.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Tells the network settings driver to let go of the memory it was given to work in.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/main/func_0027CFB0.c sceNetcnfifFreeWorkarea
 int sceNetcnfifFreeWorkarea(void) {

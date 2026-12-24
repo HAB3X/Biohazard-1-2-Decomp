@@ -5,7 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #define D_003B31F8 _f_no_decode
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
@@ -22,16 +22,16 @@ extern char D_006B9780[];
 extern char D_005E5F40[];
 
 
-/* Asks the driver to load one saved connection setting from the memory card, the hard disk or the console. In:
-   `arg0`, the settings file's name; `arg1`, which kind (an internet provider or a network device); `arg2`, the
-   entry's name; `arg3`, the name of the settings database. The answer comes back later.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Asks the network settings driver to change a saved connection setting (request 4). In: `arg0`, the settings file;
+   `arg1`, the kind; `arg2`, the entry's name; `arg3`, its new name.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DA590.c func_002DA590
 void func_002DA590(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 *new_var3;
     s8 *new_var;
     char *new_var2;
+    /* Fill in the request: the file, the kind, the two names, and where the settings record is. Then send it. */
     func_002D9D28();
     new_var2 = D_005E5F40;
     func_001C7F58__as_strcpy(((void *)new_var2) + 0x10, arg0);

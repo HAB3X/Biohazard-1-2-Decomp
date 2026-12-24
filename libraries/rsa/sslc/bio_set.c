@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bio_set.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library: BIO set-up, whose registry of extra data is in the libraries'
    global data.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

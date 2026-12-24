@@ -13,10 +13,12 @@ void sceVu0MulMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2);
 
 void sceVu0UnitMatrix(sceVu0FMATRIX m0);
 
-/* Builds the matrix (a grid of 16 numbers) that turns a position as the camera sees it into a position on the TV
-   screen, with nearer things bigger. The game builds one when it sets up a camera. In: `m`, the matrix to fill;
-   `scrz`, the distance to the screen; `ax`, `ay`, the picture's shape; `cx`, `cy`, the screen's centre; `zmin`,
-   `zmax`, the range of depth values; `nearz`, `farz`, the nearest and farthest distance drawn.
+/* Builds the matrix that turns a position as the camera sees it into a position on the TV screen, with nearer things
+   bigger. (A matrix is a grid of 16 numbers that moves, turns or scales positions.) The game builds one whenever it
+   sets up a camera.
+   In: `m`, the matrix to fill; `scrz`, the distance from the eye to the screen; `ax`, `ay`, the picture's shape; `cx`,
+   `cy`, the screen's centre; `zmin`, `zmax`, the range of depth values; `nearz`, `farz`, the nearest and farthest
+   distance drawn.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0ViewScreenMatrix
@@ -25,9 +27,12 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
 	float az, cz;
 	sceVu0FMATRIX mt;
 
+	/* Step 1. Work out the two numbers that spread distances from `nearz` to `farz` over the depth range. */
 	cz = (-zmax * nearz + zmin * farz) / (-nearz + farz);
 	az = farz * nearz * (-zmin + zmax) / (-nearz + farz);
 
+	/* Step 2. The perspective part: sizes are multiplied by the screen distance and later divided by how far away the
+	   point is. */
 	sceVu0UnitMatrix(m);
 	m[0][0] = scrz;
 	m[1][1] = scrz;
@@ -36,6 +41,7 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
 	m[3][2] = 1.0f;
 	m[2][3] = 1.0f;
 
+	/* Step 3. The screen part: stretch to the picture's shape and move to the screen's centre. */
 	sceVu0UnitMatrix(mt);
 	mt[0][0] = ax;
 	mt[1][1] = ay;
@@ -44,16 +50,19 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
 	mt[3][1] = cy;
 	mt[3][2] = cz;
 
+	/* Step 4. Combine the two. */
 	sceVu0MulMatrix(m, mt, m);
 }
 
-/* Builds the matrix that flattens a shape onto a flat surface as its shadow. In: `m`, the matrix to fill; `lp`, the
-   light's position or direction; `a`, `b`, `c`, the surface; `mode`, 0 for a light far away (parallel rays), other
-   for a light at a point.
+/* Builds the matrix that flattens a shape onto a flat surface as its shadow.
+   In: `m`, the matrix to fill; `lp`, the light; `a`, `b`, `c`, the direction the surface faces; `mode`, 0 for a
+   far-away light whose rays are parallel (`lp` is their direction), anything else for a light at a point (`lp` is its
+   position).
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0DropShadowMatrix
 void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b, float c, int mode)  {
+	/* A light at a point: every ray starts at the light, so the flattening depends on where each point is. */
 	if (mode) {
 		float x = lp[0], y = lp[1], z = lp[2];
 		float e = 1.0f - (a * x + b * y + c * z);
@@ -74,6 +83,7 @@ void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b,
 		m[1][3] = b;
 		m[2][3] = c;
 		m[3][3] = e - 1.0f;
+	/* A far-away light: every point slides along the same direction until it meets the surface. */
 	} else {
 		float x = lp[0], y = lp[1], z = lp[2];
 		float d = a * x + b * y + c * z;
@@ -98,8 +108,8 @@ void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b,
 	}
 }
 
-/* Copies the first three numbers (x, y, z) of a position or direction, leaving the fourth alone. In: `dst`, where
-   to; `src`, from.
+/* Copies the first three numbers (x, y, z) of a position or direction, leaving the fourth alone. In: `dst`, to; `src`,
+   from.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0CopyVectorXYZ(float *dst, const float *src) {

@@ -15,7 +15,7 @@
 
 extern sceSifCmdState _data_table;
 
-/* Gives the record that holds the command link's state (buffers and the handler tables).
+/* Gives the message link's record: its arrival areas and its tables of registered functions.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifGetDataTable

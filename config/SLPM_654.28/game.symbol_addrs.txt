@@ -9529,3 +9529,9 @@ gFilesBackgroundTints = 0x006FFC00;
 gImagePacketBase = 0x00720AB8;
 // src: BEHAVIOUR the extra motion stores: the scenario's and NPCs' motion tables decode into them; zero_motion_stores_reset_id_map clears and release_extra_motion_stores frees each (read-names2)
 gMotionStores = 0x004948D0;
+// src: BEHAVIOUR refresh_player_ui_status_bytes sets it per player: the health step, or 4 or 5 for status bits 1 and 2, or 6 for a player who is out; the menu draws the picture beside the player from it
+gMenuPlayerIcon = 0x00720BC9;
+// src: BEHAVIOUR refresh_player_ui_status_bytes stores Player_GetHealthLevel there per player (4 for a player who is out)
+gMenuPlayerHealth = 0x00720BCD;
+// src: BEHAVIOUR refresh_player_ui_status_bytes stores Player_GetVirusLevel there per player
+gMenuPlayerVirus = 0x00720BD1;

@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #define power D_0023B790
 #define goku_connect test_character_pair_class_against_owned_compressed_bitset
 #define dic_fd D_0023B798
@@ -356,7 +356,7 @@ typedef struct SRCH {
 int FAskRom_Open(void);
 
 /* "Closes" the built-in dictionary. The dictionary is in memory, so there is nothing to close. Out: 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F910
 int FAskRom_Close(void) {
@@ -365,7 +365,7 @@ int FAskRom_Close(void) {
 
 /* Reads bytes from the built-in dictionary, which is held in memory and treated like a file. Out: how many bytes
    were copied (fewer when the end is reached).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F920
 int FAskRom_Read(fd, buf, n)
@@ -385,7 +385,7 @@ int n; {
 }
 
 /* Writes bytes into the in-memory dictionary at the current position. Out: how many bytes fit.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F9A0
 int FAskRom_Write(fd, buf, n)
@@ -406,7 +406,7 @@ int n; {
 
 /* Moves the current position in the in-memory dictionary: from its start, from where it is, or from its end. Out:
    the new position, or -1 for a position before the start.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FA20
 int FAskRom_Seek(fd, off, whence)
@@ -446,7 +446,7 @@ int whence;
 
 /* Turns a narrow (half-width) character into its wide (full-width) Japanese form, giving hiragana where the table
    gives katakana unless katakana was asked for.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FB40
 u16 to_zenkaku(c)
@@ -463,7 +463,7 @@ u16 c; {
 
 /* Turns one of a few special narrow characters into its wide form, from a small table of its own. Out: the wide
    character, or 0 when it is not one of them.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FB90
 u16 to_zenkaku_spec(int c) {
@@ -488,7 +488,7 @@ u16 to_zenkaku_spec(int c) {
 }
 
 /* Joins a low byte with the row for hiragana or katakana to make a full character code.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FC20
 int ext_jis(int c, u16 hi) {
@@ -497,7 +497,7 @@ int ext_jis(int c, u16 hi) {
 
 /* Turns a wide Japanese character into its narrow form, which may take two bytes (the letter and a voicing mark).
    Out: how many bytes were written, 0 when there is no narrow form.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FC40
 int to_hankaku(out, code)
@@ -541,7 +541,7 @@ int code; {
 }
 
 /* Says whether a kana can take the voicing mark (the two small strokes that turn "ka" into "ga").
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FD60
 int can_daku(int c) {
@@ -557,7 +557,7 @@ int can_daku(int c) {
 }
 
 /* Says whether a kana can take the half-voicing mark (the small circle that turns "ha" into "pa").
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FDE0
 int can_handaku(int c) {
@@ -573,7 +573,7 @@ int can_handaku(int c) {
 }
 
 /* Looks a character code up in a small sorted table and gives the byte stored with it, or 0 when it is not there.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FE60
 int srch_ucode(int code) {
@@ -591,7 +591,7 @@ int srch_ucode(int code) {
 }
 
 /* Reads one bit from the engine's bit table.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FED0
 static int getbit(s16 n) {
@@ -599,7 +599,7 @@ static int getbit(s16 n) {
 }
 
 /* Turns a grammar code from 1 to 13 into the matching particle class (adds 0x7F); anything else gives 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FF10
 static int g2jodo(int c) {
@@ -612,7 +612,7 @@ static int g2jodo(int c) {
 
 /* Says whether two word parts may stand next to each other under Japanese grammar, by looking the pair up in the
    connection table. The engine uses it to throw out impossible readings. Out: non-zero when they can connect.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023FF50
 int goku_connect(int a, int b, int c) {
@@ -645,7 +645,7 @@ int goku_connect(int a, int b, int c) {
 
 /* Opens the typing dictionary by name and reads its header. Out: 0, or a negative error (already open, no name,
    cannot open, wrong format).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 int dic_open(char *name)
@@ -687,7 +687,7 @@ int dic_open(char *name)
    `>=` or `<` test in v0 and branches on a `>` or `<=` test through $at, so `>= 5`, `<= 8`, `>= 10` and
    `(u32)(f - 7) <= 1` are the forms that give the original's registers (nm-3b, 24 Dec). */
 /* MH1's setu_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c setu_end
 int setu_end(int a0, int flag)

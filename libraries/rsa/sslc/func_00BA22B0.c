@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA22B0.c */
 /* NETHTTP.BIN: library code: buffer_ctrl.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA22B0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -40,7 +40,7 @@ extern void BIO_copy_next_retry(BIO *b);
 extern void BIO_clear_retry_flags(BIO *);
 
 /* @bug: counting the buffered lines scans from ibuf_off up to ibuf_len, not for ibuf_len bytes from ibuf_off.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA22B0.c func_00BA22B0
 long buffer_ctrl(BIO *b, int cmd, long num, char *ptr) {

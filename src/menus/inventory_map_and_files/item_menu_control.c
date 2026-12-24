@@ -93,7 +93,7 @@ static s32 find_free_extra_item_slot(DrawObjFull *o, u8 *group) {
 /* match: the gotos join the ends of the steps where the game joins them. */
 s32 ItemMenu_RunBox(InvCell *cell) {
     u8 what;
-    UiScreen *menu;
+    Menu *menu;
     DrawObjFull *c;
     u8 *list;
     InvCell *mineCell;
@@ -117,11 +117,11 @@ s32 ItemMenu_RunBox(InvCell *cell) {
     switch (gUiScreen->step) {
     case BOXSTEP_START:
         gUiScreen->step++;
-        gUiScreen->unk303C = 0;
+        gUiScreen->actionRow = 0;
         if (IS_ON_EMPTY_ROW(c, menu)) {
-            gUiScreen->unk303C = 3;
+            gUiScreen->actionRow = 3;
         }
-        gItemChoice[0] = gUiScreen->unk303C;
+        gItemChoice[0] = gUiScreen->actionRow;
         break;
     case BOXSTEP_ACTION:
         n = 0;
@@ -129,24 +129,24 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         for (p = list; *p != 0xFF; p++) {
             n++;
         }
-        what = list[(s32)gUiScreen->unk303C];
+        what = list[(s32)gUiScreen->actionRow];
         if (IS_ON_EMPTY_ROW(c, menu)) {
-            gUiScreen->unk303C = 3;
+            gUiScreen->actionRow = 3;
         } else {
-            if ((menu->repeat & 2) && (s32)gUiScreen->unk303C < n - 1) {
-                gUiScreen->unk303C++;
+            if ((menu->repeat & 2) && (s32)gUiScreen->actionRow < n - 1) {
+                gUiScreen->actionRow++;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
-            if ((menu->repeat & 1) && (s32)gUiScreen->unk303C > 0) {
-                gUiScreen->unk303C--;
+            if ((menu->repeat & 1) && (s32)gUiScreen->actionRow > 0) {
+                gUiScreen->actionRow--;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
         }
-        gItemChoice[0] = gUiScreen->unk303C;
+        gItemChoice[0] = gUiScreen->actionRow;
         ran = 0;
-        if (menu->pad & 0x20) {
+        if (menu->pressed & 0x20) {
             gItemCursor.unk5 = 0;
             if (cell->present == 0 && what != 8 && what != 10) {
                 request_bank_zero_sound_event_three();
@@ -240,10 +240,10 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 break;
             }
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             clear_item_message();
             gUiScreen->unk3046 = 0;
-            if (gMenu.sel == 14) {
+            if (gMenu.listKind == 14) {
                 gBoxPickEnded[0] = 1;
             }
             menu->partStep--;
@@ -264,13 +264,13 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         } else {
             gItemCellB[0] = &gUiScreen->items[gUiScreen->sel][gUiScreen->slot];
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             gUiScreen->step = BOXSTEP_ACTION;
             gItemMessageShown[0] = 0;
             request_bank_zero_sound_event_one();
             break;
         }
-        if (cell->present != 0 && (menu->pad & 0x20)) {
+        if (cell->present != 0 && (menu->pressed & 0x20)) {
             gItemCursor.unk5 = 0;
             if (c->character == CHARACTER_CINDY) {
                 gItemCursor.target = BAG_ROW(gUiScreen->slot);
@@ -328,39 +328,39 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         draw_text_at_cursor(get_inventory_action_help_text_unchecked(15));
         break;
     case BOXSTEP_MESSAGE:
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             gUiScreen->step = BOXSTEP_ACTION;
             request_bank_zero_sound_event_one();
         }
         break;
     case BOXSTEP_CONFIRM:
         if (gUiScreen->unk303F == 11) {
-            if ((menu->repeat & 1) && gUiScreen->unk303D == 1) {
-                gUiScreen->unk303D = 0;
+            if ((menu->repeat & 1) && gUiScreen->questionCursor == 1) {
+                gUiScreen->questionCursor = 0;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
-            if ((menu->repeat & 2) && gUiScreen->unk303D == 0) {
-                gUiScreen->unk303D = 1;
+            if ((menu->repeat & 2) && gUiScreen->questionCursor == 0) {
+                gUiScreen->questionCursor = 1;
                 request_bank_zero_sound_event_two();
                 return 1;
             }
         }
-        if (menu->pad & 0x20) {
+        if (menu->pressed & 0x20) {
             if (gUiScreen->unk303F == 11) {
                 gItemCursor.unk5 = 0;
-                gItemCursor.target = gUiScreen->unk303D;
+                gItemCursor.target = gUiScreen->questionCursor;
                 run_item_action_handler(2, c, &c->extraItems[gUiScreen->unk3071 + 1]);
             } else {
                 run_item_action_handler(2, c, &c->items[gItemCursor.item]);
             }
             request_bank_zero_sound_event_zero();
             gUiScreen->unk3048 = 1;
-            if (gUiScreen->unk303D == 0) {
+            if (gUiScreen->questionCursor == 0) {
                 gUiScreen->step++;
             }
             gItemCursor.depth = 1;
-        } else if (menu->pad & 0x10) {
+        } else if (menu->pressed & 0x10) {
             request_bank_zero_sound_event_one();
             gUiScreen->step++;
             gItemCursor.depth = 1;
@@ -376,7 +376,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         place_inventory_cursor(menu->boxItem, &menu->boxItem, gUiScreen->sel, 0, 0);
         gItemCellA[0] = &gUiScreen->items[gUiScreen->sel][menu->boxItem];
         gItemCellB[0] = &gUiScreen->storage[menu->boxRow + 1];
-        if (menu->pad & 0x20) {
+        if (menu->pressed & 0x20) {
             mine = c->items[menu->boxItem];
             other = c->extraItems[menu->boxRow + 1];
             if (mine != 0 && mine == c->handItem) {
@@ -401,7 +401,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             gUiScreen->unk306E = 0;
             return 1;
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             request_bank_zero_sound_event_one();
         back:
             start_item_selection();
@@ -417,7 +417,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         end_item_selection();
         move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &menu->boxItem);
         place_inventory_cursor(menu->boxItem, &menu->boxItem, gUiScreen->sel, 0, 0);
-        if (menu->pad & 0x20) {
+        if (menu->pressed & 0x20) {
             mine = c->items[menu->boxItem];
             if (mine == 0) {
                 other = c->extraItems[BAG_ROW(menu->boxRow)];
@@ -482,7 +482,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 return 1;
             }
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             BACK_TO_ROWS(menu);
             request_bank_zero_sound_event_one();
         }
@@ -496,7 +496,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         place_inventory_cursor(gUiScreen->slot, &gUiScreen->slot, gUiScreen->sel, 0, 1);
         gItemCellA[0] = &gUiScreen->items[gUiScreen->sel][gUiScreen->slot];
         gItemCellB[0] = &gUiScreen->storage[menu->boxRow + 1];
-        if (menu->pad & 0x20) {
+        if (menu->pressed & 0x20) {
             gItemCursor.target = gUiScreen->slot;
             run_item_action_handler(4, c, &c->extraItems[menu->boxRow + 1]);
             gItemMessageShown[0] = 0;
@@ -505,7 +505,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             gItemCellA[0] = &gUiScreen->storage[0];
             goto done;
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             request_bank_zero_sound_event_one();
             gItemMessageShown[0] = 0;
             gBoxTargetRow[0] = 0;
@@ -519,7 +519,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
 close:
     gItemMessageShown[0] = 0;
     clear_item_message();
-    gUiScreen->part = 0;
+    gUiScreen->unk1 = 0;
     gUiScreen->unk3046 = 0;
     return 0;
 }
@@ -556,11 +556,11 @@ enum {
 /* Goes to the page before or after when one of the shoulder buttons asks for it; leaves the function.
    Both games. */
 #define CHANGE_PAGE()          \
-    if (menu->pad & 0x400) {   \
+    if (menu->pressed & 0x400) {   \
         menu->changePage = 1;  \
         return;                \
     }                          \
-    if (menu->pad & 0x800) {   \
+    if (menu->pressed & 0x800) {   \
         menu->changePage = 2;  \
         return;                \
     }
@@ -608,8 +608,11 @@ static void reset_selected_player_if_unlisted(void) {
     }
 }
 
-/* Whether what is in a cell takes the next one as well.
-   Both games. */
+/* takes_two_cells: whether an item is a wide one. The item screen is a grid of squares ("cells"), one item a
+   square; a few items are drawn across two squares side by side. `present` is the first byte of a cell; its top bit
+   (0x80) marks a wide item. Answers not 0 for a wide item, 0 for an ordinary one.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 takes_two_cells(u8 present) {
     return present & 0x80;
 }
@@ -620,7 +623,7 @@ static inline s32 takes_two_cells(u8 present) {
    Both games. */
 void ItemMenu_Run(void) {
     s32 last;
-    UiScreen *menu;
+    Menu *menu;
     s32 before;
     DrawObjFull *owner;
     InvCell *cell;
@@ -704,14 +707,14 @@ void ItemMenu_Run(void) {
         }
         switch (menu->partStep) {
         case PARTSTEP_CURSOR:
-            if (menu->pad & 0x8010) {
+            if (menu->pressed & 0x8010) {
                 close_status_menu();
                 return;
             }
             CHANGE_PAGE();
             before = gItemCursor.item;
             move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.item);
-            if ((menu->pad & 2) && before == gItemCursor.item && gUiScreen->sel == gGamePlayerNo[0]) {
+            if ((menu->pressed & 2) && before == gItemCursor.item && gUiScreen->sel == gGamePlayerNo[0]) {
                 menu->part = PART_BAG;
                 menu->partStep = PARTSTEP_CURSOR;
                 menu->boxRow = 0;
@@ -719,8 +722,8 @@ void ItemMenu_Run(void) {
                 request_bank_zero_sound_event_two();
                 return;
             }
-            if ((menu->pad & 0xC) && before == gItemCursor.item) {
-                next = find_next_listed_player(menu->pad);
+            if ((menu->pressed & 0xC) && before == gItemCursor.item) {
+                next = find_next_listed_player(menu->pressed);
                 if (next != -1 && next != gUiScreen->sel) {
                     gUiScreen->sel = next;
                     reset_item_screen_state();
@@ -730,7 +733,7 @@ void ItemMenu_Run(void) {
             place_inventory_cursor(gItemCursor.item, &menu->itemRow, gUiScreen->sel, 0, 0);
             CHOOSE_CARRIED();
             SHOW_CHOSEN_MODEL();
-            if (menu->pad & 0x20) {
+            if (menu->pressed & 0x20) {
                 if (gUiScreen->sel != gGamePlayerNo[0]) {
                     if (gItemCellA[0]->present != 0) {
                         if (get_session_mode_byte() == 0) {
@@ -766,7 +769,7 @@ void ItemMenu_Run(void) {
                         return;
                     }
                 }
-            } else if ((menu->pad & 0x100) && gUiScreen->sel == gGamePlayerNo[0]) {
+            } else if ((menu->pressed & 0x100) && gUiScreen->sel == gGamePlayerNo[0]) {
                 if ((kind = ItemMenu_GetCellListKind(menu->itemRow, NULL)) != 0) {
                     if (ItemMenu_RowHasValue(kind, 6) && Char_ItemActionBlocked(c, 6) == 0) {
                         c->useItem = gItemCellA[0]->id;
@@ -803,7 +806,7 @@ void ItemMenu_Run(void) {
                        selected_cell_differs(present, id, content)) {
                 gItemMessageShown[0] = 0;
                 clear_item_message();
-                gUiScreen->part = 0;
+                gUiScreen->unk1 = 0;
                 gUiScreen->unk3046 = 0;
                 menu->partStep = PARTSTEP_CURSOR;
                 gItemPopupOpen[0] = 0;
@@ -814,13 +817,13 @@ void ItemMenu_Run(void) {
                 last = gItemCursor.item;
                 if (last != 4) {
                     move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.item);
-                    if ((menu->pad & 2) && c->character >= CHARACTER_YOKO && gItemCursor.item >= 2 &&
+                    if ((menu->pressed & 2) && c->character >= CHARACTER_YOKO && gItemCursor.item >= 2 &&
                         last == gItemCursor.item) {
                         gItemCursor.item = 4;
                         request_bank_zero_sound_event_two();
                         return;
                     }
-                } else if (menu->pad & 1) {
+                } else if (menu->pressed & 1) {
                     gItemCursor.item = last - 1;
                     request_bank_zero_sound_event_two();
                     return;
@@ -882,10 +885,10 @@ void ItemMenu_Run(void) {
                     }
                 }
             } else if (gUiScreen->canTake != 0 && D_00723F96[0] != 0) {
-                if ((menu->pad & 4) && menu->answer == 0) {
+                if ((menu->pressed & 4) && menu->answer == 0) {
                     menu->answer = 1;
                     play_bank_sound_default(11, 0);
-                } else if ((menu->pad & 8) && menu->answer == 1) {
+                } else if ((menu->pressed & 8) && menu->answer == 1) {
                     menu->answer = 0;
                     play_bank_sound_default(11, 0);
                 }
@@ -906,11 +909,11 @@ void ItemMenu_Run(void) {
             place_inventory_cursor(menu->boxRow, &menu->boxRow, gUiScreen->sel, 1, 0);
             gItemCellA[0] = &gUiScreen->storage[gItemRequestRow[0]];
             gUiScreen->unk306B = gItemRequestRow[0];
-            if (menu->pad & 0x8010) {
+            if (menu->pressed & 0x8010) {
                 close_status_menu();
                 return;
             }
-            if (menu->pad & 0x20) {
+            if (menu->pressed & 0x20) {
                 if ((list = ItemMenu_GetCellListKind(menu->boxRow, (u8 *)1)) != 0) {
                     if (owner->character >= CHARACTER_DAVID) {
                         menu->partStep = PARTSTEP_ROWS;
@@ -932,13 +935,13 @@ void ItemMenu_Run(void) {
                     request_bank_zero_sound_event_three();
                 }
                 return;
-            } else if (menu->pad & 1) {
+            } else if (menu->pressed & 1) {
                 menu->part = PART_ITEMS;
                 menu->partStep = PARTSTEP_CURSOR;
                 request_bank_zero_sound_event_two();
                 return;
             } else {
-                empty_context_callback(owner, menu->pad, menu->repeat);
+                empty_context_callback(owner, menu->pressed, menu->repeat);
             }
             return;
         case PARTSTEP_ITEM:
@@ -964,7 +967,7 @@ void ItemMenu_Run(void) {
             if (owner->character >= CHARACTER_YOKO && gItemCellA[0] != NULL) {
                 gItemModelShown[0] = 1;
             }
-            if (menu->pad & 0x10) {
+            if (menu->pressed & 0x10) {
                 menu->partStep = PARTSTEP_CURSOR;
                 menu->boxRow = 0;
                 gItemModelShown[0] = 0;
@@ -972,7 +975,7 @@ void ItemMenu_Run(void) {
                 gUiScreen->unk306E = 0;
                 request_bank_zero_sound_event_one();
                 return;
-            } else if (menu->pad & 0x20) {
+            } else if (menu->pressed & 0x20) {
                 switch (owner->character) {
                 case CHARACTER_YOKO:
                     list = 10;
@@ -1024,7 +1027,7 @@ void ItemMenu_Run(void) {
                 gItemCellB[0] = NULL;
                 gItemMessageShown[0] = 0;
                 clear_item_message();
-                gUiScreen->part = 0;
+                gUiScreen->unk1 = 0;
                 gUiScreen->unk3046 = 0;
                 gItemPopupOpen[0] = 0;
             }

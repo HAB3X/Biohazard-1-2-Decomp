@@ -19,12 +19,13 @@ extern u_short vqval[16];
 
 void setD4_CHCR(u_int val);
 
-/* Starts the IPU, the console's chip for unpacking movie pictures. It resets the chip and loads the standard tables
-   that movie decoding needs. The movie player calls it before a movie plays.
+/* Starts the console's movie chip (the IPU, which unpacks movie pictures). The movie player calls it before a movie
+   plays.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/ipu_init.c sceIpuInit
 void sceIpuInit(void)  {
+	/* Step 1. Stop the data channel that feeds the chip, and reset the chip. */
 	setD4_CHCR(1);
 	*IPU_CTRL = 0x40000000;
 	while ((int)*IPU_CTRL < 0)
@@ -32,6 +33,8 @@ void sceIpuInit(void)  {
 	*IPU_CMD = 0;
 	while ((int)*IPU_CTRL < 0)
 		;
+	/* Step 2. Feed it the standard tables that say how coarsely picture detail is stored, and tell it to load them: first
+	   for pictures stored whole, then for pictures stored as changes. */
 	FIFO_PUT(&iqval[0]);
 	FIFO_PUT(&iqval[16]);
 	FIFO_PUT(&iqval[32]);
@@ -46,14 +49,17 @@ void sceIpuInit(void)  {
 	*IPU_CMD = 0x58000000;
 	while ((int)*IPU_CTRL < 0)
 		;
+	/* Step 3. Feed it the table of 16 colours used by one of its compact picture formats, and tell it to load that. */
 	FIFO_PUT(&vqval[0]);
 	FIFO_PUT(&vqval[8]);
 	*IPU_CMD = 0x60000000;
 	while ((int)*IPU_CTRL < 0)
 		;
+	/* Step 4. Set its colour-matching threshold values to zero. */
 	*IPU_CMD = 0x90000000;
 	while ((int)*IPU_CTRL < 0)
 		;
+	/* Step 5. Reset the chip once more, so it starts clean with the tables in place. */
 	*IPU_CTRL = 0x40000000;
 	while ((int)*IPU_CTRL < 0)
 		;

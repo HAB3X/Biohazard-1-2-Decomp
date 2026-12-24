@@ -10,8 +10,8 @@
 #include "sdk/libcdvd.h"
 
 
-/* Asks the drive what went wrong with the last disc command. The game calls it after a failed read to decide whether
-   to try again or show the disc error screen. Out: the drive's error number (0 is no error), or -1 when the
+/* Asks the drive what went wrong with the last disc command. The game calls it after a failed read to decide between
+   trying again and showing the disc error screen. Out: the drive's error number (0 is no error), or -1 when the
    question could not be sent.
    Games: Both games.
    Versions: Japanese. */
@@ -19,13 +19,16 @@
 int sceCdGetError(void) {
     int error;
 
+    /* Step 1. Take the lock for short commands and make sure the drive is free. */
     if (_sceCd_scmd_prechk(CD_PRECHK_GET_ERROR) == 0) {
         return -1;
     }
+    /* Step 2. Ask and wait. On failure let go of the lock. */
     if (sceSifCallRpc(&_sceCd_cd_scmd, CD_SCMD_GET_ERROR, 0, 0, 0, _sceCd_scmdrdata, 4, 0, 0) < 0) {
         SignalSema(_sceCd_scmd_semid);
         return -1;
     }
+    /* Step 3. Read the answer and let go of the lock. */
     error = UNCACHED_WORD(_sceCd_scmdrdata);
     SignalSema(_sceCd_scmd_semid);
     return error;

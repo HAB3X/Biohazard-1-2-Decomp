@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): making a client, moving a body in blocks with progress reports,
    doing a request (on a thread of its own when the client asks for that) and reading one line of a response.
    open-bn's Linux build differs here, so these are written from the original code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "http/scehttp_2.h"
 #include "nethttp/libhttp_gp.h"
 #include "nethttp/libhttp_kernel.h"
@@ -49,7 +49,7 @@ extern char D_0071A2C8[]; /* the request thread's name */
     }
 
 /* A new client with the default options and its I/O threads, or null.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 struct sceHTTPClient *sceHTTPCreate(void) {
     struct sceHTTPClient *conn = xcalloc(1, sizeof(struct sceHTTPClient));
@@ -86,7 +86,7 @@ struct sceHTTPClient *sceHTTPCreate(void) {
 
 /* Sends a body a block at a time, reporting progress on a PUT at each full block. Returns the bytes sent, or the
    failing send's result.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
     int left;
@@ -131,7 +131,7 @@ int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
 
 /* Does the client's request: builds and sends it with its body and reads the response, again while check_state asks
    for that. On a request thread it also hands the result to the callback and frees the client. Returns 0 or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int transaction(struct sceHTTPClient *conn) {
     unsigned int added;
@@ -193,7 +193,7 @@ done:
 /* Starts the client's request: on a new thread running transaction when request_async is set (returns 0), at once
    otherwise (returns transaction's result). -1 on failure.
    @bug: with a null conn, the error is stored through it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPRequest(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
@@ -268,7 +268,7 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
 /* Receives a response line a byte at a time into a buffer that doubles as needed, without its CR and LF. Returns the
    buffer (the caller frees it) with its length in *len, or null.
    @bug: after the buffer grows, p still points into the old one.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 char *readline(struct sceHTTPClient *conn, int *len) {
     int size = 128;

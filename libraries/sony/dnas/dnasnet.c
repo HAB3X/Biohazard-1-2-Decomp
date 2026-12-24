@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasnet.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* netdnas: the DNAS library's socket layer: a timer that aborts a stalled request, and send and receive loops over the
    EE network glue or over the SSL channel. */
 
@@ -44,7 +44,7 @@ s32 func_006FDCB8(s32 fd, void *buf, s32 len);
 s32 func_006FDCF8(s32 fd, void *buf, s32 len, s32 flags);
 
 /* Timer alarm handler: wakes the thread waiting on the semaphore and forgets the alarm.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CA308(void) {
     iSignalSema(D_00754808);
@@ -53,7 +53,7 @@ s32 func_006CA308(void) {
 }
 
 /* Starts the stall timer unless there is none or the library is shutting down; returns the alarm id, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CA340(void) {
     DnasWork *w = &_sce_dnas2_symbol110;
@@ -67,7 +67,7 @@ s32 func_006CA340(void) {
 }
 
 /* Stops the stall timer when it runs.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006CA3B8(void) {
     s32 *timer = &D_00754904;
@@ -80,7 +80,7 @@ void func_006CA3B8(void) {
 }
 
 /* Creates a semaphore with the given first and highest count.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CA3F8(s32 initCount, s32 maxCount) {
     DnasSemaParam param;
@@ -96,7 +96,7 @@ s32 func_006CA3F8(s32 initCount, s32 maxCount) {
 }
 
 /* Receives len bytes over the SSL channel; returns the bytes received, fewer when the channel ends, or a DNAS error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
@@ -120,7 +120,7 @@ s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
 }
 
 /* The same over the plain socket.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
@@ -141,7 +141,7 @@ s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
 }
 
 /* Sends buf over the SSL channel or the plain socket, with the stall timer running.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB320(u8 *buf, s32 len) {
     s32 timer = func_006CA340();
@@ -169,7 +169,7 @@ s32 func_006CB320(u8 *buf, s32 len) {
 }
 
 /* Receives len bytes over the SSL channel or the plain socket, with the stall timer running.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB560(u8 *buf, s32 len) {
     s32 timer = func_006CA340();
@@ -187,7 +187,7 @@ s32 func_006CB560(u8 *buf, s32 len) {
 }
 
 /* Keeps a host name and port in D_007EA3D0 and D_007EA5D0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB978(const char *host, u16 port) {
     D_007548F0 = 1;

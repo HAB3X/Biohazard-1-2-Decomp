@@ -32,12 +32,12 @@
 /* Moves between the two answers of a question, or runs the one chosen; leaves the function.
    Both games. */
 #define ASK_WHICH_ANSWER()                                              \
-    if ((menu->pad & 1) && gItemChoice[0] != 0) {                          \
+    if ((menu->pressed & 1) && gItemChoice[0] != 0) {                          \
         request_bank_zero_sound_event_two();                            \
         gItemChoice[0] = 0;                                                \
         return 1;                                                       \
     }                                                                   \
-    if ((menu->pad & 2) && gItemChoice[0] == 0) {                          \
+    if ((menu->pressed & 2) && gItemChoice[0] == 0) {                          \
         request_bank_zero_sound_event_two();                            \
         gItemChoice[0] = 1;                                                \
         return 1;                                                       \
@@ -52,7 +52,7 @@
    Both games. */
 /* match: the gotos join the ends of the steps where the game joins them. */
 s32 ItemMenu_RunScreen(InvCell *cell) {
-    UiScreen *menu;
+    Menu *menu;
     DrawObjFull *c;
     s32 before;
     s32 i;
@@ -73,17 +73,17 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
     case 0:
         return 0;
     case 1:
-        if (gMenu.sel == 15) {
+        if (gMenu.listKind == 15) {
             ASK_WHICH_ANSWER();
         }
-        if (gMenu.sel == 17) {
+        if (gMenu.listKind == 17) {
 #ifdef VERSION_F2
             ASK_WHICH_ANSWER();
 #else
             return run_item_confirm_screen_a(menu, (Choice *)cell);
 #endif
         }
-        if (gMenu.sel == 16) {
+        if (gMenu.listKind == 16) {
             return run_room_item_take_request(menu, (Choice *)cell);
         }
         ItemMenu_MoveCursor(c, 1);
@@ -95,10 +95,10 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
             if (was != 4) {
                 before = was;
                 move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &gItemCursor.target);
-                if (menu->pad & 2) {
+                if (menu->pressed & 2) {
                     GO_TO_BAG(was);
                 }
-            } else if (menu->pad & 1) {
+            } else if (menu->pressed & 1) {
                 gItemCursor.target = was - 1;
                 request_bank_zero_sound_event_two();
             }
@@ -111,7 +111,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
                 gItemCursor.depth--;
                 request_bank_zero_sound_event_one();
             }
-        } else if (menu->pad & 0x10) {
+        } else if (menu->pressed & 0x10) {
             gItemCursor.depth--;
             clear_item_message();
             request_bank_zero_sound_event_one();
@@ -132,9 +132,9 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
         gUiScreen->step++;
         break;
     case 1:
-        gUiScreen->unk303C = gItemCursor.action;
-        gItemChoice[0] = gUiScreen->unk303C;
-        if (cell->present != 0 && (menu->pad & 0x20)) {
+        gUiScreen->actionRow = gItemCursor.action;
+        gItemChoice[0] = gUiScreen->actionRow;
+        if (cell->present != 0 && (menu->pressed & 0x20)) {
             if (gItemCursor.kinds[gItemCursor.action] == 6 && Char_ItemActionBlocked(c, 6) != 0) {
                 request_bank_zero_sound_event_three();
                 return 1;
@@ -168,7 +168,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
                 clear_item_message();
                 if (cell->flags & 4) {
                     gItemCursor.target = 0;
-                    gUiScreen->unk303D = 0;
+                    gUiScreen->questionCursor = 0;
                     gItemCursor.depth = 1;
                     run_item_action_handler(2, c, &c->items[gItemCursor.item]);
                     goto close;
@@ -188,10 +188,10 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
             }
             return 1;
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             gItemMessageShown[0] = 0;
             clear_item_message();
-            gUiScreen->part = 0;
+            gUiScreen->unk1 = 0;
             gUiScreen->unk3046 = 0;
             request_bank_zero_sound_event_one();
             return 0;
@@ -205,11 +205,11 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
             if (move_bounded_byte_cursor(menu, &gUiScreen->slot, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
                 request_bank_zero_sound_event_two();
                 gItemCursor.target = gUiScreen->slot;
-            } else if (menu->pad & 2) {
+            } else if (menu->pressed & 2) {
                 /* @bug: `before` was only set when the cursor of the list below ran in this frame */
                 GO_TO_BAG(before);
             }
-        } else if (menu->pad & 1) {
+        } else if (menu->pressed & 1) {
             gItemCursor.target--;
             request_bank_zero_sound_event_two();
         }
@@ -220,7 +220,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
             gItemCellB[0] = &gUiScreen->storage[gUiScreen->slot - 4];
         }
         if (gItemCursor.target >= 4 && c->character >= CHARACTER_YOKO) {
-            if (menu->pad & 0x20) {
+            if (menu->pressed & 0x20) {
                 if (c->character == CHARACTER_YOKO) {
                     item = c->items[gItemCursor.item];
                     if (item == c->handItem) {
@@ -321,7 +321,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
                 }
                 goto close;
             }
-        } else if (menu->pad & 0x20) {
+        } else if (menu->pressed & 0x20) {
             if (c->motionKind == 0x1C) {
                 gUiScreen->step = 4;
             } else {
@@ -329,7 +329,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
             }
             goto close;
         }
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             gUiScreen->step = 1;
         }
         if (gUiScreen->unk303A != gItemCursor.depth) {
@@ -354,21 +354,21 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
         draw_text_at_cursor(get_inventory_action_help_text_unchecked(15));
         break;
     case 5:
-        if (menu->pad & 0x10) {
+        if (menu->pressed & 0x10) {
             gUiScreen->step = 1;
             request_bank_zero_sound_event_one();
         }
         break;
     case 6:
-        if (menu->pad & 0x20) {
+        if (menu->pressed & 0x20) {
             run_item_action_handler(2, c, &c->items[gItemCursor.item]);
             request_bank_zero_sound_event_zero();
             gUiScreen->unk3048 = 1;
-            if (gUiScreen->unk303D == 0) {
+            if (gUiScreen->questionCursor == 0) {
                 gUiScreen->step++;
             }
             gItemCursor.depth = 1;
-        } else if (menu->pad & 0x10) {
+        } else if (menu->pressed & 0x10) {
             request_bank_zero_sound_event_one();
             gUiScreen->step++;
             gItemCursor.depth = 1;
@@ -393,7 +393,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
 close:
     gItemMessageShown[0] = 0;
     clear_item_message();
-    gUiScreen->part = 0;
+    gUiScreen->unk1 = 0;
     gUiScreen->unk3046 = 0;
     return 0;
 }

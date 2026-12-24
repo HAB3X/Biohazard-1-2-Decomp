@@ -10,7 +10,8 @@
 
 typedef unsigned int u_int;
 
-/* Looks up which entry of the memory map covers an address. One system call.
+/* Looks up which entry of the processor's memory map covers an address. One built-in request (number 88), written in
+   assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c ProbeTLBEntry

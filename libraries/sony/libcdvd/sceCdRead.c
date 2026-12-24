@@ -22,10 +22,11 @@ typedef struct {
 extern char D_002192D0[];
 extern char D_002192E8[];
 
-/* Starts reading blocks (sectors) from the disc into memory. Everything the game loads from the disc comes through
-   here. It does not wait: sceCdSync or the "disc finished" function says when the data has arrived. In: `lbn`, the
-   first block's number; `sectors`, how many; `buf`, where to put the data; `mode`, retry count, spin speed and block
-   size. Out: 1 when the read was started, 0 when the drive was not ready.
+/* Starts reading blocks from the disc into memory. Everything the game loads from the disc comes through here: rooms,
+   models, sounds, movies. It does not wait; sceCdSync or the "disc finished" function says when the data has arrived.
+   In: `lbn`, the number of the first block; `sectors`, how many blocks; `buf`, where to put the data; `mode`, how many
+   retries, the spin speed and the block size.
+   Out: 1 when the read was started, 0 when the disc is not ready or the drive is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdRead.c sceCdRead
@@ -33,14 +34,17 @@ int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mod
     CdReadCommand *cmd = (CdReadCommand *)_sceCd_ncmdsdata;
     int size;
 
+    /* Step 1. Unless switched off, check that a disc is in and ready. */
     if (!(_sceCd_ee_read_mode & 1)) {
         if (sceCdNcmdDiskReady() == 6) {
             return 0;
         }
     }
+    /* Step 2. Take the lock for reads and seeks and make sure the drive is free. */
     if (_sceCd_ncmd_prechk(CD_PRECHK_READ) == 0) {
         return 0;
     }
+    /* Step 3. Fill in the request: where on the disc, how much, where to put it, and the read settings. */
     cmd->lbn = lbn;
     cmd->sectors = sectors;
     cmd->buffer = buf;
@@ -49,6 +53,8 @@ int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mod
     cmd->mode.datapattern = mode->datapattern;
     cmd->intrData = &_sceCd_rd_intr_data;
     cmd->curPos = _sceCd_Read_cur_pos;
+    /* Step 4. Work out the size in bytes. A block is 2,048 bytes in the usual format; two raw formats use 2,328 and
+       2,340. */
     switch (mode->datapattern) {
     case SCECdSecS2048:
         size = sectors << 11;
@@ -63,6 +69,8 @@ int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mod
         size = sectors << 11;
         break;
     }
+    /* Step 5. Write the destination and the request out of the processor's fast copy, so the driver works on the
+       latest values. */
     _sceCd_Read_cur_pos[0] = 0;
     if (!(_sceCd_ee_read_mode & 2)) {
         sceSifWriteBackDCache(buf, size);
@@ -73,6 +81,8 @@ int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mod
     if (SCE_CD_debug > 0) {
         scePrintf(D_002192D0 /* "call cdread cmd\n" */);
     }
+    /* Step 6. Mark the drive busy with a read, and send the request without waiting. _sceCd_cd_read_intr runs when the
+       read finishes. If sending fails, clear the marks and let go of the lock. */
     sceCdCbfunc_num = SCECdFuncRead;
     _sceCd_c_cb_sem = 1;
     if (sceSifCallRpc(&_sceCd_cd_ncmd, CD_NCMD_READ, SIF_RPCM_NOWAIT, cmd, sizeof(CdReadCommand), 0, 0,

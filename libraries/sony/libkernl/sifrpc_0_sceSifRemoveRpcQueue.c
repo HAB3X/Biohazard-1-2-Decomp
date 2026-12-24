@@ -15,7 +15,8 @@
 
 extern sceSifRpcState _data_table;
 
-/* Removes a service queue from the list of queues. Out: the queue, or 0 when it was not there.
+/* Removes a waiting line from the link's list of lines. In: `queue`, the line. Out: the list entry that was found (0
+   when the line was not on the list).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRemoveRpcQueue
@@ -23,6 +24,7 @@ sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *queue)  {
     sceSifQueueData *q;
 
     DIntr();
+    /* If it is first on the list, the list now starts after it. Otherwise find the entry before it and link past it. */
     if ((q = _data_table.active_queue) == queue) {
         _data_table.active_queue = q->next;
     } else {

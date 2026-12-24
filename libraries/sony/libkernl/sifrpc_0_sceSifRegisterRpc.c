@@ -12,8 +12,9 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Registers a service on the main processor that the IOP can call. In: the service's record and number, the function
-   that does the work and its buffer, a cancel function and its buffer, and the queue it waits on.
+/* Offers a service on the main processor that drivers on the second processor can call.
+   In: `serve`, the service's record; `command`, its number; `func`, `buff`, the function that does the work and its
+   work area; `cfunc`, `cbuff`, the same for cancelling; `queue`, the waiting line it uses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRegisterRpc
@@ -21,6 +22,7 @@ void sceSifRegisterRpc(sceSifServeData *serve, unsigned int command, sceSifRpcFu
                        sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *queue)  {
     sceSifServeData *last;
 
+    /* Step 1. Fill in the record. Interruptions are off meanwhile. */
     DIntr();
     serve->next = 0;
     serve->link = 0;
@@ -30,6 +32,7 @@ void sceSifRegisterRpc(sceSifServeData *serve, unsigned int command, sceSifRpcFu
     serve->cfunc = cfunc;
     serve->cbuff = cbuff;
     serve->base = queue;
+    /* Step 2. Add it to the end of the line's list of services. */
     if (queue->link == 0) {
         queue->link = serve;
     } else {

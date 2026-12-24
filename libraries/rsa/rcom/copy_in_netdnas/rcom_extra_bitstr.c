@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_bitstr.c */
 /* netdnas: the DER encoders of the ASN.1 BIT STRING, from the RSA RCOM library (the bodies are the library's own).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #define DEREncodeNamedBitString func_007178E0
 #define DEREncodeBitString func_00717AB0
@@ -14,7 +14,7 @@
 /* As DEREncodeBitString, but first trims the trailing zero bits (a named bit string drops the bits after the last 1),
    updating the length and the unused count. An all-zero string becomes one content byte 0, without the unused-count
    byte.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeNamedBitString
 int DEREncodeNamedBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
@@ -66,7 +66,7 @@ plain_full:
 
 /* Encodes a BIT STRING: the unused-bit count first, then the bytes, the last one with its unused bits cleared. 2052
    when the count is 8 or more, or is not 0 for an empty string.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBitString
 int DEREncodeBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)

@@ -21,15 +21,20 @@ typedef struct Alarm {
 
 extern Alarm *freeAlarms;
 
-/* Cancels an alarm; the form for interrupt handlers.
+/* Cancels an alarm before it rings. This is ReleaseTimerAlarm in the form for signal handlers, where interruptions are
+   already off.
+   In: `id`, the alarm's ticket. Out: 0 when cancelled, KE_ILLEGAL_ID for a bad ticket, KE_BUSY when the alarm is
+   ringing right now.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c iReleaseTimerAlarm
 int iReleaseTimerAlarm(int id)  {
     Alarm *alarm;
     int result;
+    /* Find the alarm's record and check the ticket against it. */
     alarm = ALARM_OF(id);
     if (id < 0 || ((id ^ alarm->counter) & 0xff) != 0) return KE_ILLEGAL_ID;
+    /* Hand back the stopwatch. If that worked, put the record on the free list. */
     result = iFreeTimerCounter(alarm->counter);
     if (result == 0) {
         alarm->next = freeAlarms;

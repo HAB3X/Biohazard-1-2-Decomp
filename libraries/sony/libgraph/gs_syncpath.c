@@ -48,9 +48,11 @@ extern char D_0021A2B0[];
 
 extern char D_0021A3C0[];
 
-/* Waits until all drawing data on its way to the graphics chip has gone, or checks whether it has. The game does
-   this before it swaps screens. In: `mode`, 0 to wait, 1 to check. Out: 0 when everything has gone; in check mode,
-   bits saying what is still busy; -1 when it waited far too long.
+/* Waits until all drawing data on its way to the graphics chip has gone, or checks whether it has. The game does this
+   before it swaps screens, so no half-drawn picture is shown.
+   In: `mode`, 0 to wait, anything else to check; `timeout` is not used. Out: when waiting, 0 (or a negative number
+   after far too long). When checking, one bit for each stage still busy: 1 and 2 the two data channels, 4 VIF1, 8 VU1,
+   0x10 the GIF.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_syncpath.c sceGsSyncPath
@@ -59,6 +61,8 @@ int sceGsSyncPath(int mode, u_short timeout)  {
 	u_int count = 0;
 	int ret;
 
+	/* Waiting form. Wait in turn for the two data channels, VIF1, VU1 and the GIF. Each wait gives up with a message for
+	   developers after about 16 million looks in all. */
 	if (mode == 0) {
 		while (*D1_CHCR & 0x100)
 			if (count++ > 0x1000000)
@@ -80,6 +84,7 @@ int sceGsSyncPath(int mode, u_short timeout)  {
 				TIMEOUT(D_0021A418 /* "sceGsSyncPath: GIF does not terminate\r\n" */)
 		return 0;
 	}
+	/* Checking form. Look at each stage once. */
 	ret = 0;
 	if (*D1_CHCR & 0x100)
 		ret |= 1;

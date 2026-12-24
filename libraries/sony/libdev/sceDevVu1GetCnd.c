@@ -50,9 +50,9 @@ void sceVu0MemReadQ(void *data, u_short addr);
 #define VU1_Q_ADDR        0x436
 #define VU1_P_ADDR        0x437
 
-/* Saves everything the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) is holding:
-   its 32 number registers, 16 counter registers and status values. Debug tools use it to look at VU1 or to put it
-   back later. In: `cnd`, where to save it. Out: 1 when saved, 0 when VU1 is busy.
+/* Saves everything the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) is holding. A
+   debugger uses it to show VU1's state or to put it back later. In: `cnd`, where to save it. Out: 1 when saved, 0 when
+   a vector unit is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1GetCnd.c sceDevVu1GetCnd
@@ -60,13 +60,16 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd)  {
     Vu1RegData data[8];
     u_int i;
 
+    /* Step 1. Only while both vector units are idle. */
     if (sceVuCheckBusy()) {
         return 0;
     }
+    /* Step 2. Its 32 number registers, each four decimal numbers. */
     for (i = 0; i < 32; i++) {
         sceVu0MemReadQ(&data[0], VU1_VF_ADDR + i);
         cnd->vf[i] = data[0].qword;
     }
+    /* Step 3. Its seven status values. */
     sceVu0MemReadQ(&data[0], VU1_STATUS_ADDR);
     cnd->status = data[0].word[0];
     sceVu0MemReadQ(&data[1], VU1_MAC_ADDR);
@@ -81,6 +84,7 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd)  {
     cnd->q = data[5].word[0];
     sceVu0MemReadQ(&data[6], VU1_P_ADDR);
     cnd->p = data[6].word[0];
+    /* Step 4. Its 16 counter registers. */
     for (i = 0; i < 16; i++) {
         sceVu0MemReadQ(&data[7], VU1_VI_ADDR + i);
         cnd->vi[i] = data[7].word[0];

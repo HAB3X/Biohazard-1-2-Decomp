@@ -48,7 +48,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `empty_hook_before_file_open` | Does nothing with the path (the file calls below make it before opening a file) |
+| `empty_hook_before_file_open` | empty_hook_before_file_open: does nothing |
 | `flFileRead` | Reads size bytes of a disc file into buf: 1, or 0 when it can't be opened |
 | `flFileAppend` | Appends a buffer to the end of a named file under the game's folder |
 | `flFileLength` | The size of a disc file (0 when it can't be opened) |

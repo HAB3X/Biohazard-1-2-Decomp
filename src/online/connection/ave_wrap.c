@@ -484,9 +484,15 @@ s16 Ave_DhcpTimer(void) {
 }
 
 /*
- * Gives the leased address back (AVE_FN_DHCP_RELEASE_NB); dhcpArg is sent
- * as given (seen: 5). Returns the wrapper result.
- * Both games.
+ * Ave_DhcpReleaseNb: tells the network "I am done with my address". When the PlayStation 2 goes online, the
+ * network lends it an address (its number on the network) for a while; the service that lends addresses is called
+ * DHCP. On leaving, the game hands the address back with this function, so that someone else can have it.
+ * The work is done by AVE, the network program that runs on the console's second processor: this function waits
+ * its turn to talk to AVE, passes it the address and dhcpArg (the callers seen pass 5; its use is not known), and
+ * asks for job AVE_FN_DHCP_RELEASE_NB. "Nb" is "non-blocking": the call does not wait for the network to finish.
+ * What comes out: the answer of the call to AVE, as the other Ave_ functions give it.
+ * Games: Both games.
+ * Versions: Japanese.
  */
 // src: MH2 0x00307150
 // src: MH1 0x00234DF0

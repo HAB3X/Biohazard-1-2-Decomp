@@ -31,7 +31,7 @@ extern void BIO_copy_next_retry(BIO *b);
 
 /* @bug: new bytes are copied to obuf[obuf_len] although the pending ones start at obuf_off, so with an offset they
    overwrite bytes not yet written (as SSLeay 0.9.1b does).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA20C8.c func_00BA20C8
 int buffer_write(BIO *b, char *in, int inl) {

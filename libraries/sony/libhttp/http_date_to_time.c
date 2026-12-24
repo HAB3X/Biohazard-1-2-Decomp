@@ -7,7 +7,7 @@ int asctime_date2time(const char *str, int len, long long *out);
 long long rfc_date2time(const char *str, int len, long long *out);
 
 /* Reads an HTTP date: asctime's form has a space after the three letters of the day.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibDateToTime
 int sceHTTPLibDateToTime(const char *str, int len, long long *out) {

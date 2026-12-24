@@ -43,8 +43,8 @@ u_short sceDevVu1GetTpc(void);
 #define VU1_TPC_ADDR      0x43A /* VU1 TPC, mapped into VU0 register space */
 u_short sceDevVu1GetTpc(void);
 
-/* Puts back what sceDevVu1GetCnd saved, so VU1 is exactly as it was. In: `cnd`, the saved values. Out: 1 when done,
-   0 when VU1 is busy.
+/* Puts back what sceDevVu1GetCnd saved, so VU1 is exactly as it was. In: `cnd`, the saved values. Out: 1 when done, 0
+   when a vector unit is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1PutCnd.c sceDevVu1PutCnd
@@ -52,13 +52,16 @@ int sceDevVu1PutCnd(sceDevVu1Cnd *cnd) {
     Vu1RegData data;
     u_int i;
 
+    /* Step 1. Only while both vector units are idle. */
     if (sceVuCheckBusy()) {
         return 0;
     }
+    /* Step 2. Its 32 number registers. */
     for (i = 0; i < 32; i++) {
         data.qword = cnd->vf[i];
         sceVu0MemWriteQ(VU1_VF_ADDR + i, &data);
     }
+    /* Step 3. Its seven status values. */
     data.qword = 0;
     data.dword[0] = cnd->status;
     sceVu0MemWriteQ(VU1_STATUS_ADDR, &data);
@@ -74,6 +77,7 @@ int sceDevVu1PutCnd(sceDevVu1Cnd *cnd) {
     sceVu0MemWriteQ(VU1_Q_ADDR, &data);
     data.dword[0] = cnd->p;
     sceVu0MemWriteQ(VU1_P_ADDR, &data);
+    /* Step 4. Its 16 counter registers. */
     for (i = 0; i < 16; i++) {
         data.dword[0] = cnd->vi[i];
         sceVu0MemWriteQ(VU1_VI_ADDR + i, &data);

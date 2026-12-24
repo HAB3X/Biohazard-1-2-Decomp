@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > i2t_object_ex.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (i2t_object_ex.c). i2t_ASN1_OBJECT_ex: the SSL-C variant of
    i2t_ASN1_OBJECT, which always writes the numeric form of the OID.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

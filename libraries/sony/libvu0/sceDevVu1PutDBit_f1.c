@@ -12,7 +12,7 @@ typedef unsigned int u_int;
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 #define VU_FBRST "$vi28"
 
-/* Sets whether VU1 stops on the D bit (FBRST bit 10).
+/* Switches the second vector unit's "D" debugging stop on or off. In: `bit`, 1 for on.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libvu0/sceDevVu1PutDBit.c sceDevVu1PutDBit

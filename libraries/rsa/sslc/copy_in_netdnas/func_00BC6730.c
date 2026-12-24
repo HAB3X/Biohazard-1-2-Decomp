@@ -3,7 +3,7 @@
 /* netdnas: drops one reference to an RSA key object and frees it with its owned parts when none is left. The source
    path is ./pubkey/rsa/rsa_pk.c. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6730.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006EDD20 func_006DD458
@@ -20,7 +20,7 @@ extern char D_00777618[]; /* "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c" */
 
 /* likely: RSA_free (high; rsa_pk.c line 0xDB under the RSA lock, as RSA_free in ref/sslc-2.1.0 (open-bn's
    reconstruction), and func_006FD3A0 frees its temporary RSA keys with it)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC6730.c func_00BC6730
 void func_006F66E8(SslcRsa *rsa) {

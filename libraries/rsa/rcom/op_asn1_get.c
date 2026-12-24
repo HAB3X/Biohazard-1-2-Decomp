@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_asn1_get.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_asn1_get.c). op_asn1_get: reads fields of the current BER item into the registers of
    the RCOM interpreter.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <string.h>
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -15,7 +15,7 @@
  */
 /* @bug: when asked to read through a copy, it sets tag 2 on the original item instead of the copy, so the copy keeps
    its own tag.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/rcom/op_asn1_get.c op_asn1_get
 int op_asn1_get(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {

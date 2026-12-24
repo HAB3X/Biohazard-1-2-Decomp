@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > httpmd5.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (httpmd5.c). MD5 message digest (RFC 1321, RSAREF md5c.c) for the HTTP
    Digest authentication. The target is little-endian.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/httpmd5.h"
 
@@ -26,7 +26,7 @@ unsigned char PADDING[64] = {
 /* Adds more data to an MD5 checksum in progress. MD5 turns any amount of data into a 16-byte fingerprint; the web
    library uses it to prove a password to a server without sending the password itself. In: `context`, the checksum
    so far; `input`, `inputLen`, the data.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5Update
 void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputLen) {
@@ -59,7 +59,7 @@ void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputL
 
 /* Finishes an MD5 checksum: adds the standard padding and the data's length, writes the 16-byte fingerprint, and
    wipes the working record. In: `context`. Out: `digest`.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5Final
 void MD5Final(unsigned char digest[16], MD5_CTX *context) {
@@ -126,7 +126,7 @@ void MD5Final(unsigned char digest[16], MD5_CTX *context) {
   }
 
 /* Runs the 64 MD5 steps on one 64-byte block.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5Transform
 void MD5Transform(unsigned int *state, const unsigned char *block) {
@@ -215,7 +215,7 @@ void MD5Transform(unsigned int *state, const unsigned char *block) {
 }
 
 /* Encodes 32-bit words as little-endian bytes.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c Encode
 void Encode(unsigned char *output, unsigned int *input, unsigned int len) {
@@ -230,7 +230,7 @@ void Encode(unsigned char *output, unsigned int *input, unsigned int len) {
 }
 
 /* Decodes little-endian bytes into 32-bit words.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c Decode
 void Decode(unsigned int *output, const unsigned char *input, unsigned int len) {
@@ -243,7 +243,7 @@ void Decode(unsigned int *output, const unsigned char *input, unsigned int len) 
 }
 
 /* Copies bytes, one at a time. The MD5 code brings its own so that it does not depend on the C library.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5_memcpy
 void MD5_memcpy(unsigned char *output, const unsigned char *input, unsigned int len) {
@@ -256,7 +256,7 @@ void MD5_memcpy(unsigned char *output, const unsigned char *input, unsigned int 
 
 /* Fills bytes with one value, one at a time. The MD5 code brings its own so that it does not depend on the C
    library.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5_memset
 void MD5_memset(unsigned char *output, int value, unsigned int len) {

@@ -13,7 +13,8 @@ void serialPutchar(int c);
 
 int kputchar(int c);
 
-/* Sends one character to the serial port, putting a carriage return before each line feed.
+/* Sends one character to the console's serial port, turning each "new line" into the pair "return, new line" that
+   serial screens expect. In: `c`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c serialPutchar

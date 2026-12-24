@@ -17,11 +17,12 @@ extern int _cmd_init_check;
 
 extern int sif0_handleid;
 
-/* Shuts down the command link from the IOP: switches off and removes its interrupt handler.
+/* Shuts down the message link from the second processor. Runs when the game hands the console to another program.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifExitCmd
 void sceSifExitCmd(void)  {
+    /* Stop the "message arrived" signal, remove its handler, and mark the link as not started. */
     DisableDmac(DMAC_SIF0);
     RemoveDmacHandler(DMAC_SIF0, sif0_handleid);
     _cmd_init_check = 0;

@@ -28,7 +28,8 @@ int *FindAddress(int *p, int *end, void *value);
 
 void setup(int number, void *handler);
 
-/* Finds the system call table: the one place where kFindAddress and kCopy sit at their own slots.
+/* Finds where the console's built-in program keeps its table of request routines. The address differs between console
+   models, so it is found by searching. Runs once at start-up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c InitSystemCallTableAddress
@@ -37,10 +38,16 @@ void InitSystemCallTableAddress(void)  {
     int *copy;
     unsigned int find_table;
     unsigned int copy_table;
+    /* Step 1. Install two small routines of our own as built-in requests: one that searches the built-in program's
+       memory, one that copies from it. */
     setup(SysEntry_initsys[0].number, SysEntry_initsys[0].handler);
     setup(SysEntry_initsys[1].number, SysEntry_initsys[1].handler);
+    /* Step 2. Search that memory for the addresses of those two routines. They now sit in the table, a known distance
+       apart. */
     find = FindAddress(KSEG0_KERNEL, KSEG0_KERNEL_END, kFindAddress);
     copy = FindAddress(KSEG0_KERNEL, KSEG0_KERNEL_END, kCopy);
+    /* Step 3. Each find suggests where the table starts. If the two disagree, a find was a chance match: search on
+       from the lower one until they agree. */
     find_table = (unsigned int)find - FIND_ADDRESS_SLOT_OFFSET;
     copy_table = (unsigned int)copy - COPY_SLOT_OFFSET;
     while (find_table != copy_table) {
@@ -52,6 +59,7 @@ void InitSystemCallTableAddress(void)  {
             copy_table = (unsigned int)copy - COPY_SLOT_OFFSET;
         }
     }
+    /* Step 4. Remember the table's address. */
     _SyscallEntry = (int *)find_table;
 }
 

@@ -61,8 +61,13 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m) {
 
 
 #ifndef VERSION_F2
-/* Rotates m by three 16-bit angles (flmatRotZYX33's order).
-   File 1 only. */
+/* Mtx_RotAnglesZYX: turns something in 3D. `m` is a matrix: the block of 16 numbers the game keeps for where a
+   thing is and which way it faces. rx, ry and rz are how far to turn it about the left-right, up-down and
+   front-back lines, in the game's own angle units (0x10000 for a full turn). The function changes the units to the
+   ones the maths library wants and has the library turn the matrix, about the front-back line first, then up-down,
+   then left-right (that order is the "ZYX" of the name). The matrix is changed in place; nothing comes out.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Mtx_RotAnglesZYX(s32 rx, s32 ry, s32 rz, Mat44 *m) {
     f32 x = flConvertStoR((u16)rx);
     f32 y = flConvertStoR((u16)ry);

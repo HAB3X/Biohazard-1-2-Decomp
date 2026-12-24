@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas_glue.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* netdnas: small pieces around the DNAS library's socket and IOP code. */
 
 #ifdef VERSION_F2
@@ -40,13 +40,13 @@ extern void func_006FDD58(s32 a);
 extern s32 func_007338B0(s32 a);
 
 /* Empty.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006CD690(void) {
 }
 
 /* Gives up one use of the semaphore D_0078BB18 and deletes it after the last.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C9900(void) {
     D_00754870--;
@@ -56,7 +56,7 @@ void func_006C9900(void) {
 }
 
 /* Aborts what the connection is doing: the socket's call, or the resolver's when D_00754900 can be taken.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB818(void) {
     s32 r;
@@ -70,7 +70,7 @@ s32 func_006CB818(void) {
 }
 
 /* Closes the connection, its SSL channel first, with the stall timer running.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB5F8(void) {
     s32 timer = func_006CA340();
@@ -94,7 +94,7 @@ s32 func_006CB5F8(void) {
 }
 
 /* Reboots the IOP with the image img when func_007338B0 answers 1 for it; returns the reboot's result, else 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_00732FA8(const char *img) {
     s32 r = 0;
@@ -109,7 +109,7 @@ s32 func_00732FA8(const char *img) {
 }
 
 /* Sets the word at 0x28 of a to 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_00713388(s32 *a) {
     a[10] = 1;

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_enc.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c).
    ssl3_cert_verify_mac: the SSL 3 handshake hash that a client certificate's signature covers.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -78,7 +78,7 @@ int ssl3_handshake_mac();
 /* SSL-C: the digest context is the md_ctx that SSL_new allocates, not an EVP_MD_CTX on the
  * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
 /* SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_cert_verify_mac
 int ssl3_cert_verify_mac(s, ctx, p)

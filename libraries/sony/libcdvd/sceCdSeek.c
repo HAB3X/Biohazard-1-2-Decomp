@@ -10,20 +10,24 @@
 #include "sdk/libcdvd.h"
 
 
-/* Moves the drive's laser to a block of the disc without reading, so a later read starts sooner. In: `lbn`, the
-   block's number. Out: 1 when the move was started, 0 when the drive was not ready.
+/* Moves the drive's laser to a block of the disc without reading, so a later read there starts sooner. In: `lbn`, the
+   block's number. Out: 1 when the move was started, 0 when the disc is not ready or the drive is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdSeek.c sceCdSeek
 int sceCdSeek(unsigned int lbn) {
     int *send = _sceCd_ncmdsdata;
 
+    /* Step 1. Check that a disc is in and ready. */
     if (sceCdNcmdDiskReady() == 6) {
         return 0;
     }
+    /* Step 2. Take the lock for reads and seeks and make sure the drive is free. */
     if (_sceCd_ncmd_prechk(CD_PRECHK_SEEK) == 0) {
         return 0;
     }
+    /* Step 3. Mark the drive busy with a seek and send the request without waiting. If sending fails, clear the marks
+       and let go of the lock. */
     send[0] = lbn;
     sceSifWriteBackDCache(send, 4);
     sceCdCbfunc_num = SCECdFuncSeek;

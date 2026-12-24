@@ -4,7 +4,7 @@
    SSLeay one but the word-level algorithm of bn_mod_exp_word (an exponent program from BN_gen_exp_bits run with
    bn_mul_normal, bn_sqr_normal and bn_from_montgomery_words), with its own Montgomery context and the trivial cases a
    == 0, p == 0, p == 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

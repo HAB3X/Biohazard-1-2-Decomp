@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_ctx_code.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c).
    OP_CTX_free: frees a coder context's items, tables and stack, and the context if it was allocated.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -14,7 +14,7 @@
  * the gaps hold 0xFFFF) and counts the registers used (opcodes 0x10-0x13), allocating ctx->marks
  * with one zeroed word per register. Opcode 0x92 has one more argument word. ctx->codeLen gets the
  * number of words scanned.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_code.c OP_CTX_free
 #line 115

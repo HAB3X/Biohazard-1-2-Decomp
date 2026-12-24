@@ -16,14 +16,15 @@ extern int CreateThread(TP27D1D0* p);
 extern int StartThread(int th, void* arg);
 extern int DeleteThread(int th);
 
-/* Makes and starts the thread that serves the settings driver's requests (see sce_callback), remembering the open,
-   read and close steps to use. Out: the thread's number, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Makes and starts the job that serves the network settings driver's memory card requests. In: `arg`, the open, read
+   and close steps to use; `stack`, `size`, memory for the job; `prio`, its priority. Out: the job's number, or -1.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027D1D0.c sce_create_callback_thread
 int sce_create_callback_thread(B27D1D0* arg, void* stack, int size, int prio) {
     TP27D1D0 tp;
     int th;
+    /* Step 1. Describe the job and make it. */
     tp.func = sce_callback_function;
     tp.stack = stack;
     tp.stack_size = size;
@@ -31,6 +32,7 @@ int sce_create_callback_thread(B27D1D0* arg, void* stack, int size, int prio) {
     tp.gp_reg = D_004E9B70;
     th = CreateThread(&tp);
     if (th <= 0) return -1;
+    /* Step 2. Remember the three steps, then start the job. If it will not start, delete it. */
     D_00506140 = *arg;
     if (StartThread(th, 0) < 0) {
         DeleteThread(th);

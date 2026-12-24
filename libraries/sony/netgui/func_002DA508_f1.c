@@ -5,7 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: File 1 only (its Japanese and US discs). Versions: Japanese. */
+   Games: File 1 JP/US only. Versions: Japanese. */
 #define D_003B31F8 _f_no_decode
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
@@ -29,8 +29,9 @@ typedef struct {
 } NetcnfifArg;
 extern NetcnfifArg D_005E5F40;
 
-/* Adds an entry to a network settings file (RPC 3).
-   Games: File 1 only (its Japanese and US discs).
+/* Asks the network settings driver to save a new connection setting (request 3). In: the settings file, the kind, and
+   the entry's name. Out: the request's result.
+   Games: File 1 JP/US only.
    Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DA508.c func_002DA508
 s32 func_002DA508(s8 *arg0, s32 arg1, s8 *arg2) {

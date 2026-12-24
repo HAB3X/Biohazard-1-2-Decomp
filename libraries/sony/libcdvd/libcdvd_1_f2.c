@@ -16,26 +16,31 @@ extern char D_0021FE20[];
 
 extern char D_0021FDF8[];
 
-/* Gets ready to send an S command (a disc drive command that does not read): takes the command semaphore and, the
-   first time, binds the drive's RPC server. Returns 1, or 0 when another command still runs.
+/* The check every short command (clock, tray, error number) makes before it is sent to the drive. In: `cmd`, the
+   command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when the drive
+   is busy.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libcdvd.c _sceCd_scmd_prechk
 int _sceCd_scmd_prechk(int cmd)  {
 	int i;
 
+	/* Step 1. Take the lock for short commands, without waiting. Someone else has it: the drive is busy. */
 	cmd_sem_init();
 	if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid)) {
 		if (SCE_CD_debug > 0)
 			scePrintf(D_0021FDF8 /* "Scmd fail sema cur_cmd:%d keep_cmd:%d\n" */, cmd, scmd_sema_keep_cmd);
 		return 0;
 	}
+	/* Step 2. Note which command holds the lock, and make sure the last one has really finished. */
 	scmd_sema_keep_cmd = cmd;
 	ReferThreadStatus(my_thid, &data_001D5FA0);
 	if (sceCdSyncS(1)) {
 		SignalSema(_sceCd_scmd_semid);
 		return 0;
 	}
+	/* Step 3. First use: connect to the drive's service for short commands, asking again after a short pause until it is
+	   up. */
 	sceSifInitRpc(0);
 	if (_scmd_bind >= 0)
 		return 1;

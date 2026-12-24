@@ -4,7 +4,7 @@
    SSL_library_evp_setup: registers the ciphers and digests SSL uses, with their SSL 2 and SSL 3 aliases, and enables
    DSA, DH and RSA.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD1C8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/m2c.h"
 

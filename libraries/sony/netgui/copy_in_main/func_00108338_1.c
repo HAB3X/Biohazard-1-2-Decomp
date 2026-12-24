@@ -15,7 +15,7 @@ M2C_UNK func_0019DBD0(M2C_UNK *);
 extern char D_005F76F0[];
 
 
-/* Prints one fixed debug message and returns 0.
+/* Prints one fixed message for developers and returns 0.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/softkb/func_00108338.c func_00108338

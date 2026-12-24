@@ -2,14 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_if_maths.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_if.c).
    op_maths: the coder's register arithmetic.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
 /*
  * Register `dst` = lhs <op> rhs, with op by mode: + - * / % | & ^.
  * Division and modulo by zero return 5.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/rcom/op_if.c op_maths
 int op_maths(OpCtx *ctx, int mode, unsigned int dst, unsigned int lhs, unsigned int rhs) {

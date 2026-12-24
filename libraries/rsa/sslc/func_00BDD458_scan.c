@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_free: shuts down and frees every lookup, the extra data and the object table. Derived from SSLeay /
    OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_STORE_free).
  * licence: ssleay (see THIRD_PARTY.md) */

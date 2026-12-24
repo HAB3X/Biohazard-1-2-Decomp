@@ -12,7 +12,8 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Removes a registered service from its queue. Out: the service, or 0 when it was not there.
+/* Withdraws a service the main processor offered. In: `serve`, the service; `queue`, its waiting line. Out: the list
+   entry that was found (0 when the service was not on the list).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRemoveRpc
@@ -20,6 +21,7 @@ sceSifServeData *sceSifRemoveRpc(sceSifServeData *serve, sceSifQueueData *queue)
     sceSifServeData *s;
 
     DIntr();
+    /* If it is first on the list, the list now starts after it. Otherwise find the entry before it and link past it. */
     s = queue->link;
     if (s == serve) {
         queue->link = s->link;

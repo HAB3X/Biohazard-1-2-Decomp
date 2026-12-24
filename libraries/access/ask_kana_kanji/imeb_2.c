@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #define cur_pos D_0023C124
 #define cur_len D_0023C120
 #define func_mode D_0023C1B0
@@ -81,7 +81,7 @@ KH *take_kouho();
 
 /* Draws the conversion's clauses into the display buffer: the chosen clause (cur_pos) in the selected style, the
    others in the plain one; returns the number of characters.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E630
 int disp_select(void) {
@@ -111,7 +111,7 @@ int disp_select(void) {
 }
 
 /* Draws the chosen candidate of the clause at pos into buf; returns the number of characters.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E720
 int current_makedisp(pos, len, buf)
@@ -131,7 +131,7 @@ u16 *buf; {
 int first_makedisp();
 
 /* The n characters of the conversion from arg0 on as a Shift-JIS string, in outbuf.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E920
 u8 *select_subtostr(int arg0, int n) {

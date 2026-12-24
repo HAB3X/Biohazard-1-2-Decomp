@@ -6,9 +6,12 @@
 #include "pl_memory_decls.h"
 
 /* plReport: Capcom's shared library, report.
-   Formats a message into plReportMessage and prints nothing; returns 1. The lobby's picture loaders send it their
-   error messages.
-   Both games. */
+   By its name and its callers, a report for the programmers, such as "could not load this picture". In the
+   finished game it builds the line (fmt is the pattern, the values
+   after it fill the gaps) and keeps it in plReportMessage, but shows it nowhere, so a player never sees it. The
+   online lobby's picture loaders still call it when a picture fails to load. Always answers 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x001832E0
 // src: MH1 0x00193EF0
 s32 plReport(const char *fmt, ...) {

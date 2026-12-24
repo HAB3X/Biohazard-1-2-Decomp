@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_transfer.c */
 /* Source: decompiled for this project from the game's code, on open-bn's sceHTTPClient layout; no donor code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): one transfer on the connection's I/O thread. The caller hands the buffer
    over, wakes the thread and waits for it, with a kernel alarm for the timeout. Both return the thread's result, or -1
    with the client's error set. */
@@ -21,7 +21,7 @@ int salarm_handler();
    this starts it, sets an alarm for the limit, sleeps until the data is in or the alarm goes, and tidies up. In:
    `conn`; `buf`, `len`, where to put data and how much at most; `timeout`, the limit (-1 for none); `flags`. Out:
    how many bytes came, or -1 on error, timeout or cancel.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int timeout, int flags) {
     int tid;
@@ -74,7 +74,7 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
 /* Sends data on a web connection with a time limit, in the same way sceHTTPLibRecv receives. In: `conn`; `buf`,
    `len`, the data; `timeout`, the limit (-1 for none); `flags`. Out: how many bytes went, or -1 on error, timeout or
    cancel.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len, int timeout, int flags) {
     int tid;

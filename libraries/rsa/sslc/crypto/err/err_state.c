@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > err > err_state.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (err_state.c).
    ERR_STATE_free: frees a thread's error ring and the texts attached to it.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* crypto/err/err.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

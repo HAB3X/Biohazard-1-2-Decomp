@@ -18,15 +18,16 @@ void func_00197790(struct Time *);
 void func_00197598(struct Time *);
 
 
-/* Adds a number of minutes (it may be negative) to a clock reading, carrying into the hours and the date as needed.
-   The clock's coded numbers are turned into ordinary ones first and back afterwards. In: `t`, the clock reading,
-   changed in place; `d`, the minutes to add.
+/* Adds a number of minutes, which may be negative, to a clock reading, carrying into the hours and the date. In: `t`,
+   the reading, changed in place; `d`, the minutes.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_001977B8.c func_001977B8
 void func_001977B8(struct Time *t, int d) {
     int m;
+    /* Step 1. Turn the reading's parts into ordinary numbers. */
     func_00197530(t);
+    /* Step 2. Add the minutes. While the total is 60 or more, move on an hour; while it is below 0, move back an hour. */
     m = t->min + d;
     if (m >= 0) {
         while (m >= 60) {
@@ -39,6 +40,7 @@ void func_001977B8(struct Time *t, int d) {
             func_00197790(t);
         }
     }
+    /* Step 3. Store the minutes and turn the parts back into the clock's coded form. */
     t->min = m;
     func_00197598(t);
 }

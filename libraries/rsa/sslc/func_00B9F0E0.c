@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9F0E0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: asn1_get_length.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9F0E0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: PES6 src/overlays/https/func_00B9F0E0.c func_00B9F0E0
 int asn1_get_length(unsigned char **pp, int *inf, long *rl, int max) {

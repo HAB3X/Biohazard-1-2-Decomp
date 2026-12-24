@@ -14,20 +14,22 @@ extern int count;
 
 extern char linebuf[DECI2_LINE_MAX];
 
-/* Adds one character to a line being built up for the developer's debugging link, and sends the line when it ends or
-   is full.
+/* Collects debug text into a line, one character per call, and sends the whole line down the developer's debugging
+   cable when it ends. In: `c`, the character.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c deci2Putchar
 void deci2Putchar(int c)  {
     int n = count;
 
+    /* The line is full: send what there is and start again. */
     if (n >= DECI2_LINE_MAX - 2) {
         count = 0;
         linebuf[DECI2_LINE_MAX - 1] = 0;
         kputs(linebuf);
         n = count;
     }
+    /* End of line: add it, send the line, and start a new one. */
     if (c == '\n') {
         count = 0;
         linebuf[n] = c;
@@ -35,6 +37,7 @@ void deci2Putchar(int c)  {
         kputs(linebuf);
         return;
     }
+    /* Any other character: add it to the line. */
     count = n + 1;
     linebuf[n] = c;
 }

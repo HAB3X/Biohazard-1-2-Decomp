@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -40,7 +40,7 @@ int setkbuflen();
 
 /* Deletes word w from the dictionary's pages: 3 when done, 0 when it is not there, -3 when no dictionary is open, -6
    when it was opened with mode 0x8000. An entry left without words goes too.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241A80
 int dic_delete(WD *w) {
@@ -98,7 +98,7 @@ int dic_delete(WD *w) {
 /* Takes word w out of entry p and returns the number of bytes it had: 0 when it is not there, -1 when it is the only
    word, which stays. */
 /* match: the parameter itself walks the words; with ent as the parameter the code is one instruction shorter.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int delwd(u8 *p, WD *w) {
     u8 buf[0x80];

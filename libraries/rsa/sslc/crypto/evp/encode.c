@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > encode.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (encode.c).
    Base64 contexts: freeing, starting an encoder or decoder, and encoding by lines of 64 characters.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* crypto/evp/encode.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,7 +71,7 @@
  * 1 byte  => xx==
  * 2 bytes => xxx=
  * 3 bytes => xxxx
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_ENCODE_CTX_free
 #line 131

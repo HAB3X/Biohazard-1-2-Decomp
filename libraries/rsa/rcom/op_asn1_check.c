@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_asn1_check.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_asn1_check.c). op_asn1_check: checks the header of the current BER item (RCOM
    interpreter).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -11,7 +11,7 @@
  * (bit 0 class, bit 1 length/tag, bit 2 masked tag). `mode` is a set of flags:
  * bits 0-1 = expected class, bit 2 = `op2` is a bitmap of allowed tags, bit 3 =
  * store the mask in register 0 instead of returning an error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/rcom/op_asn1_check.c op_asn1_check
 int op_asn1_check(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {

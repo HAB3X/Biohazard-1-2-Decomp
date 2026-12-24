@@ -9,8 +9,8 @@ typedef struct { char pad[0x10]; unsigned short s10; unsigned short buf[4]; char
 typedef struct { int f0; int f4; int f8; int fc; Q223B90 q; } E223B90;
 extern E223B90* D_00322784;
 
-/* Adds a key to a keyboard's small queue of keys waiting to repeat (it holds four). In: `i`, which keyboard; `v`,
-   the key. Out: 0 when added, -1 when the queue is full.
+/* Adds a key to a keyboard's short line of keys waiting to be reported again (key repeat). The line holds four. In:
+   `i`, which keyboard; `v`, the key. Out: 0 when added, -1 when the line is full.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/func_00223B90.c push_repbuf

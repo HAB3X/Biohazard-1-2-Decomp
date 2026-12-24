@@ -8,8 +8,8 @@
 #define sceDevVif0GetStat classify_VIF0_status
 #include "sdk/libdev/libdev_internal.h"
 
-/* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1, where
-   nothing is done.
+/* Halts VIF0, the unit that unpacks data for the first vector unit. A debugging aid. In: `mode`, 0 to halt at once, 1
+   to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
    Games: File 1 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0Pause.c sceDevVif0Pause

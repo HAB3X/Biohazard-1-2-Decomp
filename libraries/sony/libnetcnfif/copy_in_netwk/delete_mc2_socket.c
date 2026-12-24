@@ -10,13 +10,13 @@ extern CtxC910 D_006B9640;
 extern int sceMc2DeleteSocket(int);
 extern void initialize_mc2_socket(void);
 
-/* Drops one user of the settings library's memory card connection, and closes the connection when no users are left.
-   Out: 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Drops one user of the settings library's memory card connection, and closes it when nobody is left. Out: 0.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC910.c delete_mc2_socket
 int delete_mc2_socket(void) {
     D_006B9640.x24--;
+    /* Last user gone: close the connection if the library opened it, and clear the record. */
     if (D_006B9640.x24 <= 0) {
         if (D_006B9640.x4 != -1) {
             sceMc2DeleteSocket(D_006B9640.x20);

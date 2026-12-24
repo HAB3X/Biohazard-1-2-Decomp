@@ -12,14 +12,15 @@ extern int D_0048B374;
 extern int sceSifBindRpc(Cd27C328* cd, unsigned int id, int mode);
 extern int sceSifCheckStatRpc(Cd27C328* cd);
 
-/* Connects to the network settings driver on the IOP, trying again until it is up. It does nothing when already
-   connected. Out: 0, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Connects to the network settings driver on the second processor. Only the first call does anything. Out: 0 when
+   connected, -1 when the request link failed.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027C328.c sceNetcnfifSetup
 int sceNetcnfifSetup(void) {
     int i;
     if (D_0048B374) return 0;
+    /* Ask to connect and wait for the reply. If the driver is not up yet, pause briefly and ask again. */
     while (1) {
         if (sceSifBindRpc(&D_00504080, 0x80001101, 1) < 0) return -1;
         while (sceSifCheckStatRpc(&D_00504080));

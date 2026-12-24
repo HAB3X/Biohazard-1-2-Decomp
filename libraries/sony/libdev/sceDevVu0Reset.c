@@ -10,8 +10,8 @@
 
 #include "sdk/libdev/libdev_internal.h"
 
-/* Resets the first vector unit (VU0) when it has stopped at a break, so it can be used again. Out: 1 when it is
-   usable (already fine, or reset), 0 when not.
+/* Resets the first vector unit (VU0) when it is in the middle of a program, so it can be used afresh. Out: 1 when
+   usable, 0 when it stays stopped at a debugging stop.
    Games: Both games.
    Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0Reset.c sceDevVu0Reset
@@ -19,6 +19,7 @@ int sceDevVu0Reset(void) {
     unsigned int s;
     int ret = 0;
 
+    /* Idle or stopped by force: usable as it is. At a "D" or "T" stop: left alone. Running: reset it. */
     switch (sceDevVu0GetStat()) {
     case 0:
     case 3:

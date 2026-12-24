@@ -11,7 +11,7 @@ typedef struct { char pad[0x14]; int f14; int f18; int f1c; char pad2[0x18]; } E
 extern E223278* D_00322784;
 
 /* Sets how a held key repeats on one keyboard. In: `i`, which keyboard; `a`, how long before the first repeat; `b`,
-   the time between repeats. Out: 0, or -11 / -12 for a negative time.
+   the gap between repeats (both counted in TV pictures). Out: 0, -11 or -12 for a negative time.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_3.c sceUsbKbSetRepeat

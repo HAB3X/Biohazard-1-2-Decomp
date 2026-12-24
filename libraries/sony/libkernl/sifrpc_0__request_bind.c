@@ -21,8 +21,9 @@ sceSifServeData *_search_svdata(unsigned int sid, sceSifRpcState *state);
 
 int _alarm_bind(int id, int scheduled, int actual, void *arg);
 
-/* The IOP asks to bind to an EE server: answer with the server, retrying from an alarm while the
- * send fails.
+/* Runs when the second processor asks to connect to a service the main processor offers. Replies with the service's
+   details, or with "no such service".
+   In: `bind`, the message; `state`, the link's record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_bind
@@ -30,10 +31,13 @@ void _request_bind(sceSifRpcBindPkt *bind, sceSifRpcState *state)  {
     sceSifRpcRendPkt *rend;
     sceSifServeData *serve;
 
+    /* Step 1. Take a spare reply message and address it to the asker. */
     rend = _sceRpcGetFPacket(state);
     rend->pkt_addr = (unsigned int)bind->rpch.pkt_addr;
     rend->client = (unsigned int)bind->req.client;
     rend->cid = SIF_CMD_RPC_BIND;
+    /* Step 2. Look the service up by number and fill in the reply: the service and its work area, or zeros when it
+       does not exist. */
     serve = _search_svdata(bind->req.sid, state);
     if (serve == 0) {
         rend->req.bind.serve = 0;
@@ -42,6 +46,7 @@ void _request_bind(sceSifRpcBindPkt *bind, sceSifRpcState *state)  {
         rend->req.bind.serve = serve;
         rend->req.bind.buff = serve->buff;
     }
+    /* Step 3. Send the reply. If the link is full, set an alarm to try again shortly. */
     if (!isceSifSendCmd(SIF_CMD_RPC_END, rend, SIF_CMD_PACKET_SIZE, 0, 0, 0)) {
         iSetTimerAlarm(RETRY_CLOCK, _alarm_bind, rend);
     }

@@ -16,14 +16,15 @@ extern unsigned int D_00211F60[4];
 
 extern char D_004FBB88;
 
-/* Starts the controller library (libpad2): it marks itself started and clears its record of all 16 possible
-   controller connections. The game calls it once at start-up. `mode` is not used. Out: 1.
+/* Starts the controller library. The game calls it once at start-up, before it opens any controller. In: `mode` is not
+   used. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B1F0.c scePad2Init
 int scePad2Init(int mode)  {
     char *var_a0;
 
+    /* Mark the library started, and clear its records of all 16 possible controller connections. */
     (*(int*)D_00211F60) = 1;
     var_a0 = &D_004FBB88;
     do {

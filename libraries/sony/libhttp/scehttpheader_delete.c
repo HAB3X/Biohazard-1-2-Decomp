@@ -1,14 +1,14 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpheader_delete.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpheader.c). Doubly linked lists of HTTP header (name, value) pairs.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/scehttp_2.h"
 
 /* Removes and frees every node whose name matches (case-insensitive).
    Returns the new head. */
 /* Takes a header out of its list and frees it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c delete
 void delete (struct sceHTTPHeaderList *node) {
@@ -24,7 +24,7 @@ void delete (struct sceHTTPHeaderList *node) {
 }
 
 /* Removes every header with the given name from a header list. Out: the list's new first entry.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPLibDelHeaderByName
 struct sceHTTPHeaderList *sceHTTPLibDelHeaderByName(struct sceHTTPHeaderList *list, const char *name) {

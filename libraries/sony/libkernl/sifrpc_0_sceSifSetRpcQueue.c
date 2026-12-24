@@ -15,8 +15,8 @@
 
 extern sceSifRpcState _data_table;
 
-/* Sets up an empty service queue owned by a thread and adds it to the list of queues. In: `queue`; `key`, the thread
-   to wake when a request arrives.
+/* Sets up an empty waiting line for requests from the second processor and adds it to the link's list of lines.
+   In: `queue`, the line; `key`, the job to wake when a request arrives.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifSetRpcQueue
@@ -24,12 +24,14 @@ void sceSifSetRpcQueue(sceSifQueueData *queue, int key)  {
     sceSifQueueData *last;
 
     DIntr();
+    /* Step 1. Empty the line. Interruptions are off meanwhile. */
     queue->key = key;
     queue->active = 0;
     queue->link = 0;
     queue->start = 0;
     queue->end = 0;
     queue->next = 0;
+    /* Step 2. Add it to the end of the list of lines. */
     if (_data_table.active_queue == 0) {
         _data_table.active_queue = queue;
     } else {

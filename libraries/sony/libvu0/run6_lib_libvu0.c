@@ -8,7 +8,8 @@
 
 extern u128 D_00211F30[2];
 
-/* v0 = m0 * v1.
+/* Moves one position or direction by a matrix: the basic step of placing a model's corner in the world or on the
+   screen. In: `v0`, the result; `m0`, the matrix; `v1`, the position. Written in assembly for the maths co-processor.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ApplyMatrix(f32 *v0, f32 (*m0)[4], f32 *v1) {
@@ -31,7 +32,8 @@ void sceVu0ApplyMatrix(f32 *v0, f32 (*m0)[4], f32 *v1) {
     }
 }
 
-/* m0 = m1 * m2.
+/* Combines two matrices into one that does the work of both in turn. In: `m0`, the result; `m1`, `m2`, the two.
+   Written in assembly for the maths co-processor.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]) {
@@ -62,7 +64,8 @@ void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]) {
     }
 }
 
-/* v0 = v1 x v2 (w cleared).
+/* Works out the direction at right angles to two given directions (the "cross product"). The game uses it to find
+   which way a surface faces. In: `v0`, the result; `v1`, `v2`, the two directions.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0OuterProduct(f32 *v0, f32 *v1, f32 *v2) {
@@ -81,7 +84,8 @@ void sceVu0OuterProduct(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* The dot product of the xyz of v0 and v1.
+/* Works out how far two directions agree (the "dot product"): large when they point the same way, zero at right
+   angles, negative when opposed. Lighting uses it. In: `v0`, `v1`. Out: the number.
    Games: Both games.
    Versions: Japanese. */
 f32 sceVu0InnerProduct(f32 *v0, f32 *v1) {
@@ -104,7 +108,7 @@ f32 sceVu0InnerProduct(f32 *v0, f32 *v1) {
     return ret;
 }
 
-/* v0 = v1 scaled to unit length (w cleared).
+/* Scales a direction to be exactly one unit long, keeping where it points. In: `v0`, the result; `v1`, the direction.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0Normalize(f32 *v0, f32 *v1) {
@@ -132,7 +136,7 @@ void sceVu0Normalize(f32 *v0, f32 *v1) {
     }
 }
 
-/* m0 = transpose of m1.
+/* Swaps a matrix's rows and columns. In: `m0`, the result; `m1`, the matrix.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0TransposeMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
@@ -161,7 +165,8 @@ void sceVu0TransposeMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* m0 = inverse of m1, a rotation and translation matrix: the rotation transposed, the translation turned back.
+/* Works out the matrix that undoes a turn-and-move matrix. The game uses it to go from the world to a camera's or a
+   model's own view. In: `m0`, the result; `m1`, the matrix.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0InversMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
@@ -200,7 +205,7 @@ void sceVu0InversMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* v0 = v1 / q.
+/* Divides all four numbers of a position or direction by one number. In: `v0`, the result; `v1`; `q`, the divisor.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0DivVector(f32 *v0, f32 *v1, f32 q) {
@@ -220,7 +225,8 @@ void sceVu0DivVector(f32 *v0, f32 *v1, f32 q) {
     }
 }
 
-/* The xyz of v0 = v1 / q.
+/* Divides the first three numbers (x, y, z) of a position or direction by one number. In: `v0`, the result; `v1`; `q`,
+   the divisor.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0DivVectorXYZ(f32 *v0, f32 *v1, f32 q) {
@@ -240,7 +246,8 @@ void sceVu0DivVectorXYZ(f32 *v0, f32 *v1, f32 q) {
     }
 }
 
-/* v0 = v1 * t + v2 * (1 - t).
+/* Finds a point part-way between two points. In: `v0`, the result; `v1`, `v2`, the two points; `t`, how much of `v1`
+   to take, from 0 (all `v2`) to 1 (all `v1`).
    Games: Both games.
    Versions: Japanese. */
 void sceVu0InterVector(f32 *v0, f32 *v1, f32 *v2, f32 t) {
@@ -262,7 +269,7 @@ void sceVu0InterVector(f32 *v0, f32 *v1, f32 *v2, f32 t) {
     }
 }
 
-/* v0 = v1 + v2.
+/* Adds two positions or directions, number by number. In: `v0`, the result; `v1`, `v2`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2) {
@@ -279,7 +286,8 @@ void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* v0 = v1 - v2.
+/* Subtracts one position or direction from another, number by number. The result is the direction and distance from
+   the second to the first. In: `v0`, the result; `v1`, `v2`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0SubVector(f32 *v0, f32 *v1, f32 *v2) {
@@ -296,7 +304,8 @@ void sceVu0SubVector(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* v0 = v1 * v2.
+/* Multiplies two sets of four numbers, number by number. Used to tint one colour by another. In: `v0`, the result;
+   `v1`, `v2`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0MulVector(f32 *v0, f32 *v1, f32 *v2) {
@@ -313,7 +322,7 @@ void sceVu0MulVector(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* v0 = v1 * s.
+/* Multiplies all four numbers of a position or direction by one number. In: `v0`, the result; `v1`; `s`, the number.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ScaleVector(f32 *v0, f32 *v1, f32 s) {
@@ -331,7 +340,8 @@ void sceVu0ScaleVector(f32 *v0, f32 *v1, f32 s) {
     }
 }
 
-/* m0 = m1 moved by tv.
+/* Adds a move to a matrix: what it places ends up shifted by `tv`. In: `m0`, the result; `m1`, the matrix; `tv`, the
+   shift.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0TransMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 *tv) {
@@ -354,7 +364,7 @@ void sceVu0TransMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 *tv) {
     }
 }
 
-/* v0 = v1.
+/* Copies the four numbers of a position or direction. In: `v0`, to; `v1`, from.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0CopyVector(f32 *v0, f32 *v1) {
@@ -369,7 +379,7 @@ void sceVu0CopyVector(f32 *v0, f32 *v1) {
     }
 }
 
-/* m0 = m1.
+/* Copies a matrix (16 numbers). In: `m0`, to; `m1`, from.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0CopyMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
@@ -390,7 +400,8 @@ void sceVu0CopyMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* Converts v1 from floats to fixed point with 4 fraction bits into v0.
+/* Turns four decimal numbers into whole numbers that keep four binary places of fraction, the form the graphics chip
+   wants for screen positions. In: `v0`, the result; `v1`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0FTOI4Vector(s32 *v0, f32 *v1) {
@@ -406,7 +417,7 @@ void sceVu0FTOI4Vector(s32 *v0, f32 *v1) {
     }
 }
 
-/* Converts v1 from floats to integers into v0.
+/* Turns four decimal numbers into whole numbers, dropping the fraction. In: `v0`, the result; `v1`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0FTOI0Vector(s32 *v0, f32 *v1) {
@@ -422,7 +433,8 @@ void sceVu0FTOI0Vector(s32 *v0, f32 *v1) {
     }
 }
 
-/* Converts v1 from fixed point with 4 fraction bits to floats into v0.
+/* Turns four whole numbers that hold four binary places of fraction back into decimal numbers. In: `v0`, the result;
+   `v1`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ITOF4Vector(f32 *v0, s32 *v1) {
@@ -438,7 +450,7 @@ void sceVu0ITOF4Vector(f32 *v0, s32 *v1) {
     }
 }
 
-/* Converts v1 from integers to floats into v0.
+/* Turns four whole numbers into decimal numbers. In: `v0`, the result; `v1`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ITOF0Vector(f32 *v0, s32 *v1) {
@@ -454,7 +466,8 @@ void sceVu0ITOF0Vector(f32 *v0, s32 *v1) {
     }
 }
 
-/* m0 = the identity matrix.
+/* Fills a matrix with the "no change" values: a position moved by it stays where it is. The starting point for
+   building any other matrix. In: `m0`, the matrix.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0UnitMatrix(f32 (*m0)[4]) {
@@ -476,7 +489,7 @@ void sceVu0UnitMatrix(f32 (*m0)[4]) {
     }
 }
 
-/* m0 = m1 rotated by r radians about the Z axis.
+/* Turns a matrix about the z axis. In: `m0`, the result; `m1`, the matrix; `r`, the angle in radians.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotMatrixZ(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
@@ -535,7 +548,7 @@ void sceVu0RotMatrixZ(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* m0 = m1 rotated by r radians about the X axis.
+/* Turns a matrix about the x axis. In: `m0`, the result; `m1`, the matrix; `r`, the angle in radians.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotMatrixX(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
@@ -595,7 +608,8 @@ void sceVu0RotMatrixX(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* m0 = m1 rotated by r radians about the Y axis.
+/* Turns a matrix about the y axis (the upright one), as when a character turns on the spot. In: `m0`, the result;
+   `m1`, the matrix; `r`, the angle in radians.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotMatrixY(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
@@ -655,7 +669,8 @@ void sceVu0RotMatrixY(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* v0 = v1 with each element held between min and max.
+/* Holds each of four numbers between a lowest and a highest value. Used to keep colours in range. In: `v0`, the
+   result; `v1`; `min`, `max`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ClampVector(f32 *v0, f32 *v1, f32 min, f32 max) {
@@ -676,7 +691,9 @@ void sceVu0ClampVector(f32 *v0, f32 *v1, f32 min, f32 max) {
     }
 }
 
-/* Projects n points of v1 through m0 into screen coordinates; mode picks an integer z and w.
+/* Works out where a list of points appears on the screen: each is moved by the matrix and divided by its distance, so
+   far things come out smaller. In: `v0`, the screen positions; `m0`, the matrix; `v1`, `n`, the points; `mode`, how
+   depth is written.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotTransPersN(s32 (*v0)[4], f32 (*m0)[4], f32 (*v1)[4], s32 n, s32 mode) {
@@ -713,7 +730,8 @@ void sceVu0RotTransPersN(s32 (*v0)[4], f32 (*m0)[4], f32 (*v1)[4], s32 n, s32 mo
     }
 }
 
-/* Projects the point v1 through m0 into screen coordinates; mode picks an integer z and w.
+/* Works out where one point appears on the screen: it is moved by the matrix and divided by its distance. In: `v0`,
+   the screen position; `m0`, the matrix; `v1`, the point; `mode`, how depth is written.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotTransPers(s32 *v0, f32 (*m0)[4], f32 *v1, s32 mode) {
@@ -743,7 +761,8 @@ void sceVu0RotTransPers(s32 *v0, f32 (*m0)[4], f32 *v1, s32 mode) {
     }
 }
 
-/* The xyz of v0 = v1 * t + v2 * (1 - t); w comes from v1.
+/* Finds a point part-way between two points, for the first three numbers (x, y, z); the fourth comes from `v1`. In:
+   `v0`, the result; `v1`, `v2`; `t`, how much of `v1` to take, 0 to 1.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0InterVectorXYZ(f32 *v0, f32 *v1, f32 *v2, f32 t) {
@@ -766,7 +785,8 @@ void sceVu0InterVectorXYZ(f32 *v0, f32 *v1, f32 *v2, f32 t) {
     }
 }
 
-/* The xyz of v0 = v1 * s.
+/* Multiplies the first three numbers (x, y, z) of a position or direction by one number. In: `v0`, the result; `v1`;
+   `s`.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ScaleVectorXYZ(f32 *v0, f32 *v1, f32 s) {
@@ -784,7 +804,8 @@ void sceVu0ScaleVectorXYZ(f32 *v0, f32 *v1, f32 s) {
     }
 }
 
-/* Non-zero when the point v0 lies outside the 4096 x 4096 screen space.
+/* Says whether a screen position lies outside the area the graphics chip can draw in. In: `v0`, the position. Out:
+   non-zero when outside.
    Games: Both games.
    Versions: Japanese. */
 s32 sceVu0ClipScreen(f32 *v0) {
@@ -815,7 +836,8 @@ s32 sceVu0ClipScreen(f32 *v0) {
     return flags;
 }
 
-/* Non-zero when any of the three points lies outside the 4096 x 4096 screen space.
+/* Says whether any of a triangle's three corners lies outside the area the graphics chip can draw in. In: the three
+   positions. Out: non-zero when one is outside.
    Games: Both games.
    Versions: Japanese. */
 s32 sceVu0ClipScreen3(f32 *v0, f32 *v1, f32 *v2) {
@@ -852,18 +874,24 @@ s32 sceVu0ClipScreen3(f32 *v0, f32 *v1, f32 *v2) {
     return flags;
 }
 
-/* Stops VU1's microprogram and clears VIF1, then feeds VIF1 the two quadwords that reset it.
+/* Resets the first vector unit (VU0) and the unit that feeds it (VIF0), and loads VIF0's start-up settings. The game
+   calls it once at start-up.
    Games: Both games.
    Versions: Japanese. */
 void sceVpu0Reset(void) {
+    /* Step 1. Interruptions off. */
     s32 ie = DIntr();
 
+    /* Step 2. Clear VIF0's mark and fault settings and reset it. */
     *(volatile u32 *)0x10003830 = 0;
     *(volatile u32 *)0x10003820 = 0;
     *(volatile u32 *)0x10003810 = 1;
+    /* Step 3. Reset VU0. This needs an instruction C cannot write. */
     __asm__ __volatile__("cfc2 $8,$vi28\n\tori $8,$8,0x2\n\tctc2 $8,$vi28\n\tsync.p" : : : "$8");
+    /* Step 4. Feed VIF0 its two rows of start-up settings. */
     *(volatile u128 *)0x10004000 = D_00211F30[0];
     *(volatile u128 *)0x10004000 = D_00211F30[1];
+    /* Step 5. Allow interruptions again. */
     if (ie) {
         EIntr();
     }

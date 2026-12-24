@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah.c
 /*
@@ -125,7 +125,7 @@ int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *choose
  * goes straight to the feedback mode. Otherwise a short input is only buffered; a longer one first
  * completes the buffered block, then processes the whole blocks and buffers the rest. The feedback
  * mode gets the methods and state of the block cipher.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
@@ -200,7 +200,7 @@ int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
 
 /* Final dispatches on the padding type (0 none, 1 pad, 2 stream) and hands the methods and state of
  * the block cipher to AHChooseFeedbackUpdate/Final.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
@@ -244,7 +244,7 @@ int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned
 
 /* The mirror of EncryptUpdate, except that it keeps the last block of ciphertext buffered for
  * Final, which removes the padding.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
@@ -322,7 +322,7 @@ int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
 
 /* The mirror of EncryptFinal: with padding type 1 it decrypts the last block and removes the
  * padding, checking that the last N bytes all hold N.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)

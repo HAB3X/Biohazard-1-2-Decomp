@@ -4,7 +4,7 @@
    BN_mod_inverse: the inverse of a modulo n by the extended Euclidean algorithm, using six of the context's scratch
    numbers; returns 0 when a and n are not coprime.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA3E40.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 typedef struct bignum_st {
     unsigned long *d;

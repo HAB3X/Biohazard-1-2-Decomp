@@ -10,7 +10,8 @@
 
 typedef unsigned int u_int;
 
-/* Looks up which memory-map entry covers an address; the form for interrupt handlers.
+/* Looks up which entry of the processor's memory map covers an address. Form for signal handlers. One built-in
+   request, written in assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c iProbeTLBEntry

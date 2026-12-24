@@ -10,7 +10,7 @@
 typedef struct { int w[5]; } S4020;
 extern S4020 D_004E1DB8;
 
-/* Copies the DMA settings now in use to the caller. In and out: `d`, where to put them.
+/* Gives a copy of the fast memory copiers' general settings now in use. In and out: `d`, where to put them.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104020.c sceDmaGetEnv
@@ -22,7 +22,7 @@ S4020* sceDmaGetEnv(S4020* d) {
 #include "libgcc/types_7.h"
 
 
-/* Sets the "stall address": the point in memory a DMA copy must not pass, used when one channel reads what another
+/* Sets the "stall address": the point in memory a copy must not pass. It is used when one channel reads what another
    is still writing. In: `a0`, the new address. Out: the old one.
    Games: Both games.
    Versions: Japanese. */

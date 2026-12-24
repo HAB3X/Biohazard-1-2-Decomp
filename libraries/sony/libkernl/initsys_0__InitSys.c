@@ -15,18 +15,24 @@ void supplement_crt0(void);
 
 void InitSystemCallTableAddress(void);
 
-/* Sets up the system before the game's own code starts: the library's locks, the system-call table, alarms and
-   timers, threads, and the hooks for restarting the IOP. The start-up code calls it once.
+/* Gets the console's services ready before any of the game's own code runs. The start-up code calls it once.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c _InitSys
 void _InitSys(void)  {
+    /* The C library's locks. */
     supplement_crt0();
+    /* Find the built-in program's table of requests. */
     InitSystemCallTableAddress();
+    /* Repairs to the built-in alarm routines, on consoles that need them. */
     InitAlarm();
+    /* The stopwatch service, at its slowest tick, and the master clock. */
     InitTimer(TIMER_CLOCK_BUSCLK_256);
     StartTimerSystemTime();
+    /* The helper job for signal handlers. */
     InitThread();
+    /* Repairs to "run another program", on consoles that need them; the memory-map functions; and the list of things
+       to tell when the second processor restarts. */
     InitExecPS2();
     InitTLBFunctions();
     sceSifInitRebootNotify();

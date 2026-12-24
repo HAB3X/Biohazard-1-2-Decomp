@@ -20,14 +20,19 @@ typedef struct Alarm {
 
 extern Alarm *freeAlarms;
 
-/* The counter's handler: calls the callback with the alarm's id, and frees the alarm (returning -1,
- * which stops the counter's handler) when the callback returns 0.
+/* Runs when an alarm's time is up. It calls the function that was given when the alarm was set.
+   In: `counter`, the alarm's stopwatch; `schedule`, when it was due; `actual`, when it rang; `alarm`, the alarm's
+   record.
+   Out: what the stopwatch service should do next. -1: the alarm is finished and its stopwatch can go back. Any other
+   number: ring again after that many ticks.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c AlarmHandler
 int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm)  {
     int next;
+    /* Step 1. Call the alarm's function. */
     next = alarm->callback(ALARM_ID(alarm, counter), schedule, actual, alarm->arg);
+    /* Step 2. It answered 0, "do not ring again": put the alarm's record back on the free list. */
     if (next == 0) {
         alarm->next = freeAlarms;
         freeAlarms = alarm;

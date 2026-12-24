@@ -39,7 +39,7 @@ extern struct stat {
 
 extern int ttyinit;
 
-/* Makes the debug text output set itself up again on next use, as needed after the IOP has been restarted.
+/* Makes the debug text output set itself up again on next use. Needed after the second processor is restarted.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c sceResetttyinit
@@ -47,13 +47,16 @@ void sceResetttyinit(void)  {
     ttyinit = 0;
 }
 
-/* The C library's "write to a file" for the standard output: text goes to the developer's debug console. Any other
-   file number fails with -1.
+/* The C library's "write to a file". On this console only the standard output and error output exist, and their text
+   goes to the developer's debug screen; a player never sees it. In: `fd`, the file number; `buf`, `size`, the text.
+   Out: how many characters went, or -1 for any other file or when the debug channel cannot be opened.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c write
 int write(int fd, void *buf, int size)  {
+    /* Only file numbers 1 and 2 (output and errors) are accepted. */
     if ((unsigned int)(fd - STDOUT) < 2) {
+        /* Open the debug channel on first use. */
         if (ttyinit == 0) {
             if (sceTtyInit() == 0) goto err;
             ttyinit = 1;
@@ -64,13 +67,16 @@ err:
     return -1;
 }
 
-/* The C library's "read from a file" for the standard input: it reads from the developer's debug console. Any other
-   file number fails with -1.
+/* The C library's "read from a file". Only the standard input exists, and it reads what a developer types on the debug
+   screen. In: `fd`, the file number; `buf`, `size`, where to put the text. Out: how many characters came, or -1 for
+   any other file.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c read
 int read(int fd, void *buf, int size)  {
+    /* Only file number 0 (input) is accepted. */
     if (fd == STDIN) {
+        /* Open the debug channel on first use. */
         if (ttyinit == 0) {
             if (sceTtyInit() == 0) goto err;
             ttyinit = 1;
@@ -81,7 +87,8 @@ err:
     return -1;
 }
 
-/* The C library's "open a file", which this console's library does not support here: it always fails with -1.
+/* The C library's "open a file". Not supported through this route on the console: it always fails with -1 and sets the
+   error number to "input/output error". The game opens files with sceOpen.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c open
@@ -90,7 +97,7 @@ int open(void)  {
     return -1;
 }
 
-/* The C library's "close a file", not supported here: always -1.
+/* The C library's "close a file". Not supported through this route: always -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c close
@@ -98,7 +105,7 @@ int close(int fd)  {
     return -1;
 }
 
-/* The C library's device command, not supported here: always -1.
+/* The C library's device command. Not supported through this route: always -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c ioctl
@@ -106,7 +113,7 @@ int ioctl(void)  {
     return -1;
 }
 
-/* The C library's "move in a file", not supported here: always -1.
+/* The C library's "move in a file". Not supported through this route: always -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c lseek
@@ -114,7 +121,8 @@ int lseek(int fd, int offset, int whence)  {
     return -1;
 }
 
-/* Says every file is a terminal (returns 1), since the only files the C library has here are the debug console.
+/* Tells the C library that every file is a screen, not a disk file (always 1). True here, since its only files are the
+   debug screen.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c isatty
@@ -122,8 +130,8 @@ int isatty(int fd)  {
     return 1;
 }
 
-/* Reports every file as a character device with no block size, which makes the C library write text out without
-   holding it back.
+/* Tells the C library what kind of file it has: always a screen-like device with no block size. That makes the library
+   send text out at once and not hold it back. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c fstat
@@ -133,7 +141,7 @@ int fstat(int fd, struct stat *st)  {
     return 0;
 }
 
-/* Gives the program's process number; there is only one program, so it is always 1.
+/* Gives the program's number. The console runs one program, so it is always 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c getpid
@@ -141,7 +149,8 @@ int getpid(void)  {
     return 1;
 }
 
-/* signalling the process itself exits
+/* The C library's "send a signal to a program". The only program is this one (number 1), and signalling it ends it.
+   In: `pid`, the program; `sig`, the signal, used as the exit code. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c kill
@@ -152,7 +161,8 @@ int kill(int pid, int sig)  {
     return 0;
 }
 
-/* The C library's "get a file's details", not supported here: always -1.
+/* The C library's "get a file's details". Not supported through this route: always -1, with the error number set to
+   "input/output error".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c stat_glue
@@ -161,7 +171,8 @@ int stat_glue(void)  {
     return -1;
 }
 
-/* The C library's "delete a file", not supported here: always -1.
+/* The C library's "delete a file". Not supported through this route: always -1, with the error number set to
+   "input/output error".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c unlink

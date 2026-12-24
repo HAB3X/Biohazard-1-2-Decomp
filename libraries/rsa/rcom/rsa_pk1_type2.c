@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rsa_pk1_type2.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_pk1_type2.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/r_rand.h"
 
@@ -10,7 +10,7 @@
  */
 /* PKCS #1 block type 2 (00 02, nonzero random bytes, 00, message), for encryption. A random byte
  * that comes out 0 is drawn again.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_type2.c rsa_padding_add_pkcs1_type_2
 int rsa_padding_add_pkcs1_type_2(void *rng, unsigned char *to, int tlen, unsigned char *from, int flen, int flags) {
@@ -48,7 +48,7 @@ int rsa_padding_add_pkcs1_type_2(void *rng, unsigned char *to, int tlen, unsigne
 
 /* Checks a block of type 2: the separator 0 must come after at least 8 padding bytes and before
  * the end.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_type2.c rsa_padding_check_pkcs1_type_2
 int rsa_padding_check_pkcs1_type_2(unsigned char *to, int *outlen, unsigned char *from, int flen, int num, int flags) {

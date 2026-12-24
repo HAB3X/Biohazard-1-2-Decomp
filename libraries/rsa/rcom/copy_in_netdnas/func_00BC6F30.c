@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6F30.c */
 /* netdnas: DER-encodes an RSA public key: returns the length, writing the bytes when a buffer is given, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -9,7 +9,7 @@ extern s32 func_006EF8D8(void *eitems, u8 *output, u64 *written, u64 capacity); 
 
 /* likely: i2d_RSAPublicKey (high; same instructions as nethttp's i2d_RSAPublicKey; name held: already a symbol of
    the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC6F30.c func_00BC6F30
 s32 func_006F6EE8(SslcRsa *rsa, u8 **output) {

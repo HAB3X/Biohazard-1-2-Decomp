@@ -14,8 +14,8 @@ extern u8 *D_00322818;
 extern char D_011FEF00[];
 
 
-/* Copies a 7-byte answer that came back from the keyboard driver into the library's own memory, unless the answer is
-   marked as failed. Out: 0 when copied, -1 when the answer was a failure.
+/* Copies a 7-byte answer from the keyboard driver into the library's own memory, unless the answer is marked as
+   failed. Out: 0 when copied, -1 when the answer is a failure.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_00198768.c func_00198768
@@ -27,9 +27,11 @@ s32 func_00198768(void) {
 
     var_a0 = ((void *)D_011FEF00);
     var_v1 = D_00322818;
+    /* A non-zero seventh byte marks a failed answer. */
     if (M2C_FIELD(((void *)D_011FEF00), u8 *, 6) != 0) {
         return -1;
     }
+    /* Copy the seven bytes. */
     var_a1 = 6;
     do {
         temp_v0 = *var_a0;

@@ -20,7 +20,7 @@
 #include "sdk/libkernl/libkernl_internal_2.h"
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
-/* Switches on one source of interrupts. This is the form for use inside an interrupt handler.
+/* Switches on one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
@@ -30,7 +30,7 @@ int iEnableIntc(int cause)  {
     return r;
 }
 
-/* Switches off one source of interrupts. This is the form for use inside an interrupt handler.
+/* Switches off one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc
@@ -40,8 +40,8 @@ int iDisableIntc(int cause)  {
     return r;
 }
 
-/* Switches on the "copy finished" interrupt of one DMA channel. This is the form for use inside an interrupt
-   handler.
+/* Switches on the "copy finished" signal of one of the console's fast memory copiers (DMA channels). Form for signal
+   handlers. In: `channel`. Out: the console's answer.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableDmac
@@ -51,8 +51,8 @@ int iEnableDmac(int channel)  {
     return r;
 }
 
-/* Switches off the "copy finished" interrupt of one DMA channel. This is the form for use inside an interrupt
-   handler.
+/* Switches off the "copy finished" signal of one of the console's fast memory copiers (DMA channels). Form for signal
+   handlers. In: `channel`. Out: the console's answer.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableDmac

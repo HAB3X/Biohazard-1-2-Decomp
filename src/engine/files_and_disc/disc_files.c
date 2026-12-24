@@ -37,8 +37,10 @@ extern char gDiscPrefix[];   /* "cdrom0:\\" */
 extern char gDiscFileVersion[];   /* ";1" */
 /* The file functions of the Capcom library (the same order and sizes as in Monster Hunter's symbol list). */
 
-/* Does nothing with the path (the file calls below make it before opening a file).
-   Both games. */
+/* empty_hook_before_file_open: does nothing. Each function below that opens a file on the disc first hands the
+   file's name to this function, which is empty. Nothing shows what it did before the game was finished.
+   Games: Both games.
+   Versions: Japanese. */
 void empty_hook_before_file_open(char *path) {
 }
 

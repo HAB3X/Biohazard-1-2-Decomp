@@ -10,9 +10,8 @@
 #include "sdk/libkernl/eeregs.h"
 #include "sdk/libkernl/libkernl_internal_2.h"
 
-/* An EE syscall leaf (`addiu $3,$zero,NUM; syscall 0`, the `jr $31; nop`
-   from gcc's epilogue) that takes an argument and returns the kernel's $v0:
-   syscall 91 is GetEntryAddress(num).
+/* Asks the console's built-in program for the routine behind one of its numbered requests (built-in request 91). In:
+   `num`, the request's number. Out: the routine's address.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c GetEntryAddress

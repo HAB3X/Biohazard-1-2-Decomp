@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_crt.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_crt.c).
    pk_rsa_crt_sslc: the RSA private operation by the Chinese remainder theorem over the key's factors.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
@@ -11,7 +11,7 @@
  * gives result directly; for each next one the product of the previous moduli (bnAcc), m_i =
  * base^d_i mod p_i, the Garner correction with the CRT coefficient, accumulated into result. */
 /* @bug: when BN_CTX_new fails, the cleanup wipes three numbers that were never initialised.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_crt.c pk_rsa_crt_sslc
 int pk_rsa_crt_sslc(BIGNUM *result, BIGNUM *base, RsaImpl *rsa) {

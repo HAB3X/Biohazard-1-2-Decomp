@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > pk_default_dh.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pk_default_dh.c).
    DH_new and DH_set_default_meth: new objects take the method the installed hook returns.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define dh_default_meth_hook D_00716780

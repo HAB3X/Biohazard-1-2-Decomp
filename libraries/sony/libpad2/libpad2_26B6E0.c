@@ -21,9 +21,9 @@ typedef struct {
 extern Dev_b6e0 D_004FBB88[];
 
 
-/* Picks one button's value out of the data scePad2Read returned. In: `dev`, the connection; `data`, the data; `idx`,
-   which button. Out: for a plain button 1 when pressed and 0 when not (the controller sends 0 for pressed, so this
-   flips it); for a pressure button or stick its value from 0 to 255; -1 when the controller has no such button.
+/* Picks one button's value out of the data scePad2Read returned.
+   In: `dev`, the connection; `data`, the data; `idx`, which button. Out: for a plain button 1 when pressed and 0 when
+   not; for a pressure-sensitive button or a stick its value from 0 to 255; -1 when the controller has no such button.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B6E0.c scePad2GetButtonInfo
@@ -31,11 +31,14 @@ int scePad2GetButtonInfo(int dev, unsigned char *data, int idx) {
     Field_b6e0 e = D_004FBB88[dev].f[idx];
     unsigned char v;
 
+    /* The controller has this button. */
     if (e.valid != 0) {
         switch (e.nbits) {
+        /* A plain button takes one bit. The controller sends 0 for "pressed", so the answer is flipped. */
         case 1:
             if ((data[e.byte] >> e.shift) & 1) return 0;
             return 1;
+        /* A pressure button or stick takes eight bits, which may straddle two bytes. */
         case 8:
             v = data[e.byte] >> e.shift;
             if (e.shift != 0) {

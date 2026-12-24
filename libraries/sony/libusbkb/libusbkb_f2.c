@@ -51,8 +51,8 @@ typedef struct {
 
 extern UsbKbState data_001E41C0;
 
-/* Sets which kind of key codes a keyboard returns: -11 for a keyboard that does not exist, -12 for an unknown
-   kind, else 0.
+/* Chooses whether a keyboard's keys come back as raw key numbers or as characters. In: `no`, which keyboard; `type`, 0
+   or 1. Out: 0, -11 for no such keyboard, -12 for a bad type.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetCodeType

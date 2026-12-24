@@ -10,8 +10,8 @@
 #include "http/m2c.h"
 
 
-/* Turns an ordinary number from 0 to 99 into "binary-coded decimal", the form the console's clock uses, where each
-   decimal digit takes four bits (so 59 becomes 0x59). In: the number. Out: the coded form.
+/* Turns a number from 0 to 99 into "binary-coded decimal", the form the console's clock uses: each decimal digit takes
+   four bits, so 59 becomes 0x59. In: the number. Out: the coded form.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_001974E0.c func_001974E0
@@ -22,8 +22,8 @@ s32 func_001974E0(s32 arg0) {
     return (((temp_a0 / 10U) * 6) + temp_a0) & 0xFF;
 }
 
-/* Turns a binary-coded decimal value from the console's clock (each decimal digit in four bits, so 0x59 is 59)
-   back into an ordinary number.
+/* Turns a binary-coded decimal value from the console's clock (each decimal digit in four bits, so 0x59 is 59) back
+   into an ordinary number.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_003263E8.c frombcd

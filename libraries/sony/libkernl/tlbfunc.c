@@ -10,8 +10,8 @@
 
 typedef unsigned int u_int;
 
-/* Asks the kernel to enlarge the scratchpad (a small area of very fast memory inside the processor). One system
-   call.
+/* Asks the console's built-in program to enlarge the scratchpad, a small area of very fast memory inside the
+   processor. One built-in request (number 89), written in assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c ExpandScratchPad

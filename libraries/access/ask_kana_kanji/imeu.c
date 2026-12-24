@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
@@ -51,7 +51,7 @@ u8 rmtype[256] = {
 };
 
 /* Returns the priority of a candidate of clause b: the clause's points, or v and 1000 more when v is not 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248A80
 u16 kh_priority(BS *b, int v) {
@@ -63,7 +63,7 @@ u16 kh_priority(BS *b, int v) {
 }
 
 /* True for a digit or a letter.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248AB0
 int is_alphanum(int c) {
@@ -71,7 +71,7 @@ int is_alphanum(int c) {
 }
 
 /* True for a digit.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248AD0
 int is_num(int c) {
@@ -79,7 +79,7 @@ int is_num(int c) {
 }
 
 /* True for a letter.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248AF0
 int is_alpha(int c) {
@@ -87,7 +87,7 @@ int is_alpha(int c) {
 }
 
 /* True for a bracket.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248B10
 int is_paren(int c) {

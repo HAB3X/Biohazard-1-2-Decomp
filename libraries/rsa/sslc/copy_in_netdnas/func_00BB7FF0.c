@@ -4,7 +4,7 @@
    (data, short name, long name, number). Returns its number, or 0. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00757B70 f2_D_00743970
@@ -28,7 +28,7 @@ extern ASN1_OBJECT *func_006E89B8(ASN1_OBJECT *o); /* likely OBJ_dup */
 
 /* @bug: when func_006E89B8 fails, the error path frees the four entries of ao before any has been set. */
 /* likely: OBJ_add_object (high; SSLeay's obj_dat.c function, including that error path)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0
 int func_006E7FE0(ASN1_OBJECT *obj) {

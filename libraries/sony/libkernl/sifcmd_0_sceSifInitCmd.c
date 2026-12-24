@@ -49,15 +49,15 @@ void _set_sreg(sceSifCmdSRegData *packet, sceSifCmdState *state);
 
 void _change_addr(sceSifCmdChangeAddr *packet, sceSifCmdState *state);
 
-/* Starts the command link between the main processor and the IOP (the "SIF"): sets up the buffers and handler
-   tables, registers the built-in commands, switches on the link's interrupt, and tells the IOP where to send its
-   commands. It does nothing when already started.
+/* Starts the message link between the game's main processor and the second processor. Nothing on the disc, sound,
+   controller or network side works before this. Runs once at start-up; later calls do nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifInitCmd
 void sceSifInitCmd(void)  {
     int i;
 
+    /* Step 1. Already started: nothing to do. Interruptions are held off for the set-up. */
     DIntr();
     if (_cmd_init_check) {
         EIntr();
@@ -65,6 +65,8 @@ void sceSifInitCmd(void)  {
     }
     _cmd_init_check = 1;
     /* matching construct: permutation search — field store order */
+    /* Step 2. Fill in the link's record: where messages arrive, an empty table of functions for Sony's kinds, no table
+       yet for the game's kinds, and the shared status numbers. */
     _data_table.pktbuf = UNCACHED(_pckt_buffer);
     _data_table.unused = UNCACHED(_send_buffer);
     _data_table.sysCount = SIF_SYS_CMD_MAX;
@@ -73,6 +75,7 @@ void sceSifInitCmd(void)  {
     _data_table.userTable = 0;
     _data_table.userCount = 0;
     _data_table.sregs = soft_reg;
+    /* Step 3. Clear the table of functions and the 32 status numbers. */
     for (i = 0; i < SIF_SYS_CMD_MAX; i++) {
         _sys_buffer[i].func = 0;
         _sys_buffer[i].data = 0;
@@ -80,12 +83,16 @@ void sceSifInitCmd(void)  {
     for (i = 0; i < 32; i++) {
         soft_reg[i] = 0;
     }
+    /* Step 4. Register the two built-in kinds: "my arrival area moved" and "set a status number". */
     _sys_buffer[0].func = (sceSifCmdHandler)_change_addr;
     _sys_buffer[0].data = &_data_table;
     _sys_buffer[1].func = (sceSifCmdHandler)_set_sreg;
     _sys_buffer[1].data = &_data_table;
+    /* Step 5. Allow interruptions and empty the processor's fast copy of memory. */
     EIntr();
     FlushCache(0);
+    /* Step 6. Clear any old "message arrived" signal, start the receiving channel if it is not running, and listen for
+       the signal. */
     if (D_STAT & D_STAT_CIS_SIF0) {
         D_STAT = D_STAT_CIS_SIF0;
     }
@@ -94,12 +101,16 @@ void sceSifInitCmd(void)  {
     }
     sif0_handleid = AddDmacHandler(DMAC_SIF0, _sceSifCmdIntrHdlr, 0);
     EnableDmac(DMAC_SIF0);
+    /* Step 7. Ask where the other side's arrival area is. If it is known already, tell the other side where ours is
+       and finish. */
     _data_table.iopbuf = (void *)sceSifGetReg(SIF_SYSREG_SUBADDR);
     if (_data_table.iopbuf) {
         _csdata.iopbuf = _pckt_buffer;
         sceSifSendCmd(SIF_CMD_SYSTEM, &_csdata, sizeof(_csdata), 0, 0, 0);
         return;
     }
+    /* Step 8. Otherwise wait until the other side says it is ready, read its address, record both addresses in the
+       shared settings, and send the first message telling it where ours is. */
     while (!(sceSifGetReg(SIF_REG_SMFLAG) & SIF_STAT_CMDINIT));
     _data_table.iopbuf = (void *)sceSifGetReg(SIF_REG_SUBADDR);
     sceSifSetReg(SIF_SYSREG_SUBADDR, (unsigned int)_data_table.iopbuf);

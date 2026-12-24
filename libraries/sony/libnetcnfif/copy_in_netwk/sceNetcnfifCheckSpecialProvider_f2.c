@@ -17,12 +17,14 @@ extern int D_0048B370;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Checks a network settings file for a special provider (RPC 10).
+/* Asks the network settings driver whether a saved setting is for one of the internet providers that need special
+   handling. In: `name`, the settings file; `a1`, the kind; `name2`, the entry's name. Out: the request's result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CEB0.c sceNetcnfifCheckSpecialProvider
 int sceNetcnfifCheckSpecialProvider(const char *name, int a1, const char *name2) {
     McArg *p;
+    /* Fill in the request and send it as request 10. */
     sceNetcnfifInit();
     p = &D_005040C0;
     Libc_Strcpy__as_strcpy(p->name, name);

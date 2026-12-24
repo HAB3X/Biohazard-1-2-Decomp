@@ -20,9 +20,9 @@ extern s32 func_001AD6F8(void *);
 extern u8 D_005FEBF8[];
 
 
-/* Reads the console's version text from its built-in ROM and compares the number at its end with a fixed one. The
-   network set-up screens use it to tell newer consoles from older ones. Out: 1 for a newer console, 0 for an older
-   one, -1 when the ROM file could not be opened.
+/* Reads the console's version text from its built-in memory and compares the number at its end with a fixed one. The
+   network settings screens use it to tell newer consoles from older ones. Out: 1 for a newer console, 0 for an older
+   one, -1 when the text could not be opened.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/checkModelVersion.c checkModelVersion
@@ -33,10 +33,12 @@ s32 checkModelVersion(void) {
     u32 i;
     s8 c;
 
+    /* Step 1. Open the version text. */
     fd = func_001A0270(D_005FEBF8, 1);
     if (fd < 0) {
         return -1;
     }
+    /* Step 2. Read it one character at a time, up to 256, until its end. */
     i = 0;
     p = buf;
     while (i < 0x100) {
@@ -48,6 +50,7 @@ s32 checkModelVersion(void) {
         }
         i++;
     }
+    /* Step 3. Close it, read the last nine characters as a number, and compare with 20010608. */
     func_001A0500(fd);
     return 0x1315670 < func_001AD6F8(buf + (i - 9));
 }

@@ -9,9 +9,9 @@
 #define data_001D5F84 D_0023C484
 #include "sdk/libcdvd_3.h"
 
-/* Sets the function to run each time a disc command finishes. The game uses it to learn that a read is done without
-   waiting. In: `func`, the function. Out: the function that was set before, or 0 when the drive is busy and nothing
-   was changed.
+/* Sets the function to run each time a disc command finishes. With it the game learns that a read is done without
+   waiting for it. In: `func`, the function. Out: the function that was set before, or 0 when the drive is busy and
+   nothing was changed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libcdvd.c sceCdCallback
@@ -19,8 +19,10 @@ void *sceCdCallback(void (*func)(int))  {
 	void *old;
 	int oldi;
 
+	/* Step 1. Refuse while a command is running. */
 	if (sceCdSync(1) != 0)
 		return 0;
+	/* Step 2. With interruptions off, swap in the function and save the caller's data base register for the call. */
 	oldi = DIntr();
 	old = sceCdCbfunc;
 	sceCdCbfunc = func;

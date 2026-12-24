@@ -115,9 +115,8 @@ extern char D_00238D60[];
 
 extern char D_00238D78[];
 
-/* Starts the USB keyboard library. The game calls it once before the lobby's typing. It connects to the keyboard
-   driver on the IOP, makes the library's lock, sets up its interrupt handler, and asks how many keyboards can be
-   plugged in. In: `max`, where to put that number. Out: 0 when started, below 0 on failure.
+/* Starts the USB keyboard library. The game calls it once before the lobby's typing is used. In: `max`, where to put
+   how many keyboards can be plugged in. Out: 0 when started, -1 on any failure.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbInit
@@ -127,6 +126,7 @@ int sceUsbKbInit(int *max)  {
 	int result;
 	u_int i;
 
+	/* Step 1. Connect to the keyboard driver on the second processor, asking again after a short pause until it is up. */
 	sceSifInitRpc(0);
 	while (1) {
 		if (sceSifBindRpc(&data_001E4260, 0x80000211, 0) < 0) {
@@ -139,12 +139,15 @@ int sceUsbKbInit(int *max)  {
 		while (i--)
 			;
 	}
+	/* Step 2. Make the library's lock. */
 	sema.initCount = 1;
 	sema.maxCount = 1;
 	if ((data_001CE5D8 = CreateSema(&sema)) == -1) {
 		scePrintf(D_00238D78 /* "libusbkb : CreateSema Error\n" */);
 		return -1;
 	}
+	/* Step 3. Ask the driver how many keyboards it can handle, and wait for the answer. The number must be from 1 to 127.
+	   Any failure deletes the lock. */
 	if (sceUsbKbGetInfo(&info) != 0) {
 		DeleteSema(data_001CE5D8);
 		data_001CE5D8 = -1;
@@ -166,6 +169,8 @@ int sceUsbKbInit(int *max)  {
 		data_001CE5D8 = -1;
 		return -1;
 	}
+	/* Step 4. Remember the number and set every keyboard's record to its defaults: the library works the lights, keys
+	   come back as characters, no key repeat. */
 	data_001E41C0.max = info.max_connect;
 	*max = info.max_connect;
 	data_001E41C0.dev = data_001E4390;
@@ -189,6 +194,7 @@ int sceUsbKbInit(int *max)  {
 		data_001E41C0.dev[i].r.n = 0;
 	}
 	data_001E41C0.old.len = 0;
+	/* Step 5. Listen for the screen-timing signal, which drives key repeat. */
 	if ((data_001E41C0.intc = AddIntcHandler(3, func_001BF600, -1)) < 0) {
 		DeleteSema(data_001CE5D8);
 		data_001CE5D8 = -1;

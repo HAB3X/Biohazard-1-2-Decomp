@@ -15,7 +15,7 @@
 
 /* How fast a stick moves the map.
    Both games. */
-static inline s16 stick_speed(MenuPadView *pad) {
+static inline s16 stick_speed(Menu *pad) {
     return 4.0f * (pad->rmag / 127.0f);
 }
 
@@ -42,7 +42,7 @@ static inline s16 stick_speed(MenuPadView *pad) {
    held.
    Both games. */
 void Map_RunScreen(void) {
-    MenuPadView *pad = &gMenu;
+    Menu *pad = &gMenu;
     DrawObjFull *player = &gPlayers[gUiScreen->sel];
     s32 n;
     s16 oldX;

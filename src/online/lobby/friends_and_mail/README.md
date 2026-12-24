@@ -72,7 +72,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cpn_GetCNData` | Copies the friend list from the save data into the lobby's list and into a second copy to edit |
+| `cpn_GetCNData` | cpn_GetCNData: fetches your friend list when you enter the online lobby |
 
 ### [mailbox_f2.c](mailbox_f2.c)
 

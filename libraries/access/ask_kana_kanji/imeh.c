@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "capcom/types_4.h"
 
@@ -193,7 +193,7 @@ typedef struct SRCH {
 } SRCH;
 
 /* learn the chosen candidate (pos, len unused)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002409B0
 int exist_synref(SYN *p, SYN *e) {
@@ -209,7 +209,7 @@ int exist_synref(SYN *p, SYN *e) {
 }
 
 /* Steps through a dictionary entry to the start of its next word.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 u8 *next_wd(u8 *p, u8 *end) {
     while (p < end) {
@@ -223,7 +223,7 @@ u8 *next_wd(u8 *p, u8 *end) {
 
 /* Looks a reading up in the main dictionary: finds the page that would hold it, loads the page, and searches it.
    Out: non-zero when an entry matches, with its place in `r`.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240BC0
 int main_getsyn(u8 *key, int len0, SRCH *r) {
@@ -268,7 +268,7 @@ int dic_get1wd(s64 id, int a, int b, u8 *out);
 
 /* Picks from a dictionary entry the one word that best suits the grammar wanted (the most recently used wins a tie)
    and writes it out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240E60
 void get1wd(u8 *ent, int a, int b, int *best, int out, int tag) {
@@ -306,7 +306,7 @@ void get1wd(u8 *ent, int a, int b, int *best, int out, int tag) {
 }
 
 /* Fills in one candidate word from a dictionary record: its tag, its grammar class and its characters.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240FB0
 void set_wds(w0, rec, end, tag)
@@ -330,7 +330,7 @@ int dic_getallwd(s64 id, int a, int b, int buf, int *out);
 
 /* Collects every word in a dictionary entry that suits the grammar wanted, as the list of choices the player can
    step through.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241100
 void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
@@ -369,7 +369,7 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
 
 /* The word list's records start on even addresses.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static inline u8 *EvenAddress(u8 *p) {
     if ((u32)p & 1) {
@@ -379,7 +379,7 @@ static inline u8 *EvenAddress(u8 *p) {
 }
 
 /* Opens a gap of len bytes before the first word-list record whose key is not below rt, returning the gap.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002415A0
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total)
@@ -411,7 +411,7 @@ int dic_learn(u64 id, int code, u64 *list, int n);
 void clear_rtime(u8 *ent);
 
 /* Clears the "recently used" mark of each dictionary entry in a list, so old choices stop being preferred.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241630
 void clear_allrtime(u64 *list, int n) {
@@ -442,7 +442,7 @@ int max_rtime(u8 *ent);
 u8 *next_wd(u8 *, u8 *);
 
 /* Returns the largest rtime byte among the words of a dictionary entry.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 max_rtime(u8 *p) {
     s32 max = 0;

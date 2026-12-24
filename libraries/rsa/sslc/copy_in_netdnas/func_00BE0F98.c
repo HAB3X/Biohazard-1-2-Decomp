@@ -3,7 +3,7 @@
 /* netdnas: DER-encodes the to-be-signed part of a certificate revocation list, sorting the revoked entries first; with
    pp null only the length is computed. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE0F98.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00710BB8 func_007002F0
@@ -29,7 +29,7 @@ extern int D_00710BB8(X509_REVOKED **a, X509_REVOKED **b);               /* orde
 
 /* @bug: a->revoked is read for the sort before the later code checks it for null. */
 /* likely: i2d_X509_CRL_INFO (high; SSLeay's x_crl.c function: same member order, sort and tags)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BE0F98.c func_00BE0F98
 int func_0070FE50(X509_CRL_INFO *a, unsigned char **pp) {

@@ -15,20 +15,22 @@ extern void func_00198EB8(void *dst, void *src);
 extern void func_00199060(void *dst, void *src, float scale);
 
 
-/* Builds the matrix that holds the directions of up to three lights, each turned to point back at its light, ready
-   for working out how brightly a surface is lit. The body is Sony's sceVu0NormalLightMatrix. In: `m`, the matrix to
-   fill; `l0`, `l1`, `l2`, the three light directions.
+/* Builds the matrix that holds the directions of up to three lights, for working out how brightly each surface of a
+   model is lit. The body is Sony's sceVu0NormalLightMatrix. In: `m`, the matrix to fill; `l0`, `l1`, `l2`, the
+   directions the lights shine in.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_001994E0.c func_001994E0
 void func_001994E0(void *m, void *l0, void *l1, void *l2) {
     float buf[4];
+    /* Step 1. Turn each direction round so it points toward its light, and make it one unit long. */
     func_00199060(buf, l0, -1.0f);
     func_00198EB8(m, buf);
     func_00199060(buf, l1, -1.0f);
     func_00198EB8(((char *)m) + 0x10, buf);
     func_00199060(buf, l2, -1.0f);
     func_00198EB8(((char *)m) + 0x20, buf);
+    /* Step 2. Fill the fourth row with the standard "no change" values. */
     {
         float fzero = 0.0f;
         *((float *)(((char *)m) + 0x38)) = fzero;
@@ -36,5 +38,6 @@ void func_001994E0(void *m, void *l0, void *l1, void *l2) {
         *((float *)(((char *)m) + 0x34)) = fzero;
         *((float *)(((char *)m) + 0x30)) = fzero;
     }
+    /* Step 3. Swap rows and columns, the form the lighting sums need. */
     func_00198EF8(m, m);
 }

@@ -7,8 +7,9 @@
 
 void WaitDma(void);
 
-/* Mode 1 tells whether the channel's transfer still runs (its STR bit); any other mode waits for its end and
-   gives 0.
+/* Waits for a channel's copy to end, or checks whether it has. The game uses it to know that a frame's drawing
+   commands have all left. In: `chan`, the channel; `mode`, 0 to wait, 1 to check; `timeout` is not used. Out: when
+   checking, 1 while the copy is still running; otherwise 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_001049E0.gcc.c func_00104A60

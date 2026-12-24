@@ -15,9 +15,9 @@ s32 func_00197358(s32);
 s32 func_00197410(void);
 void func_001977B8(s32, s32);
 
-/* Turns the console clock's reading, which is always Japan time, into the owner's local time: it adds the time zone
-   and summer time from the console's settings and takes off Japan's nine hours. It does what Sony's
-   sceScfGetLocalTimefromRTC does. In: the clock reading, changed in place.
+/* Turns the console clock's reading, which is always Japan time, into the owner's local time: adds the time zone and
+   summer time, and takes off Japan's nine hours. It does what Sony's sceScfGetLocalTimefromRTC does. In: the reading,
+   changed in place.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_00197850.c func_00197850

@@ -291,9 +291,12 @@ void Letterbox_Update(Task *t) {
     }
 }
 
+/* SetRect: writes the four edges of a rectangle on the screen: left (x0), top (y0), right (x1) and bottom (y1), in
+   screen dots. The black bars of a cutscene are two such rectangles (Letterbox_SetBars).
+   Games: Both games.
+   Versions: Japanese. */
 /* match: setting each rectangle through this inline loads 640 before the first store, as the original does;
-   written out, the constant is loaded later.
-   Both games. */
+   written out, the constant is loaded later. */
 static inline void SetRect(Rect2D *r, s32 x0, s32 y0, s32 x1, s32 y1) {
     r->y1 = y1;
     r->y0 = y0;
@@ -301,8 +304,11 @@ static inline void SetRect(Rect2D *r, s32 x0, s32 y0, s32 x1, s32 y1) {
     r->x1 = x1;
 }
 
-/* Bars of these heights at the top and bottom of the 640x448 screen.
-   Both games. */
+/* Letterbox_SetBars: sets the size of the two black bars a cutscene puts across the top and the bottom of the
+   picture. `top` and `bottom` are the bars' heights in screen dots; the screen is 640 dots wide and 448 high, so the
+   bottom bar starts at 448 less its height. Nothing is drawn here: the bars are drawn each frame from these sizes.
+   Games: Both games.
+   Versions: Japanese. */
 void Letterbox_SetBars(s32 top, s32 bottom) {
     SetRect(&gLetterbox.top, 0, 0, 640, top);
     SetRect(&gLetterbox.bottom, 0, 448 - bottom, 640, 448);

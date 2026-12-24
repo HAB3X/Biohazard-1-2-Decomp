@@ -57,9 +57,8 @@ extern void Copy_kernel_wrapper_candidate_0011CBE0(unsigned int, void *, int);
 extern void func_0019B3A0(int);
 extern int func_001A6CC0(int);
 
-/* Installs a small patch into the console's kernel at start-up: it copies replacement code into kernel memory,
-   flushes the processor's caches so the new code is used, and points three system calls at it. Sony's start-up code
-   does this on consoles whose built-in kernel needs the fix.
+/* Installs a repair into the console's built-in program at start-up. Sony's start-up code does this on consoles whose
+   built-in program has a known fault. The player sees nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A6CE0.c func_001A6CE0
@@ -67,12 +66,17 @@ void func_001A6CE0(void) {
     unsigned int i = 3;
     struct Pair *base = D_001EC708;
     struct Pair *p;
+    /* Step 1. Install the small routine that lets this code write into the built-in program's memory. */
     func_001A6CD0(base[0].reg, base[0].value);
+    /* Step 2. Copy 0x330 bytes of replacement code to its place there. */
     Copy_kernel_wrapper_candidate_0011CBE0(0x80075000U, D_005CBBC0, 0x330);
+    /* Step 3. Empty the processor's fast copies of memory, so the new code is the one that runs. */
     func_0019B3A0(0);
     func_0019B3A0(2);
+    /* Step 4. Point two of the console's built-in requests at the new code. */
     func_001A6CD0(base[1].reg, base[1].value);
     func_001A6CD0(base[2].reg, base[2].value);
+    /* Step 5. For five more requests, read the current routine's address and write it back through the new path. */
     p = base + 3;
     do {
         int v = func_001A6CC0(p->reg);
@@ -80,5 +84,6 @@ void func_001A6CE0(void) {
         func_001A6CD0(p->reg, v);
         p++;
     } while (i < 8);
+    /* Step 6. Remember the address of built-in request 3. */
     D_005CBF38 = func_001A6CC0(3);
 }

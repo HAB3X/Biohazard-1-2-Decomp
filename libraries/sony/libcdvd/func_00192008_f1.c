@@ -20,19 +20,23 @@ int flvecCalcDistance(int);
 void func_0019B140(int);
 int func_0019EE30(void *,int,int,void *,int,void *,int,void *,void *);
 
-/* Asks the disc drive to switch the console off (S command 33). *a gets the drive's status; returns 0 when the call
-   fails.
+/* Sends the drive its short command number 33 and returns two numbers from the answer. An earlier note here says the
+   command switches the console off; the code itself only shows the command's number. In: `a`, where to put the second
+   number. Out: the first number, or 0 when the drive was busy or did not answer.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/func_00192008.c func_00192008
 int func_00192008(int *a) {
  int *buf;
  int r;
+ /* Step 1. Take the lock for short commands and make sure the drive is free. */
  if(!flvecCalcDistance(33)) return 0;
+ /* Step 2. Send command 33 and wait. On failure let go of the lock. */
  buf=D_005C9FC0;
  if(func_0019EE30(D_005CA940,33,0,0,0,buf,8,0,0)<0) {
  func_0019B140(D_005C8DEC); return 0;
  }
+ /* Step 3. Copy the two numbers out of the answer and let go of the lock. */
  *a=*(int *)((unsigned int)(buf+1)|0x20000000);
  r=*(int *)((unsigned int)buf|0x20000000);
  func_0019B140(D_005C8DEC);

@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_add_crl: adds a revocation list to the store's table.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD8A8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -48,7 +48,7 @@ extern void X509_OBJECT_free_contents(X509_OBJECT *a);
 
 /* @bug: obj's type and data are never filled in with the revocation list x, so an uninitialised record is referenced
    and inserted into the table.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDD8A8.c func_00BDD8A8
 int X509_STORE_add_crl(X509_STORE *ctx, X509_CRL *x) {

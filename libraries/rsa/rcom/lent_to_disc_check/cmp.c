@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp.c
 /*
@@ -13,7 +13,7 @@
 
 
 /* Swaps the headers of two CMPInts (the buffers change owner) through a CMPInt temporary.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_SwapContents(CMPInt *a, CMPInt *b)
 {
@@ -32,7 +32,7 @@ int CMP_SwapContents(CMPInt *a, CMPInt *b)
 }
 
 /* Copies src into dst (source first); dst grows as needed and does not shrink.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_Move(CMPInt *src, CMPInt *dst)
 {
@@ -49,7 +49,7 @@ int CMP_Move(CMPInt *src, CMPInt *dst)
 
 /* Compares two magnitudes: 1 if a > b, -1 if a < b, 0 if equal; the length first, then the words
  * from the most significant.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_Compare(CMPInt *a, CMPInt *b)
 {
@@ -77,7 +77,7 @@ int CMP_Compare(CMPInt *a, CMPInt *b)
 /* dst = a + b: adds the longer operand and the shorter one word by word with the carry; a final
  * carry becomes a new word 1. The first reallocation does not keep the contents, the second one
  * (for the carry word) does.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
@@ -148,7 +148,7 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *dst)
 }
 
 /* x += word, rippling the carry through the higher words and growing by one word past the top.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 {
@@ -179,7 +179,7 @@ int CMP_AddCMPWord(unsigned long word, CMPInt *x)
 /* dst = a - b with a >= b (265 when a is shorter than b or a borrow is left). The first word is
  * unrolled, then the words of b; the tail of a is copied when there is no borrow, otherwise the
  * borrow is rippled and the length trimmed. Equal lengths go through CMP_RecomputeLength.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
 {
@@ -245,7 +245,7 @@ int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *dst)
 }
 
 /* Subtracts one word in place, rippling the borrow; 0x109 when it goes past the top.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_SubtractCMPWord(unsigned long word, CMPInt *x)
 {
@@ -339,7 +339,7 @@ int CMP_ClearBit(int bitIndex, CMPInt *x)
 
 /* Sets bit bitIndex, growing the buffer when the word is beyond the length (the counterpart of
  * CMP_ClearBit).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_SetBit(int bitIndex, CMPInt *x)
 {

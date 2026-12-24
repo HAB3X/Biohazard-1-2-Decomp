@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah_choose.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_choose.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_choose.c
 /*
@@ -63,7 +63,7 @@ int AHChooseBlockCryptorDecryptInit(void *this_, void *key, void *chooser, void 
 
 /* Instantiates the chosen block cipher in the resize context: asks the algorithm for its context
  * size, allocates it, runs the optional preparation step and the init.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info,
                                            void *initArg, AlgaEntry *alg,
@@ -127,7 +127,7 @@ int AHChooseFeedbackGetBlockLen(AHChooseFeedback *this_, unsigned int *outLen)
 }
 
 /* No key: a feedback mode has none.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int AHChooseFeedbackEncryptInit(void *this_, void *chooser, void *surrender)
 {
@@ -187,7 +187,7 @@ int AHChooseFeedbackFinal(AHChooseFeedback *this_, void *blockMethods, void *blo
 
 /* The instantiate callback of AHChooseFeedback: as AHChooseBlockCryptorInstantiate, with the
  * preparation step at +24 of the method table instead of +20.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
                                        void *initArg, AlgaEntry *alg,
@@ -220,7 +220,7 @@ static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
 static void AHCipherDestroy(void *self);
 
 /* The base of every AH object of a cipher: the class tag and the extended error object.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
 {
@@ -237,7 +237,7 @@ void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
 /* The Init wrappers clear the choice of the AH object, call its Init method and, if the method
  * chose an algorithm, record the device name with SetDeviceName. Each wrapper calls one slot of
  * BsafeAlgMethods.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
 {

@@ -3,7 +3,7 @@
 /* netdnas: frees the error library's string table, under the error lock. RCOM 1.1.0, the crypto library under the
    overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3308.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00776038 f2_D_0074C338
@@ -24,7 +24,7 @@ extern char D_00776038[];               /* "./err/../err/err.c" */
 
 /* likely: ERR_free_strings (medium; err.c, the same lock, free and clear as ref/sslc-2.1.0's, though its line numbers
    differ, and the table here is reached through the library's state structure)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB3308.c func_00BB3308
 void func_006E37D0(void) {

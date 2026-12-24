@@ -85,7 +85,8 @@ extern void Copy_void_5(unsigned int, void *, int);
 
 extern void FlushCache(int);
 
-/* On consoles whose kernel needs it, installs the fixed alarm (timed wake-up) routines into kernel memory.
+/* On consoles whose built-in program has not been repaired yet (a mark in a hardware setting says so), installs
+   repaired versions of the built-in alarm routines. Runs once at start-up; the player sees nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116928.c InitAlarm
@@ -93,11 +94,14 @@ void InitAlarm(void)  {
     Pair6928 *p;
     unsigned int i;
     if (!(*(volatile unsigned int *)0x10001810 & 0x100)) {
+        /* Step 1. Install the routine that lets this code write into the built-in program's memory. */
         setup_void_5(((Pair6928*)dat_00487808)[0].a, ((Pair6928*)dat_00487808)[0].b);
+        /* Step 2. Copy the repaired code to its two places there and empty the processor's fast copies. */
         Copy_void_5(0x80076000, ((char*)dat_004870A0), 0x740);
         Copy_void_5(0x82000, ((char*)dat_004877E0), 0x28);
         FlushCache(0);
         FlushCache(2);
+        /* Step 3. Point the six built-in alarm requests at the repaired code. */
         setup_void_5(((Pair6928*)dat_00487808)[1].a, ((Pair6928*)dat_00487808)[1].b);
         p = &((Pair6928*)dat_00487808)[2];
         for (i = 2; i < 8; i++, p++) {

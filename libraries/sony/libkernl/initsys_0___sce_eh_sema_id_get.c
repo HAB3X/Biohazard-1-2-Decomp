@@ -12,7 +12,7 @@
 
 extern int __sce_eh_sema_id;
 
-/* Gives the number of the lock the C++ error-handling support uses.
+/* Gives the number of the lock used by the C++ error-handling support.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c __sce_eh_sema_id_get

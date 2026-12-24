@@ -55,9 +55,8 @@ extern char D_0022A080[];
 
 extern char D_0022A0A8[];
 
-/* Connects to the dbcman driver on the IOP: binds its three RPC servers, checks that its version is 3.x, makes a
-   semaphore and gives the driver the address of the DMA buffer. Returns 1, also when that was done before, or 0 on
-   an error.
+/* Starts the layer under the controller library. The game calls it once at start-up. Out: 1 when started (or already
+   started), 0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
@@ -66,8 +65,11 @@ int sceDbcInit(void)  {
     int i;
     int ver;
 
+    /* Step 1. Already started: nothing to do. */
     if (D_0048B238 == 1) return 1;
     D_004FBB80 = 0;
+    /* Step 2. Connect to the controller driver's three services on the second processor, asking again after a short
+       pause until each is up. */
     sceSifInitRpc(0);
     for (;;) {
         if (sceSifBindRpc(&D_004F85C8, DBC_SERVER, 0) < 0) {
@@ -96,16 +98,19 @@ int sceDbcInit(void)  {
         i = 0x10000;
         while (i--) {}
     }
+    /* Step 3. The driver must be version 3. If not, print the two versions for developers and give up. */
     ver = sceDbcGetModVersion();
     if ((ver >> 8) != 3) {
         scePrintf(D_0022A058 /* "libdbc: Module version mismatch " */);
         scePrintf(D_0022A080 /* "[libdbc.a = %d.%d, dbcman.irx = %d.%d]\n" */, 3, 0, ver >> 8, ver & 0xFF);
         return 0;
     }
+    /* Step 4. Make the lock that keeps sends one at a time. */
     sp.initCount = 1;
     sp.maxCount = 0x7F;
     D_004FBB80 = CreateSema(&sp);
     if (D_004FBB80 < 0) return 0;
+    /* Step 5. Clear the "what is plugged in" state and tell the driver where it is kept. */
     for (i = 15; i >= 0; i--) ((int *)&D_004FBB40)[i] = 0;
     DPRINT(D_0022A0A8 /* "libdbc: SifDmaAddr %08x\n" */, &D_004FBAC0);
     sceDbcSetWorkAddr((int)&D_004FBAC0);

@@ -27,7 +27,9 @@ extern Alarm *freeAlarms;
 
 int AlarmHandler(int counter, int schedule, int actual, Alarm *alarm);
 
-/* Sets an alarm; the form for interrupt handlers.
+/* Sets an alarm. This is SetTimerAlarm in the form for signal handlers, where interruptions are already off.
+   In: `clocks`, how long, in ticks; `callback`, the function to call; `arg`, a value handed to it. Out: the alarm's
+   ticket, or an error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c iSetTimerAlarm
@@ -35,11 +37,14 @@ int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg)  {
     Alarm *alarm;
     Alarm *head;
     int counter;
+    /* Step 1. An alarm with no function is no use. */
     if (callback == 0) return KE_ILLEGAL_HANDLER;
+    /* Step 2. Take an alarm record from the free list. None free: give up. */
     head = freeAlarms;
     if (head) freeAlarms = head->next;
     alarm = head;
     if (alarm == 0) return KE_NO_ALARM;
+    /* Step 3. Borrow a stopwatch. None free: put the record back and give up. */
     counter = iAllocTimerCounter();
     if (counter < 0) {
         alarm->next = freeAlarms;
@@ -47,6 +52,7 @@ int iSetTimerAlarm(u_long clocks, AlarmCallback callback, void *arg)  {
         alarm->counter = 0;
         return counter;
     }
+    /* Step 4. Fill in the record, tell the stopwatch to call AlarmHandler when its time is up, and start it. */
     alarm->callback = callback;
     alarm->arg = arg;
     alarm->counter = counter;

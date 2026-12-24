@@ -4,7 +4,7 @@
    internal_verify: checks each certificate of the built chain from the root down: signature and validity period,
    reporting through the verify callback.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDF458.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 typedef struct stack_st {
     int num;

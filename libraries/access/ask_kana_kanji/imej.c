@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -61,7 +61,7 @@ int setkbuflen();
 NODE *alloc_node();
 
 /* Frees an entry handle and reports success.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241FE0
 int dic_freeentid(int id) {
@@ -70,7 +70,7 @@ int dic_freeentid(int id) {
 }
 
 /* Compares two readings of up to n bytes, with a end at a zero byte, as strncmp does.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002423A0
 int ask_strncmp(u8 *a, u8 *b, int n) {
@@ -93,7 +93,7 @@ int ask_strncmp(u8 *a, u8 *b, int n) {
 }
 
 /* True when the reading key goes on after the part it shares with the first reading of the page after page.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242A80
 int page_fix(int page, u8 *key) {
@@ -101,7 +101,7 @@ int page_fix(int page, u8 *key) {
 }
 
 /* Returns how many characters of key are needed to tell it from the first reading of page, 4 at most.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242AD0
 int calc_pulen(int page, u8 *key) {
@@ -118,7 +118,7 @@ int calc_pulen(int page, u8 *key) {
 }
 
 /* Returns how many of the first n bytes a and b share.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242B40
 int prefix(u8 *a, u8 *b, int n) {
@@ -138,7 +138,7 @@ int prefix(u8 *a, u8 *b, int n) {
 
 /* Gives the place of entry handle id: its offset in the dictionary page to b, in the temporary pages to c, and its
    learning counter to rt. Returns the page, -1 for a handle not in use.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242FA0
 int get_entid_tab(u64 id, int *b, int *c, int *rt) {
@@ -158,7 +158,7 @@ int get_entid_tab(u64 id, int *b, int *c, int *rt) {
 }
 
 /* Returns the highest learning counter of the n entry handles in ids.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243010
 int get_maxtime(u64 *ids, int n) {
@@ -181,7 +181,7 @@ int get_maxtime(u64 *ids, int n) {
 }
 
 /* Sets the learning counter of the n entry handles in ids to rt.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243080
 int update_entid_rtime(u64 *ids, int n, int rt) {
@@ -200,7 +200,7 @@ int update_entid_rtime(u64 *ids, int n, int rt) {
 }
 
 /* Drops one use of entry handle id; -1 when it is not in use.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002430E0
 int free_entid_tab(u32 id) {
@@ -218,7 +218,7 @@ int free_entid_tab(u32 id) {
 }
 
 /* Makes the entry handles forget their place in temporary page pg.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243140
 void clear_entid_tmpall(int pg) {
@@ -232,7 +232,7 @@ void clear_entid_tmpall(int pg) {
 }
 
 /* Makes the entry handles forget the temporary record at offset v.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243190
 void clear_entid_tmp(int v) {
@@ -246,7 +246,7 @@ void clear_entid_tmp(int v) {
 }
 
 /* Returns the list in hash_tab for a reading: one for each first byte from 0xA0 to 0xEF, list 0 for the rest.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243400
 int hashfunc(u8 *key) {
@@ -258,7 +258,7 @@ int hashfunc(u8 *key) {
 
 /* Looks for the temporary record of the reading key. Puts its node in found, or the node it would go before (NULL at
    the end of the list), and returns the link that points there.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002434F0
 NODE **srch_node(u8 *key, int len, NODE **found) {
@@ -294,7 +294,7 @@ NODE **srch_node(u8 *key, int len, NODE **found) {
 }
 
 /* Returns the offset of temporary record p: the page in bits 12 and up, the place in the page below.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243740
 int tmpoffset(u8 *p) {
@@ -305,7 +305,7 @@ int tmpoffset(u8 *p) {
 }
 
 /* Returns the temporary record at an offset made by tmpoffset.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243780
 u8 *load_temp(int off) {
@@ -315,7 +315,7 @@ u8 *load_temp(int off) {
 /* Reads the temporary dictionary's eight pages from the dictionary file and puts every record of them in the hash
    lists; -1 when the file cannot be read. temp_top and temp_end become the free end and the limit of the page being
    filled.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002437B0
 int read_temp(void) {
@@ -360,7 +360,7 @@ int read_temp(void) {
 }
 
 /* Returns the size of a temporary record for word w: header, reading, class and counter, and the text.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243980
 int newwdlen(WD *w) {
@@ -375,7 +375,7 @@ int newwdlen(WD *w) {
 }
 
 /* Returns the bytes word w adds to an entry that exists: newwdlen without the header and reading.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002439F0
 int updwdlen(WD *w) {
@@ -390,7 +390,7 @@ int updwdlen(WD *w) {
 }
 
 /* Writes the entry of len bytes for word w at r, with learning counter rt.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 void set_record(u8 *r, int len, WD *w, int rt) {
@@ -410,7 +410,7 @@ void set_record(u8 *r, int len, WD *w, int rt) {
 }
 
 /* Adds word w, add bytes long, to the end of entry r, with learning counter rt.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243B20
 void upd_record(u8 *r, int add, WD *w, int rt) {

@@ -7,7 +7,8 @@
 extern unsigned char SDATA[]; /* the request sent to the keyboard driver */
 extern unsigned char RDATA[]; /* its answer */
 
-/* Checks the answer to a request to set the LEDs: 0 when the driver repeats the LED status sent, else -1.
+/* Checks the driver's answer to a "set the lights" request. Out: 0 when the driver echoed the request back unchanged,
+   -1 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c SetResult_SetLEDStatus
@@ -15,7 +16,8 @@ int SetResult_SetLEDStatus(void) {
     return RDATA[1] == SDATA[1] ? 0 : -1;
 }
 
-/* Checks the answer to a request to set the LED mode: 0 when the driver repeats the mode sent, else -1.
+/* Checks the driver's answer to a "who works the lights" request. Out: 0 when the driver echoed the request back
+   unchanged, -1 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_5.c SetResult_SetLEDMode
