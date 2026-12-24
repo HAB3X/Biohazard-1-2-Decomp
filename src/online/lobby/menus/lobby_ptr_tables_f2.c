@@ -1496,9 +1496,9 @@ u32 D_005F2B30[4] = {
     (u32)f2_D_00643325, 0x00000000U, 0x93817325U, 0x00000000U,
 };
 
-u32 D_005F16E0[8] = {
-    0x005550D8U, 0x005550ECU, 0x0055510CU, 0x00555124U, 0x00555138U, 0x00555154U, 0x2A2A2A2AU, 0x00002A2AU,
-};
+/* The id cnlbse.c gives the fourth login user. (The six words before it are palette_ng_sub's switch table, which
+   its C now makes.) */
+char D_005F2E18[8] = "******";
 
 u32 D_005F4040[8] = {
     0x50824F82U, 0x52825182U, 0x54825382U, 0x56825582U, 0x58825782U, 0x00000000U, 0x00000000U, 0x00000000U,

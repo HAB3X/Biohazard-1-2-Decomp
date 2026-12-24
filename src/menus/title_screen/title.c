@@ -3915,10 +3915,6 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
 #endif
 
 
-#ifdef NON_MATCHING   /* 190 aligned differences, 529 of 528 instructions (big-noc; was 284): written in its File 2
-   twin's forms (draw_character_stepF2, matched): if/else for the colours, the list loop's 12-line limit as a break,
-   the wheel's colour loop tests sel first. Left: register choice from the first lines on (the original keeps w in s4
-   and s in s3 and saves six registers); a declaration climb changed nothing */
 /* Draws the character screen (or the item list, sel 6).
    File 1 only. */
 void draw_character_step(TitleWork *w, SelectWork *s) {
@@ -3971,7 +3967,7 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
                     break;
                 }
                 set_active_font_cursor_xy(0x90, y);
-                draw_text_at_cursor((u8 *)decode_event_list_text(s->cur, s->items[s->cur][i]));
+                draw_text_at_cursor((u8 *)decode_event_list_text(s->cur, (u8)s->items[s->cur][i]));
             }
             set_active_font_cursor_xy(0x1F4, 0x6E);
             sprintf(buf, D_00560740, s->unk83AC[s->cur]);
@@ -3985,8 +3981,8 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
             break;
         }
     }
-    pos = many == 0 ? D_00559520[0] : D_00559520[1];
     e = &s->elems[153];
+    pos = many == 0 ? D_00559520[0] : D_00559520[1];
     for (i = 0; i < 5; i++, e++, pos++) {
         if (*pos == 0) {
             e->visible = 0;
@@ -3997,7 +3993,7 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
     if (s->unk24 != 1 && s->sel >= 3) {
         e = &s->elems[146];
         if (w->cursor != 8) {
-            e->page = D_00558B28;
+            e->page = D_00558B28[0].page;
             e->page += w->cursor;
             e->visible = 1;
         } else {
@@ -4010,20 +4006,21 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         draw_select_pictures(s, &s->elems[150], 1);
         return;
     }
-    n = 8;
     if (s->extraCount != 0) {
         n = 9;
+    } else {
+        n = 8;
     }
     e = &s->elems[146];
     if (w->cursor != 8) {
-        e->page = D_00558B28;
+        e->page = D_00558B28[0].page;
         e->page += w->cursor;
         e->visible = 1;
     } else {
         e->visible = 0;
     }
-    for (i = 0; i < n; i++) {
-        s->elems[128 + i].visible = 0;
+    for (e = &s->elems[128], i = 0; i < n; i++, e++) {
+        e->visible = 0;
     }
     e = &s->elems[137];
     for (i = 0; i < n; i++, e++) {
@@ -4045,10 +4042,11 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
     draw_select_pictures(s, &s->elems[128], 0x36);
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
-    for (i = 0; i < 5; i++) {
-        x = D_005583F0[i][0];
-        y = D_005583F0[i][1];
-        size = D_005583F0[i][2];
+    for (i = 0, pos = D_005583F0[0]; i < 5; i++) {
+        x = pos[0];
+        y = pos[1];
+        size = pos[2];
+        pos += 3;
         set_font_square_size(size);
         if (w->cursor == 8) {
             if (i != 0) {
@@ -4078,25 +4076,27 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
     s->elems[221].visible = 1;
     s->elems[224].visible = 1;
     draw_select_pictures(s, &s->elems[221], 1);
-    s->elems[224].v0 = s->blink;
-    draw_select_pictures(s, &s->elems[224], 1);
+    e = &s->elems[224];
+    e->v0 = s->blink;
+    draw_select_pictures(s, e, 1);
     s->elems[222].visible = 1;
     draw_select_pictures(s, &s->elems[222], 1);
     flSetRenderState(0x6C, 0);
     if (s->sel != 2) {
         if (w->cursor == 8) {
             if (s->extraCount != 0) {
-                if (s->extraCount >= 2) {
+                if (s->extraCount > 1) {
                     draw_select_pictures(s, &s->elems[182], 2);
                 }
                 y = D_0023A438[1];
                 strcpy(buf, get_alternate_character_name(s->extras[w->subSel]));
-                x = (0x48 - (s32)strlen(buf) * 9) / 2;
+                x = strlen(buf);
+                x = (0x48 - x * 9) / 2;
                 set_active_font_cursor_xy(x + 0xB0, y);
                 set_font_square_size(0x12);
                 draw_text_at_cursor((u8 *)buf);
             }
-        } else if (s->costumes[w->cursor] >= 2) {
+        } else if (s->costumes[w->cursor] > 1) {
             draw_select_pictures(s, &s->elems[182], 2);
             set_active_font_cursor_xy(D_0023A438[0], D_0023A438[1]);
             set_font_square_size(0x12);
@@ -4113,7 +4113,6 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         }
     }
 }
-#endif
 
 /* --- select step 10: the partners (gBootInfo.partnerCount: 0 or 2 non-player partners, which game setup reads as its
    count) --- */
@@ -4129,7 +4128,8 @@ void change_debug_number(TitleWork *w);
    now), opt_loop_invariants off gives 619 instructions but 158 aligned; pairs of them no better.
    2026-12-24 (nm-4): 67 -> 35 aligned by a declaration climb (i first, then buf, y, n, v, opt, x). With it: level 4
    and strength reduction off 35, lifetimes off 42, dead assignments off 50, loop invariants off 82, common subs off
-   164, propagation off 175. */
+   164, propagation off 175. 35 -> 30 with the partners loop as a goto loop entered at its test (y then stays in s4
+   from the start, as in the original; a while loop 35, `i <= 1` 37). Left: case 1 still folds y + 0x20 to 0x40. */
 /* The select screen's partner step (state 10): chooses whether the player gets partners (gBootInfo.partnerCount is 0 or
    2), goes on to the difficulty step on confirm and back to the character step on cancel.
    File 1 only. */
@@ -4228,7 +4228,10 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                 }
                 break;
             }
-            for (i = 0; i < 2; i++) {
+            i = 0;
+            goto next;      /* match: the loop is entered at its test, as in the original */
+        again:
+            {
                 y = 0x40;
                 x = i * 0x78 + 0x40;
                 set_active_font_packed_rgba(0x80008080);
@@ -4279,6 +4282,11 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                     set_active_font_packed_rgba(0x80808080);
                     draw_text_at_cursor((u8 *)D_00560898);
                 }
+            }
+            i++;
+        next:
+            if (i < 2) {
+                goto again;
             }
             set_font_square_size(0x10);
             set_active_font_cursor_xy(0x40, y + 0x50);

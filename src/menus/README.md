@@ -20,6 +20,6 @@ See also:
 | [in_game/](in_game) | The map screen's code and File 2's code entry, from GAME.BIN, not yet sorted by screen | 5 |
 | [inventory_map_and_files/](inventory_map_and_files) | The file, map, message and inventory screens | 216 |
 | [results/](results) | The results and stats screens, and the collected text pages (offline) | 19 |
-| [title_screen/](title_screen) | The title screen, the menus before a game, the demos | 178 |
+| [title_screen/](title_screen) | The title screen, the menus before a game, the demos | 179 |
 
 Made by `tools/signs.py`.

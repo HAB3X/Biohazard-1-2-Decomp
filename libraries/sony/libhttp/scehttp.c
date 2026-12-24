@@ -621,9 +621,14 @@ int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long 
     return len - remaining;
 }
 
-#ifdef NON_MATCHING /* 31 words differ (37 while lap_start was declared long; http_access.c defines it void): two
-                       spilled values take each other's stack slots (sp+0x64/0x68), and two spots are scheduled
-                       otherwise; declaration orders tried */
+#ifdef NON_MATCHING /* 25 words differ (31 before, nm-3b 24 Dec): two gcse temporaries (resp's copy and &next) take
+                       each other's stack slots (sp+0x64/0x68). Cause (nm-3, proved): PRE makes its temporaries in
+                       hash-bucket order, and the bucket count is half the function's insn count at gcse time; the
+                       original had about 4 insns fewer there (477 buckets; this text gives 479). Sending one
+                       NOMEM or WRITE failure to another's copy through a label gives 477 and the right slots, but
+                       then that site's own code differs (4 left), so the real difference is elsewhere. What moved
+                       it here: the CR byte read as crlf[0] in the loop (no cr local), `line = 0` first in the chunk
+                       line's set-up, http_xdigit_val's value in one local (479 buckets, 481 before) */
 extern char D_0071A170[];
 extern char D_0071A180[];
 extern char D_0071A270[];
@@ -670,16 +675,18 @@ static __inline__ int http_is_xdigit(unsigned char c) {
 }
 
 static __inline__ int http_xdigit_val(unsigned char c) {
+    int v;
+
     if (c >= '0' && c <= '9') {
-        return c - '0';
+        v = c - '0';
+    } else if (c >= 'A' && c <= 'F') {
+        v = c - 'A' + 10;
+    } else if (c >= 'a' && c <= 'f') {
+        v = c - 'a' + 10;
+    } else {
+        v = -1;
     }
-    if (c >= 'A' && c <= 'F') {
-        return c - 'A' + 10;
-    }
-    if (c >= 'a' && c <= 'f') {
-        return c - 'a' + 10;
-    }
-    return -1;
+    return v;
 }
 /* Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length,
    up to the close, or chunked (handing each chunk to chunk_cb). The body goes to memory, or to out_fd through
@@ -714,7 +721,6 @@ int read_response(struct sceHTTPClient *conn) {
     int rc2;
     int cont;
     int tmo;
-    char cr;
 
     next = 0;
     chunked = 0;
@@ -848,10 +854,9 @@ te:
     } else {
         remaining = 0;
 next_chunk:
-        cont = 0;
         line = 0;
+        cont = 0;
         linelen = 0;
-        cr = crlf[0];
         for (;;) {
             if (avail > 0) {
                 rc2 = getline(&line, linelen, data, avail, &consumed, cont);
@@ -867,7 +872,7 @@ next_chunk:
                     HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
                     goto fail;
                 }
-                cont = data[avail] == cr;
+                cont = data[avail] == crlf[0];
                 linelen += consumed;
             }
             data = buf;

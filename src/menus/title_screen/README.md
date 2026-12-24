@@ -225,6 +225,7 @@ Drafts that do not match the game yet: `func_00549650`, `Viewer_StepMotion`.
 | `CharWheel_FadeArrow` | The character wheel's arrows (pictures 0x17, 0x18): fade in, hold, fade out |
 | `step_character_wheel_turn` | One frame of the character wheel's turn |
 | `run_character_step` | The select screen's character step (state 9): turns the character wheel, goes on to the partner step on confirm and back to the scenario step on cancel |
+| `draw_character_step` | Draws the character screen (or the item list, sel 6) |
 | `go_to_difficulty_step` | Puts the title menu in state 11 with no selection |
 | `SelectOpen` | Moves n of the pictures in or out |
 | `draw_partner_step` | Draws the partner screen |
@@ -253,7 +254,7 @@ Drafts that do not match the game yet: `func_00549650`, `Viewer_StepMotion`.
 | `slide_puzzle_tile` | Slides the tile next to the hole into it, from the side dir names (0 below, 1 above, 2 right, 3 left), with the sound when asked |
 | `run_sliding_puzzle` | The sliding puzzle's step: (0) starts at picture 0 on a 4 by 4 grid, (1) sets up the picture's corner and size and shuffles it, (2) slides by the pad until ... |
 
-Drafts that do not match the game yet: `start_character_wheel_turn`, `draw_character_step`, `run_partner_step`.
+Drafts that do not match the game yet: `start_character_wheel_turn`, `run_partner_step`.
 
 ### [title_f2.c](title_f2.c)
 

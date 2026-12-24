@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-414 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+406 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -276,7 +276,7 @@ The partners the computer plays offline: choosing a goal, walking, fighting, usi
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `select_position_node_query_mode` | `single` 00825B80 | 70 | [draft](../../src/game/partner_ai/places_and_zones.c#L633) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `combine_char_specific_items` | `single` 00834A20 | 269 | [draft](../../src/game/partner_ai/using_items.c#L192) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
+| `combine_char_specific_items` | `single` 00834A20 | 269 | [draft](../../src/game/partner_ai/using_items.c#L193) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
 
 ## Game: player
 
@@ -437,10 +437,10 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 |---|---|---|---|---|
 | `Camera_SetDefaults` | `submain` 00345480 | 103 | [draft](../../src/engine/drawing/ingame.c#L168) | The camera's defaults |
 | `flPS2DmaInterrupt` | `main` 0018CC10 | 191 | [draft](../../src/engine/drawing/dmaq.c#L235) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
-| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1537) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `Model_DrawParts` | `submain` 003435F0 | 520 | [draft](../../src/engine/drawing/ingame.c#L468) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
-| `Effect_Draw` | `submain` 00342740 | 570 | [draft](../../src/engine/drawing/ingame.c#L2148) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
-| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1768) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1538) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `Model_DrawParts` | `submain` 003435F0 | 520 | [draft](../../src/engine/drawing/ingame.c#L469) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
+| `Effect_Draw` | `submain` 00342740 | 570 | [draft](../../src/engine/drawing/ingame.c#L2149) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
+| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1769) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: files and disc
 
@@ -555,7 +555,6 @@ The title screen, the menus before a game, the demos.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `start_character_wheel_turn` | `demo` 00545350 | 119 | [draft](../../src/menus/title_screen/title.c#L3858) | Starts a turn of the character wheel (sub 0: to the right) |
-| `draw_character_step` | `demo` 00546500 | 528 | [draft](../../src/menus/title_screen/title.c#L3924) | Draws the character screen (or the item list, sel 6) |
 | `run_partner_step` | `demo` 00547340 | 619 | [draft](../../src/menus/title_screen/title.c#L4136) | The select screen's partner step (state 10): chooses whether the player gets partners (gBootInfo.partnerCount is 0 or 2), goes on to the difficulty step on confirm and back to the character step on ... |
 
 ## Online: connection
@@ -589,7 +588,6 @@ The on-screen and USB keyboards.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `palette_ng_sub` | `netwk` 00555860 | 116 | [draft](../../src/online/lobby/keyboard/palettes_and_boards.c#L60) | 22 aligned differences in File 1, 3 in File 2 (77 and 97 before; nm-3, 24 Dec) |
 | `kbd_disp_input` | `netwk` 005A7660 | 389 | [draft](../../src/online/lobby/keyboard/other_keys_and_romaji.c#L709) | Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a password with '\*', then draws the letters not yet converted, or while converting the clauses ... |
 
 ## Online: lobby, menus
@@ -632,11 +630,6 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | `mwPlyFxGetLumiPrm` | `main` 00161C20 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L44) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
 | `sfxzmv_GetZfrmInf` | `main` 0017D7B0 | 32 | [draft](../../libraries/cri/sofdec/sfxz_scan2.c#L51) | The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group |
 | `memcpy` | `main` 00107B50 | 44 | [libc_125660.c](../../libraries/open_source/newlib/libc_125660.c) | Its name says: memcpy |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888mb` | `main` 0017B6A0 | 48 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L93) | The macroblock frame with alpha in its lower half, to macroblock ARGB8888 |
-| `sfxcnv_CnvYcc420plnToYuv422` | `main` 0017BAD8 | 59 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L133) | Converts a planar YCC frame to YUV422 |
-| `sfxcnv_CnvYcc420plnToArgb8888` | `main` 0017A9A8 | 60 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L26) | Converts a planar YCC frame to ARGB8888 |
-| `sfxcnv_CnvYcc420plnToRgb888` | `main` 0017CA58 | 61 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L175) | Converts a planar YCC frame to RGB888 |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888` | `main` 0017B0A0 | 63 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L59) | The macroblock frame with alpha in its lower half, to linear ARGB8888 |
 | `memmove` | `main` 00107C00 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L23) | Copies n bytes between areas that may overlap and returns dst |
 | `Sofdec_latch_first_picture_offset` | `main` 0016EF70 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L291) | Records the start offset of the video: the time code of the current picture less the stream's start time |
 | `_SearchEntry` | `main` 00183E20 | 160 | [draft](../../libraries/sony/not_identified/func_002B8260_f1.c#L26) | Looks for a name among the n entries of a directory that starts at cluster cl; \*out gets the entry, \*pos its place |
@@ -647,7 +640,6 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `set_synref` | `netwk` 0059C160 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L28) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
-| `setu_end` | `netwk` 0059B9C0 | 131 | [draft](../../libraries/access/ask_kana_kanji/imef.c#L635) | MH1's setu\_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer |
 | `func_0059A980` | `netwk` 0059A980 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L99) | Clears the engine's state, work buffers and dictionary tables before it is set up |
 | `func_0059FDA0` | `netwk` 0059FDA0 | 332 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1055) | Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket or a half-width character is a word of its own class; plain kana or katakana runs, ... |
 
@@ -657,6 +649,6 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 |---|---|---|---|---|
 | `parsei` | `nethttp` 006C83F0 | 310 | [draft](../../libraries/sony/libhttp/scehttpauth.c#L616) | Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc) |
 | `SHA1_Update` | `nethttp` 00704F18 | 369 | [draft](../../libraries/rsa/sslc/crypto/sha/sha1dgst.c#L145) | Adds len bytes of data to the hash: fills the partial block first, hashes each whole 64-byte block through c->block, and keeps the rest for later |
-| `read_response` | `nethttp` 006C1D88 | 974 | [draft](../../libraries/sony/libhttp/scehttp.c#L688) | Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length, up to the close, or chunked (handing each chunk to chunk\_cb) |
+| `read_response` | `nethttp` 006C1D88 | 974 | [draft](../../libraries/sony/libhttp/scehttp.c#L695) | Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length, up to the close, or chunked (handing each chunk to chunk\_cb) |
 
 Made by `tools/todo.py`.

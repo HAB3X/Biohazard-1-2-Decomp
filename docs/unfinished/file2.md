@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,095 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,088 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -516,7 +516,7 @@ The partners the computer plays offline: choosing a goal, walking, fighting, usi
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `select_position_node_query_mode` | `single` 007EDC40 | 80 | [draft](../../src/game/partner_ai/places_and_zones.c#L633) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `combine_char_specific_items` | `single` 007E55A0 | 304 | [draft](../../src/game/partner_ai/using_items.c#L192) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
+| `combine_char_specific_items` | `single` 007E55A0 | 304 | [draft](../../src/game/partner_ai/using_items.c#L193) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
 
 ## Game: player
 
@@ -1090,10 +1090,10 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 |---|---|---|---|---|
 | `Camera_SetDefaults` | `submain` 00348800 | 103 | [draft](../../src/engine/drawing/ingame.c#L168) | The camera's defaults |
 | `flPS2DmaInterrupt` | `main` 0018CFF0 | 191 | [draft](../../src/engine/drawing/dmaq.c#L235) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
-| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1537) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `Model_DrawParts` | `submain` 00346970 | 520 | [draft](../../src/engine/drawing/ingame.c#L468) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
-| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2148) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
-| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1768) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1538) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `Model_DrawParts` | `submain` 00346970 | 520 | [draft](../../src/engine/drawing/ingame.c#L469) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
+| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2149) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
+| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1769) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: files and disc
 
@@ -1169,7 +1169,7 @@ The Collection menu, its list screens and unlock flags.
 | `func_00563450` | `demo` 00563450 | 273 | [draft](../../src/menus/collection/lists_f2.c#L5694) | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
 | `func_00546870` | `demo` 00546870 | 335 | [draft](../../src/menus/collection/collection_f2.c#L1393) | Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the screen width, placed from the picture's own x and y and sized by its zoom, in the given ... |
 | `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5464) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
-| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5802) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
+| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5803) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
 
 ## Menus: in game
 
@@ -1312,7 +1312,6 @@ The on-screen and USB keyboards.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `palette_ng_sub` | `netwk` 00555080 | 112 | [draft](../../src/online/lobby/keyboard/palettes_and_boards.c#L60) | 22 aligned differences in File 1, 3 in File 2 (77 and 97 before; nm-3, 24 Dec) |
 | `kbd_disp_input` | `netwk` 005A2680 | 392 | [draft](../../src/online/lobby/keyboard/other_keys_and_romaji.c#L709) | Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a password with '\*', then draws the letters not yet converted, or while converting the clauses ... |
 
 ## Online: lobby, menus
@@ -1355,11 +1354,6 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | `mwPlyFxGetLumiPrm` | `main` 00161BA0 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L44) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
 | `sfxzmv_GetZfrmInf` | `main` 0017D730 | 32 | [draft](../../libraries/cri/sofdec/sfxz_scan2.c#L51) | The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group |
 | `memcpy` | `main` 00107AB8 | 44 | [libc_125660.c](../../libraries/open_source/newlib/libc_125660.c) | Its name says: memcpy |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888mb` | `main` 0017B620 | 48 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L93) | The macroblock frame with alpha in its lower half, to macroblock ARGB8888 |
-| `sfxcnv_CnvYcc420plnToYuv422` | `main` 0017BA58 | 59 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L133) | Converts a planar YCC frame to YUV422 |
-| `sfxcnv_CnvYcc420plnToArgb8888` | `main` 0017A928 | 60 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L26) | Converts a planar YCC frame to ARGB8888 |
-| `sfxcnv_CnvYcc420plnToRgb888` | `main` 0017C9D8 | 61 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L175) | Converts a planar YCC frame to RGB888 |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888` | `main` 0017B020 | 63 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L59) | The macroblock frame with alpha in its lower half, to linear ARGB8888 |
 | `memmove` | `main` 00107B68 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L23) | Copies n bytes between areas that may overlap and returns dst |
 | `Sofdec_latch_first_picture_offset` | `main` 0016EEF0 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L291) | Records the start offset of the video: the time code of the current picture less the stream's start time |
 | `func_001840A8` | `main` 001840A8 | 157 | [draft](../../libraries/sony/not_identified/func_002B8260_f2.c#L29) | Called by func\_00184320. Calls strcmp, strlen, func\_00182B88 |
@@ -1370,7 +1364,6 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `set_synref` | `netwk` 00596E90 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L28) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
-| `setu_end` | `netwk` 005966F0 | 131 | [draft](../../libraries/access/ask_kana_kanji/imef.c#L635) | MH1's setu\_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer |
 | `func_0059A980` | `netwk` 005956B0 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L99) | Clears the engine's state, work buffers and dictionary tables before it is set up |
 | `func_0059FDA0` | `netwk` 0059AAD0 | 332 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1055) | Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket or a half-width character is a word of its own class; plain kana or katakana runs, ... |
 
@@ -1380,6 +1373,6 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 |---|---|---|---|---|
 | `parsei` | `nethttp` 006B73F0 | 310 | [draft](../../libraries/sony/libhttp/scehttpauth.c#L616) | Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc) |
 | `SHA1_Update` | `nethttp` 006F3F18 | 369 | [draft](../../libraries/rsa/sslc/crypto/sha/sha1dgst.c#L145) | Adds len bytes of data to the hash: fills the partial block first, hashes each whole 64-byte block through c->block, and keeps the rest for later |
-| `read_response` | `nethttp` 006B0D88 | 974 | [draft](../../libraries/sony/libhttp/scehttp.c#L688) | Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length, up to the close, or chunked (handing each chunk to chunk\_cb) |
+| `read_response` | `nethttp` 006B0D88 | 974 | [draft](../../libraries/sony/libhttp/scehttp.c#L695) | Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length, up to the close, or chunked (handing each chunk to chunk\_cb) |
 
 Made by `tools/todo.py`.

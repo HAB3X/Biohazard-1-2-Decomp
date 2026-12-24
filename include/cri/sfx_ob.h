@@ -103,7 +103,8 @@ typedef struct SfxHn {        /* 144 bytes in Outbreak */
     void *ahn;          /* 48 */
     int colAdj;         /* 52 */
     int tblPtn;         /* 56: the kind of table in tbl[0] (100: given by SFX_SetCnvTable) */
-    int tbl[4];         /* 60: four 1 KB buffers carved from the work */
+    void *tbl[4];       /* 60: four 1 KB buffers carved from the work (pointers: the converters' loads of them
+                           keep their place among the int and char * stores, sfxcnv_CnvAlphFulYcc420mbToArgb8888mb) */
     int pad76[2];
     int work;           /* 84 */
     int wksize;         /* 88 */

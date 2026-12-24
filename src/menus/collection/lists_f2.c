@@ -5794,15 +5794,15 @@ void func_00563450(RecordWork *w) {
 
 #ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 679 of 679 instructions; saved registers (the
    knob's length, the two box member addresses, the title's index and line) and three temporaries in the picture loop.
-   2026-12-24 (nm-4): 169 -> 123 aligned: the tab and knob counts use x, the variable the page positions use later
-   (one local for both, as the original's registers show; no two of these are live at once) */
+   2026-12-24 (nm-4): 169 -> 95 aligned: the tab and knob counts use x, the variable the page positions use later,
+   and page 2's list keeps its top in page (one local for each pair, as the original's registers show; no two of
+   these are live at once) */
 /* The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for
    the page, then the page's lines (the character list as pictures, the other pages as text) and the tabs' names.
    File 2 only. */
 void func_005638A0(void) {
     MenuText box;
     RecordWork *w;
-    s32 top;
     char **msg;
     char **title;
     char **names;
@@ -5941,11 +5941,11 @@ void func_005638A0(void) {
     }
     set_font_square_size(0x18);
     if (RW->unk6 == 2) {
-        for (i = RW->unk1E4; i < (top = RW->unk1E4) + 5; i++) {
+        for (i = RW->unk1E4; i < (page = RW->unk1E4) + 5; i++) {     /* page: here the list's top */
             if (RW->list[i] == -1) {
                 break;
             }
-            box = D_0056B1E0[36 + (i - top)];
+            box = D_0056B1E0[36 + (i - page)];
             box.id = RW->list[i] + 0x3B;
             if (RW->unk1E0 == i - RW->unk1E4) {
                 MenuText_DrawList((Item12 *)&box, 1, -1);
