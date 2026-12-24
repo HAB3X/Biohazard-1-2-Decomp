@@ -5800,17 +5800,6 @@ void func_00563450(RecordWork *w) {
     }
 }
 
-#ifdef NON_MATCHING   /* 19 words, 679 of 679 instructions; three places, registers only:
-   (1) the title: the original keeps the pick's index times four in s3 and the title's address in s0, here s0 and
-       s3 (the title is coloured after the compiler's own copy of i * 4; six spellings of the address: no change);
-   (2) the list page's loop: the work pointer read for the loop test in a2 and the list's top in a3, here a3 / a2
-       (the top set before the loop or read again in the test: 48 to 50);
-   (3) the tabs' names: `0x68 - width * 9` loads 0x68 after it has made width * 8 in the original, here before.
-   2026-12-24 (fb-demo3): 93 -> 19 by the compiler's numbering rules (docs/MATCHING_HABITS.md, "MWCC's register
-   rules"): each local is used where its number has to be low or high: the tabs' picked count in first, the knob's
-   length in page, the page positions in x and y (x read first), the line loops' height in y, their line number in
-   x and their first line in page, the tabs' names in msg (its second use), and the centred offset worked out into
-   width before the call. Earlier: six-sweep's first draft, nm-4 169 -> 95 (one local for each pair of uses). */
 /* The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for
    the page, then the page's lines (the character list as pictures, the other pages as text) and the tabs' names.
    File 2 only. */
@@ -5818,13 +5807,14 @@ void func_005638A0(void) {
     MenuText box;
     RecordWork *w;
     char **msg;
-    char **title;
     s32 i;
     s32 x;
     s32 y;
     s32 first;
     s32 width;
     s32 page;
+    s32 top;
+    s32 *entry;
 
     w = RW;
     if (w->unk6 == 5) {
@@ -5893,10 +5883,9 @@ void func_005638A0(void) {
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     i = RW->pick;
-    title = &msg[i] + 1;
-    width = measure_text_width(*title);
+    width = measure_text_width(msg[i + 1]);
     set_active_font_cursor_xy((0x280 - width * 12) / 2, D_0056B130[i + 12][1]);
-    draw_text_at_cursor(*title);
+    draw_text_at_cursor(msg[i + 1]);
     set_font_square_size(0x12);
     page = RW->unk6;
     if (page < 3) {
@@ -5953,12 +5942,15 @@ void func_005638A0(void) {
     }
     set_font_square_size(0x18);
     if (RW->unk6 == 2) {
-        for (i = RW->unk1E4; i < (first = RW->unk1E4) + 5; i++) {     /* first: here the list's top */
-            if (RW->list[i] == -1) {
+        /* match: the list's top in a local of its own, set in the test, and the entry through a pointer: the
+           loop's registers follow from both (first reused for the top, or RW->list[i] written twice, swaps them) */
+        for (i = RW->unk1E4; i < (top = RW->unk1E4) + 5; i++) {
+            entry = &RW->list[i];
+            if (*entry == -1) {
                 break;
             }
-            box = D_0056B1E0[36 + (i - first)];
-            box.id = RW->list[i] + 0x3B;
+            box = D_0056B1E0[36 + (i - top)];
+            box.id = *entry + 0x3B;
             if (RW->unk1E0 == i - RW->unk1E4) {
                 MenuText_DrawList((Item12 *)&box, 1, -1);
             } else {
@@ -6009,8 +6001,7 @@ void func_005638A0(void) {
             for (i = 0; i < 4; i++) {
                 x = D_0056B120[i][0];
                 y = D_0056B120[i][1];
-                width = measure_text_width(msg[i]);
-                width = (0x68 - width * 9) / 2;
+                width = (0x68 - measure_text_width(msg[i]) * 9) / 2;
                 set_active_font_cursor_xy(x + width, y);
                 draw_text_at_cursor(msg[i]);
             }
@@ -6022,14 +6013,13 @@ void func_005638A0(void) {
         for (i = 0; i < 3; i++) {
             x = D_0056B108[i][0];
             y = D_0056B108[i][1];
-            width = measure_text_width(msg[i]);
-            width = (0x68 - width * 9) / 2;
+            width = (0x68 - measure_text_width(msg[i]) * 9) / 2;
             set_active_font_cursor_xy(x + width, y);
             draw_text_at_cursor(msg[i]);
         }
     }
 }
-#endif
+
 
 void func_00554870(void);
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);

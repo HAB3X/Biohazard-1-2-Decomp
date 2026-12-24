@@ -981,7 +981,17 @@ UnlockFile D_0035A080[94] = {
 
 #ifdef NON_MATCHING   /* first draft (six-sweep s4's stand-alone draft, put on the tree's globals by nm-4, 2026-12-24):
    544 of 545 instructions; registers throughout. The loop counters' comparisons are spelled as the original's
-   (`c <= 5`, `e <= 8`: 301 -> 285 aligned in the stand-alone file); in the tree 294, declaration climbs 272. */
+   (`c <= 5`, `e <= 8`: 301 -> 285 aligned in the stand-alone file); in the tree 294, declaration climbs 272.
+   2026-12-24 (fb-sub2): the player number is read as gGame.playerNo (the struct member it is): 545 of 545
+   instructions and the original's 0xB0 frame (as the array gGamePlayerNo[0] the compiler lifts the read and the
+   player's address out of every loop to the top; as a member they stay before the conditions loop, where the
+   original has them). Left, registers only (253 aligned). What the original shows: the player member's ADDRESS
+   (gPlayers + no * 0x1100 + 0xBB0) is lifted before the conditions loop and read there with offset 0 (here the
+   offset stays in the read; six spellings of the read tried, none lifts it); ok t1, all t2, i t3, list t4, b t5,
+   mode t6, p t7, entries t8, the lists' address t9, a in a1, the switch's copy of kind in s0, &fresh[list] in s7;
+   block locals take the lowest register free in their case (n is t5 in case 2 and s5 in case 14). Here the
+   compiler's first-coloured group holds &fresh[list] and one case's `any` where the original has a and b
+   (compiler trace, reports/fb-sub2.md). */
 /* A stage's records from its hits on (0x90 bytes, so the last row runs into the next stage's), as the unlock
    conditions read them: the four hits counts, then rows of four counts from clearsAs on. */
 typedef union {
@@ -1247,7 +1257,7 @@ void func_003512D0(SystemSave *sys) {
                 }
                     break;
                 case 16:
-                    if (a == gPlayers[gGamePlayerNo[0]].unkB98 && gScoreRecords.unk46 != 0) {
+                    if (a == gPlayers[gGame.playerNo].unkB98 && gScoreRecords.unk46 != 0) {
                         ok = 1;
                     }
                     break;
@@ -1257,7 +1267,7 @@ void func_003512D0(SystemSave *sys) {
                     }
                     break;
                 case 18:
-                    if (a == gPlayers[gGamePlayerNo[0]].unkB98 && gBootInfo.file == b && gScoreRecords.unk46 != 0) {
+                    if (a == gPlayers[gGame.playerNo].unkB98 && gBootInfo.file == b && gScoreRecords.unk46 != 0) {
                         ok = 1;
                     }
                     break;

@@ -68,14 +68,13 @@ See also:
 | `Stats_GetItemsFoundPercent` | How much of scenario n's item list is found, in percent |
 | `are_all_items_found` | Whether every item of every scenario (five) is found |
 | `Score_GetTimeFactor` | The factor of the time played (frames) for mode and k: the band is the first whose time it reaches |
+| `func_0034D9C0` | Fills the got list (D_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have ... |
 | `add_found_documents_to_save` | Finds the documents the items got show, flags in D_003896A8 the ones new to the system save, and adds them to it |
 | `restore_saved_players` | Takes the first three players and the scene flags back from the saved game state |
 | `restore_saved_world` | Takes the rest of the saved game state back: the flags, the room's things, enemies, items, doors and the three players' unk3A |
 | `SuspendedGame_Restore` | Takes the records, the first three players, gSessionCounters's blocks and the rooms' entry states and timers back from the saved game state |
 | `capture_game_state` | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the ... |
 | `Records_CopyLog` | Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the last, put at the end |
-
-Drafts that do not match the game yet: `func_0034D9C0`.
 
 ### [submain_const_tables_f1.c](submain_const_tables_f1.c)
 
