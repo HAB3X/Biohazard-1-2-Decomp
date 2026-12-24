@@ -77,7 +77,7 @@ def marked(path, text, lines):
             if not block or game_lines.TRICK_NOTE.match(rows[block[0]].strip()):
                 other = "f1" if line.startswith("/* NOT USED BY FILE 2:") else "f2"
                 line = "\n".join(game_lines.ended([line.rstrip()], versions.line(versions.having(
-                    [other], folders.program_of(path) if path.startswith("src/") else None)), pair=False)) + "\n"
+                    [other], folders.program_of(path) if path.startswith("src/") else None)))) + "\n"
             places.append((at, line))
     for at, line in sorted(set(places), reverse=True):
         text = text[:at] + line + text[at:]

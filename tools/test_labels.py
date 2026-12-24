@@ -155,8 +155,9 @@ class Versions(unittest.TestCase):
         found = {"src/game/test.c": game_lines.definitions("src/game/test.c", text, listed, skips)}
         out = game_lines.marked(text, game_lines.with_releases(found, {"src/game/test.c": text})["src/game/test.c"])
         self.assertIn("/* A.\n   Games: Both games.\n   Versions: Japanese. */", out)
-        self.assertIn("/* B.\n   Games: File 1 PAL only.\n   Versions: PAL. */", out)
-        self.assertIn("/* C.\n   Games: File 1 US + File 2 US/PAL only.\n   Versions: USA, PAL. */", out)
+        self.assertIn("/* B.\n   Games: File 1 only.\n   Versions: The PAL release only. */", out)
+        self.assertIn("/* C.\n   Games: Both games.\n"
+            "   Versions: File 1's USA releases only; File 2's USA and PAL releases only. */", out)
 
     def test_a_function_is_not_for_a_release_whose_disc_lacks_its_program(self):
         text = "/* A. */\nvoid a(void) {\n}\n"
@@ -165,7 +166,69 @@ class Versions(unittest.TestCase):
         path = "src/online/lobby/test.c"
         found = {path: game_lines.definitions(path, text, listed, skips)}
         out = game_lines.marked(text, game_lines.with_releases(found, {path: text})[path])
-        self.assertIn("File 1 JP/US + File 2 only.", out)
+        self.assertIn("Games: Both games.\n   Versions: Japanese; not in File 1's PAL release.", out)
+
+    def online(self):
+        """The releases of a function of the online programs: all but File 1's PAL release,
+        whose disc has none."""
+        return versions.ALL - {"f1pal"}
+
+    def marked_for(self, text, releases, split=False):
+        fn = csource.parse("src/x/test.c", text).functions[0]
+        return game_lines.marked(text, [game_lines.Defined(fn, set(), set(), frozenset(releases))], split=split)
+
+    def test_the_split_pair_and_the_finer_games_line_are_both_accepted(self):
+        split = ("/* Does it.\n   Games: Both games.\n"
+            "   Versions: Japanese; not in File 1's PAL release. */\nvoid a(void) {\n}\n")
+        finer = "/* Does it.\n   Games: File 1 JP/US + File 2 only.\n   Versions: Japanese. */\nvoid a(void) {\n}\n"
+        alone = "/* Does it.\n   File 1 JP/US + File 2 only. */\nvoid a(void) {\n}\n"
+        for text in (split, finer, alone):
+            self.assertEqual(self.marked_for(text, self.online()), text)
+
+    def test_a_persons_words_that_name_the_release_are_accepted(self):
+        text = ("/* Does it.\n   Games: Both games.\n"
+            "   Versions: Japanese. File 1's European disc has no online play. */\n"
+                "void a(void) {\n}\n")
+        self.assertEqual(self.marked_for(text, self.online()), text)
+
+    def test_the_split_pair_that_names_no_release_is_given_the_words(self):
+        bare = "/* Does it.\n   Games: Both games.\n   Versions: Japanese. */\nvoid a(void) {\n}\n"
+        self.assertEqual(self.marked_for(bare, self.online()), "/* Does it.\n   Games: Both games.\n"
+                         "   Versions: Japanese; not in File 1's PAL release. */\nvoid a(void) {\n}\n")
+        said = "/* Does it.\n   Games: Both games.\n   Versions: Japanese. Slower in File 2. */\nvoid a(void) {\n}\n"
+        out = self.marked_for(said, self.online())
+        self.assertEqual(out, "/* Does it.\n   Games: Both games.\n   Versions: Japanese. Slower in File 2.\n"
+                              "   Not in File 1's PAL release. */\nvoid a(void) {\n}\n")
+        self.assertEqual(self.marked_for(out, self.online()), out)
+
+    def test_a_wrong_ending_becomes_the_split_pair(self):
+        text = "/* Does it.\n   Both games. */\nvoid a(void) {\n}\n"
+        self.assertEqual(self.marked_for(text, self.online()), "/* Does it.\n   Games: Both games.\n"
+                         "   Versions: Japanese; not in File 1's PAL release. */\nvoid a(void) {\n}\n")
+        text = "/* Does it.\n   Games: Both games.\n   Versions: Japanese. */\nvoid a(void) {\n}\n"
+        self.assertEqual(self.marked_for(text, {"f1", "f1us101", "f1us200"}), "/* Does it.\n   Games: File 1 only.\n"
+                         "   Versions: Japanese; not in the PAL release. */\nvoid a(void) {\n}\n")
+
+    def test_split_rewrites_each_older_form_and_leaves_the_split_one(self):
+        wanted = ("/* Does it.\n   Games: Both games.\n   Versions: Japanese; not in File 1's PAL release. */\n"
+                  "void a(void) {\n}\n")
+        for text in ("/* Does it.\n   Games: File 1 JP/US + File 2 only.\n"
+            "   Versions: Japanese. */\nvoid a(void) {\n}\n",
+                     "/* Does it.\n   File 1 JP/US + File 2 only. */\nvoid a(void) {\n}\n", wanted):
+            self.assertEqual(self.marked_for(text, self.online(), split=True), wanted)
+        coarse = "/* Does it.\n   Both games. */\nvoid a(void) {\n}\n"
+        self.assertEqual(self.marked_for(coarse, versions.ALL, split=True),
+                         "/* Does it.\n   Games: Both games.\n   Versions: Japanese. */\nvoid a(void) {\n}\n")
+
+    def test_the_versions_words_must_name_the_revision_when_only_one_differs(self):
+        some = {"f1", "f1us101", "f1pal"}
+        named = ("/* Does it.\n   Games: File 1 only.\n"
+            "   Versions: Japanese; not in the USA 2.00 release. */\nvoid a(void) {\n}\n")
+        self.assertEqual(self.marked_for(named, some), named)
+        loose = ("/* Does it.\n   Games: File 1 only.\n"
+            "   Versions: Japanese; not in one USA release. */\nvoid a(void) {\n}\n")
+        self.assertNotEqual(self.marked_for(loose, some), loose)
+        self.assertEqual(game_lines.versions_now(some), "Versions: Japanese; not in the USA 2.00 release.")
 
     def test_the_names_of_versions_h_are_answered_for_each_release(self):
         code = ("#include \"versions.h\"\n#if REGION_PAL\nint a;\n#elif RELEASE >= RELEASE_F1_US_V2_00 && HAS_ONLINE\n"
@@ -192,14 +255,17 @@ class Versions(unittest.TestCase):
                 "static int pal[2] = {1, 2};\n#endif\n")
         out = game_lines.marked(text, game_lines.tables("src/game/test.c", text))
         self.assertIn("#ifdef VERSION_F2\n/* Games: File 2 only.\n   Versions: Japanese. */\nstatic int two", out)
-        self.assertIn("/* The PAL steps.\n   Games: File 1 PAL only.\n   Versions: PAL. */\nstatic int pal", out)
+        self.assertIn("/* The PAL steps.\n   Games: File 1 only.\n"
+            "   Versions: The PAL release only. */\nstatic int pal", out)
         self.assertIn("*/\nstatic int all", out)
         self.assertEqual(game_lines.marked(out, game_lines.tables("src/game/test.c", out)), out)
 
 
 class NameLines(unittest.TestCase):
     def test_the_owners_example(self):
-        self.assertEqual(name_lines.line("sk_pltchange"), "sk_pltchange: soft keyboard, change palette.")
+        self.assertEqual(name_lines.old_line("sk_pltchange"), "sk_pltchange: soft keyboard, change palette.")
+        self.assertEqual(name_lines.line("sk_pltchange"),
+                         "sk_pltchange: sk_ stands for soft keyboard, pltchange for change palette.")
 
     def test_a_name_that_reads_as_plain_words_gets_no_line(self):
         for name in ("Moth_LeaveWall", "load_room_collision_files", "func_005C0080", "D_0071A030"):
@@ -215,7 +281,8 @@ class NameLines(unittest.TestCase):
     def test_the_line_starts_the_comment_and_is_not_added_twice(self):
         text = "/* Moves it.\n   Both games. */\nvoid sk_pltchange(void) {\n}\n"
         out = spelt(text)
-        self.assertEqual(out, "/* sk_pltchange: soft keyboard, change palette.\n   Moves it.\n   Both games. */\n"
+        self.assertEqual(out, "/* sk_pltchange: sk_ stands for soft keyboard, pltchange for change palette.\n"
+                              "   Moves it.\n   Both games. */\n"
                               "void sk_pltchange(void) {\n}\n")
         self.assertEqual(spelt(out), out)
 
@@ -224,10 +291,36 @@ class NameLines(unittest.TestCase):
         out = spelt(text)
         self.assertEqual(csource.parse("src/x/test.c", out).functions[0].description, "sk_pltchange: moves it.")
 
+    def test_a_plain_first_sentence_with_the_words_is_enough(self):
+        for text in ("/* Changes the soft keyboard's palette.\n   Both games. */\nvoid sk_pltchange(void) {\n}\n",
+                     "/* sk_pltchange: changes the keyboard's palette. Then waits. */\nvoid sk_pltchange(void) {\n}\n",
+                     "/*\n * Sets the keyboard's next palette.\n */\nvoid sk_pltchange(void) {\n}\n",
+                     "// Changes the palette of the keyboard.\nvoid sk_pltchange(void) {\n}\n"):
+            self.assertEqual(spelt(text), text)
+
+    def test_the_words_must_be_in_the_first_sentence(self):
+        text = "/* Moves it. Then the soft keyboard's palette changes. */\nvoid sk_pltchange(void) {\n}\n"
+        self.assertTrue(spelt(text).startswith("/* sk_pltchange: sk_ stands for soft keyboard, pltchange for"))
+
+    def test_the_older_spelt_out_line_is_still_accepted_and_left_out_of_descriptions(self):
+        for said in (name_lines.old_line("sk_pltchange"), name_lines.line("sk_pltchange")):
+            text = f"/* {said}\n   Moves it. */\nvoid sk_pltchange(void) {{\n}}\n"
+            self.assertEqual(spelt(text), text)
+            self.assertEqual(csource.parse("src/x/test.c", text).functions[0].description, "Moves it.")
+
+    def test_a_plain_name_sentence_is_a_description(self):
+        text = "/* sk_pltchange: changes the soft keyboard's palette. */\nvoid sk_pltchange(void) {\n}\n"
+        self.assertEqual(csource.parse("src/x/test.c", text).functions[0].description,
+                         "sk_pltchange: changes the soft keyboard's palette.")
+
+    def test_a_part_another_part_already_gives_is_not_asked_for_twice(self):
+        self.assertEqual(name_lines.glossed("cnLBS_ReqLogin"), [("cnLBS_", "lobby server request")])
+
     def test_a_star_comment_and_a_function_without_a_comment(self):
         out = spelt("/*\n * Moves it.\n */\nvoid sk_pltchange(void) {\n}\n\nvoid sk_key_repeat(void) {\n}\n")
-        self.assertIn("/*\n * sk_pltchange: soft keyboard, change palette.\n * Moves it.\n */", out)
-        self.assertIn("/* sk_key_repeat: soft keyboard, key repeat. */\nvoid sk_key_repeat", out)
+        self.assertIn("/*\n * sk_pltchange: sk_ stands for soft keyboard, pltchange for change palette.\n"
+                      " * Moves it.\n */", out)
+        self.assertIn("/* sk_key_repeat: sk_ stands for soft keyboard. */\nvoid sk_key_repeat", out)
 
     def test_the_two_tools_give_the_same_text_in_either_order(self):
         text = "void sk_pltchange(void) {\n}\n\n/* Moves it. */\nvoid sk_key_repeat(void) {\n}\n"

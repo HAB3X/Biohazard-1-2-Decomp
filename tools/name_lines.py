@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Start the comment of a function whose name carries a short form, a tag or a Japanese word with one line that spells the
-name out:
+"""Make the comment of a function whose name carries a short form, a tag or a Japanese word say what those parts stand
+for, near its start, so that a reader learns the name's words from docs/GLOSSARY.md:
 
-    /* sk_pltchange: soft keyboard, change palette.
-       Moves the on-screen keyboard to its next board of characters. */
+    /* Changes the soft keyboard's palette to its next one. */                     <- the opening's first sentence
+    /* sk_pltchange: changes the soft keyboard's palette to its next one. */       <- or `name: sentence`
+    /* sk_pltchange: sk_ stands for soft keyboard, plt for palette.                 <- what --mark writes when neither
+       Moves the on-screen keyboard to its next board of characters. */                gives the words
 
     python3 -I tools/name_lines.py             # lists the parts of names that nothing explains, and counts
     python3 -I tools/name_lines.py --mark      # writes the lines that are missing (a function with no comment gets one)
-    python3 -I tools/name_lines.py --check     # changes nothing; fails when a line is missing
+    python3 -I tools/name_lines.py --check     # changes nothing; fails when a comment lacks the words
 
-Every meaning comes from docs/GLOSSARY.md; add it there first (tools/test_labels.py checks that each word is in it). A name
-with a part that is neither a plain word nor in the tables below gets no line: nothing is guessed. A name that reads as
-plain words gets none either. A line is 120 columns at most. csource.py and signs.py leave these lines out of
-descriptions, by comparing a comment's first words with line() below. tools/game_lines.py writes the last line; the order
-the two run in does not matter. Only comments change. Library code is left as it was.
+The check reads the first sentence of the comment (after `name:`, when it starts so) and needs each part's glossary
+words there: at least half of each one's words, so "soft keyboard" is given by "keyboard". The older line that spells
+the whole name out (`sk_pltchange: soft keyboard, change palette.`) is still accepted. Every word comes from
+docs/GLOSSARY.md; add it there first (tools/test_labels.py checks that each word is in it). A name with a part that is
+neither a plain word nor in the tables below gets no line: nothing is guessed. A name that reads as plain words gets
+none either. A line is 120 columns at most. csource.py and signs.py leave the lines this tool writes out of
+descriptions, by comparing a comment's first words with tool_lines() below. tools/game_lines.py writes the last line;
+the order the two run in does not matter. Only comments change. Library code is left as it was.
 """
 import argparse
 import collections
@@ -28,7 +33,7 @@ import csource  # noqa: E402
 LONGEST = 120
 SHOWN = 10
 # what a name starts with: docs/GLOSSARY.md, "Game and engine tags" and "Online and menu tags". yn_ and bs_ are left out:
-# each means two different things.
+# each stands for two different things.
 TAGS = {
     "sk_": "soft keyboard", "hk_": "hard keyboard", "cmd_": "Japanese typing command",
     "Ncm_": "layer shared by the network screens", "Bs": "lobby web browser", "To_": "web browser, go to step",
@@ -205,11 +210,71 @@ def spell(name):
 
 
 @functools.cache
-def line(name):
-    """The line that spells a name out, or None."""
+def old_line(name):
+    """The older line that spells the whole name out (`sk_pltchange: soft keyboard, change palette.`), or None. A name
+    gets a line only when this one exists."""
     said = spell(name)[0]
     text = f"{name}: {said}."
     return text if said and "." not in said and len(text) <= LONGEST - 8 else None
+
+
+SMALL = frozenset("a an and by for in its of on or s the to with".split())
+
+
+@functools.cache
+def glossed(name):
+    """[(part, what it stands for)] of the name's tag and short forms, when it gets a line: what a comment has to give.
+    A part that stands for itself (kana), or for what an earlier part already gives, needs nothing."""
+    if not old_line(name):
+        return []
+    tag = tag_of(name)
+    out = [(tag, TAGS[tag])] if tag else []
+    for part in PARTS.findall(name[len(tag):]):
+        word = part.lower()
+        if word not in SHORT and (split := NUMBERED.fullmatch(word)):
+            word = split[1]
+        if word in SHORT and SHORT[word].lower() != word and not any(SHORT[word] in said for _, said in out):
+            out.append((part.rstrip("0123456789") if word != part.lower() else part, SHORT[word]))
+    return out
+
+
+@functools.cache
+def line(name):
+    """The line --mark writes at the start of a comment that lacks the words: `sk_pltchange: sk_ stands for soft
+    keyboard, plt for palette.`; None when the name needs none or the line would not fit."""
+    parts = glossed(name)
+    if not parts:
+        return None
+    said = ", ".join(f"{part} {'stands ' if not i else ''}for {says}" for i, (part, says) in enumerate(parts))
+    text = f"{name}: {said}."
+    return text if "." not in said and len(text) <= LONGEST - 8 else None
+
+
+def tool_lines(name):
+    """The lines this tool has written at the start of a comment, newest first: they say no more than the name."""
+    return [said for said in (line(name), old_line(name)) if said]
+
+
+def first_sentence(words, name):
+    """The first sentence of a comment's words, after `name:` when it starts so."""
+    opening = words.removeprefix(f"{name}:").lstrip()
+    return re.split(r"(?<=[.!?])\s|\n[ \t]*\n", opening, maxsplit=1)[0]
+
+
+def gives(sentence, says):
+    """Whether a sentence gives a glossary entry: at least half its words, each matched by its first five letters."""
+    wanted = [w for w in re.findall(r"[a-z0-9]+", says.lower()) if w not in SMALL]
+    have = re.findall(r"[a-z0-9]+", sentence.lower())
+    found = sum(any(h.startswith(w[:5]) for h in have) for w in wanted)
+    return 2 * found >= len(wanted)
+
+
+def explains(words, name):
+    """Whether a comment's words give what the name's parts stand for near their start (the module's top)."""
+    if any(words.startswith(said) for said in tool_lines(name)):
+        return True
+    sentence = first_sentence(words, name)
+    return all(gives(sentence, says) for _, says in glossed(name))
 
 
 def reads(block):
@@ -248,7 +313,7 @@ def marked(text, functions, stats=None):
         block = game_lines.comment_above(lines, at, fn.name)
         if not block:
             edits[game_lines.start_of_new_comment(lines, at)] = (None, said)
-        elif not reads(lines[block[0]:block[1] + 1]).startswith(said):
+        elif not explains(reads(lines[block[0]:block[1] + 1]), fn.name):
             edits[block[0]] = (block[1], said)
     for first, (last, said) in sorted(edits.items(), reverse=True):
         if last is None:

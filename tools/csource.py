@@ -93,14 +93,15 @@ def old_style_params(names, declarations):
 
 def without_labels(words, name=None):
     """The words of a comment less the two lines tools write: the game line at its end and, when the function's name is
-    given, the line at its start that spells the name out (tools/name_lines.py), if it is that line and not a sentence
-    that happens to begin with the name."""
+    given, a line at its start that tools/name_lines.py wrote (it says what the name's parts stand for), if it is
+    that line and not a sentence that happens to begin with the name."""
     words = GAME_LINE.sub("", words)
     if name:
         import name_lines                                    # only here: name_lines needs this file
-        spelt = name_lines.line(name)
-        if spelt and words.startswith(spelt):
-            words = words[len(spelt):].lstrip()
+        for spelt in name_lines.tool_lines(name):
+            if words.startswith(spelt):
+                words = words[len(spelt):].lstrip()
+                break
     return words
 
 
