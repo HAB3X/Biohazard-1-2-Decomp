@@ -165,6 +165,15 @@ void func_001B2A80(void) {
    the area table is reached (its own address for this room's area, the world state's for the sets' rooms) are the
    original's.
    75 at level 4 (93 at level 3; a declaration climb: no better).
+   27 (nm-5): Enemy_IsTypeAllowed returns s8 (every caller sign-extends or masks its result as a byte, and its
+   definition matches as s8); then a climb (nk, nm before e: 38); the group's type read through a pointer set just
+   before the enemy loop (`type = &gWorldState.type[g];` the original spills the whole address: 31); the area of
+   this room through a pointer in the model search (`area = &...area[group][gOptions.room];` the original keeps the
+   whole address in a3 for the loop and the store after it: 27). Left: the first lines (the original keeps group in
+   a0 and works out the prevArea address before g; here group is copied to a1), and gEnemySets' low half in the loop
+   set-up's delay slot. Tried: the first test's sides swapped, g assigned as a statement (before or after the first
+   if), g declared last, a prevArea pointer (40), the loop's init as `e = gEnemySets, i = 0` or before the loop,
+   the type pointer set at its declaration (54) or before nk/nm (35), the optimiser switches (27).
    File 2 only. */
 #pragma push
 /* match: level 4 is this draft's closest */
@@ -173,12 +182,14 @@ void func_001B2A80(void) {
    File 2 only. */
 void f2_func_001B2B50(u8 group) {
     u8 g = group - 1;
-    EnemySet *e;
     s32 nk;
     s32 nm;
+    EnemySet *e;
     s32 i;
     s32 j;
     s32 found;
+    u16 *type;
+    u16 *area;
 
     if (D_00490810[group][gOptions.room] != gWorldState.prevArea[group - 1]) {
         D_0024AF3C[g] = 1;
@@ -191,8 +202,9 @@ void f2_func_001B2B50(u8 group) {
     }
     nk = 0;
     nm = 0;
+    type = &gWorldState.type[g];
     for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
-        if (Enemy_IsTypeAllowed(e->type) == 0 || e->type != gWorldState.type[g]) {
+        if (Enemy_IsTypeAllowed(e->type) == 0 || e->type != *type) {
             continue;
         }
         if (gWorldState.area[group][e->room] != gWorldState.area[group][gOptions.room]) {
@@ -220,14 +232,15 @@ void f2_func_001B2B50(u8 group) {
         if (nm == 0) {
             gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][gWorldState.area[group][gOptions.room]];
         } else {
+            area = &gWorldState.area[group][gOptions.room];
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[g][j] == gWorldState.model[g][gWorldState.area[group][gOptions.room]]) {
+                if (gRoomEnemyKinds.models[g][j] == gWorldState.model[g][*area]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][gWorldState.area[group][gOptions.room]];
+                gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][*area];
             }
         }
     }

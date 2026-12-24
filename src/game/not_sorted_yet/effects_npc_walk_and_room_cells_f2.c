@@ -407,7 +407,7 @@ void func_005542A0(FlagFx *e) {
 /* Tells whether an enemy type may appear: its bit is set in the allowed table. In the three showdown scenarios only
    types 0x29 and 0x2B count.
    File 2 only. */
-s32 Enemy_IsTypeAllowed(s32 id) {
+s8 Enemy_IsTypeAllowed(s32 id) {
     if (gOptions.scenario >= SCENARIO_SHOWDOWN_1 && gOptions.scenario < 0x18) {
         if (id == 0x29 || id == 0x2B) {
             return 1;
