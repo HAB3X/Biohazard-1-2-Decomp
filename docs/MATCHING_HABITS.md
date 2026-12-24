@@ -393,10 +393,43 @@ When forms stop helping, read the compiler's own trace before you try more of th
   to a constant and never reads its counter is turned round to count N-1 down to 0 (`bgez`); `bnez` from N means the
   source counted down. Turning a loop round also changes which stepped addresses are joined (SHA1_Update).
   *ee-gcc 2.9.*
-- **A constant used four times gets a register of its own.** Used three times or fewer, a `case` that stores the
-  constant its own test compared with copies the test's register (`daddu s0, v0, zero`), and the other uses load it
-  again. Seen in one function so far (select_position_node_query_mode); count the uses before you blame a setting.
-  *MWCC.*
+- **A `case N:` label beside the default makes the default's block a join.** `switch (mode) { case 0: default: ...`
+  costs no instruction, but the compiler then forgets what the registers held on the way in: a constant the test
+  loaded is loaded again in the default's arms (while a `case` that stores its own constant still copies the
+  test's register), and an argument register is set again from its saved copy before the first call. Without the
+  label the constant gets a register of its own once it is used four times. Matched
+  select_position_node_query_mode in both games, where every agent before had needed a pragma. *MWCC.*
+- **MWCC's register rules, from its own source.** Read from the decompiled compiler (the mwcc-decomp
+  project: `src/psp/backend/Coloring.c` and `CodeGen.c`, `src/psp/optimizer/IROUseDef301.c`).
+  1. Every value has a number: arguments, then declared locals in declaration order, then the optimiser's
+     temporaries in the order made (`?:` values, hoisted addresses, shared sub-expressions), then one new object
+     for each further life of a local used for two things, then the code generator's temporaries, then what the
+     back end lifts out of loops.
+  2. A local used for unrelated things is split into lives. The life EARLIEST in the code keeps the declared number;
+     the others get new numbers, the life latest in the code the lowest of them.
+  3. Colouring: values with fewer than 25 overlapping values are taken first, in rising number, and coloured LAST
+     in falling number; so among them the last made gets the lowest free register (v0, v1, a0... or s0, s1...).
+     Locals that live across calls overlap about 19 physical registers and wait for a second round, where the same
+     holds: **the last declared gets s0**. A value still too crowded at its turn waits again and is coloured before
+     them all.
+  4. Two values joined by a copy are merged into one before colouring and keep one of the two numbers, not always
+     the declared one (a byte local merged with the int copy made for a comparison took the copy's early number;
+     a count merged with the optimiser's copy took the copy's later one). Read which from the trace.
+  What to do with it: to move a value DOWN the registers give it a late number (let the compiler make it, or use a
+  local's second life); to move it UP give it an early one (a local of its own, declared early, first used there).
+  A local set by `?:` cannot be placed by its declaration (write if / else). A pointer local for an address the
+  compiler would lift out of a loop itself is numbered too low (leave the local out). `a = x;` is replaced by x at
+  every use; write the second read (`a = obj->items[j];`) when the original passes the copy. *MWCC.*
+- **Read the order the compiler really used.** The native build of mwcps2-3.0b52 (the one `MWCC_NATIVE=1` uses)
+  prints its passes to stderr when `MWCCPSP_TRACE=1` is set: the optimiser's code after each pass (`== IRO ...`,
+  with the objects named, so you can see which local became which temporary), the instructions after each back-end
+  pass with value numbers (`r0:38`), and one `color2: class 0 node N color C` line per value in the order they
+  were coloured (colour 2 is v0, 16 is s0). Compile a copy of the file cut off after the function, so its trace is
+  the last one. First check that b52 and the file's own build (b38 for the menus) give the same code for the
+  draft; when they do the trace is exact, otherwise use it for numbers and order only. `#pragma schedule off` in a
+  scratch copy shows the order the instructions were made in. Five rows that had been "registers only" for days
+  matched this way on 2026-12-24 (draw_collection_grid_of_sixteen, func_0055DF80, combine_char_specific_items in
+  both games). *MWCC.*
 
 ## When to stop
 

@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,007 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,001 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -482,15 +482,6 @@ Characters the computer plays.
 | `func_006F99C0` | `game` 006F99C0 | 198 | [scripted_jobs.c](../../src/game/other_characters/scripted_jobs/scripted_jobs.c) | Called by func\_006F87C0. Calls read\_zone\_link\_endpoint, Npc\_IsRecordModelLoaded, Room\_NodeNamesNeighbour |
 | `func_006A58C0` | `game` 006A58C0 | 221 | [command_steps_f2.c](../../src/game/other_characters/command_steps/command_steps_f2.c) | Calls Enemy\_UpdateTargetRelation, Enemy\_DecayKnockDown, GiantBee\_TakeHit |
 | `func_006F8DF0` | `game` 006F8DF0 | 254 | [scripted_jobs_walk_f2.c](../../src/game/other_characters/scripted_jobs/scripted_jobs_walk_f2.c) | Called by func\_006F8410. Calls Coll\_IsBlockedOnGrid0, Char\_GetDistance, Npc\_SendActionToOthers |
-
-## Game: partner ai
-
-The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `select_position_node_query_mode` | `single` 007EDC40 | 80 | [draft](../../src/game/partner_ai/places_and_zones.c#L638) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `combine_char_specific_items` | `single` 007E55A0 | 304 | [draft](../../src/game/partner_ai/using_items.c#L202) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
 
 ## Game: player
 
@@ -1047,9 +1038,8 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Camera_SetDefaults` | `submain` 00348800 | 103 | [draft](../../src/engine/drawing/ingame.c#L175) | The camera's defaults |
-| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1547) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1787) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1544) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1806) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: models and animation
 
@@ -1076,25 +1066,15 @@ Code whose place nobody has worked out yet.
 | `f2_func_001B2B50` | `main` 001B2B50 | 203 | [draft](../../src/engine/not_sorted_yet/own1_f2.c#L183) | Collects the enemy kinds and models one enemy group of the room's enemy sets has now |
 | `func_003512D0` | `submain` 003512D0 | 545 | [draft](../../src/engine/not_sorted_yet/helpers_own1_f2.c#L1019) | Goes through every unlock list's entries (D\_0035DA40: a mode word, then a condition per word: kind, a, b in its bytes; kind 0xFF ends) and sets the save's fresh bit of each whose conditions hold ... |
 
-## Menus: character select
-
-Character select: the lookups behind the select screen and the record pages.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `capture_game_state` | `submain` 00351F10 | 549 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1526) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
-
 ## Menus: collection
 
 The Collection menu, its list screens and unlock flags.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1416) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
 | `build_extra_item_lists` | `demo` 00552340 | 187 | [draft](../../src/menus/collection/lists_f2.c#L505) | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of the first 160 that the file's table ... |
-| `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3627) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
-| `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5481) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
-| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5814) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
+| `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5478) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
+| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5817) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
 
 ## Menus: in game
 

@@ -6,7 +6,7 @@
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
 #define D_00506640 D_0025BA00
-#define D_00506B60 D_0025BF20
+#define D_00506B60 Mc2ThreadInfo
 #define Libc_Strcpy func_0010AD00
 #define SignalSema func_00114380
 #define _sceMcCoreReadPage2 func_00187C88
@@ -74,22 +74,12 @@ extern int _sceMcCoreWritePage(int, int, int, int);
 
 extern void Libc_Strcpy(char *, char *);
 
-#ifdef NON_MATCHING /* basic_thread: 7 words off (same length): &info.b and %hi(D_00506B60) swap s2 and s3. Syphon
-   Filter's donor matched only with the switch index pinned to v0 and seven empty asm statements that lengthen the loop
-   for the register allocator. Draft note (nm-1, 2026-12-24): declaring the wait function int, as it is (it tail-calls
-   WaitSema), puts the switch index in v0 (13 -> 7).
-   PROVEN CAUSE (fb-main2, 2026-12-24, from the compiler's gcse and greg dumps): the C is right and the 7 words come
-   from the NAME of the worker-thread data (D_0025BF20 here). ee-gcc 2.96's gcse pass hoists six addresses out of the
-   endless loop and numbers their registers in the order of its expression hash table (121 buckets for this function),
-   and a symbol's hash is taken from the characters of its name. The allocator gives %hi(thread data) and &info.b
-   the same priority (30000 / 310 and 30000 / 312 both round to 96) and breaks the tie by register number. With the
-   placeholder name the symbol hashes to bucket 32, below &info.b's 68, so it takes s2; the game has &info.b in s2, so
-   the original's name hashed above 68 (about half of all names do). Checked: with the symbol called thread,
-   gThread, threadInfo or Mc2ThreadInfo (buckets 81, 101, 109, 105) and nothing else changed, this draft is the
-   game's code word for word. The real name is not known (no libmc2 build with its file-level names has turned up),
-   and a global is not named on a guess, so the draft stays until the lead rules on a name.
-   Tried before the cause was known (no gain): op outside the loop, unsigned op, while (1), do-while, switch on
-   D_00506640.op with the cases + 2, Info inside the loop or the case, e->b before e->a (15), 15 flags. */
+/* The library's worker thread: waits for a request, runs it and signals that it is done.
+   match: the name of the worker-thread data matters. ee-gcc 2.96's gcse pass numbers the registers it makes in the
+   order of its expression hash table, and a symbol's hash comes from the characters of its name; two hoisted
+   addresses tie in the allocator and the tie goes to the lower number. The original's name is unknown; any name
+   that hashes above bucket 68 of 121 gives the original's registers (Mc2ThreadInfo: 105; the placeholder D_0025BF20:
+   32, which swaps s2 and s3). */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
 void basic_thread(void)  {
     Info info;
@@ -165,4 +155,3 @@ void basic_thread(void)  {
         SignalSema(D_00506B60.x8);
     }
 }
-#endif

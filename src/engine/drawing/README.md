@@ -154,6 +154,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Camera_MoveAndAim` | Moves the camera by move turned by its angles (angX, angY), and puts what it looks at aimDist ahead of it |
 | `build_view_matrix` | The view matrix from the camera |
 | `Camera_SendToRenderer` | Hands the camera to the renderer |
+| `Camera_SetDefaults` | The camera's defaults |
 | `Ingame_StartDrawing` | Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the user interface |
 | `Ingame_RenderFrame` | Draws one in-game frame: the shadows of players, partners and enemies, the characters and what they hold, shots, effects, the draw callbacks, the brightness ... |
 | `RoomItem_Draw` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part |
@@ -198,7 +199,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
 
-Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00348880`, `func_00347D60`.
+Drafts that do not match the game yet: `func_00348880`, `func_00347D60`.
 
 ### [ingame_f2.c](ingame_f2.c)
 

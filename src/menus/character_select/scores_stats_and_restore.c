@@ -1276,7 +1276,7 @@ void restore_saved_world(void) {
     D_0048AEAA[0] = gSuspendedGame.unk222;
 #else
     gWorldState.speechPlayed = gSuspendedGame.unk21C;
-    D_0048AEA5[0] = gSuspendedGame.unk21D;
+    gWorldState.speechRow = gSuspendedGame.unk21D;
     gWorldState.fileCount = gSuspendedGame.unk21E;
     D_0048AEAA[0] = gSuspendedGame.unk220;
 #endif
@@ -1510,14 +1510,6 @@ void SuspendedGame_Restore(void) {
 }
 #pragma pop
 
-#if !defined(VERSION_F2) || defined(NON_MATCHING)   /* File 1 matches. File 2 (0x351F10, 549 instructions): 40 words
-   differ, all register choices in the room loop: the original keeps the room record's address in v0 and the room
-   counter in v1 (File 1 and this copy: the counter in v0, the address last, in t0); the instructions and their order
-   are the same. Tried for File 2 (ng-D, nm-4, fb-demo): the room loop counting rooms with j and timers with i (40
-   words too, other registers), new counter names (54), a `RoomTimersView *rv = &D_00470090` local (14 aligned: rv in
-   a0, the counter in v0) declared in each of 15 places and set before the loop or in either place of its first
-   part, the record declared as an open array, a pointer, const or through a cast (no change), `j <= 15`, builds
-   3.0b38/3.0.3/3.0/3.0.1 at -O3/-O4, the optimiser pragmas one at a time. */
 s32 get_single_resource_variant_or_minus_one(s32 room, s32 entry);     /* SINGLE.BIN */
 
 /* Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the
@@ -1557,7 +1549,7 @@ void capture_game_state(void) {
     memcpy(gSuspendedGame.unk1CC, gGlobalFlags, 0x40);
     memcpy(gSuspendedGame.unk20C, D_0048AE10, 0x10);
     gSuspendedGame.unk21C = gWorldState.speechPlayed;
-    gSuspendedGame.unk21D = D_0048AEA5[0];
+    gSuspendedGame.unk21D = gWorldState.speechRow;
     gSuspendedGame.unk21E = gWorldState.fileCount;
 #ifdef VERSION_F2
     gSuspendedGame.unk222 = D_0048AEAA[0];
@@ -1603,10 +1595,12 @@ void capture_game_state(void) {
             }
         }
         for (j = 0; j < ROOM_WAITS; j++) {
-            if (D_00470090.room[i].unk20[j] == 0) {
+            s16 wait = D_00470090.room[i].unk20[j];
+
+            if (wait == 0) {
                 g->unk127A[i][j] = -1;
             } else {
-                g->unk127A[i][j] = D_00470090.room[i].unk20[j] >> 8;
+                g->unk127A[i][j] = wait >> 8;
             }
         }
     }
@@ -1755,7 +1749,6 @@ next:
     memcpy(last + 0x40, D_0035D3F0, 0x40);
 #endif
 }
-#endif
 
 /* Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the
    last, put at the end.

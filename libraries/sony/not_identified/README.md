@@ -15,7 +15,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [cache.c](cache.c) | Both games | `_sceSDC`, `_sceIDC` |
 | [func_002B5A08_f1.c](func_002B5A08_f1.c) | File 1 only | `func_002B5A08` |
 | [func_002B5AF0_f1.c](func_002B5AF0_f1.c) | File 1 only | `func_002B5AF0` |
-| [func_002B5BA8_f1.c](func_002B5BA8_f1.c) | File 1 only |  |
+| [func_002B5BA8_f1.c](func_002B5BA8_f1.c) | File 1 only | `basic_thread` |
 | [func_002B5F98_f1.c](func_002B5F98_f1.c) | File 1 only |  |
 | [func_002B5F98_f2.c](func_002B5F98_f2.c) | File 2 only |  |
 | [func_002B5FD8_f1.c](func_002B5FD8_f1.c) | File 1 only |  |

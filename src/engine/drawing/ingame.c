@@ -151,34 +151,20 @@ void Camera_SendToRenderer(void) {
     flSetRenderState(0x16, (u32)&gViewMatrix);
 }
 
-#ifdef NON_MATCHING   /* the constants are loaded in a different order. Also tried: chained stores, int and double
-   constants, other compilers, -O4.
-   ng-rest: the original keeps the stores in source order with the three float constants loaded first; pragmas
-   scheduling off, peephole off, levels 1/2/4, opt_common_subs off, opt_propagation off: 13 at best.
-   fable-hard (23 Dec): here 27.0 is loaded first and its store moves up. The order of the 27 store statements does
-   not matter (319 orders compile the same); float locals for the three constants, fifteen optimiser pragmas and
-   every build and level change nothing useful.
-   2026-12-24 (nm-4): 13 -> 5 by moving stores (stmtclimb.py: unk48.y first, target.z, height, pos.z moved): the
-   order does matter for some moves. `#pragma scheduling off` is not one of this compiler's pragmas (it changes
-   nothing; its name is `schedule`): with `#pragma schedule off` the stores come out in exactly the original's
-   order but the three constants are no longer loaded first (43). No gain: the stores through a `Camera *` local
-   (13) or a volatile view (50), -O0 to -O4 with ,s and ,p on every build.
-   2026-12-24 (fb-demo): reached through a constant address (`((Camera *)0x306320)->x`) or declared volatile, the
-   stores come out in source order with the scheduler on; the original's store order is then the source's (target z y
-   x, aimDist, pos.z, fov, pos.y, height, pos.x, move z y x, roll, far, angY, angX, unk48, up, near, unk14, unk0,
-   unk4, unk10) and 15 differ: the compiler loads 500, 27 and 0x1C0 first (v0, a0, v1), the original 500, 27 and 1.0
-   (v0, v1, a0) with 0x1C0 and 50000 late in v0. Not solved: what puts 1.0 ahead of 0x1C0. With plain gCamera a
-   random walk over 3,233 more orders stayed at 5. */
 #include "ingame_decls.h"
 /* The camera's defaults.
+   Both games.
+   match: the lens values (fov, far) and the height are written after the vectors. The compiler's scheduler moves a
+   store of a constant used once ahead of the plain zero stores, so in the original's code they sit among the first
+   stores, while 1.0 (used four times, first for unk48.y) takes its register before 27.0 does. Any order with unk48.y
+   before fov, fov before far and far before height compiles to the original; where exactly the three lines stood
+   after up.z is not known.
    Both games. */
 void Camera_SetDefaults(void) {
-    gCamera.unk48.y = 1.0f;
+    gCamera.target.z = 0;
     gCamera.target.y = 0;
     gCamera.target.x = 0;
     gCamera.aimDist = 500.0f;
-    gCamera.target.z = 0;
-    gCamera.fov = 27.0f;
     gCamera.pos.z = 500.0f;
     gCamera.pos.y = 0;
     gCamera.pos.x = 0;
@@ -186,20 +172,22 @@ void Camera_SetDefaults(void) {
     gCamera.move.y = 0;
     gCamera.move.x = 0;
     gCamera.roll = 0;
-    gCamera.far = 50000;
-    gCamera.height = 0x1C0;
     gCamera.angY = 0;
     gCamera.angX = 0;
     gCamera.unk48.x = 0;
+    gCamera.unk48.y = 1.0f;
     gCamera.unk48.z = 0;
     gCamera.up.x = 0;
     gCamera.up.y = 1.0f;
     gCamera.up.z = 0;
+    gCamera.fov = 27.0f;
+    gCamera.far = 50000;
     gCamera.near = 1.0f;
     gCamera.unk14 = 1.0f;
     gCamera.unk0 = 0;
     gCamera.unk4 = 0;
     gCamera.unk10 = 0;
+    gCamera.height = 0x1C0;
     if (gOptions.unkF != 0) {
         gCamera.width = 0x200;
     } else {
@@ -212,7 +200,6 @@ void Camera_SetDefaults(void) {
     flSetRenderState(0x18, (u32)&gCamera);
     Camera_SendToRenderer();
 }
-#endif
 
 void register_unique_render_callback_up(void (*fn)(void));
 void Ingame_RenderFrame(void);
@@ -1370,7 +1357,7 @@ extern u32 flSystemRenderOperation;
 
 void open_shadow_packet(void);
 s32 draw_drop_shadow(DrawObjFull *o);
-void func_00348880(u16 a);
+void func_00348880(u32 a);
 extern u16 D_003062CC[];          /* (Scene) */
 
 void compute_shadow_normals(void *obj);
@@ -1539,20 +1526,39 @@ void open_shadow_packet(void) {
 }
 
 #ifdef NON_MATCHING /* func_00348880: first draft (ng-rest, from m2c; landed by big-noc): 325 of 326
-   instructions, 289 aligned differences (registers and order throughout) at level 3 */
+   instructions, 289 aligned differences (registers and order throughout) at level 3.
+   2026-12-24 (fb-sub): written again from the original: 326 of 326 (File 2 329 of 329), 61 words differ in each game,
+   registers in the first two blocks only (the last two blocks are the original's). What changed: alpha is 32 bits
+   wide (the original widens it with no mask); the four rectangle values are read once into locals (four lh in the
+   original, x0 and y0 before the first vertex, x1 and y1 before the second); TEX0 is the GS field layout with the
+   block number as u64 (no sign extension) and the constant fields left for the compiler to fold; the last vertex
+   says `w / 2` again (the original works out 0x800 - w / 2 a second time; with `half` it is shared); ZBUF's block
+   number is u64; File 2 tests the buffer first, through gOptions as open_shadow_packet does.
+   Left: the original loads x0 and y0 AFTER w is halved. Written that way x0 never gets a2 (best 97 words over
+   1,500 random declaration orders and climbs from the best); with the two loads before `half = w / 2` (this text)
+   x0 is in a2 and y0 in t2 as in the original, but the two loads stand before the halving's branch. */
 /* Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way),
    then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the frame buffer on screen, blended
    by alpha, with dithering in 16-bit modes; then puts the Z buffer and the depth test back.
    Both games. */
-void func_00348880(u16 alpha) {
+void func_00348880(u32 alpha) {
     s32 w;
-    s32 tw;
     s32 psm;
+    s32 tw;
     s32 half;
-    u64 xy0;
     u64 xy1;
     u32 fbp;
+    u64 xy0;
+    s32 y0;
+    s32 x0;
+    s32 y1;
+    s32 x1;
 
+#ifdef VERSION_F2
+    if (((u16 *)&gOptions)[0x66 / 2] == 0) {
+        return;
+    }
+#endif
     w = flPs2State.width;
     tw = 10;
     if (w == 512) {
@@ -1566,12 +1572,14 @@ void func_00348880(u16 alpha) {
     PutGsReg(1, 0x46);                  /* COLCLAMP */
     PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
     PutGsReg(0x404040, 1);              /* RGBAQ */
+    x0 = D_0023BCEC;
+    y0 = D_0023BCE8;
     half = w / 2;
-    xy0 = ((0x800 - half + D_0023BCEC) * 16) | ((u64)((D_0023BCE8 + 0x720) * 16) << 16)
-          | ((u64)0x80000000 << 32);
+    xy0 = ((0x800 - half + x0) * 16) | ((u64)((y0 + 0x720) * 16) << 16) | ((u64)0x80000000 << 32);
     PutGsReg(xy0, 4);                   /* XYZF2 */
-    xy1 = ((0x800 - (half - 1) + D_0023BCE4) * 16) | ((u64)((D_0023BCE0 + 0x721) * 16) << 16)
-          | ((u64)0x80000000 << 32);
+    x1 = D_0023BCE4;
+    y1 = D_0023BCE0;
+    xy1 = ((0x800 - (half - 1) + x1) * 16) | ((u64)((y1 + 0x721) * 16) << 16) | ((u64)0x80000000 << 32);
     PutGsReg(xy1, 4);
     PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
     PutGsReg(0xC0C0C0, 1);
@@ -1585,23 +1593,22 @@ void func_00348880(u16 alpha) {
     PutGsReg((fbp >> 5) | ((u64)(w / 64) << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
     PutGsReg(0x156, 0);                 /* PRIM: a textured, blended sprite */
     /* TEX0_1 */
-    PutGsReg(gOptionsVramBlock[0] | ((u64)(w / 64) << 14) | 0xA00000 | ((u64)tw << 26) | 0x40000000
-             | ((u64)0xE << 32), 6);
+    PutGsReg((u64)gOptionsVramBlock[0] | ((u64)(w / 64) << 14) | ((u64)10 << 20) | ((u64)tw << 26) | ((u64)9 << 30)
+             | ((u64)1 << 34) | ((u64)1 << 35), 6);
     PutGsReg(0, 0x14);                  /* TEX1_1 */
     PutGsReg(0, 0x3F);                  /* TEXFLUSH */
     if (psm == 10) {
         PutGsReg(1, 0x45);              /* DTHE */
     }
     PutGsReg(0x62 | ((u64)alpha << 32), 0x42);  /* ALPHA_1 */
-    PutGsReg((D_0023BCEC * 16 + 8) | ((u64)(D_0023BCE8 * 16 + 8) << 16), 3); /* UV */
+    PutGsReg((x0 * 16 + 8) | ((u64)(y0 * 16 + 8) << 16), 3); /* UV */
     PutGsReg(xy0, 4);
-    PutGsReg((D_0023BCE4 * 16 + 8) | ((u64)(D_0023BCE0 * 16 + 8) << 16), 3);
-    PutGsReg(((0x800 - half + D_0023BCE4) * 16 + 8) | ((u64)((D_0023BCE0 + 0x720) * 16 + 8) << 16)
-             | ((u64)0x80000000 << 32), 4);
+    PutGsReg((x1 * 16 + 8) | ((u64)(y1 * 16 + 8) << 16), 3);
+    PutGsReg(((0x800 - w / 2 + x1) * 16 + 8) | ((u64)((y1 + 0x720) * 16 + 8) << 16) | ((u64)0x80000000 << 32), 4);
     if (psm == 10) {
         PutGsReg(1, 0x45);
     }
-    PutGsReg((flPs2State.zbp >> 5) | 0x30000000, 0x4E);    /* ZBUF_1 */
+    PutGsReg((u64)(flPs2State.zbp >> 5) | 0x30000000, 0x4E);    /* ZBUF_1 */
     PutGsReg(0x7000F, 0x47);            /* TEST_1 */
 }
 #endif
@@ -1772,7 +1779,19 @@ s32 draw_drop_shadow(DrawObjFull *o) {
    branches round the first return there, and only there. Left, registers only: the addresses of v[1][0], v[2][0],
    v[2][1] sit in t5, t2, t1 (here t1, t5, t2), and at the strips' test the flag and the new value sit in a2 and v0
    (here v0 and a3). No gain: the PRIM write before the facing test (one instruction long), the four operand orders
-   of the facing products, 150 declaration orders (27 aligned at best). */
+   of the facing products, 150 declaration orders (27 aligned at best).
+   2026-12-24 (fb-sub): 28 -> 15 words. The strips' facing sum is worked out into a local before the PRIM write and
+   compared inside the test (`d = ...; PutGsReg(0x44, 0); if (flag != (back = d < 0))`): the flag and the new value
+   then sit in a2 and v0 as in the original. Left: only the three address registers (15 words, both games).
+   What sets them (tests in scratch/fb-sub/sv*.py): the compiler gives the eight element addresses their registers
+   from the LAST facing sum in the function (the caps loop's; the strips' one changes nothing), in the reverse of the
+   order it first loads them, and it evaluates the right operand first: `A * B - C * D` loads x2, y1, y0, y2, x1,
+   so x1 gets t1, y2 t2, y0 t3, y1 t4, x2 t5. The original has y2 t1, x2 t2, y0 t3, y1 t4, x1 t5: a load order
+   x1, y1, y0, x2, y2, which no single expression with these two products gives (it would have to read
+   `(y0 - y2) .. (x0 - x2) .. (y0 - y1) .. (x0 - x1)` from left to right). Locals for the four differences in any
+   order are put back into the one expression (same code). An inline function with six number parameters moves y0
+   last (20 or 25 words for all 720 parameter orders); a local for v[0][1] does the same (25). Not found: what the
+   original had there. */
 #include "shadow_volume.h"
 
 #pragma push
@@ -1794,6 +1813,7 @@ s32 func_00347D60(ShadowPoint *p) {
     s32 far;
     s8 k;
     u8 back;
+    s32 d;
 
     far = -2;
     for (i = 0; i < 4; i++) {
@@ -1877,9 +1897,9 @@ s32 func_00347D60(ShadowPoint *p) {
         v[3][1] = D_0035CCD0[i + 1][1];
         v[3][2] = D_0035CCD0[i + 1][2];
         v[3][3] = D_0035CCD0[i + 1][3];
-        back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
+        d = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]);
         PutGsReg(0x44, 0);                  /* PRIM: triangle strip */
-        if (D_0023BCD8[0] != back) {
+        if (D_0023BCD8[0] != (back = d < 0)) {
             D_0023BCD8[0] = back;
             if (D_0023BCD8[0] != 0) {
                 PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */

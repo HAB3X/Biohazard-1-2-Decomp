@@ -12,7 +12,7 @@ typedef struct { int status; void* func; void* stack; int stack_size; void* gp_r
 typedef struct { int x0; int x4; int x8; } T2B4D08;
 extern int D_00211F90;
 extern int D_0025BA04;
-extern T2B4D08 D_0025BF20;
+extern T2B4D08 Mc2ThreadInfo;
 extern char D_0025BF40[];
 extern char D_004E9B70[];
 extern void basic_thread(void);
@@ -32,17 +32,17 @@ int sceMc2Init(int mode) {
     if (D_00211F90 == 1) return 0;
     if (mode != 0) return 0x81010016;
     D_00211F90 = 1;
-    D_0025BF20.x0 = -1;
-    D_0025BF20.x4 = -1;
-    D_0025BF20.x8 = -1;
+    Mc2ThreadInfo.x0 = -1;
+    Mc2ThreadInfo.x4 = -1;
+    Mc2ThreadInfo.x8 = -1;
     sp.initCount = 0;
     sp.maxCount = 1;
-    D_0025BF20.x4 = CreateSema(&sp);
-    if (D_0025BF20.x4 < 0) return 0x81018003;
+    Mc2ThreadInfo.x4 = CreateSema(&sp);
+    if (Mc2ThreadInfo.x4 < 0) return 0x81018003;
     sp.initCount = 0;
     sp.maxCount = 1;
-    D_0025BF20.x8 = CreateSema(&sp);
-    if (D_0025BF20.x8 < 0) {
+    Mc2ThreadInfo.x8 = CreateSema(&sp);
+    if (Mc2ThreadInfo.x8 < 0) {
         sceMc2End();
         return 0x81018003;
     }
@@ -52,14 +52,14 @@ int sceMc2Init(int mode) {
     tp.stack_size = 0xC000;
     tp.gp_reg = D_004E9B70;
     tp.initial_priority = 1;
-    D_0025BF20.x0 = CreateThread(&tp);
-    if (D_0025BF20.x0 < 0) {
+    Mc2ThreadInfo.x0 = CreateThread(&tp);
+    if (Mc2ThreadInfo.x0 < 0) {
         sceMc2End();
         return 0x81018004;
     }
     _sceMcCoreInit();
     _sceMcpInit();
     _sceMcFatInit();
-    StartThread(D_0025BF20.x0, 0);
+    StartThread(Mc2ThreadInfo.x0, 0);
     return 0;
 }
