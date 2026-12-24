@@ -5,7 +5,7 @@ Raccoon City alive. The first game came out in Japan in 2003 and File 2 followed
 for years, and people still play them online through Obsrv, a fan-run server.
 
 This project is a decompilation of both Japanese games: Biohazard Outbreak (`SLPM_654.28`) and Biohazard Outbreak
-File 2 (`SLPM_656.92`). Decompiling means turning the game's machine code back into C source code that people can
+File 2 (`SLPM_656.92`). Decompiling is turning the game's machine code back into C source code that people can
 read and change. Ours is a matching decompilation. When you compile our C, you get back the original program byte
 for byte, so we can prove the code is right. Both games build from one shared source tree.
 
@@ -60,17 +60,33 @@ All 19 programs on the two discs (each game's main program and its overlays, the
 needs them) already rebuild byte for byte. Some of that still comes from assembly rather than C, and that part is
 what "Left" counts. It includes functions that have draft C which is close but not yet exact.
 
-Most of what is left is Capcom's gameplay code: enemies, items, rooms and scenarios. File 2 still borrows File 1's
-layout for its online data. The full list is in [PROGRESS.md](PROGRESS.md).
+Almost everything left is Capcom's gameplay code: enemies, items, rooms and scenarios. The engine, menus, online
+code and the other companies' libraries are nearly all C now. A few library functions cannot be matched with the
+compilers we have; each is listed with its proof in [docs/KNOWN_GAPS.md](docs/KNOWN_GAPS.md). The full list of
+what is left is in [PROGRESS.md](PROGRESS.md).
+
+## What we are doing now
+
+Matching C is not the same as readable C. Much of it came out of the decompiler with names like `func_003512D0`,
+bare numbers where a field name should be, and few comments. So before the last gameplay functions, we are going
+through every function, about 20,000 of them, to:
+
+- give it and its data real names, worked out from what the code does
+- open it with a plain sentence on what it does and why, with step comments for the longer ones
+- say which game (File 1, File 2 or both) and which release it is in
+- mark the original game's own bugs where we find them
+
+Every change still rebuilds both games byte for byte. Reviewers who have not seen the change then read each function
+cold and score it; a function is done when they find nothing wrong. As of late December 2026, about half the
+functions have had their first pass, and most of the other companies' libraries are through it.
 
 ## What comes next
 
-Matching every function is not the end. After that we want to give the code real names and plain descriptions,
-build a native PC game from the same source, and bring in every other release of both games: the US and European
-versions and the prototypes. Each will be its own byte-identical build sharing its C with the Japanese one. The goal
-is a game that runs from any disc and plays online with every other version, in each player's own language. The
-[roadmap](docs/ROADMAP.md) has the plan, and the PC port lives at
-[OpenOutbreak](https://github.com/HAB3X/OpenOutbreak) (macOS, Windows and Linux).
+After that: the remaining gameplay functions, then every other release of both games: the US and European versions
+and the prototypes. Each will be its own byte-identical build sharing its C with the Japanese one. The goal is a game
+that runs from any disc and plays online with every other version, in each player's own language. The
+[roadmap](docs/ROADMAP.md) has the plan. The PC port, [OpenOutbreak](https://github.com/HAB3X/OpenOutbreak) (macOS,
+Windows and Linux), builds from the same work.
 
 ## Building it yourself
 
