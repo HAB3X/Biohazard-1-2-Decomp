@@ -68,13 +68,11 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Viewer_PoseSkeleton` | As SUBMAIN's Character_PoseSkeleton, also keeping the position at 0x80 |
 | `update_viewer_matrix` | As GAME's Char_UpdateMatrix, without its pose call: the character's world matrix (at 0x50) from its angles and position, with the frame's pushes applied |
 | `lift_viewer_root` | Moves a viewer character's root up while its bone 21 is above it (by its model's height, or `gravity` alone for type 2) |
-| `HasTracks` | A motion set: byte 1 its layers; at 0xFA4 each motion's first track (bit 15 apart) |
+| `Viewer_StepMotion` | Steps the viewer's motion by d (100 steps become one) to the next one o has tracks for; past either end twice, the motion is cleared |
 | `aim_viewer_camera` | Puts the viewer's eye dist away from D_00568730 (level with it) and points the camera (gCameraPos, gCameraTarget) from there |
 | `scale_viewer_first_block` | As SUBMAIN's skeleton scaling, when the model has its first block |
 | `start_track_motion` | Starts motion (a number in the motion set ms) on track `layer` of o from frame start, blending over blend frames |
 | `start_track_motions` | Starts motion on o's tracks from its first motion set (two tracks for kinds 3 and 4) |
-
-Drafts that do not match the game yet: `Viewer_StepMotion`.
 
 ### [own1_f2.c](own1_f2.c)
 

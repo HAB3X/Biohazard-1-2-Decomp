@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,443 functions are unfinished: 382 in File 1 and 1,061 in File 2.** 300 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,441 functions are unfinished: 382 in File 1 and 1,059 in File 2.** 298 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,9 +17,9 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 8 of 5,171 | 8 of 5,264 |
+| the main executable (`main`) | 8 of 5,171 | 7 of 5,264 |
 | NETWK.BIN (`netwk`) | 2 of 2,385 | 3 of 2,395 |
-| DEMO.BIN (`demo`) | 2 of 171 | 6 of 311 |
+| DEMO.BIN (`demo`) | 2 of 171 | 5 of 311 |
 | SINGLE.BIN (`single`) | 2 of 328 | 2 of 347 |
 | SUBMAIN.BIN (`submain`) | 6 of 189 | 7 of 190 |
 | NETAQ.BIN (`netaq`) | 0 of 67 | 0 of 71 |
@@ -55,13 +55,13 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Menus: collection | [1](unfinished/file1.md#menus-collection) | [5](unfinished/file2.md#menus-collection) | 6 | 276 | 32% |
 | Menus: in game | 0 | [4](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
 | Menus: inventory map and files | [29](unfinished/file1.md#menus-inventory-map-and-files) | [49](unfinished/file2.md#menus-inventory-map-and-files) | 25 | 219 | 34% |
-| Menus: title screen | [1](unfinished/file1.md#menus-title-screen) | [1](unfinished/file2.md#menus-title-screen) | 2 | 188 | 48% |
+| Menus: title screen | [1](unfinished/file1.md#menus-title-screen) | 0 | 1 | 188 | 48% |
 | Online: game session, keeping players in step | [2](unfinished/file1.md#online-game-session-keeping-players-in-step) | [12](unfinished/file2.md#online-game-session-keeping-players-in-step) | 2 | 53 | 28% |
 | Online: lobby, chat | [1](unfinished/file1.md#online-lobby-chat) | [1](unfinished/file2.md#online-lobby-chat) | 2 | 24 | 54% |
 | Online: lobby, rooms and floors | 0 | [1](unfinished/file2.md#online-lobby-rooms-and-floors) | 1 | 316 | 23% |
 | Online: lobby, web pages | [1](unfinished/file1.md#online-lobby-web-pages) | [1](unfinished/file2.md#online-lobby-web-pages) | 2 | 609 | 94% |
 
-Another 14 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
+Another 13 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
 to understand the game.
 
 A shared function that both games build counts once under *Finished C*.

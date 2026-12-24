@@ -189,17 +189,32 @@ void combine_preferred_pairs_and_stacks(DrawObjFull *obj) {
 #ifdef NON_MATCHING   /* not matching yet: registers and loop layout. 2026-12-24 (nm-4): a declaration climb on both
                          games' sum: File 1 161 -> 131 aligned, File 2 238 -> 181 (File 1 alone reaches 77 with
                          y, a, b, ids, j, i, x, ok, id, but File 2 then 254; File 2 has 35 more instructions); the
-                         extra-slot loops as `i <= 8`: 127 and 177 */
+                         extra-slot loops as `i <= 8`: 127 and 177
+   2026-12-24 (fb-demo2): File 2's own second half written (its David part differs: the junk parts loop skips the
+   parts themselves and takes 0x2974 too, a new step joins the battery with the iron pipe or the junk parts, and the
+   pair loops read the slots straight into a and b). Both games: b is set before the id test in George's loop,
+   David's first test is an if, Cindy's slots go through a base pointer set after the first test, loops test i < 9.
+   File 1 123 -> 13 aligned and the right length (269), File 2 180 -> 8 and the right length (304). Left, both games,
+   one pair of saved registers in David's pair loops: the inner counter is in s6 in the original; ours takes the
+   lower register (File 2: s3, and the id pointer s6; File 1: s1, and y s6; File 1 also passes a where ours passes x,
+   its copy). No change: every declaration order (declclimb), a third counter at every place, every i / j assignment
+   over the loops, the id pointer set before the loop or in its init, declared in the block, x and y as wider types. */
 void combine_char_specific_items(DrawObjFull *obj) {
-    u8 b = 0;
+    u16 *id;
+#ifndef VERSION_F2
+    u8 y;
+#endif
     ItemIds6 ids;
     s32 j;
     s32 i;
     u8 x;
-    u8 y;
-    s32 ok;
     u8 a = 0;
-    u16 *id;
+    u8 b = 0;
+    s32 ok;
+#ifdef VERSION_F2
+    s8 r;
+#endif
+    u8 *e;
 
     if (obj->character == CHARACTER_GEORGE) {
         ids = D_0083A248;
@@ -215,39 +230,101 @@ void combine_char_specific_items(DrawObjFull *obj) {
             }
             for (j = 0; j < 4; j++) {
                 x = obj->items[j];
-                if (x != 0 && gRoomItems[x].itemId == ids.v[i]) {
-                    b = x;
-                    a = obj->extraItems[0];
-                    combine_inventory_pair(obj, a, x);
-                }
-            }
-        }
-    } else if (obj->character == CHARACTER_DAVID) {
-        a = Char_FindItemSlot(obj, ITEM_JUNK_PARTS);
-        if (a != 0 && gRoomItems[a].count > 0) {
-            for (j = 0; j < 4; j++) {
-                x = obj->items[j];
                 if (x != 0) {
                     b = x;
-                    switch (gRoomItems[x].itemId) {
-                    case 0x1C6:
-                    case 0x1C8:
-                    case 0x1C5:
+                    if (gRoomItems[x].itemId == ids.v[i]) {
+                        a = obj->extraItems[0];
                         combine_inventory_pair(obj, a, x);
-                        break;
                     }
                 }
             }
         }
-        for (i = 0; i < 4; i++) {
-            x = obj->items[i];
+    } else if (obj->character == CHARACTER_DAVID) {
+#ifdef VERSION_F2
+        a = Char_FindItemSlot(obj, ITEM_JUNK_PARTS);
+        if (a != 0 && gRoomItems[a].count > 0) {
+            for (j = 0; j < 4; j++) {
+                b = obj->items[j];
+                if (b == 0 || b == a) {
+                    continue;
+                }
+                /* match: 0x1C5 and 0x1C6 as one unsigned range test, as the original has it */
+                if (gRoomItems[b].itemId == 0x1C8 || (u32)(gRoomItems[b].itemId - 0x1C5) <= 1
+                    || gRoomItems[b].itemId == 0x2974) {
+                    combine_inventory_pair(obj, a, b);
+                }
+            }
+        }
+        x = Char_FindItemSlot(obj, ITEM_BATTERY);
+        if (x != 0) {
+            r = 0;
+            b = Char_FindItemSlot(obj, ITEM_IRON_PIPE);
+            if (b != 0) {
+                r = combine_inventory_pair(obj, x, b);
+            }
+            if (r == 0) {
+                b = Char_FindItemSlot(obj, ITEM_JUNK_PARTS);
+                if (b != 0) {
+                    combine_inventory_pair(obj, x, b);
+                }
+            }
+        }
+        for (j = 0; j < 4; j++) {
+            a = obj->items[j];
+            if (a == 0 || a == obj->handItem) {
+                continue;
+            }
+            for (i = 0, id = &gRoomItems[a].itemId; i < 4; i++) {
+                b = obj->items[i];
+                if (b == 0 || b == a) {
+                    continue;
+                }
+                ok = 0;
+                switch ((s16)Item_GetCombineKind(a, b)) {
+                case 0x11:
+                    ok = 1;
+                    break;
+                case 5:
+                case 6:
+                    if (*id == 0x1C3 || gRoomItems[b].itemId == 0x1C3) {
+                        ok = 1;
+                    }
+                    break;
+                case 9:
+                case 0xA:
+                    if (*id == 0x1C2 || *id == 0x1C4) {
+                        ok = 1;
+                    }
+                    break;
+                }
+                if (ok) {
+                    combine_inventory_pair(obj, a, b);
+                }
+            }
+        }
+#else
+        a = Char_FindItemSlot(obj, ITEM_JUNK_PARTS);
+        if (a != 0 && gRoomItems[a].count > 0) {
+            for (i = 0; i < 4; i++) {
+                x = obj->items[i];
+                if (x != 0) {
+                    b = x;
+                    if (gRoomItems[x].itemId == 0x1C5 || gRoomItems[x].itemId == 0x1C8
+                        || gRoomItems[x].itemId == 0x1C6) {
+                        combine_inventory_pair(obj, a, x);
+                    }
+                }
+            }
+        }
+        for (j = 0; j < 4; j++) {
+            x = obj->items[j];
             if (x == 0 || x == obj->handItem) {
                 continue;
             }
             id = &gRoomItems[x].itemId;
             a = x;
-            for (j = 0; j < 4; j++) {
-                y = obj->items[j];
+            for (i = 0; i < 4; i++) {
+                y = obj->items[i];
                 if (y == 0 || y == x) {
                     continue;
                 }
@@ -275,17 +352,22 @@ void combine_char_specific_items(DrawObjFull *obj) {
                 }
             }
         }
+#endif
     }
-    if (obj->character == CHARACTER_CINDY && obj->extraItems[0x1C] == 0) {
-        for (i = 0; i <= 8; i++) {
-            x = obj->extraItems[i + 1];
+    if (obj->character == CHARACTER_CINDY) {
+        e = obj->extraItems;
+        if (obj->extraItems[0x1C] != 0) {
+            return;
+        }
+        for (i = 0; i < 9; i++) {
+            x = e[i + 1];
             if (x != 0 && gRoomItems[x].itemId == 0x12C) {
                 a = x;
                 break;
             }
         }
-        for (i = 0; i <= 8; i++) {
-            x = obj->extraItems[i + 0x13];
+        for (i = 0; i < 9; i++) {
+            x = e[i + 0x13];
             if (x != 0 && gRoomItems[x].itemId == 0x12E) {
                 b = x;
                 break;
