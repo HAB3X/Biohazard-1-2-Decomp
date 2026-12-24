@@ -545,7 +545,7 @@ void Enemy_WritePlaceByteFullMsg40(Thing *t, EnemySet *set) {
     set->pos[2] = (s32)t->pos[2];
     set->rot[1] = t->rot[1];
     set->posture = t->posture;
-    func_006EC7E0(t, set);
+    Enemy_WriteInterestStepMsg43(t, set);
 }
 
 /* Message 41, write: puts the enemy's position, heading and posture in its set, then writes the message.
@@ -556,7 +556,7 @@ void Enemy_WritePlaceByteFullMsg41(Thing *t, EnemySet *set) {
     set->pos[2] = (s32)t->pos[2];
     set->rot[1] = t->rot[1];
     set->posture = t->posture;
-    func_006ECA70(t, set);
+    Enemy_WriteInterestStepMsg44(t, set);
 }
 
 /* Message 42, write: puts the enemy's position and heading in its set, then writes the message.

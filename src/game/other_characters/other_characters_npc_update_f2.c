@@ -19,7 +19,7 @@ void func_00712FF0(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
-        func_00713080(n);
+        Npc_RunPhaseHandler(n);
         Npc_StepConversationTurn(n, (u8 *)n + 0x10C0);
     } else {
         if (life == 1) {

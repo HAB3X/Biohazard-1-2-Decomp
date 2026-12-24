@@ -17,7 +17,7 @@
 
 void Zombie_SetWait();
 void Enemy_SetEventCode(Thing *t, s32 a);
-void func_005E94F0(Thing *t, s32 a, s32 b);
+void Enemy45_GoOnWithMotion();
 void Switch_SetUpFromZone(Thing *t, u8 a);
 
 s8 Actor_AdvanceMotionTracks(ActorF2 *t, f32 speed);
@@ -44,7 +44,7 @@ void Enemy45_OpenDoorStart(Thing *t) {
     t->enemyFlags |= 0x201;
     t->act[2]++;
     t->timer1 = 0x5A;
-    func_005E94F0(t, 1, 0);
+    Enemy45_GoOnWithMotion(t, 1, 0);
     Actor_SetTrackRestartMarks(t);
     Switch_SetUpFromZone(t, (u8)t->doorId);
 }
@@ -86,7 +86,7 @@ void Zombie_StartDoorScript(Thing *t) {
     t->act[2]++;
     t->timer1 = 0x1E;
     Actor_StartDoorModelProgram(t, (u8)t->doorModel);
-    func_005E94F0(t, 0, 0);
+    Enemy45_GoOnWithMotion(t, 0, 0);
     Actor_SetTrackRestartMarks(t);
 }
 
@@ -99,7 +99,7 @@ void Enemy45_WalkToDoorStart(Thing *t) {
     t->enemyFlags |= 0x201;
     t->act[2]++;
     t->parts[33] &= 0xFE;
-    func_005E94F0(t, 5, 0);
+    Enemy45_GoOnWithMotion(t, 5, 0);
     move_actor_by_rotated_offset(&t->actor, 5.0f, &t->standPos[0], D_0071CD50);
 }
 

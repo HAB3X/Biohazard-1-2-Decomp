@@ -124,7 +124,7 @@ void Light_SpawnFlash(ActorF2 *a, Vec3 *pos) {
     def = D_0072D980;
     if (disabled_feature_query_zero(0xAE) == 0) {
         def.pos = *pos;
-        if ((task = create_callback_task(NULL, func_005A8F20)) != NULL) {
+        if ((task = create_callback_task(NULL, Light_StepTwoFrameFlash)) != NULL) {
             task->primary = allocate_lighting_primary_record(&def, a->floorSubKind, 0);
             task->aux = allocate_lighting_auxiliary_record(&def, a->floorSubKind);
         }
@@ -159,7 +159,7 @@ void Light_SpawnFlashAtPos(Vec3 *pos) {
     def = D_0072DA80;
     if (disabled_feature_query_zero(0xAE) == 0) {
         def.pos = *pos;
-        if ((task = create_callback_task(NULL, func_005A8F20)) != NULL) {
+        if ((task = create_callback_task(NULL, Light_StepTwoFrameFlash)) != NULL) {
             find_floor_with_local_scratch((f32 *)pos, &group, 0xFF);
             task->primary = allocate_lighting_primary_record(&def, group, 0);
             task->aux = allocate_lighting_auxiliary_record(&def, group);

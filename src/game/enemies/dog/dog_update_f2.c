@@ -80,9 +80,9 @@ void Dog_Update(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0, func_0058D640,
-   D_007186C0): no slope pitch, a call to func_0058DAC0 before its action, and while it lies (posture not 0) it is
-   kept still and cannot be hit.
+/* Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0,
+   Enemy16_SetStepTimer, D_007186C0): no slope pitch, a call to Enemy16_StayAtWaterSurface before its action, and while
+   it lies (posture not 0) it is kept still and cannot be hit.
    File 2 only. */
 void func_0058B640(Thing *t) {
     Dog *dog = (Dog *)t;
@@ -102,7 +102,7 @@ void func_0058B640(Thing *t) {
         result = func_0058D7B0(t) & 0xFF;
         if (result != 0) {
             if (result == 1) {
-                func_0058D640(t);
+                Enemy16_SetStepTimer(t);
             }
             Enemy_SendChangedMessage(t, 2);
         }
@@ -113,7 +113,7 @@ void func_0058B640(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     t->unkC29 = t->posture;
-    func_0058DAC0(t);
+    Enemy16_StayAtWaterSurface(t);
     D_007186C0[t->act[0]](t);
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement((DrawObjFull *)t);

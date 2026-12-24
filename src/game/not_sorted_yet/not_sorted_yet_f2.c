@@ -72,7 +72,7 @@ void Enemy_PlaySoundAtFrame(s32 id, Thing *t, s32 a, s32 b, f32 speed);
 
 extern u8 *D_00313814[];
 void func_005B1210(f32 a);
-void func_005521C0(void);
+struct Shot *Shot_CreateAt();
 void Job_SetStepOfOwnJob(DrawObjFull *o, s32 cat, u8 phase);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -341,7 +341,7 @@ void Enemy_StepOrDieByHealth(Thing *t) {
         t->noHitTimer = 0;
         func_00551560(t);
         if (t->parts[75]) {
-            func_005511F0(t);
+            Enemy_TakeHitAndMarkDead(t);
         }
         if (t->hp <= 0) {
             t->act[0] = 3;
@@ -352,10 +352,10 @@ void Enemy_StepOrDieByHealth(Thing *t) {
     }
 }
 
-/* Calls func_005521C0.
+/* Calls Shot_CreateAt.
    File 2 only. */
 void f2_func_005521B0(void) {
-    func_005521C0();
+    Shot_CreateAt();
 }
 
 /* Shows the character in the first step of its action.

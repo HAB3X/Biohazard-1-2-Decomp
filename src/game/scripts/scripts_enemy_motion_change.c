@@ -19,7 +19,7 @@
 void func_006D3A80(Thing *t);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 p);
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/enemy_brain_steps_f2.c. */
 /* Thanatos_ChooseNext for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp
    since unkD4E staggers (action 2-4) instead of func_006D3A80.
    File 1 only. */

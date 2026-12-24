@@ -175,7 +175,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Dog_Update` | Runs the dog for one frame: remembers where it was, answers a hit, runs its action, moves it by its motion and tells the other players when its action changed |
-| `func_0058B640` | Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0, func_0058D640, D_007186C0): no slope pitch, a call to ... |
+| `func_0058B640` | Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0, Enemy16_SetStepTimer, D_007186C0): no slope pitch, a call to ... |
 | `Dog_RunMoveActionF2` | File 2's version of Dog_RunMoveAction: the target is picked in steps 3 to 7 |
 | `Dog_RecoilStepF2` | File 2's version of Dog_RecoilStep: plays motion 0x1B, then picks what follows with Dog_ChooseAfterHitF2 |
 | `Dog_FallDownStepF2` | File 2's version of Dog_FallDownStep: plays motion 0x1C, then goes to action 4 |

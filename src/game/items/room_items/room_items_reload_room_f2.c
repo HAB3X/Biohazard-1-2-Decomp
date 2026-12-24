@@ -19,7 +19,7 @@
 void RoomItems_ClearAll(void);
 s32 RoomItems_PlaceRandom(u16 room);
 s32 RoomItems_PlaceFixed(u16 room);
-void func_00566280(void);
+void Players_GiveStartItems(void);
 void Item_LoadRoomFile(u16 room);
 
 extern char D_00751510[];
@@ -53,7 +53,7 @@ void Item_ReloadRoom(void) {
             }
         }
     }
-    func_00566280();
+    Players_GiveStartItems();
 }
 
 /* Loads the room's item data file (by the image decoder in mode 0, from the scenario archive otherwise) and hands

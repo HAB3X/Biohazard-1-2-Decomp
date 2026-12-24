@@ -146,7 +146,7 @@ void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
 }
 
 /* Resets the thing for its next choice: clears its counters at 0xD6B and 0xD6E and its knock-down build-up, leaves
-   it out of hits, runs func_007020D0, then gives it its kind's shadow, hit shape and posture (D_00719FB0,
+   it out of hits, runs Enemy_ChaseOrPickStepA, then gives it its kind's shadow, hit shape and posture (D_00719FB0,
    f2_D_0071A060, D_007350E4) and copies the posture to both hit spheres.
    File 2 only. */
 void func_00701FE0(ActorF2 *a) {
@@ -154,7 +154,7 @@ void func_00701FE0(ActorF2 *a) {
     ((ActorAltF2 *)a)->unkD6E = 0;
     a->unkC4C = 0;
     a->contactFlags |= 1;
-    func_007020D0(a);
+    Enemy_ChaseOrPickStepA(a);
     a->shadowDef = D_00719FB0[a->unkBD2];
     a->hitShape = f2_D_0071A060[a->unkBD2];
     *(ThingVec4 *)a->unkC8C = *(ThingVec4 *)D_007350E4[0][a->unkBD2];

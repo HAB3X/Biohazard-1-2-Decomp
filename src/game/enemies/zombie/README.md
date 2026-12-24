@@ -443,7 +443,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_WaitHiddenThenLieStill` | Hidden wait: after the row's seconds it shows the actor on motion 0x2F at a random frame (0 to 69); when its timer ends it enters state 1/0xC |
 | `Zombie_LieThenStart` | Shows the actor in motion 0x13 until its enemy set is triggered, then counts down the set's wait and moves it to action 1, substate 0x22 |
 | `Zombie_LieThenStartOtherPose` | Shows the actor in motion 0x12 until its enemy set is triggered, then counts down the set's wait and moves it to action 1, substate 0x23 |
-| `func_006829C0` | Plays motion 0 and switches func_00688440's per-frame work on and off with pad button 0x100; switching it off runs func_00688410 and starts motion 2, then 0 |
+| `func_006829C0` | Plays motion 0 and switches Zombie_PickHeadTurn's per-frame work on and off with pad button 0x100; switching it off runs func_00688410 and starts motion 2, ... |
 | `Zombie_WalkToDoorSpot` | Turns the actor to the heading at 0xAC8 (next phase when done) and moves it toward the point at 0xD60 |
 | `Zombie_DoorWaitStart` | Sets the actor's control value to 14, moves to the next phase and starts motion 0 |
 | `Zombie_WaitForDoorB` | Ticks the actor's animation and moves it to its next step by the state of its door (0xAD0) |

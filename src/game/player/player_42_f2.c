@@ -20,7 +20,7 @@ void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
-void func_00708430(ActorF2 *a);
+void Enemy_ResetShapesAndDecide(ActorF2 *a);
 void Actor_ClearTrackRestartMarks(Actor *a);
 
 /* Sets the actor's flags, runs the handler for its action, and then its next step when its flag byte is clear.
@@ -146,7 +146,7 @@ void Enemy_TurnToward(ActorF2 *a) {
 }
 
 /* Action handler of a turn round: plays motion 8, waits a frame, flips the heading and plays motion 9 from frame 4,
-   waits 60 ticks (over gFrameStep) and then calls func_00708430.
+   waits 60 ticks (over gFrameStep) and then calls Enemy_ResetShapesAndDecide.
    File 2 only. */
 void Enemy_TurnAroundAndWait(ActorF2 *a) {
     s16 left;
@@ -187,7 +187,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left <= 0) {
-            func_00708430(a);
+            Enemy_ResetShapesAndDecide(a);
         }
         break;
     }

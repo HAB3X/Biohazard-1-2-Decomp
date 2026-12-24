@@ -25,7 +25,7 @@ s16 draw_signed_byte_row_value_divide_clock(u8 row);
 
 s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos);
 s32 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
-void func_007020D0(ActorF2 *a);
+void Enemy_ChaseOrPickStepA(ActorF2 *a);
 extern u32 D_00719FB0[];   /* shadow per kind */
 extern u32 f2_D_0071A060[]; /* hit shape per kind */
 extern f32 **D_007350E4[];  /* [0]: posture per kind */

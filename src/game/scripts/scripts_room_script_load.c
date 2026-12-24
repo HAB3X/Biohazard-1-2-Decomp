@@ -227,7 +227,7 @@ void Script_UpdateDelayedFlags(s32 arg) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/scripts/script_update_f2.c. */
 /* Each frame: the delayed flags, thread 0, Room_ClearTextureAnimations, thread 1, then the zones of kind 11.
    After 2.5 hours (540000 frames) the game is over.
    File 1 only. */

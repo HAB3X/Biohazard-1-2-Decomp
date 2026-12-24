@@ -151,7 +151,7 @@ void Effect_StepOrangeLight(Shot *s);
 void Effect_WalkOnFloorWithFollower(Shot *s);
 
 #ifdef VERSION_F2
-s32 func_005A4AB0(DrawObjFull *o);
+s32 Char_StartMotionGroup20();
 void func_005A5000(DrawObjFull *o, MotRef *m, s32 slot, f32 a, f32 b); /* File 2's Char_ApplyMotionRef */
 #define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, 0xFF, a, b)
 #else
@@ -509,7 +509,7 @@ void Effect_FollowHeldItemMuzzleF2(Shot *s);
 
 void func_00553460(Shot *s);
 
-void func_00553F40(Shot *s);
+void Shot_LinkEffectUntilHit();
 
 void func_00553FE0(Shot *s);
 
@@ -589,7 +589,7 @@ void Shot_Update(Shot *s) {
         Effect_StepOrangeLight(s);
         break;
     case 21:
-        func_00553F40(s);
+        Shot_LinkEffectUntilHit(s);
         break;
     case 22:
         func_00553FE0(s);
@@ -1454,7 +1454,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     s32 flags = o->flags;
 
 #ifdef VERSION_F2
-    if ((o->status & 0x20) && func_005A4AB0(o) != 0) {
+    if ((o->status & 0x20) && Char_StartMotionGroup20(o) != 0) {
         return;
     }
 #else

@@ -97,7 +97,7 @@ void load_screen_data_packs(void) {
     D_0076A70C[0] = D_0076A718[0];
     D_0076A718[0] = start_files_background();
     D_0076A710[0] = D_0076A718[0];
-    D_0076A718[0] = f2_func_006B5440();
+    D_0076A718[0] = Item_ReservePictureBuffers();
     D_0076A714[0] = D_0076A718[0];
     D_0076A718[0] = func_006B5E40(gMapDefinition);
     D_0023BFC0 = NULL;
@@ -422,7 +422,7 @@ s32 start_screen_data_load(s32 mode) {
         if (gGame.itemMessagesLoaded == 1) {
             return 0;
         }
-        f2_func_006B5440();
+        Item_ReservePictureBuffers();
         return 1;
     }
     if (mode == 1) {

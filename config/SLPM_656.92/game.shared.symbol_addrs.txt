@@ -229,7 +229,6 @@ Char_ItemStepRepeatUseNarrow = 0x00555900; // type:func
 // src: BEHAVIOUR For a player (type 0), runs the zone and idle checks; returns 1 when they start an action (blind reading round 4)
 Player_CheckIdle = 0x00555F80; // type:func
 Char_StartAction2Step1OnControl = 0x00555FC0; // type:func
-f2_func_00556610 = 0x00556610; // type:func
 Char_FindItemPlaceByCount = 0x00556DF0; // type:func
 Char_FindItemPlaceForUse = 0x00556EE0; // type:func
 Char_CanLoadWeapon = 0x00557010; // type:func
@@ -248,7 +247,6 @@ f2_func_00558E50 = 0x00558E50; // type:func
 func_00558440 = 0x00559240; // type:func
 Effect_SpawnRoom17Scrollers = 0x00559440; // type:func
 f2_func_00559BF0 = 0x00559BF0; // type:func
-f2_func_00559DB0 = 0x00559DB0; // type:func
 choose_step_3_or_4_by_chance_or_frames = 0x0055B8B0; // type:func
 f2_func_0055C520 = 0x0055C520; // type:func
 play_hidden_flag_action30 = 0x0055C6E0; // type:func guess
@@ -1290,7 +1288,6 @@ Enemy45_WalkAfterTarget = 0x005E5490; // type:func
 Enemy45_WalkAfterTargetBriefly = 0x005E5BC0; // type:func
 // src: BEHAVIOUR function: Type 45's first attack, turning to its target early in the motion. (C name f2_func_005E6050; table 71CCB0[1]; src/file2_only/game/enemies/zombie/zombie.c:364)
 Enemy45_AttackFirst = 0x005E6050; // type:func
-f2_func_005E7280 = 0x005E7280; // type:func
 // src: BEHAVIOUR idles, then after a reaction delay chases a target in range; called by the idle steps
 AlphaHunter_IdleWatchForTarget = 0x005EA730; // type:func
 // src: BEHAVIOUR walks backward while facing the target; step 8 of the move action table
@@ -2480,7 +2477,6 @@ Grid_BuildBlockedGrid = 0x00689E90; // type:func
 f2_func_0068A170 = 0x0068A170; // type:func
 Grid_AddAllCollision = 0x0068A3B0; // type:func
 Grid_AddCollision = 0x0068A430; // type:func
-f2_func_0068B150 = 0x0068B150; // type:func
 // src: BEHAVIOUR Returns 1 when the grid column before the room object is inside the grid and free in every row it covers, othe (blind reading round 4)
 Grid_IsLeftFree = 0x0068B4E0; // type:func
 Grid_UpdatePositionRecord = 0x0068BE60; // type:func guess
@@ -2632,7 +2628,6 @@ dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate = 0x006A3
 Npc_AdvanceScriptPhase = 0x006A44A0; // type:func
 f2_func_006A4680 = 0x006A4680; // type:func
 idle_then_advance_script_phase = 0x006A4790; // type:func
-f2_func_006A48F0 = 0x006A48F0; // type:func
 f2_func_006A4C70 = 0x006A4C70; // type:func
 // src: BEHAVIOUR runs one of two functions by the parity of the action then builds the displacement (set_route_start.c)
 Enemy_RunActionByParity = 0x006A4EB0; // type:func
@@ -2846,7 +2841,6 @@ f2_func_006B5330 = 0x006B5330; // type:func
 on_text_window_ended = 0x006B53A0; // type:func guess
 // src: BEHAVIOUR writes gMapScreen[0]: 1 when the menu page's draw hook is registered, 0 when the menu closes (blind reading round 3)
 MenuPage_SetShown = 0x006B53B0; // type:func
-f2_func_006B5440 = 0x006B5440; // type:func
 // src: BEHAVIOUR twin of File 1 0x006A5F20 of that name: same two-packet layout with this game's sizes
 setup_file_image_packet_buffers = 0x006B5740; // type:func
 project_integer_world_xz = 0x006B67A0; // type:func guess

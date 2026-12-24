@@ -195,6 +195,15 @@ Drafts that do not match the game yet: `mark_room_seen`.
 
 Drafts that do not match the game yet: `combine_selected_items`.
 
+### [item_asking_notices_f2.c](item_asking_notices_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ItemNotice_ShowCharacterLine` | Shows help line 0x13 (mode 0) or 0x16 with the character's name in it, in the middle of the screen |
+| `ItemNotice_SendOrShow` | Tells another player about an item: with a message online, on this machine's own screen otherwise |
+
 ### [item_cursor_and_tab_strip_f1.c](item_cursor_and_tab_strip_f1.c)
 
 **File 1 only.**
@@ -434,6 +443,19 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 | `setup_item_preview_model` | Sets up the model slot that shows an item: its bone matrices, scale, tilt and turn from the item's properties |
 
 Drafts that do not match the game yet: `append_sprite_blend_state`, `append_sprite_texture_setup`, `append_sprite_geometry`, `write_dma_tag`, `append_background_sprite`.
+
+### [message_files_f2.c](message_files_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_ReservePictureBuffers` | Makes room for the item and file pictures in memory; returns the first address after them |
+| `Map_CopySavedFile` | Copies a saved map in: the map, which parts of it were seen, and the position records |
+| `Message_CopyDecodedText` | Decodes a message into the one shown |
+| `Menu_GetOpenPageNumber` | Which page of the in-game menu is open: 1 to 3 the parts of the first page, 4, 5 and 6 pages 2, 4 and 5; 0 none |
+| `load_item_message_files` | Loads the item pictures and texts: of the map screen when which is 1, with the map back in the middle, else of the item screen |
+| `FileReader_Open` | Opens file n in the file reader: finds it in the chain of files, decodes its title and sets its page list and page count |
 
 ### [obtained_item_notice_f2.c](obtained_item_notice_f2.c)
 

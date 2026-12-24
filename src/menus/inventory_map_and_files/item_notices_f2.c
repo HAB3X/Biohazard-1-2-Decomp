@@ -148,7 +148,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
     }
     if (isGuest == 0) {
-        screenMode = func_006BCF00();
+        screenMode = Menu_GetOpenPageNumber();
         if ((u32)(screenMode - 5) > 1) {
             strcpy((char *)labelBuf, get_inventory_action_help_text_unchecked(0x19));
             split_text_at_tag(labelBuf, fitBuf, D_00755098);
@@ -163,7 +163,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         Char_PlayVoiceStream(&gPlayers[slot]);
     } else {
-        screenMode = func_006BCF00();
+        screenMode = Menu_GetOpenPageNumber();
         if (screenMode == 5 || screenMode == 6) {
             return;
         }

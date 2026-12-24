@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-143 bugs are marked so far.
+144 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -90,6 +90,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/rooms/objects/grid_setup_and_placement.c:156`](../src/game/rooms/objects/grid_setup_and_placement.c#L156) | `Grid_New` | both | it returns nothing when the loop finds no free one. File 1 only. |
 | [`game/rooms/objects/objects_f1.c:236`](../src/game/rooms/objects/objects_f1.c#L236) | `Grid_ExitHalfHeight` | File 1 | id is unsigned, so this never catches the 0xFF of "no object found"; entry 0x1F is used instead. |
 | [`game/rooms/objects/objects_f2.c:75`](../src/game/rooms/objects/objects_f2.c#L75) | `Grid_Alloc` | File 2 | nothing is returned when the count is below 15 but no record is free. |
+| [`game/rooms/room_timed_jobs_f2.c:88`](../src/game/rooms/room_timed_jobs_f2.c#L88) | `Job_AlternateTwoSounds` | File 2 | the place is copied only in the first step, so every later sound gets whatever is on the stack. File 2 only. |
 | [`game/rooms/rooms_route_cursor.c:619`](../src/game/rooms/rooms_route_cursor.c#L619) | `Door_ChooseSlotProgram` | both | leaves model and var uninitialized unless z->kind is 0 or 2, and s->prog unchanged for var 2. |
 | [`game/rooms/scenario_room_tasks_f1.c:105`](../src/game/rooms/scenario_room_tasks_f1.c#L105) | `below_freezing_play_yaw_limit_sound` | File 1 | the limit for the other direction is read at index variant * 3 while the first is read at index variant. If the table is two rows of three (the layout in scenario_room_tasks.h; the values are 0x2A00, 0x0D00, 0x2A00, 0xE400, 0xD600, 0xE400), variant 0 reads index 0 (the first row), variant 1 reads index 3 and variant 2 reads index 6, past the end. Index variant + 3 would give each variant the second row. Not proven: the row order of the data at 0x6FD748 has not been checked by a second reader. |
 | [`game/scripts/room_script_instructions.c:336`](../src/game/scripts/room_script_instructions.c#L336) | `Job_StepPromptWait` | both | calls Prompt_ShowMessage without its second color argument. Both games. |

@@ -511,7 +511,7 @@ u16 RoomSound_FindAtPoint(f32 *p) {
 
 /* Finds the zone of kind 1 with this id; NULL when there is none.
    Both games. */
-ActorC4View *Zone_FindKind1ById(u8 id) {
+struct ActorC4View *Zone_FindKind1ById(u8 id) {
     ActorC4View *p;
 
     if (gFreeZoneCount == 0x80) {

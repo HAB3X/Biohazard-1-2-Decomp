@@ -10,7 +10,7 @@ extern u8 D_007123A0[];
 void * allocate_lighting_auxiliary_record(void *src, s32 b);
 void clear_light_pairs(void);
 void Light_SpawnBlueAt(f32 *pos);
-void func_005A8F20(void);
+void Light_StepTwoFrameFlash();
 void Lights_Init(void);
 u8 * Light_AllocRecord(void);
 void LightKey_Interpolate(s8 i);

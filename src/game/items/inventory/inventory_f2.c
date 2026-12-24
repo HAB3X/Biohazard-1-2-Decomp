@@ -38,7 +38,7 @@ typedef struct {
 #define OPTION_SET (((OptionByte *)gOptionsHalfRate)->set)
 
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-s16 *func_005521C0(void *o, f32 *m, f32 *pos, s32 id);
+struct Shot *Shot_CreateAt();
 ItemObj *ItemActor_Create(s32 id, s16 frame, s32 x);
 f32 find_floor_with_local_scratch(f32 *pos, u8 *out, s32 want);
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 kind);
@@ -307,11 +307,11 @@ void RoomItem_BurnOut(DrawObjFull *o, u16 slot) {
     if (item->active != 0 && item->itemId == 0xA1) {
         obj = item->obj;
         if (obj != NULL) {
-            e = func_005521C0(o, obj->mat, obj->pos, 8);
+            e = (s16 *)Shot_CreateAt(o, obj->mat, obj->pos, 8);
             if (e != NULL) {
                 e[6] = 5;
             }
-            e = func_005521C0(o, obj->mat, obj->pos, 9);
+            e = (s16 *)Shot_CreateAt(o, obj->mat, obj->pos, 9);
             if (e != NULL) {
                 e[6] = 5;
             }

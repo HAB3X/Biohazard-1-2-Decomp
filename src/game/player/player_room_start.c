@@ -377,7 +377,7 @@ void Players_Update(void) {
             Character_TurnSphereCentre(p);
         }
         nudge_actor_by_surface_offset(p);
-        if (f2_func_0068B150(&area, p->pos) != 0) {
+        if (Grid_FindOccupantUnder(&area, p->pos) != 0) {
             p->floorY += func_0068B270(p->unkCB0);
             p->moveFlags |= 1;
             if (p->status & 0x100) {

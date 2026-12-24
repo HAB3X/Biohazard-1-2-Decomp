@@ -194,8 +194,8 @@ extern s8 gCellListKind[];
 #ifdef VERSION_F2
 void Camera_SetFixedView(void);
 void RoomItem_DrawF2(void *obj);
-void func_00660390();
-void func_006BCD40(void *p, s32 a);
+void ItemNotice_SendOrShow();
+void ItemNotice_ShowCharacterLine();
 void func_006C5F60(void);
 void func_006C6850(u8 *out, u8 *src, s32 flag, s32 c);
 s32 update_item_prompt(DrawObjFull *o, s32 a);

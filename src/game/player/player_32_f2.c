@@ -35,7 +35,7 @@
 
 void func_00562600(ActorF2 *a);
 void func_0056A380(ActorF2 *a);
-void func_0058D640(Thing *t);
+void Enemy16_SetStepTimer();
 void Enemy_RollStepTimer(Actor *a);
 void Scissortail_BuildMatrixAndMove(Actor6c *a);
 void *Npc_FindInUseByModel(s32 n, s32 a);
@@ -219,8 +219,8 @@ void func_0058C3C0(DrawObjFull *o) {
     }
 }
 
-/* Saves the actor's action and step, starts the given ones with their timers (func_0058D640) and sets its message
-   number (0xC54) to 1.
+/* Saves the actor's action and step, starts the given ones with their timers (Enemy16_SetStepTimer) and sets its
+   message number (0xC54) to 1.
    File 2 only. */
 void func_0058D5F0(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
@@ -229,7 +229,7 @@ void func_0058D5F0(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_0058D640((Thing *)a);
+    Enemy16_SetStepTimer((Thing *)a);
     a->unkC54 = 1;
 }
 
@@ -897,10 +897,10 @@ void func_006F4D40(Thing *t) {
         func_006F4E50(t);
         break;
     case 2:
-        func_006F4F30(t);
+        Enemy_StartDiveAtTarget(t);
         break;
     case 3:
-        func_006F50A0(t);
+        Enemy_CheckDiveEnd(t);
         break;
     case 4:
         Enemy_StepThrown(t);
@@ -922,10 +922,10 @@ void func_006F5500(Thing *t) {
         func_006F4E50(t);
         break;
     case 2:
-        func_006F4F30(t);
+        Enemy_StartDiveAtTarget(t);
         break;
     case 3:
-        func_006F50A0(t);
+        Enemy_CheckDiveEnd(t);
         break;
     case 4:
         Enemy_StepThrown(t);

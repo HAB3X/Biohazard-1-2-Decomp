@@ -31,7 +31,7 @@ void Light_SpawnWhiteAt(f32 *pos) {
         return;
     }
     *(Vec3 *)l.pos = *(Vec3 *)pos;
-    if ((task = create_callback_task(0, func_005A8F20)) != NULL) {
+    if ((task = create_callback_task(0, Light_StepTwoFrameFlash)) != NULL) {
         find_floor_with_local_scratch(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
         *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, sub);

@@ -19,7 +19,7 @@ void Actor_PoseSkeleton(void *o);
 void Char_PlaceHandItem(void *o, u8 item, s32 bone);
 #ifdef VERSION_F2
 void func_005A39E0(void *o);        /* (File 2, GAME.BIN) */
-void func_00709FE0(void);           /* (File 2, GAME.BIN) */
+void Effect_FollowTargetBone();         /* (File 2, GAME.BIN) */
 /* File 2's Thing is 0x18 longer from 0xB1C (include/object.h, OBJ_F2_B1C); include/thing.h doesn't carry
    that yet, so def is reached at its File 2 offset here. */
 typedef struct {
@@ -115,7 +115,7 @@ void Enemies_PoseSkeletons(void) {
 #ifdef VERSION_F2
         case 0x0F:
         case 0x2A:
-            func_00709FE0();
+            Effect_FollowTargetBone();
             break;
 #endif
         }

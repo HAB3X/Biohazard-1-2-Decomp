@@ -257,7 +257,6 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
     }
 }
 #endif
-#ifdef NON_MATCHING   /* 7 words: the order of the motion call's argument loads */
 /* Walks to the door spot, then plays the motion for the alignment and starts the next state.
    File 1 only. */
 void align_states8e_8f(DrawObjFull *o) {
@@ -318,4 +317,3 @@ void align_states8e_8f(DrawObjFull *o) {
         break;
     }
 }
-#endif

@@ -24,9 +24,9 @@ void Enemy_WakeHiddenEnemy(void);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_00701FE0(ActorF2 *a);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-void func_00708430(ActorF2 *a);
+void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Char_FindPosePlace(s32 id, ActorF2 *a, void *pos, void *yaw, s32 z);
-u8 func_00702680(ActorF2 *a, f32 range);
+s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
 u8 func_00708B20(ActorF2 *a, f32 range);
 void func_00707740(ActorF2 *a, s32 node, s32 slot);
 void Crow_SetMotionCopyF2(ActorF2 *a, s32 motion, f32 start);
@@ -209,7 +209,7 @@ void func_00655F50(ActorF2 *a) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            func_0065A670(a, 1);
+            Enemy_ChangeShape(a, 1);
             ((ActorAltF2 *)a)->unkBBB = a->unkBC4 + 1;
             v = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = v;
@@ -281,16 +281,16 @@ void Enemy_ChargeToLimit(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 starts motion 0x1F and calls func_00654000 and Enemy_WakeHiddenEnemy, step 1 starts motion 1
-   at frame 100, and step 2 waits until Enemy_CountActiveKind3F counts no enemies, then sets the timer at 0xD26 and
-   hands the actor over to its target.
+/* Action handler: step 0 starts motion 0x1F and calls Enemy_PlaceFourOfKind63 and Enemy_WakeHiddenEnemy, step 1 starts
+   motion 1 at frame 100, and step 2 waits until Enemy_CountActiveKind3F counts no enemies, then sets the timer at 0xD26
+   and hands the actor over to its target.
    File 2 only. */
 void Enemy_WakeUp(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
         Actor_ChangeMotion(a, 0x1F, 0.0f);
-        func_00654000(a);
+        Enemy_PlaceFourOfKind63(a);
         Enemy_WakeHiddenEnemy();
         break;
     case 1:
@@ -327,7 +327,7 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
     case 0:
         a->act[2]++;
         a->visible = 0;
-        func_0065A670(a, 0);
+        Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         size = Enemy_GetScale(a);
         a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -389,7 +389,7 @@ void Enemy_Reappear(ActorF2 *a) {
         a->visible = 1;
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);
-        func_0065A670(a, 0);
+        Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         slot = a->set;
         gEnemySets[slot].dead = 0;
@@ -657,7 +657,7 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
             } else {
                 base = 0;
             }
-            if (func_00702680(a, 40.0f) == 0) {
+            if ((u8)Enemy_IsWayToPointBlockedA(a, 40.0f) == 0) {
                 a->act[1] = base + 2;
             } else {
                 a->act[1] = base + 1;
@@ -713,7 +713,7 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
     func_00701600(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
 }
 
-/* The same steps as Enemy_PlayActionMotion for the enemy kind that uses func_00708360 and func_00708430.
+/* The same steps as Enemy_PlayActionMotion for the enemy kind that uses func_00708360 and Enemy_ResetShapesAndDecide.
    File 2 only. */
 void Enemy_PlayActionMotionB(ActorF2 *a) {
     s16 left;
@@ -734,7 +734,7 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
         a->timer1 = left;
         if (left <= 0) {
             if (D_24B2F4 != 0) {
-                func_00708430(a);
+                Enemy_ResetShapesAndDecide(a);
             } else {
                 a->act[2]++;
             }
@@ -742,7 +742,7 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            func_00708430(a);
+            Enemy_ResetShapesAndDecide(a);
         }
         break;
     }

@@ -326,9 +326,9 @@ ZombieStep jtbl_00726D30[13] = {
     func_00683E60,
     Zombie_StartTimedMotion,
     Zombie_WaitInDoorway,
-    func_00684070,
+    Zombie_ChooseStepByDoorStatus,
     (ZombieStep)Zombie_EntranceStart,
-    func_00684220,
+    Zombie_StepLunge,
 };
 
 /* Choosing the next action by zombie kind. */

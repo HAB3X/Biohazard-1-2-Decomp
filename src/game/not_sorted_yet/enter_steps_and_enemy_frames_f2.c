@@ -290,7 +290,7 @@ void Scenario_RunSpecialStep(void *a) {
 /* Starts the callback task that runs a scripted move with the given numbers, and keeps a game flag raised while
    that task exists.
    File 2 only. */
-void func_00595390(s16 a, u8 b, f32 d, s16 c) {
+void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode) {
     TaskArgs *task;
 
     *(u8 *)0x3B31F7 = 1;

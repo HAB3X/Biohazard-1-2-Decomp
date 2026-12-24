@@ -96,7 +96,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
     gItemModelShown[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
+            ItemNotice_SendOrShow(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
             request_bank_zero_sound_event_zero();
         } else {
             request_bank_zero_sound_event_one();
@@ -104,7 +104,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            func_006BCD40(&gPlayers[gUiScreen->sel], 0);
+            ItemNotice_ShowCharacterLine(&gPlayers[gUiScreen->sel], 0);
             Char_PlayVoiceStream(&gPlayers[gGamePlayerNo[0]]);
         }
         close_status_menu();
@@ -125,7 +125,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
     gItemModelShown[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
+            ItemNotice_SendOrShow(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
             request_bank_zero_sound_event_zero();
         } else {
             request_bank_zero_sound_event_one();
@@ -133,7 +133,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            func_006BCD40(&gPlayers[gUiScreen->sel], 1);
+            ItemNotice_ShowCharacterLine(&gPlayers[gUiScreen->sel], 1);
         }
         close_status_menu();
     }

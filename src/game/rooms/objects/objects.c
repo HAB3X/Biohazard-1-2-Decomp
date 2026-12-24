@@ -136,7 +136,7 @@ static s8 *Grid_ResolveRotatedCells(RoomExtraSlot *s) {
     return D_006EF480[gRoomObjTypes[s->kind].shape].rect[s->dir & 3];
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_get_pos_f2.c. */
 /* Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on
    what it takes up.
    File 1 only. */

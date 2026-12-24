@@ -112,6 +112,14 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 | `Game_InitSession` |  |
 | `Scenario_LoadData` | Loads a scenario's data: sound bank, archive names, NPC set, enemy list, room script and single-player script |
 
+### [load_characters_f2.c](load_characters_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Scenario_LoadCharacterModels` | Loads the models of the characters and what they share: the players' motions, the scenario's own motions, effects, textures and object models |
+
 ### [model_loading.c](model_loading.c)
 
 | Function | What it does |

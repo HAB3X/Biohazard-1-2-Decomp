@@ -438,7 +438,7 @@ typedef struct {
 } Angles;
 
 #ifdef VERSION_F2
-#define Grid_FindUnder f2_func_0068B150
+#define Grid_FindUnder Grid_FindOccupantUnder
 #define Grid_GetLift func_0068B270
 #define NPC_MOVE_FLOOR(n, now, prev) func_0068AF40(now, prev, (n)->kind)
 #else

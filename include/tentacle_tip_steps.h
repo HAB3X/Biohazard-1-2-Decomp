@@ -59,7 +59,7 @@ void func_005BBE30(Thing *t);
 
 /* Hidden. */
 #ifdef VERSION_F2
-void func_005BC090(Thing *t);
+void TentacleTip_StepComeBack();
 void TentacleTip_DropAndEnterRoom(Thing *t);
 #endif
 

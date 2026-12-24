@@ -48,10 +48,10 @@ void Crow_AttackStep0(Thing *t) {
         func_005B7A30(t);
         break;
     case 2:
-        func_005B7B10(t);
+        Crow_StartDiveAtTarget(t);
         break;
     case 3:
-        func_005B7C80(t);
+        Crow_CheckDiveEnd(t);
         break;
     case 4:
         Crow_AttackSpinFall(t);
@@ -116,10 +116,10 @@ void Crow_AttackStep1(Thing *t) {
         func_005B7A30(t);
         break;
     case 2:
-        func_005B7B10(t);
+        Crow_StartDiveAtTarget(t);
         break;
     case 3:
-        func_005B7C80(t);
+        Crow_CheckDiveEnd(t);
         break;
     case 4:
         Crow_AttackSpinFall(t);
@@ -321,7 +321,7 @@ void TentacleTip_Update(Thing *t) {
     }
     D_0071A2C0[t->act[0]](t); /* File 2 does not check the pool floor or hide it */
     if (t->skipRootMotion == 0) {
-        func_005BCAF0(t);
+        TentacleTip_MoveByRoot(t);
     } else {
         memset(t->pad0C0, 0, 0xC);
     }

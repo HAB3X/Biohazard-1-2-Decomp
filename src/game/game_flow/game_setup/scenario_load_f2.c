@@ -34,7 +34,7 @@ void Scenario_LoadAllResources(void) {
         obj->kind = i;
     }
     Effects_LoadTextureLists();
-    func_005BEF00();
+    Scenario_LoadCharacterModels();
     for (obj = gPlayers, i = 0; i < (s32)gCharacterCount; i++, obj++) {
         WeaponSound_LoadBank(obj);
         load_character_voice_bank(obj);

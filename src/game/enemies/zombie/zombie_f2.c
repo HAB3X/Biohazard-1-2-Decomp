@@ -27,7 +27,7 @@ extern void (*jtbl_006E4A10[])(Thing *);
 
 s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 void Actor_SetTrackRestartMarks(ActorD *a);
-void func_005E94F0(ActorD *a, s32 x, s32 y);
+void Enemy45_GoOnWithMotion(ActorD *a, s32 x, s32 y);
 s32 Enemy_PickTarget(ActorD *a, s32 range);
 s16 Enemy_RandomWaitFrames(void);
 s16 Enemy_RollWaitFrames(u8 row);
@@ -80,7 +80,7 @@ void Enemy45_Idle(ActorD *a) {
     case 0:
         a->act[2]++;
         a->timer1 = Enemy_RandomWaitFrames();
-        func_005E94F0(a, 0, 0);
+        Enemy45_GoOnWithMotion(a, 0, 0);
         Actor_SetTrackRestartMarks(a);
         break;
     case 1:
@@ -118,7 +118,7 @@ void Enemy45_WalkRoute(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        func_005E94F0(a, 1, 0);
+        Enemy45_GoOnWithMotion(a, 1, 0);
         Actor_SetTrackRestartMarks(a);
         Enemy_UpdateRouteGoal((Thing *)a, 0, a->unkBB5);
         break;
@@ -163,7 +163,7 @@ void Enemy45_StandAndWatch(ActorD *a) {
     case 0:
         a->act[2]++;
         a->timer0 = 0x1E;
-        func_005E94F0(a, 0, 0);
+        Enemy45_GoOnWithMotion(a, 0, 0);
         Actor_SetTrackRestartMarks(a);
         Zombie_UpdateHeadLook(a, 0);
         break;
@@ -197,7 +197,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
         a->timer0 = 0x1E;
         a->timer2 = 0x3C;
         Enemy_UpdateChaseGoal(a, 0);
-        func_005E94F0(a, 1, 0);
+        Enemy45_GoOnWithMotion(a, 1, 0);
         Actor_SetTrackRestartMarks(a);
         Zombie_ResetHeadLook(&a->actor);
         break;
@@ -243,7 +243,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
         a->timer0 = 0x1E;
         a->timer1 = 0x3C;
         Enemy_UpdateChaseGoal(a, 0);
-        func_005E94F0(a, 2, 0);
+        Enemy45_GoOnWithMotion(a, 2, 0);
         Actor_SetTrackRestartMarks(a);
         Zombie_ResetHeadLook(&a->actor);
         break;
@@ -285,7 +285,7 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
         a->timer0 = 0x1E;
         a->timer1 = 0x3C;
         Enemy_UpdateChaseGoal(a, 0);
-        func_005E94F0(a, 1, 0);
+        Enemy45_GoOnWithMotion(a, 1, 0);
         Actor_SetTrackRestartMarks(a);
         Zombie_ResetHeadLook(&a->actor);
         break;
@@ -329,10 +329,10 @@ void glide_actor_to_stored_point(ActorD *a) {
         a->unkCC8[2] /= a->unkCD4;
         a->unkCD8 /= a->unkCD4;
         if (a->unkCE2 != 0) {
-            func_005E94F0(a, 2, 0);
+            Enemy45_GoOnWithMotion(a, 2, 0);
             Actor_SetTrackRestartMarks(a);
         } else {
-            func_005E94F0(a, 1, 0);
+            Enemy45_GoOnWithMotion(a, 1, 0);
             Actor_SetTrackRestartMarks(a);
         }
         break;
@@ -371,9 +371,9 @@ void turn_to_target_then_play_motion(ActorD *a) {
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
         if (a->timer0 != 0) {
-            func_005E94F0(a, 6, 0);
+            Enemy45_GoOnWithMotion(a, 6, 0);
         } else {
-            func_005E94F0(a, 0xF, 0);
+            Enemy45_GoOnWithMotion(a, 0xF, 0);
         }
         break;
     case 1:
@@ -409,7 +409,7 @@ void Enemy45_AttackFirst(ActorD *a) {
         a->act[2] = step + 1;
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
-        func_005E94F0(a, 5, 0);
+        Enemy45_GoOnWithMotion(a, 5, 0);
         return;
     case 1:
         dist = a->unk1E4;
@@ -447,7 +447,7 @@ void Enemy45_AttackSecond(ActorD *a) {
         a->act[2] = step + 1;
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
-        func_005E94F0(a, 8, 0);
+        Enemy45_GoOnWithMotion(a, 8, 0);
         return;
     case 1:
         dist = a->unk1E4;
@@ -488,7 +488,7 @@ void Zombie_TurnAndRecoil(ActorD *a) {
     case 0:
         a->act[2]++;
         Enemy_SwitchTargetToAttacker(a, a->unkC41);
-        func_005E94F0(a, 0xA, 1);
+        Enemy45_GoOnWithMotion(a, 0xA, 1);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
@@ -565,7 +565,7 @@ void Zombie_WaitToComeOutOfDoor(ActorD *a) {
         a->visible = 0;
         slot = a->set;
         gEnemySets[slot].unk23[1] = gEnemySets[slot].unk43[0];
-        func_005E94F0(a, 0, 0);
+        Enemy45_GoOnWithMotion(a, 0, 0);
         Actor_SetTrackRestartMarks(a);
         break;
     case 1:
@@ -614,7 +614,7 @@ void Zombie_WaitThenAppearB(ActorD *a) {
             a->act[2]++;
             a->visible = 1;
             a->timer0 = 0;
-            func_005E94F0(a, 0xD, 0);
+            Enemy45_GoOnWithMotion(a, 0xD, 0);
             break;
         }
         break;
@@ -648,7 +648,7 @@ void advance_substep_and_start_tracks(ActorD *a) {
     a->act[2]++;
     a->visible = 1;
     a->unkC9E = 1;
-    func_005E94F0(a, 1, 0);
+    Enemy45_GoOnWithMotion(a, 1, 0);
     Actor_SetTrackRestartMarks(a);
 }
 
@@ -682,7 +682,7 @@ void Enemy45_ComeOutOfDoor(ActorD *a) {
         a->rot[1] = a->standHeading;
         *(Vec3 *)a->pos = *(Vec3 *)a->standPos;
         a->timer1 = 0x28;
-        func_005E94F0(a, 1, 0);
+        Enemy45_GoOnWithMotion(a, 1, 0);
         Actor_SetTrackRestartMarks(a);
         break;
     case 1:
@@ -714,7 +714,7 @@ void Zombie_ReturnThroughDoor(ActorD *a) {
         a->unkBB8.byte[3] = 0;
         a->visible = 0;
         gEnemySets[a->set].unk23[1] = gEnemySets[a->set].unk43[0];
-        func_005E94F0(a, 0, 0);
+        Enemy45_GoOnWithMotion(a, 0, 0);
         Actor_SetTrackRestartMarks(a);
         a->unkC48 = 0;
         Nav_GetNodePos((u8 *)a->unkC60, flGetHierarchySI(a->pos, -1));

@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [hurt/](hurt) | Falling, getting up, being shoved and dying | 38 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
 | [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 81 |
-| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 102 |
+| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 103 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 41 |
 
 ## Files here
@@ -34,6 +34,31 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Char_BittenByPattern` | Action 5, step 16: the enemy catches the character from the front or the back; once it is ready the character is hurt with one of two motions after another, as ... |
+
+### [char_checks_f2.c](char_checks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_GetSideOfRange` | Which side of the range ahead of t (width wide) the character is on: 0 inside it, 1 past its positive end, 0xFF past its negative end |
+| `Char_StepStandingReady` | A character standing ready: a player first looks for something to do in its zones |
+
+### [char_steps_f2.c](char_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_TurnRootMoveToStick` | Turns the way a motion moves a character to where the stick points: the longer of its x and z, and no less than 1.5 times its walking scale |
+| `Char_StartMotionGroup20` | Starts the motion for the commands 0x2002 to 0x2051 when it is not running yet |
+| `Char_AdvanceWithAimTrack` | Goes on with a character's motion and mixes its aiming layers in by how far it aims up or down (0x2000 is all the way) |
+| `Char_StepMotionKind144` | Motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then func_0063C500 goes on |
+| `Players_GiveStartItems` | Gives every character the item it starts with, by who it is; in scenario 0x14 item 0xF comes empty |
+| `Grid_FindOccupantUnder` | Finds the thing on the room's grid that a character at pos stands on: within 10 of its top |
+| `Npc_StandByThenHide` | Has an NPC stand by (way 3) until our player's flag 0x02000000 is set or the NPC is done, then hides it |
+| `Npc_RunPhaseHandler` | Runs the handler of the NPC's phase: one set while its record says 0, another while it says 1 |
+| `Script_CallForPlayers` | Script op: calls func_7E97D0 with the op's value for one player, for all (4), or for the player of a given character |
 
 ### [delayed_render_ramp_and_uv_sequence_f2.c](delayed_render_ramp_and_uv_sequence_f2.c)
 
@@ -461,7 +486,7 @@ Drafts that do not match the game yet: `Claim_SendChanges`.
 | `func_00655F50` | Action handler of an enemy that grows: step 0 starts motion 0x1A, sets its colour to full and its size to D_00239D14 when the motion is at frame 0, and starts ... |
 | `Boss_PlayMoveClamped` | Action handler: step 0 starts motion 3 or 4 by the action's step and attaches a contact descriptor, step 1 plays it inside the z limits D_007201F8 and ... |
 | `Enemy_ChargeToLimit` | Action handler: step 0 starts motion 5, step 1 plays it at the speed from gEnemySpeeds, keeps the actor's x position at or below 11488 and hands the actor over ... |
-| `Enemy_WakeUp` | Action handler: step 0 starts motion 0x1F and calls func_00654000 and Enemy_WakeHiddenEnemy, step 1 starts motion 1 at frame 100, and step 2 waits until ... |
+| `Enemy_WakeUp` | Action handler: step 0 starts motion 0x1F and calls Enemy_PlaceFourOfKind63 and Enemy_WakeHiddenEnemy, step 1 starts motion 1 at frame 100, and step 2 waits ... |
 | `Enemy_HiddenWaitForRespawn` | Action handler of a hidden enemy: step 0 hides and resets it and raises flag 1 of its set |
 | `Enemy_Reappear` | Action handler of an enemy that comes out: step 0 shows it with full health, clears its set's flags, starts motion 2 and remembers its position; step 1 clears ... |
 | `Crow_IdleLookout` | Idle action handler: step 0 starts motion 2 |
@@ -472,7 +497,7 @@ Drafts that do not match the game yet: `Claim_SendChanges`.
 | `Enemy_PlayActionMotion` | Action handler: step 0 starts the motion numbered like the action's step, step 1 counts down the timer at 0xE while it plays, step 2 waits for the animation to ... |
 | `Enemy_FindDoorPlace` | Action handler: step 0 finds the pose for the door (0xAD0) and picks the next step: 1 when the actor is within 40 of it and 2 when not, plus 3 for the numbers ... |
 | `Enemy_LeaveByDoor` | Action handler: step 0 sets the timer at 0xE to 180 ticks over gFrameStep and starts motion 5, step 1 plays it and, when the timer ends, hides the actor, goes ... |
-| `Enemy_PlayActionMotionB` | The same steps as Enemy_PlayActionMotion for the enemy kind that uses func_00708360 and func_00708430 |
+| `Enemy_PlayActionMotionB` | The same steps as Enemy_PlayActionMotion for the enemy kind that uses func_00708360 and Enemy_ResetShapesAndDecide |
 | `Enemy_FindDoorPlaceB` | The same steps as Enemy_FindDoorPlace for another enemy kind; it also clears the counter at 0xD66 and starts motion 3 unless motion 0x6E already plays |
 | `Enemy_LeaveByDoorB` | The same steps as Enemy_LeaveByDoor for the enemy kind that uses func_00708360, func_00707740 and func_00707800 |
 | `func_00708C60` | The same measurement as Enemy_CheckNearSavedPoint, allowed by func_00708D00 |
@@ -528,7 +553,7 @@ Drafts that do not match the game yet: `Pick_Step`, `func_0070D990`.
 |---|---|
 | `Scr_IfPlayerTestF2` | Op 0x156 (File 2): as File 1's, with one more test: 8 passes when the player is in the game and the room that D_003065B2 names is args[3], else it falls into ... |
 | `func_00701F10` | Starts the motion on the actor with the given blend, or only advances it if it already plays that motion; same as GMutant_SetMotion with the tables D_0071A0A4 ... |
-| `func_00701FE0` | Resets the thing for its next choice: clears its counters at 0xD6B and 0xD6E and its knock-down build-up, leaves it out of hits, runs func_007020D0, then gives ... |
+| `func_00701FE0` | Resets the thing for its next choice: clears its counters at 0xD6B and 0xD6E and its knock-down build-up, leaves it out of hits, runs Enemy_ChaseOrPickStepA, ... |
 | `func_00708360` | Same as func_00701F10 with the layer table D_007501F0 |
 | `func_00708890` | Whether it may head for the next door of its route: only on the machine that owns its room, not while its target choice is 3 or 5 or it wants any player more ... |
 | `func_00708950` | With a target in D_24B2EC closer than 500, sets its route goal to the target and tests (turned round for the test) whether it notices it from behind: 1 when it ... |
@@ -645,7 +670,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | Function | What it does |
 |---|---|
 | `func_00561D50` | Shows the actor with full colour as its step 0 begins, then runs the step from jtbl_249724 (func_00561D90) |
-| `func_00561D90` | Starts motion 0xF0; once its frame reaches 100 it runs func_005B0270 once (flagged in hasGoal), joins hits and collision again and plays sound 0xD; when the ... |
+| `func_00561D90` | Starts motion 0xF0; once its frame reaches 100 it runs Effect_SpawnAboveActor once (flagged in hasGoal), joins hits and collision again and plays sound 0xD; ... |
 | `Enemy_StepHitReact1` | Starts motion 0x12F, then returns the actor to action 1 or moves it to action 4, substate 2 by its health when the animation ends |
 | `func_00562040` | Starts motion 0x130, then returns the actor to action 1 or moves it to action 4, substate 2 by its health when the animation ends |
 | `func_005620F0` | Runs the actor's step from jtbl_00717C48: func_00562110, func_00562250, func_005622F0 |
@@ -667,7 +692,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0058C310` | Starts motion 7 with the actor 108 below the height at 0x184, then runs its next step when the animation ends |
 | `func_0058CFA0` | Action 3 (hurt): cannot be hit once its health is gone, raises the hurt flag of its set and runs the step from jtbl_249798 (func_0058D000, func_0058D080) |
 | `func_0058D000` | Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to func_0058D2D0 when it ends |
-| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, func_0058C710, func_0058C850, func_0058C9F0, func_0058CCC0) |
+| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, func_0058C850, func_0058C9F0, func_0058CCC0) |
 | `func_0058C590` | Step 0 of action 2: plays motion 9 with two sounds and hides part 0 meanwhile, then comes up out of the water (158 below the water line) with motion 2, ... |
 | `func_0058D080` | Starts motion 0xF with the actor flagged, then moves it to action 4 when the animation ends |
 | `func_0058D130` | Action 4 (dead): runs its step from jtbl_2497A0 (func_0058D150) |
@@ -690,7 +715,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `update_held_item` | Per-frame work of the item in hand (bit 31 of the status word asked for it): clears that bit, then uses the item by the actor's class, whether the actor is the ... |
 | `Char_Heal` | Heals the actor by mode: restores its full health and/or clears its status bits 1 and 2, then sends the actor state message |
 | `Char_FindStandSpot` | Works out where to stand `dist` away from the point at 0x524, along the direction at 0x530, and stores that spot and the heading back toward the point (0xABC ... |
-| `Char_IsAheadClear` | Asks f2_func_0068B150 about the point 100 units beyond the spot at 0xABC, in the quarter turn the actor faces, for the room object record 0xCC0, and returns ... |
+| `Char_IsAheadClear` | Asks Grid_FindOccupantUnder about the point 100 units beyond the spot at 0xABC, in the quarter turn the actor faces, for the room object record 0xCC0, and ... |
 | `func_00654A80` | Starts motion 0, counts down the actor's wait and moves it on, or reacts to a target |
 | `func_00654FD0` | Plays motion 0 until the actor's timer runs out, then hands it over to its target |
 | `func_00656BF0` | Starts motion 0x1B with a contact descriptor, then runs the actor's next step when the animation ends |
@@ -801,7 +826,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0056A330` | Saves the actor's action and step, starts the given ones with their timers (func_0056A380) and sets its message number (0xC54) to 0x18 |
 | `func_0057A6E0` | Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation |
 | `func_0058C3C0` | Moves an actor over 20 frames along a stored offset and turn while it plays motion 1 or 2, then restores its saved position, heading and action |
-| `func_0058D5F0` | Saves the actor's action and step, starts the given ones with their timers (func_0058D640) and sets its message number (0xC54) to 1 |
+| `func_0058D5F0` | Saves the actor's action and step, starts the given ones with their timers (Enemy16_SetStepTimer) and sets its message number (0xC54) to 1 |
 | `Actor_SetAction` | Saves the actor's action and step, starts the given ones with their timers (Enemy_RollStepTimer) and sets its message number (0xC54) to 1 |
 | `func_00601BB0` | Puts the actor in action 1, step 0, with flag 0x1000 and its byte at 0xBE8 set, and sends its state to the other players |
 | `Scissortail_RecoilThenRecover` | Plays reaction motion 0x20 and, when it ends, picks the recovery that matches the actor's health |
@@ -902,7 +927,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Enemy_HoldTarget` | The same grab step as Zombie_SecondGrabHold, for the grab that Zombie_FirstGrabConnect (zombie/substeps_f2.c) starts |
 | `Enemy_SlideToSavedPos20B` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through func_006F7500 |
 | `Enemy_ThreePartMotion` | Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's byte 0x44 is 1 and step 0 otherwise |
-| `Enemy_UpdateBrain` | Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300 may start the next action when func_006FEF60 ... |
+| `Enemy_UpdateBrain` | Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300 may start the next action when ... |
 | `Enemy_FindPlayerInSight` | Looks behind the actor: takes the position of the player at D_24B2C4 as its goal (0xC60) and returns the number of the first of the four players that the ... |
 | `Enemy_SlideToSavedPos10B` | The same steps as Enemy_SlideToSavedPos10, starting motion 5 through func_00701F10 |
 | `Enemy_SlideToSavedPos10C` | The same steps as Enemy_SlideToSavedPos10, starting motion 4 or 3 by byte 0xCE2 unless motion 0x6E or 0x6F already plays |
@@ -944,8 +969,8 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Npc_IsInSpecialMotion` | Tells whether the actor's motion at 0x1F2 is 0x6E, 0x6F or 0x70 and differs from the one at 0x212 |
 | `Npc_ApplyBoneAngles` | Applies the actor's two stored angle triples (at 0xD2C and 0xD3E) to model nodes (the first to the node at 0xD3D and to node 4, the second to the node at ... |
 | `func_007037C0` | Runs the handler for the NPC's current phase (four phases) |
-| `Npc_UpdateBrainA` | Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to func_00708780 or func_007086A0 instead |
-| `Npc_UpdateBrainB` | Follows the actor's target: with no target runs func_00708430; when the target gate admits it hands over to func_00708780; otherwise runs the handler for the ... |
+| `Npc_UpdateBrainA` | Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to Enemy_PickStepFromTable or func_007086A0 instead |
+| `Npc_UpdateBrainB` | Follows the actor's target: with no target runs Enemy_ResetShapesAndDecide; when the target gate admits it hands over to Enemy_PickStepFromTable; otherwise ... |
 | `func_00705AA0` | 1 when the target in D_24B2EC should be dropped: a player or NPC who is out of the game, has bit 0x400 or 8 of 0xBB8 set or is in motion kind 0xA; any other ... |
 | `func_007086A0` | Thanatos_PickSpottedAction's copy without the room check and with its own random pick (D_24B2F0) and counter (D_24B2F8): picks one of sixteen actions at random ... |
 | `Npc_IsInSpecialMotion2` | Same test as Npc_IsInSpecialMotion, for another kind's table |

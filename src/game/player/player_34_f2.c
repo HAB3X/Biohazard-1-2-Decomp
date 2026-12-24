@@ -82,7 +82,7 @@ void route_claim_slot_owner_timer_update(s32 slot, s32 owner, s32 a, s32 b);
 extern void (*D_0074FF70[])(ActorF2 *);
 s8 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
 void func_0070E6D0(ActorF2 *a, s32 x, s32 y);
-s32 func_0070E890(ActorF2 *a, f32 speed);
+s8 func_0070E890(Thing *t, f32 speed);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_006F7500(ActorF2 *a, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
@@ -985,9 +985,9 @@ void Enemy_UpdateClassA(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -1018,9 +1018,9 @@ void Enemy_UpdateClassB(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -1050,9 +1050,9 @@ void Enemy_UpdateClassC(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2 && a->act[1] < 4) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -1184,7 +1184,7 @@ void Enemy_Revive(ActorF2 *a) {
         a->visible = 1;
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);
-        func_0065A670(a, 0);
+        Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         if ((s8)func_0065A7E0(a) != 0) {
             Actor_ChangeMotion(a, 0xA, 0.0f);
@@ -1652,11 +1652,12 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
 }
 
 /* Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300
-   may start the next action when func_006FEF60 accepts the target within 150, and func_00702220 starts it when not.
+   may start the next action when Enemy_NoticeBrainTargetA accepts the target within 150, and func_00702220 starts it
+   when not.
    File 2 only. */
 void Enemy_UpdateBrain(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
-        if (func_006FEF60(a, 0x8000, 150.0f) != 0) {
+        if (Enemy_NoticeBrainTargetA(a, 0x8000, 150.0f) != 0) {
             if (func_00702300(a) != 0) {
                 return;
             }
@@ -1792,7 +1793,7 @@ void Enemy_SlideToSavedPos20C(ActorF2 *a) {
         func_0070E6D0(a, 0, 0);
         break;
     case 1:
-        func_0070E890(a, 1.0f);
+        func_0070E890((Thing *)a, 1.0f);
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;

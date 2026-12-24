@@ -53,6 +53,14 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 | `Grid_ClearPushes` | Clears two counters of every active room object |
 | `Grid_MarkFlag80` | Sets flag 0x80 on an active room slot |
 
+### [grid_get_pos_f2.c](grid_get_pos_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_GetPos` | Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on what it takes up |
+
 ### [grid_load_f2.c](grid_load_f2.c)
 
 **File 2 only.**

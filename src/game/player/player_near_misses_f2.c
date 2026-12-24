@@ -110,8 +110,8 @@ extern void (*D_00750190[])(ActorF2 *);
 void Enemy_StepAction(ActorF2 *a) {
     a->unkC4A = 0;
     if ((a->act[1] != 3 || a->act[1] != 6) && Enemy_PickTarget(a, 0xFA) != 0) {
-        if (func_00704D90(a, 0x8000, 150.0f) != 0) {
-            func_00708780(a);
+        if (Enemy_NoticeBrainTargetB(a, 0x8000, 150.0f) != 0) {
+            Enemy_PickStepFromTable(a);
             return;
         }
         func_007086A0(a);

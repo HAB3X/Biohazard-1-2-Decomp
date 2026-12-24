@@ -28,7 +28,7 @@
 #include "zombie_enemy45_f2_decls.h"
 
 void Enemy45_SetStep(Thing *t, s32 act, s32 step);
-void func_005E94F0(Thing *t, s32 a, s32 b);
+void Enemy45_GoOnWithMotion();
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Enemy_EndAction(Thing *t);
 void Nav_GetNodePos(u8 *route, u8 node);
@@ -96,13 +96,13 @@ void Zombie_PlayHalfTurn(Thing *t) {
     case 0:
         t->act[2]++;
         t->parts[33] &= 0xFE;
-        func_005E94F0(t, 3, 0);
+        Enemy45_GoOnWithMotion(t, 3, 0);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             t->rot[1] += -0x8000;
-            func_005E94F0(t, 4, 0);
+            Enemy45_GoOnWithMotion(t, 4, 0);
         }
         break;
     case 2:
@@ -122,7 +122,7 @@ void Zombie_PlayShortMotion7(Thing *t) {
     case 0:
         t->act[2]++;
         t->parts[33] &= 0xFE;
-        func_005E94F0(t, 7, 0);
+        Enemy45_GoOnWithMotion(t, 7, 0);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -143,9 +143,9 @@ void Enemy45_Hurt(Thing *t) {
         t->act[2]++;
         Enemy_SwitchTargetToAttacker(t, t->unkC24);
         if (FIELD(t, u8, 0xB37) == 0) {
-            func_005E94F0(t, 0xB, 0);
+            Enemy45_GoOnWithMotion(t, 0xB, 0);
         } else {
-            func_005E94F0(t, 0xC, 0);
+            Enemy45_GoOnWithMotion(t, 0xC, 0);
         }
         break;
     case 1:
@@ -193,7 +193,7 @@ void Enemy45_DoorWaitStart(Thing *t) {
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x201;
     t->act[2]++;
-    func_005E94F0(t, 0, 0);
+    Enemy45_GoOnWithMotion(t, 0, 0);
     Actor_SetTrackRestartMarks(t);
 }
 
@@ -237,7 +237,7 @@ void func_005E7E20(Thing *t) {
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x201;
     t->act[2]++;
-    func_005E94F0(t, 0, 0);
+    Enemy45_GoOnWithMotion(t, 0, 0);
     Actor_SetTrackRestartMarks(t);
 }
 
@@ -274,7 +274,7 @@ void Enemy45_ReturnWalking(Thing *t) {
         t->act[2]++;
         t->visible = 1;
         t->timer1 = 0x28;
-        func_005E94F0(t, 1, 0);
+        Enemy45_GoOnWithMotion(t, 1, 0);
         Actor_SetTrackRestartMarks(t);
         FIELD(t, u8, 0xC48) = 0;
         Nav_GetNodePos((u8 *)t + 0xC60, (u8)flGetHierarchySI(t->pos, -1));
@@ -302,7 +302,7 @@ void Zombie_AppearAndRoute(Thing *t) {
     case 0:
         t->act[2]++;
         t->visible = 1;
-        func_005E94F0(t, 0xD, 0);
+        Enemy45_GoOnWithMotion(t, 0xD, 0);
         FIELD(t, u8, 0xC48) = 0;
         Nav_GetNodePos((u8 *)t + 0xC60, (u8)flGetHierarchySI(t->pos, -1));
         Enemy_SendChangedMessage(t, 0x1E);
@@ -701,8 +701,8 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
     }
 }
 
-/* Plays motion 0 and switches func_00688440's per-frame work on and off with pad button 0x100; switching it off runs
-   func_00688410 and starts motion 2, then 0.
+/* Plays motion 0 and switches Zombie_PickHeadTurn's per-frame work on and off with pad button 0x100; switching it off
+   runs func_00688410 and starts motion 2, then 0.
    File 2 only. */
 void func_006829C0(Thing *t) {
     switch (t->act[2]) {
@@ -722,7 +722,7 @@ void func_006829C0(Thing *t) {
             }
         }
         if (t->timer1 != 0) {
-            func_00688440(t, 1);
+            Zombie_PickHeadTurn(t, 1);
         }
         break;
     }

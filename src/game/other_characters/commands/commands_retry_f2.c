@@ -23,7 +23,7 @@ void func_006A4D80(ActorF2 *t);
 void func_006A4E50(ActorF2 *t);
 void idle_then_advance_script_phase(Actor *t);
 void func_006A4820(ActorF2 *t);
-void f2_func_006A48F0(ActorF2 *t);
+void Npc_StandByThenHide(ActorF2 *t);
 
 void Npc_AdvanceScriptPhase(void *a);
 
@@ -67,7 +67,7 @@ void func_006A4720(ActorF2 *t) {
         func_006A4820(t);
         break;
     case 2:
-        f2_func_006A48F0(t);
+        Npc_StandByThenHide(t);
         break;
     }
 }

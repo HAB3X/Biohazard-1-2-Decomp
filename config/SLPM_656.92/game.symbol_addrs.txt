@@ -107,7 +107,6 @@ Enemy_FindDoorPlace = 0x007001B0; // type:func
 func_007046E0 = 0x007046E0; // type:func
 func_00705080 = 0x00705080; // type:func
 func_00713EE0 = 0x00713EE0; // type:func
-f2_func_00656CA0 = 0x00656CA0; // type:func
 // src: BEHAVIOUR plays motion 0x10 and from frame 18 sinks to the floor, or waits and plays motion 0xE when there is no floor
 GiantBee_SinkToFloor = 0x006A8750; // type:func
 // src: BEHAVIOUR chooses move or one of two attacks once the target is in reach
@@ -128,7 +127,6 @@ func_006B3030 = 0x006B3030; // type:func
 func_006CED00 = 0x006CED00; // type:func
 func_006D2F20 = 0x006D2F20; // type:func
 func_006D38B0 = 0x006D38B0; // type:func
-func_006D46B0 = 0x006D46B0; // type:func
 func_006D6AF0 = 0x006D6AF0; // type:func
 func_006DA2D0 = 0x006DA2D0; // type:func
 // src: BEHAVIOUR Step that starts motion 2 in its first phase and keeps the animation going in its second.
@@ -2293,3 +2291,221 @@ gCaterpillarTarget = 0x0024B1F4;
 gCaterpillarGoalDistance = 0x0024B1E4;
 // src: BEHAVIOUR four lengths of a wait, one picked at random for the caterpillar's timer1
 gCaterpillarWaits = 0x00249FD0;
+// src: BEHAVIOUR plays the hit effect for enemy kind 0x33, applies the damage and marks the enemy set dead when it returns 1
+Enemy_TakeHitAndMarkDead = 0x005511F0; // type:func
+// src: BEHAVIOUR sets health to -1 for the actor and its enemy set, starts action 4 and plays three sounds
+Enemy_StartDeathWithSounds = 0x0055B680; // type:func
+// src: BEHAVIOUR on a hit frees the grab on it, releases the character it holds and pushes it back
+Enemy_ReactToHitAndRelease = 0x0056A450; // type:func
+// src: BEHAVIOUR sets act[3] to 0 or 1 by whether the turn is within a quarter turn ahead
+Enemy_ChooseTurnSide = 0x006590F0; // type:func
+// src: BEHAVIOUR picks the next sub-step from Switch_GetStatus of the door of its enemy set
+Zombie_ChooseStepByDoorStatus = 0x00684070; // type:func
+// src: BEHAVIOUR once a second with a quarter of its health or less spawns an effect on the floor below a bone
+Caterpillar_SpawnEffectWhenWeak = 0x0069F6D0; // type:func
+// src: BEHAVIOUR sets health to 0 when hit by a weapon whose gWeapons flags have 0x10
+Actor_DieFromFlaggedWeapon = 0x006B4FE0; // type:func
+// src: BEHAVIOUR plays a sound when a character touches it and another two seconds later
+Enemy_UpdateTouchSounds = 0x006F0C50; // type:func
+// src: BEHAVIOUR stores its target, starts action 2 step 4 when it notices it, else runs the handler of its step
+Enemy_RunWithTarget = 0x006FF6E0; // type:func
+// src: BEHAVIOUR returns 1 when its saved point is in view, 2 when it faces near its standing heading
+Enemy_TestViewAndHeadingA = 0x007017F0; // type:func
+// src: BEHAVIOUR same code as func_007017F0, called by another enemy
+Enemy_TestViewAndHeadingB = 0x007079F0; // type:func
+// src: BEHAVIOUR starts a callback task, ends the job and gives our player reaction 0
+Job_StartCallbackAndRelease = 0x0055AF60; // type:func
+// src: BEHAVIOUR gives back the claimed slot when its player is hurt, then runs the handler of the job's step
+Job_RunClaimSteps = 0x0058FD90; // type:func
+// src: BEHAVIOUR reaction 5, show_obtained_file and FlagBank_Set for the job's file, then reaction 0
+Job_ShowObtainedFile = 0x00590440; // type:func
+// src: BEHAVIOUR when random_number modulo args[4] is 1 sets the player flag and plays a sound at a listed place
+Job_RollSoundAndFlag = 0x006E4F50; // type:func
+// src: BEHAVIOUR calls func_005521C0 with effect 5 at three set places and ends the job
+Job_StartThreeEffects = 0x00712C60; // type:func
+// src: BEHAVIOUR builds a part's matrix from a turn by its timer and the room's matrix of the part
+RoomPart_TurnByTimer = 0x00713970; // type:func
+// src: BEHAVIOUR copies place and heading from a list by scenario and job number and queues reaction 0x18
+Job_SendToListedSpot = 0x00714230; // type:func
+// src: BEHAVIOUR runs the first of ten steps whose event flag is not set and sets the flag when it is done
+Job_RunFirstUnsetStep = 0x00714B80; // type:func
+// src: BEHAVIOUR links an effect to the owner and frees the shot when hit or after 0x4B frames
+Shot_LinkEffectUntilHit = 0x00553F40; // type:func
+// src: BEHAVIOUR places the effect at the gWeapons muzzle of the weapon its target holds
+Effect_PlaceAtHeldMuzzle = 0x00545300; // type:func
+// src: BEHAVIOUR spawns effect 0x83 150 units above the actor
+Effect_SpawnAboveActor = 0x005B0270; // type:func
+// src: BEHAVIOUR copies the place and matrix of one of two bones of its target
+Effect_FollowTargetBone = 0x00709FE0; // type:func
+// src: BEHAVIOUR sets up the item and file image packet buffers and returns the address after them
+Item_ReservePictureBuffers = 0x006B5440; // type:func
+// src: BEHAVIOUR copies map data, seen bits and position records from a file's offsets
+Map_CopySavedFile = 0x006BACD0; // type:func
+// src: BEHAVIOUR decodes a message and copies it without its '@', second line for the player who set the flag
+Message_CopyDecodedText = 0x006BB320; // type:func
+// src: BEHAVIOUR maps gOpenMenuPage and the part of its first page to 1 to 6
+Menu_GetOpenPageNumber = 0x006BCF00; // type:func
+// src: BEHAVIOUR finds file n in the text bank, decodes its title and sets the reader's page list and page count
+FileReader_Open = 0x006C66A0; // type:func
+// src: BEHAVIOUR loads the models of the characters, then motions, effects and textures of the scenario
+Scenario_LoadCharacterModels = 0x005BEF00; // type:func
+// src: BEHAVIOUR returns 0, 1 or 0xFF by where the character's angle lies against half the width
+Char_GetSideOfRange = 0x0057B240; // type:func
+// src: BEHAVIOUR checks zones, moves act[2] on at frame 4 and gets the weapon ready on a held button
+Char_StepStandingReady = 0x00556610; // type:func
+// src: BEHAVIOUR whether the enemy notices its target within range
+Enemy_NoticeBrainTargetA = 0x006FEF60; // type:func
+// src: BEHAVIOUR as Enemy_NoticeBrainTargetA for the second brain, with its own target and its chance at 0xC54
+Enemy_NoticeBrainTargetB = 0x00704D90; // type:func
+// src: BEHAVIOUR with a player in sight it goes for that player, one of two ways by chance
+Enemy_ChaseOrPickStepA = 0x007020D0; // type:func
+// src: BEHAVIOUR as Enemy_ChaseOrPickStepA for the second brain, with its own table
+Enemy_ChaseOrPickStepB = 0x00708550; // type:func
+// src: BEHAVIOUR on the machine that runs the room
+Enemy_PickStepFromTable = 0x00708780; // type:func
+// src: BEHAVIOUR gives the enemy the shadow, hit shape and body sphere of its shape again and has it choose
+Enemy_ResetShapesAndDecide = 0x00708430; // type:func
+// src: BEHAVIOUR whether something stands between the enemy and its saved point (0xD20)
+Enemy_IsWayToPointBlockedA = 0x00702680; // type:func
+// src: BEHAVIOUR walks an enemy to its saved point (0xD20) along the room's route, taking the next node when it is within 40 of this one or its time is up, and turns it that way
+Enemy_WalkToSavedPoint = 0x007002D0; // type:func
+// src: BEHAVIOUR an enemy of type 12, each frame
+Enemy12_Update = 0x00569650; // type:func
+// src: BEHAVIOUR an enemy of type 35, each frame
+Enemy35_Update = 0x00579560; // type:func
+// src: BEHAVIOUR an enemy of type 48, each frame
+Enemy48_Update = 0x006F0950; // type:func
+// src: BEHAVIOUR lying down after a hit: motion 0x12C and sound 7, then it lies still until its time is up and starts action 4, step 1. Sub-step 5 has it lie there at once
+Enemy35_StepLieDown = 0x0057A000; // type:func
+// src: BEHAVIOUR reaches out for a second: with a character caught it starts action 2, step 2; with none it goes back to action 1, step 6
+Enemy16_StepWaitForGrab = 0x0058C710; // type:func
+// src: BEHAVIOUR keeps the enemy at the surface of the water it is in, 158 or 108 below it, and sets how far it reaches
+Enemy16_StayAtWaterSurface = 0x0058DAC0; // type:func
+// src: BEHAVIOUR puts up to four hidden enemies of kind 0x3F side by side at the end of the room, each with the side and row that the tables give, and starts them
+Enemy_PlaceFourOfKind63 = 0x00654000; // type:func
+// src: BEHAVIOUR starts an enemy that belongs to one of kind 0x2C: takes it as its target with its set and look
+Enemy_LinkToKind44 = 0x0070A140; // type:func
+// src: BEHAVIOUR runs the handler of the enemy's step
+Enemy_RunStepAndCountDown = 0x0070B920; // type:func
+// src: BEHAVIOUR gets up again: motion 0x1A, and what is missing of the byte at 0xBBB falls by a tenth, to 25 at least. The set counts as alive again. Then it goes on with action 1
+Enemy_StepGetUpAgain = 0x0070D540; // type:func
+// src: BEHAVIOUR dies: takes no more hits, its set is marked dead and motion 0x13 starts; the player who hit it gets the hit. Sub-step 0xFF is for one already dead when the room loads
+Thanatos_StepDie = 0x006D46B0; // type:func
+// src: BEHAVIOUR lets go and falls: motion 0x1C moves it down until it is at the floor, then motion 0x1D ends the fall and its target is told (hand_actor_over_to_target)
+Enemy_StepDropToFloor = 0x00656CA0; // type:func
+// src: BEHAVIOUR a diving crow, each frame
+Crow_CheckDiveEnd = 0x005B7C80; // type:func
+// src: BEHAVIOUR as Crow_CheckDiveEnd for another flying enemy
+Enemy_CheckDiveEnd = 0x006F50A0; // type:func
+// src: BEHAVIOUR comes back after it died: hidden until its time is up, then it stands at the room's respawn point and starts action 5, step 1. With no point left it stays away (0xFF)
+TentacleTip_StepComeBack = 0x005BC090; // type:func
+// src: BEHAVIOUR moves it by its motion's root, turned by its heading and stretched by its scale
+TentacleTip_MoveByRoot = 0x005BCAF0; // type:func
+// src: BEHAVIOUR a lunge: until frame 74 it goes forward by the table's length for its strength; from frame 76 on it can be hit again. At the end it goes back to action 1, step 1
+Zombie_StepLunge = 0x00684220; // type:func
+// src: BEHAVIOUR where a zombie turns its head
+Zombie_PickHeadTurn = 0x00688440; // type:func
+// src: BEHAVIOUR message 16, apply: gives the set and its enemy the place, heading, health, actions and timers of the message. Returns the enemy or NULL
+Enemy_ApplyPlaceStepMsg16 = 0x006EA510; // type:func
+// src: BEHAVIOUR message 32, apply: message 16 with one more byte for the set
+Enemy_ApplyPlaceStepMsg32 = 0x006EBB20; // type:func
+// src: BEHAVIOUR message 17, apply: gives the enemy the place, health and hit of the message and starts its hurt action (3). Returns the enemy or NULL
+Enemy_ApplyHurtMsg17 = 0x006EAA80; // type:func
+// src: BEHAVIOUR message 43, write: the enemy's actions, timers, heading, packed place, and who it is interested in
+Enemy_WriteInterestStepMsg43 = 0x006EC7E0; // type:func
+// src: BEHAVIOUR message 43, apply: gives the enemy the actions, timers and target of the message and starts it on them. Returns the enemy or NULL
+Enemy_ApplyInterestStepMsg43 = 0x006EC930; // type:func
+// src: BEHAVIOUR message 44, apply: message 43 with the interest in two groups of characters
+Enemy_ApplyInterestStepMsg44 = 0x006ECBE0; // type:func
+// src: BEHAVIOUR message 71, apply: keeps what the enemy was doing and moves it to the place of the message, sliding there when it can. Nothing when it is in action 7 already. Returns
+Enemy_ApplySlideMsg71 = 0x006EF3F0; // type:func
+// src: BEHAVIOUR writes the enemy's place, heading, health, actions, target and goal into the message and its set
+Enemy_WriteGoalStepMsg = 0x006EE5A0; // type:func
+// src: BEHAVIOUR shows five pairs of the room's models again, a pair every 15 frames, then ends the job
+Job_ShowFiveModelPairs = 0x006E6C00; // type:func
+// src: BEHAVIOUR plays sound 0x68 or 0x69 by chance, twice, 32 frames apart, then sound 0x6A, and ends the job
+Job_PlayTwoChanceSounds = 0x006FBEC0; // type:func
+// src: BEHAVIOUR plays sounds 0x6D and 0x6E by turns, 150 and 900 frames apart
+Job_AlternateTwoSounds = 0x006FCEC0; // type:func
+// src: BEHAVIOUR after 150 frames with the camera held, sends our player through the room's door 0 to the place the job names
+Job_SendPlayerThroughDoor = 0x006FD400; // type:func
+// src: BEHAVIOUR while the job's event flag and world flag are both set, starts effect 6 at our player every args[2] frames
+Job_RepeatEffectWhileFlags = 0x00712A00; // type:func
+// src: BEHAVIOUR sets the job's flag when a player in action 1, step 0x2C stands in the zone of kind 0xC with the job's number
+Job_SetFlagIfPlayerInZone = 0x00712B50; // type:func
+// src: BEHAVIOUR makes a shot of the given kind (0 to 12) for its owner at a place, facing as the matrix does, and plays its sound
+Shot_CreateAt = 0x005521C0; // type:func
+// src: BEHAVIOUR a flash: for two frames the task's lights get a power and a reach from the table, then both are freed and the task ends
+Light_StepTwoFrameFlash = 0x005A8F20; // type:func
+// src: BEHAVIOUR a piece that flies off, falls and spins
+Effect_StepFallAndFade = 0x006FA100; // type:func
+// src: BEHAVIOUR turns a part of the room a quarter about the upright axis, one way or the other
+RoomPart_TurnQuarter = 0x007159C0; // type:func
+// src: BEHAVIOUR draws a glyph of the timer at one of its places in the given colour
+Timer_DrawGlyph = 0x0058F440; // type:func
+// src: BEHAVIOUR draws one of the white glyphs at one of their places
+Timer_DrawWhiteGlyph = 0x0058F560; // type:func
+// src: BEHAVIOUR turns the way a motion moves a character to where the stick points
+Char_TurnRootMoveToStick = 0x00557820; // type:func
+// src: BEHAVIOUR starts the motion for the commands 0x2002 to 0x2051 when it is not running yet
+Char_StartMotionGroup20 = 0x005A4AB0; // type:func
+// src: BEHAVIOUR goes on with a character's motion and mixes its aiming layers in by how far it aims up or down (0x2000 is all the way)
+Char_AdvanceWithAimTrack = 0x005A7B90; // type:func
+// src: BEHAVIOUR motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then func_0063C500 goes on
+Char_StepMotionKind144 = 0x0059F2C0; // type:func
+// src: BEHAVIOUR gives every character the item it starts with, by who it is
+Players_GiveStartItems = 0x00566280; // type:func
+// src: BEHAVIOUR finds the thing on the room's grid that a character at pos stands on
+Grid_FindOccupantUnder = 0x0068B150; // type:func
+// src: BEHAVIOUR has an NPC stand by (way 3) until our player's flag 0x02000000 is set or the NPC is done, then hides it
+Npc_StandByThenHide = 0x006A48F0; // type:func
+// src: BEHAVIOUR runs the handler of the NPC's phase
+Npc_RunPhaseHandler = 0x00713080; // type:func
+// src: BEHAVIOUR script op: calls func_7E97D0 with the op's value for one player, for all (4), or for the player of a given character
+Script_CallForPlayers = 0x006D91C0; // type:func
+// src: BEHAVIOUR shows help line 0x13 (mode 0) or 0x16 with the character's name in it, in the middle of the screen
+ItemNotice_ShowCharacterLine = 0x006BCD40; // type:func
+// src: BEHAVIOUR tells another player about an item
+ItemNotice_SendOrShow = 0x00660390; // type:func
+// src: BEHAVIOUR once its motion has ended: the crow dives at its target's chest, 20 units a frame, facing it, and cries (sound 0x10, or 0x11 for the dive that grabs)
+Crow_StartDiveAtTarget = 0x005B7B10; // type:func
+// src: BEHAVIOUR as Crow_StartDiveAtTarget for another flying enemy, with sounds 0xCE and 0xCF
+Enemy_StartDiveAtTarget = 0x006F4F30; // type:func
+// src: BEHAVIOUR moves the enemy to its place at its target's head, 5 units a frame until it is there
+Enemy_StayAtTargetHead = 0x006F58A0; // type:func
+// src: BEHAVIOUR changes the enemy's shape: its shadow, hit shape, sphere, rates and shown parts, in its set too. Not from shape 2, nor from shape 0 in form 1
+Enemy_ChangeShape = 0x0065A670; // type:func
+// src: BEHAVIOUR goes back to a set spot for 15 seconds, turning to it as it walks (motions 2 and 3); there, or when the time is up, it goes on as func_0070D990 decides
+Enemy_StepGoBackToSpot = 0x0070BF10; // type:func
+// src: BEHAVIOUR sets how long an enemy of type 16 goes on with its step of action 1, by chance: 5 to 10 seconds in steps 1 and 4, 1 to 2 in step 2, in step 3 by its posture
+Enemy16_SetStepTimer = 0x0058D640; // type:func
+// src: BEHAVIOUR goes on with the motion of an enemy of type 45, or starts another one, blended over 10 frames; at once in the steps that must not blend
+Enemy45_GoOnWithMotion = 0x005E94F0; // type:func
+// src: BEHAVIOUR an enemy of type 45 that died: hidden until its set's time is up, then it stands at the room's respawn point with full health and starts action 10
+Enemy45_StepComeBack = 0x005E7280; // type:func
+// src: BEHAVIOUR starts effect 0x92 at the enemy's foot when its motion passes the frame
+Enemy_SpawnStepDustAtFrame = 0x0065CA90; // type:func
+// src: BEHAVIOUR whether player n is in this room with nothing between them and the actor (10 up)
+Actor_IsPlayerInClearLine = 0x006B3710; // type:func
+// src: BEHAVIOUR message 17, write: the place, health and hit of an enemy that was hurt
+Enemy_WriteHurtMsg17 = 0x006EA910; // type:func
+// src: BEHAVIOUR message 31, apply: gives the set and its enemy the place, heading, health, actions and timers of the message. Returns the enemy or NULL
+Enemy_ApplyPlaceStepMsg31 = 0x006EB870; // type:func
+// src: BEHAVIOUR message 44, write: message 43 with the interest in two groups of characters
+Enemy_WriteInterestStepMsg44 = 0x006ECA70; // type:func
+// src: BEHAVIOUR message 46, apply: gives the enemy the place, actions and timers of the message, and the character it goes for as the one it holds. Returns the enemy or NULL
+Enemy_ApplyGrabStepMsg46 = 0x006ED1C0; // type:func
+// src: BEHAVIOUR once flag 0x04000000 is set, the job holds the camera it names, then shows its line for 110 frames. A player who is out ends it, and the camera goes back to normal
+Job_HoldCameraFlag26 = 0x005598F0; // type:func
+// src: BEHAVIOUR once flag 0x08000000 is set, the job holds the camera it names, then shows its line for 110 frames. A player who is out ends it, and the camera goes back to normal
+Job_HoldCameraFlag27 = 0x00559A70; // type:func
+// src: BEHAVIOUR once flag 0x20000000 is set, the job holds the camera it names, then shows its line for 140 frames. A player who is out ends it, and the camera goes back to normal
+Job_HoldCameraFlag29 = 0x00559DB0; // type:func
+// src: BEHAVIOUR points the room's light the way a player faces, or against it; off, it gives the room's light back and ends
+Task_LightFollowPlayer = 0x005AA550; // type:func
+// src: BEHAVIOUR mends door n of the room we are in and moves its switch to where the room's door bits say
+Door_MendAndMoveSwitch = 0x00543CE0; // type:func
+// src: BEHAVIOUR starts five flares for an owner at a place: effect 0x15 at a place of kind 4, else 0x14
+Effect_StartFiveFlares = 0x005B3D10; // type:func
+// src: BEHAVIOUR motion kind 0xA0: a character that is out of the game. Our own player is counted as out and the others are told; then its motion plays on with the head held
+Char_StepLeaveGame = 0x005A33A0; // type:func

@@ -28,7 +28,7 @@
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
 void func_005D8CF0(Thing *t);
 void func_0070E6D0(Thing *t, s32 a, s32 b);
-void func_0070E890(Thing *t, f32 speed);
+s8 func_0070E890(Thing *t, f32 speed);
 
 /* A character's start position: whole-unit coordinates and heading. */
 

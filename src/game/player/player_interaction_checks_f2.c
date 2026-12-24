@@ -70,7 +70,7 @@ s32 Npc_MayInteractWith(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far) {
     if (far < d) {
         return 0;
     }
-    if (func_0057B240(t, p, range) == 0) {
+    if (Char_GetSideOfRange(t, p, range) == 0) {
         if (!(300.0f < d) && (p->status & 0x800)) {
             return 1;
         }

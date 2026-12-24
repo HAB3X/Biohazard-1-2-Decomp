@@ -857,7 +857,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `resolve_resource_byte_id_table16` | Returns the model number at index `id` of the room data's table of 16, or 0 for an index above 15 |
 | `Enemy_RunActionTableAndTell` | Sets the enemy's flags by its health, runs the function for its current action and tells the other players what changed |
 | `Enemy_StepOrDieByHealth` | With no health left the enemy is made unhittable (its no-hit timer set to 255); otherwise it is hittable, runs its steps and, when its health runs out, goes to ... |
-| `f2_func_005521B0` | Calls func_005521C0 |
+| `f2_func_005521B0` | Calls Shot_CreateAt |
 | `Char_ShowAtActionStart` | Shows the character in the first step of its action |
 | `Effect_FollowHeldItemMuzzleF2` | Per-frame task: copies the held item's position and matrix while the item has an object and the owner is still in action 2 at the step the task started in; ... |
 | `Char_StartStepCFAndTell` | Puts the character in action 1, step 207, saves where it started and tells the other players |
@@ -1104,6 +1104,19 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 | Function | What it does |
 |---|---|
 | `Shot_StepDropBelowFloor` | Launches a shot's pose effect by its owner's action, steps its velocity, and frees it once it drops below floor |
+
+### [shots_lights_and_parts_f2.c](shots_lights_and_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Shot_CreateAt` | Makes a shot of the given kind (0 to 12) for its owner at a place, facing as the matrix does, and plays its sound |
+| `Light_StepTwoFrameFlash` | A flash: for two frames the task's lights get a power and a reach from the table, then both are freed and the task ends |
+| `Effect_StepFallAndFade` | A piece that flies off, falls and spins; after 20 frames it fades out over 10 |
+| `RoomPart_TurnQuarter` | Turns a part of the room a quarter about the upright axis, one way or the other |
+| `Timer_DrawGlyph` | Draws a glyph of the timer at one of its places in the given colour |
+| `Timer_DrawWhiteGlyph` | Draws one of the white glyphs at one of their places |
 
 ### [sliding_model_slide_back.c](sliding_model_slide_back.c)
 

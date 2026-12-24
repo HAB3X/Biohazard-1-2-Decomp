@@ -97,6 +97,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 
+### [script_update_f2.c](script_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Script_Update` | Each frame: the delayed flags, thread 0, Room_ClearTextureAnimations, thread 1, then the zones of kind 11 |
+
 ### [scripts.c](scripts.c)
 
 | Function | What it does |

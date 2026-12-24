@@ -170,8 +170,7 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 | `Char_StepTilt` | Tilts the character to the ground over the length of a motion, holds the pose, then tilts it back up |
 | `Char_StepTiltTurn` | Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion |
 | `Char_SteerWhileTurningInPlace` | Steers the character left or right while it plays the turn-in-place motion |
-
-Drafts that do not match the game yet: `align_states8e_8f`.
+| `align_states8e_8f` | Walks to the door spot, then plays the motion for the alignment and starts the next state |
 
 ### [push_and_scripted_twins_f2.c](push_and_scripted_twins_f2.c)
 

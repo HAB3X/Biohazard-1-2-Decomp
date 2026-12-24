@@ -34,6 +34,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_0068FCB0` | Starts the effect callback task of a living player unless one is running (it records the low two bits of flags for the task); does nothing while either of two ... |
 | `EffectJob_SpawnDelayedEffectsAtList` | Starts effect 4 at each position of the list chosen by the job's first value, giving each the job's second value, then ends the job |
 
+### [effect_followers_f2.c](effect_followers_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Shot_LinkEffectUntilHit` | Hides a shot and links an effect turned to its owner; frees both once it is hit or 0x4B frames have passed |
+| `Effect_PlaceAtHeldMuzzle` | Puts an effect on the muzzle of the weapon its target holds, turned to point along it |
+| `Effect_SpawnAboveActor` | Spawns effect 0x83 lying flat, 150 above the actor |
+| `Effect_FollowTargetBone` | Keeps one of two followers (unk4 0 or 1) on its bone of its target: the bone's place and matrix |
+
 ### [effect_on_character_joint_f1.c](effect_on_character_joint_f1.c)
 
 **File 1 only.**

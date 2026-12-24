@@ -74,7 +74,7 @@ typedef struct {
 extern void (*D_00750160[])(ActorF2 *a);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Enemy_StartMotionBlended(ActorF2 *a, s32 motion);
-void func_00708430(ActorF2 *a);
+void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Player_OwnsActorRoom(ActorF2 *a);
 s32 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
 void Job_Clear(void *j);
@@ -464,9 +464,9 @@ void Enemy_Update(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2 && a->act[1] < 0xA) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -671,7 +671,7 @@ void Job_SpawnFourEffects(EffectJob *job) {
 
     flmatInit(m);
     for (i = 0; i < 4; i++) {
-        e = func_005521C0(0, m, &D_0074FD70[i], 12);
+        e = (s16 *)Shot_CreateAt(0, m, &D_0074FD70[i], 12);
         if (e != NULL) {
             e[6] = job->w[0];
             e[7] = job->w[1];
@@ -782,12 +782,12 @@ void func_007037C0(ActorF2 *t) {
 }
 
 /* Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to
-   func_00708780 or func_007086A0 instead.
+   Enemy_PickStepFromTable or func_007086A0 instead.
    File 2 only. */
 void Npc_UpdateBrainA(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
-        if (func_00704D90(a, 0x8000, 150.0f) != 0) {
-            func_00708780(a);
+        if (Enemy_NoticeBrainTargetB(a, 0x8000, 150.0f) != 0) {
+            Enemy_PickStepFromTable(a);
             return;
         }
         func_007086A0(a);
@@ -796,20 +796,20 @@ void Npc_UpdateBrainA(ActorF2 *a) {
     D_00750150[a->act[1]](a);
 }
 
-/* Follows the actor's target: with no target runs func_00708430; when the target gate admits it hands over to
-   func_00708780; otherwise runs the handler for the current step.
+/* Follows the actor's target: with no target runs Enemy_ResetShapesAndDecide; when the target gate admits it hands over
+   to Enemy_PickStepFromTable; otherwise runs the handler for the current step.
    File 2 only. */
 void Npc_UpdateBrainB(ActorF2 *a) {
     void *target = a->target;
 
     D_24B2EC = target;
     if (target == NULL) {
-        func_00708430(a);
+        Enemy_ResetShapesAndDecide(a);
         return;
     }
     if (Player_OwnsActorRoom(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]
         && notice_if_run_by_this_machine(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
-        func_00708780(a);
+        Enemy_PickStepFromTable(a);
         return;
     }
     D_00750160[a->act[1]](a);

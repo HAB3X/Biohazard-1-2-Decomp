@@ -29,7 +29,7 @@
 #include "player_28_f2_decls.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
-s32 f2_func_0068B150(u8 *area, f32 *pos);
+s32 Grid_FindOccupantUnder(u8 *area, f32 *pos);
 
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
 void func_005D8CF0(Thing *t);
@@ -80,7 +80,7 @@ void Char_StartMotionIfNew(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void Scissortail_ReactToHit(Thing *t);
 void func_00701FE0(ActorF2 *a);
-void func_00708430(Thing *t);
+void Enemy_ResetShapesAndDecide(Thing *t);
 void func_0070E6D0(Thing *t, s32 a, s32 b);
 s8 func_0070E890(Thing *t, f32 speed);
 void func_0070D990(Thing *t);
@@ -111,8 +111,8 @@ void func_00561D50(Thing *t) {
     jtbl_249724[t->act[1]](t);
 }
 
-/* Starts motion 0xF0; once its frame reaches 100 it runs func_005B0270 once (flagged in hasGoal), joins hits and
-   collision again and plays sound 0xD; when the motion ends it returns to action 1, or with no health goes to
+/* Starts motion 0xF0; once its frame reaches 100 it runs Effect_SpawnAboveActor once (flagged in hasGoal), joins hits
+   and collision again and plays sound 0xD; when the motion ends it returns to action 1, or with no health goes to
    action 4, substate 2.
    File 2 only. */
 void func_00561D90(Thing *t) {
@@ -131,7 +131,7 @@ void func_00561D90(Thing *t) {
             }
         } else if (!(t->layers[0].frame < 100.0f) && t->hasGoal == 0) {
             t->hasGoal = 1;
-            func_005B0270(t);
+            Effect_SpawnAboveActor(t);
             t->contactFlags &= 0xFE;
             Sound_StartFromBank(t, 0xD, 1);
         }
@@ -518,7 +518,7 @@ void func_0058D000(Thing *t) {
     }
 }
 
-/* Action 2: runs its step from D_00718700 (func_0058C590, func_0058C710, func_0058C850, func_0058C9F0,
+/* Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, func_0058C850, func_0058C9F0,
    func_0058CCC0).
    File 2 only. */
 void func_0058C570(Thing *t) {
@@ -1031,8 +1031,8 @@ s32 Char_FindStandSpot(ActorD *a, s16 range, f32 dist) {
     return 1;
 }
 
-/* Asks f2_func_0068B150 about the point 100 units beyond the spot at 0xABC, in the quarter turn the actor faces, for
-   the room object record 0xCC0, and returns whether it says yes.
+/* Asks Grid_FindOccupantUnder about the point 100 units beyond the spot at 0xABC, in the quarter turn the actor faces,
+   for the room object record 0xCC0, and returns whether it says yes.
    File 2 only. */
 s32 Char_IsAheadClear(ActorD *a) {
     f32 p[3];
@@ -1054,7 +1054,7 @@ s32 Char_IsAheadClear(ActorD *a) {
         p[0] -= 100.0f;
         break;
     }
-    return f2_func_0068B150(&a->unkCC0, p) != 0;
+    return Grid_FindOccupantUnder(&a->unkCC0, p) != 0;
 }
 
 /* Starts motion 0, counts down the actor's wait and moves it on, or reacts to a target.
@@ -1475,7 +1475,7 @@ void func_00704610(Thing *t) {
             t->act[2] = 1;
             t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
-            func_00708430(t);
+            Enemy_ResetShapesAndDecide(t);
         }
         break;
     }
@@ -1497,7 +1497,7 @@ void func_00705370(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            func_00708430(t);
+            Enemy_ResetShapesAndDecide(t);
         }
         break;
     }
@@ -1533,7 +1533,7 @@ s32 Enemy_AttackIsActive(Thing *t) {
 }
 
 /* Reacts to a hit with the motion D_24A5C8 gives for its direction (0xB37), turning it half round first when motion
-   D_0071A0D4 was playing, then runs func_00708430 when it ends.
+   D_0071A0D4 was playing, then runs Enemy_ResetShapesAndDecide when it ends.
    File 2 only. */
 void func_00707F10(Thing *t) {
     t->moveFlags = 4;
@@ -1554,7 +1554,7 @@ void func_00707F10(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            func_00708430(t);
+            Enemy_ResetShapesAndDecide(t);
         }
         break;
     }

@@ -36,7 +36,7 @@ typedef struct {
     s32 w[2]; /* 0x60 */
 } EffectJob;
 void Job_Clear(void *j);
-s16 *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
+struct Shot *Shot_CreateAt();
 
 /* Moves a falling effect by its velocity and keeps its follow-up point; ends it (and its children) when its owner is
    hidden or the effect reaches the owner's floor level, otherwise samples its children and ages it by 2.
@@ -97,7 +97,7 @@ void EffectJob_SpawnDelayedEffectsAtList(EffectJob *job) {
     flmatInit(m);
     list = D_24A3C8[job->w[0]];
     for (i = 0; i < D_24A3D0[job->w[0]]; i++) {
-        e = func_005521C0(0, m, &list[i], 4);
+        e = (s16 *)Shot_CreateAt(0, m, &list[i], 4);
         if (e != NULL) {
             e[6] = job->w[1];
         }
