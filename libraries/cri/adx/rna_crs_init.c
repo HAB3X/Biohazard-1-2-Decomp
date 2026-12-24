@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > rna_crs_init.c */
 /* CRI PS2RNA sound output: its critical section.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/ps2rna/obj_0015E5E0.gcc.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2

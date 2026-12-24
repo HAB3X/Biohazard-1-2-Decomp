@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_xpnd_f2.c */
 /* CRI ADX expander (ADXPD): starting the library.
    From fzero-gx-decomp (CC0): src/dol/adx/adx_xpnd.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXPD_Init initialize_sixteen_ADX_predictor_context_pool_candidate

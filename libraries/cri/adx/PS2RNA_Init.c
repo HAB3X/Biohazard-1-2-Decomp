@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > PS2RNA_Init.c */
 /* CRI PS2RNA (the sound output through the IOP): starting the library and choosing the output mode.
    From a matched decomp.me scratch (decomp.me/scratch/RKO0v).
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
+   waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values; the error numbers
+   and texts are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -123,7 +127,7 @@ void PS2RNA_Init() {
         prm.max_voice = ps2rna_psm_max_voice;
         ps2rna_psm_wk = prm.wk = (Sint32) (ps2rna_psm_wk0 + 0x3F) & ~0x3F;
         prm.wksize = ps2rna_psm_wksize;
-        DTX_CallUrpc(10, &prm, 3, 0, 0);
+        DTX_CallUrpc(10, /* PS2RNA_RPC_SETUP_VOICE (include/cri/dtx_2.h) */ &prm, 3, 0, 0);
     }
 
     ps2rna_init_cnt += 1;
@@ -135,5 +139,5 @@ void PS2RNA_Init() {
 void PS2RNA_RestoreIopSnd(int mode) {
     int buf = mode;
 
-    DTX_CallUrpc(0xB, &buf, 1, 0, 0);
+    DTX_CallUrpc(0xB, /* PS2RNA_RPC_OUT_MODE (include/cri/dtx_2.h) */ &buf, 1, 0, 0);
 }

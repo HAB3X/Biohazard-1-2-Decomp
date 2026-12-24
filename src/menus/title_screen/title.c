@@ -486,7 +486,7 @@ void draw_press_start(TitleWork *w) {
     w->pulsePhase = (w->pulsePhase + 0x300) & 0x7FFF;
     a = 255.0f * flSin(kGpTwoPi * (f32)(u32)(u16)w->pulsePhase / 65536.0f);
     a = (a << 24) | 0xFFFFFF;
-    DrawPicAt(w->tex[D_0055807D[0]], &s, &gTitleSprites[13], a);   /* D_00558184 */
+    DrawPicAt(w->tex[gPressStartTexId[0]], &s, &gTitleSprites[13], a);   /* D_00558184 */
 }
 
 /* Stops the movie and sets how long to wait for it to close: 10 frames, or 1 when movies are switched off.
@@ -1541,7 +1541,7 @@ void draw_start_submenu(TitleWork *w) {
             w->itemTex[i] = 0;
             w->visible[i] = 0;
         }
-        w->itemTex[3] = w->tex[D_00558073[0]];
+        w->itemTex[3] = w->tex[gTitleLogoTexId[0]];
         w->items[3] = gTitleSprites[3];
         w->items[3].color = -1;
         w->visible[3] = 1;
@@ -1605,7 +1605,7 @@ void Title_DrawPictureMenu(TitleWork *w) {
             w->itemTex[i] = 0;
             w->visible[i] = 0;
         }
-        w->itemTex[3] = w->tex[D_00558073[0]];
+        w->itemTex[3] = w->tex[gTitleLogoTexId[0]];
         w->items[3] = gTitleSprites[3];
         w->items[3].color = -1;
         w->visible[3] = 1;
@@ -1671,7 +1671,7 @@ void Title_DrawTwoEntryMenu(TitleWork *w) {
             w->itemTex[i] = 0;
             w->visible[i] = 0;
         }
-        w->itemTex[3] = w->tex[D_00558073[0]];
+        w->itemTex[3] = w->tex[gTitleLogoTexId[0]];
         w->items[3] = gTitleSprites[3];
         w->items[3].color = -1;
         w->items[3].x = (0x280 - w->items[3].w) / 2;
@@ -5984,7 +5984,7 @@ static inline void DrawChoice(DemoPages *p) {
         draw_text_at_cursor((u8 *)msg[i]);
         if (i == 0) {
             set_active_font_packed_rgba(0x80808080);
-            draw_text_at_cursor((u8 *)D_00560F68);
+            draw_text_at_cursor((u8 *)kInstallSlash);
         }
     }
 }
@@ -6082,7 +6082,7 @@ void HddInstall_RunPage(DemoPages *p, void *task) {
             draw_text_at_cursor((u8 *)msg[i]);
             if (i == 0) {
                 set_active_font_packed_rgba(0x80808080);
-                draw_text_at_cursor((u8 *)D_00560F68);
+                draw_text_at_cursor((u8 *)kInstallSlash);
             }
         }
         break;
@@ -6126,10 +6126,10 @@ void HddInstall_RunPage(DemoPages *p, void *task) {
         if (p->percent > 0.0f && (u32)p->elapsed > 60) {
             left = (s32)((f32)(p->elapsed * 100) / p->percent - (f32)p->elapsed);
             set_active_font_cursor_xy(0x1B0, 0xF8);
-            sprintf(buf, D_00560F70, left / 3600, (left / 60) % 60);
+            sprintf(buf, kInstallTimeLeftFormat, left / 3600, (left / 60) % 60);
             draw_text_at_cursor((u8 *)buf);
             set_active_font_cursor_xy(0x1B0, 0xE0);
-            sprintf(buf, D_00560F80, (s32)p->percent);
+            sprintf(buf, kInstallPercentFormat, (s32)p->percent);
             draw_text_at_cursor((u8 *)buf);
         }
         draw_message_line_list(get_hdd_install_msg_group(4), 0x48, 0x68);
@@ -6261,7 +6261,7 @@ void Puzzle_Draw(void) {
     s16 v;
     Sprite2D s;
 
-    MenuText_DrawList(D_0055A400, 0xD, -1);
+    MenuText_DrawList(gPuzzleFrameItems, 0xD, -1);
     tex = gDemoWork->unk20;
     if (tex != 0) {
         set_blend_mode(4, 5);
@@ -6296,12 +6296,12 @@ void Puzzle_Draw(void) {
                 }
             }
         }
-        /* The guide picture in the corner (D_0023A458). */
+        /* The guide picture in the corner (gPuzzleGuideFrame). */
         if (gDemoWork->frame != 0) {
-            q->x = D_0023A458[0];
-            q->y = D_0023A458[1];
-            q->w = D_0023A458[2];
-            q->h = D_0023A458[3];
+            q->x = gPuzzleGuideFrame[0];
+            q->y = gPuzzleGuideFrame[1];
+            q->w = gPuzzleGuideFrame[2];
+            q->h = gPuzzleGuideFrame[3];
             q->u0 = u;
             q->v0 = v;
             q->u1 = q->u0 + 0xA0;

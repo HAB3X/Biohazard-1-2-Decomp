@@ -2,14 +2,16 @@
 /* BOTH GAMES | libraries > cri > mpeg video > adxt_4.c */
 /* CRI Sofdec: the user data buffer of the M2V movie decoder, ending the memory input.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: user data is the movie maker's own data, stored between the headers; the MPEG-2 decoder (M2V) is the
+   picture decoder's part for MPEG-2, the newer movie format.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 
 extern void (*m2vapi_SetPicUsrBuf)(M2vObj *hn, char *buf, int size);
 
-/* Sets memory to receive the user data attached to each movie picture. It only passes the call on to the movie header
-   reader, when that part is installed; otherwise it does nothing.
+/* Sets memory to receive the user data attached to each movie picture. It only passes the call on to the MPEG-2 decoder
+   (M2V), when the game has set it up; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)

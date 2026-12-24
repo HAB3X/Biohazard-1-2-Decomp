@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_bsc.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
+   such as the left or the right.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/types_3.h"

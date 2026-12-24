@@ -2,6 +2,12 @@
 /* BOTH GAMES | libraries > cri > adx > obj_001498E0.gcc.c */
 /* CRI ADX stream decoder (ADXSJD): its state, its stream joints and its sample limit.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001498E0.gcc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
+   waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are
+   two other ways of packing sound (AHX mostly for speech, AC-3 for surround sound).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */

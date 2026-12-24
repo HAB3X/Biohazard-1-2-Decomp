@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_scan2.c */
 /* CRI MPV movie decoder: setting up a handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   Words used here: a pipe is CRI's queue of data (SJ) that carries movie data from one part of the library to the next;
+   the picture decoder (MPV) unpacks a movie's pictures.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mpv_ResetErr MPVERR_InitErrInf

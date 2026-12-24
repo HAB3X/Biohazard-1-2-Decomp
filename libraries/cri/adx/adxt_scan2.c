@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_scan2.c */
 /* CRI ADX player: the pan and the balance.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: a channel is one track of a sound, such as the left or the right; the sound player (ADXT) plays one
+   sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXRNA_GetOutBalance func_0012C5D0

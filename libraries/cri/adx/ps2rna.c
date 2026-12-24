@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > ps2rna.c */
 /* CRI ADX renderer (PS2RNA): the voices and their paths to the IOP.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/ps2rna.c.
+   Words used here: a channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ)
+   between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the error
+   numbers and texts are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXMSG_PrintErr scePrintf

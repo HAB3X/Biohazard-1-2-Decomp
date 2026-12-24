@@ -774,7 +774,6 @@ draw_net_screens
 draw_object_model
 draw_object_model_cb
 draw_object_shadow
-draw_online_players_and_shadows
 draw_options_menu
 draw_options_screen
 draw_overlay_pool_and_avatars

@@ -34,7 +34,7 @@ void ADXERR_Finish(void) {
     adxerr_obj = 0;
 }
 
-/* Registers the game's function for sound library errors, and a value handed to it. The round-and-lock part's errors
+/* Stores the game's function for sound library errors, and a value handed to it. The round-and-lock part's errors
    go to the same function.
    Games: Both games.
    Versions: Japanese. */
@@ -45,7 +45,7 @@ void ADXERR_EntryErrFunc(AdxErrFunc func, void *obj) {
     SVM_SetCbErr(func, obj);
 }
 
-/* Reports a sound library error: keeps the message (up to 255 characters) and hands it to the game's registered
+/* Reports a sound library error: keeps the message (up to 255 characters) and hands it to the game's stored
    function and to the round-and-lock part's error path.
    Games: Both games.
    Versions: Japanese. */

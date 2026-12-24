@@ -11,6 +11,18 @@
 
 #include "cri/cri_xpts.h"
 
+/* The requests the sound output sends to the second processor's sound program with DTX_CallUrpc (the second
+   processor is the IOP, the console's input/output chip, which drives the sound chip). By the functions that send
+   them. */
+#define PS2RNA_RPC_CREATE 8         /* make a sound output; the answer is its number there (PS2RNA_Create) */
+#define PS2RNA_RPC_DESTROY 9        /* free a sound output (PS2RNA_Create on failure, PS2RNA_Destroy) */
+#define PS2RNA_RPC_SETUP_VOICE 10   /* the number of voices and their memory (PS2RNA_Init) */
+#define PS2RNA_RPC_OUT_MODE 0xB     /* the sound output mode (PS2RNA_RestoreIopSnd) */
+#define PS2RNA_RPC_INIT_SND 12      /* get the sound program ready (PS2RNA_InitIopSnd) */
+#define PS2RNA_RPC_FINISH_SND 13    /* shut the sound program down (PS2RNA_FinishIopSnd) */
+#define PS2RNA_RPC_DOLBY_ON 0xE     /* switch the extra Dolby output on (PS2RNA_SetupDolby) */
+#define PS2RNA_RPC_DOLBY_OFF 0xF    /* switch it off (PS2RNA_ShutdownDolby) */
+
 extern Sint32 dtx_send_sw;
 
 void DTX_Init();

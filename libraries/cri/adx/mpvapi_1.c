@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > mpvapi_1.c */
 /* CRI MPV movie decoder: going to the next picture in a stream joint; and a call of PS2RNA, the CRI sound output.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values;
+   the error numbers and texts are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"

@@ -1,11 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > mpeg video > m2verr_f2.c */
 /* CRI M2V movie decoder: its error function and error record.
+   Words used here: the MPEG-2 decoder (M2V) is the picture decoder's part for MPEG-2, the newer movie format; error
+   numbers starting 0xFF are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/m2v.h"
 
-/* Sets the function a movie header reader calls when it meets an error, and a value handed to it. A record that is not
+/* Sets the function an MPEG-2 decoder calls when it meets an error, and a value handed to it. A record that is not
    a valid reader is itself an error (0xFF030203).
    Games: File 2 only.
    Versions: Japanese. */
@@ -22,7 +24,7 @@ void m2v_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
     inf->obj = obj;
 }
 
-/* Copies out a movie header reader's error record. A record that is not a valid reader is itself an error
+/* Copies out an MPEG-2 decoder's error record. A record that is not a valid reader is itself an error
    (0xFF030204).
    Games: File 2 only.
    Versions: Japanese. */

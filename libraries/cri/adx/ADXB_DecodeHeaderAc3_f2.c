@@ -3,6 +3,10 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/vJ0yf): vJ0yf.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   header is the short description at the front of a sound file (its rate, channels, loop points and so on); the decoder
+   (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other ways of packing sound (AHX
+   mostly for speech, AC-3 for surround sound).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 

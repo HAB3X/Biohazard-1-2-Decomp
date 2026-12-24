@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvapi_0_MPV_EntryErrFunc.c */
 /* CRI MPV movie decoder: a handle's error function and error record.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   Words used here: the picture decoder (MPV) unpacks a movie's pictures; error numbers starting 0xFF are CRI's (listed
+   in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mpv_ReportError MPVERR_SetCode

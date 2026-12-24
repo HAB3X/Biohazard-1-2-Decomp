@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > mpeg video > m2vget.c */
 /* CRI M2V movie decoder: values from a stream's headers.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vget.c.
+   Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
+   pictures, one picture); error numbers starting 0xFF are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */

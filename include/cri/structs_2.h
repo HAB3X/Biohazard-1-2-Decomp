@@ -250,7 +250,7 @@ typedef struct {
     PS2PSJ psj[2];
     DTR dtr[2];
     SJ sjo[2];
-    void* unk20;
+    void* iop_id;           /* the second processor's number for this output (as in structs_ob.h) */
     Sint32 unk24;
     Sint32 unk28;
     Sint32 unk2C;

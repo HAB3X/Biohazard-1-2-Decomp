@@ -2,8 +2,8 @@
 #ifndef SHADOW_VOLUME_H
 #define SHADOW_VOLUME_H
 
-/* What the drop shadow's volume drawer (func_00347D60 in engine/drawing/ingame.c, a draft) works with: the table of
-   silhouettes, its point buffers (24 points each), and the libvu0 calls it makes. */
+/* What the drop shadow's volume drawer (Shadow_DrawStripVolume in engine/drawing/ingame.c) works with: the table of
+   outlines, its point lists (24 points each), and the VU0 maths calls it makes. */
 
 #include "common.h"
 

@@ -2,6 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013D080_f2.c */
 /* CRI LSC stream lists: the flow limit.
    From a matched decomp.me scratch (decomp.me/scratch/bJRyR).
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)

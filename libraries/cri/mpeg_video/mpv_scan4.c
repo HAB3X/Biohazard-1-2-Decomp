@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_scan4.c */
 /* CRI MPV movie decoder: setting up its work area.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
+   pictures, one picture); the picture decoder (MPV) unpacks a movie's pictures.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */

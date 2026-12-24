@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mps_scan2.c */
 /* CRI stream splitter (MPS): setting up its work area.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c.
+   Words used here: the stream splitter (MPS) sorts the picture and sound packets of a movie file apart.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mps_ob.h" /* Outbreak's layout */

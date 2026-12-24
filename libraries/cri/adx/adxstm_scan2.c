@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan2.c */
 /* CRI ADX file streams (ADXSTM): letting a file go, the state, stopping and the read settings.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: these names (high; DW4's handle members and the order of its functions) */
@@ -98,7 +100,7 @@ void ADXSTM_StopNw(AdxStmObj *stm) {
     SVM_Unlock();
 }
 
-/* Registers the function a file reader calls when it reaches its "end" block (see ADXSTM_SetEos).
+/* Stores the function a file reader calls when it reaches its "end" block (see ADXSTM_SetEos).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_EntryEosFunc
@@ -155,8 +157,8 @@ void ADXSTM_SetSj(AdxStmObj *stm, SfdSj *sj) {
 
     stm->sj = sj;
     ADXCRS_Lock();
-    n = sj->vtbl->getNumData(sj, 0);
-    stm->buflen = n + sj->vtbl->getNumData(sj, 1);
+    n = sj->vtbl->getNumData(sj, SJ_LIN_FREE);
+    stm->buflen = n + sj->vtbl->getNumData(sj, SJ_LIN_DATA);
     ADXCRS_Unlock();
     stm->minrdsz = stm->maxrdsz = stm->buflen;
 }

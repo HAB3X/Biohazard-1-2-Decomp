@@ -2,6 +2,9 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_sjd_f2.c */
 /* CRI ADX stream decoder: the bits per sample of the data.
    From fzero-gx-decomp (CC0): src/dol/adx/adx_sjd.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); the decoder (unpacker) turns packed sound data back
+   into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXSJD_GetFmtBps func_0012D6D8

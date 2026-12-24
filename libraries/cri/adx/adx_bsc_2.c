@@ -5,6 +5,12 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other ways of
+   packing sound (AHX mostly for speech, AC-3 for surround sound); a scrambled sound needs its key text to unpack, a
+   guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 

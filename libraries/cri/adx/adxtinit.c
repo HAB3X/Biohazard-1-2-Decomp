@@ -2,6 +2,11 @@
 /* BOTH GAMES | libraries > cri > adx > adxtinit.c */
 /* CRI ADX player: error functions, the vertical sync and the header of movie sound.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtinit.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
+   waiting data (SJ_LIN_DATA); the sound player (ADXT) plays one sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
@@ -66,19 +71,19 @@ void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     ADXSJE_Start(enc);
     ADXSJE_ExecServer();
     /* Step 3. Copy the header into the sound player's input. No header, or no room, halts. */
-    out->vtbl->getChunk(out, 1, 1024, &ckIn);
+    out->vtbl->getChunk(out, SJ_LIN_DATA, 1024, &ckIn);
     if (ckIn.len == 0) {
         for (;;) {
         }
     }
-    dst->vtbl->getChunk(dst, 0, ckIn.len, &ckOut);
+    dst->vtbl->getChunk(dst, SJ_LIN_FREE, ckIn.len, &ckOut);
     if (ckOut.len < ckIn.len) {
         for (;;) {
         }
     }
     memcpy(ckOut.data, ckIn.data, ckIn.len);
-    out->vtbl->putChunk(out, 0, &ckIn);
-    dst->vtbl->putChunk(dst, 1, &ckOut);
+    out->vtbl->putChunk(out, SJ_LIN_FREE, &ckIn);
+    dst->vtbl->putChunk(dst, SJ_LIN_DATA, &ckOut);
     /* Step 4. Free the temporary packer and its pipes. */
     ADXSJE_Stop(enc);
     ADXSJE_Destroy(enc);

@@ -148,60 +148,60 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `clear_shadow_queue` | Clears the count of drop shadows queued this frame |
-| `Mtx_RotAngles` | Rotates m by three 16-bit angles (x, then y, then z) |
-| `Mtx_SetAngles` | A rotation matrix from three 16-bit angles |
-| `Mtx_RotAnglesZYX` | Mtx_RotAnglesZYX: turns something in 3D. `m` is a matrix: the block of 16 numbers the game keeps for where a thing is and which way it faces |
-| `Vec3_ZeroTinyParts` | out = v with its tiny components set to 0 |
-| `Camera_MoveAndAim` | Moves the camera by move turned by its angles (angX, angY), and puts what it looks at aimDist ahead of it |
-| `build_view_matrix` | The view matrix from the camera |
-| `Camera_SendToRenderer` | Hands the camera to the renderer |
-| `Camera_SetDefaults` | The camera's defaults |
-| `Ingame_StartDrawing` | Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the user interface |
-| `Ingame_RenderFrame` | Draws one in-game frame: the shadows of players, partners and enemies, the characters and what they hold, shots, effects, the draw callbacks, the brightness ... |
-| `RoomItem_Draw` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part |
-| `Model_GetSkinWorkArea` | The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8 |
-| `Camera_SetFixedView` | A fixed camera (D_00358B90 looking at D_00358B9C) |
-| `Model_DrawParts` | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their ... |
-| `Character_QueueHeldItemParts` | Queues what a character holds (held + 4) for sorted drawing: each part with a packet group, placed by the bone of the character that anim->alphaXf names for it |
-| `Actor_DrawByKind` | Draws one object by its kind: players, NPCs and enemies through their model parts (with their lights), the room and items through their own routines, and ... |
-| `reset_texture_matrix` | Resets the texture matrix (render state 0x19) to the identity |
-| `apply_part_render_state` | Sets the render states a room part is drawn with: its blend, fog and lighting values, and a's value as the tint (-1 without a) |
-| `draw_room_parts` | Draws a room's shown parts, group by group, each lit at its group's place, with its textures and through its own matrix (or the override pointer's), moved by ... |
-| `draw_object_shadow` | An object's shadow, unless a debug switch or the camera says otherwise |
-| `draw_enemy_shadow` | An enemy's shadow, unless switched off or out of its draw distance |
-| `Points_RotateAboutCenter` | Turns n points about center by the three angles (0x10000 per turn); with camera set, relative to the view |
-| `draw_picture_with_texture` | Draws the picture p, textured with resource tex when its kind is 2 or 3 |
-| `Effect_QueuePictureDraw` | Queues a light or shadow object's drawing (Effect_DrawQueuedPicture) unless flag 0x8000: flat ones by depth, the others by place, with flag 0x800 pushed out ... |
-| `Effect_DrawQueuedPicture` | Draws a queued picture effect (Effect_QueuePictureDraw queues it): works out its two corners from the frame's anchor and size, its colour and its texture ... |
-| `queue_drop_shadow` | Makes obj's shadow normals, then queues its shadow at D_003062C0 (Shadow_DrawQueued draws the frame's); 0 when 0x10 are queued |
-| `Shadow_DrawQueued` | Once a frame: draws the queued drop shadows into a packet of their own and queues it |
-| `PutGsReg` | Writes one GS register (A+D data, then its number) at the end of the packet |
-| `open_shadow_packet` | Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at gOptionsVramBlock and clears it with a full screen sprite |
-| `func_00348880` | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at ... |
-| `compute_shadow_normals` | The drop shadow's normals: at each of a strip's first four points, the normal of the face from it to the point 4 on and the next of the four, stored 8 points on |
-| `draw_drop_shadow` | Draws o's drop shadow from its model's parts; always 1 |
-| `func_00347D60` | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the ... |
-| `set_model_render_defaults` | The renderer's defaults for models |
-| `draw_online_players_and_shadows` | Draws the shadows of the players, NPCs and enemies, sends the shadow packet, then draws the online players |
-| `draw_character_and_held_item` | Draws a character (its own draw function), then what it holds |
-| `func_003419D0` | Runs func_001CF590, which is empty in the release |
-| `Math_SafeSqrt` | sqrt that's 0 for 0 |
-| `sqrt_abs` | sqrt of \|x\|, 0 for 0 |
-| `Effect_DrawCallback` | Draws an effect (a draw callback) |
-| `Character_DrawBlobShadow` | Draws a character's blob shadow (a draw callback): the shadow model's part scaled to the shadow's size and length, turned its way, on the floor under its ... |
-| `Effect_DrawQueuedPart` | Draws one queued part of an effect: its scroll, materials and matrix |
-| `Effect_ReleaseMovie` | Lets go of the movie playing (release_effect_movie) |
-| `build_zyx_rotation_matrix` | A rotation matrix from three 16-bit angles, applied z, y, x (Mtx_SetAngles with flmatSetZYX33) |
-| `set_texture_matrix_translation` | Sets the texture matrix (render state 0x19) to a translation to pos |
-| `get_env_map_offsets` | The texture offsets (u, v) for an environment map seen on a surface at pos with normal angles rot (0x10000 per turn) |
-| `set_env_map_texture_matrix` | Sets the texture matrix (render state 0x19) to the environment map offsets for angles rot seen from the camera, each multiplied by 5 |
-| `set_env_map_texture_matrix_at` | Sets the texture matrix (render state 0x19) to a translation to the two offsets get_env_map_offsets gives for pos, rot and mat |
-| `draw_sorted_part` | A sorted part's drawing (a draw callback): lit by where its object is (players and enemies by a bone, things by 100 above their place), then its materials, ... |
-| `draw_sorted_skinned_part` | As draw_sorted_part, for a skinned part: it hands the part's glow work area over instead of a matrix |
-| `draw_own_model_object` | Draws an object that has its own model (type 10): sorted (by its third block's place, or its own) when a shown part has a render block |
-| `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
-| `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
+| `clear_shadow_queue` | Empties the list of drop shadows to draw this frame (a drop shadow is the dark shape a character casts on the floor) |
+| `Mtx_RotAngles` | Turns the matrix m by three angles in the game's units (0x10000 is a full turn): about the left-right line, then up-down, then front-back |
+| `Mtx_SetAngles` | As Mtx_RotAngles, but replaces m's turn instead of adding to it |
+| `Mtx_RotAnglesZYX` | As Mtx_RotAngles, but turns about the front-back line first, then up-down, then left-right ("ZYX") |
+| `Vec3_ZeroTinyParts` | Copies the direction v to out, setting each of its three numbers to 0 when it is smaller than kEpsilon |
+| `Camera_MoveAndAim` | Moves the camera and points it |
+| `build_view_matrix` | Makes the view matrix (gViewMatrix): the matrix that turns the world into what the camera sees |
+| `Camera_SendToRenderer` | Hands the camera to the drawing library: the lens (field of view, near and far limits, a 4:3 screen) and the view matrix |
+| `Camera_SetDefaults` | Puts the camera back to its starting values: 500 units back from the middle of the room, looking at it, upright, with a 27 degree field of view |
+| `Ingame_StartDrawing` | Gets the in-game screen ready to draw: clears the last screen's per-frame jobs and shadows, has Ingame_RenderFrame run each frame, starts the message list and ... |
+| `Ingame_RenderFrame` | Draws one in-game frame, once a frame while playing |
+| `RoomItem_Draw` | Draws one item lying in the room |
+| `Model_GetSkinWorkArea` | Answers where glow pass n keeps its 8 KiB of work memory (0xFF: the pass running now) |
+| `Camera_SetFixedView` | Sets a fixed view: a lens of its own and a camera at gFixedCameraEye looking at gFixedCameraTarget |
+| `Model_DrawParts` | Draws a character's or enemy's model, part by part |
+| `Character_QueueHeldItemParts` | Notes each part of what a character holds (a weapon, an item) in the sorted parts' list, placed at the character's hand bone that anim names for it |
+| `Actor_DrawByKind` | Draws one thing by its kind: players, NPCs and enemies through their models (lit by the two nearest lights), the room through draw_room_parts, items lying in ... |
+| `reset_texture_matrix` | Stops any texture slide: sets the texture matrix to "no change" |
+| `apply_part_render_state` | Sets how a part of a model is drawn: its blending, its see-through test, its tint (\*a, or plain white without a), its texture smoothing and whether it hides ... |
+| `draw_room_parts` | Draws the room: each shown part, group by group |
+| `draw_object_shadow` | Queues a character's drop shadow, unless something says not to: it has no shadow, the camera hides it, or it is too near the camera |
+| `draw_enemy_shadow` | Queues an enemy's drop shadow, when it is shown, casts one, the room's camera does not hide enemies (switch 2) and it is not too near the camera for its kind |
+| `Points_RotateAboutCenter` | Turns n points about center by three angles (0x10000 is a full turn) |
+| `draw_picture_with_texture` | Draws one flat picture (an effect such as a spark or a glow) from the packet p |
+| `Effect_QueuePictureDraw` | Queues a picture effect to be drawn later, farthest first (Effect_DrawQueuedPicture draws it) |
+| `Effect_DrawQueuedPicture` | Draws one queued picture effect (Effect_QueuePictureDraw queued it) |
+| `queue_drop_shadow` | Works out a character's shadow shape, then queues its drop shadow, cast from gSceneShadowLightPos |
+| `Shadow_DrawQueued` | Draws this frame's queued drop shadows, once a frame |
+| `PutGsReg` | Adds one setting for the graphics chip (a value and the register it goes in) to the end of the shadow packet |
+| `open_shadow_packet` | Starts the shadow packet: has the graphics chip draw into the shadow picture (at gOptionsVramBlock) and clears it to mid grey with one screen-sized rectangle |
+| `Shadow_LayBufferOverScreen` | Lays the shadow picture over the frame |
+| `compute_shadow_normals` | Works out the sides of a character's shadow shape, from its model's 19 shadow parts |
+| `draw_drop_shadow` | Draws one character's drop shadow into the shadow packet: the shadow from the light point (gShadowLightPos), flattened onto the floor 200 units below the ... |
+| `Shadow_DrawStripVolume` | Draws the shadow of one strip of 13 points (four at the bottom, four at the top, four side directions, the middle) |
+| `set_model_render_defaults` | Sets the drawing library's usual settings for models: normal blending, no see-through test, no tint, no texture smoothing, and hiding what is behind |
+| `Scene_DrawPlayersAndShadows` | In an event scene, draws the scene's 8 players (D_00360100) with their drop shadows, and the NPCs' and enemies' shadows |
+| `draw_character_and_held_item` | Draws a character, then notes what they hold to be drawn later |
+| `Ingame_RunEmptyHook` | Runs func_001CF590, which is empty in the release (a leftover of the developers' tools) |
+| `Math_SafeSqrt` | The square root of x, or 0 for 0 |
+| `sqrt_abs` | The square root of x without its sign (of 3 for -3), or 0 for 0 |
+| `Effect_DrawCallback` | Draws an effect when its turn comes in the frame's draw jobs |
+| `Character_DrawBlobShadow` | Draws a character's round shadow: a dark disc model laid on the floor under the character, stretched to its size and length and turned its way |
+| `Effect_DrawQueuedPart` | Draws one queued part of a 3D effect (fire, smoke, a burst) when its turn comes in the frame's draw jobs: its texture slide, its materials (with the part's own ... |
+| `Effect_ReleaseMovie` | Lets go of the movie an effect was showing |
+| `build_zyx_rotation_matrix` | A turn matrix from three angles (0x10000 is a full turn), turned front-back first, then up-down, then left-right |
+| `set_texture_matrix_translation` | Slides the textures drawn next by pos (a texture slide moves the picture across a surface) |
+| `get_env_map_offsets` | Works out how far to slide a shiny surface's reflection (u across, v down), from which way the surface and the camera face, so the reflection moves as you look ... |
+| `set_env_map_texture_matrix` | Slides the textures drawn next for a shiny surface facing rot, seen by the camera; the slide is five times as fast as get_env_map_offsets's |
+| `set_env_map_texture_matrix_at` | Slides the textures drawn next by the reflection offsets of get_env_map_offsets |
+| `draw_sorted_part` | Draws one held-back see-through part when its turn comes, farthest first |
+| `draw_sorted_skinned_part` | As draw_sorted_part, for a glowing part: it is drawn with its bones from its glow pass's work memory instead of one matrix |
+| `draw_own_model_object` | Draws a thing that carries its own model (kind 10) |
+| `draw_object_model` | Draws a thing's own model: each shown part with its materials and bones |
+| `draw_object_model_cb` | Draws a thing's own model when its turn comes in the frame's draw jobs |
 
 ### [ingame_f2.c](ingame_f2.c)
 

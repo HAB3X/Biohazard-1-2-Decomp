@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > mpeg video > startcode.c */
 /* CRI MPEG video decoder (MPV): searching for start codes, and B pictures that change nothing.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/startcode.c.
+   Words used here: a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a
+   header is the short description in front of each part of a movie (the whole movie, a group of pictures, one picture);
+   user data is the movie maker's own data, stored between the headers.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"

@@ -11,7 +11,8 @@ typedef char Char8;
 extern void (*htg_ci_err_func)(void*, const Char8*, void*);
 extern void* htg_ci_err_obj;
 
-/* Hands an error message from the developer's-computer file device to the registered error function, if there is one.
+/* Reports an error message of the "host" file device (it reads from a developer's computer in place of the disc) to
+   the game's error function, the one htCiEntryErrFunc stored, if the game gave one.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME zbeIC.c dvci_call_errfn (the same bytes as this function, under the donor's name)

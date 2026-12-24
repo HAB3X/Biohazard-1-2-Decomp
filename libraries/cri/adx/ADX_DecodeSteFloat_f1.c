@@ -2,6 +2,8 @@
 /* FILE 1 ONLY | libraries > cri > adx > ADX_DecodeSteFloat_f1.c */
 /* CRI ADX decoder: stereo data.
    From a matched decomp.me scratch (decomp.me/scratch/F2byP).
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
+   such as the left or the right; the decoder (unpacker) turns packed sound data back into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 

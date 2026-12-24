@@ -2,6 +2,11 @@
 /* BOTH GAMES | libraries > cri > adx > adxdcd.c */
 /* CRI ADX: reading headers and decoding 4-bit blocks.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdcd.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that plays
+   again and again, as music does; a scrambled sound needs its key text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"

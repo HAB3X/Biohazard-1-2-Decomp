@@ -5,6 +5,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a header is the short description
+   at the front of a sound file (its rate, channels, loop points and so on); the error numbers and texts are CRI's
+   (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 

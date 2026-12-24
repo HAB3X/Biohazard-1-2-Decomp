@@ -2,6 +2,13 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_2.c */
 /* CRI ADX encoder (ADXSJE): encoding blocks, the header and the server step.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
+   waiting data (SJ_LIN_DATA); a loop is a stretch of a sound that plays again and again, as music does; the sound
+   player (ADXT) plays one sound from its start to its end; a scrambled sound needs its key text to unpack, a guard
+   against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
@@ -172,17 +179,17 @@ int adxsje_get_pcm_data(AdxEnc *x, int pos, int n, short **bufs) {
     sj = x->sji;
     cnt = 0;
     for (i = 0; i < x->nch; i++) {
-        cnt = sj[i]->vtbl->getNumData(sj[i], 1) / sizeof(short);
+        cnt = sj[i]->vtbl->getNumData(sj[i], SJ_LIN_DATA) / sizeof(short);
         if (cnt < n) {
             return 0;
         }
     }
     for (i = 0; i < x->nch; i++) {
         for (cnt = 0; cnt < n;) {
-            sj[i]->vtbl->getChunk(sj[i], 1, n * 2, &ck);
+            sj[i]->vtbl->getChunk(sj[i], SJ_LIN_DATA, n * 2, &ck);
             memcpy(&bufs[i][cnt], ck.data, ck.len);
             cnt += (short)(ck.len / sizeof(short));
-            sj[i]->vtbl->putChunk(sj[i], 0, &ck);
+            sj[i]->vtbl->putChunk(sj[i], SJ_LIN_FREE, &ck);
         }
     }
     return cnt;
@@ -329,7 +336,7 @@ int adxsje_encode_data(AdxEnc *e) {
     total = 0;
     sj = e->sjo;
     do {
-        if (sj->vtbl->getNumData(sj, 0) / 18 / e->nch <= 0) {
+        if (sj->vtbl->getNumData(sj, SJ_LIN_FREE) / 18 / e->nch <= 0) {
             break;
         }
         if (adxsje_encode_blk(e) == 0) {
@@ -353,12 +360,12 @@ void adxsje_encode_prep(AdxEnc *e) {
 
     out = e->sjo;
     for (i = 0; i < e->nch; i++) {
-        e->sji[i]->vtbl->getChunk(e->sji[i], 1, 2, &ck);
+        e->sji[i]->vtbl->getChunk(e->sji[i], SJ_LIN_DATA, 2, &ck);
         if (ck.len == 0) {
             break;
         }
         e->idly0[i] = e->idly1[i] = *(short *)ck.data;
-        e->sji[i]->vtbl->ungetChunk(e->sji[i], 1, &ck);
+        e->sji[i]->vtbl->ungetChunk(e->sji[i], SJ_LIN_DATA, &ck);
     }
     if (i < e->nch) {
         return;
@@ -434,9 +441,9 @@ int adxsje_write68(void *src, int size, int n, SfdSj *sj) {
     int w;
 
     nbyte = size * n;
-    sj->vtbl->getChunk(sj, 0, nbyte, &ck);
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, nbyte, &ck);
     if (ck.len < nbyte) {
-        sj->vtbl->ungetChunk(sj, 0, &ck);
+        sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &ck);
         return 0;
     }
     if (size == 4) {
@@ -459,7 +466,7 @@ int adxsje_write68(void *src, int size, int n, SfdSj *sj) {
         for (;;) {
         }
     }
-    sj->vtbl->putChunk(sj, 1, &ck);
+    sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ck);
     return n;
 }
 
@@ -483,9 +490,9 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj) {
 
     /* Step 1. The whole header must fit in one go. */
     crilen = strlen(cri_str);
-    sj->vtbl->getChunk(sj, 0, 0x7fffffff, &ck);
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, 0x7fffffff, &ck);
     room = ck.len;
-    sj->vtbl->ungetChunk(sj, 0, &ck);
+    sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &ck);
     if (room < e->hdinfo_size + 4) {
         return 0;
     }

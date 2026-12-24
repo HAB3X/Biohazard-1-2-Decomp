@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > func_00157B98_f2.c */
 /* CRI SKG: making the key of protected ADX data from a text.
+   Words used here: a scrambled sound needs its key text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define SKG_Init increment_adxb_key_module_reference_word_without_setup

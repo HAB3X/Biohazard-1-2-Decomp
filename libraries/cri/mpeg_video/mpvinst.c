@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvinst.c */
 /* Sofdec's video decoder hooks: the player reaches the MPEG-2 decoder only through these pointers. Source
    order follows the Digimon World 4 decomp's mpvinst.c; Outbreak's build has no IsDecodable hook.
+   Words used here: the picture decoder (MPV) unpacks a movie's pictures; the MPEG-2 decoder (M2V) is the picture
+   decoder's part for MPEG-2, the newer movie format.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -46,8 +48,8 @@ void m2v_GetBitRate(void);
 void m2v_GetVbvBufSiz(void);
 void m2v_GetLinkFlg(void);
 
-/* Installs the movie header reader: points each of the picture decoder library's 19 optional entry points at the
-   reader's function for it, and marks the reader as installed.
+/* Installs the MPEG-2 decoder: points each of the picture decoder library's 19 optional entry points at the
+   decoder's function for it, and marks the decoder as set up.
    Games: Both games.
    Versions: Japanese. */
 void mpv_InstallHooks(void) {

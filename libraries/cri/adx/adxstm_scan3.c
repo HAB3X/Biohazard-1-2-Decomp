@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan3.c */
 /* CRI ADX file streams (ADXSTM): taking a handle on an open file, and the server step of a stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the error numbers and texts are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
@@ -46,8 +48,8 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
         stm->eos = nsct + 1;
     }
     if (stm->sj != 0) {
-        n = sj->vtbl->getNumData(sj, 0);
-        n += sj->vtbl->getNumData(sj, 1);
+        n = sj->vtbl->getNumData(sj, SJ_LIN_FREE);
+        n += sj->vtbl->getNumData(sj, SJ_LIN_DATA);
         stm->buflen = n;
         stm->maxrdsz = n;
         stm->minrdsz = n;
@@ -129,8 +131,8 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
             SVM_Unlock();
             nbyte = stm->rdsct << 11;
             SJ_SplitChunk(&stm->rdck, nbyte, &ckrd, &ck);
-            sj->vtbl->putChunk(sj, 1, &ckrd);
-            sj->vtbl->ungetChunk(sj, 0, &ck);
+            sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ckrd);
+            sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &ck);
             stm->curpos += stm->rdsct;
             stm->rdbyte += nbyte;
             stm->rdck.data = 0;
@@ -151,7 +153,7 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
         if (fsstat == 3) {
             stm->rdflg = 0;
             SVM_Unlock();
-            sj->vtbl->ungetChunk(sj, 0, &stm->rdck);
+            sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &stm->rdck);
             stm->rdck.data = 0;
             stm->rdck.len = 0;
             goto retry;
@@ -181,13 +183,13 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
         adxstm_sj_internal_error();
         return;
     }
-    if (stm->buflen - sj->vtbl->getNumData(sj, 0) >= stm->minrdsz) {
+    if (stm->buflen - sj->vtbl->getNumData(sj, SJ_LIN_FREE) >= stm->minrdsz) {
         stm->rdflg = 0;
         return;
     }
     /* Step 3. Take free room from the pipe and ask the disc for as many blocks as fit: no more than the room, the
        stretch's end, or the request size. */
-    sj->vtbl->getChunk(sj, 0, stm->maxrdsz, &ck);
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, stm->maxrdsz, &ck);
     nsct = ck.len / ADXSTM_SCT_LEN;
     nsct = (nsct < stm->eos - stm->curpos) ? nsct : stm->eos - stm->curpos;
     nsct = (nsct < stm->fsize / ADXSTM_SCT_LEN - stm->curpos) ? nsct : stm->fsize / ADXSTM_SCT_LEN - stm->curpos;
@@ -199,7 +201,7 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
     if (stm->rdsct > 0) {
         return;
     }
-    sj->vtbl->ungetChunk(sj, 0, &stm->rdck);
+    sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &stm->rdck);
     stm->rdck.data = 0;
     stm->rdck.len = 0;
     stm->rdflg = 0;

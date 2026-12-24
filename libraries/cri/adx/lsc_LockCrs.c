@@ -4,6 +4,8 @@
    returns (no tail call), while LSC_UnlockCrs beside it tail-calls, so this one function was built without sibling
    calls (lead ruling 2026-12-23: a per-function setting). From Digimon World 4's decomp (crashbashash/DW4_Decomp,
    used with the author's permission): src/cri/lsc.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sj.h"

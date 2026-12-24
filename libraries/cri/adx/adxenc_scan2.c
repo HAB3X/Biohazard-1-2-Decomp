@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_scan2.c */
 /* CRI ADX encoder (ADXSJE): packing a block of 4-bit samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; the sound player (ADXT) plays one sound from its
+   start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifndef VERSION_F2    /* File 2 lists pflt_get_rsig itself */

@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxamp.c */
 /* CRI ADXAMP: the peak level of each channel of decoded sound, one record per frame.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxamp.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts
+   of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxamp.h"
@@ -133,16 +136,16 @@ void ADXAMP_Start(AdxAmpObj *amp) {
     for (ch = 0; ch < amp->maxnch; ch++) {
         sj = amp->sji[ch];
         sj->vtbl->reset(sj);
-        sj->vtbl->getChunk(sj, 0, sj->vtbl->getNumData(sj, 0), &ck);
+        sj->vtbl->getChunk(sj, SJ_LIN_FREE, sj->vtbl->getNumData(sj, SJ_LIN_FREE), &ck);
         memset(ck.data, 0, ck.len);
-        sj->vtbl->ungetChunk(sj, 0, &ck);
+        sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &ck);
     }
     for (ch = 0; ch < amp->maxnch; ch++) {
         sj = amp->sjo[ch];
         sj->vtbl->reset(sj);
-        sj->vtbl->getChunk(sj, 0, sj->vtbl->getNumData(sj, 0), &ck);
+        sj->vtbl->getChunk(sj, SJ_LIN_FREE, sj->vtbl->getNumData(sj, SJ_LIN_FREE), &ck);
         memset(ck.data, 0, ck.len);
-        sj->vtbl->ungetChunk(sj, 0, &ck);
+        sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &ck);
     }
     amp->stat = ADXAMP_STAT_EXEC;
 }
@@ -239,15 +242,15 @@ void adxamp_extract(AdxAmpObj *amp) {
     frm = (int)(amp->sfreq * amp->frmlen);
     for (ch = 0; ch < amp->nch; ch++) {
         /* Step 2. For each channel: how many whole slices are waiting, and how many readings there is room for. */
-        navail = amp->sji[ch]->vtbl->getNumData(amp->sji[ch], 1) / 2 / frm;
-        nroom = amp->sjo[ch]->vtbl->getNumData(amp->sjo[ch], 0) / 16;
+        navail = amp->sji[ch]->vtbl->getNumData(amp->sji[ch], SJ_LIN_DATA) / 2 / frm;
+        nroom = amp->sjo[ch]->vtbl->getNumData(amp->sjo[ch], SJ_LIN_FREE) / 16;
         n = navail < nroom ? navail : nroom;
         for (i = 0; i < n; i++) {
             peak = 0;
             /* Step 3. For one slice: take the sound in whatever pieces the pipe gives and keep the largest value,
                sign aside. */
             for (got = 0; got < frm; got += count) {
-                amp->sji[ch]->vtbl->getChunk(amp->sji[ch], 1, (frm - got) * 2, &ck);
+                amp->sji[ch]->vtbl->getChunk(amp->sji[ch], SJ_LIN_DATA, (frm - got) * 2, &ck);
                 count = ck.len / 2;
                 for (sample = (short *)ck.data, k = 0; k < count; k++, sample++) {
                     value = *sample;
@@ -258,10 +261,10 @@ void adxamp_extract(AdxAmpObj *amp) {
                         peak = value;
                     }
                 }
-                amp->sji[ch]->vtbl->putChunk(amp->sji[ch], 0, &ck);
+                amp->sji[ch]->vtbl->putChunk(amp->sji[ch], SJ_LIN_FREE, &ck);
             }
             /* Step 4. Write the reading and count the slice. */
-            amp->sjo[ch]->vtbl->getChunk(amp->sjo[ch], 0, 16, &rec);
+            amp->sjo[ch]->vtbl->getChunk(amp->sjo[ch], SJ_LIN_FREE, 16, &rec);
             /* No room in the output for the reading: the program stops here for ever. */
             if (rec.len == 0) {
                 for (;;) {
@@ -272,7 +275,7 @@ void adxamp_extract(AdxAmpObj *amp) {
             out[1] = amp->nsmpl[ch];
             out[2] = amp->sfreq;
             out[3] = frm;
-            amp->sjo[ch]->vtbl->putChunk(amp->sjo[ch], 1, &rec);
+            amp->sjo[ch]->vtbl->putChunk(amp->sjo[ch], SJ_LIN_DATA, &rec);
             amp->nsmpl[ch] += frm;
             amp->nfrm++;
         }

@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > adxwav.c */
 /* CRI ADX decoder: WAV files, their header and their 16-bit, 8-bit and 4-bit samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxwav.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; a header is the short description at the front of a
+   sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns packed sound data back into
+   sound values.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */

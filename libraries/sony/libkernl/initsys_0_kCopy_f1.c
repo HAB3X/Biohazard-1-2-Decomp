@@ -8,8 +8,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
-/* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
-   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
+/* Copies a block of memory four bytes at a time (size >> 2 turns the byte count into four-byte words; any last one
+   to three bytes are not copied). It is made to run inside the console's built-in program, where the ordinary copy
+   functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy

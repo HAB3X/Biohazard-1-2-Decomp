@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > ADX_GetCoefficient.c */
 /* CRI ADX: the prediction coefficients of the decoder.
    From a matched decomp.me scratch (decomp.me/scratch/80FgB).
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a header is the short description at the front of a
+   sound file (its rate, channels, loop points and so on); the decoder (unpacker) turns packed sound data back into
+   sound values.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 

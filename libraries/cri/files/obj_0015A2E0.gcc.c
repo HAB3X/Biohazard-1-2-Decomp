@@ -7,7 +7,8 @@
 
 extern int htg_ci_dbg_out_lv;
 
-/* Sets how much the developer's-computer file device prints for developers.
+/* Sets how much the "host" file device (reading from a developer's computer) prints on the debug console, a
+   developer's screen: 0 everything, 2 nothing, other values errors only.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A368 (the same bytes as this function, under the donor's name)
@@ -15,7 +16,8 @@ void htCiSetOutputDebugLevel(int level) {
     htg_ci_dbg_out_lv = level;
 }
 
-/* Gives how much the developer's-computer file device prints for developers.
+/* Gives how much the "host" file device prints on the debug console: 0 everything, 2 nothing, other values errors
+   only.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c htCiGetOutputDebugLevel

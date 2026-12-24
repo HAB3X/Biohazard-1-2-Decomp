@@ -4575,7 +4575,7 @@ D_00306298 = 0x003134A8;
 D_00306299 = 0x003134A9;
 D_003062BD = 0x003134CD;
 D_003062BF = 0x003134CF;
-D_003062CC = 0x003134DC;
+gSceneShadowAlpha = 0x003134DC;
 D_003062CE = 0x003134DE;
 // src: BEHAVIOUR GameState+0xBA, read as the difficulty (table rows & 3)
 gGameDifficulty = 0x0049135A;

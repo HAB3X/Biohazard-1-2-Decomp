@@ -5,6 +5,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   Words used here: a macroblock is a square of 16 by 16 dots of a picture; the picture decoder (MPV) unpacks a movie's
+   pictures; the MPEG-2 decoder (M2V) is the picture decoder's part for MPEG-2, the newer movie format; error numbers
+   starting 0xFF are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -51,7 +54,7 @@ void mpv_InitHw(MpvPool *pool);
 
 int mpvlib_ChkFatal(void);
 
-/* Gives the picture decoder library's version text.
+/* Gives the version text of the picture decoder (MPV, the part of CRI's movie library that unpacks the pictures).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_GetVersionStr
@@ -59,8 +62,10 @@ char *MPV_GetVersionStr(void)  {
     return cri_mpv_version;
 }
 
-/* Checks the picture decoder library was built properly: a marker value in its build record, and the byte order. Out:
-   0 when fine; error 0xFF03FF02 for a bad marker. A wrong byte order halts the program.
+/* Checks the picture decoder was built properly, at start-up: its build record must hold the check value 0x5A5A5A5A,
+   and numbers must be stored in memory the way it was built for (the order of a number's bytes). Out: 0 when fine;
+   CRI's error 0xFF03FF02 for a bad check value. A wrong byte order stops the game dead (it calls the address -1 for
+   ever).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_ChkFatal
@@ -76,7 +81,8 @@ int mpvlib_ChkFatal(void)  {
     return 0;
 }
 
-/* Would check the processor's memory mode; empty in this build.
+/* Would check how the processor's memory cache (a small fast copy of recently used memory) is set; empty in this
+   build.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_ChkCacheMode
@@ -111,21 +117,24 @@ int MPVLIB_ConvOix(int flags)  {
     return flags;
 }
 
-/* Builds the picture decoder's "keep in range" table and, when memory for it is given, keeps a working copy there. The
-   table turns any worked-out brightness or colour value into one from 0 to 255.
+/* Builds the picture decoder's "keep in range" table and, when memory for it is given, copies the table there and
+   uses that copy from then on (the caller chooses where the table lives). The table turns any worked-out brightness
+   or colour value into one from 0 to 255.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip
 void mpvlib_InitClip(unsigned char *copy)  {
     mpvlib_InitClip0255();
     if (copy != 0) {
+        /* 256 four-byte words: the whole 1,024-byte table. Look-ups start at its middle (place 384, the value 0). */
         UTY_MemcpyDword(copy, mpv_clamp_table, 256);
         mpv_clamp = copy + 384;
     }
 }
 
-/* Fills the "keep in range" table: 384 zeros, then 0 to 255, then 384 times 255. Looked up from its middle, it gives 0
-   for values below 0, 255 for values above 255, and the value itself in between.
+/* Fills the "keep in range" table: 384 zeros, then 0 to 255, then 384 times 255. Look-ups start at place 384 (the
+   first of 0 to 255), so a value v reads place 384 + v: 0 for any v below 0, 255 for any v above 255, and v itself in
+   between.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip0255
@@ -145,23 +154,24 @@ void mpvlib_InitClip0255(void)  {
     mpv_clamp = &mpv_clamp_table[384];
 }
 
-/* Would set up hardware for the picture decoder; empty in this build.
+/* Would set up the console's picture-unpacking chip (the IPU) for the picture decoder; empty in this build.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_InitHw
 void mpv_InitHw(MpvPool *pool)  {
 }
 
-/* Does nothing: the stand-in for a function called for each block of a picture.
+/* Does nothing. It is the picture decoder's empty "macroblock" function (MbCb: macroblock callback), used when the
+   game gives none: the decoder can call a function after each macroblock (16 by 16 dots) of a picture.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_MbCbFn
 void MPV_MbCbFn(void)  {
 }
 
-/* Checks that a record is a picture decoder in use, and notes it as the one being worked on. Out: 0 when valid, -1
-   when not.
-   Games: Both games; File 2 also has its own copy in mpv_f2.c.
+/* Checks that a record is a picture decoder in use (one record per movie being played). It also keeps the record in
+   mpv_cur_hn, the decoder last checked. Out: 0 when it is, -1 when not.
+   Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_CheckHn
 int MPVLIB_CheckHn(MpvHn *hn)  {
@@ -175,8 +185,9 @@ int MPVLIB_CheckHn(MpvHn *hn)  {
     return 0;
 }
 
-/* Starts the movie header reader for the picture decoder library: installs its functions and gives it room for 8
-   readers.
+/* Starts the MPEG-2 decoder (M2V, the part for MPEG-2 movies) for the picture decoder: fills the table of M2V
+   functions the picture decoder calls (mpv_InstallHooks), then starts M2V with room for 8 decoder records in
+   mpv_lower_work (0x3840 bytes, 8 times 0x700).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVM2V_Init
@@ -185,7 +196,8 @@ void MPVM2V_Init(void)  {
     mpvhook_Init(8, mpv_lower_work, 0x3840);
 }
 
-/* Works out a times b divided by c, through the library's shared routine.
+/* Works out a times b divided by c, through UTY_MulDiv, the movie library's shared sum (it keeps the in-between value
+   big enough not to overflow).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_MulDiv

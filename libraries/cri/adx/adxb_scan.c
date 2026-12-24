@@ -2,6 +2,11 @@
 /* BOTH GAMES | libraries > cri > adx > adxb_scan.c */
 /* CRI ADX decoder (ADXB): starting the library, freeing a handle, reading an ADX header and the server.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a channel is one track of a sound,
+   such as the left or the right; a header is the short description at the front of a sound file (its rate, channels,
+   loop points and so on); the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two
+   other ways of packing sound (AHX mostly for speech, AC-3 for surround sound); a loop is a stretch of a sound that
+   plays again and again, as music does.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SKG_Init increment_adxb_key_module_reference_word_without_setup

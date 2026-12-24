@@ -2,6 +2,10 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_bsc_f2.c */
 /* CRI ADX: single values read from the handles of the decoder, the file streams and the output.
    From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_GetBlkSmpl func_00124BA8

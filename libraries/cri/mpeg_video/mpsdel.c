@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpsdel.c */
 /* Written from Outbreak's code; the start code kinds are those of dw4/cri/mps.h.
+   Words used here: a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a
+   header is the short description in front of each part of a movie (the whole movie, a group of pictures, one picture).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 

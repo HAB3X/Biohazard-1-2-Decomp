@@ -4,6 +4,11 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts
+   of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns
+   packed sound data back into sound values; a loop is a stretch of a sound that plays again and again, as music does;
+   the sound player (ADXT) plays one sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -37,7 +42,7 @@ void PS2RNA_SetTransSw(ADXRNA rna, Sint32 sw)  {
     Sint32 i;
     Sint32 v1;
 
-    rna->unk5C = sw;
+    rna->trans_sw = sw;
     v1 = rna->num_chan;
 
     if (sw == 1) {
@@ -46,8 +51,8 @@ void PS2RNA_SetTransSw(ADXRNA rna, Sint32 sw)  {
 
     for (i = 0; i < v1; i++) {
         DTR_Stop(rna->dtr[i]);
-        rna->unk5D = 1;
-        rna->unk5C = 0;
+        rna->trans_stopped = 1;
+        rna->trans_sw = 0;
     }
 }
 
@@ -56,7 +61,7 @@ void PS2RNA_SetTransSw(ADXRNA rna, Sint32 sw)  {
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetPlaySw
 void PS2RNA_SetPlaySw(ADXRNA rna, Sint32 sw)  {
-    rna->unk30 = sw;
+    rna->play_sw = sw;
 }
 
 /* Sets a sound output's "throw the waiting sound away" switch; sent to the second processor with the next message.
@@ -64,7 +69,7 @@ void PS2RNA_SetPlaySw(ADXRNA rna, Sint32 sw)  {
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_SetDiscardSw
 void PS2RNA_SetDiscardSw(ADXRNA rna, Sint32 sw)  {
-    rna->unk5F = sw;
+    rna->discard_sw = sw;
 }
 
 /* Does one round of work for a sound output whose flow is switched on. Once every channel's transfer is idle and its
@@ -77,7 +82,7 @@ void PS2RNA_ExecHndl(ADXRNA rna)  {
     Sint32 var_s2;
     Sint32 i;
 
-    if (rna->unk5C != 1) {
+    if (rna->trans_sw != 1) {
         return;
     }
 
@@ -89,7 +94,7 @@ void PS2RNA_ExecHndl(ADXRNA rna)  {
             continue;
         }
 
-        if (SJ_GetNumData(rna->psj[i]->unk8, 0) != rna->unk2C) {
+        if (SJ_GetNumData(rna->psj[i]->unk8, 0) != rna->iop_buf_size) {
             continue;
         }
 
@@ -113,12 +118,12 @@ void PS2RNA_ExecHndl(ADXRNA rna)  {
         SJ_PutChunk(rna->psj[i]->unk8, 0, &chunk);
         SJ_GetChunk(rna->psj[i]->unk8, 0, SJCK_LEN_MAX, &chunk);
 
-        if (chunk.len != rna->unk2C) {
+        if (chunk.len != rna->iop_buf_size) {
             while (1) {}
         }
 
         SJ_PutChunk(rna->psj[i]->unk8, 0, &chunk);
-        rna->unk5F = 0;
+        rna->discard_sw = 0;
         DTR_Start(rna->dtr[i]);
     }
 }
@@ -302,7 +307,7 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
     }
 
     /* Step 3. Ask the second processor to make its side of the output (request 8), giving it its ends of the links;
-       it answers with its side's number, kept in rna->unk20. */
+       it answers with its side's number, kept in rna->iop_id. */
     snd_buf[0] = maxnch;
     snd_buf[1] = 0;
 
@@ -310,9 +315,9 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         snd_buf[2 + i] = rna->psj[i]->unk4;
     }
 
-    rna->unk20 = DTX_CallUrpc(8, snd_buf, 4, rcv_buf, 1);
+    rna->iop_id = DTX_CallUrpc(PS2RNA_RPC_CREATE, snd_buf, 4, rcv_buf, 1);
 
-    if (rna->unk20 == 0) {
+    if (rna->iop_id == 0) {
         scePrintf(D_0021F458);
         return NULL;
     }
@@ -331,9 +336,9 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
                     DTR_Destroy(rna->dtr[k]);
                 }
 
-                if (rna->unk20 != 0) {
-                    snd_buf[0] = rna->unk20;
-                    DTX_CallUrpc(9, snd_buf, 1, NULL, 0);
+                if (rna->iop_id != 0) {
+                    snd_buf[0] = rna->iop_id;
+                    DTX_CallUrpc(PS2RNA_RPC_DESTROY, snd_buf, 1, NULL, 0);
                 }
 
                 if (rna->psj[k] != NULL) {
@@ -350,43 +355,55 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         rna->sjo[i] = sjo[i];
     }
 
-    rna->unk30 = 0;
-    rna->unk31 = 0;
+    rna->play_sw = 0;
+    rna->sent_play_sw = 0;
     rna->num_chan = maxnch;
-    rna->unk33 = maxnch;
+    rna->sent_num_chan = maxnch;
     rna->out_vol = 0;
-    rna->unk40 = 0;
-    rna->unk54 = 0;
-    rna->unk58 = 0;
-    rna->unk5F = 0;
-    rna->unk5E = 0;
+    rna->sent_out_vol = 0;
+    rna->cmd10_value = 0;
+    rna->sent_cmd10_value = 0;
+    rna->discard_sw = 0;
+    rna->sent_discard_sw = 0;
 
     for (i = 0; i < maxnch; i++) {
         rna->pan[i] = 0;
-        rna->unk4C[i] = 0;
+        rna->sent_pan[i] = 0;
     }
 
-    rna->unk5C = 0;
-    rna->unk5D = 1;
+    rna->trans_sw = 0;
+    rna->trans_stopped = 1;
     rna->unk24 = 0;
-    rna->unk28 = SJ_GetNumData(sjo[0], 1) + SJ_GetNumData(sjo[0], 0);
-    rna->unk2C = 0x4000;
+    rna->sjo_size = SJ_GetNumData(sjo[0], 1) + SJ_GetNumData(sjo[0], 0);
+    rna->iop_buf_size = 0x4000;
     rna->used = 1;
     return rna;
 }
 
+/* One command in the regular message to the second processor. */
 typedef struct {
-    Sint16 unk0;
-    void* unk4;
-    Sint32 unk8;
-    Sint32 unkC;
-} PS2RNA_UNK_Item;
+    Sint16 cmd;             /* which setting: the PS2RNA_CMD_ numbers below */
+    void* iop_id;           /* the sound output, by the second processor's number for it */
+    Sint32 value;           /* the new value (for left-right positions, the channel) */
+    Sint32 value2;          /* volume and left-right position: the value itself */
+} PS2RNA_Cmd;
 
+/* The message: how many commands, then the commands. */
 typedef struct {
     Sint32 count;
     char pad4[0xC];
-    PS2RNA_UNK_Item items[0];
-} PS2RNA_UNK_Header;
+    PS2RNA_Cmd items[0];
+} PS2RNA_CmdList;
+
+/* The command numbers, as ps2rna_sndcbf uses them. */
+#define PS2RNA_CMD_PLAY 2       /* start (1) or stop (0) playing */
+#define PS2RNA_CMD_NUM_CHAN 3   /* the number of channels */
+#define PS2RNA_CMD_SFREQ 4      /* the sampling rate (sound values a second) */
+#define PS2RNA_CMD_VOLUME 5     /* the volume, in the sound chip's scale */
+#define PS2RNA_CMD_DISCARD 8    /* throw the waiting sound away */
+#define PS2RNA_CMD_PAN 9        /* one channel's left-right position */
+#define PS2RNA_CMD_10 10        /* not known yet (taken to be the extra Dolby output) */
+#define PS2RNA_MAX_CMDS 0x80    /* a message holds 128 commands at most */
 
 extern Sint32 D_00202A18[];             /* ps2rna_dbtbl: the IOP volume for each attenuation */
 
@@ -402,8 +419,8 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
     Sint32 i;
     Sint32 j;
     Sint32 k;
-    PS2RNA_UNK_Header* head = (PS2RNA_UNK_Header*)arg1;
-    PS2RNA_UNK_Item* items = head->items;
+    PS2RNA_CmdList* head = (PS2RNA_CmdList*)arg1;
+    PS2RNA_Cmd* items = head->items;
 
     j = 0;
 
@@ -414,88 +431,88 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             continue;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
         /* Throw the waiting sound away. */
-        if (rna->unk5F != rna->unk5E) {
-            items[j].unk0 = 8;
-            items[j].unk4 = rna->unk20;
-            items[j].unk8 = rna->unk5F;
-            rna->unk5E = rna->unk5F;
+        if (rna->discard_sw != rna->sent_discard_sw) {
+            items[j].cmd = PS2RNA_CMD_DISCARD;
+            items[j].iop_id = rna->iop_id;
+            items[j].value = rna->discard_sw;
+            rna->sent_discard_sw = rna->discard_sw;
             j += 1;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
         /* Stop playing. */
-        if (rna->unk30 == 0 && rna->unk31 == 1) {
-            items[j].unk0 = 2;
-            items[j].unk4 = rna->unk20;
-            items[j].unk8 = rna->unk30;
-            rna->unk31 = rna->unk30;
+        if (rna->play_sw == 0 && rna->sent_play_sw == 1) {
+            items[j].cmd = PS2RNA_CMD_PLAY;
+            items[j].iop_id = rna->iop_id;
+            items[j].value = rna->play_sw;
+            rna->sent_play_sw = rna->play_sw;
             j += 1;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
-        /* Extra (Dolby) output. */
-        if (rna->unk54 != rna->unk58) {
-            items[j].unk0 = 0xA;
-            items[j].unk4 = rna->unk20;
-            items[j].unk8 = rna->unk54;
-            rna->unk58 = rna->unk54;
+        /* Command 10 (taken to be the extra Dolby output; its value only ever changes in PS2RNA_Create). */
+        if (rna->cmd10_value != rna->sent_cmd10_value) {
+            items[j].cmd = PS2RNA_CMD_10;
+            items[j].iop_id = rna->iop_id;
+            items[j].value = rna->cmd10_value;
+            rna->sent_cmd10_value = rna->cmd10_value;
             j += 1;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
         /* Number of channels. */
-        if (rna->num_chan != rna->unk33) {
-            items[j].unk0 = 3;
-            items[j].unk4 = rna->unk20;
-            items[j].unk8 = rna->num_chan;
-            rna->unk33 = rna->num_chan;
+        if (rna->num_chan != rna->sent_num_chan) {
+            items[j].cmd = PS2RNA_CMD_NUM_CHAN;
+            items[j].iop_id = rna->iop_id;
+            items[j].value = rna->num_chan;
+            rna->sent_num_chan = rna->num_chan;
             j += 1;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
         /* Sampling rate. */
-        if (rna->sfreq != rna->unk38) {
-            items[j].unk0 = 4;
-            items[j].unk8 = rna->sfreq;
-            rna->unk38 = rna->sfreq;
-            items[j].unk4 = rna->unk20;
+        if (rna->sfreq != rna->sent_sfreq) {
+            items[j].cmd = PS2RNA_CMD_SFREQ;
+            items[j].value = rna->sfreq;
+            rna->sent_sfreq = rna->sfreq;
+            items[j].iop_id = rna->iop_id;
             j += 1;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
         /* Volume, turned from tenths of a decibel (the usual measure of loudness) into the sound chip's own scale by
            a table (D_00202A18). */
-        if (rna->out_vol != rna->unk40) {
+        if (rna->out_vol != rna->sent_out_vol) {
             int y = D_00202A18[-rna->out_vol];
-            items[j].unk0 = 5;
-            items[j].unk4 = rna->unk20;
-            items[j].unk8 = 0;
-            items[j].unkC = y;
-            rna->unk40 = rna->out_vol;
+            items[j].cmd = PS2RNA_CMD_VOLUME;
+            items[j].iop_id = rna->iop_id;
+            items[j].value = 0;
+            items[j].value2 = y;
+            rna->sent_out_vol = rna->out_vol;
             j += 1;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
@@ -508,30 +525,30 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
            @bug: with more than one channel changed when the list is nearly full, the loop writes past the 128
            commands. */
         for (k = 0; k < rna->num_chan; k++) {
-            if (rna->pan[k] != rna->unk4C[k]) {
-                items[j].unk0 = 9;
-                items[j].unk4 = rna->unk20;
-                items[j].unk8 = k;
-                items[j].unkC = rna->pan[k];
-                rna->unk4C[k] = rna->pan[k];
+            if (rna->pan[k] != rna->sent_pan[k]) {
+                items[j].cmd = PS2RNA_CMD_PAN;
+                items[j].iop_id = rna->iop_id;
+                items[j].value = k;
+                items[j].value2 = rna->pan[k];
+                rna->sent_pan[k] = rna->pan[k];
                 j += 1;
             }
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
 
         /* Start playing. */
-        if (rna->unk30 == 1 && rna->unk31 == 0) {
-            items[j].unk0 = 2;
-            items[j].unk4 = rna->unk20;
-            items[j].unk8 = rna->unk30;
-            rna->unk31 = rna->unk30;
+        if (rna->play_sw == 1 && rna->sent_play_sw == 0) {
+            items[j].cmd = PS2RNA_CMD_PLAY;
+            items[j].iop_id = rna->iop_id;
+            items[j].value = rna->play_sw;
+            rna->sent_play_sw = rna->play_sw;
             j += 1;
         }
 
-        if (j == 0x80) {
+        if (j == PS2RNA_MAX_CMDS) {
             goto end;
         }
     }

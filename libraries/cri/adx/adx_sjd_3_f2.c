@@ -3,6 +3,11 @@
 /* CRI ADX stream decoder: its input, and what the data is like.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/adx_sjd.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts
+   of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns
+   packed sound data back into sound values; AHX and AC-3 are two other ways of packing sound (AHX mostly for speech,
+   AC-3 for surround sound).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_GetBlkSmpl func_00124BA8

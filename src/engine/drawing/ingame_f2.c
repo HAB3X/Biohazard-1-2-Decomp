@@ -63,10 +63,10 @@ void Ingame_RenderFrameF2(void) {
 
     begin_render_pass_once();
     area = gOptions.workMemory + 0x2BF000;
-    D_0023BCC4 = (u32)((u8 *)area + 0x10000);
-    D_0023BCC8 = 0;
-    memset((void *)D_0023BCC4, 0, 0x6000);
-    D_0023BCC0 = 0;
+    gSortedPartArea = (u32)((u8 *)area + 0x10000);
+    gSortedPartCount = 0;
+    memset((void *)gSortedPartArea, 0, 0x6000);
+    gGlowPass = 0;
     Lights_SetMode(0);
     Camera_SendToRenderer();
     Render_GetState(0xE);
@@ -104,7 +104,7 @@ void Ingame_RenderFrameF2(void) {
     Shadow_DrawQueued();
     flSetRenderState(RS_TEX_FILTER, 0);
     set_model_render_defaults();
-    draw_online_players_and_shadows();
+    Scene_DrawPlayersAndShadows();
     for (i = 0; i < 8; i++) {
         draw_character_and_held_item(&gPlayers[i]);
     }

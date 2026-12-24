@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_bsc_4_f2.c */
 /* CRI ADX encoder: the encoding position.
    From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 

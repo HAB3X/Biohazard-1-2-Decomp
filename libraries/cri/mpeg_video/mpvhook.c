@@ -4,6 +4,9 @@
    when there is one. From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/cri/mpvhook.c. The table's pointers are named after the m2vapi_ entry each one holds; the #defines map the
    donor's pointer names to them.
+   Words used here: a pipe is CRI's queue of data (SJ) that carries movie data from one part of the library to the next;
+   a macroblock is a square of 16 by 16 dots of a picture; the MPEG-2 decoder (M2V) is the picture decoder's part for
+   MPEG-2, the newer movie format.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -20,7 +23,7 @@
 #include "cri/mpv.h"
 #include "cri/mpvhook.h"
 
-/* Says whether a movie header reader has been installed.
+/* Says whether an MPEG-2 decoder has been set up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_IsInstalled
@@ -28,7 +31,7 @@ int mpvhook_IsInstalled(void) {
     return mpvhook_installed;
 }
 
-/* Gives the installed movie header reader's version text, or 0 when none is installed.
+/* Gives the MPEG-2 decoder's version text, or 0 when none is set up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_GetVersionStr
@@ -39,8 +42,8 @@ char *mpvhook_GetVersionStr(void) {
     return 0;
 }
 
-/* Starts the movie header reader with room for `nobj` readers. It only passes the call on to the installed movie
-   header reader, when there is one.
+/* Starts the MPEG-2 decoder with room for `nobj` readers. It only passes the call on to the MPEG-2
+   decoder, when the game has set one up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Init
@@ -50,7 +53,7 @@ void mpvhook_Init(int nobj, char *work, unsigned int size) {
     }
 }
 
-/* Shuts the movie header reader down. It only passes the call on to the installed movie header reader, when there is
+/* Shuts the MPEG-2 decoder down. It only passes the call on to the MPEG-2 decoder the game set up, when there is
    one.
    Games: Both games.
    Versions: Japanese. */
@@ -61,7 +64,7 @@ void mpvhook_Finish(void) {
     }
 }
 
-/* Makes a movie header reader. It only passes the call on to the installed movie header reader, when there is one.
+/* Makes an MPEG-2 decoder. It only passes the call on to the MPEG-2 decoder, when the game has set one up.
    Out: the reader, or 0.
    Games: Both games.
    Versions: Japanese. */
@@ -73,7 +76,7 @@ M2vObj *mpvhook_Create(void) {
     return 0;
 }
 
-/* Frees a movie header reader. It only passes the call on to the installed movie header reader, when there is one.
+/* Frees an MPEG-2 decoder. It only passes the call on to the MPEG-2 decoder, when the game has set one up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Destroy
@@ -83,8 +86,8 @@ void mpvhook_Destroy(M2vObj *lower) {
     }
 }
 
-/* Calls the reader's function for each block of a picture. It only passes the call on to the installed movie header
-   reader, when there is one.
+/* Calls the reader's function for each block of a picture. It only passes the call on to the MPEG-2 decoder, when the
+   game has set one up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_MbCbFn
@@ -94,7 +97,7 @@ void mpvhook_MbCbFn(void) {
     }
 }
 
-/* Sets one numbered setting of a movie header reader. It only passes the call on to the installed movie header reader,
+/* Sets one numbered setting of an MPEG-2 decoder. It only passes the call on to the MPEG-2 decoder the game set up,
    when there is one.
    Games: Both games.
    Versions: Japanese. */
@@ -105,8 +108,8 @@ void mpvhook_SetCond(M2vObj *lower, int no, M2vCondFn fn) {
     }
 }
 
-/* Sets the function a movie header reader reports errors to. It only passes the call on to the installed movie header
-   reader, when there is one.
+/* Sets the function an MPEG-2 decoder reports errors to. It only passes the call on to the MPEG-2 decoder, when the
+   game has set one up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_SetErrFunc
@@ -116,7 +119,7 @@ void mpvhook_SetErrFunc(M2vObj *lower, int (*func)(void *obj), void *obj) {
     }
 }
 
-/* Copies out a movie header reader's error record. It only passes the call on to the installed movie header reader,
+/* Copies out an MPEG-2 decoder's error record. It only passes the call on to the MPEG-2 decoder the game set up,
    when there is one.
    Games: Both games.
    Versions: Japanese. */
@@ -127,7 +130,7 @@ void mpvhook_GetErrInf(M2vObj *lower, M2vErrInf *inf) {
     }
 }
 
-/* Would decode a picture. It only passes the call on to the installed movie header reader, when there is one.
+/* Would decode a picture. It only passes the call on to the MPEG-2 decoder, when the game has set one up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_DecodeFrm
@@ -137,7 +140,7 @@ void mpvhook_DecodeFrm(void) {
     }
 }
 
-/* Skips to the next picture in a pipe of movie data. It only passes the call on to the installed movie header reader,
+/* Skips to the next picture in a pipe of movie data. It only passes the call on to the MPEG-2 decoder the game set up,
    when there is one.
    Games: Both games.
    Versions: Japanese. */

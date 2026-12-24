@@ -551,8 +551,8 @@ srd_get_request_state_signed_byte = 0x001372C8; // type:func
 dvci_update_handle_from_request_state = 0x00139390; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 dvci_charicmp = 0x00139FE8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-compare_equal_length_filenames_with_ASCII_case_and_slash_equivalence_candidate = 0x0013A040; // type:func
+// src: DW4 src/cri/dvci.c dvci_stricmp (File 1's name for the same function at the same place)
+dvci_stricmp = 0x0013A040; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 htci_update_handle_from_request_state = 0x0013ADD0; // type:func
 // src: COMMUNITY unverified community label (confirmed)

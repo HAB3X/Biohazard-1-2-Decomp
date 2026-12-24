@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxau_scan.c */
 /* CRI ADX decoder: setting the decoder up for an AU file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c.
+   Words used here: a header is the short description at the front of a sound file (its rate, channels, loop points and
+   so on); the decoder (unpacker) turns packed sound data back into sound values; a loop is a stretch of a sound that
+   plays again and again, as music does.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */

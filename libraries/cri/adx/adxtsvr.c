@@ -3,6 +3,13 @@
 /* CRI ADXT server: the states a playing handle goes through (header, start, playing, end), its loop and link
    points, and the watch for stalled reads.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtsvr.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; a header is the short description at the front of a
+   sound file (its rate, channels, loop points and so on); a pipe is CRI's queue of data (SJ) between two parts of the
+   library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed
+   sound data back into sound values; a loop is a stretch of a sound that plays again and again, as music does; the
+   sound player (ADXT) plays one sound from its start to its end; the error numbers and texts are CRI's (listed in
+   libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define PS2RNA_SetStopFlag PS2RNA_SetDiscardSw
@@ -293,6 +300,8 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
         if (adxt->pmode == 2) {
             adxt->lp_skiplen = 0;
         } else {
+            /* The bytes to skip after the loop's end within its block, and the block it ends in: adding 0x7FF
+               (2,047, one block less one byte) before dividing rounds up to a whole block. */
             lp_end_ofst = ADXSJD_GetLpEndOfst(sjd);
             adxt->lp_skiplen = div - (lp_end_ofst % div);
             lp_end_ofst += 0x7FF;

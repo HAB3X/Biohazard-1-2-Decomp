@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_Start.c */
 /* CRI ADX encoder (ADXSJE): starting to encode.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
+   waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
@@ -77,14 +80,14 @@ void ADXSJE_Start(AdxEnc *x) {
     for (i = 0; i < x->nch; i++) {
         len = x->ins_nsmpl * 2;
         if (len > 0) {
-            x->sji[i]->vtbl->getChunk(x->sji[i], 0, len, &ck);
+            x->sji[i]->vtbl->getChunk(x->sji[i], SJ_LIN_FREE, len, &ck);
             if (ck.len != len) {
-                x->sji[i]->vtbl->ungetChunk(x->sji[i], 0, &ck);
+                x->sji[i]->vtbl->ungetChunk(x->sji[i], SJ_LIN_FREE, &ck);
                 for (;;) {
                 }
             }
             memset(ck.data, 0, ck.len);
-            x->sji[i]->vtbl->putChunk(x->sji[i], 1, &ck);
+            x->sji[i]->vtbl->putChunk(x->sji[i], SJ_LIN_DATA, &ck);
         }
     }
     x->total_encsmpl = 0;

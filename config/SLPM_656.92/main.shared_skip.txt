@@ -34,6 +34,7 @@ dvCiGetStat  # link: multiple definition of `dvCiGetStat'; build/SLPM_656.92/mai
 dvCiOptFn1  # link: File 2 builds its own decomp.me copy
 dvci_call_errfn  # link: multiple definition of `dvci_call_errfn'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.
 dvci_charicmp  # link: File 2 builds its own decomp.me copy
+dvci_stricmp  # link: File 2 builds its own decomp.me copy
 flAllocMemoryS  # link: multiple definition of `flAllocMemoryS'; build/SLPM_656.92/main/c/src_shared_main_memory.c.o:(.text.
 Boot_RunStep  # try.py: 194 of 2 instructions differ (194 here)
 get_fp_from_fname  # link: uses a discarded function

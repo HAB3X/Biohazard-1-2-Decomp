@@ -32,7 +32,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_0016C098_f1.c](func_0016C098_f1.c) | File 1 only | `cvFsDelVolume` |
 | [func_0016C158.c](func_0016C158.c) | Both games | `cvFsGetVolumeInfo` |
 | [func_0016C228.c](func_0016C228.c) | Both games | `cvFsSetDefVol` |
-| [func_0045A998_f2.c](func_0045A998_f2.c) | File 2 only | `sceNetGlueThreadInit` |
+| [func_0045A998_f2.c](func_0045A998_f2.c) | File 2 only | `func_001640C0` |
 | [func_0045A998_1_f2.c](func_0045A998_1_f2.c) | File 2 only | `func_001640D0` |
 | [func_0045A998_2_f2.c](func_0045A998_2_f2.c) | File 2 only | `func_00166068` |
 | [func_0045A998_3_f2.c](func_0045A998_3_f2.c) | File 2 only | `func_00166070` |
