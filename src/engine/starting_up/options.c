@@ -1,7 +1,12 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | engine > starting up > options.c */
-/* Game options and sound start-up: the options block, master/BGM/SE volumes, the three ADX
-   streams the game keeps for music and sound effects. */
+/* The game's options and its sound streams. The options block (gOptions, options.h) holds the settings the player picks
+   in the OPTIONS menu (sound, volumes, buttons, vibration, the screen's place) and the running game's session mode
+   (offline or online). The game keeps three ADX streams (ADX: CRI's compressed sound files read from the disc as they
+   play): stream 0 plays the music, streams 1 and 2 the voices and other long sounds. The session functions ask the
+   loaded game mode program (SINGLE.BIN offline, NETAQ.BIN online) about the players and rooms.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/render_state.h"
 #include "cri.h"
 #include "sce.h"
@@ -173,8 +178,9 @@ void reset_saved_settings(void) {
     func_001B6970();
 }
 
-/* Empty function.
-   Both games. */
+/* Does nothing (left empty in the release).
+   Games: Both games.
+   Versions: Japanese. */
 void func_001B6970(void) {
 }
 
@@ -260,10 +266,11 @@ s32 set_stream_channel_max_level(s32 n, s32 vol) {
     return 0;
 }
 
-/* apply_se_volume: apply sound effect volume.
-   SE volume (0-7)
-   File 2 only. */
 #ifdef VERSION_F2
+/* Sets the voice and sound streams (1 and 2) to the sound effect volume (0 to 7) from the OPTIONS menu. Unlike File
+   1, File 2 sets the sound effects' master gain in apply_bgm_volume.
+   Games: File 2 only.
+   Versions: Japanese. */
 void apply_se_volume(s32 vol) {
     s32 i;
 
@@ -272,9 +279,10 @@ void apply_se_volume(s32 vol) {
     }
 }
 
-/* apply_bgm_volume: apply background music volume.
-   BGM volume (0-7); File 2 sets the streams' volume here
-   File 2 only. */
+/* Sets the music volume (0 to 7) from the OPTIONS menu: the music stream (0), and (File 2 only) the sound effects'
+   master gain.
+   Games: File 2 only.
+   Versions: Japanese. */
 void apply_bgm_volume(s32 vol) {
     f32 f = (f32)vol / 7.0f;
 
@@ -282,10 +290,10 @@ void apply_bgm_volume(s32 vol) {
     set_stream_channel_max_level(0, (s32)(127.0f * f));
 }
 #else
-/* apply_se_volume: apply sound effect volume.
-   Applies a master volume of 0 to 7: the sound effects' master gain and the maximum level of stream channels 1 and
-   2.
-   File 1 only. */
+/* Sets the sound effect volume (0 to 7) from the OPTIONS menu: the sound effects' master gain and the voice and sound
+   streams (1 and 2).
+   Games: File 1 only.
+   Versions: Japanese. */
 void apply_se_volume(s32 vol) {
     f32 f = (f32)vol / 7.0f;
     s32 i;
@@ -296,9 +304,9 @@ void apply_se_volume(s32 vol) {
     }
 }
 
-/* apply_bgm_volume: apply background music volume.
-   BGM volume (0-7)
-   File 1 only. */
+/* Sets the music stream (0) to the music volume (0 to 7) from the OPTIONS menu.
+   Games: File 1 only.
+   Versions: Japanese. */
 void apply_bgm_volume(s32 vol) {
     set_stream_channel_max_level(0, (s32)(127.0f * ((f32)vol / 7.0f)));
 }
@@ -317,8 +325,10 @@ void clear_all_four_room_sound_work_records(void) {
     memset(gRoomSounds, 0, sizeof(gRoomSounds));
 }
 
-/* Start a session's options from the saved ones.
-   Both games. */
+/* Starts a game's options from the saved ones: copies them in, puts each in range, and applies the screen's place, the
+   stereo or mono setting and the volumes. Answers whether the game is online.
+   Games: Both games.
+   Versions: Japanese. */
 void start_session_options(void) {
 #ifdef VERSION_F2   /* match: File 2 sets these in another order */
     gOptions.language = 0;
@@ -392,8 +402,9 @@ void apply_saved_options(void) {
     apply_bgm_volume(gOptions.bgmVol);
 }
 
-/* Stop streams that are playing
-   Both games. */
+/* Stops the three sound streams (music, voices, sounds) that are playing.
+   Games: Both games.
+   Versions: Japanese. */
 void stop_three_stream_channels(void) {
 #ifdef VERSION_F2
     void **h;
@@ -632,8 +643,9 @@ s32 get_session_mode_byte(void) {
     return gOptions.online;
 }
 
-/* 1 when Options.unk3B is 1 or 2
-   Both games. */
+/* Answers 1 when the session's sub-mode (gOptions.unk3B) is 1 or 2, else 0.
+   Games: Both games.
+   Versions: Japanese. */
 s32 is_session_submode_1_or_2(void) {
     s8 x = gOptions.unk3B;
 
@@ -643,10 +655,10 @@ s32 is_session_submode_1_or_2(void) {
     return 0;
 }
 
-/* 1 offline (SINGLE.BIN), 0 online */
 // src: PAL-SERVER 0x001A8730 GUESS (confidence: medium)
-/* Whether the session mode is 0.
-   Both games. */
+/* Answers 1 for an offline game (SINGLE.BIN loaded), 0 online.
+   Games: Both games.
+   Versions: Japanese. */
 s32 is_session_offline(void) {
     return get_session_mode_byte() == 0;
 }
@@ -1162,9 +1174,9 @@ void load_voice_archive_slot(s32 player, s32 kind) {
     }
 }
 
-/* set_object_pad: set object controller.
-   Gives a character its pad.
-   Both games. */
+/* Hands character obj the pad (controller) number pad.
+   Games: Both games.
+   Versions: Japanese. */
 void set_object_pad(DrawObjFull *obj, s8 pad) {
     gCharacterPads[obj->kind] = pad;
 }

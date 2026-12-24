@@ -14,16 +14,14 @@
    here, and its data stays in the game's data. */
 
 #define func_00310670 iSetTimerHandler
-#define func_003107e8 TimerBusClock2USec
 #define func_00310890 TimerUSec2BusClock
 #define func_00310900 TimerBusClock2Freq
-#define func_00312db8 __udivdi3
 
 extern void func_0030fc28_c(void *) asm("UnlinkAlarm");
 
 extern void func_0030fba0_c(void *) asm("InsertAlarm");
 
-extern unsigned long func_00312db8(unsigned long a, unsigned long b);
+extern unsigned long __udivdi3(unsigned long a, unsigned long b);
 
 typedef struct Blk_w1260 { struct Blk_w1260 *next; int x4; volatile unsigned int id; int flags; } Blk_w1260;
 
@@ -97,13 +95,13 @@ int func_00310670(int id, long long time, void (*handler)(), void *arg)  {
    ticks; `sec`, `usec`, where to put the two parts (either may be left out).
    Games: Both games.
    Versions: Japanese. */
-// src: KH2 src/sdk/libkernl_00310048.c func_003107e8
-void func_003107e8(unsigned long clock, int *sec, int *usec)  {
-    int s = func_00312db8(clock, 147456000);
+// src: KH2 src/sdk/libkernl_00310048.c TimerBusClock2USec
+void TimerBusClock2USec(unsigned long clock, int *sec, int *usec)  {
+    int s = __udivdi3(clock, 147456000);
     if (sec)
         *sec = s;
     if (usec)
-        *usec = func_00312db8((clock - (unsigned long)(unsigned int)s * 147456000) * 1000000, 147456000);
+        *usec = __udivdi3((clock - (unsigned long)(unsigned int)s * 147456000) * 1000000, 147456000);
 }
 
 /* Turns seconds and millionths of a second into ticks (147,456,000 ticks are one second). In: `s`, seconds; `u`,
@@ -113,7 +111,7 @@ void func_003107e8(unsigned long clock, int *sec, int *usec)  {
 // src: KH2 src/sdk/libkernl_00310048.c func_00310890
 unsigned long func_00310890(unsigned int s, unsigned int u)  {
     unsigned long x = (unsigned long)s * 147456000;
-    return x + func_00312db8((unsigned long)u * 147456000, 1000000);
+    return x + __udivdi3((unsigned long)u * 147456000, 1000000);
 }
 
 extern float __floatdisf(long);

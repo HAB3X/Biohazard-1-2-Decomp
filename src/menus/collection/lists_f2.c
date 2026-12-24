@@ -5445,7 +5445,7 @@ s32 fill_play_summary_menu(s32 player) {
     money = money > 999999999U ? 999999999 : money;
     sprintf(D_0056CA90[line + 5], D_0056C740, money, msg[10]);
     strcpy(D_0056CA90[line + 7], msg[3]);
-    get_count_percents(player, pct);
+    Records_GetCharacterPercents(player, pct);
     if (D_003137DD[0] == 0) {
         sprintf(D_0056CA90[line + 8], D_0056C750, pct[0], pct[1], pct[2]);
         sprintf(D_0056CA90[line + 9], D_0056C790, pct[3], pct[4], pct[5]);

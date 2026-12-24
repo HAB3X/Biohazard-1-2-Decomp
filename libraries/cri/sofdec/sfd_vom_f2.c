@@ -4,12 +4,6 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_vom.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFVOM_AddWrite func_00178BF8
-#define SFVOM_GetWrite func_00178BD8
-#define SFVOM_Pause func_00178BD0
-#define SFVOM_Seek func_00178CB0
-#define SFVOM_Start func_00178BC0
-#define SFVOM_Stop func_00178BC8
 
 typedef struct SfdHandle SfdHandle;
 

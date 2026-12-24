@@ -5,8 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
-#define SFX_GetTypeInterlace func_0017D388
-#define SFX_GetTypeCcs func_0017D368
 #define D_002215C0 f2_D_002281C0
 #define D_002215F8 D_002281F8
 #define D_00221630 D_00228230

@@ -138,7 +138,7 @@ char **get_difficulty_names(void);
 /* The play summary page (fill_play_summary_menu): its texts, the two shares it asks SUBMAIN for, its formats and
    the system save's columns it reads. */
 char **get_character_log_basic_text(void);
-void get_count_percents(u8 player, u8 *out);
+void Records_GetCharacterPercents(u8 player, u8 *out);
 void get_shot_tally_percents(u8 player, u8 *out);
 extern char D_0056C730[];
 extern char D_0056C740[];

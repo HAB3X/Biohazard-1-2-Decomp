@@ -25,8 +25,9 @@
 #include "collection_f2.h"
 #include "offline_mode_decls.h"
 
-/* Clears the offline room link table and the per-room navigation records.
-   Both games. */
+/* Clears the offline game's table of links between rooms and each room's route notes.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_single_room_navigation_banks(void) {
     memset(gPartnerRooms, 0, sizeof(gPartnerRooms));
     memset(&gPartnerBufs, 0, sizeof(gPartnerBufs));
@@ -84,9 +85,10 @@ extern MsgQueue gOfflineGameplaySlots[10];
 extern MsgQueue gOfflineControlSlots[10];
 extern MsgQueue D_0083B930[4];
 
-/* Sets up the offline session: clears its state, sets the three room tables to 0xFF (empty) and gives each
-   message queue its buffer.
-   Both games. */
+/* Sets up the offline game's stand-in session from nothing: clears its work, marks the three room tables empty (0xFF)
+   and gives each message queue its memory. Runs when an offline game starts and when the session is reset.
+   Games: Both games.
+   Versions: Japanese. */
 void reset_offline_session(void) {
     s32 i;
     u8 **s;
@@ -139,8 +141,9 @@ void reset_offline_session(void) {
 #include "enemy.h"
 #include "engine_starting_up_decls.h"
 
-/* Sets the offline session up and notes in the options (sessionReady) that it has been.
-   Both games. */
+/* Starts the offline game's stand-in session and notes in the options (sessionReady) that it is up.
+   Games: Both games.
+   Versions: Japanese. */
 void func_008201D0(void) {
     reset_offline_session();
     gOptions.sessionReady = 1;
@@ -154,16 +157,23 @@ s32 activate_single_local_peer_zero(void);
 void drain_nine_single_local_channels(s32 which);
 void emit_single_room_owner_deltas(void);
 
-/* Runs the offline session once a frame: draws the debug display, then by state starts the session, counts the
-   frame's bytes, drains the message queues, sends room changes and times the room owners; state 3 resets it.
-   Both games. */
+/* Runs the offline game's stand-in session, once a frame while playing offline. It does what the network would do
+   online: passes the messages queued between the players, sends the room changes and counts down the room owners'
+   timers. With two debug switches on (always off in the release) it also shows how many bytes were sent.
+
+   Steps (state): 0 wait a frame; 1 start as player 0; 2 run; 3 reset.
+
+   Games: Both games.
+   Versions: Japanese. */
 void func_00820200(void) {
     SingleWork *w;
 
+    /* Nothing while a movie is set up. */
     if (gOptions.unk10[2] != 0) {
         return;
     }
     w = &gPartnerWork;
+    /* The debug display: bytes sent and received, the biggest frame, and who is in this room. */
     if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
         draw_debug_text_at_cursor(0x1E, 1, gSingleSentReceivedFmt, gPartnerWork.unk58, gPartnerWork.unk5C);
         if (gSingleLargestFrameSize < w->unk28) {
@@ -187,6 +197,7 @@ void func_00820200(void) {
         activate_single_local_peer_zero();
         break;
     case 2:
+        /* Step 2: count this frame's bytes (and each minute's), then pass the queued messages and the room changes. */
         if (gPartnerWork.unk4 != 0) {
             w->unk4C = read_vblank_counter();
             w->unk50 += w->unk40;
@@ -212,12 +223,14 @@ void func_00820200(void) {
             drain_nine_single_local_channels(0);
             emit_single_room_owner_deltas();
         }
+        /* During play: count down the room owners' timers. */
         if (gGame.state != 0 && gGame.state != 7) {
             decrement_remote_claim_timers();
             service_disconnected_timed_claim_owners();
         }
         break;
     case 3:
+        /* Step 3: start the session again. */
         reset_offline_session();
         gGame.unk29 = 1;
         break;
@@ -225,10 +238,15 @@ void func_00820200(void) {
 }
 
 
-/* Marks the first gCharacterCount players in gPartnerWork.unk38 as in the session; returns that number.
-   @bug: unk38 holds 8 bytes and nothing limits gCharacterCount to 8.
+/* Marks the first gCharacterCount players as in the session (gPartnerWork.unk38) and answers how many that is.
+
    match: written as returning the count, which keeps it in v0; as a void function it sits in a3.
-   Both games. */
+
+   @bug: unk38 holds 8 bytes and nothing limits gCharacterCount to 8. match: written as returning the count, which keeps
+   it in v0; as a void function it sits in a3.
+
+   Games: Both games.
+   Versions: Japanese. */
 u32 mark_players_in_session(void) {
     u32 n = gCharacterCount;
     u32 i;
@@ -239,8 +257,9 @@ u32 mark_players_in_session(void) {
     return n;
 }
 
-/* Starts the offline session as player 0: marks it running and records the start time.
-   Both games. */
+/* Starts the offline session with us as player 0: marks it running and notes the start time.
+   Games: Both games.
+   Versions: Japanese. */
 s32 activate_single_local_peer_zero(void) {
     gPartnerWork.unk7 = 0;
     gPartnerWork.unk4 = 1;
@@ -261,8 +280,10 @@ void func_001AC0B0(s32 op, s32 from);   /* (File 2, main: empty) */
 void dispatch_single_control_channel(s32 n, ControlMsg *pkt);
 void dispatch_single_gameplay_message(s32 n, u8 *data);
 
-/* Hands each control message queued for remote player n to the control channel handler, then empties the queue.
-   Both games. */
+/* Hands each control message queued for player n to the control message handler, then empties the queue. Offline, this
+   is how a message "arrives".
+   Games: Both games.
+   Versions: Japanese. */
 void drain_single_control_packet_slots(s32 n) {
     u32 i;
     u8 *dst;
@@ -310,8 +331,9 @@ void drain_single_control_packet_slots(s32 n) {
     q->end = q->buf;
 }
 
-/* Hands each gameplay message queued for remote player n to the gameplay message handler, then empties the queue.
-   Both games. */
+/* Hands each gameplay message queued for player n to the gameplay message handler, then empties the queue.
+   Games: Both games.
+   Versions: Japanese. */
 void drain_single_gameplay_packet_slots(s32 n) {
     u32 i;
     u8 *dst;
@@ -356,8 +378,9 @@ void drain_single_gameplay_packet_slots(s32 n) {
     q->end = q->buf;
 }
 
-/* Drains the control queues (which is 1) or the gameplay queues of players 1 to 9.
-   Both games. */
+/* Empties the control queues (which 1) or the gameplay queues (which 0) of players 1 to 9, handing each message on.
+   Games: Both games.
+   Versions: Japanese. */
 void drain_nine_single_local_channels(s32 which) {
     s32 i;
 
@@ -384,8 +407,9 @@ typedef struct {
 void wrap_and_append_single_outgoing_message(s32 to, Msg *m, s32 kind, s32 a3);
 char gSingleAqBufferFullFmt[] = "AQ buff full (%d)";
 
-/* Sends what the four outgoing buffers hold.
-   Both games. */
+/* Sends what the four outgoing message buffers hold, and empties them.
+   Games: Both games.
+   Versions: Japanese. */
 void flush_and_reset_single_peer_accumulators(void) {
     s32 j;
     Msg m;
@@ -420,8 +444,9 @@ void flush_and_reset_single_peer_accumulators(void) {
     }
 }
 
-/* While the session runs: sends what the peers' buffers hold and keeps the frame's byte count (unk28 in unk40).
-   Both games. */
+/* While the session runs: sends what the players' buffers hold, and adds the frame's byte count to the total.
+   Games: Both games.
+   Versions: Japanese. */
 void func_00820820(void) {
     if (gPartnerWork.unk4 != 0) {
         flush_and_reset_single_peer_accumulators();
@@ -464,8 +489,10 @@ typedef struct {
 #ifdef VERSION_F2
 #endif
 void func_00825E30(s32 mode);
-/* Sets up the offline script's rooms (mode 2: without starting them).
-   Both games. */
+/* Sets up the offline game's rooms from the room script (the r%03d.sgl file); mode 2 sets them up without starting
+   them.
+   Games: Both games.
+   Versions: Japanese. */
 void func_00825E30(s32 mode) {
     s32 i;
     s32 n;
@@ -508,21 +535,26 @@ void func_00825E30(s32 mode) {
 }
 
 
-/* The room table: its address (word 2 of the script is its offset).
-   Both games. */
+/* Where the room script's table of rooms is (word 2 of the script holds its distance from the start).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 *get_script_room_table(void) {
     return (s32 *)((u8 *)D_008534C0 + D_008534C0[2]);
 }
 
-/* How many rooms the table lists.
-   Both games. */
+/* How many rooms the room script's table lists.
+   Games: Both games.
+   Versions: Japanese. */
 static s32 get_script_room_count(void) {
     return *get_script_room_table();
 }
 
-/* Entry i of the room table (NULL past the end).
+/* Entry i of the room script's table of rooms (NULL past the end).
+
    @bug: the test is count < i, so i == count passes and gives the record one past the last room.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 static SglEntry *get_script_room_entry(s32 i) {
     if (get_script_room_count() < i) {
         return NULL;
@@ -530,8 +562,9 @@ static SglEntry *get_script_room_entry(s32 i) {
     return (SglEntry *)(get_script_room_table() + 1) + i;
 }
 
-/* The data block of room table entry i (NULL without one).
-   Both games. */
+/* The data block of room entry i (NULL when it has none).
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_script_room_block(s32 i) {
     SglEntry *e = get_script_room_entry(i);
 
@@ -541,8 +574,9 @@ static u8 *get_script_room_block(s32 i) {
     return (u8 *)D_008534C0 + e->off;
 }
 
-/* The script's entry for room a, variant b (NULL: none).
-   Both games. */
+/* The room script's entry for room a, variant b (NULL when there is none).
+   Games: Both games.
+   Versions: Japanese. */
 static SglEntry *find_script_room_entry(s32 a, s32 b) {
     s32 n = get_script_room_count();
     s32 i;
@@ -557,8 +591,9 @@ static SglEntry *find_script_room_entry(s32 a, s32 b) {
     return NULL;
 }
 
-/* Its unk8 (-1: none).
-   Both games. */
+/* The variant chosen for room a's entry b (its unk8), or -1 when there is no such entry. The suspended game saves it.
+   Games: Both games.
+   Versions: Japanese. */
 s32 get_single_resource_variant_or_minus_one(s32 a, s32 b) {
     SglEntry *e = find_script_room_entry(a, b);
 
@@ -571,9 +606,12 @@ s32 get_single_resource_variant_or_minus_one(s32 a, s32 b) {
 void Partner_SetGoal(DrawObjFull *obj, u16 v);
 void Partner_SetAction(DrawObjFull *obj, u16 v);
 
-/* Sets the entry's unk8 to n (0-3) and makes every present partner think again.
+/* Chooses variant n (0-3) for room a's entry b, and has every partner (a computer-run character) think again.
+
    @bug: there is no test for a missing entry: a room and variant the script does not list write through NULL.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void select_single_resource_variant(s32 a, s32 b, s32 n) {
     s32 i;
     DrawObjFull *o;
@@ -590,8 +628,9 @@ void select_single_resource_variant(s32 a, s32 b, s32 n) {
     }
 }
 
-/* How many places (64-byte records) entry i's block holds.
-   Both games. */
+/* How many places (64 bytes each) room entry i's block holds.
+   Games: Both games.
+   Versions: Japanese. */
 static s32 get_script_place_count(s32 i) {
     s32 *p = (s32 *)get_script_room_block(i);
 
@@ -601,8 +640,9 @@ static s32 get_script_place_count(s32 i) {
     return p[2];
 }
 
-/* What the second word of entry i's block points to (a table of 16 offsets).
-   Both games. */
+/* Room entry i's table of 16 distances, from the second word of its block.
+   Games: Both games.
+   Versions: Japanese. */
 static s32 *get_script_room_offset_table(s32 i) {
     s32 *p = (s32 *)get_script_room_block(i);
 
@@ -612,8 +652,9 @@ static s32 *get_script_room_offset_table(s32 i) {
     return (s32 *)((u8 *)p + p[1]);
 }
 
-/* Turns the 16 offsets of each room's table into pointers (once, when the script is loaded).
-   Both games. */
+/* Turns each room's 16 distances into addresses, once, when the room script is loaded.
+   Games: Both games.
+   Versions: Japanese. */
 void func_008263B0(void) {
     s32 i;
     s32 j;
@@ -631,42 +672,48 @@ void func_008263B0(void) {
     }
 }
 
-/* The link table: its address (word 1 of the script is its offset).
-   Both games. */
+/* Where the room script's table of links between rooms is (word 1 of the script holds its distance from the start).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 *get_script_link_table(void) {
     return (s32 *)((u8 *)D_008534C0 + D_008534C0[1]);
 }
 
 /* How many links the table holds.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 static s32 get_script_link_count(void) {
     return *get_script_link_table();
 }
 
 /* Where the link records (12 bytes each) start.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 static s32 *get_script_links(void) {
     return get_script_link_table() + 1;
 }
 
 /* Where the link records end.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_script_links_end(void) {
     s32 n = get_script_link_count();
 
     return (u8 *)get_script_links() + n * 12;
 }
 
-/* What follows the link records: a table of count x count bytes, in whole words.
-   Both games. */
+/* What follows the link records: a table of count x count bytes (which room links to which), in whole words.
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_script_link_matrix(void) {
     s32 n = get_script_link_count();
 
     return get_script_links_end() + ((n * n + 3) & ~3);
 }
 
-/* Where entry i's places start (12 bytes into its block).
-   Both games. */
+/* Where room entry i's places start (12 bytes into its block).
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_script_places(s32 i) {
     u8 *p = get_script_room_block(i);
 
@@ -676,8 +723,9 @@ static u8 *get_script_places(s32 i) {
     return p + 0xC;
 }
 
-/* Where entry i's places end (its routes follow).
-   Both games. */
+/* Where room entry i's places end (its routes follow).
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_script_places_end(s32 i) {
     s32 k = get_script_place_count(i);
     u8 *p = get_script_places(i);
@@ -688,9 +736,10 @@ static u8 *get_script_places_end(s32 i) {
     return p + k * 64;
 }
 
-/* The number of switches entry i has, stored after the first part of its block (whose size is the block's first
-   word).
-   Both games. */
+/* How many switches room entry i has, kept after the first part of its block (the block's first word is that part's
+   size).
+   Games: Both games.
+   Versions: Japanese. */
 static s32 get_script_switch_count(s32 i) {
     s32 *p = (s32 *)get_script_room_block(i);
 
@@ -700,8 +749,9 @@ static s32 get_script_switch_count(s32 i) {
     return *(s32 *)((u8 *)p + (p[0] / 4) * 4 + 4);
 }
 
-/* Where entry i's switches start (after their count).
-   Both games. */
+/* Where room entry i's switches start (after their count).
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_script_switches(s32 i) {
     s32 *p = (s32 *)get_script_room_block(i);
 
@@ -711,8 +761,9 @@ static u8 *get_script_switches(s32 i) {
     return (u8 *)(p + p[0] / 4 + 2);
 }
 
-/* Where the second part of entry i's block begins: the word that holds the switch count.
-   Both games. */
+/* Where the second part of room entry i's block starts: the word that holds the switch count.
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_script_second_part(s32 i) {
     s32 *p = (s32 *)get_script_room_block(i);
 
@@ -723,9 +774,10 @@ static u8 *get_script_second_part(s32 i) {
 }
 
 
-/* Queues a message for its receiver (offline, everything stays in this machine). Static, as in the original unit:
- * wrap_and_append_single_outgoing_message's registers depend on the compiler knowing what this uses.
- * Both games. */
+/* Puts a message in its receiver's queue (gameplay or control): offline, every message stays on this console. It is
+   static, as in the original: its caller's registers depend on the compiler knowing what it uses.
+   Games: Both games.
+   Versions: Japanese. */
 static void append_single_packet_to_fixed_local_slot(MsgRec *m) {
     MsgRec *d;
     MsgQueue *q;
@@ -766,8 +818,10 @@ check:
 }
 
 
-/* Sends a message: kind 0 to one receiver, 1 to everyone.
-   Both games. */
+/* Sends a message offline: kind 0 to one player, kind 1 to everyone. It is put in the receivers' queues, to be handed
+   on next frame.
+   Games: Both games.
+   Versions: Japanese. */
 void wrap_and_append_single_outgoing_message(s32 to, Msg *msg, s32 kind, s32 a3) {
     MsgRec r;
     MsgRec *p;
@@ -817,9 +871,13 @@ typedef struct {
     u8 data[0x2C];
 } OwnerDeltaMsg;
 
-/* Sends the rooms whose four players changed since the last send (as the owner's room change message).
+/* Tells the players which rooms changed their four players since last time, as the room owners' change message (up to 8
+   rooms a message).
+
    @bug: more than 8 changed rooms in one frame make it loop forever (while (1)); the message has room for 8.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void emit_single_room_owner_deltas(void) {
     u8 *out;
     u8 *b;
@@ -872,20 +930,23 @@ void emit_single_room_owner_deltas(void) {
     wrap_and_append_single_outgoing_message(7, (Msg *)&buf, 1, 4);
 }
 
-/* Tells whether room changes are exchanged this session (gPartnerWork.unk5).
-   Both games. */
+/* Answers whether this session passes room changes between the players (gPartnerWork.unk5).
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_00821750(void) {
     return gPartnerWork.unk5;
 }
 
-/* Tells whether player i is in the session.
-   Both games. */
+/* Answers whether player i is in the session.
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_00821D00(s32 i) {
     return gPartnerWork.unk38[i];
 }
 
-/* Which player is in room (-1: nobody).
-   Both games. */
+/* Which player is in a room, or -1 when nobody is.
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_00821D20(s32 room) {
     u8 p;
 
@@ -911,8 +972,9 @@ typedef struct {
     s16 from;           /* 0x14 */
 } PosMsg;
 
-/* Sends our player's position and heading to player `to`.
-   Both games. */
+/* Sends our player's place and heading to player to.
+   Games: Both games.
+   Versions: Japanese. */
 void enqueue_single_local_actor_transform(s32 to) {
     PosMsg m;
     DrawObjFull *o;
@@ -929,8 +991,9 @@ void enqueue_single_local_actor_transform(s32 to) {
     wrap_and_append_single_outgoing_message(7, (Msg *)&m, 0, 1);
 }
 
-/* Takes a position message meant for us: puts its sender there.
-   Both games. */
+/* Takes a place message meant for us: puts its sender there.
+   Games: Both games.
+   Versions: Japanese. */
 void apply_single_addressed_actor_transform(PosMsg *m, s32 from) {
     DrawObjFull *o;
 
@@ -944,21 +1007,24 @@ void apply_single_addressed_actor_transform(PosMsg *m, s32 from) {
     }
 }
 
-/* Does nothing: the handler of the roster message (channel 6, kind 1, while in state 7).
-   Both games. */
+/* Does nothing: offline there is no player list to take in (channel 6, kind 1, in state 7).
+   Games: Both games.
+   Versions: Japanese. */
 void Single_IgnoreChannel6Message(u8 a, u8 *p) {
 }
 
-/* Ends the offline session: clears the options' sessionReady and unk3B. (MH1's symbol name: SaveNetFile_init, "save
-   net file init".)
-   Both games. */
+/* Ends the offline session: clears the options' sessionReady and unk3B. (The name is Monster Hunter's, from its
+   symbols: "save net file init".)
+   Games: Both games.
+   Versions: Japanese. */
 void SaveNetFile_init(void) {
     gOptions.sessionReady = 0;
     gOptions.unk3B = 0;
 }
 
-/* Whether player p (0-3) is the first one in the current room.
-   Both games. */
+/* Answers whether player p (0-3) is the first one in the current room.
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_00821C30(s32 p) {
     u16 room;
 
@@ -972,8 +1038,9 @@ s32 func_00821C30(s32 p) {
     return (u8)p == gOfflineRoomPlayers[room][0];
 }
 
-/* Whether player p (0-3) is in the current room.
-   Both games. */
+/* Answers whether player p (0-3) is in the current room.
+   Games: Both games.
+   Versions: Japanese. */
 s32 func_00821C80(s32 p) {
     u16 room;
     s32 i;
@@ -998,8 +1065,8 @@ char gSingleSendDataFullFmt[] = "!!Send data full (%d)!!";
 char gSinglePlayerDataFullFmt[] = "!!PL DATA full (%d)!!";
 void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind);
 
-/* Sends message m to 'to' (1-9; 10 stands for 8): to players 1-4 (kind 0) it is queued, else it is sent now when there
-   is room. Nothing is sent while the session is not running. Both games.
+/* Sends message m to player to (1-9; 10 counts as 8): for players 1-4 (kind 0) it is queued, else sent now when there
+   is room. Nothing is sent while the session is not running.
    Games: Both games.
    Versions: Japanese. */
 void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
@@ -1049,8 +1116,9 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
     }
 }
 
-/* Queues m for player 'to' (1-4), in 4-byte steps (another player's queue: sent now).
-   Both games. */
+/* Queues m for player to (1-4), 4 bytes at a time; for any other player it is sent now.
+   Games: Both games.
+   Versions: Japanese. */
 void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind) {
     s32 total;
     s32 len;
@@ -1098,10 +1166,10 @@ void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind) {
 
 void func_00821950(s32 p, s32 obj, s32 take);
 
-/* Player p (0 only, as written) enters room obj: the owner adds it to that room's four players in D_0083B960 and
-   removes it from any other room's (take) or tells the others (not take). func_00821B10 is the leaving case.
-   NETAQ's func_00821130 (File 1) and func_007D3170 (File 2) are the online form.
-   Both games. */
+/* Player p (only 0, as written) enters a room: the room's owner adds them to that room's four players (D_0083B960) and
+   takes them out of any other room's (take), or tells the others (not take). func_00821B10 is the leaving side.
+   Games: Both games.
+   Versions: Japanese. */
 void func_00821950(s32 p, s32 obj, s32 take) {
     if (p == 0 && p < 4) {
         if (take == 0) {
@@ -1167,12 +1235,14 @@ void Single_IgnoreChannel6Message(u8 a, u8 *p);
 void func_00821B10(s32 player, s32 room, s32 gone);
 void apply_auxiliary_actor_descriptor(u8 *m, s32 a);
 
-/* A message that arrived on channel n (1 to 9); m[2] is who sent it.
-   Both games. */
+/* Acts on a gameplay message that arrived on channel n (1 to 9), as the online code would; m[2] is who sent it.
+   Games: Both games.
+   Versions: Japanese. */
 void dispatch_single_gameplay_message(s32 n, u8 *m) {
     s32 from;
     s32 bit;
 
+    /* The debug display (always off in the release). */
     if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
         draw_debug_text_at_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B0C0, n);
     }
@@ -1182,6 +1252,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
     from = m[2];
     switch (n) {
     case 0:
+        /* Channels 0-5: scenario flag messages from another player. */
     case 1:
     case 2:
     case 3:
@@ -1193,6 +1264,8 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
         }
         break;
     case 6:
+        /* Channel 6: before play (game state 7), the game's set-up: the scenario's numbers and random seed, the
+           difficulty; during play, a player's bit in gGame.unkB6. */
         if (gGame.state == 7) {
             switch (m[0]) {
             case 0:
@@ -1246,6 +1319,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
         }
         break;
     case 7:
+        /* Channel 7: item replies, players' places, flags, and rooms entered (sub 0) or left (sub 1). */
         switch (m[0]) {
         case 0:
             Item_SetRequestReply(m[4], m[5], m[6]);
@@ -1277,6 +1351,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
         }
         break;
     case 8:
+        /* Channel 8: room marks (sender bit 0x80), else enemy messages. */
         if ((u8)from & 0x80) {
             RoomMark_ReadMessage(n, m, 0);
         } else if (gGame.unkA6 == 0) {
@@ -1284,6 +1359,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
         }
         break;
     case 9:
+        /* Channel 9: other things' messages. */
         if (gGame.unkA6 == 0) {
             apply_auxiliary_actor_descriptor(m, 0);
         }
@@ -1292,10 +1368,9 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
 }
 
 
-/* Acts on a packet that arrived on control channel n (1 to 4 and 7 are passed on to Single_ForwardControlMsg; 8 is
-   ignored)
-   and shows the channel on the debug screen.
-   Both games. */
+/* Acts on a control message that arrived on channel n: 1 to 4 and 7 go on to Single_ForwardControlMsg; 8 is ignored.
+   Games: Both games.
+   Versions: Japanese. */
 void dispatch_single_control_channel(s32 n, ControlMsg *m) {
     if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
         draw_debug_text_at_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B118, n);
@@ -1337,8 +1412,9 @@ typedef struct {
     u8 unk7[9];
 } ItemReply;
 
-/* Answers player to's item request req with r (as the server would).
-   Both games. */
+/* Answers player to's item request req with r, as the server would online.
+   Games: Both games.
+   Versions: Japanese. */
 void send_item_request_reply(s32 to, s32 r, s32 req) {
     ItemReply m;
     /* match: 7 is the length and the target in one variable, as the matching code has it; not retried plain. */
@@ -1368,10 +1444,10 @@ typedef struct {
 extern DrawObjByte D_00476FB2[];
 
 /* NOT USED BY FILE 2: its own is in offline_mode/item_request_f2.c. */
-/* (Offline, standing in for the server) an item request from player to, of the kind in the message (1 reserve an
-   item, 2 release it, 3 to 6 the room grid object's claims and counts), answered with
-   send_item_request_reply (1 yes, 2 no); with c, ours is only granted when func_00821C30 says.
-   File 1 only. */
+/* Answers an item request offline, as the server would online: reserve an item, take it, or let it go, by the kind in
+   the message. Not used by File 2, which has its own (offline_mode/item_request_f2.c).
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_00821D60(ForwardMsg *f, s32 to, s32 c) {
     s32 r;
     s32 kind;
@@ -1432,8 +1508,9 @@ void func_00821D60(ForwardMsg *f, s32 to, s32 c) {
     }
 }
 void enqueue_single_local_actor_transform(s32 to);
-/* Takes the rooms' four players from a message: (len - 6) / 5 entries of a room number and its 4 player bytes.
-   Both games. */
+/* Takes the rooms' four players from a message: entries of a room number and its 4 player bytes.
+   Games: Both games.
+   Versions: Japanese. */
 void apply_single_received_owner_deltas(u8 *data) {
     u8 *p = data + 6;
     s32 i;
@@ -1450,9 +1527,10 @@ void apply_single_received_owner_deltas(u8 *data) {
     }
 }
 
-/* Acts on a message passed on from slot `to`, by its type (data[3]): 0 an item request (answered), 1 a time
-   reply, 2 another player's actor position, 3 a scenario flag message, 4 a room owner change.
-   Both games. */
+/* Acts on a message passed on from player to, by its type (data[3]): 0 an item request (answered), 1 a time reply, 2
+   another player's place, 3 a scenario flag message, 4 a room owner change.
+   Games: Both games.
+   Versions: Japanese. */
 void sync_host_sub(ForwardMsg *f, s32 to) {
     s32 save;
     TimeMsg m;
@@ -1501,9 +1579,10 @@ void sync_host_sub(ForwardMsg *f, s32 to) {
     }
 }
 
-/* (Offline) player 0 leaves room (gone 0: tells the others its room; else it leaves room's
-   list D_0083B960, when unk5).
-   Both games. */
+/* Player 0 leaves a room: tells the others which room they are in (gone 0), or takes them out of the room's list
+   (D_0083B960) when room changes are passed on.
+   Games: Both games.
+   Versions: Japanese. */
 void func_00821B10(s32 player, s32 room, s32 gone) {
     struct {
         u8 type;

@@ -22,32 +22,32 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `get_stage_list_value` | The value of name in the stage's list, -1 when it isn't there |
-| `func_00344AE0` | Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of Ingame_RunEmptyHook) |
-| `Ingame_StartDrawingF2` | File 2's copy of Ingame_StartDrawing (the start of in-game drawing): clears the effect work and shadow queue, registers File 2's frame callback and resets the ... |
-| `MsgScreen_StartDrawing` | File 2's start of the message screen's drawing: clears the effect work and shadow queue, registers draw_message_screen and resets the interface |
-| `get_angles_between_actors` | The angles from a to b (while both are active) |
-| `queue_drop_shadow` | Remakes obj's drop shadow normals and queues it at D_003134D0's position; 0 when off or the queue is full |
-| `play_movie_sound` | Plays movie n's sound (n 8 while D_0024B044 is set): D_0035F820's name for 8, else one from its letter |
-| `Ending_Start` | Plays ending movie arg0 (0: the default) after starting its sound, and remembers whether it was 9 |
-| `Scenario_IsSpecial` | Whether n is one of 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E |
-| `Records_CopyLogF2` | File 2's record log copy: as File 1's Records_CopyLog, but a character's id 0xC entry is kept only once, and of the id 0xD or else the id 0x26 entries (level ... |
-| `does_object_match_char_id` | Whether o is the character id names: model (id & 0xFFF) - 1, or without one, the kind (id >> 12) |
-| `SuspendedGame_Clear` | Clears gSuspendedGame's 0x7800 bytes |
-| `Results_AddToSystemSave` | Adds the finished game to the system save's results block (0 from the results after a game, 1 from the offline screens): its time, tallies and virus percent, ... |
-| `func_0034FD70` | 1 unless D_00389696 is set, stage 5 is chosen and player 1's hits there sum to exactly 1 |
-| `Score_CalcTotalF2` | File 2's version of Score_CalcTotal: facts worth 10 each, 100 instead of 500 for k 3 after an event, players down counted for its own stages, doubled by ... |
-| `Score_CalcScenarioF2` | File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, 10 a point of gWorldState.points for k 6 to 8, ... |
-| `get_hits_per_100_shots` | Player's hits per 100 shots over the sixteen stages (0 without shots) |
-| `CountShotsS16` | The player's shots over the sixteen stages, with a halfword counter |
-| `get_shot_tally_percents` | The player's eight unk900 tallies as percentages into out[1..7]; out[0] gets what is left of 100 |
-| `get_count_percents` | The player's nine unk948 counts as percentages of their sum; what the rounding leaves of 100 goes to one of them |
-| `Save_GetTallyPercents` | The player's four unk924 tallies as percentages of their sum, the fourth getting what is left of 100 |
-| `CountShots` | The player's shots over the sixteen stages |
-| `get_count_per_shot` | The player's unk920 count per shot, at most 100 |
-| `Score_GetTimeFactorF2` | The factor of the time played (frames) for mode and k, File 2's way: k picks a row of band times (rows 12-14, 0x18 bytes each, instead for k 2, 3 and 5 after ... |
-| `func_003512D0` | Goes through every unlock list's entries (D_0035DA40: a mode word, then a condition per word: kind, a, b in its bytes; kind 0xFF ends) and sets the save's ... |
-| `unlock_collection_entry` | Unlocks the collection entry func_7D4ED0 names (kind and number): sets its got bit and, if new, its fresh bit, then the flags that kind 1 (items, with unlock ... |
+| `get_stage_list_value` | Looks up a named value for the current scenario (f2_D_00359CD0 holds a list of names and values per scenario) and returns it; -1 when the scenario has no list ... |
+| `func_00344AE0` | Runs func_1D30E0, an empty function in File 2's main program (File 2's copy of Ingame_RunEmptyHook) |
+| `Ingame_StartDrawingF2` | Starts drawing a game in File 2: clears the frame's drawing jobs and the shadow list, puts the movie picture back to full screen, hands each frame to ... |
+| `MsgScreen_StartDrawing` | Starts drawing the message screen in File 2: the same as Ingame_StartDrawingF2, but each frame goes to draw_message_screen and the camera is left as it is |
+| `get_angles_between_actors` | Works out the up-down and left-right angles from character a to character b and writes them to ang |
+| `queue_drop_shadow` | Adds a character (obj) to the list of drop shadows drawn this frame (16 at most), with the light's place (D_003134D0) at that moment |
+| `play_movie_sound` | Starts the sound of ending movie n (0 to 8) on music stream 0 and its subtitles |
+| `Ending_Start` | Plays ending movie n (0: the default one, with no sound of its own) and starts its sound first |
+| `Scenario_IsSpecial` | Answers 1 when scenario n is 0x15, 0x16, 0x17, 0x1B, 0x1D or 0x1E, else 0 |
+| `Records_CopyLogF2` | Copies the game's record log (the list of things that happened, for the results screen) into the saved list (D_00866EC0) and counts them in D_0024B544 |
+| `does_object_match_char_id` | Answers 1 when character o is the one id names, else 0 |
+| `SuspendedGame_Clear` | Clears the suspended game (the saved game in progress, gSuspendedGame, 0x7800 bytes) |
+| `Results_AddToSystemSave` | Adds a finished game to the system save's results block: block 0 from the results after a game, block 1 from the offline screens |
+| `func_0034FD70` | Answers 0 only when the game was cleared, scenario 5 is chosen and results block 1 has exactly one clear of it (this first clear); else 1 |
+| `Score_CalcTotalF2` | Works out the game's total score (File 2's version of Score_CalcTotal) for scenario k: points plus 10 per file read, plus 500 for a clear (100 in scenario 3 ... |
+| `Score_CalcScenarioF2` | Works out the game's scenario score (File 2's version of Score_CalcScenario) for scenario k: points plus 10 per file read, plus 500 for a clear (100 in ... |
+| `Records_GetClearRate` | Answers how many of every 100 games the player cleared (results block player), over all 16 scenarios and 4 difficulties; 0 when no game was played |
+| `CountPlaysS16` | Counts the games the player (results block) played over all scenarios and difficulties |
+| `get_shot_tally_percents` | Turns the player's eight slot tallies into percentages for the records screen: out[1] to out[7] get each slot's share; out[0] gets what is left of 100 |
+| `Records_GetCharacterPercents` | Turns the player's games by character (nine counts: eight characters and one more slot) into percentages for the records screen |
+| `Save_GetTallyPercents` | Turns the player's four other tallies into percentages for the records screen: the first three get their share and the fourth what is left of 100 |
+| `CountPlays` | Counts the games the player (results block) played over all scenarios and difficulties |
+| `Records_GetAverageVirusPercent` | Answers the player's average virus percent per game (at most 100) for the records screen; 0 when no game was played |
+| `Score_GetTimeFactorF2` | Answers the score's time factor for scenario k: the faster the game, the bigger the factor |
+| `Unlocks_CheckAll` | Checks every COLLECTION unlock and marks the ones now earned |
+| `unlock_collection_entry` | Unlocks the COLLECTION entry that this game earned (func_7D4ED0 names its list and number; nothing when none): marks it got and, the first time, fresh, and ... |
 
 ### [helpers_stubs_f2.c](helpers_stubs_f2.c)
 

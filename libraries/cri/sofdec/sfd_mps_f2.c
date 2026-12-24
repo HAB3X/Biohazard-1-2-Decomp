@@ -5,10 +5,7 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mps.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFMPS_ExecServer func_00169DF8
 #define SFMPS_GetConcatCnt Sofdec_get_program_context_counter14_candidate
-#define SFMPS_GetRead func_0016B6C8
-#define SFMPS_GetWrite func_0016B688
 #define sfvom_IsPrepEnd Sofdec_return_one_output_admission_leaf_178ED8_candidate
 #include "cri/mps_2.h"
 #include "cri/sfd_handle.h"

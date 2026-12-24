@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2
 /* BOTH GAMES | libraries > sony > libdev > sceDevVu1GetCnd_scan.c */
 /* Sony libdev: VU1 context access.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* Sony SDK / C runtime code; source adapted from crashwoc-decomp-ps2 (src/sdk/sce/devvu1.c). */
@@ -32,6 +34,7 @@ int sceVuCheckBusy(void);
 void sceVu0MemReadQ(void *data, u_short addr);
 u_short sceDevVu1GetTpc(void);
 
+/* Where VU1's registers show up in VU0's memory, in 16-byte places. */
 #define VU1_VF_ADDR       0x400 /* VU1 VF00..VF31 */
 #define VU1_VI_ADDR       0x420 /* VU1 VI00..VI15 */
 #define VU1_STATUS_ADDR   0x430
@@ -58,12 +61,13 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd) {
     if (sceVuCheckBusy()) {
         return 0;
     }
-    /* Step 2. Its 32 number registers, each four decimal numbers. */
+    /* Step 2. Its 32 vector registers, each four numbers with a fraction part. */
     for (i = 0; i < 32; i++) {
         sceVu0MemReadQ(&data[0], VU1_VF_ADDR + i);
         cnd->vf[i] = data[0].qword;
     }
-    /* Step 3. Its seven status values. */
+    /* Step 3. Its seven single values: the status flags, the result flags of its last sum (mac), the clipping flags, the
+       random number (r), and the I, Q and P results. */
     sceVu0MemReadQ(&data[0], VU1_STATUS_ADDR);
     cnd->status = data[0].word[0];
     sceVu0MemReadQ(&data[1], VU1_MAC_ADDR);
@@ -78,7 +82,7 @@ int sceDevVu1GetCnd(sceDevVu1Cnd *cnd) {
     cnd->q = data[5].word[0];
     sceVu0MemReadQ(&data[6], VU1_P_ADDR);
     cnd->p = data[6].word[0];
-    /* Step 4. Its 16 counter registers. */
+    /* Step 4. Its 16 whole-number registers. */
     for (i = 0; i < 16; i++) {
         sceVu0MemReadQ(&data[7], VU1_VI_ADDR + i);
         cnd->vi[i] = data[7].word[0];

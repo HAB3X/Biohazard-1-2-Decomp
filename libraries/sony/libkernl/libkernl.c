@@ -7,8 +7,6 @@
    Games: Both games. Versions: Japanese. */
 
 #define _kDebugException D_0011D280
-#define debugHandlers _kDebugHandler
-#define printfPutchar putchar_hook
 #include "sdk/common_3.h"
 #include "sdk/sdk_libgcc.h"
 #include "sdk/ps2asm.h"
@@ -17,8 +15,8 @@
 #define INTC_STAT (*(volatile u32 *)0x1000F000)
 #define INTC_VBLANK_START 4
 
-extern void (*printfPutchar)(s32 character);
-extern void *debugHandlers[16];
+extern void (*putchar_hook)(s32 character);
+extern void *_kDebugHandler[16];
 extern char D_0021A640[];
 extern char D_0021A648[];
 extern char D_0021A650[];
@@ -99,7 +97,7 @@ void printfloat(f64 value) {
     /* Step 1. A negative number: print "-" and carry on with its size. */
     if (value < 0.0) {
         value = 0.0 - value;
-        printfPutchar('-');
+        putchar_hook('-');
     }
     /* Step 2. Scale the number into the range 0.1 to 1, counting the powers of ten taken out or put in. */
     if (value < 0.1) {
@@ -143,8 +141,8 @@ void *SetDebugHandler(s32 index, void *handler) {
     }
 
     /* Step 2. Swap the routine in. */
-    previous = debugHandlers[index];
-    debugHandlers[index] = handler;
+    previous = _kDebugHandler[index];
+    _kDebugHandler[index] = handler;
     /* Step 3. Tell the console to send that kind of crash here. Kinds 1 to 3, the memory-map faults, are registered
        one way and the rest another. */
     if (((u32)index - 1) < 3) {

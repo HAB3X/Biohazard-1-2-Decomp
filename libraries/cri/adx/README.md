@@ -112,6 +112,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxdvd_f2.c](adxdvd_f2.c) | File 2 only | `ADXPS2_IsExistFileDvd`, `ADXPS2_SetDvdLayer`, `ADXPS2_GetDvdLayer`, `ADXPS2_SeekDvd`, `ADXT_SetSrdRmodeSw` |
 | [adxenc.c](adxenc.c) | Both games | `ADXSJE_Finish`, `ADXSJE_Create`, `ADXSJE_ExecServer` |
 | [adxenc_f2.c](adxenc_f2.c) | File 2 only | `ADXSJE_Init`, `ADXSJE_Finish`, `ADXSJE_ExecServer` |
+| [adxenc_0_f2.c](adxenc_0_f2.c) | File 2 only | `ADXKEY_NopFunc`, `ADXKEY_EntryErrFunc` |
 | [adxenc_0_ADXKEY_CallErrFunc_f1.c](adxenc_0_ADXKEY_CallErrFunc_f1.c) | File 1 only | `ADXKEY_CallErrFunc` |
 | [adxenc_0_ADXKEY_EntryErrFunc_f1.c](adxenc_0_ADXKEY_EntryErrFunc_f1.c) | File 1 only | `ADXKEY_EntryErrFunc` |
 | [adxenc_0_ADXKEY_Finish.c](adxenc_0_ADXKEY_Finish.c) | Both games | `ADXKEY_Finish` |
@@ -172,6 +173,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxenc_1.c](adxenc_1.c) | Both games | `ADXKEY_EntryErrFunc`, `ADXKEY_CallErrFunc`, `ADXKEY_Init`, `ADXKEY_Finish`, `ADXKEY_GenerateKey` and 2 more |
 | [adxenc_1_scan.c](adxenc_1_scan.c) | Both games | `pflt_calc_gain` |
 | [adxenc_2.c](adxenc_2.c) | Both games | `iirflt_get_delay`, `pflt_put_sig`, `adxsje_get_pcm_data`, `adxsje_calc_rsig`, `adxsje_encode_blk` and 7 more |
+| [adxenc_2_f2.c](adxenc_2_f2.c) | File 2 only | `func_0012D728`, `ADXKEY_EntryErrFunc` |
 | [adxenc_3_f2.c](adxenc_3_f2.c) | File 2 only | `iirflt_init`, `iirflt_destroy`, `ADXSJE_SetExtString` |
 | [adxenc_scan.c](adxenc_scan.c) | Both games | `ADXSJE_Init` |
 | [adxenc_scan2.c](adxenc_scan2.c) | Both games | `adxsje_set_rsig` |
@@ -379,7 +381,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxtsvr.c](adxtsvr.c) | Both games | `adxt_trap_entry_lps`, `adxt_eos_entry`, `adxt_set_outpan`, `adxt_nlp_trap_entry`, `adxt_stat_decinfo` and 9 more |
 | [adxwav.c](adxwav.c) | Both games | `ADX_DecodeInfoWav`, `ADXB_ExecOneWav16`, `ADXB_ExecOneWav8`, `ADXB_ExecOneWav4`, `ADXB_CheckWav` and 1 more |
 | [adxwav_scan.c](adxwav_scan.c) | Both games | `ADXB_DecodeHeaderWav` |
-| [ax_rna_f2.c](ax_rna_f2.c) | File 2 only | `func_00139E28` |
+| [ax_rna_f2.c](ax_rna_f2.c) | File 2 only | `dvci_filesize_lower` |
 | [convjobs.c](convjobs.c) | Both games | `ADXPD_Init`, `ADXPD_Finish`, `ADXPD_Create`, `ADXPD_SetCoef`, `ADXPD_SetDly` and 14 more |
 | [func_00BB5A30_f2.c](func_00BB5A30_f2.c) | File 2 only | `func_0012D4B0` |
 | [func_00BB5A30_1_f2.c](func_00BB5A30_1_f2.c) | File 2 only | `func_0012D4E0` |
@@ -416,6 +418,5 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [ps2rna_tables_f1.c](ps2rna_tables_f1.c) | File 1 only |  |
 | [ps2rna_tables_f2.c](ps2rna_tables_f2.c) | File 2 only |  |
 | [rna_crs_init.c](rna_crs_init.c) | Both games | `RNACRS_Init` |
-| [stubDecode_f2.c](stubDecode_f2.c) | File 2 only | `stubDecode`, `NetISetBufferSize` |
 
 Made by `tools/signs.py`.

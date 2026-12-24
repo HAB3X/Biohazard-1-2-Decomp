@@ -4,13 +4,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_https_cacert user_cert_X509
-#define g_https_certfile cert_file_path
-#define g_https_keyfile key_file_path
-#define g_https_method meth
-#define g_https_mode cert_style
-#define g_https_privkey user_pkey
 #include <stdio.h>
 #include <string.h>
 #include "nethttp/http/scehttp.h"
@@ -22,18 +15,18 @@ void scePrintf(const char *fmt, ...);
 #include "nethttp/sslc-2.1.0/crypto/pem/pem.h"
 #include "nethttp/rcom-1.1.0/sslcert.h"
 
-extern SSL_METHOD *g_https_method;
+extern SSL_METHOD *meth;
 
-extern int g_https_mode;
+extern int cert_style;
 
 /* 2: certificate and key from files, 1: loaded from memory */
-extern char g_https_certfile[256];
+extern char cert_file_path[256];
 
-extern char g_https_keyfile[256];
+extern char key_file_path[256];
 
-extern X509 *g_https_cacert;
+extern X509 *user_cert_X509;
 
-extern EVP_PKEY *g_https_privkey;
+extern EVP_PKEY *user_pkey;
 
 int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *conn, long *out);
 
@@ -87,7 +80,7 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     done = 0;
     /* Step 1. Make the SSL settings record for the chosen protocol version, with the library's workarounds for faulty
        servers switched on. */
-    c->ssl_ctx = SSL_CTX_new(g_https_method);
+    c->ssl_ctx = SSL_CTX_new(meth);
     if (c->ssl_ctx == 0) {
         scePrintf(D_0071AAD8 /* "SSL_CTX_new() failed\n" */);
         ret = -2003;
@@ -96,15 +89,15 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     SSL_CTX_ctrl(c->ssl_ctx, SSL_CTRL_OPTIONS, 0xffff, NULL);
 
     /* Step 2. Give it the game's own certificate, from a file or from memory, if the game has one. */
-    if (g_https_mode == 2 && g_https_certfile[0] != 0) {
-        scePrintf(D_0071AAF0 /* "cert file = %s\n" */, g_https_certfile);
-        if (SSL_CTX_use_certificate_file(c->ssl_ctx, g_https_certfile, 1) == 0) {
+    if (cert_style == 2 && cert_file_path[0] != 0) {
+        scePrintf(D_0071AAF0 /* "cert file = %s\n" */, cert_file_path);
+        if (SSL_CTX_use_certificate_file(c->ssl_ctx, cert_file_path, 1) == 0) {
             scePrintf(D_0071AB00 /* "cert file import failed\n" */);
             ret = -2003;
             goto closeFail;
         }
-    } else if (g_https_mode == 1 && g_https_cacert != 0) {
-        if (SSL_CTX_use_certificate(c->ssl_ctx, g_https_cacert) == 0) {
+    } else if (cert_style == 1 && user_cert_X509 != 0) {
+        if (SSL_CTX_use_certificate(c->ssl_ctx, user_cert_X509) == 0) {
             scePrintf(D_0071AB20 /* "user cert importing failed\n" */);
             ret = -2003;
             goto closeFail;
@@ -112,15 +105,15 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     }
 
     /* Step 3. And the private key that goes with it. */
-    if (g_https_mode == 2 && g_https_keyfile[0] != 0) {
-        scePrintf(D_0071AB40 /* "key file = %s\n" */, g_https_keyfile);
-        if (SSL_CTX_use_PrivateKey_file(c->ssl_ctx, g_https_keyfile, 1) == 0) {
+    if (cert_style == 2 && key_file_path[0] != 0) {
+        scePrintf(D_0071AB40 /* "key file = %s\n" */, key_file_path);
+        if (SSL_CTX_use_PrivateKey_file(c->ssl_ctx, key_file_path, 1) == 0) {
             scePrintf(D_0071AB50 /* "key file import failed\n" */);
             ret = -2003;
             goto closeFail;
         }
-    } else if (g_https_mode == 1 && g_https_privkey != 0) {
-        if (SSL_CTX_use_PrivateKey(c->ssl_ctx, g_https_privkey) == 0) {
+    } else if (cert_style == 1 && user_pkey != 0) {
+        if (SSL_CTX_use_PrivateKey(c->ssl_ctx, user_pkey) == 0) {
             scePrintf(D_0071AB68 /* "user private key importing failed\n" */);
             ret = -2003;
             goto closeFail;

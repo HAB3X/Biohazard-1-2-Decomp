@@ -138,9 +138,9 @@ char E02080843_ADXT_GetErrCode_parameter_error[48] = "E02080843 ADXT_GetErrCode:
 
 char E02080844_ADXT_ClearErrCode_parameter_error[48] = "E02080844 ADXT_ClearErrCode: parameter error";
 
-char D_00223C40[48] = "E02080829 ADXT_GetLpCnt: parameter error";
+char E02080829_ADXT_GetLpCnt_parameter_error[48] = "E02080829 ADXT_GetLpCnt: parameter error";
 
-char D_00223C70[48] = "E02080828 ADXT_SetLpFlg: parameter error";
+char E02080828_ADXT_SetLpFlg_parameter_error[48] = "E02080828 ADXT_SetLpFlg: parameter error";
 
 char E02080833_ADXT_GetInputSj_parameter_error[48] = "E02080833 ADXT_GetInputSj: parameter error";
 

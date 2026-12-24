@@ -7,7 +7,6 @@
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define Copy Copy_kernel_wrapper_candidate_0011D820
 #define kCopy copy_bytes_forward_for_original_exec_argument_service
 #define setup SetSyscall_kernel_wrapper_candidate_0011D860
 
@@ -24,7 +23,7 @@ void _ExecOSD(int argc, char **argv);
 
 extern SyscallEntry SysEntry_exit;
 
-int Copy(void *dst, const void *src, int size);
+int Copy_kernel_wrapper_candidate_0011D820(void *dst, const void *src, int size);
 
 
 /* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
@@ -60,17 +59,17 @@ char *SetArg(const char *filename, int argc, char **argv) {
     /* Step 2. Keep no more words than there is room for. */
     if (argc > EXEC_ARGC_MAX) argc = EXEC_ARGC_MAX;
     /* Step 3. The area starts with a list of addresses, then the texts. Write the name's address, then the name. */
-    Copy(slot, &data, 4);
+    Copy_kernel_wrapper_candidate_0011D820(slot, &data, 4);
     slot++;
     length = strlen(filename) + 1;
-    Copy(data, filename, length);
+    Copy_kernel_wrapper_candidate_0011D820(data, filename, length);
     data += length;
     /* Step 4. Do the same for each word. */
     for (i = 0; i < argc; i++) {
-        Copy(slot, &data, 4);
+        Copy_kernel_wrapper_candidate_0011D820(slot, &data, 4);
         slot++;
         length = strlen(argv[i]) + 1;
-        Copy(data, argv[i], length);
+        Copy_kernel_wrapper_candidate_0011D820(data, argv[i], length);
         data += length;
     }
     return strings;

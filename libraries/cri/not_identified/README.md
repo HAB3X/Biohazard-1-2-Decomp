@@ -22,7 +22,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_00BC0358_f2.c](func_00BC0358_f2.c) | File 2 only | `func_0014FF00` |
 | [func_00BC0358_1_f2.c](func_00BC0358_1_f2.c) | File 2 only | `func_0014FF80` |
 | [func_00BC0390_4_f2.c](func_00BC0390_4_f2.c) | File 2 only | `func_00139D08` |
-| [func_00BC0390_5_f2.c](func_00BC0390_5_f2.c) | File 2 only | `func_00139D38` |
+| [func_00BC0390_5_f2.c](func_00BC0390_5_f2.c) | File 2 only | `dvCiGetDvdLayer` |
 | [func_00BC0390_6_f2.c](func_00BC0390_6_f2.c) | File 2 only | `func_0013C7E0` |
 | [func_00BC0390_7_f2.c](func_00BC0390_7_f2.c) | File 2 only | `func_0013C800` |
 | [func_0015EAC0_f2.c](func_0015EAC0_f2.c) | File 2 only | `MWSFLIB_SetSeekFlg` |
@@ -32,34 +32,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_0016C098_f1.c](func_0016C098_f1.c) | File 1 only | `cvFsDelVolume` |
 | [func_0016C158.c](func_0016C158.c) | Both games | `cvFsGetVolumeInfo` |
 | [func_0016C228.c](func_0016C228.c) | Both games | `cvFsSetDefVol` |
-| [func_0045A998_f2.c](func_0045A998_f2.c) | File 2 only | `func_001640C0` |
-| [func_0045A998_1_f2.c](func_0045A998_1_f2.c) | File 2 only | `func_001640D0` |
-| [func_0045A998_2_f2.c](func_0045A998_2_f2.c) | File 2 only | `func_00166068` |
-| [func_0045A998_3_f2.c](func_0045A998_3_f2.c) | File 2 only | `func_00166070` |
-| [func_0045A998_4_f2.c](func_0045A998_4_f2.c) | File 2 only | `func_00169BB8` |
-| [func_0045A998_5_f2.c](func_0045A998_5_f2.c) | File 2 only | `func_00169BC0` |
-| [func_0045A998_6_f2.c](func_0045A998_6_f2.c) | File 2 only | `func_00169BF0` |
-| [func_0045A998_7_f2.c](func_0045A998_7_f2.c) | File 2 only | `func_0016B668` |
-| [func_0045A998_8_f2.c](func_0045A998_8_f2.c) | File 2 only | `func_0016B670` |
-| [func_0045A998_9_f2.c](func_0045A998_9_f2.c) | File 2 only | `func_0016B678` |
-| [func_0045A998_10_f2.c](func_0045A998_10_f2.c) | File 2 only | `func_0016B680` |
-| [func_0045A998_11_f2.c](func_0045A998_11_f2.c) | File 2 only | `func_0016FB80` |
-| [func_0045A998_12_f2.c](func_0045A998_12_f2.c) | File 2 only | `func_0016FB88` |
-| [func_0045A998_13_f2.c](func_0045A998_13_f2.c) | File 2 only | `func_0016FB90` |
-| [func_0045A998_14_f2.c](func_0045A998_14_f2.c) | File 2 only | `func_0016FB98` |
-| [func_0045A998_15_f2.c](func_0045A998_15_f2.c) | File 2 only | `func_001786E0` |
-| [func_0045A998_16_f2.c](func_0045A998_16_f2.c) | File 2 only | `func_001786E8` |
-| [func_0045A998_17_f2.c](func_0045A998_17_f2.c) | File 2 only | `func_00178938` |
-| [func_0045A998_18_f2.c](func_0045A998_18_f2.c) | File 2 only | `func_00178940` |
-| [func_0045A998_19_f2.c](func_0045A998_19_f2.c) | File 2 only | `func_00178948` |
-| [func_0045A998_20_f2.c](func_0045A998_20_f2.c) | File 2 only | `func_00178950` |
-| [func_0045A998_21_f2.c](func_0045A998_21_f2.c) | File 2 only | `func_00178958` |
-| [func_0045A998_22_f2.c](func_0045A998_22_f2.c) | File 2 only | `func_001789E0` |
-| [func_0045A998_23_f2.c](func_0045A998_23_f2.c) | File 2 only | `func_001789E8` |
-| [func_0045A998_24_f2.c](func_0045A998_24_f2.c) | File 2 only | `func_001789F0` |
-| [func_0045A998_25_f2.c](func_0045A998_25_f2.c) | File 2 only | `func_00178BA8` |
-| [func_0045A998_26_f2.c](func_0045A998_26_f2.c) | File 2 only | `func_00178BB0` |
-| [func_0045A998_27_f2.c](func_0045A998_27_f2.c) | File 2 only | `func_00178BB8` |
 | [func_00100B60.c](func_00100B60.c) | Both games | `__initialize_cpp_rts` |
 | [func_00140A40_f2.c](func_00140A40_f2.c) | File 2 only | `SJRMT_PutChunk` |
 | [func_00171D40.c](func_00171D40.c) | Both games | `htCiSetRootDir` |
@@ -165,6 +137,5 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [sfadx_scan2.c](sfadx_scan2.c) | Both games | `sfadxt_HeadDecCallBack`, `sfadxt_GetTermSrc`, `sfadxt_GetTermDst`, `sfadxt_SetTermDst`, `sfadxt_DoPause` and 1 more |
 | [sfadx_scan3.c](sfadx_scan3.c) | Both games | `sfadxt_ExecServerSub` |
 | [sfadx_scan4.c](sfadx_scan4.c) | Both games | `sfadxt_SupplyData`, `sfadxt_ChkTermFlg`, `sfadxt_InitInf`, `SFADXT_Destroy`, `SFADXT_Create` |
-| [stubDecode_f2.c](stubDecode_f2.c) | File 2 only | `stubDecode`, `NetISetBufferSize` |
 
 Made by `tools/signs.py`.

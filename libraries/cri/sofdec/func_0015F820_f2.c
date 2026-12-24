@@ -5,7 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define MWSFD_GetAdxtHn func_0015FCA0
-#define mwPlyGetAdxtHn func_0015F820
 #define NULL ((void *)0)
 
 typedef int Sint32;

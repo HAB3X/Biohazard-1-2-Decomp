@@ -50,7 +50,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Viewer_TakeRootDelta` | As GAME's consume_model_root_translation_delta: the root bone's motion since last frame into R(o)[0-2] |
 | `save_track_pose_for_blend` | As GAME's Char_CopyMotionTrackBones: copies the track's live bones into the saved set that blend_motion_track mixes from |
 | `Viewer_Start` | Starts the viewer: all 1 only resets it; else its choices, models (gCharacterModelSlots), characters (gPlayers) and the first file |
-| `func_00549650` | Sets up the viewer's lights: the second light set, fog and colours, light mode 2 |
+| `Viewer_SetUpLights` | Sets up the viewer's lights: the second light set, the fog and the colours, light mode 2 |
 | `place_viewer_characters` | Sets up the Collection viewer's characters (gCollectionWork's objs): all of them, or only the first (the rest hidden), standing at their places of row unk3E - ... |
 | `format_motion_file_name` | The picked motion file's name (into name) by unkDB |
 | `pick_motion_file_kind` | Picks unkDB (which motion file) from unkD2 and unkD3 and hands it to format_motion_file_name |

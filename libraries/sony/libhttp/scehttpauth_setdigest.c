@@ -7,8 +7,6 @@
 /* the donor headers' and sources' names for these */
 #define digestAlg D_00715198
 #define digestQop D_007151A0
-#define digest_ha1 digest_skey
-#define http_md5_hex digest_entity
 #include <stdio.h>
 #include <string.h>
 #include "nethttp/http/scehttp.h"
@@ -16,9 +14,9 @@
 #include "http/scebase64.h"
 #define HTTP_SET_ERR(c, e) do { HTTP_SET_ERROR(c, e); } while (0)
 
-int digest_ha1(struct sceHTTPDigest *au, char *out);
+int digest_skey(struct sceHTTPDigest *au, char *out);
 
-int http_md5_hex(const void *data, unsigned int len, char *out);
+int digest_entity(const void *data, unsigned int len, char *out);
 
 int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, int flags);
 
@@ -26,9 +24,6 @@ extern const char *digestAlg[2];
 
 extern const char *digestQop[2];
 
-/* Appends an "Authorization: Digest ..." header (or Proxy-Authorization)
-   built from au to the request headers. Returns 0, or -1 with client_error
-   set. */
 extern char D_0071A740[];
 
 extern char D_0071A758[];
@@ -148,9 +143,9 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
 
     /* Step 4. Work out the answer: the password half, the body's fingerprint when the form vouches for the body, then
        the final fingerprint. */
-    digest_ha1(au, ha1);
+    digest_skey(au, ha1);
     if (au->qop == 2) {
-        http_md5_hex(au->entity, au->entity_len, ha2);
+        digest_entity(au->entity, au->entity_len, ha2);
     }
     if (digest_response(au, ha1, ha2, resp, 0) != 0) {
         HTTP_SET_ERR(conn, SCE_HTTP_ERR_INVALID);

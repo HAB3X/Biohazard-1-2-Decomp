@@ -3,7 +3,6 @@
 /* main: Sony and C runtime library code (libkernl).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define iSyncDCache func_00114C58
 
 extern void _sceSDC(int, int);
 

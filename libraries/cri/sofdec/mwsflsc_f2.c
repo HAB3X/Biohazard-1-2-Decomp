@@ -4,9 +4,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define MWSFLSC_GetStat func_001626B8
-#define MWSFLSC_GetStmRdSct func_00162718
-#define MWSFLSC_GetStmStat func_00162700
 #include "cri/mwply.h"
 #include "cri/lsc.h"
 

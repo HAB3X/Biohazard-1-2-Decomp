@@ -7,7 +7,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define close func_001149C8
 #include "libc/newlib.h"
 #undef errno
 

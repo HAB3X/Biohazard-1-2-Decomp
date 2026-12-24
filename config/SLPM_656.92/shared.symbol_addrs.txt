@@ -32,6 +32,7 @@ sceCdBreak = 0x00101BA0; // type:func
 sceCdMmode = 0x00101C58; // type:func
 sceCdReadClock = 0x00101D28; // type:func
 test_VU0_status_nibble_is_one = 0x00101E20; // type:func
+// src: BEHAVIOUR libdev's VU0 reset: it sets VU0's reset switch (vi28 bit 1, the PS2 manual's RS0), as sceDevVu1Reset does for VU1
 sceDevVu0Reset = 0x00101E38; // type:func
 read_VU_control_vi28_bit_two = 0x00101F60; // type:func
 read_VU_control_vi28_bit_three = 0x00101F70; // type:func

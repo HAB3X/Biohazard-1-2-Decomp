@@ -3,8 +3,6 @@
 /* main: Sony and C runtime library code (usbkb).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SetResult_SetLEDMode func_001DD170
-#define SetResult_SetLEDStatus func_001DD150
 
 extern unsigned char SDATA[]; /* the request sent to the keyboard driver */
 extern unsigned char RDATA[]; /* its answer */

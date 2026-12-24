@@ -6,7 +6,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define __ps2_klibinfo__ D_001F0320
-#define _lfwildcard D_001F0404
 #include "sdk/sif.h"
 #include "sdk/libkernl.h"
 #include "cri/string_2.h"

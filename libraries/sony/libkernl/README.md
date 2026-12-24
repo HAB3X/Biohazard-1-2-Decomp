@@ -93,7 +93,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [libkernl_115448.c](libkernl_115448.c) | Both games | `sceSifResetIop` |
 | [libkernl_116508.c](libkernl_116508.c) | Both games | `PatchIsNeeded`, `InitExecPS2` |
 | [libkernl_116928.c](libkernl_116928.c) | Both games | `InitAlarm` |
-| [libkernl_00310048.c](libkernl_00310048.c) | Both games | `func_00310670`, `func_003107e8`, `func_00310890`, `func_00310900` |
+| [libkernl_00310048.c](libkernl_00310048.c) | Both games | `func_00310670`, `TimerBusClock2USec`, `func_00310890`, `func_00310900` |
 | [sifcmd_0__change_addr.c](sifcmd_0__change_addr.c) | Both games | `_change_addr` |
 | [sifcmd_0__sceSifSendCmd.c](sifcmd_0__sceSifSendCmd.c) | Both games | `_sceSifSendCmd` |
 | [sifcmd_0__set_sreg.c](sifcmd_0__set_sreg.c) | Both games | `_set_sreg` |

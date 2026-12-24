@@ -193,8 +193,8 @@ s32 restore_channel_level_and_unpause(s32 a);
 void set_session_byte_3243CD(void);
 
 #ifdef VERSION_F2
-s8 func_350660(s32 n);          /* get_hits_per_100_shots */
-u8 func_350B80(s32 n);          /* get_count_per_shot */
+s8 func_350660(s32 n);          /* Records_GetClearRate */
+u8 func_350B80(s32 n);          /* Records_GetAverageVirusPercent */
 extern char *gPrizePictureFiles[68];
 extern UiDef gSaveFileFrames[5];     /* a save file's frame, per kind */
 extern UiDef gWheelPictures[];

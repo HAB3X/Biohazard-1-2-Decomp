@@ -6,8 +6,6 @@
    (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define adxstmf_nrml_num D_00200EA4
-#define adxstmf_nrml_ofst D_00200EA0
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
 extern int adxstmf_nrml_ofst;

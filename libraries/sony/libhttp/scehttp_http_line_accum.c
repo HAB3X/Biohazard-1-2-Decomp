@@ -5,8 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define http_crlf crlf
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -15,7 +13,7 @@
 #include <unistd.h>
 #include "nethttp/http/scehttp.h"
 
-extern const char http_crlf[3];
+extern const char crlf[3];
 
 /* Takes one line out of received data and adds it to the line being built. A line ends at a carriage return and line
    feed together, or at a line feed alone. In: `pbuf`, the line so far (0 to start one); `len`, its length; `data`,
@@ -34,7 +32,7 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
     int start = len;
 
     /* The line's end was split across two receives: this data starts with the line feed. */
-    if (*pbuf != 0 && cont != 0 && data[0] == http_crlf[1]) {
+    if (*pbuf != 0 && cont != 0 && data[0] == crlf[1]) {
         *consumed = 1;
         len--;
         goto grow;
@@ -43,12 +41,12 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
     /* Look for the line's end in the data. */
     end = data + datalen;
     for (p = data; p < end; p++) {
-        if (*p == http_crlf[0]) {
-            if (p + 1 < end && p[1] == http_crlf[1]) {
+        if (*p == crlf[0]) {
+            if (p + 1 < end && p[1] == crlf[1]) {
                 *consumed = p + 2 - data;
                 goto grow;
             }
-        } else if (*p == http_crlf[1]) {
+        } else if (*p == crlf[1]) {
             *consumed = p + 1 - data;
             goto grow;
         }

@@ -1,0 +1,14 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* FILE 2 ONLY | libraries > cri > sofdec > mwstm_0_MWSTM_Init_f2.c */
+/* CRI movie player (Sofdec), File 2 only: an empty step of one of its parts.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
+
+/* File 2's copy of MWSTM_Init (File 1's is at 0x00164140): the "Init" step of CRI's middleware stream reader (in
+   other parts this step starts the part up). Here it does nothing and answers 0 (done).
+   Games: File 2 only.
+   Versions: Japanese. */
+// src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)
+int MWSTM_Init(void) {
+    return 0;
+}

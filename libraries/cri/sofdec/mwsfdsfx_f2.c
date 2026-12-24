@@ -4,7 +4,6 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdsfx.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define mwPlyFxSetZclip func_00161A40
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 void SFX_SetZclip(void *sfx, float z_near, float z_far);

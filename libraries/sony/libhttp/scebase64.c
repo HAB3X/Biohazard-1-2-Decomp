@@ -5,12 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_base64DecodeTable char2index
-#define g_base64Table b64str
 #include "http/scebase64.h"
 
-extern const char *g_base64Table;
+extern const char *b64str;
 
 /* Turns bytes into base64 text: a way of writing any data with only letters, digits, "+" and "/", four characters for
    every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`, where to
@@ -27,12 +24,12 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     while (len >= 3) {
         chunk = (src[0] << 16) | (src[1] << 8) | src[2];
 
-        dst[0] = g_base64Table[(unsigned int)chunk >> 18];
-        dst[1] = g_base64Table[(chunk >> 12) & 0x3f];
-        dst[2] = g_base64Table[(chunk >> 6) & 0x3f];
+        dst[0] = b64str[(unsigned int)chunk >> 18];
+        dst[1] = b64str[(chunk >> 12) & 0x3f];
+        dst[2] = b64str[(chunk >> 6) & 0x3f];
         src += 3;
         len -= 3;
-        dst[3] = g_base64Table[chunk & 0x3f];
+        dst[3] = b64str[chunk & 0x3f];
         dst += 4;
     }
 
@@ -45,10 +42,10 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
         chunk |= src[1] << 8;
     }
     if (len > 0) {
-        dst[0] = g_base64Table[(chunk >> 18) & 0x3f];
-        dst[1] = g_base64Table[(chunk >> 12) & 0x3f];
+        dst[0] = b64str[(chunk >> 18) & 0x3f];
+        dst[1] = b64str[(chunk >> 12) & 0x3f];
         if (!one) {
-            dst[2] = g_base64Table[(chunk >> 6) & 0x3f];
+            dst[2] = b64str[(chunk >> 6) & 0x3f];
         } else {
             dst[2] = '=';
         }
@@ -59,7 +56,7 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     return dst - dstStart;
 }
 
-signed char g_base64DecodeTable[256] = {
+signed char char2index[256] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 62, -1, -1, -1, 63,
@@ -98,22 +95,22 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
     /* Step 1. Each group of four characters, but the last, becomes three bytes. Each character is looked up for its
        six bits; a character not in the table is an error. */
     while (len >= 5) {
-        b = g_base64DecodeTable[p[0]];
+        b = char2index[p[0]];
         if (b == -1) {
             return -1;
         }
         chunk = b << 18;
-        b = g_base64DecodeTable[p[1]];
+        b = char2index[p[1]];
         if (b == -1) {
             return -1;
         }
         chunk |= b << 12;
-        b = g_base64DecodeTable[p[2]];
+        b = char2index[p[2]];
         if (b == -1) {
             return -1;
         }
         chunk |= b << 6;
-        b = g_base64DecodeTable[p[3]];
+        b = char2index[p[3]];
         if (b == -1) {
             return -1;
         }
@@ -136,12 +133,12 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
         return -1;
     }
 
-    b = g_base64DecodeTable[p[0]];
+    b = char2index[p[0]];
     if (b == -1) {
         return -1;
     }
     chunk = b << 18;
-    b = g_base64DecodeTable[p[1]];
+    b = char2index[p[1]];
     if (b == -1) {
         return -1;
     }
@@ -153,13 +150,13 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
         }
         outLen += 1;
     } else {
-        b = g_base64DecodeTable[p[2]];
+        b = char2index[p[2]];
         if (b == -1) {
             return -1;
         }
         chunk |= b << 6;
         if (p[3] != '=') {
-            b = g_base64DecodeTable[p[3]];
+            b = char2index[p[3]];
             if (b == -1) {
                 return -1;
             }

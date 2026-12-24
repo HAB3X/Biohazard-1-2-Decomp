@@ -72,7 +72,7 @@ run_select_step_15F2 = 0x00559050; // type:func guess
 // src: BEHAVIOUR SUBMAIN's function (submain.shared.symbol_addrs.txt), called by run_select_state_machineF2
 Movie_StartSelectLoop = 0x0034DB10; // type:func
 // src: BEHAVIOUR SUBMAIN's function (submain.symbol_addrs.txt, a guess there), called by fill_play_summary_menu
-get_count_percents = 0x00350920; // type:func guess
+Records_GetCharacterPercents = 0x00350920; // type:func guess
 // src: BEHAVIOUR SUBMAIN's function (submain.symbol_addrs.txt, a guess there), called by fill_play_summary_menu
 get_shot_tally_percents = 0x00350770; // type:func guess
 // src: BEHAVIOUR plays ending movie n after starting its sound (blind reading round 3)
@@ -205,3 +205,5 @@ gShopMovieScenes = 0x00567F00; // guess
 Shop_GroupMovies = 0x0054C2F0; // type:func guess
 Shop_DrawList = 0x0054B2A0; // type:func guess
 Shop_DrawGrowingBox = 0x0054BC60; // type:func guess
+CollectionPicture_AddDrawPacket = 0x00546870; // type:func guess
+Viewer_SetUpLights = 0x00549650; // type:func guess

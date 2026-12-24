@@ -9,17 +9,6 @@
    text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXSJD_GetFmtBps func_0012D6D8
-#define ADXT_GetFmtBps func_001322A8
-#define ADXT_GetHdrLen func_00132258
-#define E02080818_ADXT_GetDecNumSmpl_parameter_error D_00223D98
-#define E02080821_ADXT_GetFmtBps_parameter_error D_002238D8
-#define E02080822_ADXT_GetHdrLen_parameter_error D_002238A8
-#define E02080824_ADXT_GetOutVol_parameter_error D_00223A28
-#define E02080828_ADXT_SetLpFlg_parameter_error D_00223C70
-#define E02080829_ADXT_GetLpCnt_parameter_error D_00223C40
-#define E02080860_ADXT_SetKeyString_parameter_error D_00223DC8
-#define E02080871_ADXT_GetOutBalance_parameter_error D_002239C8
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxt.h"

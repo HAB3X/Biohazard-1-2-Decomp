@@ -7,7 +7,6 @@
    into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXSJD_GetFmtBps func_0012D6D8
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
 int ADXB_GetFmtBps(AdxbObj *adxb);

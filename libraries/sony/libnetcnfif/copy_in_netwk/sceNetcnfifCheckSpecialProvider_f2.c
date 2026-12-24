@@ -9,7 +9,6 @@
 #define D_0048B370 _f_no_decode
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
-#define sceNetcnfifCheckSpecialProvider func_005C6278
 char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
 typedef struct { int x0; int x4; int x8; int xC; char name[0x100]; char name2[0x100]; char name3[0x100]; } McArg;

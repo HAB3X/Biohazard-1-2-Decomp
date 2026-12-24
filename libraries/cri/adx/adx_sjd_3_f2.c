@@ -10,9 +10,6 @@
    AC-3 for surround sound).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXB_GetBlkSmpl func_00124BA8
-#define ADXB_GetSfreq func_00124B30
-#define ADXB_SetAc3InSj func_00122B00
 #define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
 #include "cri/adx_bahx.h"
 #include "cri/adx_bsc.h"

@@ -4,14 +4,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define g_urlCharClass enlen
 #include "http/scehttp_2.h"
 #include "http/sceurl.h"
 
 int url_encoded_len(const unsigned char *s);
 
-extern char g_urlCharClass[256];
+extern char enlen[256];
 
 /* clang-format on */
 
@@ -25,7 +23,7 @@ int url_encoded_len(const unsigned char *s) {
 
     if (*s != 0) {
         do {
-            len += g_urlCharClass[*s];
+            len += enlen[*s];
             s++;
         } while (*s != 0);
     }

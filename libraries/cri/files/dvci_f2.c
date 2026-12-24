@@ -8,7 +8,6 @@
    Games: File 2 only. Versions: Japanese. */
 
 #define dvCiExecHndl dvci_update_handle_from_request_state
-#define dvg_ci_obj D_00203260
 #include "cri/common_11.h"
 #include "cri/cri_srd_2.h"
 #include "cri/dvci_sub.h"

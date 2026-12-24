@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | menus > title screen > objmot_f2.c */
-/* File 2's own demo copies of character code (GAME.BIN's object and character movement, SUBMAIN.BIN's ingame.c
-   and skel.c): functions with no File 1 twin, written from those and pointed at File 2's own callees and data. */
+/* File 2's COLLECTION 3D viewer: the screen that shows the characters and other models you have unlocked, turning them
+   and playing their motions. Its code is File 2's own copy of character code from GAME.BIN (motions and movement) and
+   SUBMAIN.BIN (ingame.c and skel.c), pointed at this program's own data; "As GAME's X" in an opening names the function
+   it copies. A motion track is one motion playing on a character; tracks can blend into each other.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "object.h"
@@ -34,7 +38,8 @@ void set_motion_tracks_to_loop(DrawObjFull *o);
 
 /* Makes every motion track of o loop when it reaches its end: sets the loop flag (byte 0xC of the track, in both
    banks, 0x1F0 and 0x370) to 1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_motion_tracks_to_loop(DrawObjFull *o) {
     u32 i;
 
@@ -47,7 +52,8 @@ void set_motion_tracks_to_loop(DrawObjFull *o) {
 /* A character's motion track (0x20 bytes from 0x1E4). */
 
 /* As GAME's Actor_AdvanceTrackFrame: moves a motion track on by speed frames.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 advance_motion_track(ActorMotionTrack *l, f32 speed) {
     f32 over;
 
@@ -116,7 +122,8 @@ u8 blend_motion_track(DrawObjFull *o, u16 layer);
 void Viewer_TakeRootDelta(DrawObjFull *o, ModelMotion *a);
 
 /* match: x itself. Reading a value through it makes MW load that operand first (the original's order).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline f32 Value(f32 x) {
     return x;
 }
@@ -126,7 +133,8 @@ void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
 /* As GAME's blend_actor_motion_track: mixes track's blend in (and, on track 0, the root's place, from the saved
    place
    while 0x10 is set) and counts its frames down. Returns the frames left (0 when not blending).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 blend_motion_track(DrawObjFull *o, u16 layer) {
     void **m;
     ActorMotionTrack *l;
@@ -172,7 +180,8 @@ u8 blend_motion_track(DrawObjFull *o, u16 layer) {
 
 /* As GAME's advance_track_and_extract_motion; in File 2's demo, a motion running past
    its end while the demo work's 0xD5 is set also puts the character back at its starting place.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 step_motion_track(DrawObjFull *o, u16 layer, f32 speed) {
     f32 end;
     ModelMotion **m;
@@ -227,7 +236,8 @@ s32 step_motion_track(DrawObjFull *o, u16 layer, f32 speed) {
 
 /* As GAME's Actor_AdvanceMotionTracks, without its first call: advances o's motion tracks by speed
    (track 0 last).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 step_motion_tracks(DrawObjFull *o, f32 speed) {
     s8 i;
     s8 r;
@@ -256,7 +266,8 @@ s8 step_motion_tracks(DrawObjFull *o, f32 speed) {
 }
 
 /* As GAME's consume_model_root_translation_delta: the root bone's motion since last frame into R(o)[0-2].
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_TakeRootDelta(DrawObjFull *o, ModelMotion *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
     R(o)[1] = a->root->delta.y - R(o)[10];
@@ -272,7 +283,8 @@ void Viewer_TakeRootDelta(DrawObjFull *o, ModelMotion *a) {
 /* As GAME's Char_CopyMotionTrackBones: copies the track's live bones into
    the saved set that blend_motion_track mixes from. start_track_motion calls it just before a blended motion starts.
    match: needs `optimization_level 4` to reproduce the original's code.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void save_track_pose_for_blend(DrawObjFull *o, u16 layer) {
     u8 i;
     Slot1468 *m;
@@ -350,7 +362,8 @@ s32 load_motion_file(void);
 
 /* Starts the viewer: all 1 only resets it; else its choices, models (gCharacterModelSlots), characters
    (gPlayers) and the first file.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_Start(s32 all) {
     s32 i;
     DrawObjFull *o;
@@ -362,7 +375,7 @@ void Viewer_Start(s32 all) {
             NodeBlocks_Reset();
             Materials_Clear();
             Camera_SetDefaults();
-            func_00549650();
+            Viewer_SetUpLights();
             for (o = gCollectionWork->objs, i = 0; i < 8; i++, o++) {
                 o->rot[1] = 0;
             }
@@ -395,7 +408,7 @@ void Viewer_Start(s32 all) {
             NodeBlocks_Reset();
             Materials_Clear();
             Camera_SetDefaults();
-            func_00549650();
+            Viewer_SetUpLights();
             gCollectionWork->objs = (DrawObjFull *)gPlayers;
             memset(gCollectionWork->objs, 0, 0x8800);
             place_viewer_characters(all);
@@ -404,9 +417,10 @@ void Viewer_Start(s32 all) {
     }
 }
 
-/* Sets up the viewer's lights: the second light set, fog and colours, light mode 2.
-   File 2 only. */
-void func_00549650(void) {
+/* Sets up the viewer's lights: the second light set, the fog and the colours, light mode 2. Runs when the viewer opens.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Viewer_SetUpLights(void) {
     gSceneLights.b[0].w[7] = 0;
     gSceneLights.b[0].w[6] = 0;
     gSceneLights.b[0].w[3] = 0.5f;
@@ -496,7 +510,8 @@ void func_00549650(void) {
 
 /* Sets up the Collection viewer's characters (gCollectionWork's objs): all of them, or only the first
    (the rest hidden), standing at their places of row unk3E - 1 (D_00568730's x, D_005687A0's z).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void place_viewer_characters(s32 all) {
     DrawObjFull *o = gCollectionWork->objs;
     s32 n = gCollectionWork->unk3E;
@@ -545,7 +560,8 @@ void place_viewer_characters(s32 all) {
 }
 
 /* The picked motion file's name (into name) by unkDB.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void format_motion_file_name(s32 k) {
     char *name = gCollectionWork->name;
 
@@ -589,7 +605,8 @@ void format_motion_file_name(s32 k) {
 }
 
 /* Picks unkDB (which motion file) from unkD2 and unkD3 and hands it to format_motion_file_name.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void pick_motion_file_kind(void) {
     CollectionWork *w;
 
@@ -653,7 +670,8 @@ void pick_motion_file_kind(void) {
 
 /* Loads the picked motion file and gives the first five characters its motions and (by unkDB) its
    roster; 1 once it is in.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 load_motion_file(void) {
     DrawObjFull *o;
     s32 size;
@@ -935,7 +953,8 @@ void Viewer_StepMotion(s32 d, DrawObjFull *o);
 
 /* Gives a viewer character the picked model (unkA9: its costume and file, 0xFF the kind's own), its
    size, slot and render states, then its first motion; -1 for the kinds with unkD2 set.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Viewer_SetUpCharacter(DrawObjFull *o) {
     ViewSize *e;
     Slot1468 *m;
@@ -1001,7 +1020,8 @@ s32 Viewer_SetUpCharacter(DrawObjFull *o) {
 }
 
 /* Raises a value to low when it is below it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void ClampLow(f32 *v, f32 low) {
     if (*v < low) {
         *v = low;
@@ -1009,7 +1029,8 @@ static inline void ClampLow(f32 *v, f32 low) {
 }
 
 /* Lowers a value to high when it is above it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void ClampHigh(f32 *v, f32 high) {
     if (!(*v <= high)) {
         *v = high;
@@ -1017,7 +1038,8 @@ static inline void ClampHigh(f32 *v, f32 high) {
 }
 
 /* The viewer's camera: the stick moves in and out, the held buttons shift it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_UpdateCamera(void) {
     if (gCollectionWork->stick & 1) {
         gCollectionWork->dist -= 2.0f;
@@ -1046,7 +1068,8 @@ void Viewer_UpdateCamera(void) {
 }
 
 /* Resets a viewer's character: its draw flags, status and the camera, then its first step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_ResetCharacter(DrawObjFull *o) {
     o->collMask = 0x1FFFF;
     *(s32 *)o->unk194 = 0;
@@ -1073,7 +1096,8 @@ void Viewer_ResetCharacter(DrawObjFull *o) {
 }
 
 /* A viewer character's frame: keeps where it was, then its step and update_viewer_matrix.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void update_viewer_character(DrawObjFull *o) {
     *(Vec3f *)o->prevPos = *(Vec3f *)o->pos;
     *(ObjmotAngles4 *)o->prevRot = *(ObjmotAngles4 *)&o->rot[0];
@@ -1085,7 +1109,8 @@ void update_viewer_character(DrawObjFull *o) {
 
 /* The character's step (act[2]): the first starts motion 0x64, the next (0x63) plays it on unless
    flag 0x37 is set or unkCC holds it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void step_viewer_character(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -1111,7 +1136,8 @@ void step_viewer_character(DrawObjFull *o) {
 typedef u8 PassBlock[8][0x2000];
 
 /* Draws the viewer's characters (the drawing callback).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_DrawCharacters(void) {
     f32 pos[4];
     DrawObjFull *o;
@@ -1140,7 +1166,8 @@ void Viewer_DrawCharacters(void) {
 
 /* Draws o's shown model parts (as SUBMAIN's Model_DrawParts, without its sorted and env parts);
    a, b and color aren't used.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_viewer_model_parts(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color) {
     Mat44 m;
     s32 i;
@@ -1184,7 +1211,8 @@ void draw_viewer_model_parts(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color)
 void lift_viewer_root(DrawObjFull *o);
 
 /* As SUBMAIN's Model_GetSkinWorkArea, with the current pass in the demo work.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 get_viewer_skin_work_area(u8 n) {
     n = n == 0xFF ? (u8)gCollectionWork->drawPass : n;
     if (n >= 8) {
@@ -1194,7 +1222,8 @@ s32 get_viewer_skin_work_area(u8 n) {
 }
 
 /* As SUBMAIN's Character_PoseSkeleton, also keeping the position at 0x80.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_PoseSkeleton(DrawObjFull *o) {
     if (o->active != 0) {
         o->unk80[0] = o->pos[0];
@@ -1208,7 +1237,8 @@ void Viewer_PoseSkeleton(DrawObjFull *o) {
 
 /* As GAME's Char_UpdateMatrix, without its pose call: the character's world matrix (at 0x50) from its angles
    and position, with the frame's pushes applied.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void update_viewer_matrix(DrawObjFull *o) {
     f32 d[4];
     f32 z[4];
@@ -1240,7 +1270,8 @@ void update_viewer_matrix(DrawObjFull *o) {
 
 /* Moves a viewer character's root up while its bone 21 is above it (by its model's height, or
    `gravity` alone for type 2).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void lift_viewer_root(DrawObjFull *o) {
     ModelMotion *a = (ModelMotion *)((u8 *)o->model + 0x820);
     FlBone *b = ((FlBone **)a)[21];
@@ -1273,7 +1304,8 @@ void lift_viewer_root(DrawObjFull *o) {
 
 /* Steps the viewer's motion by d (100 steps become one) to the next one o has tracks for; past either end
    twice, the motion is cleared.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Viewer_StepMotion(s32 d, DrawObjFull *o) {
     s16 all;
     s16 i;
@@ -1331,7 +1363,8 @@ clear:
 
 /* Puts the viewer's eye dist away from D_00568730 (level with it) and points the camera
    (gCameraPos, gCameraTarget) from there.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void aim_viewer_camera(void) {
     f32 d[3];
     f32 *y = &d[1];
@@ -1361,7 +1394,8 @@ void aim_viewer_camera(void) {
 }
 
 /* As SUBMAIN's skeleton scaling, when the model has its first block.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void scale_viewer_first_block(DrawObjFull *o) {
     u8 *block = ((Slot1468 *)o->model)->blockTable;
 
@@ -1395,7 +1429,8 @@ void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
    match: the layer's address and the index-table read (the 0x7D0 entries behind ids) are written as byte-address sums
    so the
    operands join in the original's order; the type test is a switch.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 start_track_motion(DrawObjFull *o, ObjmotMotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend) {
     ActorMotionTrack *l = (ActorMotionTrack *)((s32)o + ((u32)layer << 5) + 0x1E4);
     ModelMotion *a = *(ModelMotion **)o->model;
@@ -1490,7 +1525,8 @@ s32 start_track_motion(DrawObjFull *o, ObjmotMotionSet *ms, s32 motion, u16 laye
 }
 
 /* Starts motion on o's tracks from its first motion set (two tracks for kinds 3 and 4).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_track_motions(DrawObjFull *o, s32 motion, f32 start, f32 blend) {
     u32 i;
     u32 n;

@@ -1,0 +1,15 @@
+// cc: ee-gcc2.96 -O2 -G0
+/* FILE 2 ONLY | libraries > cri > sofdec > sfuo_0_SFUO_Start_f2.c */
+/* CRI movie player (Sofdec), File 2 only: an empty step of one of its parts.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
+
+/* File 2's copy of SFUO_Start (File 1's is at 0x001789C8): the "Start" step of the movie player's user-data
+   output (in other parts this step starts it). Here it does nothing and answers 0 (done). The movie player calls it
+   through the part's table of steps while a movie plays.
+   Games: File 2 only.
+   Versions: Japanese. */
+// src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)
+int SFUO_Start(void) {
+    return 0;
+}

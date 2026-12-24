@@ -4,11 +4,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFD_EntrySeek func_00174368
-#define SFD_IsHeadAnalyEnd func_00174480
-#define SFD_IsSeekAble func_00174808
-#define SFD_SetByteRate func_00174D10
-#define SFD_SetFileSize func_00174C18
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running);

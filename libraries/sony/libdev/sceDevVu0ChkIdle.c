@@ -4,14 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a vector unit (VU0, VU1) is one of two small maths processors beside the main one; a VIF is the
+   unit in front of each that unpacks the data sent to it; its line of waiting data (FIFO) holds 16-byte pieces.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sceDevVu0ChkIdle func_00102350
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
-/* Says whether either vector unit (the two maths co-processors) is in the middle of a program. Out: 1 when one is
-   running, 0 when both are idle.
+/* Says whether either vector unit is in the middle of a program. Out: 1 when one is running, 0 when both are idle
+   (the opposite of what "ChkIdle", KFIV's name, suggests).
    Games: Both games.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVu0ChkIdle.c sceDevVu0ChkIdle

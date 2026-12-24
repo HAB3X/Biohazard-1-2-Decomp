@@ -10,10 +10,10 @@
 #ifdef VERSION_F2
 /* A block's records for one stage; the arrays of four are by difficulty (Results_AddToSystemSave fills them). */
 typedef struct {
-    u16 shots[4];           /* 0x00: one more each game */
-    u16 hits[4];            /* 0x08: one more each game cleared */
+    u16 plays[4];           /* 0x00: games played (one more each game) */
+    u16 clears[4];          /* 0x08: games cleared (one more each clear) */
     u32 bestTime[4];        /* 0x10: the fewest frames a clear took (0: none yet) */
-    u32 bestScore[4];       /* 0x20 */
+    u32 bestScore[4];       /* 0x20: the highest score */
     u16 clearsAs[8][4];     /* 0x30: clears by the player's character */
     u16 unk70[4];           /* 0x70: clears by a player whose unkBB4 is set */
     u8 unk78[8];
@@ -28,11 +28,11 @@ typedef struct {
     u32 unk4;               /* 0x004: the records' first word added each game */
     StageRecords stage[0x10];   /* 0x008 */
     u32 unk908[8];          /* 0x908: the records' slot tallies added each game */
-    u32 unk928;             /* 0x928: the player's virus percent added each game */
+    u32 virusPercentSum;    /* 0x928: the player's virus percent added each game */
     u32 unk92C[4];          /* 0x92C */
     u16 unk93C[6];          /* 0x93C */
     s32 cleared[2];         /* 0x948: a bit per stage cleared */
-    u16 unk950[9];          /* 0x950: games by the player's character; [8] by a player whose unkBB4 is set */
+    u16 gamesAs[9];         /* 0x950: games by the player's character; [8] by a player whose unkBB4 is set */
     u8 unk962[0x964 - 0x962];
 } PlayerBlock;              /* 0x964 */
 
@@ -121,7 +121,7 @@ typedef SystemSaveF1 SystemSave;
 
 extern SystemSave gSystemSave;
 #ifdef VERSION_F2
-void func_003512D0(SystemSave *save);  /* (SUBMAIN) called with the save after a game's results are added */
+void Unlocks_CheckAll(SystemSave *save);  /* (SUBMAIN) called with the save after a game's results are added */
 #endif
 
 /* v held between 0 and 100. */

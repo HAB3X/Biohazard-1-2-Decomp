@@ -9,9 +9,6 @@
 
 #define D_004F85C8 cd_base
 #define D_004F8640 sif_buffer
-#define sceDbcGetDeviceStatus func_00188FA0
-#define sceDbcInitSocket func_00188EC0
-#define sceDbcResetSocket func_00188F30
 #include "sdk/libdbc/sif_rpc_types.h"
 #define DBC_RPC_SIZE     0x280
 

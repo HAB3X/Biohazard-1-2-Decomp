@@ -4,9 +4,6 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mps.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFMPS_AddRead func_0016B6E8
-#define SFMPS_Finish func_00169DD8
-#define SFMPV_ExecServer func_0016BFF0
 
 typedef struct SfdHandle SfdHandle;
 

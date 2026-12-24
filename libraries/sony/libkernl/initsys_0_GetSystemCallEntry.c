@@ -8,13 +8,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define Copy Copy_kernel_wrapper_candidate_0011D468
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 
 extern int *_SyscallEntry;
 
-int Copy(void *dst, void *src, int size);
+int Copy_kernel_wrapper_candidate_0011D468(void *dst, void *src, int size);
 
 /* Reads, from the console's built-in program, the address of the routine that handles one of its numbered requests.
    The start-up repairs use it. In: `number`, the request. Out: the routine's address.
@@ -23,6 +22,6 @@ int Copy(void *dst, void *src, int size);
 // src: DW4 src/sony/libkernl/initsys.c GetSystemCallEntry
 void *GetSystemCallEntry(int number)  {
     void *entry;
-    Copy(&entry, _SyscallEntry + number, 4);
+    Copy_kernel_wrapper_candidate_0011D468(&entry, _SyscallEntry + number, 4);
     return entry;
 }

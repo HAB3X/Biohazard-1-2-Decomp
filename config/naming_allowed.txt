@@ -1049,8 +1049,6 @@ get_content_property_signed_half_six
 get_content_property_unsigned_half_four
 get_content_property_unsigned_half_two
 get_costume_names
-get_count_per_shot
-get_count_percents
 get_current_asset_registry_key
 get_default_character_name_unchecked
 get_difficulty_names
@@ -1066,7 +1064,6 @@ get_frame_seconds
 get_hdd_install_msg_group
 get_hdd_settings_text
 get_hdd_status_msg_group
-get_hits_per_100_shots
 get_in_game_options_text
 get_install_check_result
 get_interaction_prompt_string

@@ -75,9 +75,10 @@ _EnableDmac = 0x00114040; // type:func
 _DisableDmac = 0x00114050; // type:func
 D_0011D280 = 0x0011D200;
 D_002193E8 = 0x0021FFE8;
-// libdev's VU0 reset and condition check (they differ from File 1's only in their jump tables), and the symbols
+// libdev's VU0 and VU1 pause (they differ from File 1's only in their jump tables), and the symbols
 // libmpeg's _doMC, _copyAddRefImage and _ErrMessage use
-conditionally_set_VU0_control_request_from_priority_status_candidate = 0x00101E50; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1Pause with VU0's force-stop switch (vi28 bit 0, FB0); KFIV calls it sceDevVu0Reset
+sceDevVu0Pause = 0x00101E50; // type:func
 // src: SOR-SYM identical code (f1 main 00102420, f2 main 00102388; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name conditionally_set_VU1_control_request_from_priority_status_candidate
 sceDevVu1Pause = 0x00102388; // type:func
 D_00143CB0 = 0x00143C30;
@@ -980,3 +981,269 @@ gMenuBgScrollX = 0x0024B098; // guess
 gMenuBgScrollY = 0x0024B09C; // guess
 gRustedRodsFollowStepsF2 = 0x00249730; // guess
 gRustedRodsFallStepsF2 = 0x00249734; // guess
+// src: MH1-SYM 0x001F3CF8 (File 1's name for the same function)
+ADXB_SetAc3InSj = 0x00122B00; // type:func
+// src: MH1-SYM 0x001F5DF8 (File 1's name for the same function)
+ADXB_GetBlkSmpl = 0x00124BA8; // type:func
+// src: MH1-SYM 0x001F5D58 (File 1's name for the same function)
+ADXB_GetSfreq = 0x00124B30; // type:func
+// src: MH1-SYM 0x001FE7F8 (File 1's name for the same function)
+ADXSJD_GetDecDtLen = 0x0012D398; // type:func
+// src: DW4 (File 1's name for the same function)
+ADXSJD_GetDecPos = 0x0012D3B0; // type:func
+// src: MH1-SYM 0x00201E98 (File 1's name for the same function)
+ADXSTM_GetSj = 0x00130AD0; // type:func
+// src: MH1-SYM 0x001FEB48 (File 1's name for the same function)
+ADXSJD_GetFmtBps = 0x0012D6D8; // type:func
+// src: MH1-SYM 0x00205F70 (File 1's name for the same function)
+ADXPD_Finish = 0x00134A78; // type:func
+// src: DW4 (File 1's name for the same function)
+ADXB_Finish = 0x00124498; // type:func
+// src: MH1-SYM 0x00202380 (File 1's name for the same function)
+ADXPS2_GetDvdLayer = 0x00130FB0; // type:func
+// src: BEHAVIOUR (File 1's name for the same function)
+ADXPS2_SeekDvd = 0x00130FC8; // type:func
+// src: MH1-SYM 0x00202368 (File 1's name for the same function)
+ADXPS2_SetDvdLayer = 0x00130F98; // type:func
+// src: MH1-SYM 0x0020B260 (File 1's name for the same function)
+dvCiGetDvdLayer = 0x00139D38; // type:func
+// src: MH1-SYM 0x001FAFF8 (File 1's name for the same function)
+ADXF_GetFileSize = 0x00129CC8; // type:func
+// src: MH1-SYM 0x001F9708 (File 1's name for the same function)
+ADXF_LoadPartitionFromAfsNw = 0x001283A8; // type:func
+// src: MH1-SYM 0x001FA610 (File 1's name for the same function)
+ADXF_ReadSj = 0x001292B8; // type:func
+// src: MH1-SYM 0x001FAF78 (File 1's name for the same function)
+ADXF_SetOcbiSw = 0x00129C48; // type:func
+// src: MH1-SYM 0x00202508 (File 1's name for the same function)
+ADXPS2_IsExistFcacheHost = 0x00131138; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FD658 has the same name (f1 main 0012C358; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name ADXPS2_RestoreIopSnd (File 1's name for the same function)
+ADXPS2_SetStmType = 0x0012C2D8; // type:func
+// src: BEHAVIOUR (File 1's name for the same function)
+ADXPS2_SendOutMode = 0x0012C290; // type:func
+// src: MH1-SYM 0x001FD7F0 (File 1's name for the same function)
+ADXRNA_SetStartSmpl = 0x0012C470; // type:func
+// src: MH1-SYM 0x001FD6F8 (File 1's name for the same function)
+ADXRNA_Start = 0x0012C378; // type:func
+// src: MH1-SYM 0x001FD710 (File 1's name for the same function)
+ADXRNA_Stop = 0x0012C390; // type:func
+// src: MH1-SYM 0x00203738 (File 1's name for the same function)
+ADXT_GetFmtBps = 0x001322A8; // type:func
+// src: MH1-SYM 0x002036E8 (File 1's name for the same function)
+ADXT_GetHdrLen = 0x00132258; // type:func
+// src: DW4 (File 1's name for the same data)
+E02080818_ADXT_GetDecNumSmpl_parameter_error = 0x00223D98;
+// src: DW4 (File 1's name for the same data)
+E02080821_ADXT_GetFmtBps_parameter_error = 0x002238D8;
+// src: DW4 (File 1's name for the same data)
+E02080822_ADXT_GetHdrLen_parameter_error = 0x002238A8;
+// src: DW4 (File 1's name for the same data)
+E02080824_ADXT_GetOutVol_parameter_error = 0x00223A28;
+// src: DW4 (File 1's name for the same data)
+E02080828_ADXT_SetLpFlg_parameter_error = 0x00223C70;
+// src: DW4 (File 1's name for the same data)
+E02080829_ADXT_GetLpCnt_parameter_error = 0x00223C40;
+// src: DW4 (File 1's name for the same data)
+E02080860_ADXT_SetKeyString_parameter_error = 0x00223DC8;
+// src: DW4 (File 1's name for the same data)
+E02080871_ADXT_GetOutBalance_parameter_error = 0x002239C8;
+// src: MH1-SYM 0x0030E108 (File 1's name for the same data)
+ac3setsjifunc = 0x001F1D18;
+// src: MH1-SYM 0x0030E118 (File 1's name for the same data)
+ahxsetsjifunc = 0x001F1D28;
+// src: MH1-SYM 0x0020B350 (File 1's name for the same function)
+dvci_filesize_lower = 0x00139E28; // type:func
+// src: MH1-SYM 0x00254E08 (File 1's name for the same function)
+close = 0x001149C8; // type:func
+// src: MH1-SYM 0x001D2250 (File 1's name for the same function)
+mwPlyGetFrmSync = 0x0015D4E0; // type:func
+// src: MH1-SYM 0x001D4590 (File 1's name for the same function)
+mwPlyGetAdxtHn = 0x0015F820; // type:func
+// src: MH1-SYM 0x001D4708 (File 1's name for the same function)
+mwPlySetAudioCh = 0x0015F998; // type:func
+// src: MH1-SYM 0x001D47E0 (File 1's name for the same function)
+mwPlySetVideoCh = 0x0015FA70; // type:func
+// src: MH1-SYM 0x001D4F28 (File 1's name for the same function)
+mwSfdGetOutVol = 0x001601B8; // type:func
+// src: MH1-SYM 0x001D53D0 (File 1's name for the same function)
+mwPlySetSpeed = 0x00160660; // type:func
+// src: MH1-SYM 0x001D5FB0 (File 1's name for the same function)
+mwPlyFxGetCompoMode = 0x001611D8; // type:func
+// src: MH1-SYM 0x001D61B8 (File 1's name for the same function)
+mwPlyFxSetOutZscale = 0x001613E0; // type:func
+// src: MH1-SYM 0x001D6220 (File 1's name for the same function)
+mwPlyFxGetOutZscale = 0x00161448; // type:func
+// src: MH1-SYM 0x001D6280 (File 1's name for the same function)
+mwPlyFxSetOutZoffset = 0x001614A8; // type:func
+// src: MH1-SYM 0x001D62E8 (File 1's name for the same function)
+mwPlyFxGetOutZoffset = 0x00161510; // type:func
+// src: MH1-SYM 0x001D6EE0 (File 1's name for the same function)
+MWSFD_SetMaxAlpha = 0x00162108; // type:func
+// src: MH1-SYM 0x001D6F48 (File 1's name for the same function)
+MWSFD_GetMaxAlpha = 0x00162170; // type:func
+// src: MH1-SYM 0x001D60F0 (File 1's name for the same function)
+mwPlyFxSetOutBufSize = 0x00161318; // type:func
+// src: MH1-SYM 0x001D6058 (File 1's name for the same function)
+mwPlyFxSetOutBufPitchHeight = 0x00161280; // type:func
+// src: MH1-SYM 0x001D4910 (File 1's name for the same function)
+MWSFD_GetCond = 0x0015FBA0; // type:func
+// src: MH1-SYM 0x001D6818 (File 1's name for the same function)
+mwPlyFxSetZclip = 0x00161A40; // type:func
+// src: MH1-SYM 0x001D7490 (File 1's name for the same function)
+MWSFLSC_GetStat = 0x001626B8; // type:func
+// src: MH1-SYM 0x001D74F0 (File 1's name for the same function)
+MWSFLSC_GetStmRdSct = 0x00162718; // type:func
+// src: MH1-SYM 0x001D74D8 (File 1's name for the same function)
+MWSFLSC_GetStmStat = 0x00162700; // type:func
+// src: MH1-SYM 0x001F21F0 (File 1's name for the same function)
+SFX_GetTypeDivField = 0x0017D348; // type:func
+// src: MH1-SYM 0x001D69E8 (File 1's name for the same function)
+MWSFD_MakeTblZ16 = 0x00161C10; // type:func
+// src: MH1-SYM 0x001D6A88 (File 1's name for the same function)
+MWSFD_MakeTblZ32 = 0x00161CB0; // type:func
+// src: MH1-SYM 0x001DD9C0 (File 1's name for the same function)
+SFHDS_Finish = 0x00168C08; // type:func
+// src: MH1-SYM 0x001DEA40 (File 1's name for the same function)
+SFMEM_AddRead = 0x00169C88; // type:func
+// src: MH1-SYM 0x001DE9B0 (File 1's name for the same function)
+SFMEM_Destroy = 0x00169BF8; // type:func
+// src: MH1-SYM 0x001DE9D0 (File 1's name for the same function)
+SFMEM_Pause = 0x00169C18; // type:func
+// src: MH1-SYM 0x001DEA60 (File 1's name for the same function)
+SFMEM_Seek = 0x00169CA8; // type:func
+// src: MH1-SYM 0x001DE9B8 (File 1's name for the same function)
+SFMEM_Standby = 0x00169C00; // type:func
+// src: MH1-SYM 0x001DE9C0 (File 1's name for the same function)
+SFMEM_Start = 0x00169C08; // type:func
+// src: MH1-SYM 0x001DE9C8 (File 1's name for the same function)
+SFMEM_Stop = 0x00169C10; // type:func
+// src: MH1-SYM 0x001E04A0 (File 1's name for the same function)
+SFMPS_AddRead = 0x0016B6E8; // type:func
+// src: MH1-SYM 0x001DEB90 (File 1's name for the same function)
+SFMPS_Finish = 0x00169DD8; // type:func
+// src: MH1-SYM 0x001E0DA8 (File 1's name for the same function)
+SFMPV_ExecServer = 0x0016BFF0; // type:func
+// src: MH1-SYM 0x001E0D88 (File 1's name for the same function)
+SFMPV_Finish = 0x0016BFD0; // type:func
+// src: MH1-SYM 0x001DEBB0 (File 1's name for the same function)
+SFMPS_ExecServer = 0x00169DF8; // type:func
+// src: MH1-SYM 0x001E0480 (File 1's name for the same function)
+SFMPS_GetRead = 0x0016B6C8; // type:func
+// src: MH1-SYM 0x001E0440 (File 1's name for the same function)
+SFMPS_GetWrite = 0x0016B688; // type:func
+// src: MH1-SYM 0x001EDAE0 (File 1's name for the same function)
+SFVOM_AddWrite = 0x00178BF8; // type:func
+// src: MH1-SYM 0x001EDAC0 (File 1's name for the same function)
+SFVOM_GetWrite = 0x00178BD8; // type:func
+// src: MH1-SYM 0x001EDAB8 (File 1's name for the same function)
+SFVOM_Pause = 0x00178BD0; // type:func
+// src: MH1-SYM 0x001EDB98 (File 1's name for the same function)
+SFVOM_Seek = 0x00178CB0; // type:func
+// src: MH1-SYM 0x001EDAA8 (File 1's name for the same function)
+SFVOM_Start = 0x00178BC0; // type:func
+// src: MH1-SYM 0x001EDAB0 (File 1's name for the same function)
+SFVOM_Stop = 0x00178BC8; // type:func
+// src: DW4 (File 1's name for the same function)
+SFD_EntrySeek = 0x00174368; // type:func
+// src: DW4 (File 1's name for the same function)
+SFD_IsHeadAnalyEnd = 0x00174480; // type:func
+// src: DW4 (File 1's name for the same function)
+SFD_IsSeekAble = 0x00174808; // type:func
+// src: DW4 (File 1's name for the same function)
+SFD_SetByteRate = 0x00174D10; // type:func
+// src: DW4 (File 1's name for the same function)
+SFD_SetFileSize = 0x00174C18; // type:func
+// src: MH1-SYM 0x001ECFD0 (File 1's name for the same function)
+SFDEB_InitTst = 0x001780E8; // type:func
+// src: MH1-SYM 0x001F2210 (File 1's name for the same function)
+SFX_GetTypeCcs = 0x0017D368; // type:func
+// src: MH1-SYM 0x001F2230 (File 1's name for the same function)
+SFX_GetTypeInterlace = 0x0017D388; // type:func
+// src: DW4 (File 1's name for the same function)
+UTY_AddTsum = 0x0017E728; // type:func
+// src: MH1-SYM 0x0019CB70 (File 1's name for the same function)
+setlocale = 0x00106AB8; // type:func
+// src: MH1-SYM 0x0019C918 (File 1's name for the same function)
+_findenv = 0x00106860; // type:func
+// src: MH1-SYM 0x001987E8 (File 1's name for the same function)
+sceDbcGetDeviceStatus = 0x00188FA0; // type:func
+// src: MH1-SYM 0x00198708 (File 1's name for the same function)
+sceDbcInitSocket = 0x00188EC0; // type:func
+// src: MH1-SYM 0x00198778 (File 1's name for the same function)
+sceDbcResetSocket = 0x00188F30; // type:func
+// src: MH1-SYM 0x0034AE04 (File 1's name for the same data)
+_lfwildcard = 0x001F0404;
+// src: MH1-SYM 0x0034ADF0 (File 1's name for the same data)
+_fswildcard = 0x001F03F0;
+// src: MH1-SYM 0x00255098 (File 1's name for the same function)
+iSyncDCache = 0x00114C58; // type:func
+// src: MH1-SYM 0x0023CD50 (File 1's name for the same function)
+SetResult_SetLEDMode = 0x001DD170; // type:func
+// src: MH1-SYM 0x0023CD30 (File 1's name for the same function)
+SetResult_SetLEDStatus = 0x001DD150; // type:func
+// src: PES6 (File 1's name for the same function)
+sceDevVu1PutDBit = 0x00102438; // type:func
+// src: PES6 (File 1's name for the same function)
+sceDevVu1PutTBit = 0x00102468; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_NopFunc (File 1's name for the same function)
+ADXKEY_NopFunc = 0x00124180; // type:func
+// src: BEHAVIOUR (File 1's name for the same function: ADXKEY_EntryErrFunc's code, the first of the two copies)
+register_adxb_diagnostic_callback_and_cookie_pair = 0x00124188; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc (File 1's name for the same function, the second of the two copies)
+set_optional_ADX_encoder_module_callback_and_context = 0x0012D730; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPS_Pause, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPS_Pause = 0x0016B680; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPV_Standby, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPV_Standby = 0x0016FB80; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPV_Start, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPV_Start = 0x0016FB88; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPV_Stop, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPV_Stop = 0x0016FB90; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPV_Pause, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPV_Pause = 0x0016FB98; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Init, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Init = 0x001786E0; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Finish, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Finish = 0x001786E8; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Destroy, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Destroy = 0x00178938; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Standby, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Standby = 0x00178940; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Start, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Start = 0x00178948; // type:func
+// src: BEHAVIOUR File 1's name for the same function (MWSTM_Finish, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+MWSTM_Finish = 0x001640D0; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Stop, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Stop = 0x00178950; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Pause, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Pause = 0x00178958; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFUO_Seek, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFUO_Seek = 0x001789E0; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFVOM_Init, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFVOM_Init = 0x001789E8; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFVOM_Finish, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFVOM_Finish = 0x001789F0; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFVOM_Create, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFVOM_Create = 0x00178BA8; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFVOM_Destroy, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFVOM_Destroy = 0x00178BB0; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFVOM_Standby, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFVOM_Standby = 0x00178BB8; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFAOAP_Init, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFAOAP_Init = 0x00166068; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFAOAP_Finish, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFAOAP_Finish = 0x00166070; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMEM_Init, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMEM_Init = 0x00169BB8; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMEM_Finish, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMEM_Finish = 0x00169BC0; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMEM_Create, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMEM_Create = 0x00169BF0; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPS_Standby, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPS_Standby = 0x0016B668; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPS_Start, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPS_Start = 0x0016B670; // type:func
+// src: BEHAVIOUR File 1's name for the same function (SFMPS_Stop, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+SFMPS_Stop = 0x0016B678; // type:func
+// src: BEHAVIOUR File 1's name for the same function (MWSTM_Init, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
+MWSTM_Init = 0x001640C0; // type:func

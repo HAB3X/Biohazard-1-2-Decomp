@@ -4,7 +4,6 @@
    From a matched decomp.me scratch (decomp.me/scratch/QxXsS).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define mwPlyGetFrmSync func_0015D4E0
 
 typedef int Sint32;
 typedef Sint32 Bool;

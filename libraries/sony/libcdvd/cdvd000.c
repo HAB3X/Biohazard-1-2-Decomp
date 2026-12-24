@@ -36,8 +36,9 @@ extern int _icmd_bind;
 
 extern CdCallback sceCdCbfunc;
 
-/* Ends the program. The C library calls it when the game quits; it passes the exit code on to the console's own Exit.
-   In: `a0`, the exit code.
+/* Ends the program. The standard C code the game is built with calls it when the game quits; it hands the quit
+   number (0 when all went well) on to the console's own Exit. "Thunk": a small go-between function. In: `a0`, the
+   quit number.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/CW_PS2Support/gcc_wrapper_2.c Newlib_SysExit_Thunk
@@ -48,8 +49,9 @@ void Newlib_SysExit_Thunk(int a0) {
 #ifdef VERSION_F2
 int dpcmp(double a, double b);
 
-/* Says whether two decimal numbers differ. A helper the compiler calls for "not equal" on double-precision numbers.
-   Out: 1 when they differ, 0 when equal.
+/* Says whether two numbers with fractions differ. The code that turns C into the game's instructions calls it for
+   each "not equal" test on such numbers (in their large, "double" form); dpcmp does the comparing. Out: 1 when they
+   differ, 0 when equal.
    Games: File 2 only.
    Versions: Japanese. */
 // src: CVX src/ps2/veronica/prog/gcc_wrapper.c _dpfne
@@ -95,8 +97,8 @@ int StartThread(int thread, void *arg);
 void scePrintf(const char *format, ...);
 
 /* The whole life of the disc library's helper job. It sleeps until a disc command finishes, then calls the game's
-   "disc finished" function. Doing that from a job, and not from the signal handler, lets the game's function take its
-   time.
+   "disc finished" function. Doing that from a job, and not from the code that runs the moment the disc unit
+   reports in (which must be quick), lets the game's function take its time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cbLoop
@@ -111,17 +113,17 @@ void _sceCd_cbLoop(void *arg) {
             _sceCd_c_cb_sem = 0;
             sceCdCbfunc_num = 0;
             cb_thid = 0;
-            D_0023C494 = 0;
+            D_0023C494 = 0;     /* the job's other mark, not named yet */
             ExitDeleteThread();
         }
         /* Step 3. For developers: print which function is about to be called. */
         if (SCE_CD_debug > 0) {
             scePrintf(D_00219100, sceCdCbfunc, sceCdCbfunc_number);
         }
-        /* Step 4. If the game set a function and a command really finished, call the function with the game's data
-           base register in place. */
+        /* Step 4. If the game set a function and a command really finished, call it. Around the call, the processor
+           setting the game's code uses to find its data ($gp) is swapped for the game's own (D_0023C484), and back. */
         if (sceCdCbfunc != 0 && sceCdCbfunc_number != 0) {
-            /* the $gp switch has no C form */
+            /* match: written as asm because C has no way to set $gp */
             __asm__ volatile("move %0, $28\n\tlw $28, %1" : "=&r"(gp) : "m"(D_0023C484));
             sceCdCbfunc(sceCdCbfunc_number);
             __asm__("move $28, %0" : : "r"(gp));

@@ -5,8 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define E2010801_mwPlyGetFrmSync_inv_hn f2_D_002274A0
-#define E202231_mwPlyGetNumSkipDisp_inv_hn D_00227610
-#define mwPlyGetFrmSync func_0015D4E0
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 extern char E2010801_mwPlyGetFrmSync_inv_hn[];

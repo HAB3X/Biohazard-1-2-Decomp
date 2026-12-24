@@ -4,7 +4,6 @@
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libc/locale/locale.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define _findenv func_00106860
 #include "libc/reent_2.h"
 
 char *_findenv_r(struct Reent *data, const char *name, int *offset);

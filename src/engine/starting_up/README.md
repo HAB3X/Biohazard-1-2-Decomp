@@ -27,55 +27,55 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `init_cached_render_mode` | Default render state: fog from 500 to 10000 etc |
-| `set_background_colour` | Takes background colour preset i, keeps it, and sets the render state's clear colour to it at full alpha |
-| `lz_decompress_halfwords` | Unpacks a stream of 16-bit words: flag bits choose between copying a word, repeating earlier output at an offset, or writing zeros; a zero offset with a zero ... |
-| `normalize_asset_key_range` | Texture ids 0x2100-0x23FF are per player (0x30 each) and map to 0x1800 + 0x80 per player |
-| `rescache_lookup_current` | Returns the texture handle cached under this id, or 0 when none is loaded |
-| `find_asset_handle_at_offset` | The loaded texture numbered n from the texture base, or 0 |
-| `rescache_lookup_by_index_array` | Returns the cached texture handle for entry n (0 to 5) of an id array, or 0 when the entry is -1 or not loaded |
-| `rescache_find_free_slot` | Returns the first unused slot of the 256-slot texture cache, or NULL when it is full |
-| `resource_release_low_high_handles` | Releases the texture (low half) and palette (high half) of a combined handle |
-| `rescache_decref_and_free` | Drops one reference to a cached texture and, at zero, releases it and clears its slot |
-| `TexCache_FreeAll` | Frees every texture slot but the first, and forgets the texture id base |
-| `rescache_find_by_id_incref` | Finds the cached texture with this id and takes another reference to it; NULL when it is not loaded |
-| `rescache_alloc_load_variantA` | Creates a texture from a TIM2 picture in memory, records its id and size in a free cache slot and returns the slot; NULL when the cache is full or the load ... |
-| `rescache_alloc_load_variantB` | The same as rescache_alloc_load_variantA with flCreateTextureFromBMP_mem making the texture |
-| `load_demo_common_texture` | File 2 loads only the archive's last entry |
-| `reset_front_end_graphics` | Resets the graphics and render state, starts the letterbox and fade tasks, loads the common sound bank and picks font 6, ready for the front end |
-| `load_demo_shared_textures` | The demo screens' shared textures: three pictures in demo_com.tex |
-| `PatchLoadinDNAS_Init` | Resets the step counters of the DNAS data loading |
-| `UpdatePatch_LoadStep` | Runs one step of loading the DNAS data block and returns the status once it has finished |
-| `release_assets_by_key_range` | Releases textures first..first+n-1 |
-| `rescache2_release_by_handle` | Releases the cached texture slot (1..255) holding handle |
-| `release_asset_key_range_from_pair_table` | Releases the textures of entry n of the table at D_00218DA0 |
-| `release_common_ui_keys` | The logos' textures |
-| `BootTask_End` | Boot task end |
-| `load_demo_common_textures` | The title's textures (six pictures in demo_com.tex), their handles to tex[] |
-| `release_common_ui_keys_1_to_6` | Releases the common interface assets registered under keys 1 to 6 (1 to 15 in File 2) and compacts memory |
-| `release_selection_textures` | Frees the n textures loaded from select.tex |
-| `set_current_asset_registry_key` | Sets the base key that new assets are registered under |
-| `load_selection_textures_key_4200` | Loads select.tex (LZ packed) and registers n of its pictures, at the given offsets, as textures 0x4200 + i; their handles go to tex |
-| `load_item_message_event_list` | Loads the event list to addr |
-| `load_special_item_message_table` | Loads the two boot files into buf and keeps the address |
-| `load_item_message_text_table` | Loads the item message text file into buf and remembers where it is |
-| `rescache_alloc_load_type4` | A movie texture (w x h, from SUBMAIN's Movie_CreateTexture) as texture id |
-| `load_texture_file_by_id` | Loads a texture file as texture id (-1: the current base id) and returns its handle; when it's loaded already it only gets another reference |
-| `build_numbered_asset_name` | Builds the file name of a numbered asset (kind and prefix given) in a shared text buffer and returns it |
-| `build_numbered_asset_name_sub` | Builds the file name of a numbered asset with a sub-index; bit 15 of the number selects a variant |
-| `build_room_texture_file_name` | Builds the file name of the room's texture list (ST\R%03d\R%03d%02d%02d) |
-| `build_room_asset_name` | Builds the file name for a room and a 16-bit number split into its two bytes |
-| `Effect_MakeFileName` | Builds the file name of asset n of the given kind in a shared text buffer and returns it |
-| `Effect_MakeDefFileName` | Builds the file name of asset n of the given kind, with another format, in a shared text buffer and returns it |
-| `build_texture_file_name` | The file name for texture id (kind 0) or model (kind 1); arg is the id's argument (low 16 bits a number, high 16 bits a sub-number) |
-| `Movie_GetTextureSize` | Movie textures: 0x40 for MOVIE64.TM2, 0x80 for MOVIE128.TM2, else -1 |
-| `load_texture_list_file` | Loads the textures a list file names (one per line, from build_texture_file_name(id, arg)) as ids id, id + 1, ...; movie textures become placeholders |
-| `load_effect_texture_list` | The room's textures (only with loose files; the release has them in its models) |
-| `load_effect_texture_list_2` | Loads the current scenario's texture list under key 0x2400 when no skip flag is set |
-| `load_default_texture_list_at_key_2500` | Loads texture list 0 under key 0x2500 |
-| `load_cutscene_texture_list_key_3000` | Loads texture list n under key 0x3000 plus n times 8 when no skip flag is set |
-| `register_texture_bytes` | Registers the TIM2 picture at tim as texture id (-1: the current base), or adds a reference when it is loaded |
-| `get_current_asset_registry_key` | Returns the base key that new assets are registered under |
+| `init_cached_render_mode` | Puts the drawing settings back to the game's defaults: fog off (set to run from 500 to 10000), no scissor (cut-off box), fade, scrolling or shine |
+| `set_background_colour` | Paints the screen's empty background with preset colour i (0 black, 1 red, 2 green, 3 blue and so on, from gBackgroundColourPresets) and keeps the colour in ... |
+| `lz_decompress_halfwords` | Unpacks a packed (LZ compressed) picture file |
+| `normalize_asset_key_range` | Turns a per-player texture id into the room bank's id |
+| `rescache_lookup_current` | Finds the loaded texture with this id and returns its handle (the number the drawing code uses for it); 0 when it is not loaded |
+| `find_asset_handle_at_offset` | Finds the loaded texture n places after the current base id (set_current_asset_registry_key) and returns its handle; 0 when it is not loaded |
+| `rescache_lookup_by_index_array` | Finds the texture of entry n (0 to 5) of a model's list of texture ids and returns its handle; 0 when the entry is past 5, is -1 (no texture) or is not loaded |
+| `rescache_find_free_slot` | Returns the first empty slot of the 256-slot texture cache, or NULL (none) when the cache is full |
+| `resource_release_low_high_handles` | Frees a texture handle |
+| `rescache_decref_and_free` | Lets go of a cached texture once |
+| `TexCache_FreeAll` | Frees every cached texture but slot 0 (the demo screens' shared picture) and clears the base id |
+| `rescache_find_by_id_incref` | Finds the loaded texture with this id and counts one more user of it; NULL when it is not loaded |
+| `rescache_alloc_load_variantA` | Makes a texture from a TIM2 picture (Sony's picture file format) already in memory at addr, under this id |
+| `rescache_alloc_load_variantB` | The same as rescache_alloc_load_variantA for a BMP picture (the Windows picture format) in memory |
+| `load_demo_common_texture` | Loads the menus' shared picture (texture id 0, from the demo screens' picture file) unless it is loaded already |
+| `reset_front_end_graphics` | Gets the screen ready for the menus: clears the drawing lists, paints the background black, resets the drawing settings, starts the letterbox and fade tasks ... |
+| `load_demo_shared_textures` | Loads the three boot pictures from demo_com.tex as textures 1, 2 and 3 (their places in the file are in D_00218E60) |
+| `PatchLoadinDNAS_Init` | Gets the DNAS patch loading ready to start: sets its step and counters to 0 and clears its answer |
+| `UpdatePatch_LoadStep` | Runs one step of unpacking the DNAS patch (a block of game data that the DNAS check decodes) |
+| `release_assets_by_key_range` | Lets go of the textures with ids first to first + n - 1, once each |
+| `rescache2_release_by_handle` | Frees the cached texture with this handle at once, whatever its user count, and empties its slot (slot 0 is never touched) |
+| `release_asset_key_range_from_pair_table` | Lets go of every texture in id range n of D_00218DA0 (a list of first id and count pairs; range 0x10 is the cut scenes' textures from 0x3000) |
+| `release_common_ui_keys` | Lets go of the three boot pictures (textures 1 to 3) and packs the free memory together |
+| `BootTask_End` | Ends the boot task: lets go of its three boot pictures |
+| `load_demo_common_textures` | Loads the title screen's six pictures from demo_com.tex as textures 1 to 6 (places in D_00218E80, ids in D_00218EA0) and writes each one's handle to tex |
+| `release_common_ui_keys_1_to_6` | Lets go of the title screen's pictures (textures 1 to 6 in File 1, 1 to 15 in File 2) and packs the free memory together |
+| `release_selection_textures` | Lets go of the n character select pictures (textures from 0x4200) and packs the free memory together |
+| `set_current_asset_registry_key` | Sets the base id: the id that the next loads given id -1 use |
+| `load_selection_textures_key_4200` | Loads the character select screen's pictures (select.tex, packed) as textures 0x4200 onward: n pictures, at the places in offsets |
+| `load_item_message_event_list` | Loads the event list (data\rom\scene\item_msg\evelist.dat) to addr, keeps its address in D_00306650 and returns its size in bytes |
+| `load_special_item_message_table` | Loads the special items' file (data\rom\scene\item_msg\spitem.dat) into buf and keeps its address in gMessageTable |
+| `load_item_message_text_table` | Loads the item messages' file (data\rom\scene\item_msg\itmsg.dat) into buf and keeps its address in gLabelFile |
+| `rescache_alloc_load_type4` | Makes a w by h movie picture (a texture a movie plays into, from Movie_CreateTexture) under this id |
+| `load_texture_file_by_id` | Loads a picture file as texture id (-1: the base id) and returns its handle |
+| `build_numbered_asset_name` | Builds a numbered picture or model file name, such as DATA\ROM\TEX\PL\HIGH\HP05.TEX: kind 0 a texture, 1 a model; prefix is the folder and letters, n the ... |
+| `build_numbered_asset_name_sub` | Builds a numbered picture or model file name with a second number, such as PL\LOW\P05_02 (the character and its version) |
+| `build_room_texture_file_name` | Builds the file name of the current room's texture list: ST\R&lt;scenario>\R&lt;scenario>&lt;room>&lt;room variant> (.TEX for kind 0) |
+| `build_room_asset_name` | Builds the file name ST\R&lt;room>\E&lt;room>&lt;high byte of n>&lt;low byte of n> (.TEX for kind 0) |
+| `Effect_MakeFileName` | Builds the file name of effect n: EFFECT\ef&lt;n> (.TEX for kind 0) |
+| `Effect_MakeDefFileName` | Builds the file name of effect list n: EFFECT\def&lt;n> (.TEX for kind 0) |
+| `build_texture_file_name` | Returns the file name for a texture (kind 0) or a model (kind 1) by its id range; arg's low half is the number, its high half a second number |
+| `Movie_GetTextureSize` | Answers whether a file is one of the two movie pictures: 0x40 (64 pixels) for MOVIE64.TM2, 0x80 (128) for MOVIE128.TM2, -1 for any other file |
+| `load_texture_list_file` | Loads every picture a texture list file names, as textures id, id + 1 and on (-1: start at the base id) |
+| `load_effect_texture_list` | Loads the scenario's effect pictures (texture list 0x2000) when the game reads loose files rather than its archives (the release always uses archives, so it ... |
+| `load_effect_texture_list_2` | Loads the scenario's effect list pictures (texture list 0x2400) when the game reads loose files rather than its archives |
+| `load_default_texture_list_at_key_2500` | Loads texture list 0 of the 0x2500 range |
+| `load_cutscene_texture_list_key_3000` | Loads cut scene n's pictures (texture list 0x3000 + n x 8) when the game reads loose files rather than its archives |
+| `register_texture_bytes` | Makes a texture from the TIM2 picture at tim under this id (-1: the base id) and returns its handle |
+| `get_current_asset_registry_key` | Returns the base id: the id that loads given id -1 use |
 
 ### [bootinit_f2.c](bootinit_f2.c)
 
@@ -331,7 +331,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `clamp_saved_options` | Puts each saved option back in range: an invalid button layout, sound or vibration flag, volume, screen offset or brightness is reset |
 | `reset_saved_settings` | Resets the settings block that the save keeps to its defaults |
-| `func_001B6970` | Empty function |
+| `func_001B6970` | Does nothing (left empty in the release) |
 | `func_001B6990` | An empty function (File 1's copy) |
 | `store_screen_adjust` | Stores two display values, the second with its lowest bit cleared |
 | `set_screen_adjust` | Moves the picture by the screen adjustment x, y: it only passes them to store_screen_adjust |
@@ -340,13 +340,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `forward_stream_parameter_and_return_zero` | Passes the mono switch (1 mono, 0 stereo) on to the music stream library; returns 0 |
 | `apply_stereo_mono_option` | Applies the stereo or mono option to the sound driver and to the music streams |
 | `set_stream_channel_max_level` | Sets the output volume of music stream channel n from the volume table and lowers its current level to the new maximum when it is above it |
-| `apply_se_volume` |  |
-| `apply_bgm_volume` | BGM volume (0-7); File 2 sets the streams' volume here |
+| `apply_se_volume` | Sets the voice and sound streams (1 and 2) to the sound effect volume (0 to 7) from the OPTIONS menu |
+| `apply_bgm_volume` | Sets the music volume (0 to 7) from the OPTIONS menu: the music stream (0), and (File 2 only) the sound effects' master gain |
 | `apply_saved_effect_gain` | Sets the sound effects' master gain from the saved effect volume and clears the room sound records |
 | `clear_all_four_room_sound_work_records` | Clears the four room sound records |
-| `start_session_options` | Start a session's options from the saved ones |
+| `start_session_options` | Starts a game's options from the saved ones: copies them in, puts each in range, and applies the screen's place, the stereo or mono setting and the volumes |
 | `apply_saved_options` | Takes the saved options into the running ones and applies the screen position and volumes |
-| `stop_three_stream_channels` | Stop streams that are playing |
+| `stop_three_stream_channels` | Stops the three sound streams (music, voices, sounds) that are playing |
 | `init_audio_streams` | Sets up the three ADX audio streams and their buffers; stops them and returns -1 when they were already set up |
 | `pause_ADXT_channel` | Pauses stream n |
 | `stop_stream_channel` | Stops music stream channel n and clears its paused flag |
@@ -361,8 +361,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `configure_stream_channel_level_ramp` | Fades stream n's volume to limit (at most its set volume) over the given frames |
 | `test_stream_channel_ramp_nonzero` | Whether stream n is fading |
 | `get_session_mode_byte` | Returns the session mode that the options hold |
-| `is_session_submode_1_or_2` | 1 when Options.unk3B is 1 or 2 |
-| `is_session_offline` | Whether the session mode is 0 |
+| `is_session_submode_1_or_2` | Answers 1 when the session's sub-mode (gOptions.unk3B) is 1 or 2, else 0 |
+| `is_session_offline` | Answers 1 for an offline game (SINGLE.BIN loaded), 0 online |
 | `is_locally_controlled_actor` | Whether player o is played here: offline the first (the others are partners), online ours |
 | `is_secondary_actor_in_mode_zero` | Whether o (type 0) is a character other than the first while offline |
 | `run_pending_player_resets` | The players whose reset is pending: offline all of them, online ours |
@@ -388,7 +388,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `clear_voice_archive_slot_bytes` | Clears the five bytes that say which voice archives are loaded |
 | `start_owned_e3_mix_adx_on_channel_zero` | Starts the stream for an event on the BGM stream (paused until it is ready) |
 | `load_voice_archive_slot` | Player p's voice archive (the name it builds is left unused) |
-| `set_object_pad` | Gives a character its pad |
+| `set_object_pad` | Hands character obj the pad (controller) number pad |
 | `Players_AssignPads` | Each character in the game is handed its pad |
 | `compute_placed_sound_volume_pan` | A placed sound's volume (from tbl, one entry per 300 units, eased between) and pan (from where pos is on screen) as the camera hears it: 0 when out of range ... |
 | `service_room_sound_spatial` | Runs one positional room sound: plays it and adjusts its volume and pan as the player moves |

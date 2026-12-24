@@ -8,7 +8,6 @@
    Games: File 2 only. Versions: Japanese. */
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
-#define sceNetcnfifGetAddr func_005C6300
 
 extern char D_00504080[];
 extern char D_005040C0[];

@@ -4,7 +4,6 @@
    From fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdset.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define MWSFD_GetCond func_0015FBA0
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 

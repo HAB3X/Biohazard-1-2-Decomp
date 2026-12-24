@@ -8,8 +8,6 @@
    Games: File 2 only. Versions: Japanese. */
 
 #define setup SetSyscall_kernel_wrapper_candidate_0011D638
-#define systemCallEntryPairs SysEntry_initsys
-#define systemCallTable _SyscallEntry
 #include "sdk/sdk_libkernl.h"
 
 /* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
@@ -29,14 +27,14 @@ s32 kCopy(u32 *dst, const u32 *src, u32 count)  {
 
 u32 *kFindAddress(u32 *start, const u32 *end, u32 instruction);
 
-extern u32 *systemCallTable ;
+extern u32 *_SyscallEntry ;
 
 typedef struct {
     u32 index;
     void (*entry)(void);
 } kernelEntryPair_t;
 
-extern kernelEntryPair_t systemCallEntryPairs[2];
+extern kernelEntryPair_t SysEntry_initsys[2];
 
 extern void setup(u32 index, void *entry);
 
@@ -62,8 +60,8 @@ void GetSystemCallTableEntry(void)  {
 
     /* Step 1. Install two small routines of our own as built-in requests: one that searches the built-in program's
        memory, one that copies from it. */
-    setup(systemCallEntryPairs[0].index, systemCallEntryPairs[0].entry);
-    setup(systemCallEntryPairs[1].index, systemCallEntryPairs[1].entry);
+    setup(SysEntry_initsys[0].index, SysEntry_initsys[0].entry);
+    setup(SysEntry_initsys[1].index, SysEntry_initsys[1].entry);
     /* Step 2. Search that memory for the addresses of those two routines. They now sit in the table, a known distance
        apart. */
     searchEntry = FindAddress((u32 *)0x80000000, (u32 *)0x80080000,
@@ -86,5 +84,5 @@ void GetSystemCallTableEntry(void)  {
         }
     }
     /* Step 4. Remember the table's address. */
-    systemCallTable = searchBase;
+    _SyscallEntry = searchBase;
 }

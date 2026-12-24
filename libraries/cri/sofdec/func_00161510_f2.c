@@ -4,7 +4,6 @@
    From a matched decomp.me scratch (decomp.me/scratch/WNSmi).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define mwPlyFxGetOutZoffset func_00161510
 
 typedef int Sint32;
 typedef Sint32 Bool;

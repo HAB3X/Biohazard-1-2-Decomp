@@ -4,7 +4,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtst.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define SFDEB_InitTst func_001780E8
 #include "cri/sfd.h"
 
 extern int sftst_debout_siz;

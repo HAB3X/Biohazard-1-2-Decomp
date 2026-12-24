@@ -17,6 +17,7 @@ FlushCache = 0x001145E0; // type:func
 // Sony libdev / libdma: hardware resets (VIF0/VIF1 FBRST at 0x10003810/0x10003C10, VU FBRST bits)
 sceDevVif0Reset = 0x001028A8; // type:func
 sceDevVif1Reset = 0x00102BD8; // type:func
+// src: BEHAVIOUR libdev's VU0 reset: it sets VU0's reset switch (vi28 bit 1, the PS2 manual's RS0), as sceDevVu1Reset does for VU1
 sceDevVu0Reset = 0x00101ED0; // type:func
 sceDevVu1Reset = 0x00102408; // type:func
 sceDmaReset = 0x00103140; // type:func
@@ -10749,14 +10750,14 @@ E2011914_mwPlyFxCnvFrmZ32_no_frm = 0x00221870;
 thread_exit_syscall_with_embedded_cdvd_callback_registration_entry_candidate = 0x00100220; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 test_VU0_status_nibble_is_one = 0x00101EB8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-conditionally_set_VU0_control_request_from_priority_status_candidate = 0x00101EE8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1Pause with VU0's force-stop switch (vi28 bit 0, FB0); KFIV calls it sceDevVu0Reset
+sceDevVu0Pause = 0x00101EE8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 resume_VU0_on_status_1_to_3 = 0x00101F48; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_or_clear_vi28_bit2 = 0x00101F98; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_or_clear_vi28_bit3 = 0x00101FC8; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1PutDBit with VU0's switch (vi28 bit 2, the PS2 manual's DE0)
+sceDevVu0PutDBit = 0x00101F98; // type:func
+// src: BEHAVIOUR libdev's sceDevVu1PutTBit with VU0's switch (vi28 bit 3, the PS2 manual's TE0)
+sceDevVu0PutTBit = 0x00101FC8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 read_VU_control_vi28_bit_two = 0x00101FF8; // type:func
 // src: COMMUNITY unverified community label (confirmed)

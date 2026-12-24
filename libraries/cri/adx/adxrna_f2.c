@@ -6,13 +6,8 @@
    sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define ADXPS2_SetStmType func_0012C2D8
-#define ADXPS2_SendOutMode func_0012C290
 #define ADXPS2_StartAux func_0012C2A8
 #define ADXPS2_StopAux func_0012C2C0
-#define ADXRNA_SetStartSmpl func_0012C470
-#define ADXRNA_Start func_0012C378
-#define ADXRNA_Stop func_0012C390
 #include "cri/adxrna.h"
 
 /* Sends the output mode (mono, stereo and so on) to the second processor.

@@ -4,15 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define MWSFD_GetMaxAlpha func_00162170
-#define MWSFD_MakeTblZ16 func_00161C10
-#define MWSFD_MakeTblZ32 func_00161CB0
 #define SFX_GetCompoMode func_0017CF10 /* the shared sfxa_1.c uses this name; the link finds its address here */
-#define mwPlyFxGetCompoMode func_001611D8
-#define mwPlyFxGetOutZoffset func_00161510
-#define mwPlyFxGetOutZscale func_00161448
-#define mwPlyFxSetOutZoffset func_001614A8
-#define mwPlyFxSetOutZscale func_001613E0
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 

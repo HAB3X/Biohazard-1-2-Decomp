@@ -503,7 +503,7 @@ When forms stop helping, read the compiler's own trace before you try more of th
   `scratch/fb-sub3/sim.py` runs the compiler's colouring again on a trace's code (it reproduces the first round
   exactly and the second with k = 23) and prints each stuck point with the candidates and their overlaps
   (`sim4.py`); `tpl.py` + `srch.py` then search "which local runs which loop" and the declaration order.
-  Matched func_003512D0 (545 instructions, 478 words off by position) on 2026-12-24. *MWCC.*
+  Matched Unlocks_CheckAll (545 instructions, 478 words off by position) on 2026-12-24. *MWCC.*
 - **A member's address lifted out of a loop WITH its offset.** In a loop the compiler sorts an address sum under
   a read into "unchanging parts first, constants last" and lifts only the unchanging parts: `gPlayers[no].member`
   lifts `gPlayers + no * size` and keeps the offset in the load. When the original lifts the whole address

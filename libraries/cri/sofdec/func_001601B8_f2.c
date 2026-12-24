@@ -5,7 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define MWSFRNA_GetOutVol func_0015F468
-#define mwSfdGetOutVol func_001601B8
 
 typedef int Sint32;
 typedef Sint32 Bool;

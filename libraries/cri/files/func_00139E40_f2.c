@@ -4,7 +4,6 @@
    From a matched decomp.me scratch (decomp.me/scratch/W1ey5).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define dvci_filesize_lower func_00139E28
 
 typedef signed int Sint32;
 typedef struct DVG_CI_OBJ *DVG_CI;
