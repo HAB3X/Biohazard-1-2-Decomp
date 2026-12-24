@@ -11,7 +11,7 @@
 /* Reads one numbered setting of a movie player's decoder; with no player, the library-wide default.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdset.c fn_12_3A3CC
+// src: FZERO src/rel/movie_module/mwsfdset.c fn_12_3A3CC (the same bytes as this function, under the donor's name)
 void MWSFD_GetCond(MwsfdPly *ply, int param, int *out) {
     SFD_GetCond(ply != 0 ? ply->sfd : 0, param, out);
 }

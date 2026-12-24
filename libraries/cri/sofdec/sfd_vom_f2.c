@@ -18,7 +18,7 @@ int SFLIB_SetErr(SfdHandle *handle, int code);
 /* The picture-output stage's "start": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC78
+// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC78 (the same bytes as this function, under the donor's name)
 int SFVOM_Start(SfdHandle *handle) {
     return 0;
 }
@@ -26,7 +26,7 @@ int SFVOM_Start(SfdHandle *handle) {
 /* The picture-output stage's "stop": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC70
+// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC70 (the same bytes as this function, under the donor's name)
 int SFVOM_Stop(SfdHandle *handle) {
     return 0;
 }
@@ -34,7 +34,7 @@ int SFVOM_Stop(SfdHandle *handle) {
 /* The picture-output stage's "pause": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC68
+// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC68 (the same bytes as this function, under the donor's name)
 int SFVOM_Pause(SfdHandle *handle, int state) {
     return 0;
 }
@@ -42,7 +42,7 @@ int SFVOM_Pause(SfdHandle *handle, int state) {
 /* The picture-output stage cannot be written to through this call; it reports an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC40
+// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC40 (the same bytes as this function, under the donor's name)
 int SFVOM_GetWrite(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000701);
 }
@@ -50,7 +50,7 @@ int SFVOM_GetWrite(SfdHandle *handle, void *transfer) {
 /* The picture-output stage cannot be written to through this call; it reports an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC18
+// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FC18 (the same bytes as this function, under the donor's name)
 int SFVOM_AddWrite(SfdHandle *handle, int parameter, int value) {
     return SFLIB_SetErr(handle, 0xFF000701);
 }
@@ -58,7 +58,7 @@ int SFVOM_AddWrite(SfdHandle *handle, int parameter, int value) {
 /* The picture-output stage's "jump": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FB54
+// src: FZERO src/rel/movie_module/sfd_vom.c fn_12_2FB54 (the same bytes as this function, under the donor's name)
 int SFVOM_Seek(SfdHandle *handle, int parameter, int value) {
     return 0;
 }

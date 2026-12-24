@@ -10,25 +10,10 @@
 
 #include "cri/globals_2.h"
 
-/* SetField_4_35FC78 -- DEAD-HEAD BOUNDARY DEFECT (wave 18, lane K2).
- * The declared span starts 8 B too early. The TRUE ENTRY is 0x0035FC78.
- * This body is BYTE-EXACT over the TRUE span under cygnus-2.96
- * with no extra keys.
- * score_candidate against the DECLARED span reports a clean LEN miss of
- * 2 words with REG 0 / IMM 0 / OPC 0. That is what a CORRECT body
- * looks like in this class. Do not edit it.
- * Land it only after the boundary moves:
- *   config/symbol_addrs.txt  +  SetField_4_35FC78 = 0x0035FC78; // type:func
- *   scripts/resplat.sh
- * The function then carries the name SetField_4_35FC78. AFTER the resplat rename it:
- *   sed -i 's/SetField_4_35FC78/SetField_4_35FC78/g' <this file>
- * The name is left as SetField_4_35FC78 here so the body stays verifiable against
- * today's monolith.
- */
-// src: GODHAND src/cod/0033c708.c SetField_4_35FC78
-void SetField_4_35FC78(int *a0, int a1) __asm__("SFX_SetUnitWidth");
-
-/* Stores a value in the fifth number of a record. What the number stands for is not shown here.
+/* Sets the unit width of a movie's picture conversion (SFX: the part of the movie player that turns decoded pictures
+   into what the screen shows): stores it in the fifth number of the conversion's record. The movie player runs it
+   while it sets up a movie. In: `a0`, the record; `a1`, the width.
    Games: Both games.
    Versions: Japanese. */
-void SetField_4_35FC78(int *a0, int a1)  { a0[4] = a1; }
+// src: GODHAND src/cod/0033c708.c SetField_4_35FC78 (God Hand's name for the same code)
+void SFX_SetUnitWidth(int *a0, int a1)  { a0[4] = a1; }

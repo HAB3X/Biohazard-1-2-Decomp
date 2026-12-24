@@ -32,7 +32,7 @@ typedef struct SfmpsWork {
    tracks.) No tracks are chosen or seen yet, and the first time stamps are unknown.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c sfmps_InitWork
+// src: FZERO src/rel/movie_module/sfd_mps.c sfmps_InitWork (the same bytes as this function, under the donor's name)
 void sfmps_InitInf(SfmpsWork *work) {
     int i;
 

@@ -4,14 +4,12 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_00157780.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00157948 MPS_Destroy
-#define func_00157A18 sfmps_DestroySub
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
 /* Passes an error from the movie library's stream splitter on as an error of the movie player.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_00157A18
-int func_00157A18(MpsHn *mps) {
-    return func_00157948(mps);
+// src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_00157A18 (the same bytes as this function, under the donor's name)
+int sfmps_DestroySub(MpsHn *mps) {
+    return MPS_Destroy(mps);
 }

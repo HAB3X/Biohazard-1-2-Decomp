@@ -9,7 +9,7 @@
 /* Says whether a converter writes pictures out as whole images. It reads the same stored value as SFX_GetSplitField.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_GetSplitField
+// src: DW4 src/cri/sfx.c SFX_GetSplitField (the same bytes as this function, under the donor's name)
 int SFX_GetProgOut(SfxHn *hn) {
     return hn->splitField;
 }

@@ -11,7 +11,7 @@
    decoder is reported as error 0xFF030203.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpvapi.c MPV_EntryErrFunc
+// src: DW4 src/cri/mpvapi.c MPV_EntryErrFunc (the same bytes as this function, under the donor's name)
 void MPV_SetErrFunc(MpvHn *mpv, int (*fn)(void *arg), void *arg) {
     MpvErrObj *err;
 

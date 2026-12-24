@@ -21,7 +21,7 @@ void SFX_SetOutZscale(SFX sfx, Sint32 z_scale);
 /* Sets the scale applied to a depth movie's depth values. An invalid player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset
+// src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset (the same bytes as this function, under the donor's name)
 void mwPlyFxSetOutZscale(MWPLY mwply, Sint32 z_scale) {
     SFX sfx;
 

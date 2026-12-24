@@ -67,7 +67,7 @@ int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic);
 
 void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long id, int flag);
 
-// src: DW4 src/cri/sfmpv.c SFMPV_Destroy
+// src: DW4 src/cri/sfmpv.c SFMPV_Destroy (the same bytes as this function, under the donor's name)
 extern int sfmpv_fps_round[];
 void Sofdec_repack_timecode_words(int *src, int *dst);
 /* match: unprototyped, so sfmpv_DoReformTc passes its 64-bit PTS whole; sfmpv_Pts2Tc takes an int */

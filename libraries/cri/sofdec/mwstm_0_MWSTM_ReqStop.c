@@ -10,7 +10,7 @@
 /* Sets how much the disc device and the developer's-computer device print for developers.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwstm.c MWSTM_ReqStop
+// src: DW4 src/cri/mwstm.c MWSTM_ReqStop (the same bytes as this function, under the donor's name)
 void set_htci_and_dvci_debug_level(int level) {
     htCiSetOutputDebugLevel(level);
     dvCiSetOutputDebugLevel(level);

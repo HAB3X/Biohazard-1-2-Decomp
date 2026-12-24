@@ -4,7 +4,6 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_0013ED80.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0013ED88 SFX_GetOutZoffset
 
 /* Gives the sampling rate (sound values a second) set on a sound-output record.
    Games: Both games.
@@ -18,8 +17,8 @@ int get_PS2RNA_sampling_frequency(char *rna) {
    output.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013ED88
-int func_0013ED88(char *sfx) {
+// src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013ED88 (the same bytes as this function, under the donor's name)
+int SFX_GetOutZoffset(char *sfx) {
     return *(int *)(sfx + 44);
 }
 

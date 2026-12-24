@@ -20,7 +20,7 @@ extern char D_00220EA8[];
    player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdply.c fn_12_38E24
+// src: FZERO src/rel/movie_module/mwsfdply.c fn_12_38E24 (the same bytes as this function, under the donor's name)
 void mwPlyStartAfs(MwsPlayer *player, int partition, int file) {
     if (fn_12_3A36C(player) == 0) {
         MWSFSVM_Error(D_00220EA8 /* "E1122638: mwPlyStartAfs: handle is invalid." */);
@@ -37,7 +37,7 @@ extern char D_00220F00[];
    at the player's next round. A failed look-up is reported.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdply.c mwsfply_RecordAfs
+// src: FZERO src/rel/movie_module/mwsfdply.c mwsfply_RecordAfs (the same bytes as this function, under the donor's name)
 void MWSFPLY_ReqStartAfs(MwsPlayer *player, int partition, int file) {
     int length;
     int end_position;

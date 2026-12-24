@@ -53,9 +53,8 @@ extern Sint64 volatile adxm_mwidle_exit;
 
 void adxm_ShutdownMwIdleThrd();
 
-void adxm_ShutdownVsyncThrd() __asm__("adxm_ShutdownMwIdleThrd");
 
-void adxm_ShutdownVsyncThrd();
+void adxm_ShutdownMwIdleThrd();
 
 #if defined(TARGET_PS2)
 #else
@@ -67,8 +66,8 @@ void adxm_ShutdownMwIdleThrd();
    it until it reports it has ended.
    Games: Both games.
    Versions: Japanese. */
-// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownVsyncThrd
-void adxm_ShutdownVsyncThrd()  {
+// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownVsyncThrd (the same bytes as this function, under the donor's name)
+void adxm_ShutdownMwIdleThrd()  {
     while (adxm_vsync_exit == 0) {
         adxm_vsync_loop = 1;
         ChangeThreadPriority(adxm_id_vsync, 1);

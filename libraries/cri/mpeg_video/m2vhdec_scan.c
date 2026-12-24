@@ -41,16 +41,19 @@ void calcHvSize(Mpeg2Ext *h) {
     h->half_height = (h->chroma_format == 1) ? h->padded_height >> 1 : h->padded_height;
 }
 
-extern int D_002200E0[]; /* the DC predictor's reset value by intra_dc_precision: 0x80 .. 0x400 */
-extern int D_002200F0[]; /* the intra DC multiplier by intra_dc_precision: 8 .. 1 */
+extern int D_002200E0[]; /* each block's starting brightness, by the precision (intra_dc_precision): 0x80 to 0x400 */
+extern int D_002200F0[]; /* what each block's stored brightness is multiplied by, by the precision: 8 to 1 */
 
-/* Works out the values that follow from a picture's extra header: for a picture stored as two interlaced halves, which
-   half this is; and the starting values for brightness prediction, by the precision the header gives.
+/* Works out the values that follow from a picture's extra header (MPEG-2's "picture coding extension"), when the
+   decoder reads a new picture of a movie. A picture can be stored whole or as two halves (fields: the odd lines and
+   the even lines, as old televisions draw them); for a half, it notes which half this is. It also takes from two
+   tables the starting brightness of each small square of the picture (a block) and the number its stored brightness
+   is multiplied by, both chosen by the precision the header gives. In: `h`, the picture's header values.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcPictureCodingExt
 void calcPictureCodingExt(Mpeg2Ext *h) {
-    if (h->picture_structure == 3) {
+    if (h->picture_structure == 3) {   /* 3: a whole picture, not a half */
         h->field_parity = 0;
         h->second_field = 0;
     } else {
@@ -253,7 +256,7 @@ char *parseSec(M2vObj *ctx, char *buf) {
    a picture's user data, into the picture's own memory. In: `ctx`, the reader; `src`, `n`, the data.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2vhdec.c m2vhdec_PutUsrDat
+// src: DW4 src/cri/m2vhdec.c m2vhdec_PutUsrDat (the same bytes as this function, under the donor's name)
 void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
     int idx = ctx->ext.header_level;
     SfdSj *sj = ctx->usrsj[idx].sj;
@@ -340,7 +343,7 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
    that is not a valid reader is an error (0xFF03020C).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2vlib.c M2V_DecodePicAtr
+// src: DW4 src/cri/m2vlib.c M2V_DecodePicAtr (the same bytes as this function, under the donor's name)
 void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF03020C);

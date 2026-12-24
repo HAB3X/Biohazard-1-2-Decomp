@@ -15,9 +15,8 @@ enum AdxtTmode {
 extern int adxt_time_mode;
 extern int adxt_time_unit;
 
-/* Sets what the sound players' clocks count by: sound values played, or screen refreshes at 59.94 a second (NTSC)
-   or 50 a
-   second (PAL).
+/* Sets what the sound players' clocks count by: sound values played, or screen refreshes at 59.94 a second (NTSC) or
+   50 a second (PAL).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetTimeMode

@@ -11,7 +11,7 @@ extern void fn_800599E4(void);
 /* Takes the lock that guards the scratchpad handover. Out: 1.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34CC8
+// src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34CC8 (the same bytes as this function, under the donor's name)
 int MWSFSVM_LockRsc(void) {
     fn_800599E4();
     return 1;

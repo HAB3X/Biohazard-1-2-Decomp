@@ -190,7 +190,7 @@ extern char D_0021C9F0[];
    decoder.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_sjd.c fn_80041EF8
+// src: FZERO src/dol/adx/adx_sjd.c fn_80041EF8 (the same bytes as this function, under the donor's name)
 void adxsjd_decode_prep(AdxSjdHandle *adxt) {
     void *adxb;
     SJ *sj;

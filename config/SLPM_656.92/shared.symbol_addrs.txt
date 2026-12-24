@@ -1289,7 +1289,8 @@ ps2rna_sndcbf = 0x0013DCC0; // type:func
 PS2RNA_Init = 0x0013DF78; // type:func
 // src: CFE-SYM identical code; MH1-SYM 0x002103A8 has the same name (f1 main 0013E2A8, f2 main 0013E228; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_SendOutMode
 PS2RNA_RestoreIopSnd = 0x0013E228; // type:func
-initialize_remote_PS2RNA_service_through_RPC_0c_candidate = 0x0013E258; // type:func
+// src: MH1-SYM 0x002103D8 (the same place in CRI's ps2_rna.c, between PS2RNA_RestoreIopSnd and PS2RNA_FinishIopSnd; it sends request 12, FinishIopSnd 13)
+PS2RNA_InitIopSnd = 0x0013E258; // type:func
 PS2RNA_FinishIopSnd = 0x0013E280; // type:func
 // src: CFE-SYM identical code; MH1-SYM 0x00210440 has the same name (f1 main 0013E328, f2 main 0013E2A8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_StartAux
 PS2RNA_SetupDolby = 0x0013E2A8; // type:func

@@ -19,7 +19,7 @@ int SFLIB_SetErr(SfdHandle *handle, int code);
 /* The memory-input stage's "free": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E48
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E48 (the same bytes as this function, under the donor's name)
 int SFMEM_Destroy(SfdHandle *handle) {
     return 0;
 }
@@ -27,7 +27,7 @@ int SFMEM_Destroy(SfdHandle *handle) {
 /* The memory-input stage's "standby": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E40
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E40 (the same bytes as this function, under the donor's name)
 int SFMEM_Standby(SfdHandle *handle) {
     return 0;
 }
@@ -35,7 +35,7 @@ int SFMEM_Standby(SfdHandle *handle) {
 /* The memory-input stage's "start": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E38
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E38 (the same bytes as this function, under the donor's name)
 int SFMEM_Start(SfdHandle *handle) {
     return 0;
 }
@@ -43,7 +43,7 @@ int SFMEM_Start(SfdHandle *handle) {
 /* The memory-input stage's "stop": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E30
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E30 (the same bytes as this function, under the donor's name)
 int SFMEM_Stop(SfdHandle *handle) {
     return 0;
 }
@@ -51,7 +51,7 @@ int SFMEM_Stop(SfdHandle *handle) {
 /* The memory-input stage's "pause": nothing to do. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E28
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E28 (the same bytes as this function, under the donor's name)
 int SFMEM_Pause(SfdHandle *handle, int state) {
     return 0;
 }
@@ -59,7 +59,7 @@ int SFMEM_Pause(SfdHandle *handle, int state) {
 /* The memory-input stage cannot be read from through this call; it reports an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24D80
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24D80 (the same bytes as this function, under the donor's name)
 int SFMEM_AddRead(SfdHandle *handle, int parameter, int value) {
     return SFLIB_SetErr(handle, 0xFF000501);
 }
@@ -67,7 +67,7 @@ int SFMEM_AddRead(SfdHandle *handle, int parameter, int value) {
 /* The memory-input stage's "jump": it cannot jump, so nothing happens. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24D78
+// src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24D78 (the same bytes as this function, under the donor's name)
 int SFMEM_Seek(SfdHandle *handle, int parameter, int value) {
     return 0;
 }

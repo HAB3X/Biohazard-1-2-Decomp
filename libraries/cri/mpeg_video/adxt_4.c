@@ -12,7 +12,7 @@ extern void (*m2vapi_SetPicUsrBuf)(M2vObj *hn, char *buf, int size);
    reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_DetachAhx
+// src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
 void M2V_SetPicUsrBuf(M2vObj *hn, char *buf, int size) {
     if (m2vapi_SetPicUsrBuf != 0) {
         m2vapi_SetPicUsrBuf(hn, buf, size);
@@ -22,7 +22,7 @@ void M2V_SetPicUsrBuf(M2vObj *hn, char *buf, int size) {
 /* Would end the movie library's "data from memory" input; there is nothing to end. Out: 0.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_GetDrctLvl
+// src: DW4 src/cri/adxt.c ADXT_GetDrctLvl (the same bytes as this function, under the donor's name)
 int SFMEM_Finish(void) {
     return 0;
 }

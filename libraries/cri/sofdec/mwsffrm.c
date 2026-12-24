@@ -200,7 +200,7 @@ int mwPlyIsNextFrmReady(MwsfdPly *ply) {
 /* Reads the number of pictures from a movie's header; -1 when it is not there.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsffrm.c mwply_GetMuxKind1
+// src: DW4 src/cri/mwsffrm.c mwply_GetMuxKind1 (the same bytes as this function, under the donor's name)
 int mwsffrm_AnalyTotalFrm(SfhHn *hdr) {
     int value;
 

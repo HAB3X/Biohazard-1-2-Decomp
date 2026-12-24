@@ -9,10 +9,10 @@
    Games: Both games. Versions: Japanese. */
 
 
-/* cygnus-2.96 matched TU. */
 
-/* Runs the movie library's forced round (mwsfsvr_ExecForceSvrBdr) when the switch at entry 0x18 of the record is 1.
-   Out: that round's result, or 1 when the switch is off.
+/* Runs the movie player's forced server round (mwsfsvr_ExecForceSvrBdr: one pass of the movie player's work, done
+   at once rather than waiting its turn) when the switch at entry 0x18 of the movie's record is 1. The movie player
+   runs it while a movie plays. In: `a0`, the movie's record. Out: that round's answer, or 1 when the switch is off.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00348cb8.c MWSFSVR_CheckForceSvrBdr

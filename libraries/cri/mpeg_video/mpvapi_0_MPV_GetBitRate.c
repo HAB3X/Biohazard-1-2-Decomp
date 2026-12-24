@@ -22,7 +22,7 @@ int MPV_GetBitRate(MpvHn *mpv, int *bitRate) {
 /* Copies out the details of the current picture (84 bytes). Out: 0, or error 0xFF03020C.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpvapi.c MPV_GetPicInf
+// src: DW4 src/cri/mpvapi.c MPV_GetPicInf (the same bytes as this function, under the donor's name)
 int MPV_copy_pic_attributes(MpvHn *mpv, M2vPicAtr *picatr) {
     if (MPVLIB_CheckHn(mpv) != 0) {
         return mpv_ReportError(0, 0xFF03020C);

@@ -26,7 +26,7 @@ void mwrsc_WaitSprDmaEnd(void) {
    where to. Out: 0.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfdrsc.c MWSPR_SaveSprByDma
+// src: DW4 src/cri/mwsfdrsc.c MWSPR_SaveSprByDma (the same bytes as this function, under the donor's name)
 int MWSPR_SaveSprMem(int sprOfs, int size, void *dst) {
     sceDmaChan *ch = sceDmaGetChan(DMA_CH_FROM_SPR);
     ch->sadr = sprOfs;
@@ -38,7 +38,7 @@ int MWSPR_SaveSprMem(int sprOfs, int size, void *dst) {
    scratchpad. Out: 0.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfdrsc.c MWSPR_RestoreSprByDma
+// src: DW4 src/cri/mwsfdrsc.c MWSPR_RestoreSprByDma (the same bytes as this function, under the donor's name)
 int MWSPR_RestoreSprMem(void *src, int size, int sprOfs) {
     sceDmaChan *ch = sceDmaGetChan(DMA_CH_TO_SPR);
     ch->sadr = sprOfs;

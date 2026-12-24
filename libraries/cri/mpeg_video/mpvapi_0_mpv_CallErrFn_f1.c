@@ -10,9 +10,12 @@
 
 #include "cri/mpv.h"
 
-/* Stores an error number in an error record and, when it is not 0, calls the record's error function, if one is set.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. code also holds the callback while it is tested; a direct test of err->fn gives other registers.
+/* Reports a fault of the movie decoder: stores its error number in the decoder's error record (the place that keeps
+   the last fault) and, when the number is not 0, runs the error function the game set there, if any. In this game
+   faults only show on the debug console, a developer's screen. In: `err`, the error record; `code`, the error number
+   (see "error code" in libraries/README.md). Out: the error function's answer;
+   0 when the number is 0 or no function is set.
+   match: a note for programmers: `code` also holds the function while it is tested, as the game's code needs.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_CallErrFn

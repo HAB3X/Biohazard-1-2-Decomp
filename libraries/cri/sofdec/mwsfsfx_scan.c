@@ -102,7 +102,7 @@ void MWSFTAG_SetTagInf(MwsfdPly *ply) {
 /* Reads a movie's block of tagged information and the picture converter's part of it again.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsfx.c mwsfsfx_UpdateAddInf
+// src: DW4 src/cri/mwsfsfx.c mwsfsfx_UpdateAddInf (the same bytes as this function, under the donor's name)
 void MWSFTAG_UpdateTagInf(MwsfdPly *ply) {
     if (ply->addInfSj == 0) {
         return;
@@ -116,7 +116,7 @@ void MWSFTAG_UpdateTagInf(MwsfdPly *ply) {
    is used where it lies and the pipe is taken off the decoder. Nothing found is noted as "no block".
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsfx.c mwsfd_GetCriTags
+// src: DW4 src/cri/mwsfsfx.c mwsfd_GetCriTags (the same bytes as this function, under the donor's name)
 void mwsftag_GetAinfFromSj(MwsfdPly *ply) {
     SfdSjChunk in;
     SfdSjChunk out;

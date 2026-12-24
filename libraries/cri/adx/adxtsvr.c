@@ -137,9 +137,8 @@ void adxt_set_outpan(AdxtObj *adxt) {
 }
 
 /* Runs when a sound player in "end to end" mode reaches the end of one file's sound. It steps over the end block of
-   that
-   file and the header of the next, which may lie across two pieces of the input ring, and restarts the decoder on
-   the next file, so the sound carries on without a gap.
+   that file and the header of the next, which may lie across two pieces of the input ring, and restarts the decoder
+   on the next file, so the sound carries on without a gap.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_nlp_trap_entry
@@ -354,9 +353,8 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
 
 /* A sound player's "getting ready" stage. Sound is unpacked ahead until enough is waiting (or the whole sound is
    unpacked); then the sound player is marked ready and, unless told to wait, starts sounding and moves on to
-      "playing". A
-   sound so short that it is already fully unpacked gets silence added after it, so the output has enough to start
-   on.
+   "playing". A sound so short that it is already fully unpacked gets silence added after it, so the output has
+   enough to start on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_prep
@@ -400,8 +398,7 @@ void adxt_stat_prep(AdxtObj *adxt) {
 }
 
 /* A sound player's "playing" stage. It only watches for the end: once the decoder has finished and every channel's
-   waiting
-   sound has nearly run out, the sound player moves on to "finishing".
+   waiting sound has nearly run out, the sound player moves on to "finishing".
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_playing
@@ -432,9 +429,8 @@ void adxt_stat_playing(AdxtObj *adxt) {
 }
 
 /* A sound player's "finishing" stage. The sound output still holds the last of the sound, so each round silence is
-   fed in
-   behind it to push it out. Once more silence has gone in than there was sound waiting, the output is stopped and
-   the sound player is marked "ended".
+   fed in behind it to push it out. Once more silence has gone in than there was sound waiting, the output is stopped
+   and the sound player is marked "ended".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_decend
@@ -492,8 +488,7 @@ void adxt_stat_playend(AdxtObj *adxt) {
 }
 
 /* Starts a sound player's sound again from the beginning after a fault: stops the output, decoder and file reader,
-   empties
-   every pipe, and starts the reader and decoder afresh.
+   empties every pipe, and starts the reader and decoder afresh.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_RcvrReplay
@@ -521,8 +516,10 @@ void adxt_RcvrReplay(AdxtObj *adxt) {
     ADXCRS_Unlock();
 }
 
-/* Watches a sound player for trouble, once a round. Two faults are looked for, and what happens next depends on the
-   player's recovery setting (nothing, stop, or play again from the start). In: `adxt`, the sound player.
+/* Watches a sound player (one music or voice stream) for trouble, once a round of the sound server. Three faults are
+   looked for: the unpacker stuck, the input running dry, and a failed disc read. What happens next depends on the
+   player's recovery setting (nothing, stop, or play again from the start); with "nothing" the fault stays recorded
+   in ercode. In: `adxt`, the sound player.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecErrChk
@@ -532,8 +529,9 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
     int n;
 
     stat = adxt->stat;
-    /* Check 1. While playing, the decoder's position has not moved for 5 seconds' worth of rounds: a decoding fault.
-       The sound player is stopped (for both the "stop" and "play again" settings). */
+    /* Check 1. While playing, and while the unpacker (the part that turns packed sound into sound values) is not in
+       the player's own stage, its position has not moved for 5 seconds' worth of rounds: an unpacking fault. The
+       sound player is stopped (for both the "stop" and "play again" settings). */
     if (stat == ADXT_STAT_PLAYING && adxt->pause_flag == 0 && ADXSJD_GetStat(adxt->sjd) != stat) {
         pos = ADXSJD_GetDecNumSmpl(adxt->sjd);
         if (adxt->edecpos == pos) {
@@ -620,8 +618,7 @@ void ADXT_ExecRdErrChk(AdxtObj *adxt) {
 }
 
 /* Says whether a disc read is under way for a sound player right now, through its own file reader or its file
-   queue's; 0
-   when it has neither.
+   queue's; 0 when it has neither.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_GetStatRead
@@ -642,8 +639,7 @@ int ADXT_GetStatRead(AdxtObj *adxt) {
 }
 
 /* Does one round of work for a sound player: runs the function for its present stage, then checks for a finished
-   read and
-   for read errors.
+   read and for read errors.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecHndl

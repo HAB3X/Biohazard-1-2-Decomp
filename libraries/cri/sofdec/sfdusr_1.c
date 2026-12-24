@@ -9,6 +9,6 @@
 /* Would start the data-area part of the library; nothing to do.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfdusr.c sfaoap_InitInf
+// src: DW4 src/cri/sfdusr.c sfaoap_InitInf (the same bytes as this function, under the donor's name)
 void SFBUF_Init(void) {
 }

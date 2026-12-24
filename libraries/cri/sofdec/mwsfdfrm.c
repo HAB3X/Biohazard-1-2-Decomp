@@ -23,7 +23,7 @@ int mwsffrm_AnalyMaxFrmNum(SFHHandle *header);
    -1 when the header is not there yet or is not readable.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdfrm.c fn_12_3379C
+// src: FZERO src/rel/movie_module/mwsfdfrm.c fn_12_3379C (the same bytes as this function, under the donor's name)
 int mwPlyGetTotalFrmNum(MwsPlayer *player) {
     u32 size;
     void *data;

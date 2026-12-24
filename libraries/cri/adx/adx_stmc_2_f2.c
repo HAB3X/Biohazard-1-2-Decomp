@@ -9,6 +9,6 @@
    likely: ADXSTM_Reset (medium; the function between ADXSTM_Init and ADXSTM_Finish in DW4's adxstm.h)
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_stmc.c fn_8004B79C
+// src: FZERO src/dol/adx/adx_stmc.c fn_8004B79C (the same bytes as this function, under the donor's name)
 void func_0012FDB8(void) {
 }

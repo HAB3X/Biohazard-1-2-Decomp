@@ -4,15 +4,13 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00193510.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_001623D0 SUD_Finish
-#define func_00193618 SFXSUD_Finish
 
-void func_001623D0(void);
+void SUD_Finish(void);
 
 /* Shuts down the movie library's user-data part.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_00193510.gcc.c func_00193618
-void func_00193618() {
-    func_001623D0();
+// src: DMC3 src/lib/cri/misc/obj_00193510.gcc.c func_00193618 (the same bytes as this function, under the donor's name)
+void SFXSUD_Finish() {
+    SUD_Finish();
 }

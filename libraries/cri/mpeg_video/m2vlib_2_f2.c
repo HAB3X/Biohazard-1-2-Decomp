@@ -4,7 +4,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/mpv.h"
 
@@ -12,7 +11,8 @@ extern M2vLibWork m2vlib_libwork;
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
-/* Gives a movie header reader back. A record that is not a valid reader is an error (0xFF030201).
+/* Gives a movie decoder's record back, when a movie ends. A record that is not a valid decoder is reported as error
+   0xFF030201 (CRI's code for "bad decoder record").
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Destroy
@@ -24,9 +24,10 @@ void m2v_Destroy(M2vObj *hn) {
     hn->stat = 1;
 }
 
-/* Sets one of a movie header reader's numbered settings, each of which is a function. With no reader given, the
-   setting is changed for the library and every reader in use. In: `hn`, the reader or 0; `no`, which setting; `fn`.
-   Setting 8 with no function gets the stand-in. A record that is not a valid reader is an error (0xFF030202).
+/* File 2's copy of m2v_SetCond (m2vlib.c): sets one of a movie decoder's numbered hooks, functions the decoder runs
+   at set moments while it unpacks a picture. In: `hn`, the decoder's record, or 0 for the library and every decoder
+   in use; `no`, which hook (0 to 15); `fn`, the function, or 0. Hook 8 gets mpvhook_MbCbFn when 0 is given. A bad
+   record is reported as error 0xFF030202.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond

@@ -17,7 +17,7 @@ void CFT_Ycc420plnToYcc422pix2(void *src, void *dst);
 /* Converts a decoded picture into 32-bit colour.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfxa.c SFXA_Init
+// src: DW4 src/cri/sfxa.c SFXA_Init (the same bytes as this function, under the donor's name)
 void SFX_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *out) {
     sfxcnv_CnvFrmARGB8888(hn, frm, out);
 }
@@ -25,7 +25,7 @@ void SFX_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *out) {
 /* Would shut the depth part of the converter library down; nothing to do.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfxa.c SFXA_Finish
+// src: DW4 src/cri/sfxa.c SFXA_Finish (the same bytes as this function, under the donor's name)
 void SFXZ_Finish(void) {
 }
 

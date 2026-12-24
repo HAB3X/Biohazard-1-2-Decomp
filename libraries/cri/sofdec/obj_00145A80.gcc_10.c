@@ -4,8 +4,6 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00145A80.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00145DA8 SFX_GetCcirFx
-#define func_00145E38 MWSFD_GetCcirFx
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
@@ -15,9 +13,9 @@ void MWSFD_CnvFrmClipYUV422(MwsfdPly *ply, MwsfdFrm *frm, void *out, int x, int 
 /* Gives the picture converter's setting for the television-standard colour range.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
-int func_00145E38(void) {
-    return func_00145DA8();
+// src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)
+int MWSFD_GetCcirFx(void) {
+    return SFX_GetCcirFx();
 }
 
 /* Converts the upper half of a decoded picture into 32-bit colour.

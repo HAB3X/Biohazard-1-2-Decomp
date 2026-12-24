@@ -30,7 +30,7 @@ int SFLIB_SetErr(SfdHandle *handle, int code);
 /* Starts a movie's file reader. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684
+// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684 (the same bytes as this function, under the donor's name)
 int func_001641B0(void *stm) {
     ADXSTM_Start(stm);
     return 0;
@@ -39,7 +39,7 @@ int func_001641B0(void *stm) {
 /* Does one round of work for the splitter stage.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26664
+// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26664 (the same bytes as this function, under the donor's name)
 int SFMPS_ExecServer(SfdHandle *handle) {
     return sfmps_ExecServerSub(handle);
 }
@@ -47,7 +47,7 @@ int SFMPS_ExecServer(SfdHandle *handle) {
 /* The picture-output stage has nothing to wait for before it is ready: always 1.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25740
+// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25740 (the same bytes as this function, under the donor's name)
 int sfvom_IsPrepEnd(SfdHandle *handle) {
     return 1;
 }
@@ -55,7 +55,7 @@ int sfvom_IsPrepEnd(SfdHandle *handle) {
 /* The splitter has no output of its own to read from; it reports an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25034
+// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25034 (the same bytes as this function, under the donor's name)
 int SFMPS_GetRead(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
@@ -63,7 +63,7 @@ int SFMPS_GetRead(SfdHandle *handle, void *transfer) {
 /* The splitter's input cannot be written through it; it reports an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_2500C
+// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_2500C (the same bytes as this function, under the donor's name)
 int SFMPS_GetWrite(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
@@ -71,7 +71,7 @@ int SFMPS_GetWrite(SfdHandle *handle, void *transfer) {
 /* Gives how many files joined end to end the splitter has gone through so far.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_24E94
+// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_24E94 (the same bytes as this function, under the donor's name)
 int SFMPS_GetConcatCnt(SfdHandle *handle) {
     return SFMPS_WORK(handle)->concat_count;
 }

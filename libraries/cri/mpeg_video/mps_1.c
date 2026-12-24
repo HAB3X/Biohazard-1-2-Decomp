@@ -6,10 +6,13 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
-/* Marks every value of a packet header record as not read yet (-1).
+/* Marks every value of a stream-splitter header record as not read yet (-1), before a movie's headers are read. The
+   code takes the record as DW4's system-header type (MpsSysHd: data-rate and stream limits and four yes-or-no
+   marks); MH1's symbol list names this place mpslib_InitPket (the packet-header reset), and DW4's function with the
+   same bytes is mpslib_InitSys. In: `sysHd`, the record.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mps.c mpslib_InitSys
+// src: DW4 src/cri/mps.c mpslib_InitSys (the same bytes as this function, under the donor's name)
 void mpslib_InitPket(MpsSysHd *sysHd) {
     sysHd->headerLength = -1;
     sysHd->rateBound = -1;

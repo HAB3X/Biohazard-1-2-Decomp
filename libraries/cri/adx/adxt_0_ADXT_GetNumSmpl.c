@@ -10,8 +10,7 @@
 extern char E02080817_ADXT_GetNumSmpl_parameter_error[];
 
 /* Gives the length of a sound player's sound in sound values; 0 before the header has been read; -1 with an error
-   report
-   when no player is given.
+   report when no player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetNumSmpl

@@ -12,7 +12,7 @@ extern void (*m2vapi_GetVbvBufSiz)(M2vObj *hn, int *vbv_size, int *vbv_delay, in
    call on to the movie header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_DetachAhx
+// src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
 void M2V_GetVbvBufSiz(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved) {
     if (m2vapi_GetVbvBufSiz != 0) {
         m2vapi_GetVbvBufSiz(hn, vbv_size, vbv_delay, reserved);

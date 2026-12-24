@@ -20,7 +20,7 @@ Sint32 MWSFRNA_GetOutVol(MWPLY mwply);
 /* Gives the volume of a movie's sound. 0 with an error report for an invalid player.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME QxXsS.c mwPlyGetAdxtHn
+// src: DECOMPME QxXsS.c mwPlyGetAdxtHn (the same bytes as this function, under the donor's name)
 Sint32 mwSfdGetOutVol(MWPLY mwply) {
     if (!MWSFD_IsEnableHndl(mwply)) {
         MWSFSVM_Error(D_00227F68 /* "E1122606 mwSfdGetOutVol: handle is invalid." */);

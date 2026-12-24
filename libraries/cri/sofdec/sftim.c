@@ -147,7 +147,7 @@ int SFD_CmpTime(int num0, int den0, int num1, int den1) {
    record is an error.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sftim.c sftim_UpdateTimeHn
+// src: DW4 src/cri/sftim.c sftim_UpdateTimeHn (the same bytes as this function, under the donor's name)
 int SFD_UpdateTime(void *sfd) {
     SfdPly *hn = sfd;
 

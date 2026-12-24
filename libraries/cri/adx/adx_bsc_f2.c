@@ -21,7 +21,7 @@ typedef struct Ps2Rna {
 /* Gives the pipe a file reader puts its data into.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_80045414
+// src: FZERO src/dol/adx/adx_bsc.c fn_80045414 (the same bytes as this function, under the donor's name)
 SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
     return stm->sj;
 }
@@ -29,7 +29,7 @@ SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
 /* Gives a sound decoder's current position in the sound. It can be set, and it moves on as sound is unpacked.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_800454D4
+// src: FZERO src/dol/adx/adx_bsc.c fn_800454D4 (the same bytes as this function, under the donor's name)
 int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
     return sjd->decpos;
 }
@@ -37,7 +37,7 @@ int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
 /* Gives how many bytes of packed data a sound decoder has unpacked so far.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_800454DC
+// src: FZERO src/dol/adx/adx_bsc.c fn_800454DC (the same bytes as this function, under the donor's name)
 int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
     return sjd->total_decdtlen;
 }
@@ -45,7 +45,7 @@ int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
 /* Gives a sound output's sampling rate.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_800454FC
+// src: FZERO src/dol/adx/adx_bsc.c fn_800454FC (the same bytes as this function, under the donor's name)
 int func_0013EDA0(Ps2Rna *rna) {
     return rna->sfreq;
 }
@@ -53,7 +53,7 @@ int func_0013EDA0(Ps2Rna *rna) {
 /* Gives how many sound values of one channel a block holds.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_80045514
+// src: FZERO src/dol/adx/adx_bsc.c fn_80045514 (the same bytes as this function, under the donor's name)
 int ADXB_GetBlkSmpl(AdxbObj *adxb) {
     return adxb->blknsmpl;
 }
@@ -61,7 +61,7 @@ int ADXB_GetBlkSmpl(AdxbObj *adxb) {
 /* Gives the sound's sampling rate: how many sound values a second.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_bsc.c fn_80045594
+// src: FZERO src/dol/adx/adx_bsc.c fn_80045594 (the same bytes as this function, under the donor's name)
 int ADXB_GetSfreq(AdxbObj *adxb) {
     return adxb->sfreq;
 }

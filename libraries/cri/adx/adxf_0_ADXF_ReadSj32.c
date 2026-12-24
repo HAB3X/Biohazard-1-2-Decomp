@@ -39,7 +39,7 @@ int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
 
 /* Starts reading blocks of an open file into a pipe the caller supplies. In: `adxf`; `nsct`, how many blocks; `sj`,
    the pipe. Out: how many blocks will come; 0 while another read is going on; -3 for a missing value or a negative
-      block count.
+   block count.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj32

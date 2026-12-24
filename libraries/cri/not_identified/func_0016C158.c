@@ -1,15 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* BOTH GAMES | libraries > cri > not identified > func_0016C158.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/middleware/cri/cri_cvfs/func_0016C158.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+   The functions below compile to the same bytes as Outbreak's. The code uses Outbreak's names for them.
    Everything else of the file is a
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0016A550 cvFsError
-#define func_0016A8B0 getDevice
-#define func_0016C158 cvFsGetVolumeInfo
 
 extern enum CvFsOptCode {
     CVFS_OPT_SET_CUR_VOLUME = 1,
@@ -78,28 +74,28 @@ extern void *memset(void *, int, size_t);
 const char D_0021DF58[] = "cvFsGetVolumeInfo #1:illegal device name";
 const char D_0021DF88[] = "cvFsGetVolumeInfo #2:illegal volume name";
 const char D_0021DFB8[] = "cvFsGetVolumeInfo #3:device not found";
-extern void func_0016A550(const char *msg);
-extern CvFsVtbl *func_0016A8B0(const char *devname);
+extern void cvFsError(const char *msg);
+extern CvFsVtbl *getDevice(const char *devname);
 
 /* Asks a device for the details of one of its volumes. In: `devname`; `volume`, the volume's name; `info`, where to
    put the details. Out: the device's result, or -1 on an error (reported).
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/middleware/cri/cri_cvfs/func_0016C158.c func_0016C158
-int func_0016C158(const char *devname, const char *volume, void *info) {
+// src: PES6 src/middleware/cri/cri_cvfs/func_0016C158.c func_0016C158 (the same bytes as this function, under the donor's name)
+int cvFsGetVolumeInfo(const char *devname, const char *volume, void *info) {
     CvFsOptPrm arg;
     CvFsVtbl *vtbl;
     if (devname == 0) {
-        func_0016A550(D_0021DF58);
+        cvFsError(D_0021DF58);
         return -1;
     }
     if (volume == 0) {
-        func_0016A550(D_0021DF88);
+        cvFsError(D_0021DF88);
         return -1;
     }
-    vtbl = func_0016A8B0(devname);
+    vtbl = getDevice(devname);
     if (vtbl == 0) {
-        func_0016A550(D_0021DFB8);
+        cvFsError(D_0021DFB8);
         return -1;
     }
     memset(&arg, 0, sizeof(arg));

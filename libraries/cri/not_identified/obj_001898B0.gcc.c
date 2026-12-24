@@ -4,12 +4,11 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001898B0.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_001898B0 SFMPVP_GetSizeSceMpegHn
 
 /* Gives the size of Sony's movie-decoder record: 72 bytes.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_001898B0.gcc.c func_001898B0
-int func_001898B0() {
+// src: DMC3 src/lib/cri/misc/obj_001898B0.gcc.c func_001898B0 (the same bytes as this function, under the donor's name)
+int SFMPVP_GetSizeSceMpegHn() {
     return 72;
 }

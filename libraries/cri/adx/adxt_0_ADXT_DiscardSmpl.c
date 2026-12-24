@@ -17,9 +17,8 @@ extern int adxt_time_mode;
 extern int adxt_time_unit;
 
 /* Throws away sound waiting in a paused player's output, and brings the sound player's clock up to date. Movies use
-   it to
-   pull sound back in step with the picture. In: `adxt`; `nsmpl`, how many sound values. Out: how many were dropped;
-   0 when the sound player is not paused.
+   it to pull sound back in step with the picture. In: `adxt`; `nsmpl`, how many sound values. Out: how many were
+   dropped; 0 when the sound player is not paused.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DiscardSmpl

@@ -348,7 +348,7 @@ void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) {
    an error report for an invalid player.
    Games: Both games; File 2 also has its own copy in func_001611D8_f2.c.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsfx.c MWSFD_GetMaxAlpha
+// src: DW4 src/cri/mwsfsfx.c MWSFD_GetMaxAlpha (the same bytes as this function, under the donor's name)
 int mwPlyFxGetCompoMode(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
         MWSFSVM_Error(D_00221970 /* "E2011915: mwPlyFxGetCompoMode: handle is invalid." */);
@@ -360,7 +360,7 @@ int mwPlyFxGetCompoMode(MwsfdPly *ply) {
 /* Sets how a movie's pictures are combined with see-through, in its picture converter.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsfx.c MWSFD_SetZTblCbFn
+// src: DW4 src/cri/mwsfsfx.c MWSFD_SetZTblCbFn (the same bytes as this function, under the donor's name)
 void MWSFSFX_SetCompoMode(MwsfdPly *ply, int mode) {
     SFX_SetCompoMode(MWSFSFX_GetSfxHn(ply), mode);
 }

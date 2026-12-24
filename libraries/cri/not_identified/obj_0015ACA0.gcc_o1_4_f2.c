@@ -11,7 +11,7 @@ int func_00186EB8(int port, char *buf, int cluster);
    the slot; `buf`; `cluster`, the block.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0
+// src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0 (the same bytes as this function, under the donor's name)
 int func_001873B0(int port, char *buf, int cluster) {
     int result;
     result = func_00186EB8(port, buf, cluster);

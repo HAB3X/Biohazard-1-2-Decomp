@@ -16,11 +16,11 @@ typedef void* SRD;
 typedef struct {
     /* 0x00 */ s8 used;
     /* 0x01 */ char pad1[1];
-    /* 0x02 */ s8 unk2;
+    /* 0x02 */ s8 stat;
     /* 0x03 */ char pad3[9];
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
+    /* 0x0C */ s32 pos;
+    /* 0x10 */ s32 reqsct;
+    /* 0x14 */ s32 rdsct;
     /* 0x18 */ char pad18[4];
     /* 0x1C */ SRD srd;
     /* 0x20 */ char pad20[0x28];
@@ -57,23 +57,23 @@ void dvCiExecHndl(DVG_CI dvg_ci) {
 
     /* The read failed: the file is marked failed and the read request given back. */
     case 9:
-        dvg_ci->unk2 = 3;
+        dvg_ci->stat = 3;
         SRD_Destroy(dvg_ci->srd);
         dvg_ci->srd = NULL;
         break;
 
     /* The read finished: the blocks count as read, the position moves on, and the request is given back. */
     case 3:
-        dvg_ci->unk14 = dvg_ci->unk10;
-        dvg_ci->unk2 = 1;
-        dvg_ci->unkC += dvg_ci->unk10;
+        dvg_ci->rdsct = dvg_ci->reqsct;
+        dvg_ci->stat = 1;
+        dvg_ci->pos += dvg_ci->reqsct;
         SRD_Destroy(dvg_ci->srd);
         dvg_ci->srd = NULL;
         break;
 
     /* The read was dropped: the file is idle again. */
     case 0:
-        dvg_ci->unk2 = 0;
+        dvg_ci->stat = 0;
         SRD_Destroy(dvg_ci->srd);
         dvg_ci->srd = NULL;
         break;

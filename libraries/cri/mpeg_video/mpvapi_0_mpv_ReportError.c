@@ -13,7 +13,7 @@ int mpv_CallErrFn(MpvErrObj *err, int code);
    Out: the number.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpvapi.c mpv_ReportError
+// src: DW4 src/cri/mpvapi.c mpv_ReportError (the same bytes as this function, under the donor's name)
 int MPVERR_SetCode(MpvHn *mpv, int code) {
     if (mpv == 0) {
         mpv_CallErrFn(&mpv_err_global, code);

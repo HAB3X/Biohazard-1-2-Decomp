@@ -26,7 +26,7 @@ void mwPlySetFrmSync(MwsfdPly *ply, int frmSync) {
    is given while extra-data reading is off or the game has supplied no area for it.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsffrm.c mwply_GetFrmUsrData
+// src: DW4 src/cri/mwsffrm.c mwply_GetFrmUsrData (the same bytes as this function, under the donor's name)
 void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
     MwsfdPicUsrBuf *sys = &ply->sysPicUsrBuf;
     MwsfdPicUsrBuf *cur = ply->picUsrBuf;
@@ -50,7 +50,7 @@ void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
    in thousandths of pictures a second). The sum is done in 64 bits so it cannot overflow.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsffrm.c mwply_MulDivMs, which does the same through UTY_MulDiv
+// src: DW4 src/cri/mwsffrm.c mwply_MulDivMs, which does the same through UTY_MulDiv (the same bytes as this function, under the donor's name)
 int mwsffrm_CalcFrmCnt(int time, int fps, int tunit) {
     long t = time;
     long f = fps;

@@ -59,9 +59,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adx_mps2_0_ADXM_ShutdownThrd.c](adx_mps2_0_ADXM_ShutdownThrd.c) | Both games | `ADXM_ShutdownThrd` |
 | [adx_mps2_0__adxm_lock.c](adx_mps2_0__adxm_lock.c) | Both games | `adxm_lock` |
 | [adx_mps2_0__adxm_unlock.c](adx_mps2_0__adxm_unlock.c) | Both games | `adxm_unlock` |
-| [adx_mps2_0_adxm_ShutdownMwIdleThrd.c](adx_mps2_0_adxm_ShutdownMwIdleThrd.c) | Both games | `adxm_ShutdownMwIdleThrd` |
-| [adx_mps2_0_adxm_ShutdownVsyncThrd.c](adx_mps2_0_adxm_ShutdownVsyncThrd.c) | Both games | `adxm_ShutdownVsyncThrd` |
-| [adx_mps2_0_adxm_goto_mwidle_border.c](adx_mps2_0_adxm_goto_mwidle_border.c) | Both games | `adxm_goto_mwidle_border` |
+| [adx_mps2_0_adxm_ShutdownMwIdleThrd.c](adx_mps2_0_adxm_ShutdownMwIdleThrd.c) | Both games | `adxm_delete_usridle_thrd` |
+| [adx_mps2_0_adxm_ShutdownVsyncThrd.c](adx_mps2_0_adxm_ShutdownVsyncThrd.c) | Both games | `adxm_ShutdownMwIdleThrd` |
+| [adx_mps2_0_adxm_goto_mwidle_border.c](adx_mps2_0_adxm_goto_mwidle_border.c) | Both games | `adxm_goto_usridle_border` |
 | [adx_mps2_0_adxm_goto_svr_border.c](adx_mps2_0_adxm_goto_svr_border.c) | Both games | `adxm_goto_svr_border` |
 | [adx_mps2_0_adxm_safe_proc.c](adx_mps2_0_adxm_safe_proc.c) | Both games | `adxm_safe_proc` |
 | [adx_mps2_0_adxm_safe_trap.c](adx_mps2_0_adxm_safe_trap.c) | Both games | `adxm_safe_trap` |
@@ -192,7 +192,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxf_0_ADXF_GetStatRead.c](adxf_0_ADXF_GetStatRead.c) | Both games | `ADXF_GetStatRead` |
 | [adxf_0_ADXF_LoadPartition_f1.c](adxf_0_ADXF_LoadPartition_f1.c) | File 1 only | `ADXF_LoadPartition` |
 | [adxf_0_ADXF_LoadPartitionEx.c](adxf_0_ADXF_LoadPartitionEx.c) | Both games | `ADXF_LoadPartitionEx` |
-| [adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c](adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c) | File 1 only | `ADXF_LoadPartitionFmgLongNw` |
+| [adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c](adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c) | File 1 only | `ADXF_LoadPartitionNw` |
 | [adxf_0_ADXF_LoadPartitionFromAfsFmgLongNw.c](adxf_0_ADXF_LoadPartitionFromAfsFmgLongNw.c) | Both games | `ADXF_LoadPartitionFromAfsFmgLongNw` |
 | [adxf_0_ADXF_LoadPartitionFromAfsNw_f1.c](adxf_0_ADXF_LoadPartitionFromAfsNw_f1.c) | File 1 only | `ADXF_LoadPartitionFromAfsNw` |
 | [adxf_0_ADXF_LoadPartitionNw.c](adxf_0_ADXF_LoadPartitionNw.c) | Both games | `ADXF_LoadPartitionNw` |
@@ -345,14 +345,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxt_0_ADXT_IsReadyPlayStart_f2.c](adxt_0_ADXT_IsReadyPlayStart_f2.c) | File 2 only | `ADXT_IsReadyPlayStart` |
 | [adxt_0_ADXT_Pause.c](adxt_0_ADXT_Pause.c) | Both games | `ADXT_Pause` |
 | [adxt_0_ADXT_SetAutoRcvr.c](adxt_0_ADXT_SetAutoRcvr.c) | Both games | `ADXT_SetAutoRcvr` |
-| [adxt_0_ADXT_SetDefKeyString_f1.c](adxt_0_ADXT_SetDefKeyString_f1.c) | File 1 only | `ADXT_SetDefKeyString` |
+| [adxt_0_ADXT_SetDefKeyString_f1.c](adxt_0_ADXT_SetDefKeyString_f1.c) | File 1 only | `ADXT_SetOutputMono` |
 | [adxt_0_ADXT_SetDrctLvl_f1.c](adxt_0_ADXT_SetDrctLvl_f1.c) | File 1 only | `ADXT_SetDrctLvl` |
+| [adxt_0_ADXT_SetFilter.c](adxt_0_ADXT_SetFilter.c) | Both games | `ADXT_SetFilter` |
 | [adxt_0_ADXT_SetFx.c](adxt_0_ADXT_SetFx.c) | Both games | `ADXT_SetFx` |
 | [adxt_0_ADXT_SetKeyString_f1.c](adxt_0_ADXT_SetKeyString_f1.c) | File 1 only | `ADXT_SetKeyString` |
 | [adxt_0_ADXT_SetLpFlg_f1.c](adxt_0_ADXT_SetLpFlg_f1.c) | File 1 only | `ADXT_SetLpFlg` |
 | [adxt_0_ADXT_SetOutMode_f1.c](adxt_0_ADXT_SetOutMode_f1.c) | File 1 only | `ADXT_SetOutMode` |
 | [adxt_0_ADXT_SetOutVol.c](adxt_0_ADXT_SetOutVol.c) | Both games | `ADXT_SetOutVol` |
-| [adxt_0_ADXT_SetSurround.c](adxt_0_ADXT_SetSurround.c) | Both games | `ADXT_SetFilter` |
 | [adxt_0_ADXT_SetTimeMode.c](adxt_0_ADXT_SetTimeMode.c) | Both games | `ADXT_SetTimeMode` |
 | [adxt_0_ADXT_SetTimeOfst.c](adxt_0_ADXT_SetTimeOfst.c) | Both games | `ADXT_SetTimeOfst`, `ADXT_SetLnkSw` |
 | [adxt_0_ADXT_SetTranspose.c](adxt_0_ADXT_SetTranspose.c) | Both games | `ADXT_SetTranspose` |
@@ -366,10 +366,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxt_0_adxt_start_sj.c](adxt_0_adxt_start_sj.c) | Both games | `adxt_start_sj` |
 | [adxt_0_adxt_time_adjust_trap.c](adxt_0_adxt_time_adjust_trap.c) | Both games | `adxt_time_adjust_trap` |
 | [adxt_1_ADXT_GetDrctLvl_f1.c](adxt_1_ADXT_GetDrctLvl_f1.c) | File 1 only | `ADXT_GetDrctLvl` |
-| [adxt_1_ADXT_GetOutMode_f1.c](adxt_1_ADXT_GetOutMode_f1.c) | File 1 only | `ADXT_GetOutMode` |
-| [adxt_1_ADXT_GetTranspose.c](adxt_1_ADXT_GetTranspose.c) | Both games | `sflib_FinishCs` |
+| [adxt_1_ADXT_GetStatPauseAll_f1.c](adxt_1_ADXT_GetStatPauseAll_f1.c) | File 1 only | `ADXT_GetStatPauseAll` |
 | [adxt_1_ADXT_SetDefKeyString.c](adxt_1_ADXT_SetDefKeyString.c) | Both games | `ADXT_SetDefKeyString` |
-| [adxt_2.c](adxt_2.c) | Both games | `ADXT_GetOutMode`, `ADXT_GetDrctLvl` |
+| [adxt_1_sflib_FinishCs.c](adxt_1_sflib_FinishCs.c) | Both games | `sflib_FinishCs` |
+| [adxt_2.c](adxt_2.c) | Both games | `SFLIB_LockCs`, `ADXT_GetDrctLvl` |
 | [adxt_3_f2.c](adxt_3_f2.c) | File 2 only | `ADXT_StartSj`, `ADXT_InsertSilence`, `ADXT_StartMemIdx` |
 | [adxt_scan.c](adxt_scan.c) | Both games | `ADXT_SetReloadTime`, `ADXT_SetReloadSct` |
 | [adxt_scan2.c](adxt_scan2.c) | Both games | `ADXT_SetOutPan`, `ADXT_SetOutBalance` |
@@ -390,7 +390,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_0013D080_f2.c](func_0013D080_f2.c) | File 2 only | `LSC_GetFlowLimit` |
 | [func_0013ED98_f1.c](func_0013ED98_f1.c) | File 1 only | `PS2RNA_SetOutPan` |
 | [func_0013ED98_f2.c](func_0013ED98_f2.c) | File 2 only | `PS2RNA_SetOutPan` |
-| [func_0019A5A0.c](func_0019A5A0.c) | Both games | `func_0019A5A0` |
+| [func_0019A5A0.c](func_0019A5A0.c) | Both games | `CheckAddress` |
 | [func_00122B00_f2.c](func_00122B00_f2.c) | File 2 only | `ADXB_SetAc3InSj` |
 | [func_00122CB0_f2.c](func_00122CB0_f2.c) | File 2 only | `ADXB_SetAhxInSj` |
 | [func_00130A88_f2.c](func_00130A88_f2.c) | File 2 only | `ADXSTM_GetCurSct` |
@@ -404,18 +404,18 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [lsc_LockCrs.c](lsc_LockCrs.c) | Both games | `LSC_LockCrs` |
 | [lsc_ini.c](lsc_ini.c) | Both games | `LSC_Init`, `LSC_Finish` |
 | [mpvapi_1.c](mpvapi_1.c) | Both games | `PS2RNA_SetTotalNumSmpl`, `MPV_SkipFrmSj` |
-| [mwstm_0_MWSTM_ExecServer.c](mwstm_0_MWSTM_ExecServer.c) | Both games | `ADXRNA_SetTotalNumSmpl` |
-| [obj_0015E830.gcc_g8.c](obj_0015E830.gcc_g8.c) | Both games | `MWSFLIB_SetErrCode` |
-| [obj_0015E830.gcc_g8_1.c](obj_0015E830.gcc_g8_1.c) | Both games | `MWSFLIB_SetErrCode`, `PS2RNA_GetTime` |
-| [obj_001498E0.gcc.c](obj_001498E0.gcc.c) | Both games | `func_00149940`, `func_00149948`, `func_00149988`, `func_00149998` |
+| [mwstm_0_ADXRNA_SetTotalNumSmpl.c](mwstm_0_ADXRNA_SetTotalNumSmpl.c) | Both games | `ADXRNA_SetTotalNumSmpl` |
+| [obj_0015E830.gcc_g8.c](obj_0015E830.gcc_g8.c) | Both games | `PS2RNA_ClearBuf` |
+| [obj_0015E830.gcc_g8_1.c](obj_0015E830.gcc_g8_1.c) | Both games | `PS2RNA_SetPcmType`, `PS2RNA_GetTime` |
+| [obj_001498E0.gcc.c](obj_001498E0.gcc.c) | Both games | `ADXSJD_GetStat`, `ADXSJD_SetInSj`, `ADXSJD_SetOutSj`, `ADXSJD_SetMaxDecSmpl` |
 | [ps2_rna.c](ps2_rna.c) | Both games | `ps2rna_get_psj`, `ps2rna_release_psj`, `ps2rna_rcvcbf`, `PS2RNA_FinishIopSnd`, `PS2RNA_Finish` and 7 more |
 | [ps2_rna_scan.c](ps2_rna_scan.c) | Both games | `PS2RNA_SetTransSw`, `PS2RNA_SetPlaySw`, `PS2RNA_SetDiscardSw`, `PS2RNA_ExecHndl`, `PS2RNA_ExecServer` and 11 more |
-| [ps2_rna_scan2.c](ps2_rna_scan2.c) | Both games | `PS2RNA_FinishIopSnd` |
+| [ps2_rna_scan2.c](ps2_rna_scan2.c) | Both games | `PS2RNA_InitIopSnd` |
 | [ps2rna.c](ps2rna.c) | Both games | `PS2RNA_SetupVoice`, `ps2rna_init_psj`, `ps2rna_finish_psj` |
 | [ps2rna_scan.c](ps2rna_scan.c) | Both games | `PS2RNA_Flush` |
 | [ps2rna_tables_f1.c](ps2rna_tables_f1.c) | File 1 only |  |
 | [ps2rna_tables_f2.c](ps2rna_tables_f2.c) | File 2 only |  |
-| [rna_crs_init.c](rna_crs_init.c) | Both games | `func_0015E788` |
+| [rna_crs_init.c](rna_crs_init.c) | Both games | `RNACRS_Init` |
 | [stubDecode_f2.c](stubDecode_f2.c) | File 2 only | `stubDecode`, `NetISetBufferSize` |
 
 Made by `tools/signs.py`.

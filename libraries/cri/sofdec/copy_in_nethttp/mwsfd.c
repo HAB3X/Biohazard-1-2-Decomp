@@ -11,7 +11,7 @@
    RSA security library, not the movie library; it is filed here by mistake.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-// src: DW4 src/cri/mwsfd.c MWSFD_SetUsePicUsr
+// src: DW4 src/cri/mwsfd.c MWSFD_SetUsePicUsr (the same bytes as this function, under the donor's name)
 void DSA_set_default_method_p_dup_cb(int (*cb)()) {
     get_common_global()->dsa_params_dup = cb;
 }
@@ -20,7 +20,7 @@ void DSA_set_default_method_p_dup_cb(int (*cb)()) {
    security library, not the movie library; it is filed here by mistake.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-// src: DW4 src/cri/mwsfd.c MWSFLIB_SetSeekFlg
+// src: DW4 src/cri/mwsfd.c MWSFLIB_SetSeekFlg (the same bytes as this function, under the donor's name)
 void DSA_set_default_method_verify_cb(int (*cb)()) {
     get_common_global()->dsa_verify = cb;
 }

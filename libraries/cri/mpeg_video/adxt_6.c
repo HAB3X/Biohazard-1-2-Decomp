@@ -14,7 +14,7 @@ extern void (*m2vapi_DecodePicAtr)(M2vObj *hn, struct SfdSj *sj);
    header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_DetachAhx
+// src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
 void M2V_DecodePicAtr(M2vObj *hn, struct SfdSj *sj) {
     if (m2vapi_DecodePicAtr != 0) {
         m2vapi_DecodePicAtr(hn, sj);

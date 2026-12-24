@@ -42,7 +42,7 @@ extern char D_0021F708[];
 /* The error function a list pipe starts with: reports "SJUNI Error" through the library's error path.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sjrbf.c SJRBF_Error
+// src: DW4 src/cri/sjrbf.c SJRBF_Error (the same bytes as this function, under the donor's name)
 void SJUNI_Error(void *obj, int code) {
     SJERR_CallErr(D_0021F708 /* "SJUNI Error" */);
 }

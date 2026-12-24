@@ -22,7 +22,7 @@ void *memset(void *dst, s32 value, u32 size);
    or -1 on an error (reported) or when the device has no such function.
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098
+// src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098 (the same bytes as this function, under the donor's name)
 s32 cvFsDelVolume(const char *devname, const char *volname) {
     s32 arg[5];
     CvFsDev *dev;

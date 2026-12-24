@@ -700,7 +700,8 @@ ADXSTM_GetCurSct = 0x00130A88; // type:func
 ADXSTM_GetFsizeByte = 0x00130BB0; // type:func
 dvCiOptFn1 = 0x00139E40; // type:func
 htCiOptFn1 = 0x0013B9B0; // type:func
-invoke_installed_M2V_default_noop_hook_or_zero_candidate = 0x0014FFD8; // type:func
+// src: BEHAVIOUR File 1's mpvhook_MbCbFn at the same place (0x00150058), the same code
+mpvhook_MbCbFn = 0x0014FFD8; // type:func
 gCardMessagesByLanguage = 0x0021EC80;
 gHddMessagesByLanguage = 0x0021ECA0;
 gSaveScreenWorkF2 = 0x0024AE14;

@@ -8,7 +8,10 @@
 
 extern AdxtHookFunc adxt_detach_mpa;
 
-/* Takes the AC-3 part off a sound player, when that part is installed.
+/* Takes the AC-3 part (a Dolby surround sound format) off a sound player, when a remover for it is installed. The
+   sound player's shut-down runs it.
+   @bug: it runs the remover kept in adxt_detach_mpa, the MPEG sound part's, as CRI's own code does (DW4's copy is the
+   same). In File 2 that remover is empty (0), so nothing runs.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_detach_ac3

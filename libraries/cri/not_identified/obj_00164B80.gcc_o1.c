@@ -4,13 +4,12 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00164B80.gcc_o1.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00164C88 M2VHDEC_Init
 
 /* Does nothing but count down twice from 63: a tiny pause.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00164B80.gcc_o1.c func_00164C88
-void func_00164C88() {
+// src: DMC3 src/lib/sdk/obj_00164B80.gcc_o1.c func_00164C88 (the same bytes as this function, under the donor's name)
+void M2VHDEC_Init() {
     int i;
 
     for (i = 63; i >= 0; i -= 32) {

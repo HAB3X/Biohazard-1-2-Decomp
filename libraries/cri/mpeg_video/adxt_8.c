@@ -12,7 +12,7 @@ extern void (*m2vapi_GetBitRate)(M2vObj *hn, int *bit_rate);
    otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_DetachAhx
+// src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
 void M2V_GetBitRate(M2vObj *hn, int *bit_rate) {
     if (m2vapi_GetBitRate != 0) {
         m2vapi_GetBitRate(hn, bit_rate);

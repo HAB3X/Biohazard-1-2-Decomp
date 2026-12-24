@@ -4,16 +4,14 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00170320.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_001704B8 MPV_GetDctCnt
-#define func_00170540 mpvlib_AllocLc
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
 /* Gives a movie's picture width and height, from the movie's main header. In: `mpv`, the picture decoder; `width`,
    `height`, where to put them.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00170320.gcc.c func_001704B8
-void func_001704B8(MpvHn *mpv, int *width, int *height) {
+// src: DMC3 src/lib/sdk/obj_00170320.gcc.c func_001704B8 (the same bytes as this function, under the donor's name)
+void MPV_GetDctCnt(MpvHn *mpv, int *width, int *height) {
     MpvSeqInf *seq = &mpv->seq;
 
     *width = seq->width;
@@ -23,6 +21,6 @@ void func_001704B8(MpvHn *mpv, int *width, int *height) {
 /* Does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00170320.gcc.c func_00170540
-void func_00170540() {
+// src: DMC3 src/lib/sdk/obj_00170320.gcc.c func_00170540 (the same bytes as this function, under the donor's name)
+void mpvlib_AllocLc() {
 }

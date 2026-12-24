@@ -4,7 +4,6 @@
    From a matched decomp.me scratch (decomp.me/scratch/OapUZ).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define D_006BE100 dvg_rbuf
 #define analysis_flist_003DC6A0 dvci_analysis_flist
 #define NULL 0
 
@@ -21,7 +20,7 @@ typedef struct {
     Sint32 unkC;
 } DVG_FLIST_TBL;
 
-extern s8 D_006BE100[0x1000];
+extern s8 dvg_rbuf[0x1000];
 extern Sint32 dvg_ci_dbg_out_lv;
 extern DVG_FLIST_TBL dvg_flist_tbl;
 const char D_0021E9B0[] = "DVCI: Invalidate filelist buffer pointer.\r\n";
@@ -48,7 +47,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
     Sint32 nfiles;
 
     /* Step 1. Clear the work area and forget any earlier table. */
-    memset(D_006BE100, 0, sizeof(D_006BE100));
+    memset(dvg_rbuf, 0, sizeof(dvg_rbuf));
 
     if (dvg_flist_tbl.unk0 != 0) {
         dvci_init_flist();
@@ -82,7 +81,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
     /* Step 3. Read the list file from the disc. */
     memset(fcbuf, 0, fcsize);
 
-    if (load_flist(flist, D_006BE100) == 0) {
+    if (load_flist(flist, dvg_rbuf) == 0) {
         if (dvg_ci_dbg_out_lv == 0) {
             scePrintf(D_0021EA10 /* "DVCI: Can't read filelist file.(%s)\n" */, flist);
         }
@@ -93,6 +92,6 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
 
     /* Step 4. Turn its text into table entries, and work out the table's size. */
     maxFiles = (Uint32) fcsize / (maxflen + 9);
-    nfiles = analysis_flist_003DC6A0(fcbuf, D_006BE100, 0x1000, maxFiles, maxflen);
+    nfiles = analysis_flist_003DC6A0(fcbuf, dvg_rbuf, 0x1000, maxFiles, maxflen);
     return (((Uint32) fcsize / (maxflen + 9)) * 8) + search_fstate(fcbuf, nfiles) * (maxflen + 1);
 }

@@ -44,7 +44,7 @@ void mwsfsvr_ExecForceSvrBdr(MwsfdPly *ply) {
    asked for one, and switches end-to-end joining on if asked for.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedStm
+// src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedStm (the same bytes as this function, under the donor's name)
 void mwsfsvr_StartSfd(MwsfdPly *ply) {
     if (SFD_GetHnStat(ply->sfd) == 3) {
         mwPlySfdStart(ply);

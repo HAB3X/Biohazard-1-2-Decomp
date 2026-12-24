@@ -4,53 +4,46 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001804F0.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_0053F078 sfmps_short_writes
-#define D_006410A0 sfmps_libwork
-#define func_0016C9E8 MPS_Init
-#define func_00180180 SFLIB_SetErr
-#define func_00180518 SFMEM_AddRead
-#define func_00180640 SFMPS_Init
 
-extern int D_0053F078;
-extern char D_006410A0[];      /* the work area of 8 MPS handles */
+extern int sfmps_short_writes;
+extern char sfmps_libwork[];      /* the work area of 8 MPS handles */
 
-int func_0016C9E8(int nhn, void *work);
-int func_00180180(void *sfd, int err);
-int scePad2GetSide() __asm__("sfmps_ChkFatal");
+int MPS_Init(int nhn, void *work);
+int SFLIB_SetErr(void *sfd, int err);
 
 /* Stands in for a movie-decoder function this version does not support: reports error 0xFF000501.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180518
-int func_00180518(void *sfd) {
-    return func_00180180(sfd, 0xff000501);
+// src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180518 (the same bytes as this function, under the donor's name)
+int SFMEM_AddRead(void *sfd) {
+    return SFLIB_SetErr(sfd, 0xff000501);
 }
 
 /* Starts the part of the movie library that splits a movie file into its picture and sound streams, with room for 8
    movies. Out: 0, or an error number (0xFF000D01) when it could not start.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180640
-int func_00180640() {
+// src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c func_00180640 (the same bytes as this function, under the donor's name)
+int SFMPS_Init() {
     int err;
 
     /* A self-check that always passes in this build; if it failed the code would halt here. */
-    if (scePad2GetSide() != 0) {
+    if (sfmps_ChkFatal() != 0) {
         for (;;) {
         }
     }
-    err = func_0016C9E8(8, D_006410A0);
+    err = MPS_Init(8, sfmps_libwork);
     if (err != 0) {
-        return func_00180180(0, 0xff000d01);
+        return SFLIB_SetErr(0, 0xff000d01);
     }
-    D_0053F078 = 0;
+    sfmps_short_writes = 0;
     return err;
 }
 
 /* Answers 0. Here it serves as a self-check that finds nothing wrong.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c scePad2GetSide
-int scePad2GetSide() {
+// src: DMC3 src/lib/cri/misc/obj_001804F0.gcc.c scePad2GetSide (the same bytes as this function, under the donor's name)
+int sfmps_ChkFatal() {
     return 0;
 }

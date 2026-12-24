@@ -4,34 +4,30 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00178850.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0015AB90 LSC_SetFlowLimit
-#define func_00178B48 MWSFLSC_SetFlowLimit
-#define func_00178CA8 mwPlyGetDolbyDigitalWorkSize
-#define func_00178D20 MWSST_CalcAdxWorkSize
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 
-void func_0015AB90(struct LscObj *lsc, int min);
-int func_00178D20(int *size0, int *size1, int *size2);
+void LSC_SetFlowLimit(struct LscObj *lsc, int min);
+int MWSST_CalcAdxWorkSize(int *size0, int *size1, int *size2);
 
 /* Sets how little unread data a movie's file reader may hold before it reads more, if the player has such a reader.
    In: `ply`; `min`.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178B48
-void func_00178B48(MwsfdPly *ply, int min) {
+// src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178B48 (the same bytes as this function, under the donor's name)
+void MWSFLSC_SetFlowLimit(MwsfdPly *ply, int min) {
     if (ply->lsc != 0) {
-        func_0015AB90(ply->lsc, min);
+        LSC_SetFlowLimit(ply->lsc, min);
     }
 }
 
 /* Says how many bytes of work memory Dolby Digital sound needs: the three parts together.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178CA8
-int func_00178CA8() {
+// src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178CA8 (the same bytes as this function, under the donor's name)
+int mwPlyGetDolbyDigitalWorkSize() {
     int size0;
     int size1;
     int size2;
 
-    return func_00178D20(&size0, &size1, &size2);
+    return MWSST_CalcAdxWorkSize(&size0, &size1, &size2);
 }

@@ -233,7 +233,7 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
    precision switch, and "STCCODE", three numbers of a time code. Out: 0.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpvhdr.c mpv_ScanUsrTags
+// src: DW4 src/cri/mpvhdr.c mpv_ScanUsrTags (the same bytes as this function, under the donor's name)
 int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
     int n = size - 4;
     char *base = buf + 4;
@@ -360,7 +360,7 @@ void mpv_GetLowerInf(MpvHn *hn);
    found into the picture decoder's record. Out: 0, or -1 when no reader is installed.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mpv.c mpv_StartLower
+// src: DW4 src/cri/mpv.c mpv_StartLower (the same bytes as this function, under the donor's name)
 int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     M2vUsrSj *ent;
     int i;

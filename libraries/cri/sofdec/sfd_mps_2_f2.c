@@ -11,7 +11,7 @@ void MPV_Finish(void);
 /* Shuts the picture decoder library down. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684
+// src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684 (the same bytes as this function, under the donor's name)
 int SFMPV_Finish(void) {
     MPV_Finish();
     return 0;

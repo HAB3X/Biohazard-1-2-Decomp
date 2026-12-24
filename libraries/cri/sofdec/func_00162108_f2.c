@@ -22,7 +22,7 @@ void SFX_SetMaxAlpha(SFX sfx, Sint32 max_alpha);
    reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset
+// src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset (the same bytes as this function, under the donor's name)
 void MWSFD_SetMaxAlpha(MWPLY mwply, Sint32 max_alpha) {
     SFX sfx;
 

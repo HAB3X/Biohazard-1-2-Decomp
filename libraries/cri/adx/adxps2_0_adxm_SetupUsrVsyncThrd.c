@@ -21,11 +21,11 @@ extern int adxm_main_init_prio;
 void adxm_usrvsync_proc(void *arg);
 
 /* Makes and starts the job that runs the game's own screen-refresh functions, with 4,096 bytes of memory of its own,
-   and gives it its priority.
-   The source tag below names a different function: the donor's function whose code is the same as this one's.
+   and gives it its priority. The source tag below names a different function: the donor's function whose code is the
+   same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxps2.c adxm_SetupFsThrd
+// src: DW4 src/cri/adxps2.c adxm_SetupFsThrd (the same bytes as this function, under the donor's name)
 void adxm_SetupUsrVsyncThrd(void) {
     struct ThreadParam param;
     param.entry = adxm_usrvsync_proc;

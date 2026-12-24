@@ -13,7 +13,7 @@ Sint32 ADXSTM_Tell(ADXSTM stm);
 /* Gives a file reader's position in blocks. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME BdjpC.c ADXSTM_GetFsizeByte
+// src: DW4 src/cri/adxstm.c ADXSTM_GetCurSct
 Sint32 ADXSTM_GetCurSct(ADXSTM stm, Sint32 *nsct) {
     *nsct = ADXSTM_Tell(stm);
 

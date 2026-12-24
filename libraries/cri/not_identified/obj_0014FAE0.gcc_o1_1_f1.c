@@ -4,16 +4,14 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_0014FAE0.gcc_o1.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_0014AAE8 ADXB_GetBlkLen
-#define func_0014FC30 ADXSJD_GetBlkLen
 
-int func_0014AAE8(int adxb);
+int ADXB_GetBlkLen(int adxb);
 
-/* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through func_0014AAE8: in this
+/* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through ADXB_GetBlkLen: in this
    copy, the sound values in one block.
    Games: File 1 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30
-int func_0014FC30(char *sjd) {
-    return func_0014AAE8(*(int *)(sjd + 4));
+// src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30 (the same bytes as this function, under the donor's name)
+int ADXSJD_GetBlkLen(char *sjd) {
+    return ADXB_GetBlkLen(*(int *)(sjd + 4));
 }

@@ -12,7 +12,7 @@ extern M2vObj *(*m2vapi_Create)(void);
    decoder is installed.
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358
+// src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358 (the same bytes as this function, under the donor's name)
 M2vObj *func_0014FF80(void) {
     if (m2vapi_Create) {
         return m2vapi_Create();

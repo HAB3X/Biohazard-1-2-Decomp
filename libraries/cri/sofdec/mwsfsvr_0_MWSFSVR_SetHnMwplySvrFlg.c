@@ -9,7 +9,7 @@
 /* Marks whether the decoding job is inside the decoder's part of a player's round.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsfsvr.c MWSFSVR_SetHnMwplySvrFlg
+// src: DW4 src/cri/mwsfsvr.c MWSFSVR_SetHnMwplySvrFlg (the same bytes as this function, under the donor's name)
 void MWSFSVR_SetHnSfdSvrFlg(MwsfdPly *ply, int sw) {
     ply->inSfdExec = sw;
 }

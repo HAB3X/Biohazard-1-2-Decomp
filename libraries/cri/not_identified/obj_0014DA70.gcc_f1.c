@@ -4,11 +4,10 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014DA70.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_0014E168 ADXSTM_EntryErrFunc
 
 /* Does nothing.
    Games: File 1 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_0014DA70.gcc.c func_0014E168
-void func_0014E168() {
+// src: DMC3 src/lib/sdk/obj_0014DA70.gcc.c func_0014E168 (the same bytes as this function, under the donor's name)
+void ADXSTM_EntryErrFunc() {
 }

@@ -51,9 +51,8 @@ extern char D_0021BFC0[];
 extern char D_0021BFF0[];
 
 /* Adds a sound from an AFS archive to a sound player's queue of files to play one after another without a gap. In:
-   `adxt`,
-   the sound player; `patid`, the archive; `fid`, the sound's number in it. A missing player, or a number that cannot be
-   found, is reported as an error.
+   `adxt`, the sound player; `patid`, the archive; `fid`, the sound's number in it. A missing player, or a number
+   that cannot be found, is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_EntryAfs
@@ -84,8 +83,7 @@ void ADXT_StartSeamless(ADXT adxt);
 extern char D_0021C048[];
 
 /* Sets whether a sound player's queue of files starts again from the first when it reaches the end. In: `adxt`;
-   `flg`, 1 to
-   loop.
+   `flg`, 1 to loop.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_SetSeamlessLp
@@ -101,8 +99,7 @@ void ADXT_SetSeamlessLp(ADXT adxt, Sint32 flg)  {
 extern char D_0021C078[];
 
 /* Plays one sound file in an endless, gapless loop: the usual way background music is played. In: `adxt`, the sound
-   player;
-   `fname`, the file. A missing player or name is reported as an error.
+   player; `fname`, the file. A missing player or name is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_StartFnameLp

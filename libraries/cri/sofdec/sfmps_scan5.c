@@ -33,7 +33,7 @@ void Sofdec_increment_picture_count(void *hn);
    or an error.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_Demux
+// src: DW4 src/cri/sfmps.c sfmps_Demux (the same bytes as this function, under the donor's name)
 int sfmps_DecodeSomeUnit(SfdPly *hn) {
     int ret = 0;
     int total = 0;
@@ -116,7 +116,7 @@ int SFPTS_WritePtsQueNoFull(void *sfd, int index, SfdItem *item) __asm__("SFPTS_
    otherwise.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_PutEs
+// src: DW4 src/cri/sfmps.c sfmps_PutEs (the same bytes as this function, under the donor's name)
 int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts) {
     SfdBufStat area;
     SfdItem e;
@@ -166,7 +166,7 @@ extern int (*const sfmps_CopyPketFn[4])(SfdPly *hn, int stm, unsigned char *data
    header; `used`, set to the bytes delivered; `result`, set to 1 when delivered. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_PutPes
+// src: DW4 src/cri/sfmps.c sfmps_PutPes (the same bytes as this function, under the donor's name)
 int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int *result) {
     SfdMpsPrm *prm;
     MpsPesInf pes;
@@ -220,7 +220,7 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
    `total`, all the data waiting. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfmps.c sfmps_DemuxChunk
+// src: DW4 src/cri/sfmps.c sfmps_DemuxChunk (the same bytes as this function, under the donor's name)
 int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int total) {
     SfdMpsPrm *prm;
     MpsHn *mps;

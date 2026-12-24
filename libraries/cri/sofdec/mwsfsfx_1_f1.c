@@ -20,15 +20,12 @@ extern char D_00221BE8[];
 
 extern char D_00221C18[];
 
-/* MWSFD_MakeTblZ32 in Outbreak: builds the 32-bit Z table from a decoded movie frame. */
-// src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16
-void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) __asm__("MWSFD_MakeTblZ32");
-
 /* Builds the table that turns a depth movie's values into 16-bit screen depth, from one decoded picture. An invalid
    player, or a picture record with no picture in it, is reported as an error.
    Games: File 1 only.
    Versions: Japanese. */
-void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm)  {
+// src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16 (the same bytes as this function, under the donor's name)
+void MWSFD_MakeTblZ32(MwsfdPly *ply, MwsfdFrm *frm)  {
     SfxFrame prm;
     void *sfx;
 

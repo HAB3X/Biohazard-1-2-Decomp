@@ -224,7 +224,6 @@ iFlushCache
 iReferSemaStatus
 iReferThreadStatus
 iSignalSema
-invoke_installed_M2V_default_noop_hook_or_zero_candidate
 kbd_plt1_move
 litodp
 malloc

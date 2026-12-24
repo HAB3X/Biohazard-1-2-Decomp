@@ -12,15 +12,12 @@ extern char D_0021F5E0[];
 
 void scePrintf(const char *fmt, ...);
 
-/* PS2RNA_ClearOverflow in Outbreak: only prints that it is not implemented. The donor's mpv_InitLibErr has the same
-   code for a call that takes its error record. */
-// src: DW4 src/cri/mpvapi.c mpv_InitLibErr
-void mpv_InitLibErr(void) __asm__("PS2RNA_ClearOverflow");
-
-/* Prints one fixed line for developers. The name suggests it clears the library's error record, but this is all the
-   code does.
+/* Would clear the sound output's overflow mark (when sound data came in faster than it could be played); in this
+   library it only prints "PS2RNA_ClearOverflow: not implemented" on the debug console, a developer's screen no player
+   sees. The code is the same as DW4's mpv_InitLibErr, hence the src line.
    Games: File 1 only.
    Versions: Japanese. */
-void mpv_InitLibErr(void)  {
+// src: DW4 src/cri/mpvapi.c mpv_InitLibErr (the same bytes as this function, under the donor's name)
+void PS2RNA_ClearOverflow(void)  {
     scePrintf(D_0021F5E0 /* "PS2RNA_ClearOverflow: not implemented\n" */);
 }

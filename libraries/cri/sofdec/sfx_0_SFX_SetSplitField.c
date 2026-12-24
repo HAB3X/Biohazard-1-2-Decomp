@@ -10,7 +10,7 @@
    SFX_SetSplitField.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_SetSplitField
+// src: DW4 src/cri/sfx.c SFX_SetSplitField (the same bytes as this function, under the donor's name)
 void SFX_SetProgOut(SfxHn *hn, int value) {
     hn->splitField = value;
 }

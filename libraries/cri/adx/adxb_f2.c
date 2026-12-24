@@ -17,7 +17,7 @@ extern AdxbObj adxb_obj[16];
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DW4 src/cri/adxb.c ADXB_Finish
+// src: DW4 src/cri/adxb.c ADXB_Finish (the same bytes as this function, under the donor's name)
 void ADXB_Init(void) {
     ADXPD_Init();
     SKG_Init();

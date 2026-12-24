@@ -4,27 +4,23 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0018D9D0.gcc.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0018D208 SFSET_GetCond
-#define func_0018D9D0 sftim_HnVbIn
-#define func_0018DA20 sftim_CntupHnVbIn
-#define func_0018E5A8 sftim_UpdateTime
 
-int func_0018D208(void *sfd, int index);
-void func_0018DA20(void *sfd);
-int func_0018E5A8(void *sfd);
+int SFSET_GetCond(void *sfd, int index);
+void sftim_CntupHnVbIn(void *sfd);
+int sftim_UpdateTime(void *sfd);
 
 /* Runs once on every screen refresh for a movie: counts the refresh and, when the movie's setting 71 is on, brings its
    playing time up to date.
    Games: Both games.
    Versions: Japanese. */
-// src: DMC3 src/lib/cri/misc/obj_0018D9D0.gcc.c func_0018D9D0
-int func_0018D9D0(void *sfd) {
+// src: DMC3 src/lib/cri/misc/obj_0018D9D0.gcc.c func_0018D9D0 (the same bytes as this function, under the donor's name)
+int sftim_HnVbIn(void *sfd) {
     int cond;
 
-    func_0018DA20(sfd);
-    cond = func_0018D208(sfd, 71);
+    sftim_CntupHnVbIn(sfd);
+    cond = SFSET_GetCond(sfd, 71);
     if (cond == 1) {
-        return func_0018E5A8(sfd);
+        return sftim_UpdateTime(sfd);
     }
     return cond;
 }

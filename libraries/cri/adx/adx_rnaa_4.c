@@ -10,6 +10,6 @@
 /* Does nothing in the released game.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED80
+// src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED80 (the same bytes as this function, under the donor's name)
 void sflib_InitCs(void) {
 }

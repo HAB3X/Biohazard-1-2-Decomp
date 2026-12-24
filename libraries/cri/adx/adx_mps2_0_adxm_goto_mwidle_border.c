@@ -40,13 +40,12 @@ extern Sint32 volatile adxm_id_usridle;
 
 void adxm_goto_svr_border(Sint32 tid, Sint32 priority);
 
-// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_mwidle_border
-void adxm_goto_mwidle_border() __asm__("adxm_goto_usridle_border");
 
 /* Lets the library's idle job run up to its next handover point.
    Games: Both games.
    Versions: Japanese. */
-void adxm_goto_mwidle_border()  {
+// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_mwidle_border (the same bytes as this function, under the donor's name)
+void adxm_goto_usridle_border()  {
     adxm_goto_svr_border(adxm_id_mwidle, adxm_save_tprm[6]);
 }
 

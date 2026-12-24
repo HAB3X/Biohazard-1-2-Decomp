@@ -14,7 +14,7 @@ void SFSET_SetCond(SfdHandle *handle, int condition, int value);
 /* Chooses which of a movie's sound tracks plays. Out: 0, or an error for an invalid decoder record.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2AD10
+// src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2AD10 (the same bytes as this function, under the donor's name)
 int SFD_SetAudioCh(SfdHandle *handle, int channel) {
     if (SFLIB_CheckHn(handle) != 0) {
         return SFLIB_SetErr(0, 0xFF000145);
@@ -26,7 +26,7 @@ int SFD_SetAudioCh(SfdHandle *handle, int channel) {
 /* Chooses which of a movie's picture tracks plays. Out: 0, or an error for an invalid decoder record.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2ACA8
+// src: FZERO src/rel/movie_module/sfd_pl2.c fn_12_2ACA8 (the same bytes as this function, under the donor's name)
 int SFD_SetVideoCh(SfdHandle *handle, int channel) {
     if (SFLIB_CheckHn(handle) != 0) {
         return SFLIB_SetErr(0, 0xFF000146);

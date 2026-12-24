@@ -12,7 +12,7 @@ int ADXB_GetFmtBps(AdxbObj *adxb);
 /* Gives how many bits each sound value has in the packed data a decoder reads.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_sjd.c fn_80041434
+// src: FZERO src/dol/adx/adx_sjd.c fn_80041434 (the same bytes as this function, under the donor's name)
 int ADXSJD_GetFmtBps(AdxSjdObj *sjd) {
     return ADXB_GetFmtBps(sjd->adxb);
 }
@@ -20,6 +20,6 @@ int ADXSJD_GetFmtBps(AdxSjdObj *sjd) {
 /* Does nothing.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/dol/adx/adx_sjd.c fn_8004216C
+// src: FZERO src/dol/adx/adx_sjd.c fn_8004216C (the same bytes as this function, under the donor's name)
 void func_00132CD0(void) {
 }

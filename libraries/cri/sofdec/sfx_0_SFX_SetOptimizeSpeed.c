@@ -9,7 +9,7 @@
 /* Starts the part of the converter that reads the extra data stored with pictures.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_SetOptimizeSpeed
+// src: DW4 src/cri/sfx.c SFX_SetOptimizeSpeed (the same bytes as this function, under the donor's name)
 void SFXSUD_Init(void) {
     SUD_Init();
 }

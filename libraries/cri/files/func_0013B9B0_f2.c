@@ -18,7 +18,7 @@ Sint32 htci_getnumtr_upper(HTS_CI handl);
    you handle 64-bit sizes" (answer 1). Out: the answer, 0 for an unknown request.
    Games: File 2 only.
    Versions: Japanese. */
-// src: DECOMPME W1ey5.c dvCiOptFn1
+// src: DECOMPME W1ey5.c dvCiOptFn1 (the same bytes as this function, under the donor's name)
 Sint32 htCiOptFn1(HTS_CI handl, Sint32 arg1) {
     Sint32 result = 0;
 

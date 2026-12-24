@@ -9,7 +9,7 @@
    a valid reader is itself an error (0xFF030203).
    Games: File 2 only.
    Versions: Japanese. */
-// src: DW4 src/cri/m2verr.c M2V_SetErrFunc
+// src: DW4 src/cri/m2verr.c M2V_SetErrFunc (the same bytes as this function, under the donor's name)
 void m2v_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
     M2vErrInf *inf;
 
@@ -26,7 +26,7 @@ void m2v_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
    (0xFF030204).
    Games: File 2 only.
    Versions: Japanese. */
-// src: DW4 src/cri/m2verr.c M2V_GetErrInf
+// src: DW4 src/cri/m2verr.c M2V_GetErrInf (the same bytes as this function, under the donor's name)
 void m2v_GetErrInf(M2vObj *hn, M2vErrInf *inf) {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF030204);

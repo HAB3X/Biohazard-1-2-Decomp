@@ -10,7 +10,7 @@ void SVM_LockSync(void);
 /* Takes the job system's lock around time-keeping. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34C84
+// src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34C84 (the same bytes as this function, under the donor's name)
 int MWSFSVM_LockSync(void) {
     SVM_LockSync();
     return 1;

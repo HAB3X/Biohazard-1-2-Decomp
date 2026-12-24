@@ -14,7 +14,7 @@ void mpvhook_Destroy(M2vObj *hn);
 /* Makes a movie header reader for a picture decoder. Out: the reader, or 0 when none can be had.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840
+// src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840 (the same bytes as this function, under the donor's name)
 M2vObj *MPVM2V_Create(MpvHn *hn) {
     return mpvhook_Create();
 }
@@ -22,7 +22,7 @@ M2vObj *MPVM2V_Create(MpvHn *hn) {
 /* Frees the movie header reader that belongs to a picture decoder.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840
+// src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840 (the same bytes as this function, under the donor's name)
 void MPVM2V_Destroy(MpvHn *hn) {
     mpvhook_Destroy(hn->lower);
 }

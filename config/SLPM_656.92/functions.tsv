@@ -6909,7 +6909,7 @@ main	0013DC60	23	ps2rna_rcvcbf	C
 main	0013DCC0	174	ps2rna_sndcbf	C	
 main	0013DF78	171	PS2RNA_Init	C	140B48 140F40 138FB8 13E258 13D808 107C70 11B570 116508 138C38 138E38 138E48 139120
 main	0013E228	12	PS2RNA_RestoreIopSnd	C	139120
-main	0013E258	10	initialize_remote_PS2RNA_service_through_RPC_0c_candidate	C	139120
+main	0013E258	10	PS2RNA_InitIopSnd	C	139120
 main	0013E280	10	PS2RNA_FinishIopSnd	C	139120
 main	0013E2A8	21	PS2RNA_SetupDolby	C	139120
 main	0013E300	18	PS2RNA_ShutdownDolby	C	139120
@@ -7247,7 +7247,7 @@ main	0014FF30	10	mpvhook_Init	C
 main	0014FF58	10	mpvhook_Finish	C	
 main	0014FF80	11	func_0014FF80	C	
 main	0014FFB0	10	mpvhook_Destroy	C	
-main	0014FFD8	10	invoke_installed_M2V_default_noop_hook_or_zero_candidate	C	
+main	0014FFD8	10	mpvhook_MbCbFn	C	
 main	00150000	10	mpvhook_SetCond	C	
 main	00150028	10	mpvhook_SetErrFunc	C	
 main	00150050	10	mpvhook_GetErrInf	C	

@@ -54,7 +54,7 @@ typedef struct {
 /* Copies out the last system header a stream splitter read. Out: 0, or error 0xFF020202.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mps_get.c fn_12_68D4
+// src: FZERO src/rel/movie_module/mps_get.c fn_12_68D4 (the same bytes as this function, under the donor's name)
 int MPS_GetLastSysHd(fn_12_68D4_MovieModule *module, fn_12_68D4_MovieValues *result) {
     if (fn_12_6C78( (u32)(fn_12_68D4_MovieModule *)(module))) {
         return fn_12_6D5C(0, 0xff020202);
@@ -66,7 +66,7 @@ int MPS_GetLastSysHd(fn_12_68D4_MovieModule *module, fn_12_68D4_MovieValues *res
 /* Copies out one of the system headers a stream splitter keeps. In: `index`, which one. Out: 0, or error 0xFF020202.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mps_get.c fn_12_696C
+// src: FZERO src/rel/movie_module/mps_get.c fn_12_696C (the same bytes as this function, under the donor's name)
 int MPS_GetSysHd(fn_12_696C_MovieModule *module, fn_12_696C_MovieValues *result, int index) {
     if (fn_12_6C78( (u32)(fn_12_696C_MovieModule *)(module))) {
         return fn_12_6D5C(0, 0xff020202);

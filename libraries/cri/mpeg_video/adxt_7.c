@@ -12,7 +12,7 @@ extern void (*m2vapi_GetPicAtr)(M2vObj *hn, M2vPicAtr *picatr);
    the movie header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_DetachAhx
+// src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
 void M2V_GetPicAtr(M2vObj *hn, M2vPicAtr *picatr) {
     if (m2vapi_GetPicAtr != 0) {
         m2vapi_GetPicAtr(hn, picatr);

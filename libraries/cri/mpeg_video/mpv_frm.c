@@ -331,14 +331,11 @@ extern struct MPVContext_u1 {
     u8 field_1374[0x0C];
 };
 
-/* --- rel/movie_module/m2v_DecodeFrm.c --- */
-/* --- rel/movie_module/m2v_DecodeFrm.c --- */
-// m2v_DecodeFrm: empty in retail (single blr).
 
 /* Does nothing in the released game. On this console the movie chip decodes the pictures, so the library's own picture
    decoding is left out.
    Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mpv_frm.c fn_12_A9C0
+// src: FZERO src/rel/movie_module/mpv_frm.c fn_12_A9C0 (the same bytes as this function, under the donor's name)
 void m2v_DecodeFrm(void) {
 }

@@ -430,16 +430,16 @@ typedef struct {
 typedef struct {
     /* 0x00 */ Sint8 used;
     /* 0x01 */ Sint8 unk1;
-    /* 0x02 */ Sint8 stat;
+    /* 0x02 */ Sint8 stat;      /* 0 idle, 1 read done, 2 reading, 3 read failed */
     /* 0x03 */ Sint8 unk3;
-    /* 0x04 */ Sint32 unk4;
-    /* 0x08 */ Sint32 unk8;
-    /* 0x0C */ Sint32 unkC;
-    /* 0x10 */ Sint32 unk10;
-    /* 0x14 */ Sint32 unk14;
-    /* 0x18 */ void* unk18;
+    /* 0x04 */ Sint32 fsize;     /* the file's size in bytes */
+    /* 0x08 */ Sint32 nsct;      /* its size in blocks (sectors of 2,048 bytes) */
+    /* 0x0C */ Sint32 pos;       /* the next block to read */
+    /* 0x10 */ Sint32 reqsct;    /* blocks asked for in the read going on */
+    /* 0x14 */ Sint32 rdsct;     /* blocks the last read brought in */
+    /* 0x18 */ void* buf;        /* where the read puts them */
     /* 0x1C */ SRD srd;
-    /* 0x20 */ sceCdlFILE unk20;
+    /* 0x20 */ sceCdlFILE file;  /* the file's place on the disc (lsn: its first block) and size */
     /* 0x44 */ sceCdRMode cdrmode;
 } DVG_CI_OBJ; /* total size: 0x48 */
 

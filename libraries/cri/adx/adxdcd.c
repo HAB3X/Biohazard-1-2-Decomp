@@ -543,8 +543,7 @@ int ADX_DecodeSte4(unsigned char *ibuf, int nblk, short *obufl, short *dlyl, sho
 }
 
 /* Sets the "mono output" switch: whether two-channel sounds are mixed down to one. A game would set it for a sound
-   player
-   who chose mono in the sound options.
+   player who chose mono in the sound options.
    Games: Both games.
    Versions: Japanese. */
 void ADX_SetDecodeSteAsMonoSw(int sw) {

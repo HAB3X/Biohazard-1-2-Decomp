@@ -222,7 +222,10 @@ int PS2RNA_GetBitPerSmpl(void) {
     return 16;
 }
 
-/* Gives the pipe on this side that holds one channel's sound before it goes across to the second processor.
+/* Gives the pipe on this side that holds one channel's sound before it goes across to the second processor. The
+   sound output keeps one channel link per channel from 8 bytes into its record (rna->psj[n], see PS2RNA_Create); the
+   pipe is the link's third number (sj[2][2]). adxt_disp_rna_stat runs it to print the pipe's fill for developers. In:
+   `rna`, the sound output; `n`, the channel. Out: the pipe.
    Games: Both games.
    Versions: Japanese. */
 int PS2RNA_GetSjtmp(char *rna, int n) {
@@ -231,7 +234,8 @@ int PS2RNA_GetSjtmp(char *rna, int n) {
     return sj[2][2];
 }
 
-/* Gives the record of one channel's pipe on the second processor's side.
+/* Gives the record of one channel's pipe on the second processor's side: the channel link's second number (sj[2][1];
+   see PS2RNA_GetSjtmp for where the links are kept). In: `rna`, the sound output; `n`, the channel. Out: the record.
    Games: Both games.
    Versions: Japanese. */
 int PS2RNA_GetSjiop(char *rna, int n) {
@@ -244,11 +248,11 @@ int PS2RNA_GetSjiop(char *rna, int n) {
 
 extern char D_0021F430[], D_0021F458[], D_0021F480[]; /* the three error messages */
 
-/* Makes a sound output: the part that carries a sound player's unpacked sound across to the second processor, which
-   plays
-   it. In: `sjo`, the sound player's output pipes, one for each channel; `maxnch`, the most channels. Out: the
-      output, or 0
-   when no record is free or a part could not be made.
+/* Makes a sound output: the part that carries a sound player's unpacked sound across to the second processor (the
+   console's smaller chip), which plays it. The game runs it when a sound player is made, for music and voices. In:
+   `sjo`, the sound player's output pipes (CRI's holders for data on its way), one for each channel; `maxnch`, the
+   most channels. Out: the output, or 0 when no record is free or a part could not be made. The three error texts
+   (D_0021F430, D_0021F458, D_0021F480) go to the debug console, a developer's screen no player sees.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_Create
@@ -297,7 +301,8 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         }
     }
 
-    /* Step 3. Ask the second processor to make its side of the output, giving it its ends of the links. */
+    /* Step 3. Ask the second processor to make its side of the output (request 8), giving it its ends of the links;
+       it answers with its side's number, kept in rna->unk20. */
     snd_buf[0] = maxnch;
     snd_buf[1] = 0;
 
@@ -312,8 +317,9 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         return NULL;
     }
 
-    /* Step 4. Make a transfer for each channel, from the sound player's pipe to the link. On failure undo
-       everything. */
+    /* Step 4. Make a transfer for each channel, from the sound player's pipe to the link. On failure undo everything:
+       request 9 frees the second processor's side. That request sits inside the loop over the channels, so it is
+       sent once for each channel. */
     for (i = 0; i < maxnch; i++) {
         rna->dtr[i] = DTR_Create(sjo[i], rna->psj[i]->unk8);
 
@@ -477,7 +483,8 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
-        /* Volume, turned from tenths of a decibel into the sound chip's scale by a table. */
+        /* Volume, turned from tenths of a decibel (the usual measure of loudness) into the sound chip's own scale by
+           a table (D_00202A18). */
         if (rna->out_vol != rna->unk40) {
             int y = D_00202A18[-rna->out_vol];
             items[j].unk0 = 5;
@@ -496,7 +503,10 @@ void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
             goto end;
         }
 
-        /* Left-right position of each channel. */
+        /* Left-right position of each channel. The list holds 128 commands (0x80); the stop at 127 above leaves room
+           for one, but this loop adds one for each channel without checking.
+           @bug: with more than one channel changed when the list is nearly full, the loop writes past the 128
+           commands. */
         for (k = 0; k < rna->num_chan; k++) {
             if (rna->pan[k] != rna->unk4C[k]) {
                 items[j].unk0 = 9;

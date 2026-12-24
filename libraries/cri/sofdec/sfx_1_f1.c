@@ -14,7 +14,7 @@
 /* Says whether the present picture's extra data carries the "C" mark, which asks for colour correction.
    Games: File 1 only.
    Versions: Japanese. */
-// src: DW4 src/cri/sfx.c SFX_GetExtFlag
+// src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeCcs(SfxHn *hn)  {
     /* match: the pair pointer is kept, so retail addresses both words from obj+96 */
     int *sud = hn->sud;

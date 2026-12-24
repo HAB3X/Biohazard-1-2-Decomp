@@ -12,7 +12,7 @@ extern void (*m2vapi_GetLinkFlg)(M2vObj *hn, int *closed_gop, int *broken_link);
    It only passes the call on to the movie header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_DetachAhx
+// src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
 void M2V_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link) {
     if (m2vapi_GetLinkFlg != 0) {
         m2vapi_GetLinkFlg(hn, closed_gop, broken_link);

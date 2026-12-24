@@ -15,7 +15,7 @@ extern int SKG_Init(void);
    text; `k0`, `k1`, `k2`, where to put the key. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/middleware/cri/adx_bau/func_00157B98.c func_00157B98
+// src: PES6 src/middleware/cri/adx_bau/func_00157B98.c func_00157B98 (the same bytes as this function, under the donor's name)
 int SKG_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2) {
     int i;
     short a;

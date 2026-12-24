@@ -9,7 +9,7 @@
 /* Runs at each screen refresh: counts it for the movie clocks.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/sfdply.c SFD_VsyncSvr
+// src: DW4 src/cri/sfdply.c SFD_VsyncSvr (the same bytes as this function, under the donor's name)
 void SFD_VbIn(void) {
     SFTIM_VbIn();
 }

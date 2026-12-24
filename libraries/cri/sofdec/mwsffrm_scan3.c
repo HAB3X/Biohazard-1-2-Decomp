@@ -178,7 +178,7 @@ void SUD_SearchSudDat(char *text, int length, char **found, int *value);
    area, and passes it on to the picture converter. Nothing is kept when extra-data reading is off.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsffrm.c mwply_UpdatePicUsrData
+// src: DW4 src/cri/mwsffrm.c mwply_UpdatePicUsrData (the same bytes as this function, under the donor's name)
 void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm) {
     SfdSjChunk *usr = frm->picUsr;
     char *addr = usr->data;
@@ -257,7 +257,7 @@ void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out);
    picture rate.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/mwsffrm.c mwply_SetFrmInf
+// src: DW4 src/cri/mwsffrm.c mwply_SetFrmInf (the same bytes as this function, under the donor's name)
 void mwl_convFrmInfFromSFD(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
     void *sfd = ply->sfd;
     unsigned char *bufadr = frm->buf;

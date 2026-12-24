@@ -9,6 +9,6 @@
    likely: ADXSTM_EntryErrFunc (medium; the function between those two in DW4's adxstm.h)
    Games: File 2 only.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/sfx_alp.c fn_12_35EC
+// src: FZERO src/rel/movie_module/sfx_alp.c fn_12_35EC (the same bytes as this function, under the donor's name)
 void func_00130AF8(void) {
 }

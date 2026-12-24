@@ -11,7 +11,7 @@ void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int width, int height, int unit_width)
 /* Sets the size of the memory a movie's pictures are written to, by the length of one line in memory and the height.
    Games: File 2 only.
    Versions: Japanese. */
-// src: PES6 src/overlays/https/func_00BF4F48.c func_00BF4F48
+// src: PES6 src/overlays/https/func_00BF4F48.c func_00BF4F48 (the same bytes as this function, under the donor's name)
 void mwPlyFxSetOutBufPitchHeight(MwsfdPly *ply, int pitch, int height) {
     MWSFSFX_SetOutBufSize(ply, pitch, height, 0);
 }
