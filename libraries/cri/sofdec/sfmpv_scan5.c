@@ -282,7 +282,12 @@ void Sofdec_repack_timecode_words(int *src, int *dst) {
     dst[6] = src[5];
 }
 
-#ifdef NON_MATCHING   /* 3 words off: the loads of time and unit and the store of valid come in another order */
+#ifdef NON_MATCHING   /* 3 words off: the loads of time and unit and the store of valid come in another order.
+   nm-1b (2026-12-24), the second scheduling pass's dump: the loads of time and start->time have priority 5, the load
+   of unit 4 (its store is a leaf); the game issues unit first, so in its RTL that load had a longer chain. Tried: an
+   unsigned unit, `time -= start->time` before the stores, start declared in the block, start->time read through the
+   player, time and unit declared the other way, each with six store orders (36 forms), -fno-strict-aliasing: all 3
+   or worse. Queued on the permuter farm (Sofdec_latch_f1_nm1b). */
 int sfmpv_IsDefect(SfdPly *player, int kind);
 int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
 

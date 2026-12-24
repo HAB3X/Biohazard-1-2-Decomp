@@ -1015,7 +1015,8 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
    second loop (i, okGroup, the compiler's i*20) and the third (i, j, anyAll, two address temporaries).
    2026-12-24 (nm-4): 48 -> 19 aligned by a rename search and a declaration climb: the first loop counts with j, the
    second with n, the first loop's word (its bits counted by i, the bit number in j; n counts the record slots
-   after it too) and keeps its flag in the first loop's ok, as if the original reused a few locals. */
+   after it too) and keeps its flag in the first loop's ok, as if the original reused a few locals; 17 with the
+   record block's pointers set after the counts are cleared. */
 /* Fills the got list (D_0035D370) at the end of a game from the system save: the descriptions seen in whole groups,
    which characters and record slots have results in each scenario, the items found, the points held and the
    character played; then adds the documents these show.
@@ -1077,8 +1078,8 @@ void func_0034D9C0(void) {
     memset(perSlot, 0, 0x10);
     n = 0;
     for (i = 0; i < 5; i++) {
-        anyAll = anyC = anyD = full = anyB = 0;
         r0 = &gSystemSave.file[0].record[i];
+        anyAll = anyC = anyD = full = anyB = 0;
         r1 = &gSystemSave.file[1].record[i];
         for (j = 0; j < 9; j++) {
             any = r0->count[j][0] | r0->count[j][1] | r0->count[j][2] | r0->count[j][3] | r1->count[j][0] |
@@ -1524,7 +1525,11 @@ void SuspendedGame_Restore(void) {
    in the for's first part (either order), declared at the top; gSuspendedGame for bits; a k loop counter (F1 14);
    `< 501`, `500 >=`; builds 3.0b38/3.0.3/3.0/3.0.1 at -O3/-O4 (no gain); pragmas off one at a time
    (strength_reduction, dead_assignments, scheduling: no change; the others worse). Scheduling off changes nothing
-   in File 1, so the bits-before-room order comes from the code's own order, not the scheduler. */
+   in File 1, so the bits-before-room order comes from the code's own order, not the scheduler.
+   2026-12-24 (nm-4): File 2 63 -> 40 aligned with its room loop counting the rooms with j and the timers with i
+   (rename search; in File 1 the same swap is worse); not kept: File 2's own copy of the loop doubles the loop's
+   unnamed fields and address names for the ratchet. Also tried for File 2: `j <= 15` for the timer bits (44; File 1
+   45), new counter names (42). */
 s32 get_single_resource_variant_or_minus_one(s32 room, s32 entry);     /* SINGLE.BIN */
 
 /* Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the

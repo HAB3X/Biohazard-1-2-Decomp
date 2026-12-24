@@ -1383,22 +1383,19 @@ u32 *CollectionPicture_AddPixelsPacket(u32 *p) {
                          gCollectionWork->h[gCollectionWork->unk54]);
 }
 
-#ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 335 of 335 instructions; the registers of
-   x, y, the two bit counts and the loop counter differ, and the original works out y0 = y + offY inside the
-   half-height test */
 /* Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the
    screen width, placed from the picture's own x and y and sized by its zoom, in the given colour. Returns the end of
    the packet.
    File 2 only. */
 u32 *func_00546870(u32 *p, u32 color) {
     s32 y0;
-    s32 x;
+    s32 widthBits;
     s32 n;
     f32 scale;
     s32 offY;
+    s32 x;
+    s32 y;
     s32 oddHeight;
-    s32 heightBits;
-    s32 widthBits;
     s32 x1;
     u32 height;
     s32 y1;
@@ -1407,8 +1404,8 @@ u32 *func_00546870(u32 *p, u32 color) {
     s32 x0;
     u32 width;
     s32 odd;
-    s32 y;
     u32 h;
+    s32 heightBits;
 
     scale = (f32)D_00281DBC[0] / 640.0f;
     x = ((0x1000 - D_00281DBC[0]) / 2) << 4;
@@ -1441,7 +1438,8 @@ u32 *func_00546870(u32 *p, u32 color) {
     offY = (u32)gCollectionWork->y << 4;
     height = (u32)(0.9f * ((f32)h * gCollectionWork->shown)) << 4;
     offX = (s32)((f32)(s32)((u32)gCollectionWork->x << 4) * scale);
-    width = (u32)((f32)((u32)((f32)w * gCollectionWork->shown) << 4) * scale);
+    width = (u32)((f32)w * gCollectionWork->shown) << 4;
+    width = width * scale;
     if (D_00281DB4[0] == 0) {
         offY >>= 1;
         height >>= 1;
@@ -1479,7 +1477,6 @@ u32 *func_00546870(u32 *p, u32 color) {
     p[39] = 0;
     return p + 40;
 }
-#endif
 
 /* Builds both draw packets for the loaded picture.
    File 2 only. */

@@ -5456,7 +5456,11 @@ void Records_RunScreenF2(void *p, u16 pad, u16 hold) {
 
 #ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 384 instructions for 373; the two "fill again"
    tails are written with two labels. Left: the original fills branch delay slots with the next call's argument and
-   keeps the pad in a1/a2 through cases 3 to 5. 2026-12-24 (nm-4): a declaration climb, 122 -> 119 aligned */
+   keeps the pad in a1/a2 through cases 3 to 5. 2026-12-24 (nm-4): a declaration climb, 122 -> 119 aligned; level 4
+   111; the cursor read after the top in the up-key block 107 */
+#pragma push
+/* match: level 4 is this draft's closest (119 -> 111 aligned; several of this file's screens are built so) */
+#pragma optimization_level 4
 /* A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the
    page, up and down scroll or move the cursor, the confirm button opens the picked character's pages), pages 3 and 4
    are a character's records and entries, page 5 the entries' own list. Cancel goes back a level.
@@ -5612,8 +5616,8 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
         }
         keys = pad | hold;
         if (keys & 1) {
-            cursor = RW->unk1F0;
             top = RW->unk1F4;
+            cursor = RW->unk1F0;
             if (cursor != 0) {
                 RW->unk1F0 = cursor - 1;
             } else if (top != 0) {
@@ -5641,6 +5645,7 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
         break;
     }
 }
+#pragma pop
 #endif
 
 /* The records menu drawn: its boxes, the picked line lit, title and prompts.
@@ -5685,8 +5690,9 @@ void draw_records_menu(void) {
    aligned: the list loop counts with n, its entry is i (= first + n) and the line's y is y again (the original keeps
    the counter in x's register, the entry in y's and the line in msg's), and the shown entry's number is kept in n
    (`n = w->unk1F4 + w->unk1F0`) for the test and the index (in place, either order: 7). Left: the original copies the
-   else branch's `lui v0, 0x8080` into the bne's delay slot and keeps it in place too (ours moves it), and keeps
-   &box.y in s2 from the first box to the knob (ours works it out again). No gain: the colour test as `!=` (9), a
+   else branch's `lui v0, 0x8080` into the bne's delay slot and keeps it in place too (ours moves it). The knob's
+   `box.y += down` (as its loop's `+= 0x10`, down an int holding the s16) keeps &box.y in s2 as the original does
+   (5 -> 1). No gain: the colour test as `!=` (9), a
    ternary (12), `w->unk1F0 == n` (7); builds b22-b52 -O3 6 (-O4 32), 3.0/3.0.1/3.0.3 65-159. */
 /* The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown,
    the picked entry's text and the scroll knob.
@@ -5701,7 +5707,7 @@ void func_00563450(RecordWork *w) {
     s32 n;
     s32 id;
     s32 width;
-    s16 down;
+    s32 down;
 
     MenuText_DrawList((Item12 *)D_0056B440, 24, -1);
     MenuText_DrawList((Item12 *)&D_0056B440[25], 3, -1);
@@ -5772,8 +5778,8 @@ void func_00563450(RecordWork *w) {
     box = D_0056B440[28];
     n = (s32)RW->knob;
     if (n >= 0) {
-        down = (f32)RW->unk1F4 * RW->per;
-        box.y = box.y + down;
+        down = (s16)((f32)RW->unk1F4 * RW->per);
+        box.y += down;
         box.h = 0x10;
         for (;;) {
             MenuText_DrawList((Item12 *)&box, 1, -1);
@@ -5893,8 +5899,8 @@ void func_005638A0(void) {
             draw_text_at_cursor(msg[i]);
         }
     } else if (page == 3) {
-        x = D_0056B130[8][0];
         y = D_0056B130[8][1];
+        x = D_0056B130[8][0];
         box = D_0056B440[24];
         box.x = x - 0x14;
         box.y = y + 1;

@@ -38,7 +38,9 @@ void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode) {
    later instructions wait on it against 3 (after register allocation every store through a pointer waits on every
    stack load). Nothing in the C changes those counts: 90 statement orders and forms of the key test, a block, an inline
    helper, a statement expression, a switch, int/unsigned/enum/float types for the locals and the pointers, 16 flag
-   sets and the three ee-gcc 2.9 builds all leave 2 words or more. It probably needs CRI's exact compiler build */
+   sets and the three ee-gcc 2.9 builds all leave 2 words or more. It probably needs CRI's exact compiler build.
+   nm-1b (2026-12-24): the three values as an int[3] or a struct, the key copied inside the test
+   (`if ((fl = c) != 1)`): 2; the key stored straight from a conditional: 6. Queued on the permuter farm. */
 /* The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetLumiPrm
 void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *first, int *second, MwsfdLumiKey *flag) {

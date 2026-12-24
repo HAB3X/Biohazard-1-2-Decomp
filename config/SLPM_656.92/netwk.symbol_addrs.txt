@@ -669,3 +669,5 @@ gPlayerListShown = 0x00695410;
 gPlazaInfo = 0x0062CAE0;
 // src: BEHAVIOUR the chat line's text (0x80 bytes): run_chat_line clears it and edits it with the soft keyboard, SendChat sends it (read-names2)
 gChatText = 0x0062E354;
+// src: BEHAVIOUR the x of the mail list's id, name and number columns, plain and chosen (func_005CDE80 draws them)
+gMailListColumnX = 0x005EBDE8;

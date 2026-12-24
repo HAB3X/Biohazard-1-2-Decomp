@@ -44,6 +44,7 @@ extern s32 *D_0035C2D0[]; /* (the other modes) */
 extern s32 *D_0035C8A0[]; /* (the other modes, while gFilesFromHddOption) */
 /* per kind, each entry's steps (0xFF in the low byte ends; the next its argument) */
 extern u32 **D_0035DA40[];
+extern u16 *D_0035DAE0[];       /* description lists, each ended by 0xFFFF */
 extern u8 D_0035DB00[][2]; /* kind 1's entries below 0x16: the byte of the record from 0x8 on ... */
 extern u8 D_0035DB01[][2]; /* ... and its bit (the same table, addressed by its own symbol) */
 extern u8 D_0035DB30[][5]; /* and from 0x16 on: up to five unlock files each (0xFF none) */

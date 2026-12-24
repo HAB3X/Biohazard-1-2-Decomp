@@ -157,33 +157,33 @@ void Camera_SendToRenderer(void) {
    fable-hard (23 Dec): here 27.0 is loaded first and its store moves up. The order of the 27 store statements does
    not matter (319 orders compile the same); float locals for the three constants, fifteen optimiser pragmas and
    every build and level change nothing useful.
-   2026-12-24 (nm-4): `#pragma scheduling off` is not one of this compiler's pragmas (it changes nothing; its name is
-   `schedule`): with `#pragma schedule off` the stores come out in exactly the original's order but the three
-   constants are no longer loaded first (43). So the original is scheduled and yet keeps its stores in source
-   order. No gain: the stores through a `Camera *` local (13) or a volatile view (50), -O0 to -O4 with ,s and ,p
-   on every build. */
+   2026-12-24 (nm-4): 13 -> 5 by moving stores (stmtclimb.py: unk48.y first, target.z, height, pos.z moved): the
+   order does matter for some moves. `#pragma scheduling off` is not one of this compiler's pragmas (it changes
+   nothing; its name is `schedule`): with `#pragma schedule off` the stores come out in exactly the original's
+   order but the three constants are no longer loaded first (43). No gain: the stores through a `Camera *` local
+   (13) or a volatile view (50), -O0 to -O4 with ,s and ,p on every build. */
 #include "ingame_decls.h"
 /* The camera's defaults.
    Both games. */
 void Camera_SetDefaults(void) {
-    gCamera.target.z = 0;
+    gCamera.unk48.y = 1.0f;
     gCamera.target.y = 0;
     gCamera.target.x = 0;
     gCamera.aimDist = 500.0f;
-    gCamera.pos.z = 500.0f;
+    gCamera.target.z = 0;
     gCamera.fov = 27.0f;
+    gCamera.pos.z = 500.0f;
     gCamera.pos.y = 0;
-    gCamera.height = 0x1C0;
     gCamera.pos.x = 0;
     gCamera.move.z = 0;
     gCamera.move.y = 0;
     gCamera.move.x = 0;
     gCamera.roll = 0;
     gCamera.far = 50000;
+    gCamera.height = 0x1C0;
     gCamera.angY = 0;
     gCamera.angX = 0;
     gCamera.unk48.x = 0;
-    gCamera.unk48.y = 1.0f;
     gCamera.unk48.z = 0;
     gCamera.up.x = 0;
     gCamera.up.y = 1.0f;
@@ -457,7 +457,8 @@ void draw_sorted_skinned_part(DrawCb *cb);
 
 #ifdef NON_MATCHING   /* register allocation; logic follows the asm (172 aligned differences at level 4, 133 after a
    declaration climb; big-noc). 2026-12-24 (nm-4): 133 -> 124 with the part-range tests written `lo <= i && i < hi`
-   (`i >= lo` puts the compare in a register; the original branches on $at as this form does) */
+   (`i >= lo` puts the compare in a register; the original branches on $at as this form does); 96 with `glowed =
+   1` set after the glow part is queued */
 #include "ingame_decls.h"
 #pragma push
 /* match: level 4 is this draft's closest (172 aligned differences before the climb; 195 at the file's level 3) */
@@ -533,12 +534,12 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             SORTED.part = i;
             b = ((FlBone **)model->blocks)[anim->glowXf[i - anim->glow].bone];
             flvecApplyMat33(pos, anim->glowXf[i - anim->glow].v, b->world[0]);
-            glowed = 1;
             pos[0] += b->world[3][0];
             pos[1] += b->world[3][1];
             pos[2] += b->world[3][2];
             pos[3] = 1.0f;
             SORTED.glow = D_0023BCC0;
+            glowed = 1;
             if (anim->env <= i && i < anim->env + anim->nenv) {
                 SORTED.env = 1;
                 get_env_map_offsets(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0], &SORTED.envU,
@@ -2141,7 +2142,9 @@ typedef struct {
 
 void Effect_Draw(void *e0);
 #ifdef NON_MATCHING   /* 200 aligned differences (big-noc; 273 before a declaration climb; builds and levels: 266 at
-   best). No donor above 0.23 */
+   best). No donor above 0.23. 2026-12-24 (nm-4): 191 with the frame's part read through def->model again (the
+   original keeps def in s0 for it). Left: the original keeps 0.0f in $f20 across the calls (saved in the prologue)
+   and its frame is 0x10 bigger; a `zero` local, propagation or common subs off: no. */
 /* Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with
    its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the
    camera for 0x800 (upright for 0x1000), in the room's space for 0x4000.
@@ -2193,7 +2196,7 @@ void Effect_Draw(void *e0) {
     if (e->flags & 0x4000) {
         k = e->part;
     } else {
-        k = *(s16 *)(md + e->frame * 32 + e->part * 2 + 0x1024);
+        k = *(s16 *)(def->model + e->frame * 32 + e->part * 2 + 0x1024);
     }
     pt = &((EffModel *)md)->parts[k];
     if (pt->model == -1 || pt->model == 0) {
@@ -2225,8 +2228,8 @@ void Effect_Draw(void *e0) {
         }
     }
     p[0] = 0.0f;
-    p[1] = 0.0f;
     p[2] = 0.0f;
+    p[1] = 0.0f;
     if (e->flags & 0x4000) {
         if (e->flags & 0x800) {
             if (e->flags & 0x1000) {
@@ -2262,8 +2265,8 @@ void Effect_Draw(void *e0) {
         if ((e->flags & 0x800) && (e->flags & 0x1000)) {
             flmatInvert(&m3, &m);
             flmatGetTrans(v, &m);
-            d[0] = gCameraPos[0] - v[0];
             d[1] = gCameraPos[1] - v[1];
+            d[0] = gCameraPos[0] - v[0];
             d[2] = gCameraPos[2] - v[2];
             flvecApplyMat33(w, d, (f32 *)&m3);
             d[2] = 0.0f;

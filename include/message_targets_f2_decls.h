@@ -25,7 +25,7 @@ void ui_draw_set_color(s16);
 extern char **D_005DCDC4[], **D_005DCDE8[], **D_005DCDEC[], **D_005DCE98[];
 extern DrawItem *D_005DC254[];
 extern s16 D_005EBDD8[3][2];        /* the mail page's places: the id, the name and the body */
-extern s16 D_005EBDE8[2][3];        /* the list's columns: id, name, number; plain and chosen */
+extern s16 gMailListColumnX[2][3];        /* the list's columns: id, name, number; plain and chosen */
 extern s16 f2_D_005EBE00[2][20];    /* the list's rows: plain and chosen */
 extern char D_005FD0F0[], D_005FD0F8[], D_005FD108[], f2_D_005FD100[], D_005FD110[], D_005FD120[];
 

@@ -150,10 +150,9 @@ Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_col
 | `Collection_Close` | Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams and resets its pointer |
 | `CollectionPicture_AddClutPacket` | The GS packet that sends the picture's 256-colour CLUT |
 | `CollectionPicture_AddPixelsPacket` | The GS packet that sends the picture's pixels (8 bits each) |
+| `func_00546870` | Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the screen width, placed from the picture's own x ... |
 | `CollectionPicture_BuildPackets` | Builds both draw packets for the loaded picture |
 | `CollectionPicture_SetTint` | Sets the tint colour of the picture in both of its draw packets |
-
-Drafts that do not match the game yet: `func_00546870`.
 
 ### [collection_subtitles_f2.c](collection_subtitles_f2.c)
 

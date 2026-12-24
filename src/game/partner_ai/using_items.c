@@ -244,8 +244,8 @@ void combine_char_specific_items(DrawObjFull *obj) {
             if (x == 0 || x == obj->handItem) {
                 continue;
             }
-            a = x;
             id = &gRoomItems[x].itemId;
+            a = x;
             for (j = 0; j < 4; j++) {
                 y = obj->items[j];
                 if (y == 0 || y == x) {

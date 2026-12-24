@@ -1396,7 +1396,8 @@ void func_0054BC60(ShopWork *w, s32 k) {
    File 2 only. */
 #ifdef NON_MATCHING   /* 65 words, right length: when it adds a row the original keeps (s16)j in a register, makes the
                          group's address and the count's address before the `i == w->sel` test, reads the count
-                         there, and works the group's address out again for the store */
+                         there, and works the group's address out again for the store. 2026-12-24 (nm-4): 72 ->
+                         65 with the row stored at `rows[n++]`; at 3.0b38 now, as the rest of the file */
 void func_0054C2F0(ShopWork *w) {
     ShopUnlock *u;
     u16 count;
@@ -1427,8 +1428,7 @@ void func_0054C2F0(ShopWork *w) {
                     w->group = (s16)j;
                     w->row = w->groups[(s16)j].n;
                 }
-                w->groups[(s16)j].rows[w->groups[(s16)j].n] = u->show;
-                w->groups[(s16)j].n++;
+                w->groups[(s16)j].rows[w->groups[(s16)j].n++] = u->show;
             }
         }
     }

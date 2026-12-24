@@ -692,15 +692,13 @@ void sk_yn_kigou_func(void) {
     }
 }
 
-#ifdef NON_MATCHING   /* 389 of 389 instructions, 12 aligned differences in both games (99 before; nm-3,
-   24 Dec): only the four `x + 10.0f * col` sums, where the original converts col into f1 and loads 10.0 into f0
-   (here the other way); every MWCC build, both levels, five spellings of the sum: the same.
-   What moved it: &firstShown taken in each branch of the two scroll tests, with its own pointer for each test (the
-   original computes it in both branches); the text's length read before the first-shown test (the original reads
-   firstShown after the strlen call); the kana pointer taken before its test, read as u8 (as f_hk.c does); the
-   terminator stored before the 43 limit is computed; and the original's sharing of locals between the blocks
-   (off: the scroll distance, then the bytes to skip; col: the '*' loop, then the column), which register choice
-   follows: separate locals per block are 41 to 51 whatever their order. */
+/* match: the character width is a float local (charWidth), and each column's x is `x + col * charWidth`: with the
+   literal 10.0f the compiler gives the column's conversion and the width each other's float registers at four of
+   the five places (nm-3b, 24 Dec). Also as the original does: &firstShown taken in each branch of the two scroll
+   tests, with its own pointer for each test; the text's length read before the first-shown test; the kana pointer
+   taken before its test, read as u8 (as f_hk.c does); the terminator stored before the 43 limit is computed; and
+   the original's sharing of locals between the blocks (off: the scroll distance, then the bytes to skip; col: the
+   '*' loop, then the column), which register choice follows (nm-3). */
 /* Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a
    password with '*', then draws the letters not yet converted, or while converting the clauses before, being and
    after conversion in their own colours, and the blinking cursor.
@@ -718,6 +716,7 @@ void kbd_disp_input(f32 x, s16 y) {
     s32 len;
     u8 inputMode;
     char *kana;
+    f32 charWidth = 10.0f;
 
     set_font_glyph_sizes(20, 20);
     kb = lpSKey;
@@ -789,7 +788,7 @@ void kbd_disp_input(f32 x, s16 y) {
                 }
                 set_second_font_clut(1);
                 ui_draw_set_color(5);
-                set_active_font_cursor_xy_second_entry(x + 10.0f * col, y);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
                 set_active_font_draw_order_second_entry(-26);
                 draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
             }
@@ -798,7 +797,7 @@ void kbd_disp_input(f32 x, s16 y) {
                 strcpy(shown, &lpSKey->clauseBefore[off]);
                 set_second_font_clut(1);
                 ui_draw_set_color(5);
-                set_active_font_cursor_xy_second_entry(x + 10.0f * col, y);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
                 set_active_font_draw_order_second_entry(-26);
                 draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
                 col += strlen(shown);
@@ -815,7 +814,7 @@ void kbd_disp_input(f32 x, s16 y) {
                 lpSKey->candCol = col;
                 set_second_font_clut(1);
                 ui_draw_set_color(3);
-                set_active_font_cursor_xy_second_entry(x + 10.0f * col, y);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
                 set_active_font_draw_order_second_entry(-26);
                 draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
                 col += strlen(shown);
@@ -830,7 +829,7 @@ void kbd_disp_input(f32 x, s16 y) {
                 }
                 set_second_font_clut(1);
                 ui_draw_set_color(5);
-                set_active_font_cursor_xy_second_entry(x + 10.0f * col, y);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
                 set_active_font_draw_order_second_entry(-26);
                 draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
             }
@@ -842,7 +841,7 @@ void kbd_disp_input(f32 x, s16 y) {
         ui_draw_set_color(0);
         set_font_glyph_sizes(4, 22);
         set_active_font_cursor_xy_second_entry(
-            (s16)(x + 10.0f * ((lpSKey->textPos + lpSKey->kanaPos) - lpSKey->firstShown)), y);
+            (s16)(x + ((lpSKey->textPos + lpSKey->kanaPos) - lpSKey->firstShown) * charWidth), y);
         set_active_font_draw_order_second_entry(-26);
         draw_formatted_default_font_text(VER(D_005FA100, f2_D_005F8C78));
 #ifdef VERSION_F2
@@ -850,7 +849,6 @@ void kbd_disp_input(f32 x, s16 y) {
 #endif
     }
 }
-#endif
 
 #ifdef VERSION_F2
 
