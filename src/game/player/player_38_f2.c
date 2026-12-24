@@ -276,7 +276,7 @@ void Actor_RunDash(Thing *t) {
         request_spatial_actor_sound_bank12(t, 0x33, 0);
         return;
     case 1:
-        if (func_005D9EA0(t, 450.0f) != 0 || !(t->pos[2] <= 4000.0f)) {
+        if (Enemy32_CheckWallAhead((ActorF2 *)t, 450.0f) != 0 || !(t->pos[2] <= 4000.0f)) {
             t->parts[33] |= 1;
             PlayerFlag_Put(0x2C, 1, 0);
             Actor_SetAction(t, 1, 0xD);

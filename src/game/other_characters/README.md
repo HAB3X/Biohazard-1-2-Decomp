@@ -57,6 +57,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 Drafts that do not match the game yet: `func_006A0AB0`.
 
+### [npc_table_and_talk_f2.c](npc_table_and_talk_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
+| `Npc_SetUpFromTable` | Sets up an extra character from its row: health, virus, speed, damage and size |
+| `Npc_UpdateTalkAndLife` | Runs a character's conversation turn while it lives, starting the line its record gives it; when it is dying or dead, notes that and tells the others |
+| `Talk_AnswerOrStart` | Answers who spoke to the character, or for a player starts the first line whose conditions are met |
+
 ### [other_characters_f2.c](other_characters_f2.c)
 
 **File 2 only.**

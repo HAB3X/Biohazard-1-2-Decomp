@@ -82,9 +82,10 @@ u32 D_0074DEA0[24] = {
 u32 D_006D5CD0[20] = {
     (u32)Job_RollThreeDigitCode, (u32)func_006E6310, (u32)func_006E63C0,
     (u32)func_006E65C0, (u32)tick_record_selected_transition_channel,
-    (u32)Job_ShowFiveModelPairs, (u32)func_006E6D20, (u32)EffectJob_EndAtOnce, (u32)func_006E6F20, (u32)func_006E7130,
+    (u32)Job_ShowFiveModelPairs, (u32)Job_UseItemAtSpot, (u32)EffectJob_EndAtOnce, (u32)func_006E6F20,
+    (u32)func_006E7130,
     (u32)func_006E71D0, (u32)func_006E7250, (u32)func_006E72F0, (u32)func_006E7510, (u32)func_006E75A0,
-    (u32)func_006E78B0, (u32)func_006E7AA0, (u32)Job_Clear, (u32)Job_Clear, 0x00000000U,
+    (u32)Job_FlagActionInZone, (u32)func_006E7AA0, (u32)Job_Clear, (u32)Job_Clear, 0x00000000U,
 };
 
 u32 D_006D5D30[60] = {

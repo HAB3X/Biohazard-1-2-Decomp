@@ -30,7 +30,7 @@ void Job_Clear(Job *job);
 void Char_StartDoorOrPose(u8 mode, s32 b, DrawObjFull *player);
 void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
-void func_0070DE90(ActorF2 *a);
+void Enemy44_SetStepTimer(ActorF2 *a);
 typedef struct Bytes2 {
     u8 v[2];
 } Bytes2;

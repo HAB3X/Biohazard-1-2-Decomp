@@ -566,7 +566,7 @@ void Enemy_WritePlaceFullMsg42(Thing *t, EnemySet *set) {
     set->pos[1] = (s32)t->pos[1];
     set->pos[2] = (s32)t->pos[2];
     set->rot[1] = t->rot[1];
-    func_006ECD30(t, set);
+    Enemy_WriteHitMsg(t, set);
 }
 
 /* Message 46, write: puts the enemy's position and heading in its set, then writes message 47.

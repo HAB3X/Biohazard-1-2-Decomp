@@ -16,6 +16,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [item_things_and_reports_f2.c](item_things_and_reports_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Items_RunTimers` | In some scenarios counts down item 0xA1 in every slot: a sound while it is on, and what happens when its time is nearly up and up |
+| `ItemActor_UpdateHeldOrRoom` | Updates an item's thing: in someone's hand it is shown as they are, and put away when they are out; else it glints, is let go or turned |
+| `ItemScreen_SetUpItemModel` | Sets up the model of an item for the item screen: turned and scaled as its kind asks |
+| `Item_ReportTransfer` | Counts an item given or taken for the end screen, by the machine that runs the character, and notes who gave it |
+
 ### [item_use_steps_f2.c](item_use_steps_f2.c)
 
 **File 2 only.**

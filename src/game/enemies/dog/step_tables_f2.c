@@ -17,11 +17,11 @@ EnemyStep D_0071C590[9] = {
     Dog_SearchIdleStepF2,
     func_005DB170,
     Dog_MoveStep3,
-    func_005DB3C0,
+    Dog_StepChase,
     func_005DB5B0,
     Dog_MoveStep6,
     Dog_IdleWaitStepF2,
-    func_005DBB40,
+    Dog_StepTurnRound,
     Dog_GlideToSentPose,
 };
 

@@ -13,7 +13,7 @@ void func_00551560(Thing *t);
 void func_00551360(Thing *t);
 extern u32 D_00718828[];
 void func_00590010(Job *j, Thing *t);
-void func_00563A60(Obj250L *e);
+void Effect_UpdateFragmentShower(Obj250L *e);
 extern u8 D_0071F5AD[];
 extern u8 D_0071F5C7[];
 extern u8 D_0071F5D2[];

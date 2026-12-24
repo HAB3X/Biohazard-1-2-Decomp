@@ -14,11 +14,6 @@ typedef struct {
     u8 unk2[0x3A];
 } RoomItemIdRow;
 
-typedef struct {
-    u8 unk0[0x874];
-    BonePlace *head;
-} ModelHead;
-
 /* An item's model, as far as its height. */
 typedef struct {
     u8 unk0[0x204];

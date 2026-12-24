@@ -1,7 +1,7 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_f2.c */
 /* Zombie (type 1) and, up to func_005EA0C0, enemy type 45.
  *
- * Type 45 is File 2's own and not identified. Its frame is func_005E4B60 (entry 30 of D_00719220, type 45's); it
+ * Type 45 is File 2's own and not identified. Its frame is Enemy45_Update (entry 30 of D_00719220, type 45's); it
  * calls the functions of its actions through D_0071CC50. t->act[0] is the action, t->act[1] its step and t->act[2] the
  * sub-step, where in the step it is. The zombie's actions are listed at the top of zombie.c; in File 2 its
  * tables start at D_00726530. */
@@ -39,7 +39,7 @@ void Enemy_TurnTowardPoint(ActorD *a, f32 *pos, s16 step);
 void Zombie_ResetHeadLook(Actor *a);
 s32 try_probe_turn_to_target(ActorD *a);
 void Zombie_UpdateHeadLook(ActorD *a, s32 x);
-void func_005E8EF0(ActorD *a);
+void Enemy45_ChooseNextStep();
 s32 Enemy_TurnYawLimited(Actor *a, s16 err, s32 step);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s32 Enemy_SwitchTargetToAttacker();
@@ -179,7 +179,7 @@ void Enemy45_StandAndWatch(ActorD *a) {
         Actor_AdvanceMotionTracks(a, 1.0f);
         Zombie_UpdateHeadLook(a, 1);
         if (--a->timer1 <= 0) {
-            func_005E8EF0(a);
+            Enemy45_ChooseNextStep(a);
         }
         break;
     }
@@ -307,7 +307,7 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
             return;
         }
         if (--a->timer1 <= 0) {
-            func_005E8EF0(a);
+            Enemy45_ChooseNextStep(a);
         }
         break;
     }
@@ -495,7 +495,7 @@ void Zombie_TurnAndRecoil(ActorD *a) {
             if (a->hp <= 0) {
                 Enemy45_SetStep(a, 4, 0);
             } else if (Enemy_TakeNoticedTarget(a, 0x1B) != 0) {
-                func_005E8EF0(a);
+                Enemy45_ChooseNextStep(a);
             } else {
                 Enemy45_GoIdle(a);
             }

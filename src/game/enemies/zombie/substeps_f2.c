@@ -292,7 +292,7 @@ ZombieStep jtbl_007267A0[5] = {
 ZombieStep jtbl_006E5690[14] = {
     Zombie_GoThroughDoorStart,
     Zombie_WalkToDoorSpot,
-    func_00682BC0,
+    Zombie_SubstepTryDoor,
     (ZombieStep)Zombie_OpenDoorWalkStart,
     (ZombieStep)Zombie_LeaveByDoor,
     Zombie_DoorWaitStart,
@@ -350,30 +350,30 @@ ZombieStep D_006E5740[11] = {
 
 /* Zombie_StartWander */
 ZombieStep D_00726DD0[11] = {
-    func_006852F0,
-    func_006852F0,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseFollowRoute,
     Zombie_ChooseChase,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     Zombie_ChooseActionKind6,
     Zombie_PickStepNearHome,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseReachStep,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
 };
 
 /* Enemy_EndAction */
 ZombieStep D_00726E00[11] = {
-    func_006852F0,
-    func_006852F0,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseFollowRoute,
     (ZombieStep)Zombie_ChooseReactStep,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     Zombie_ChooseActionKind6,
     Zombie_PickStepNearHome,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseReachStep,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
 };

@@ -127,6 +127,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [enemy_hit_and_pose_messages_f2.c](enemy_hit_and_pose_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_WriteHitMsg` | Writes the message of a hit: the enemy's place, actions, timers and health, who hit it and how hard |
+| `Enemy_ApplyPoseMsg` | Applies the message of a pose: actions, timers and interest, sliding to its place when it can |
+
 ### [enemy_hit_damage_f2.c](enemy_hit_damage_f2.c)
 
 **File 2 only.**

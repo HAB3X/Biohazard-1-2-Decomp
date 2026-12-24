@@ -24,7 +24,7 @@ void Dog_BiteHeldTarget(Thing *t) {
     case 0:
         t->moveFlags |= 1;
         if (target->motionKind != 0xB0) {
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+            Dog_ChooseNextStep(t);
         } else {
             t->act[2]++;
             Dog_ChangeMotion(t, 0x18, 0.0f);

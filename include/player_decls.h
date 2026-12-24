@@ -58,7 +58,7 @@ void Char_Breathe(DrawObjFull *o, f32 s);
 #ifdef VERSION_F2
 extern u32 D_00728520[];
 extern f32 D_00728480[];
-void func_00633540(DrawObjFull *o, s32 a);
+void Player_CollapseOfVirus(DrawObjFull *o, s32 a);
 void func_7DC7A0(DrawObjFull *o);
 #endif
 #ifdef VERSION_F2

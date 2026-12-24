@@ -203,7 +203,7 @@ void Scissortail_SetStepTimersF2(ActorF2 *o) {
         }
         break;
     }
-    func_0062E370(o);
+    Scissortail_PickStepVariantF2(o);
 }
 
 /* Plays the motion of a hit; when its time is up and the motion ended, the enemy goes on.
@@ -290,7 +290,7 @@ void Enemy_StepGoThroughDoor(ActorF2 *o) {
     case 3:
         break;
     }
-    func_00701600(o, o->unkD20, *(s16 *)&o->standHeading);
+    Enemy41_GlideToDoor(o, o->unkD20, *(s16 *)&o->standHeading);
 }
 
 /* Walks to the door it saved along the room's nav points; there it goes on to its next step.

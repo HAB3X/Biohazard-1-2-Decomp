@@ -1,0 +1,28 @@
+/* FILE 2 ONLY | include > enemy_hit_answers_f2.h */
+#ifndef ENEMY_HIT_ANSWERS_F2_H
+#define ENEMY_HIT_ANSWERS_F2_H
+
+#include "common.h"
+#include "enemy_f2_steps.h"
+#include "row_views_f2.h"
+
+extern EnemyRowByte gEnemySetsDead[];
+extern u8 D_249CF0[2];
+extern void (*gHitEffects[])();
+extern u8 D_249728[2];
+extern u8 D_249760[2];
+
+void request_spatial_actor_sound_bank12();
+void Enemy_StartReactionTimerAtStep();
+void Knockback_StartRandomPair();
+s32 Enemy_ApplyHitDamage();
+void *Enemy_FindAttacker();
+void Player_ClearFrameCounterD2C();
+void Net_ReportHit();
+
+s32 Enemy13_TakeHit(ActorF2 *o);
+s32 Enemy35_TakeHit(ActorF2 *o);
+s32 Enemy18_TakeHit(ActorF2 *o, ActorF2 *by);
+s32 Enemy18_TakeHitVariantB(ActorF2 *o, ActorF2 *by);
+
+#endif

@@ -74,6 +74,17 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 
 Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 
+### [effect_parts_and_fragments_f2.c](effect_parts_and_fragments_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_UpdateTimedParts` | Updates an effect of parts that follows its target's matrix, two frames at a time; at its end it starts again or is freed |
+| `Effect_UpdateFragmentShower` | Throws a fragment every 1 to 10 frames until 80 frames have gone |
+| `Effect_UpdateFallingFlare` | Falls, turning, from one of five points of its source, then fades out |
+| `Task_SoundWhenSwingPasses` | Makes one of two sounds when an effect that swings passes a point: up or down, in one of its two directions |
+
 ### [effect_random_angle_and_follow_f2.c](effect_random_angle_and_follow_f2.c)
 
 **File 2 only.**

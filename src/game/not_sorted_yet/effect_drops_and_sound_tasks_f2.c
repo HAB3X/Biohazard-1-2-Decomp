@@ -359,7 +359,7 @@ void Effect_StartPairAtPoint(f32 *pos) {
     if ((fx = Effect_AllocForId(0x75)) != NULL) {
         fx->active = 1;
         fx->visible = 0;
-        fx->update = func_00563A60;
+        fx->update = Effect_UpdateFragmentShower;
         fx->draw = Actor_DrawByKind;
         fx->kind = 0x35;
         fx->pos = *(Vec3 *)pos;

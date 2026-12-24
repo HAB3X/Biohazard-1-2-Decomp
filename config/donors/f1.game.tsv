@@ -1811,20 +1811,20 @@ f1	game	blend_six_face_matrix_banks_and_rebuild_basis_candidate	217	twin	1	f1:ga
 f1	game	blend_six_face_matrix_banks_and_rebuild_basis_candidate	217	twin	2	f2:game:Effect_BuildPartMatrix	0.14	shape 0.07 (83 instructions); calls 0.53
 f1	game	blend_six_face_matrix_banks_and_rebuild_basis_candidate	217	twin	3	f1:game:Eff_StepBoneFollow65Children	0.13	shape 0.04 (72 instructions); calls 0.53
 f1	game	blend_six_face_matrix_banks_and_rebuild_basis_candidate	217	other game	1	f2:game:blend_six_face_matrix_banks_and_rebuild_basis_candidate (not C)	1.00	shape 1.00 (217 instructions); calls 1.00; same name
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	MH	1	MH1 mh1-xbox/src/game/em/em21_nm.c:em_fly09_00602780	0.12	shape 0.03 (173/185 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	MH	2	MH1 mh1-xbox/src/game/em/em21_r16.c:em_fly09_00602780	0.12	shape 0.03 (1/173/185 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	MH	3	MH1 mh1-xbox/src/game/em/em08_ai_nm.c:em_fly09_0059D420	0.12	shape 0.03 (177/189 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	MH	4	MH1 mh1-xbox/src/game/em/em08_aie.c:em_fly09_0059D420	0.12	shape 0.03 (177/189 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	MH	5	MH1 mh1-xbox/src/game/em/em21_nm.c:em_fly03_00601D90	0.11	shape 0.02 (153/167 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_004F9510.c:func_004F9540	0.15	shape 0.09 (255/265 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00254030	0.12	shape 0.04 (93/95 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0042FCA0.c:func_00430820	0.11	shape 0.03 (168/172 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790.c:func_0021CD40	0.11	shape 0.02 (33/34 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00253920	0.11	shape 0.02 (35/38 instructions); consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	twin	1	f1:game:Dog_ChooseTargetAction	0.27	shape 0.21 (164 instructions); calls 0.33; consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	twin	2	f1:game:Scissortail_ChooseActionFromResponse	0.25	shape 0.23 (95 instructions); calls 0.19; consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	twin	3	f2:game:choose_response_action	0.24	shape 0.21 (87 instructions); calls 0.19; consts 1.00
-f1	game	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	315	other game	1	f2:game:choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate (not C)	0.48	shape 0.27 (109 instructions); calls 0.19; same name
+f1	game	Dog_ChooseNextStep	315	MH	1	MH1 mh1-xbox/src/game/em/em21_nm.c:em_fly09_00602780	0.12	shape 0.03 (173/185 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	MH	2	MH1 mh1-xbox/src/game/em/em21_r16.c:em_fly09_00602780	0.12	shape 0.03 (1/173/185 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	MH	3	MH1 mh1-xbox/src/game/em/em08_ai_nm.c:em_fly09_0059D420	0.12	shape 0.03 (177/189 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	MH	4	MH1 mh1-xbox/src/game/em/em08_aie.c:em_fly09_0059D420	0.12	shape 0.03 (177/189 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	MH	5	MH1 mh1-xbox/src/game/em/em21_nm.c:em_fly03_00601D90	0.11	shape 0.02 (153/167 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_004F9510.c:func_004F9540	0.15	shape 0.09 (255/265 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00254030	0.12	shape 0.04 (93/95 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0042FCA0.c:func_00430820	0.11	shape 0.03 (168/172 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790.c:func_0021CD40	0.11	shape 0.02 (33/34 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00253920	0.11	shape 0.02 (35/38 instructions); consts 1.00
+f1	game	Dog_ChooseNextStep	315	twin	1	f1:game:Dog_ChooseTargetAction	0.27	shape 0.21 (164 instructions); calls 0.33; consts 1.00
+f1	game	Dog_ChooseNextStep	315	twin	2	f1:game:Scissortail_ChooseActionFromResponse	0.25	shape 0.23 (95 instructions); calls 0.19; consts 1.00
+f1	game	Dog_ChooseNextStep	315	twin	3	f2:game:choose_response_action	0.24	shape 0.21 (87 instructions); calls 0.19; consts 1.00
+f1	game	Dog_ChooseNextStep	315	other game	1	f2:game:Dog_ChooseNextStep (not C)	0.48	shape 0.27 (109 instructions); calls 0.19; same name
 f1	game	choose_step_3_or_4_by_chance_or_frames	94	MH	1	MH2 mh2-decomp/src/sub_main/card_menu.c:SaveMenu_CheckCharacter	0.09	shape 0.18 (89/91 instructions)
 f1	game	choose_step_3_or_4_by_chance_or_frames	94	MH	2	MH2 mh2-decomp/src/sub_main/card_menu.c:SaveMenu_LoadCharacter	0.09	shape 0.17 (84/85 instructions)
 f1	game	choose_step_3_or_4_by_chance_or_frames	94	MH	3	MH2 mh2-decomp/src/sub_main/card_menu.c:SaveMenu_SaveCharacter	0.08	shape 0.16 (76/77 instructions)

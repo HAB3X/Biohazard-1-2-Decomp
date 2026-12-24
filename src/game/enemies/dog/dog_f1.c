@@ -144,13 +144,13 @@ void Dog_ChaseStep(Thing *t) {
             frames = t->timer1 - 1;
             t->timer1 = frames;
             if ((s16)frames < 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else if (!(Enemy_IsPlayerHidden(t, target->kind) & 0xFF) && t->targetAngle < 0x2000
                     && t->targetAngle > -0x2000 &&
                        t->targetDist < 300.0f) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else if (!(t->targetDist <= 800.0f)) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }

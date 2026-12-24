@@ -34,7 +34,7 @@ s32 func_00587DC0(ItemSlot *a, ItemSlot *b, s32 c) {
             if (item == 0x17) {
                 b->count = 0;
             } else if (item == 0xA0) {
-                *(s16 *)b->unk26 = gOptionsHalfRate[0] != 0 ? 0x12C : 0x258;
+                b->unk26 = gOptionsHalfRate[0] != 0 ? 0x12C : 0x258;
             }
             if (gRuleBits[0] & 1) {
                 if (b->count <= 0) {

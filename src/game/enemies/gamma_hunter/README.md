@@ -120,6 +120,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_DieStep` | Action 4, step 5: dies: sets its health to 0, plays the fall, then lies still (action 4, step 3) |
 | `GammaHunter_DieInWaterStep` | Action 4, step 8: dies as in step 5 but with the other fall motion (the one used in water), then lies still (action 4, step 6) |
 
+### [gamma_hunter_update_f2.c](gamma_hunter_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_UpdateF2` | Updates a gamma hunter for one frame: its target's distance and angle, hits, the water it is in, the step of its action, movement, knockbacks and the message ... |
+
 ### [grab_attack_steps.c](grab_attack_steps.c)
 
 | Function | What it does |

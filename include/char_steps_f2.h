@@ -90,7 +90,7 @@ void Actor_BlendTracks(DrawObjFull *o, u16 layer, f32 w, f32 inv);
 s32 Char_TakeMotionChange();
 void request_random_actor_sound_variant();
 void Char_SaveStart();
-void func_0063C500();
+void Char_FallByHitSide();
 
 void Char_TurnRootMoveToStick(Character *o);
 s32 Char_StartMotionGroup20(DrawObjFull *o, s16 motion, f32 start, f32 blend);

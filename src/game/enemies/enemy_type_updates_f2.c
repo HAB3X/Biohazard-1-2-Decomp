@@ -71,7 +71,7 @@ void Enemy35_Update(ActorF2 *o) {
     }
     Enemy_DecayKnockDown(o);
     if ((u8)o->hitPending != 0) {
-        hit = func_0057A520(o);
+        hit = Enemy35_TakeHit(o);
         if (hit != 0) {
             if (hit == 1) {
                 Enemy_InitDifficultyTimer(o);
@@ -312,7 +312,7 @@ void Enemy_StepGetUpAgain(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        func_0070E6D0(o, 0, 0x1A);
+        Enemy44_PickMotion(o, 0, 0x1A);
         left = (s16)((100 - (s16)o->unkBBB) * 90 / 100);
         if (left < 25) {
             left = 25;

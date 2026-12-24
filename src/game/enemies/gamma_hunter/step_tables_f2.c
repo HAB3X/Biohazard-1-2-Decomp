@@ -47,7 +47,7 @@ EnemyStep jtbl_006D62A0[4] = {
 EnemyStep jtbl_006D62B0[9] = {
     GammaHunter_LieDownStep,
     GammaHunter_GetUpTurnedStep,
-    func_00581630,
+    GammaHunter_StepFallAndLie,
     func_005817F0,
     GammaHunter_GetUpStep,
     GammaHunter_StepDieForward,

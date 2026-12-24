@@ -127,13 +127,11 @@ func_006B3030 = 0x006B3030; // type:func
 func_006CED00 = 0x006CED00; // type:func
 func_006D2F20 = 0x006D2F20; // type:func
 func_006D38B0 = 0x006D38B0; // type:func
-func_006D6AF0 = 0x006D6AF0; // type:func
 func_006DA2D0 = 0x006DA2D0; // type:func
 // src: BEHAVIOUR Step that starts motion 2 in its first phase and keeps the animation going in its second.
 Enemy_PlayMotion2Step = 0x006F1A40; // type:func guess
 func_006F6C00 = 0x006F6C00; // type:func
 func_006FE190 = 0x006FE190; // type:func
-func_006FE600 = 0x006FE600; // type:func
 func_006FF250 = 0x006FF250; // type:func
 func_00701BF0 = 0x00701BF0; // type:func
 func_00703EF0 = 0x00703EF0; // type:func
@@ -2641,3 +2639,163 @@ Char_SetPulseLight = 0x0068FD80; // type:func
 FileReader_OpenFound = 0x006C6520; // type:func
 // src: BEHAVIOUR joins the six conditions of a line of talk with and / or, and notes the line for its slot when it may be said: not one that is used up or was answered too often
 Talk_CheckEntryConditions = 0x00694970; // type:func
+// src: BEHAVIOUR follows its route
+Enemy44_StepRouteWalk = 0x0070BB10; // type:func
+// src: BEHAVIOUR runs after its target along the nav points until the step's time is up or it is within 400 units
+Enemy44_StepChase = 0x0070BD50; // type:func
+// src: BEHAVIOUR starts a motion on both of its first tracks, on the foot it stands on
+Enemy44_PickMotion = 0x0070E6D0; // type:func
+// src: BEHAVIOUR starts the motions of all six tracks
+Enemy44_StartMotions = 0x0070E9D0; // type:func
+// src: BEHAVIOUR sets how long the step of its action lasts, from a random number and, when it lies, from the difficulty
+Enemy44_SetStepTimer = 0x0070DE90; // type:func
+// src: BEHAVIOUR sends one of its six parts (type 62) to the player it watches, or to a point 700 units ahead of it when it watches none; a player behind it is gone to directly,
+Enemy44_SendPart = 0x0070FE80; // type:func
+// src: BEHAVIOUR what is in its way within `far` units
+Enemy32_CheckWallAhead = 0x005D9EA0; // type:func
+// src: BEHAVIOUR runs after its target along the nav points until the step's time is up or it is within 600 units
+Enemy32_StepChase = 0x005D5340; // type:func
+// src: BEHAVIOUR turns to the first point of its route, or to its target (variants 3 and 5), then goes on
+Enemy32_StepTurnToRoute = 0x005D5590; // type:func
+// src: BEHAVIOUR chooses its next step by where the target is
+Enemy32_ChooseNearStep = 0x005D95D0; // type:func
+// src: BEHAVIOUR walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for
+Enemy32_StepWalkToSpot = 0x005D6060; // type:func
+// src: BEHAVIOUR runs after its target; its time being up, the target close ahead or too far away, it chooses what to do next
+Dog_StepChase = 0x005DB3C0; // type:func
+// src: BEHAVIOUR turns round to its target in one motion (frames 6 to 30), then goes on with an action it had chosen
+Dog_StepTurnRound = 0x005DBB40; // type:func
+// src: BEHAVIOUR turns to its target, lunges at it, and holds it when it catches it
+Dog_StepTurnAndLunge = 0x005DC3B0; // type:func
+// src: BEHAVIOUR chooses the next step
+Dog_ChooseNextStep = 0x005DE340; // type:func
+// src: BEHAVIOUR updates an enemy of type 45 for one frame
+Enemy45_Update = 0x005E4B60; // type:func
+// src: BEHAVIOUR chooses the next step
+Enemy45_ChooseNextStep = 0x005E8EF0; // type:func
+// src: BEHAVIOUR goes to the point 50 units ahead of its target and turns round to it while its attack plays
+Enemy45_StepAttackFromAhead = 0x005E6450; // type:func
+// src: BEHAVIOUR walks to its spot, turns as it wants and lies down there; then its set's flag says whether it is gone
+Enemy45_StepLieAtSpot = 0x005E7090; // type:func
+// src: BEHAVIOUR updates a gamma hunter for one frame
+GammaHunter_UpdateF2 = 0x0057E750; // type:func
+// src: BEHAVIOUR falls and lies
+GammaHunter_StepFallAndLie = 0x00581630; // type:func
+// src: BEHAVIOUR falls and lies
+Licker_StepFallAndLie = 0x005FB5D0; // type:func
+// src: BEHAVIOUR licker_StepFallAndLie on its other side
+Licker_StepFallAndLieOtherSide = 0x005FBA20; // type:func
+// src: BEHAVIOUR falls forward or back, by the side it was hit from, and lies
+AlphaHunter_StepFallAndLie = 0x005ECEB0; // type:func
+// src: BEHAVIOUR darkens and shrinks for a second, then hides; whether for good is told to the others
+TentacleTip_StepShrinkAway = 0x005BBE30; // type:func
+// src: BEHAVIOUR starts an enemy of type 12
+Enemy12_Start = 0x00569770; // type:func
+// src: BEHAVIOUR plays its motions, and in between goes for a target it can reach
+Enemy12_StepWatchForTarget = 0x005699A0; // type:func
+// src: BEHAVIOUR starts an enemy of type 16, dead when its set is
+Enemy16_Start = 0x0058B7E0; // type:func
+// src: BEHAVIOUR runs after its target along the nav points; a target it has nearly caught up with is attacked
+Enemy16_StepChase = 0x0058BD70; // type:func
+// src: BEHAVIOUR starts an enemy of type 48, dead when its set is; in one room of scenario 40 by the scenario's flag and its place
+Enemy48_Start = 0x006F0A80; // type:func
+// src: BEHAVIOUR starts an enemy of type 58 with the shapes of its variant
+Enemy58_Start = 0x006B4D50; // type:func
+// src: BEHAVIOUR turns round when it lies the other way and gets up; then it hands itself over to its target, moves on, or dies
+Enemy18_StepGetUp = 0x006578A0; // type:func
+// src: BEHAVIOUR hidden until its set is let go; then it falls to the floor, shakes the screen with a cloud of dust, and goes on
+Enemy41_StepDropIn = 0x006FE600; // type:func
+// src: BEHAVIOUR gives off a spark and a flash with one of two sounds by the scenario, then hums, and is ready again after 1.5 seconds
+Enemy60_StepSpark = 0x006D6AF0; // type:func
+// src: BEHAVIOUR takes the hit of an enemy of type 13
+Enemy13_TakeHit = 0x00562710; // type:func
+// src: BEHAVIOUR takes the hit of an enemy of type 35, which lets go of who it holds
+Enemy35_TakeHit = 0x0057A520; // type:func
+// src: BEHAVIOUR takes the hit of an enemy of type 18, doubled
+Enemy18_TakeHit = 0x006595B0; // type:func
+// src: BEHAVIOUR enemy18_TakeHit for its second variant, which is thrown further by a deadly hit
+Enemy18_TakeHitVariantB = 0x006597A0; // type:func
+// src: BEHAVIOUR reaches for the door ahead
+Zombie_SubstepTryDoor = 0x00682BC0; // type:func
+// src: BEHAVIOUR chooses the next step of a zombie
+Zombie_ChooseWanderStep = 0x006852F0; // type:func
+// src: BEHAVIOUR comes out below its spot with two effects and tells the others; then it chooses again
+Scissortail_StepComeOut = 0x0062B160; // type:func
+// src: BEHAVIOUR picks the variant of a step it starts, mostly at random
+Scissortail_PickStepVariantF2 = 0x0062E370; // type:func
+// src: BEHAVIOUR breaks into a room
+Thanatos_StepBreakIn = 0x006D3D60; // type:func
+// src: BEHAVIOUR attacks who comes near
+Caterpillar_StepWatchForPrey = 0x0069C690; // type:func
+// src: BEHAVIOUR puts the enemy on a bone of its target, along that bone in its second step, facing the target
+Enemy18_PlaceOnTarget = 0x0065A2B0; // type:func
+// src: BEHAVIOUR glides in 40 frames to the point of a door while it turns to the door's heading; its place in the end is exactly that
+Enemy41_GlideToDoor = 0x00701600; // type:func
+// src: BEHAVIOUR enemy41_GlideToDoor for the other enemy that leaves by a door
+Enemy41_GlideToDoorB = 0x00707800; // type:func
+// src: BEHAVIOUR scores the four players for an enemy
+Enemy_ScorePlayers = 0x00612E00; // type:func
+// src: BEHAVIOUR writes the message of a hit
+Enemy_WriteHitMsg = 0x006ECD30; // type:func
+// src: BEHAVIOUR applies the message of a pose
+Enemy_ApplyPoseMsg = 0x006EC070; // type:func
+// src: BEHAVIOUR from a weapon held ready
+Char_CheckReadyWeapon = 0x00555740; // type:func
+// src: BEHAVIOUR while aiming and turning left
+Char_CheckAimTurnLeft = 0x00555AE0; // type:func
+// src: BEHAVIOUR char_CheckAimTurnLeft for turning right
+Char_CheckAimTurnRight = 0x00555CB0; // type:func
+// src: BEHAVIOUR after a strike
+Char_CheckNextStrike = 0x005563B0; // type:func
+// src: BEHAVIOUR falls to the side the hit came from
+Char_FallByHitSide = 0x0063C500; // type:func
+// src: BEHAVIOUR collapses when the virus is at its end
+Player_CollapseOfVirus = 0x00633540; // type:func
+// src: BEHAVIOUR motion kind 0x31
+Char_StepTurnAlongWall = 0x00607140; // type:func
+// src: BEHAVIOUR motion kind 0x33
+Char_StepToSpotAndPlay = 0x00607DE0; // type:func
+// src: BEHAVIOUR starts picking an item up, by hand height or from another's hands
+Char_StartPickUpItem = 0x0063D2F0; // type:func
+// src: TWIN of File 1's initialize_custom_actor sets up an extra character from its row
+Npc_SetUpFromTable = 0x0063D860; // type:func
+// src: BEHAVIOUR answers who spoke to the character, or for a player starts the first line whose conditions are met
+Talk_AnswerOrStart = 0x00694530; // type:func
+// src: BEHAVIOUR in some scenarios counts down item 0xA1 in every slot
+Items_RunTimers = 0x00566E60; // type:func
+// src: BEHAVIOUR updates an item's thing
+ItemActor_UpdateHeldOrRoom = 0x00567520; // type:func
+// src: BEHAVIOUR sets up the model of an item for the item screen
+ItemScreen_SetUpItemModel = 0x006C6850; // type:func
+// src: TWIN of File 1's report_item_transfer counts an item given or taken for the end screen, by the machine that runs the character, and notes who gave it
+Item_ReportTransfer = 0x005CA610; // type:func
+// src: BEHAVIOUR takes the input of a code of four digits
+CodeMenu_TakeInput = 0x006FA6E0; // type:func
+// src: BEHAVIOUR runs a lock of four digits
+Job_RunFourDigitLock = 0x006FCCF0; // type:func
+// src: BEHAVIOUR makes a model of the room flicker with a sound every 20 frames while a flag is set
+Job_FlickerModelByFlag = 0x006FCB30; // type:func
+// src: BEHAVIOUR once a flag is set, shows one camera for 40 frames, then the fourth with a prompt
+Job_ShowTwoCamerasAndPrompt = 0x00559BF0; // type:func
+// src: BEHAVIOUR shows a camera and a prompt for a second, the player still
+Job_ShowCameraAndPrompt = 0x00559F30; // type:func
+// src: BEHAVIOUR job_ShowCameraAndPrompt that a second player's state ends as well
+Job_ShowCameraAndPromptB = 0x006E4500; // type:func
+// src: BEHAVIOUR rolls which of up to three things happens and sets its flag
+Job_RollOneOfThree = 0x00711C30; // type:func
+// src: BEHAVIOUR keeps a door's health at 1000 and shakes its model at each blow, until the scenario's flag breaks it
+Job_KeepDoorWhole = 0x00714DE0; // type:func
+// src: BEHAVIOUR uses an item at a spot
+Job_UseItemAtSpot = 0x006E6D20; // type:func
+// src: BEHAVIOUR sets a flag when a player does action 0x2C in a zone, for 90 frames each; it clears another flag as long
+Job_FlagActionInZone = 0x006E78B0; // type:func
+// src: BEHAVIOUR updates an effect of parts that follows its target's matrix, two frames at a time; at its end it starts again or is freed
+Effect_UpdateTimedParts = 0x00661900; // type:func
+// src: BEHAVIOUR throws a fragment every 1 to 10 frames until 80 frames have gone
+Effect_UpdateFragmentShower = 0x00563A60; // type:func
+// src: BEHAVIOUR falls, turning, from one of five points of its source, then fades out
+Effect_UpdateFallingFlare = 0x00561750; // type:func
+// src: BEHAVIOUR makes one of two sounds when an effect that swings passes a point
+Task_SoundWhenSwingPasses = 0x005AB190; // type:func
+// src: BEHAVIOUR adds a triangle to the list of the room's things, its corners in the order of its normal
+Grid_AddRoomTriangle = 0x005F54D0; // type:func

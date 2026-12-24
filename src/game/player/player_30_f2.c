@@ -442,7 +442,7 @@ void func_005D8C20(ActorD *a) {
         func_005D9490(a);
         break;
     case 3:
-        func_005D95D0(a);
+        Enemy32_ChooseNearStep(a);
         break;
     default:
         Actor_SetAction(a, 1, 1);
@@ -1504,8 +1504,8 @@ void func_0070D200(ActorF2 *a) {
     gEnemySets[a->set].dead |= 0x10;
 }
 
-/* Saves the actor's action and step, starts the given ones with their timers (func_0070DE90) and sets its message
-   number (0xC54) to 1.
+/* Saves the actor's action and step, starts the given ones with their timers (Enemy44_SetStepTimer) and sets its
+   message number (0xC54) to 1.
    File 2 only. */
 void func_0070DE40(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
@@ -1514,7 +1514,7 @@ void func_0070DE40(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_0070DE90(a);
+    Enemy44_SetStepTimer(a);
     a->unkC54 = 1;
 }
 

@@ -9,7 +9,7 @@ EnemyStep D_0073C5D0[9] = {
     Caterpillar_Attack,
     Caterpillar_RunHurtAction,
     (EnemyStep)Caterpillar_Die,
-    func_0069C690,
+    Caterpillar_StepWatchForPrey,
     Caterpillar_RunAction6,
     (EnemyStep)Caterpillar_GlideToSentPose,
     (EnemyStep)Caterpillar_Hide,

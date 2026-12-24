@@ -135,7 +135,7 @@ void func_0070D990(ActorF2 *a) {
             a->act[1] = Pick_Step(random_number(1));
             a->act[2] = 0;
             a->act[3] = 0;
-            func_0070DE90(a);
+            Enemy44_SetStepTimer(a);
             a->unkC54 = 1;
         }
     }

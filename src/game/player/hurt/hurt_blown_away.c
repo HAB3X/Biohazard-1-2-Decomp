@@ -382,7 +382,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         break;
     case 5:
 #ifdef VERSION_F2
-        func_0063C500(o, 0);
+        Char_FallByHitSide(o, 0);
 #else
         Char_KnockDown(o);
 #endif

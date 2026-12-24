@@ -34,4 +34,28 @@ typedef struct {
     u8 unk4[0x40];
 } WeaponFlags;
 
+/* A model, as far as its head. */
+typedef struct {
+    u8 unk0[0x874];
+    BonePlace *head;    /* 0x874 */
+} ModelHead;
+
+/* A short of an item slot's row (0x3C bytes). */
+typedef struct {
+    u16 v;
+    u8 unk2[0x3A];
+} ItemRowShort;
+
+/* A byte of a player's row (0x1100 bytes). */
+typedef struct {
+    u8 v;
+    u8 unk1[0x10FF];
+} PlayerByte;
+
+/* The place of a player, read by its own address. */
+typedef struct {
+    Vec3 v;
+    u8 unkC[0x10F4];
+} PlayerPlace;
+
 #endif

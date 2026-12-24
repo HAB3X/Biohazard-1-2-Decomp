@@ -113,10 +113,10 @@ void Licker_Flinch(ActorD *a);
 /* Down. */
 void Licker_FallDownStep(ActorD *a);
 void Licker_ReviveStep(Thing *t);
-void func_005FB5D0(ActorD *a);
+void Licker_StepFallAndLie();
 void Licker_LieStep(ActorD *a);
 void Licker_ReviveOtherSideStep(Thing *t);
-void func_005FBA20(ActorD *a);
+void Licker_StepFallAndLieOtherSide();
 void Licker_LieOtherSideStep(ActorD *a);
 void Licker_FadeOutStep(ActorD *a);
 

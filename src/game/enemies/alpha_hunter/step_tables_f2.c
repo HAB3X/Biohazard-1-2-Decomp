@@ -51,7 +51,7 @@ ActorDStep jtbl_0071CF00[10] = {
     AlphaHunter_HopFromHit,
     (ActorDStep)AlphaHunter_FallAfterHit,
     AlphaHunter_KnockedDownF2,
-    func_005ECEB0,
+    AlphaHunter_StepFallAndLie,
     func_005ED090,
     (ActorDStep)AlphaHunter_RecoilThenRecoverOrDie,
     (ActorDStep)AlphaHunter_ResumeChaseF2,

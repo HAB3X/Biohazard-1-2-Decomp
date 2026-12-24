@@ -93,7 +93,8 @@ u8 Char_AdvanceWithAimTrack(TrackedCharF2 *o, f32 speed) {
     return ended;
 }
 
-/* Motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then func_0063C500 goes on.
+/* Motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then Char_FallByHitSide
+   goes on.
    File 2 only. */
 void Char_StepMotionKind144(ActorF2 *o) {
     o->moveFlags |= 0x1F;
@@ -130,7 +131,7 @@ void Char_StepMotionKind144(ActorF2 *o) {
         break;
     case 0xFF:
     default:
-        func_0063C500(o, 0);
+        Char_FallByHitSide(o, 0);
         break;
     }
 }

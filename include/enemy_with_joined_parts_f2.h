@@ -17,7 +17,7 @@ extern EnemyRowShort D_0076064E[];
 
 void Enemy_UpdateTargetRelation();
 u8 func_0070E070();
-void func_0070DE90();
+void Enemy44_SetStepTimer();
 void Enemy_SendChangedMessage();
 void Char_RotatedDisplacement();
 void enqueue_work_pointer_with_tags2_7();
@@ -29,7 +29,7 @@ void EvFlag_PutAsOurs();
 void Net_ReportHit();
 s8 func_0070E890(Thing *t, f32 speed);
 void Sound_StartFromBank();
-void func_0070E6D0();
+void Enemy44_PickMotion();
 s32 func_0070FA20();
 void func_0070DA60();
 s32 Enemy_TakeCachedTarget();

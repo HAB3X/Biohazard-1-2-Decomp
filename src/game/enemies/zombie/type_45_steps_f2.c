@@ -38,7 +38,7 @@ ActorDStep jtbl_0071CCB0[6] = {
     (ActorDStep)Zombie_PlayHalfTurn,
     (ActorDStep)Zombie_PlayShortMotion7,
     Enemy45_AttackSecond,
-    func_005E6450,
+    Enemy45_StepAttackFromAhead,
 };
 
 /* After a hit. */
@@ -53,7 +53,7 @@ ActorDStep jtbl_0071CCE0[6] = {
     func_005E68C0,
     (ActorDStep)Zombie_RunUnhittablePhase,
     func_005E6D50,
-    func_005E7090,
+    Enemy45_StepLieAtSpot,
     Enemy45_StepComeBack,
     (ActorDStep)Enemy45_StayDownHidden,
 };

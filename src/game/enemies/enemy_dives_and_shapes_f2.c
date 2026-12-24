@@ -134,7 +134,7 @@ void Enemy_StepGoBackToSpot(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        func_0070E6D0(o, 1, 2);
+        Enemy44_PickMotion(o, 1, 2);
         o->timer1 = 900 / gFrameStep;
         Enemy_ForgetTargets(o);
         break;

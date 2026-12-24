@@ -54,7 +54,7 @@ void GammaHunter_GrabSwallowJump(Thing *t);
 
 
 /* Down. */
-void func_00581630(Thing *t);
+void GammaHunter_StepFallAndLie();
 void func_005817F0(Thing *t);
 void GammaHunter_StepDieForward();
 void func_00581BA0(Thing *t);

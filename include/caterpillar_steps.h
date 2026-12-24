@@ -30,7 +30,7 @@ void Caterpillar_RunMoveActionF2(Thing *t);
 void Caterpillar_Attack(Thing *t);
 void Caterpillar_RunHurtAction(Thing *t);
 void Caterpillar_Die(ActorF2 *a);
-void func_0069C690(Thing *t);
+void Caterpillar_StepWatchForPrey();
 void Caterpillar_RunAction6(Thing *t);
 void Caterpillar_GlideToSentPose(ActorF2 *a);
 void Caterpillar_Hide(ActorF2 *a);

@@ -14,12 +14,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 136 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 138 |
 | [crow/](crow) | Crow (type 5) | 83 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
-| [dog/](dog) | Cerberus, the zombie dog (type 2) | 89 |
+| [dog/](dog) | Cerberus, the zombie dog (type 2) | 95 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 57 |
+| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 58 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 89 |
@@ -38,7 +38,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 632 |
+| [zombie/](zombie) | Zombie (type 1) | 635 |
 
 ## Files here
 
@@ -133,6 +133,44 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_SpawnStepDustAtFrame` | Starts effect 0x92 at the enemy's foot when its motion passes the frame |
 | `Actor_IsPlayerInClearLine` | Whether player n is in this room with nothing between them and the actor (10 up) |
 
+### [enemy_door_and_target_steps_f2.c](enemy_door_and_target_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_SubstepTryDoor` | Reaches for the door ahead: goes on when it can be opened, else pounds or waits by the state of its lock |
+| `Scissortail_StepComeOut` | Comes out below its spot with two effects and tells the others; then it chooses again |
+| `Scissortail_PickStepVariantF2` | Picks the variant of a step it starts, mostly at random |
+| `Thanatos_StepBreakIn` | Breaks into a room: sets the room's flag and shakes the screen, stands for 2 seconds and goes on |
+| `Caterpillar_StepWatchForPrey` | Attacks who comes near: a player in reach from the side they are on, one behind it when nothing is in the way; else it goes on with its step |
+| `Enemy18_PlaceOnTarget` | Puts the enemy on a bone of its target, along that bone in its second step, facing the target |
+| `Enemy41_GlideToDoor` | Glides in 40 frames to the point of a door while it turns to the door's heading; its place in the end is exactly that |
+| `Enemy41_GlideToDoorB` | Enemy41_GlideToDoor for the other enemy that leaves by a door |
+
+### [enemy_dying_steps_f2.c](enemy_dying_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_StepFallAndLie` | Falls and lies: turned round first when it was on its other side; where the room is run it gets up again once its set's timer is off |
+| `Licker_StepFallAndLie` | Falls and lies: a dead one fades out, another gets up again once its set's timer is off |
+| `Licker_StepFallAndLieOtherSide` | Licker_StepFallAndLie on its other side |
+| `AlphaHunter_StepFallAndLie` | Falls forward or back, by the side it was hit from, and lies: dead, or until it gets up from that side |
+| `TentacleTip_StepShrinkAway` | Darkens and shrinks for a second, then hides; whether for good is told to the others |
+
+### [enemy_hit_answers_f2.c](enemy_hit_answers_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy13_TakeHit` | Takes the hit of an enemy of type 13 |
+| `Enemy35_TakeHit` | Takes the hit of an enemy of type 35, which lets go of who it holds |
+| `Enemy18_TakeHit` | Takes the hit of an enemy of type 18, doubled |
+| `Enemy18_TakeHitVariantB` | Enemy18_TakeHit for its second variant, which is thrown further by a deadly hit |
+
 ### [enemy_hits_and_checks_f2.c](enemy_hits_and_checks_f2.c)
 
 **File 2 only.**
@@ -150,6 +188,46 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_RunWithTarget` | Runs an enemy that goes for a target; with no target it does what func_00701FE0 does instead |
 | `Enemy_TestViewAndHeadingA` | Returns 1 when the enemy sees its saved point (within 0x6AA4 of straight ahead), 2 when it faces within a quarter turn of the heading it is to stand at, else 0 |
 | `Enemy_TestViewAndHeadingB` | The same test again, for another enemy |
+
+### [enemy_starts_and_first_steps_f2.c](enemy_starts_and_first_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy12_Start` | Starts an enemy of type 12: 400 units over the floor, with the hit shape of its type, every fifth one waiting |
+| `Enemy12_StepWatchForTarget` | Plays its motions, and in between goes for a target it can reach: two times of three by the second way |
+| `Enemy16_Start` | Starts an enemy of type 16, dead when its set is |
+| `Enemy16_StepChase` | Runs after its target along the nav points; a target it has nearly caught up with is attacked |
+| `Enemy48_Start` | Starts an enemy of type 48, dead when its set is; in one room of scenario 40 by the scenario's flag and its place |
+| `Enemy58_Start` | Starts an enemy of type 58 with the shapes of its variant |
+| `Enemy18_StepGetUp` | Turns round when it lies the other way and gets up; then it hands itself over to its target, moves on, or dies |
+| `Enemy41_StepDropIn` | Hidden until its set is let go; then it falls to the floor, shakes the screen with a cloud of dust, and goes on |
+| `Enemy60_StepSpark` | Gives off a spark and a flash with one of two sounds by the scenario, then hums, and is ready again after 1.5 seconds |
+
+### [enemy_type_32_steps_f2.c](enemy_type_32_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy32_StepChase` | Runs after its target along the nav points until the step's time is up or it is within 600 units |
+| `Enemy32_StepTurnToRoute` | Turns to the first point of its route, or to its target (variants 3 and 5), then goes on |
+| `Enemy32_ChooseNearStep` | Chooses its next step by where the target is: over the edge, behind it or near; a flag of the scenario sends it away |
+| `Enemy32_StepWalkToSpot` | Walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for |
+
+### [enemy_type_44_steps_f2.c](enemy_type_44_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy44_StepRouteWalk` | Follows its route: near enough to a target it looks for its next step, or goes for the target; a joined part that was hurt makes it go for the target at once |
+| `Enemy44_StepChase` | Runs after its target along the nav points until the step's time is up or it is within 400 units |
+| `Enemy44_PickMotion` | Starts a motion on both of its first tracks, on the foot it stands on: how 0 to 3 is to start, to change foot, to grab or to turn |
+| `Enemy44_StartMotions` | Starts the motions of all six tracks: standing, or lying (two ways) when it is dying |
+| `Enemy44_SetStepTimer` | Sets how long the step of its action lasts, from a random number and, when it lies, from the difficulty |
+| `Enemy44_SendPart` | Sends one of its six parts (type 62) to the player it watches, or to a point 700 units ahead of it when it watches none; a player behind it is gone to ... |
 
 ### [enemy_type_updates_f2.c](enemy_type_updates_f2.c)
 

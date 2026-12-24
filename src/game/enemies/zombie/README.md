@@ -90,6 +90,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [type_45_update_and_choice_f2.c](type_45_update_and_choice_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy45_Update` | Updates an enemy of type 45 for one frame: hits, the step of its action, movement, knockbacks and the message of the frame; when its set belongs in another ... |
+| `Enemy45_StepAttackFromAhead` | Goes to the point 50 units ahead of its target and turns round to it while its attack plays |
+| `Enemy45_StepLieAtSpot` | Walks to its spot, turns as it wants and lies down there; then its set's flag says whether it is gone |
+
 ### [zombie.c](zombie.c)
 
 | Function | What it does |

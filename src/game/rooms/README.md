@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
 | [lights/](lights) | Room lighting and fog | 49 |
-| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 105 |
+| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 106 |
 
 ## Files here
 
@@ -169,6 +169,24 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `RoomPart_TurnByTimer` | Turns a part of the room about the upright axis by its timer, and leaves it where the room has it |
 | `Job_SendToListedSpot` | Gives the character the place and heading that the list has for this scenario and the job's number, and has it walk there (reaction 0x18) |
 | `Job_RunFirstUnsetStep` | Runs the first of ten steps whose event flag is not set yet, and sets the flag once func_00715040 says it is done |
+
+### [room_lock_and_prompt_jobs_f2.c](room_lock_and_prompt_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `CodeMenu_TakeInput` | Takes the input of a code of four digits: up and down change a digit from 0 to max, left and right choose one, the action button goes on and the back button ... |
+| `Job_RunFourDigitLock` | Runs a lock of four digits: the right code sets a flag of the scenario with a sound and a line |
+| `Job_FlickerModelByFlag` | Makes a model of the room flicker with a sound every 20 frames while a flag is set |
+| `Job_ShowTwoCamerasAndPrompt` | Once a flag is set, shows one camera for 40 frames, then the fourth with a prompt |
+| `Job_ShowCameraAndPrompt` | Shows a camera and a prompt for a second, the player still |
+| `Job_ShowCameraAndPromptB` | Job_ShowCameraAndPrompt that a second player's state ends as well |
+| `Job_RollOneOfThree` | Rolls which of up to three things happens and sets its flag |
+| `Job_KeepDoorWhole` | Keeps a door's health at 1000 and shakes its model at each blow, until the scenario's flag breaks it |
+| `Job_UseItemAtSpot` | Uses an item at a spot: the player who claims it loses the item and sets the flags |
+| `Job_FlagActionInZone` | Sets a flag when a player does action 0x2C in a zone, for 90 frames each; it clears another flag as long |
 
 ### [room_switch_tables_f1.c](room_switch_tables_f1.c)
 

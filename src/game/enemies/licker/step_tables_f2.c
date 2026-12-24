@@ -54,11 +54,11 @@ ActorDStep jtbl_0071D8D0[6] = {
 ActorDStep jtbl_0071D8F0[9] = {
     Licker_FallDownStep,
     (ActorDStep)Licker_ReviveStep,
-    func_005FB5D0,
+    Licker_StepFallAndLie,
     Licker_LieStep,
     (ActorDStep)Licker_LieDownStep,
     (ActorDStep)Licker_ReviveOtherSideStep,
-    func_005FBA20,
+    Licker_StepFallAndLieOtherSide,
     Licker_LieOtherSideStep,
     Licker_FadeOutStep,
 };

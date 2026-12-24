@@ -33,7 +33,7 @@ u8 func_00559050(DrawObjFull *o, s16 angle); /* File 2's side probe, with a fift
 #endif
 #ifdef VERSION_F2
 void func_00566DA0(void);
-void func_00566E60(void);
+void Items_RunTimers(void);
 #endif
 
 #endif

@@ -56,7 +56,7 @@ void Char_StepHitTurned(DrawObjFull *o) {
         }
         break;
     case 2:
-        func_0063C500(o, 0);
+        Char_FallByHitSide(o, 0);
         a->rootMove[0] = 0.0f;
         a->rootMove[1] = 0.0f;
         a->rootMove[2] = 0.0f;

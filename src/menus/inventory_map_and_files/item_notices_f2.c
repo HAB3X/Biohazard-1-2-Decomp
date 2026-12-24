@@ -197,7 +197,7 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
     out->index = slot->index;
     out->itemId = slot->itemId;
     out->count = slot->count;
-    out->unk6 = *(s16 *)slot->unk26;
+    out->unk6 = slot->unk26;
     out->unk50 = *(s8 *)&slot->unk2C;
     if (out->itemId >= 0x2710) {
         out->fromScene = 1;

@@ -112,7 +112,7 @@ void AlphaHunter_FlinchF2(ActorD *a);
 void func_005EC680(ActorD *a);
 void AlphaHunter_HopFromHit();
 void AlphaHunter_KnockedDownF2(ActorD *a);
-void func_005ECEB0(ActorD *a);
+void AlphaHunter_StepFallAndLie();
 void func_005ED090(ActorD *a);
 void AlphaHunter_ResumeChaseF2(Thing *t);
 

@@ -76,10 +76,10 @@ void Dog_RunHiddenActionF2(ActorD *a);
 /* Movement. */
 void Dog_SearchIdleStepF2(Thing *t);
 void func_005DB170(Thing *t);
-void func_005DB3C0(Thing *t);
+void Dog_StepChase();
 void func_005DB5B0(Thing *t);
 void Dog_IdleWaitStepF2(Thing *t);
-void func_005DBB40(Thing *t);
+void Dog_StepTurnRound();
 
 /* After a hit. */
 void Dog_FlinchF2(ActorD *a);

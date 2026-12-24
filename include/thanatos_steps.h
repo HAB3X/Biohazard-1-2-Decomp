@@ -72,7 +72,7 @@ void Thanatos_PauseAfterEntryStep(Thing *t);
 #else
 void func_006D0A70(Thing *t);
 void func_006D38B0(Thing *t);
-void func_006D3D60(Thing *t);
+void Thanatos_StepBreakIn();
 void Thanatos_WaitThenChooseNext(Thing *t);
 #endif
 

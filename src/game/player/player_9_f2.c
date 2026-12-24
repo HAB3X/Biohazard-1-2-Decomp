@@ -676,7 +676,7 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
 
 /* Action handler: step 0 sets the timer at 0xE to 180 ticks over gFrameStep and starts motion 5, step 1 plays it and,
    when the timer ends, hides the actor, goes to action 9 and calls Npc_PickRouteSpot with its room and door. Every step
-   also calls func_00701600 with the spot at 0xD20.
+   also calls Enemy41_GlideToDoor with the spot at 0xD20.
    File 2 only. */
 void Enemy_LeaveByDoor(ActorF2 *a) {
     s16 left;
@@ -710,7 +710,7 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
         }
         break;
     }
-    func_00701600(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
+    Enemy41_GlideToDoor(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
 }
 
 /* The same steps as Enemy_PlayActionMotion for the enemy kind that uses func_00708360 and Enemy_ResetShapesAndDecide.
@@ -784,7 +784,8 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_LeaveByDoor for the enemy kind that uses func_00708360, func_00707740 and func_00707800.
+/* The same steps as Enemy_LeaveByDoor for the enemy kind that uses func_00708360, func_00707740 and
+   Enemy41_GlideToDoorB.
    File 2 only. */
 void Enemy_LeaveByDoorB(ActorF2 *a) {
     s16 left;
@@ -818,7 +819,7 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
         }
         break;
     }
-    func_00707800(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
+    Enemy41_GlideToDoorB(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
 }
 
 /* The same measurement as Enemy_CheckNearSavedPoint, allowed by func_00708D00.

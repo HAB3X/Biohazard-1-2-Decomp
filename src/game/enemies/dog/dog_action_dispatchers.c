@@ -187,9 +187,9 @@ void Dog_MoveStep7(Thing *t) {
             break;
         case 1:
             if (--t->timer1 < 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else if (t->targetDist > 500.0f) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
@@ -246,7 +246,7 @@ void Dog_WakeUpStep(Thing *t) {
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
             D_0071A05A[t->set * 0x60] = 0;
             Enemy_SendChangedMessage(t, 0x32);
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+            Dog_ChooseNextStep(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow][0]);
         break;
@@ -271,9 +271,9 @@ void Dog_CircleTargetStep(Thing *t) {
             break;
         case 1:
             if (--t->timer1 < 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else if (t->targetDist > 800.0f) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle + t->turnStep, 0x5B);
             }

@@ -24,7 +24,7 @@ typedef struct {
 
 #ifdef VERSION_F2
 /* File 2's twin of this one keeps its address name */
-#define initialize_custom_actor func_0063D860
+#define initialize_custom_actor Npc_SetUpFromTable
 #endif
 
 /* A character's setup: model, parts, motions and the per-character tables; when the characters

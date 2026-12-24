@@ -212,7 +212,7 @@ void Effect_StartFiveFlares(void *owner, FlarePlace *at) {
                 e->model = D_00363950;
                 e->kind = 0x37;
                 e->number = i;
-                e->update = func_00561750;
+                e->update = Effect_UpdateFallingFlare;
                 e->draw = Actor_DrawByKind;
                 e->owner = owner;
                 e->target = at;

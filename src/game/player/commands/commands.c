@@ -36,7 +36,7 @@ typedef struct {
     s16 v[4];
 } Rot4;
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/other_characters/npc_table_and_talk_f2.c. */
 /* Runs an NPC's conversation turn while it lives; when it is dying or dead, notes that (state 3 or 4) and tells the
    others.
    File 1 only. */

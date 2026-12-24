@@ -34,7 +34,7 @@ void Enemy45_AttackFirst(ActorD *a);
 void Zombie_PlayHalfTurn(Thing *t);
 void Zombie_PlayShortMotion7(Thing *t);
 void Enemy45_AttackSecond(ActorD *a);
-void func_005E6450(ActorD *a);
+void Enemy45_StepAttackFromAhead();
 
 /* After a hit. */
 void Zombie_TurnAndRecoil(ActorD *a);
@@ -45,7 +45,7 @@ void Enemy45_HurtSecondSlot(Thing *t);
 void func_005E68C0(ActorD *a);
 void Zombie_RunUnhittablePhase(Thing *t);
 void func_005E6D50(ActorD *a);
-void func_005E7090(ActorD *a);
+void Enemy45_StepLieAtSpot();
 void Enemy45_StepComeBack();
 void Enemy45_StayDownHidden(ActorF2 *a);
 

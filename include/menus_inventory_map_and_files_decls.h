@@ -197,7 +197,7 @@ void RoomItem_DrawF2(void *obj);
 void ItemNotice_SendOrShow();
 void ItemNotice_ShowCharacterLine();
 void func_006C5F60(void);
-void func_006C6850(u8 *out, u8 *src, s32 flag, s32 c);
+void ItemScreen_SetUpItemModel();
 s32 update_item_prompt(DrawObjFull *o, s32 a);
 extern u8 D_0038AE31[];
 extern u8 D_0038AE33[];

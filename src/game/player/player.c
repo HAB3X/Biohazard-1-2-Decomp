@@ -1837,7 +1837,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
             }
         } else {
 #ifdef VERSION_F2
-            func_00633540(o, 2);
+            Player_CollapseOfVirus(o, 2);
 #else
             Char_EnterDownOrDead(o, 2);
 #endif

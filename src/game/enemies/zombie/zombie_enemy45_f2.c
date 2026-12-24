@@ -36,7 +36,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 void Enemy45_GoIdle();
-void func_005E8EF0(Thing *t);
+void Enemy45_ChooseNextStep();
 void Enemy_SetFullColour();
 void Enemy_EnterAction(Thing *t, s32 act,
     s32 step);
@@ -153,7 +153,7 @@ void Enemy45_Hurt(Thing *t) {
             if (t->hp <= 0) {
                 Enemy45_SetStep(t, 4, 0);
             } else if (Enemy_TakeNoticedTarget(t, 0x1B)) {
-                func_005E8EF0(t);
+                Enemy45_ChooseNextStep(t);
             } else {
                 Enemy45_GoIdle(t);
             }

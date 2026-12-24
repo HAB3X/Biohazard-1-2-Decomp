@@ -34,11 +34,6 @@ typedef struct {
     u8 unk2[0x10FE];
 } PlayerRoom;
 
-typedef struct {
-    Vec3 v;
-    u8 unkC[0x10F4];
-} PlayerPlace;
-
 extern DrawObjFull gPlayers[];
 extern u8 gFrameStep;
 extern EnemyRowByte gEnemySetsDead[];
@@ -60,7 +55,7 @@ extern PlayerRoom D_47BF12[];
 extern PlayerPlace D_47BD68[];
 
 u16 random_number(s32 n);
-void func_0070E6D0();
+void Enemy44_PickMotion();
 s32 func_0070F8F0();
 void func_0070D990();
 s8 func_0070E890(Thing *t, f32 speed);

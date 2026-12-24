@@ -112,6 +112,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Dog_ChangeMotion` | File 2's version of the function that starts a motion |
 
+### [dog_chase_and_lunge_f2.c](dog_chase_and_lunge_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Identity_F32` | Its value as it is: the original adds two of the three sums in the other order |
+| `Dog_StepChase` | Runs after its target; its time being up, the target close ahead or too far away, it chooses what to do next |
+| `Dog_StepTurnRound` | Turns round to its target in one motion (frames 6 to 30), then goes on with an action it had chosen: a move, or from step 10 an attack |
+| `Dog_StepTurnAndLunge` | Turns to its target, lunges at it, and holds it when it catches it |
+| `Dog_ChooseNextStep` | Chooses the next step: without a target that interests it, an idle one; after an attack at close range a short move; else by distance, with a turn put before ... |
+| `Dog_MoveByMotionStep` | Moves the dog by its motion's step, turned by its heading and scaled by its size; while it leaps it keeps to the height of the floor |
+
 ### [dog_fade_away_f2.c](dog_fade_away_f2.c)
 
 **File 2 only.**

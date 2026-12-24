@@ -81,7 +81,7 @@ void Enemy_SaveOldActionAndEnd(ActorF2 *a);
 void route_claim_slot_owner_timer_update(s32 slot, s32 owner, s32 a, s32 b);
 extern void (*D_0074FF70[])(ActorF2 *);
 s8 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
-void func_0070E6D0(ActorF2 *a, s32 x, s32 y);
+void Enemy44_PickMotion(ActorF2 *a, s32 x, s32 y);
 s8 func_0070E890(Thing *t, f32 speed);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_006F7500(ActorF2 *a, s32 motion, f32 start);
@@ -1775,7 +1775,8 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, with the motion routines func_0070E6D0 and func_0070E890.
+/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, with the motion routines Enemy44_PickMotion and
+   func_0070E890.
    File 2 only. */
 void Enemy_SlideToSavedPos20C(ActorF2 *a) {
     s16 n;
@@ -1790,7 +1791,7 @@ void Enemy_SlideToSavedPos20C(ActorF2 *a) {
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
-        func_0070E6D0(a, 0, 0);
+        Enemy44_PickMotion(a, 0, 0);
         break;
     case 1:
         func_0070E890((Thing *)a, 1.0f);

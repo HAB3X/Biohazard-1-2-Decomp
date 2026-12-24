@@ -230,7 +230,7 @@ void Item_PutDownPlaced(DrawObjFull *o, u16 slot, f32 *at) {
         case ITEM_TIME_BOMB:
             ItemSlot_SetItem(item, 0xA1);
             item->count = uses + (OPTION_SET ? 0x5A : 0xB4) + 5;
-            *(s16 *)item->unk26 = OPTION_SET ? 0x12C : 0x258;
+            item->unk26 = OPTION_SET ? 0x12C : 0x258;
             item->place = o->kind + 1;
             break;
         default:
@@ -321,7 +321,7 @@ void RoomItem_BurnOut(DrawObjFull *o, u16 slot) {
             }
         }
         item->count = -1;
-        *(s16 *)item->unk26 = -1;
+        item->unk26 = -1;
         ItemSlot_RemoveActor(slot);
         ItemSlot_Free(slot);
     }

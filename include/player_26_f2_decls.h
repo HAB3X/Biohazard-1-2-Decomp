@@ -7,7 +7,7 @@
 #include "npc.h"
 
 extern u32 gWeapons[][0x11];
-s32 func_00562710(Thing *t);
+s32 Enemy13_TakeHit();
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);

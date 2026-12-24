@@ -29,7 +29,7 @@ EnemyStep D_006D8130[4] = {
     (EnemyStep)TentacleTip_DieMotionA,
     (EnemyStep)TentacleTip_DieMotionB,
     TentacleTip_RecoilAndDie,
-    func_005BBE30,
+    TentacleTip_StepShrinkAway,
 };
 
 /* Hidden. */

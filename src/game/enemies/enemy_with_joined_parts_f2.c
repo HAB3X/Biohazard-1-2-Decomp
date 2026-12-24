@@ -25,7 +25,7 @@ void Enemy44_Update(ActorF2 *o) {
         r = func_0070E070(o);
         if (r != 0) {
             if (r == 1) {
-                func_0070DE90(o);
+                Enemy44_SetStepTimer(o);
             }
             Enemy_SendChangedMessage(o, 3);
         }
@@ -166,7 +166,7 @@ void Enemy44_StepGrabMotion(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        func_0070E6D0(o, 2, 0xC);
+        Enemy44_PickMotion(o, 2, 0xC);
         o->unkB36 = 0;
         o->contactFlags &= 0xFE;
         if (func_0070FA20(o) != 0) {

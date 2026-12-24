@@ -161,8 +161,8 @@ CharStep jtbl_006DED10[226] = {
     /* 0x80 to 0x8F */
     play_descriptors39c_39e_clear_mask2,
     func_00607050,
-    func_00607140,
-    func_00607140,
+    Char_StepTurnAlongWall,
+    Char_StepTurnAlongWall,
     func_0055DD90,
     Char_StepStand,
     Char_StepStand,
@@ -173,8 +173,8 @@ CharStep jtbl_006DED10[226] = {
     loop_ab9_pair_descriptor_plus_three,
     play_ab9_pair_descriptor_plus_four,
     func_005FABC0,
-    func_00607DE0,
-    func_00607DE0,
+    Char_StepToSpotAndPlay,
+    Char_StepToSpotAndPlay,
     /* 0x90 to 0x9F */
     func_00607FA0,
     func_00607FA0,

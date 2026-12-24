@@ -310,7 +310,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         Char_SendUpdate(o, 1);
         break;
     case 0xFF:
-        func_0063C500(o, 0);
+        Char_FallByHitSide(o, 0);
         break;
     }
     if (o->pushLocal[2] > 10.0f) {

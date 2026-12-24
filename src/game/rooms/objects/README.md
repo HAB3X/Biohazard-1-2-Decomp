@@ -140,6 +140,14 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 |---|---|
 | `Grid_ResetRequest` | Clears a room grid object's request and direction, updates its position when it is in the current room and rebuilds the collision |
 
+### [grid_room_triangles_f2.c](grid_room_triangles_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_AddRoomTriangle` | Adds a triangle to the list of the room's things, its corners in the order of its normal |
+
 ### [grid_setup_and_placement.c](grid_setup_and_placement.c)
 
 | Function | What it does |

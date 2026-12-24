@@ -1,0 +1,34 @@
+/* FILE 2 ONLY | include > dog_chase_and_lunge_f2.h */
+#ifndef DOG_CHASE_AND_LUNGE_F2_H
+#define DOG_CHASE_AND_LUNGE_F2_H
+
+#include "common.h"
+#include "vu0.h"
+#include "enemy_f2_steps.h"
+
+extern u8 gFrameStep;
+extern SpeedRow gEnemySpeeds[];
+extern s32 gNavNodeCount;
+
+u16 random_number(s32 n);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
+void Dog_StartAction();
+void select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate();
+s16 Geom_HeadingTo();
+s16 S16_ClampAbs(s16 v, s16 lim);
+void Enemy_UpdateChaseGoal();
+u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
+void Sound_StartFromBank();
+s32 Enemy_TakeCachedTarget();
+void Dog_PickIdleStepF2();
+void func_005DE0C0();
+void Dog_StartStepTimers();
+
+void Dog_StepChase(ActorF2 *o);
+void Dog_StepTurnRound(ActorF2 *o);
+void Dog_StepTurnAndLunge(ActorF2 *o);
+void Dog_ChooseNextStep(ActorF2 *o);
+void Dog_MoveByMotionStep(ActorF2 *o);
+
+#endif

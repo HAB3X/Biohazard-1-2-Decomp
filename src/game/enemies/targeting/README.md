@@ -10,6 +10,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [distance_score.c](distance_score.c)
 
+### [enemy_score_players_f2.c](enemy_score_players_f2.c)
+
+**File 2 only.**
+
 ### [enemy_target_checks_f2.c](enemy_target_checks_f2.c)
 
 **File 2 only.**

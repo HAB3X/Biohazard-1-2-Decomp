@@ -46,12 +46,12 @@ s32 func_00708AF0();
 s16 Enemy_TurnTowardPosF2();
 s16 Enemy_RandomWaitFrames();
 s16 Enemy_RollWaitByDifficulty();
-void func_0062E370();
+void Scissortail_PickStepVariantF2();
 void func_00701F10(Thing *, s32, u8, f32, f32);
 s32 read_zone_link_endpoint();
 void func_00701FE0();
 void Npc_PickRouteSpot();
-void func_00701600();
+void Enemy41_GlideToDoor();
 
 void GammaHunter_StepDieForward(ActorF2 *o);
 void GammaHunter_StepDieBackward(ActorF2 *o);

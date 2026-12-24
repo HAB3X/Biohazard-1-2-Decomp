@@ -22,7 +22,7 @@ typedef struct {
     void *obj;          /* 0x1C: its thing in the room (flag 0x20000) */
     s32 proxy;          /* 0x20 */
     s16 count;          /* 0x24: count */
-    u8 unk26[2];
+    s16 unk26;          /* 0x26 */
     u16 owner;          /* 0x28: (character + 1); the code loads it with lhu */
     u8 reservedBy;           /* 0x2A: reserved by (player + 1), being picked up */
     u8 type;            /* 0x2B: gItemInfo's entry (0xFF: none) */

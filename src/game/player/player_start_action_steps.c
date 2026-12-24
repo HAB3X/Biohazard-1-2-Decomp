@@ -762,7 +762,7 @@ void Items_UpdateAll(void) {
     }
 #ifdef VERSION_F2
     func_00566DA0();
-    func_00566E60();
+    Items_RunTimers();
 #endif
     if (D_0023BF44 != 0) {
         Grid_AddAllCollision();

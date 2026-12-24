@@ -26,7 +26,7 @@ extern char D_00751510[];
 extern char D_00751520[];
 extern char D_007514D0[];
 
-void func_00567520(void);
+void ItemActor_UpdateHeldOrRoom();
 
 /* Reloads the room's item data: runs the loader RoomItems_PlaceFixed or RoomItems_PlaceRandom for the current room
    (by is_session_offline), then the item file's, and, when bit 0 of the option byte is set, gives every owned item
@@ -97,6 +97,6 @@ void ItemActor_WaitToShow(Obj250L *p) {
     p->timer2 = t;
     if (t == 0) {
         p->visible = 1;
-        p->update = func_00567520;
+        p->update = ItemActor_UpdateHeldOrRoom;
     }
 }

@@ -173,7 +173,8 @@ typedef struct ActorF2 {
     u8 unkBC6; /* 0xBC6 */
     u8 unkBC7; /* 0xBC7 */
     u16 unkBC8; /* 0xBC8 */
-    u8 padBCA[0xBCC - 0xBCA];
+    u8 unkBCA; /* 0xBCA */
+    u8 padBCB;
     u8 unkBCC; /* 0xBCC */
     u8 unkBCD; /* 0xBCD */
     u8 padBCE[0xBD2 - 0xBCE];

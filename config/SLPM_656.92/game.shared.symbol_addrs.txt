@@ -246,7 +246,6 @@ play_d4_d5_two_motions = 0x00558BF0; // type:func
 f2_func_00558E50 = 0x00558E50; // type:func
 func_00558440 = 0x00559240; // type:func
 Effect_SpawnRoom17Scrollers = 0x00559440; // type:func
-f2_func_00559BF0 = 0x00559BF0; // type:func
 choose_step_3_or_4_by_chance_or_frames = 0x0055B8B0; // type:func
 f2_func_0055C520 = 0x0055C520; // type:func
 play_hidden_flag_action30 = 0x0055C6E0; // type:func guess
@@ -1196,7 +1195,6 @@ ScenarioEnd_Countdown = 0x005D43B0; // type:func guess
 set_control_gate_4bae8d = 0x005D4500; // type:func
 // src: BEHAVIOUR clears gGame.unkAC, unkAD, unkAE (loaded flags of the screen data) and unkBD, then calls the loader for the files screen (func_006AB4E0 with 0); one script operation calls it
 reset_screen_load_flags_and_reload = 0x005D4510; // type:func
-f2_func_005D6060 = 0x005D6060; // type:func
 Actor_RunCollapse = 0x005D7CB0; // type:func guess
 f2_func_005DA220 = 0x005DA220; // type:func
 // src: BEHAVIOUR step 3 of action 1: plays motion 4, then chooses the next action
@@ -1209,7 +1207,6 @@ Dog_GlideToSentPose = 0x005DBD10; // type:func
 Dog_WakeUpStep = 0x005DD920; // type:func
 // src: BEHAVIOUR function: The dog stays hidden until it may start, waits out its delay and then moves on to appear. (C name func_005D74E0; table 6DA950[2]; src/both_games/game/enemies/dog/dog_4.c:42)
 Dog_WaitOutDelayStep = 0x005DDA30; // type:func
-choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate = 0x005DE340; // type:func
 // src: BEHAVIOUR goes to action 4 step 5 when dead, else step 1
 Dog_StartDown = 0x005DE5B0; // type:func
 // src: BEHAVIOUR starts an action at a step, keeping the old pair
@@ -1360,7 +1357,6 @@ Coll_ResolveHits = 0x005F4270; // type:func
 Coll_PushOutVector = 0x005F5160; // type:func
 // src: BEHAVIOUR grows the push box by one point (blind reading round 2)
 Coll_GrowPushBox = 0x005F53F0; // type:func
-f2_func_005F54D0 = 0x005F54D0; // type:func
 func_005E8600 = 0x005F5690; // type:func
 func_005E91A0 = 0x005F62B0; // type:func
 Char_LinkFace = 0x005F6330; // type:func
@@ -1859,8 +1855,6 @@ advance_face_motion_weights_and_apply_node_matrices_candidate = 0x00653100; // t
 blend_six_face_matrix_banks_and_rebuild_basis_candidate = 0x006533C0; // type:func
 f2_func_006567C0 = 0x006567C0; // type:func
 f2_func_00657550 = 0x00657550; // type:func
-f2_func_006578A0 = 0x006578A0; // type:func
-f2_func_0065A2B0 = 0x0065A2B0; // type:func
 f2_func_0065ACF0 = 0x0065ACF0; // type:func
 f2_func_0065B2C0 = 0x0065B2C0; // type:func
 // src: BEHAVIOUR Hides the actor, unless its variant byte at 5 is 2: while Options.scenario is 0x15 to 0x17 and the event flag  (blind reading round 4)

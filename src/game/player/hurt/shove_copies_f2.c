@@ -98,7 +98,7 @@ void Char_StepShoved2(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
         }
-        func_0063C500(o, 1);
+        Char_FallByHitSide(o, 1);
         break;
     }
 }
@@ -167,7 +167,7 @@ void Char_StepShoved4(DrawObjFull *o) {
             flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
             ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = D_00239CDC;
         }
-        func_0063C500(o, 1);
+        Char_FallByHitSide(o, 1);
         break;
     }
 }
@@ -232,7 +232,7 @@ void Char_StepShoved3(DrawObjFull *o) {
             o->rot[1] -= 0x4000;
             flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
         }
-        func_0063C500(o, 1);
+        Char_FallByHitSide(o, 1);
         break;
     }
 }

@@ -119,7 +119,7 @@ void start_switch_motion_1d(u8 n);
 void start_switch_motion_c(u8 n);
 Obj250L *Effect_AllocForId();
 void Actor_DrawByKind();
-void func_00561750();
+void Effect_UpdateFallingFlare();
 
 void Job_HoldCameraFlag26(Job *job);
 void Job_HoldCameraFlag27(Job *job);

@@ -27,6 +27,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [aim_and_strike_checks_f2.c](aim_and_strike_checks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `start_step` | Starts a step of an action |
+| `Char_CheckReadyWeapon` | From a weapon held ready: an automatic one (flag 8) is lowered when its button is let go or it is empty; else what the weapon does next |
+| `Char_CheckAimTurnLeft` | While aiming and turning left: fire, step, aim at another target, reload while moving, or stop turning |
+| `Char_CheckAimTurnRight` | Char_CheckAimTurnLeft for turning right |
+| `Char_CheckNextStrike` | After a strike: the button pressed in time makes the next one follow, pressed at another time spoils it |
+
 ### [bitten_by_pattern_f1.c](bitten_by_pattern_f1.c)
 
 **File 1 only.**
@@ -57,6 +69,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_GetSideOfRange` | Which side of the range ahead of t (width wide) the character is on: 0 inside it, 1 past its positive end, 0xFF past its negative end |
 | `Char_StepStandingReady` | A character standing ready: a player first looks for something to do in its zones |
 
+### [char_falls_and_wall_steps_f2.c](char_falls_and_wall_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `start_step` | Starts a step of an action |
+| `Char_FallByHitSide` | Falls to the side the hit came from: at no health for good (a computer-run one drops what it holds), else it is knocked down |
+| `Player_CollapseOfVirus` | Collapses when the virus is at its end: healed for a time in which it can only crawl, knocked down forward or back, or left standing |
+| `Char_StepTurnAlongWall` | Motion kind 0x31: turns to the left or right along a wall; stops for a wall on that side, or goes on past the end of it |
+| `Char_StepToSpotAndPlay` | Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a condition of 2 |
+| `Char_StartPickUpItem` | Starts picking an item up, by hand height or from another's hands |
+
 ### [char_steps_f2.c](char_steps_f2.c)
 
 **File 2 only.**
@@ -66,7 +91,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_TurnRootMoveToStick` | Turns the way a motion moves a character to where the stick points: the longer of its x and z, and no less than 1.5 times its walking scale |
 | `Char_StartMotionGroup20` | Starts the motion for the commands 0x2002 to 0x2051 when it is not running yet |
 | `Char_AdvanceWithAimTrack` | Goes on with a character's motion and mixes its aiming layers in by how far it aims up or down (0x2000 is all the way) |
-| `Char_StepMotionKind144` | Motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then func_0063C500 goes on |
+| `Char_StepMotionKind144` | Motion kind 0x90: cannot be hit, cries out, stands still and plays its motion to the end; then Char_FallByHitSide goes on |
 | `Players_GiveStartItems` | Gives every character the item it starts with, by who it is; in scenario 0x14 item 0xF comes empty |
 | `Grid_FindOccupantUnder` | Finds the thing on the room's grid that a character at pos stands on: within 10 of its top |
 | `Npc_StandByThenHide` | Has an NPC stand by (way 3) until our player's flag 0x02000000 is set or the NPC is done, then hides it |
@@ -512,7 +537,7 @@ Drafts that do not match the game yet: `Claim_SendChanges`.
 | `Enemy_LeaveByDoor` | Action handler: step 0 sets the timer at 0xE to 180 ticks over gFrameStep and starts motion 5, step 1 plays it and, when the timer ends, hides the actor, goes ... |
 | `Enemy_PlayActionMotionB` | The same steps as Enemy_PlayActionMotion for the enemy kind that uses func_00708360 and Enemy_ResetShapesAndDecide |
 | `Enemy_FindDoorPlaceB` | The same steps as Enemy_FindDoorPlace for another enemy kind; it also clears the counter at 0xD66 and starts motion 3 unless motion 0x6E already plays |
-| `Enemy_LeaveByDoorB` | The same steps as Enemy_LeaveByDoor for the enemy kind that uses func_00708360, func_00707740 and func_00707800 |
+| `Enemy_LeaveByDoorB` | The same steps as Enemy_LeaveByDoor for the enemy kind that uses func_00708360, func_00707740 and Enemy41_GlideToDoorB |
 | `func_00708C60` | The same measurement as Enemy_CheckNearSavedPoint, allowed by func_00708D00 |
 
 ### [player_11.c](player_11.c)
@@ -823,7 +848,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00708D80` | Puts the actor in action 0xA, step 0 |
 | `func_00709BF0` | Hides the actor |
 | `func_0070D200` | Sets bit 4 of byte 0x45 of the actor's enemy set |
-| `func_0070DE40` | Saves the actor's action and step, starts the given ones with their timers (func_0070DE90) and sets its message number (0xC54) to 1 |
+| `func_0070DE40` | Saves the actor's action and step, starts the given ones with their timers (Enemy44_SetStepTimer) and sets its message number (0xC54) to 1 |
 | `func_0070FA20` | Whether the actor stands in the box x 6250 to 6850, z 6550 to 7150 |
 | `func_00710190` | Puts the actor in action 1, step 8 |
 
@@ -944,7 +969,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Enemy_FindPlayerInSight` | Looks behind the actor: takes the position of the player at D_24B2C4 as its goal (0xC60) and returns the number of the first of the four players that the ... |
 | `Enemy_SlideToSavedPos10B` | The same steps as Enemy_SlideToSavedPos10, starting motion 5 through func_00701F10 |
 | `Enemy_SlideToSavedPos10C` | The same steps as Enemy_SlideToSavedPos10, starting motion 4 or 3 by byte 0xCE2 unless motion 0x6E or 0x6F already plays |
-| `Enemy_SlideToSavedPos20C` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, with the motion routines func_0070E6D0 and func_0070E890 |
+| `Enemy_SlideToSavedPos20C` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, with the motion routines Enemy44_PickMotion and func_0070E890 |
 
 ### [player_36_f2.c](player_36_f2.c)
 

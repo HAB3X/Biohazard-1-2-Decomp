@@ -95,7 +95,7 @@ void Dog_MoveStep3(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+            Dog_ChooseNextStep(t);
         }
         break;
     }
@@ -128,7 +128,7 @@ void Dog_MoveStep8(Thing *t) {
             break;
         case 1:
             if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             }
             break;
         }
@@ -151,9 +151,9 @@ void Dog_WatchTargetStep(Thing *t) {
 
             t->timer1 = n;
             if (n <= 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else if (t->targetAngle > 0x4000 || t->targetAngle < -0x4000) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             }
         }
         break;
@@ -176,9 +176,9 @@ void Dog_WatchTargetLoopStep(Thing *t) {
 
             t->timer1 = n;
             if (n <= 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             } else if (t->targetAngle > 0x4000 || t->targetAngle < -0x4000) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             }
         }
         break;
@@ -224,7 +224,7 @@ void Dog_LungeAndGrabStep(Thing *t) {
             break;
         case 3:
             if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextStep(t);
             }
             break;
         }

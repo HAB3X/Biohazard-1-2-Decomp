@@ -81,7 +81,7 @@ void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void Scissortail_ReactToHit(Thing *t);
 void func_00701FE0(ActorF2 *a);
 void Enemy_ResetShapesAndDecide(Thing *t);
-void func_0070E6D0(Thing *t, s32 a, s32 b);
+void Enemy44_PickMotion();
 s8 func_0070E890(Thing *t, f32 speed);
 void func_0070D990(Thing *t);
 
@@ -1631,7 +1631,7 @@ void func_0070BA50(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_0070E6D0(t, 0, 0);
+        Enemy44_PickMotion(t, 0, 0);
         break;
     case 1:
         if (func_0070E890(t, 1.0f) > 0) {
@@ -1652,7 +1652,7 @@ void func_0070C2B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_0070E6D0(t, 0, 8);
+        Enemy44_PickMotion(t, 0, 8);
         func_0070E4B0(t, 0x29, 4, 0.0f);
         func_0070E4B0(t, 0x29, 5, 0.0f);
         break;
@@ -1663,7 +1663,7 @@ void func_0070C2B0(Thing *t) {
         break;
     case 2:
         t->rot[1] += -0x8000;
-        func_0070E6D0(t, 0, 0);
+        Enemy44_PickMotion(t, 0, 0);
         if (!(s8)Enemy_CheckDeathOrHit(t)) {
             func_0070DE40(t, 1, t->act[3]);
         }

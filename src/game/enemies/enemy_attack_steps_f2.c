@@ -214,7 +214,7 @@ void Enemy45_StepGoToTargetNode(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         if (who == NULL) {
-            func_005E8EF0(o);
+            Enemy45_ChooseNextStep(o);
         } else {
             o->act[2]++;
             o->unk9A = o->timer0;
@@ -226,7 +226,7 @@ void Enemy45_StepGoToTargetNode(ActorF2 *o) {
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f);
         if (who == NULL || !(who->unkBB8 & 0x800)) {
-            func_005E8EF0(o);
+            Enemy45_ChooseNextStep(o);
         } else {
             move_actor_by_rotated_offset((Actor *)o, 10.0f, o->unkC60, (f32 *)D_0071CD50);
             if (Enemy_TurnYawLimited((Actor *)o, (s16)(o->unk9A - o->rot[1]), 0x400) != 0) {
@@ -238,7 +238,7 @@ void Enemy45_StepGoToTargetNode(ActorF2 *o) {
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->contactFlags |= 1;
-            func_005E8EF0(o);
+            Enemy45_ChooseNextStep(o);
         }
         break;
     }
@@ -259,7 +259,7 @@ void Dog_StepLeap(ActorF2 *o) {
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->contactFlags |= 1;
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(o);
+            Dog_ChooseNextStep(o);
         } else if (Enemy_HasTouchedCharacter(o) != 0) {
             o->act[2]++;
         } else if (o->motionTracks > 18.0f) {
@@ -276,7 +276,7 @@ void Dog_StepLeap(ActorF2 *o) {
     case 3:
         o->noFloor = 1;
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(o);
+            Dog_ChooseNextStep(o);
             o->noFloor = 0;
         }
         break;

@@ -73,7 +73,7 @@ s32 RoomItems_PlaceRandom(u16 room) {
                         e->count = pick[2];
                         e->flags = 0x800;
                         if (e->itemId == ITEM_TIME_BOMB) {
-                            *(s16 *)e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
+                            e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
                         }
                     }
                 }
@@ -122,7 +122,7 @@ s32 RoomItems_PlaceFixed(u16 room) {
             e->count = spot[2];
             e->flags = 0x800;
             if (e->itemId == ITEM_TIME_BOMB) {
-                *(s16 *)e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
+                e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
             }
         }
     }

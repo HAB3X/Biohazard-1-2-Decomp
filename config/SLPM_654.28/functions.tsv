@@ -1741,7 +1741,7 @@ game	005D7B10	104	Dog_HiddenReturnStep	C	577BC0 602EA0 5D8650 576690
 game	005D7CB0	42	Dog_PickIdleStep	C	5D8780
 game	005D7D60	28	Dog_StartMoveStep3	C	5D8780
 game	005D7DD0	164	Dog_ChooseTargetAction	C	5796E0 5765B0 579C60
-game	005D8060	315	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	left	5D7CB0 575E40 5796E0 579C60 5D7DD0 5D8780
+game	005D8060	315	Dog_ChooseNextStep	left	5D7CB0 575E40 5796E0 579C60 5D7DD0 5D8780
 game	005D8550	34	Dog_ChooseAfterHit	C	5D8650
 game	005D85E0	26	Dog_StartDown	C	5D8650
 game	005D8650	19	Dog_StartAction	C	5D8780

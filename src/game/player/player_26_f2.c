@@ -389,7 +389,7 @@ void Enemy_Step(Thing *t) {
     t->tellOthers = 0;
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        req = func_00562710(t);
+        req = Enemy13_TakeHit(t);
         if (req != 0) {
             if (req == 1) {
                 func_00562600((ActorF2 *)t);

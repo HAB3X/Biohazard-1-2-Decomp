@@ -12,15 +12,15 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 |---|---|---|
 | [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 13 |
 | [combat/](combat) | Hit shapes and damage | 26 |
-| [effects/](effects) | Smoke, sparks, blood and other effects | 121 |
-| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,363 |
+| [effects/](effects) | Smoke, sparks, blood and other effects | 125 |
+| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,411 |
 | [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 218 |
-| [items/](items) | Items in the room and in the inventory | 239 |
+| [items/](items) | Items in the room and in the inventory | 243 |
 | [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 758 |
-| [other_characters/](other_characters) | Characters the computer plays | 233 |
+| [other_characters/](other_characters) | Characters the computer plays | 237 |
 | [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 288 |
-| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,440 |
-| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 312 |
+| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,451 |
+| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 324 |
 | [scripts/](scripts) | The scripts that run a room's events | 509 |
 | [sound/](sound) | Sound effects | 41 |
 | [talk/](talk) | Spoken lines and when they are said | 141 |
