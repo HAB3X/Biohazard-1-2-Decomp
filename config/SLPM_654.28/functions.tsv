@@ -412,7 +412,7 @@ game	00560430	71	Eff_SamplePieceChannels	C	5607B0
 game	00560550	74	Effect_SamplePartChannel11	C	5607B0
 game	00560680	75	Effect_SampleTextureOffsets	C	5607B0
 game	005607B0	50	Key_Interpolate	C	
-game	00560880	30	reset_pool_of_64_records	C	
+game	00560880	30	ItemActor_ResetPool	C	
 game	00560900	58	ItemActor_Alloc	C	
 game	005609F0	61	ItemActor_Free	C	
 game	00560AF0	26	Items_UpdateAll	C	67CA80
@@ -828,7 +828,7 @@ game	00584B10	33	get_content_property_unsigned_half_four	C
 game	00584BA0	39	get_content_property_signed_half_six	C	
 game	00584C40	41	ItemSlot_GetClass	C	
 game	00584CF0	67	collect_unowned_flagged_item_positions	C	6B9A20
-game	00584E00	320	Char_HasItemMatchingSelector	C	583EA0 583E30
+game	00584E00	320	Char_HasItemOfSort	C	583EA0 583E30
 game	00585300	27	set_resource_instance_high_flag	C	
 game	00585370	29	Item_SendOperation	C	
 game	005853F0	39	Item_SendOperationWithPosition	C	
@@ -1004,13 +1004,13 @@ game	005973C0	32	Char_RestoreBaseMotion	C	62EBF0 635920 5A4490 55C4E0
 game	00597440	163	Char_StepGetUp	C	635970 635920 55C520 5A4490 62E0F0 55C030 55C4E0
 game	005976D0	174	Char_StepFallAndKnockDown	C	635970 635920 55C520 5A4880 55C4E0 55C030 5E5B40 5A4490 5ADB20 636AD0
 game	00597990	179	Char_StepDoorHit	C	635970 635920 63C1B0 55C520 5A4490 543460 540260 5AF390 6801A0 634260 62E5B0 55C030
-game	00597C60	92	tick_secondary_three_motion_30C	C	635970 635920 55C520 5A4880 55C4E0 55C030
+game	00597C60	92	Char_StepCryAndPlayMotion	C	635970 635920 55C520 5A4880 55C4E0 55C030
 game	00597DD0	455	Actor_StepFall	left	635970 635920 5E5B40 5B93A0 55C520 5A4880 55C4E0 55C030 5A4490 5B93D0 64C620 5ADB20 636AD0 5C5A90
 game	005984F0	143	Actor_StepHitByOwner	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030
 game	00598730	107	Actor_StepHitTurnAway	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 55C520
-game	005988E0	2	hurt_three_forwards_to_ballistic	C	596850
+game	005988E0	2	Char_HurtStepToStruck	C	596850
 game	005988F0	142	Actor_StepHitThenDie	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 5C5A90 64C620
-game	00598B30	2	hurt_three_second_forwards_to_ballistic	C	596850
+game	00598B30	2	Char_HurtStepToStruck2	C	596850
 game	00598B40	185	Char_StepSideDrop	C	635970 635920 631920 5A4490 55C4E0 55C520 62DA50 5A4880 6319F0 55C030
 game	00598E30	160	Char_StepShoved	C	635970 635920 631920 5A4490 55C4E0 5A4880 6319F0 55C030 636AD0
 game	005990B0	517	Char_StepBlownAway	C	635970 635920 6319F0 631920 62DAE0 55D060 5A4490 5A6840 55C4E0 55C030 5E5B40 5ADB20 636AD0
@@ -1087,7 +1087,7 @@ game	0059FC60	82	Leechman_FindNearestRoomPoint	C	5A0260
 game	0059FDB0	52	Leechman_GetRememberedPlayer	C	5A0260
 game	0059FE80	197	Leechman_PickSpawnPoint	C	
 game	005A01A0	31	Leechman_GetSpawnPoint	C	
-game	005A0220	15	Room_RemoveFirstResource3200	C	585920 585880
+game	005A0220	15	Room_RemoveLeechmanItem	C	585920 585880
 game	005A0260	30	Leechman_IsRoomClosed	C	
 game	005A02E0	73	Leechman_IsFacingDoor	C	5ABBE0 551650
 game	005A0410	42	Leechman_TrackFlaggedPlayers	C	
@@ -1311,7 +1311,7 @@ game	005B3E00	89	Crow_ChooseNextMoveStep	C	5B41C0
 game	005B3F70	45	Crow_TakeOffOrChooseNextStep	C	5B3E00 5B41C0
 game	005B4030	67	Crow_ChooseAction	C	603640 5B41C0
 game	005B4140	19	Crow_StartAction	C	5B41C0
-game	005B4190	10	Crow_ReadStepForMatch	C	
+game	005B4190	10	Crow_CheckStepDoesNothing	C	
 game	005B41C0	56	Crow_StartStepTimers	C	603480 5B4190
 game	005B42A0	162	Crow_TakeHit	C	605D80 603990 6352F0 60F0C0 5AD5B0 635610 5B45C0 5B4530 5777B0 577CA0
 game	005B4530	36	Crow_StartHurt	C	
@@ -1341,13 +1341,13 @@ game	005B5AC0	106	TentacleTip_GlideToSentPose	C	5B8390 55C4E0 55C030
 game	005B5C70	27	TentacleTip_RunAttackAction	C	578820
 game	005B5CE0	181	TentacleTip_LeapAtTarget	C	5B8390 55C030 5B7D60 5A9960 5780F0 5B86A0
 game	005B5FC0	250	TentacleTip_ClingAndBite	C	5B8390 55C4E0 5B8940 636E80 579C60 55C030 5A9960 630FC0 5B85F0 5B7D60
-game	005B63B0	29	dispatch_variant_f_terminal_action_four	C	578820
+game	005B63B0	29	TentacleTip_RunDyingAction	C	578820
 game	005B6430	41	TentacleTip_DieA	C	5B8390 6050D0 5AE7A0 55C030 5B7D60
 game	005B64E0	41	TentacleTip_DieB	C	5B8390 6050D0 5AE7A0 55C030 5B7D60
 game	005B6590	164	TentacleTip_RecoilAndDie	C	579590 5B8390 5B85F0 6050D0 55C030 5AE7A0 5B7D60
 game	005B6820	93	TentacleTip_FadeOut	C	578820 5AE7A0 576690 5B7D60 55C030
 game	005B69A0	126	TentacleTip_FallDead	C	5B8390 5B85F0 6050D0 55C030 5AE7A0 5B7D60
-game	005B6BA0	30	dispatch_variant_f_persistent_hidden	C	578820
+game	005B6BA0	30	TentacleTip_RunHiddenAction	C	578820
 game	005B6C20	57	TentacleTip_HideUntilOurs	C	576690 5B7D60
 game	005B6D10	147	TentacleTip_ClimbOutAndDrop	C	5B8390 55C030 5B85F0 576690 5B7AF0
 game	005B6F60	57	TentacleTip_HideThenDrop	C	576690 5B7D60
@@ -1609,7 +1609,7 @@ game	005CBEC0	28	Moth_ChangeAction	C	5CC1C0
 game	005CBF30	2	Moth_FinishIdle	C	5CBEC0
 game	005CBF40	127	Moth_ChooseAction	C	575E40 5CC1C0
 game	005CC140	19	Moth_SetAction	C	5CC1C0
-game	005CC190	10	Moth_Unused	C	
+game	005CC190	10	Moth_CheckStepDoesNothing	C	
 game	005CC1C0	47	Moth_StartTimers	C	603480 5CC190
 game	005CC280	168	Moth_TakeHit	C	605D80 6038B0 6352F0 60F0C0 5AD430 635610 5CC5C0 5CC520 5777B0 577CA0 5403E0
 game	005CC520	38	Moth_ChooseHurtStep	C	
@@ -1741,7 +1741,7 @@ game	005D7B10	104	Dog_HiddenReturnStep	C	577BC0 602EA0 5D8650 576690
 game	005D7CB0	42	Dog_PickIdleStep	C	5D8780
 game	005D7D60	28	Dog_StartMoveStep3	C	5D8780
 game	005D7DD0	164	Dog_ChooseTargetAction	C	5796E0 5765B0 579C60
-game	005D8060	315	choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate	left	5D7CB0 575E40 5796E0 579C60 5D7DD0 5D8780
+game	005D8060	315	Dog_ChooseNextAction	left	5D7CB0 575E40 5796E0 579C60 5D7DD0 5D8780
 game	005D8550	34	Dog_ChooseAfterHit	C	5D8650
 game	005D85E0	26	Dog_StartDown	C	5D8650
 game	005D8650	19	Dog_StartAction	C	5D8780
@@ -2203,7 +2203,7 @@ game	00602EA0	27	Epp_LookUpRespawnPoint	C
 game	00602F10	71	Enemy_GetAngleToPoint	C	603030
 game	00603030	25	Vec_StepForward10	C	
 game	006030A0	67	start_motion_on_unmarked_tracks	C	55B6D0
-game	006031B0	12	enqueue_work_pointer_with_tags2_7	C	5A9CC0
+game	006031B0	12	Enemy_AddToHittableList	C	5A9CC0
 game	006031E0	29	Enemy_PickRandomWait	C	
 game	00603260	77	Enemy_RollWaitByDifficulty	left	
 game	006033A0	30	Enemy_RollWaitFrames	C	
@@ -2514,7 +2514,7 @@ game	0062AE20	155	Scissortail_PitchToSlope	C	5E5B40
 game	0062B090	57	Scissortail_KeepHidden	C	6290E0
 game	0062B180	127	Scissortail_ClingToWall	C	5494C0 577E00 629B30
 game	0062B380	91	Scissortail_CheckSideWall	C	5494C0 6290E0
-game	0062B4F0	225	Scissortail_CanStepSideways	C	6290E0 5494C0
+game	0062B4F0	225	Scissortail_CannotStepSideways	C	6290E0 5494C0
 game	0062B880	51	snap_actor_to_support	C	5494C0
 game	0062B950	39	Scissortail_FindTarget	C	604000
 game	0062B9F0	41	Scissortail_StartJumpOrFall	C	
@@ -3080,8 +3080,8 @@ game	0065FFE0	24	script_op_queue_selected_actor_request	C
 game	00660040	25	Script_EnableZoneByIds	C	
 game	006600B0	9	Script_SetSharedControlByte	C	60DC60
 game	006600E0	13	script_op_store_actor_byte54d	C	
-game	00660120	113	script_op_enable_typed_linked_records	C	
-game	006602F0	112	script_op_disable_typed_linked_records	C	
+game	00660120	113	Script_ArmZones	C	
+game	006602F0	112	Script_DisarmZones	C	
 game	006604B0	57	script_op_set_actor_target_transform	C	
 game	006605A0	17	Script_SetZone4Value	C	
 game	006605F0	25	script_op_set_selected_actor_flag400	C	5C4260
@@ -3663,7 +3663,7 @@ game	00684600	201	SlotTask_TurnSlotMatrix	left	5A7A60 5436F0
 game	00684930	207	CurveTask_StepSlotMatrix	C	5A7A60 5436F0
 game	00684C70	212	SceneCurve_StepSlotMatrix	C	5A7A60 5436F0
 game	00684FC0	37	bind_actor_or_common_spk_subtables	C	
-game	00685060	33	lookup_scene_auxiliary_resource_index	C	
+game	00685060	33	Room_GetSpeechVariant	C	
 game	006850F0	19	TimerRunningBit_Set	C	
 game	00685140	20	TimerRunningBit_Clear	C	
 game	00685190	60	Talk_GetEntry	C	
@@ -3964,7 +3964,7 @@ game	0069B420	172	Neptune_SwimAndSpotTarget	C	69ABF0 69BA80 6055F0 69BA10 55C4B0
 game	0069B6D0	18	Neptune_Hurt	C	
 game	0069B720	64	Neptune_Flinch	C	60DE90 69BA10 55C030 69BA80
 game	0069B820	123	Neptune_DieAndFloat	C	60DE90 6352B0 69BA10 55C030
-game	0069BA10	25	start_motion_and_activate_banks	C	6030A0 55C4E0
+game	0069BA10	25	Neptune_StartMotion	C	6030A0 55C4E0
 game	0069BA80	47	Neptune_ResetForNextAttack	C	6050D0 69BB40
 game	0069BB40	17	Neptune_StartIdleAction	C	
 game	0069BB90	18	Neptune_StartIdleOrAttackAction	C	

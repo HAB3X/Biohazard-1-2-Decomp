@@ -600,7 +600,10 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
    option asks for), then gives its pose back.
    File 1 only. */
 #ifdef VERSION_F1
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_SlideRoomModelAlongX(CurveTask *task) {
     PoseTab *poses = &D_470090;
     CurveKey *k;
@@ -657,7 +660,10 @@ extern CurveKey *D_0023B33C;
    half-rate option asks for), with sound 0xB2 when it starts, then gives its pose back.
    File 1 only. */
 #ifdef VERSION_F1
-/* match: as in Task_SlideRoomModelAlongX, the step limit is read again on every pass. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: as in
+   Task_SlideRoomModelAlongX, the step limit is read again on every pass.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_SlideRoomModelAlongY(CurveTask *task) {
     PoseTab *poses = &D_470090;
     CurveKey *k;

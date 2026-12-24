@@ -102,7 +102,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 chance) {
 /* Turns an actor toward a point by at most the given step; returns 1 once it faces the point, else 0.
    File 1 only. */
 u8 Actor_TurnTowardPoint(DrawObjFull *o, f32 *to, s16 step) {
-    return Enemy_TurnBy(&o->actor, Geom_HeadingTo(o->pos, to) - o->unk92, step);
+    return Enemy_TurnBy(&o->actor, Geom_HeadingTo(o->pos, to) - o->rot[1], step);
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/common_update/common_update_f2.c. */
@@ -210,7 +210,8 @@ s32 Enemy_AddKnockDown(Thing *t) {
         c = FIELD(t, s16, 0xC52);
         if (c > 0) {
             t->knockDown = t->knockDown + (s16)(c * D_007374B0[gGame.difficulty & 3][t->unkC28] / 100);
-            /* match: an integer address, so the store does not share the address of the read. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: an integer
+               address, so the store does not share the address of the read. */
             *(s16 *)((s32)t + 0xC52) = 0;
         }
     }

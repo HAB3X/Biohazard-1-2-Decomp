@@ -27,8 +27,8 @@
 #include "rusted_rods.h"
 #include "enums/actor_type.h"
 
-/* Moves an actor's animation on; returns 1 when the animation has ended. match: s32 avoids sign shifts on
-   RustedRods_FallAndStrike */
+/* Moves an actor's animation on; returns 1 when the animation has ended. Written this way so it rebuilds the
+   original exactly; the game plays the same. match: s32 avoids sign shifts on RustedRods_FallAndStrike */
 s32 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 /* Runs one cluster of rods for one frame.
@@ -81,7 +81,7 @@ void RustedRods_SetUpFromParent(DrawObjFull *o) {
     } else {
         /* The other sorts: hidden, tilted an eighth of a turn back, and on to action 3 (wait to fall). The two random
            numbers pick where in the table of distances this cluster starts (see RustedRods_StartDropAhead). */
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)o->unk50);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)o->unk50);
         o->act[0] = 3;
         o->visible = 0; /* not drawn */
         o->unk90 = -0x2000;
@@ -231,8 +231,9 @@ void RustedRods_FallAndStrike(DrawObjFull *o) {
     RodsCluster *v = (RodsCluster *)o;
     RodsCluster *owner = (RodsCluster *)gRustedRodsOwner;
 
-    /* The Queen Leech left the phase that drops rods, or is in its action 4: hide the rods and go back to waiting
-       (action 3). Contact flag 1 is set (not known yet). */
+    /* The Queen Leech's call phase is not 1 (1 lets rods already falling carry on; 2 places new rods; 0 is no call),
+       or it is dying (its action 4): hide the rods and go back to waiting (action 3). Contact flag 1 is set: the
+       rods stop hurting. */
     if (owner->step3Phase != 1 || gRustedRodsOwner->act[0] == 4) {
         o->act[0] = 3;
         o->visible = 0; /* not drawn */

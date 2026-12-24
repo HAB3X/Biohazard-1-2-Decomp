@@ -56,9 +56,9 @@ void apply_variant_e_deltas(DrawObjFull *o) {
 
     flmatInit(m->m[0]);
     if (o->act[0] == 2) {
-        Mtx_RotAngles(o->unk90, o->unk92, o->unk94, m);
+        Mtx_RotAngles(o->unk90, o->rot[1], o->unk94, m);
     } else {
-        Actor_BuildRotationFromTurns(o->unk90, o->unk92, o->unk94, m);
+        Actor_BuildRotationFromTurns(o->unk90, o->rot[1], o->unk94, m);
     }
     flvecApplyMat33(moved, o->pushLocal, m->m[0]);
     o->pos[0] += moved[0] + o->pushWorld[0];
@@ -82,7 +82,7 @@ s32 probe_variant_e_forward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset
     f32 end[3];
     Mat44 m;
     s16 pitch = o->unk90;
-    s16 yaw = o->unk92 + yawOffset;
+    s16 yaw = o->rot[1] + yawOffset;
 
     forward[2] = length;
     forward[1] = 0;

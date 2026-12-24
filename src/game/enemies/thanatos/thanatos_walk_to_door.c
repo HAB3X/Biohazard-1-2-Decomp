@@ -53,7 +53,9 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             return;
         }
         t->tellOthers = 0x47;
-        goto start;   /* match: sub-steps 0xFF and 0 share one copy of the block below */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: sub-steps 0xFF and 0
+           share one copy of the block below. */
+        goto start;
     case 0:
         if (Char_FindPosePlace(v->link, t, &v->saved, &v->savedYaw, 0) == 0) {
             return;

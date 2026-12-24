@@ -65,8 +65,10 @@ void Grid_UpdatePositionRecord(u8 slot);
 extern u32 gScriptCounters[];
 
 /* Whether a equals b.
-   match: passing both values through parameters keeps the compiler's operand order of the equality tests.
-   File 2 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: passing both values through
+   parameters keeps the compiler's operand order of the equality tests. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 Equal(u32 a, u32 b) {
     return a == b;
 }
@@ -123,8 +125,10 @@ extern u8 gOptionsHalfRate[];
 
 /* A 4x4 matrix copied as one block. */
 
-/* match: the sum as a call keeps the matrix height as the first operand.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
+   matrix height as the first operand. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -392,7 +396,8 @@ s32 script_op_if_counter_unsigned_compare(u32 *args) {
     return 0;
 }
 
-/* match: loop invariants off: the original reads the slot's matrix inside the loop on every pass. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: loop invariants off: the
+   original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
 /* A model slot task: binds the slot to its own pose, plays sound 1, raises the slot by the offsets keyed in
@@ -441,7 +446,8 @@ void Task_StepModelRiseA(SlotTask *t) {
 }
 #pragma pop
 
-/* match: loop invariants off: the original reads the slot's matrix inside the loop on every pass. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: loop invariants off: the
+   original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
 /* A model slot task: binds the slot to its own pose, plays sound 4, raises the slot by the offsets keyed in
@@ -490,7 +496,8 @@ void Task_StepModelRiseB(SlotTask *t) {
 }
 #pragma pop
 
-/* match: loop invariants off: the original reads the slot's matrix inside the loop on every pass. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: loop invariants off: the
+   original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
 /* A model slot task: binds the slot to its own pose, plays sound 1, raises the slot by the offsets keyed in

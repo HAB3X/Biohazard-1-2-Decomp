@@ -949,7 +949,8 @@ void Zombie_ChooseMarkStep(Thing *t) {
     if (Zombie_CanChaseTarget(t) == 0 ||
         Zombie_ChooseActionByTargetHeight(t) == 0) {
         if (t->unkD5B != 0) {
-            /* match: the row address is table + index * 10 with the table first; &D[a][b] adds them the other way. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the row address
+               is table + index * 10 with the table first; &D[a][b] adds them the other way. */
             row = (ZombieMark *)((s32)D_0023AD68[t->unkD58] + t->params[3] * 10);
             dx = row->x - t->pos[0];
             dz = row->z - t->pos[2];
@@ -1099,7 +1100,8 @@ void Enemy_SetScenarioEventFlag(s32 idx, s32 on) {
     s8 k = D_006E57D0[rec->room];
 
     if (k >= 0) {
-        /* match: the cast pair extends k again before the multiply */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the cast pair
+           extends k again before the multiply */
         EvFlag_PutAsOurs(D_006E57E0[rec->unk29 + (s8)(s32)k * 4], on);
     }
 }

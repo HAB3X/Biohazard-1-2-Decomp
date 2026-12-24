@@ -63,9 +63,11 @@ s32 Zombie_CanChaseTarget(Thing *t);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
 s32 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 
-/* Whether bit `bit` of a word is set (it only tests the bit). match: passing the flag word through a parameter keeps
-   the compiler's operand order of the bit test.
-   File 1 only. */
+/* Whether bit `bit` of a word is set (it only tests the bit). Written this way so it rebuilds the original exactly;
+   the game plays the same. match: passing the flag word through a parameter keeps the compiler's operand order of
+   the bit test. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -291,7 +293,8 @@ void Zombie_Chase(Thing *t) {
    was chasing already.
    File 1 only. */
 void Zombie_ChaseStart(Thing *t) {
-    /* match: the chase's own fields go through a second pointer. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the chase's own fields
+       go through a second pointer. */
     MotionView *m = (MotionView *)t;
     s8 v;
     u8 k;
@@ -432,7 +435,8 @@ void Zombie_ChaseDirect(Thing *t) {
    speed 1.5 when it was chasing already.
    File 1 only. */
 void Zombie_ChaseDirectStart(Thing *t) {
-    /* match: the chase's own fields go through a second pointer. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the chase's own fields
+       go through a second pointer. */
     MotionView *m = (MotionView *)t;
     s8 v;
     u8 k;

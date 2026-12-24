@@ -44,7 +44,8 @@ void RustedRods_PlayHoldMotionStep(Thing *t) {
         t->visible = 0; /* not drawn */
     } else {
         /* Step 0 starts the animation; every later frame moves it on. */
-        /* match: a switch with a default gives the original's beq / b layout for the step test */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch with a
+           default gives the original's beq / b layout for the step test */
         switch (t->act[1]) {
         case 0:
             t->act[1]++;

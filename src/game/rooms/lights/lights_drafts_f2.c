@@ -49,8 +49,10 @@ extern u8 *D_007122A0[32]; /* the light works */
    position, the floor class under it and a kind chosen by the record's low bit. The value at 0x2C is zeroed when the
    byte at 1 is 0.
    File 2 only. */
-/* match: the position's address is kept in a local, as the original computes it once for the copy and the floor
-   query. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the position's address is
+   kept in a local, as the original computes it once for the copy and the floor query.
+   Games: File 2 only.
+   Versions: Japanese. */
 void LightKey_Bind(LightKey *m, s8 i) {
     LightStart start;
     f32 *pos;

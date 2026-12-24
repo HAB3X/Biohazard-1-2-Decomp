@@ -121,7 +121,10 @@ s8 ItemSlot_CanUseByTypeFlag(u8 slot) {
 /* Whether a type 0x3201 item may be deployed: not while 11 or more type 0x3200 items are live. Other items always
    may.
    File 1 only. */
-/* match: `> 0xA` instead of `>= 0xB` puts the compare in $at, as the original does */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `> 0xA` instead of `>= 0xB`
+   puts the compare in $at, as the original does
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Item_CanDeployType3201(ItemSlot *item) {
     s32 r;
 
@@ -213,8 +216,10 @@ s32 fill_first_quantity(ItemSlot *dst, ItemSlot *src) {
 /* Turns the target slot's item into item id (none when negative) when the item used is type 0x195; returns 1 when it
    did.
    File 1 only. */
-/* match: the result variable is returned from the early exit as well (the original keeps 0 in v0 across the type
-   test) */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the result variable is
+   returned from the early exit as well (the original keeps 0 in v0 across the type test)
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 replace_target_content(ItemSlot *item, ItemSlot *target, s16 id) {
     s32 r = 0;
 
@@ -548,7 +553,9 @@ f32 get_content_property_signed_half_six(u16 id) {
 /* In an online session, sends a type 9 message with an item slot, two operation bytes and a position.
    File 1 only. */
 void Item_SendOperationWithPosition(u16 a, u8 b, u8 c, Vec3 *pos) {
-    u8 m[48];         /* match: the original reserves 0x30 bytes of locals (the message is the first 0x14) */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
+       bytes of locals (the message is the first 0x14) */
+    u8 m[48];
 
     if (is_session_submode_1_or_2()) {
         m[0] = 9;

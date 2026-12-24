@@ -126,8 +126,10 @@ static inline void surface_rotation(Enemy *t, f32 *m, f32 *q) {
     flmatMul33_2(m, q);
 }
 
-/* position + *delta. match: written as a call, the Y and Z steps load the position before the displacement.
-   Both games. */
+/* position + *delta. Written this way so it rebuilds the original exactly; the game plays the same. match: written
+   as a call, the Y and Z steps load the position before the displacement. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 move_axis(f32 position, const f32 *delta) {
     return position + *delta;
 }

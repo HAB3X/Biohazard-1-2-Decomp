@@ -1067,7 +1067,7 @@ void kill_player_actor(s32 restore) {
     p->unkBB8.word |= 0x140;
     p->unkD96 = 0;
     Char_DropHeldItems(p, 0); /* drop what it holds */
-    p->motionKind = 0xA0; /* what others see it doing: "dying" */
+    p->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
     p->act[0] = 4;
     p->act[1] = 7;
     p->act[2] = 0;
@@ -1257,7 +1257,9 @@ s32 func_0063E440(DirRecord *r, Vec3 *out) {
     delta.x = pos.x - r->obj->pos[0];
     delta.y = pos.y - r->obj->pos[1];
     delta.z = pos.z - r->obj->pos[2];
-    ((f32 *)&delta)[1] = 0.0f; /* match: a plain delta.y store goes through the cached member pointer */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a plain delta.y store goes
+       through the cached member pointer. */
+    ((f32 *)&delta)[1] = 0.0f;
     if (flvecCalcLength(&delta.x) < 1.0f) {
         return 1;
     }

@@ -67,7 +67,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 void Enemy_DecayKnockDown(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 a, s32 b, f32 range);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 a, s32 *kind);

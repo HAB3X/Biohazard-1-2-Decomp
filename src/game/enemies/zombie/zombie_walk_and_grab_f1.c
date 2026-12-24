@@ -73,8 +73,9 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 void Enemy_StartAction1ByOnline(Thing *t);
 void Zombie_ShowBiteEffect(Thing *t);
 void Enemy_SaveOldActionAndEnd(Thing *t);
-/* match: the original leaves a second pointer in a1 when it calls flvecRotY, so this file declares it with one more
-   argument and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves a second
+   pointer in a1 when it calls flvecRotY, so this file declares it with one more argument and keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
@@ -88,8 +89,10 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 void Zombie_SetWait();
 void Enemy_SetEventCode(Thing *t, s32 a);
 
-/* match: reads the divisor first, as the original does
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: reads the divisor first, as
+   the original does File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }

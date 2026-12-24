@@ -139,7 +139,9 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         to.x = o->moveStart[0] - o->pos[0];
         to.y = o->moveStart[1] - o->pos[1];
         to.z = o->moveStart[2] - o->pos[2];
-        ((f32 *)&to)[1] = 0.0f; /* match: and [2] below: through the array, which keeps the vector in place */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: and [2] below: through
+           the array, which keeps the vector in place. */
+        ((f32 *)&to)[1] = 0.0f;
         flvecNormalize(&to.x);
         heading = flConvertRtoS(flArcTan2(to.x, ((f32 *)&to)[2]));
         t = flAbs(flvecInnerProduct(&to.x, &ahead.x));

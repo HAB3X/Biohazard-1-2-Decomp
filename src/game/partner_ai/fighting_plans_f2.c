@@ -66,7 +66,9 @@ Zone *find_nearest_kind7_zone(f32 *pos) {
 
     best = *(Vec3 *)pos;
     z = gZoneList;
-    py = &at.y;     /* match: the original writes the centre's y and z through two pointers it sets up here */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original writes the
+       centre's y and z through two pointers it sets up here. */
+    py = &at.y;
     pz = &at.z;
     while (z != NULL) {
         if (z->on == 0) {

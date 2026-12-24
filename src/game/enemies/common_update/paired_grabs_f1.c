@@ -623,7 +623,7 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
      1, 2   start the held animation, at its place beside the enemy
      3, 4   held, hurt, until the enemy lets go (signal 0x63, on to 6)
      5      the player broke free (the struggle code puts the grab here): tell the enemy (signal 4)
-     6      fall until it reaches the floor (floor kind 3)
+     6      fall until it reaches the deep water (floor kind 3)
      7, 8   land (animation 0x1048); then dead
      0xFF   cut short: one second safe from hits, then action 1, step 0x4A
 
@@ -801,17 +801,17 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
    go, or the player breaks free, it drops, lands (animation 0x1048) and is dead.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. After the drop it is dead (action 4, step 4). A grab cut short ends on its feet,
-   safe from hits for one second; on floor of kind 3 it goes to action 1, step 0x4A instead (what kind 3 and that step
-   are is not known yet).
+   safe from hits for one second; in deep water (floor kind 3) it goes to action 1, step 0x4A instead (probably its
+   standing-in-water step; not checked).
 
    The pieces, by the number in act[2]:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the held animation, at its place beside the enemy
      3, 4   held, hurt, until the enemy lets go (signal 0x63, on to 6)
      5      the player broke free (the struggle code puts the grab here): tell the enemy (signal 4)
-     6      fall until it reaches the floor (floor kind 3)
+     6      fall until it reaches the deep water (floor kind 3)
      7, 8   land (animation 0x1048); then dead
-     0xFF   cut short: one second safe from hits, then standing (or step 0x4A on floor kind 3)
+     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -978,7 +978,7 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
             cg->vel[2] = 0.0f;
         }
         break;
-    case 0xFF: /* the end: one second safe from hits, then standing (step 0x4A on floor kind 3) */
+    case 0xFF: /* the end: one second safe from hits, then standing (step 0x4A in deep water, floor kind 3) */
         cg->hitOffTimer = gOptions.halfRate ? 30 : 60;
         Coll_GetFloorHeight(o->pos, &floorKind, 3);
         if (floorKind == 3) {
@@ -1648,15 +1648,15 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
    units below the floor and plays the second animation, which brings it up again.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. At the end of the grab it goes to action 1, step 0x4A (what that step is in File
-   1 is not known yet). A grab cut short ends on its feet, safe from hits for one second; on floor of kind 3 in step
-   0x4A.
+   1 is not known yet). A grab cut short ends on its feet, safe from hits for one second; in deep water (floor kind 3)
+   in step 0x4A.
 
    The pieces, by the number in act[2]:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1, 2   start the first animation, facing the enemy's way
      3, 4   play it to its end
      5, 6   160 units below the floor, the second animation; at its end, step 0x4A
-     0xFF   cut short: one second safe from hits, then standing (or step 0x4A on floor kind 3)
+     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1768,7 +1768,7 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
             Char_SaveStart(o); /* remember where it stands as this begins */
         }
         break;
-    case 0xFF: /* the end: one second safe from hits, then standing (step 0x4A on floor kind 3) */
+    case 0xFF: /* the end: one second safe from hits, then standing (step 0x4A in deep water, floor kind 3) */
         cg->hitOffTimer = gOptions.halfRate ? 30 : 60;
         Coll_GetFloorHeight(o->pos, &floorKind, 3);
         if (floorKind == 3) {
@@ -1800,15 +1800,15 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
    0x62) it is held at the enemy's own place, turned with it, and plays the last animation; then it is dead.
    When the game runs it: once a frame while the character is held in this grab.
    In: o, the character. Out: nothing. At the end it is dead (action 4, step 8: dies and is hidden). A grab cut short
-   ends on its feet, safe from hits for one second; on floor of kind 3 it goes to action 1, step 0x4A (what kind 3 and
-   that step are is not known yet).
+   ends on its feet, safe from hits for one second; in deep water (floor kind 3) it goes to action 1, step 0x4A
+   (probably its standing-in-water step; not checked).
 
    The pieces, by the number in act[2]:
      0      tie the character and the enemy together (signal 1 to the enemy)
      1      start the held animation
      2      wait for signal 0x62; then start the last animation (from frame 1, or 2 at 30 frames a second)
      3      held at the enemy's place until the animation ends; then no health left and dead
-     0xFF   cut short: one second safe from hits, then standing (or step 0x4A on floor kind 3)
+     0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1924,7 +1924,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
             o->rot[1] = partner->rot[1];
         }
         break;
-    case 0xFF: /* the end: one second safe from hits, then standing (step 0x4A on floor kind 3) */
+    case 0xFF: /* the end: one second safe from hits, then standing (step 0x4A in deep water, floor kind 3) */
         cg->hitOffTimer = gOptions.halfRate ? 30 : 60;
         Coll_GetFloorHeight(o->pos, &floorKind, 3);
         if (floorKind == 3) {

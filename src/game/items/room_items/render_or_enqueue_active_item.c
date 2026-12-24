@@ -31,7 +31,9 @@ extern s8 D_0048C02A[];
 extern Effect *gLastItemObj;          /* effects in use */
 extern EffectOwner gRoomItems[];
 extern DrawObjFull gPlayers[8];   /* the players */
-extern u8 D_003AEF74[];             /* match: an array, so it is not read through gp */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an array, so it is not read
+   through gp. */
+extern u8 D_003AEF74[];
 extern Vec3 D_006D5C00[];
 
 s8 Zone_IsNearCamera(f32 *pos, s8 range);

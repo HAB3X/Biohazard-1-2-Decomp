@@ -42,7 +42,8 @@ void Licker_SetMotion(Thing *t, s32 motion,
 void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
-/* match: built as -O4,s, like its neighbours in File 1's licker_steps_f1.c */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s, like its
+   neighbours in File 1's licker_steps_f1.c */
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on

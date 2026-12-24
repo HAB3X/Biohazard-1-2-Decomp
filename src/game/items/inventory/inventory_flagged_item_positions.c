@@ -20,7 +20,10 @@ void store_position_record(void *rec);
 /* Publishes the position of every room item in `room` that nobody holds and that has flag 1 set, as a class 5 map
    position, and returns how many it published.
    Both games. */
-/* match: optimize_for_size off keeps the record's member addresses in saved registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimize_for_size off keeps
+   the record's member addresses in saved registers.
+   Games: Both games.
+   Versions: Japanese. */
 s8 collect_unowned_flagged_item_positions(s32 room) {
     ItemPosition rec;
     s8 count = 0;

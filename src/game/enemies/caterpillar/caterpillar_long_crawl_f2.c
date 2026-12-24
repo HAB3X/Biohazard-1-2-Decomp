@@ -41,8 +41,10 @@
    the nearest node after a while, turns to its target once that has been before it for 30 frames, and gets some health
    back every three seconds.
    File 2 only. */
-/* match: turnStep is unsigned, as the constant for the other way shows, and is read as signed; `side` is narrowed again
-   for the second test. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: turnStep is unsigned, as the
+   constant for the other way shows, and is read as signed; `side` is narrowed again for the second test.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Caterpillar_CrawlFarAlongRoute(Thing *t) {
     CrawlState *s = (CrawlState *)t;
     s16 yaw;

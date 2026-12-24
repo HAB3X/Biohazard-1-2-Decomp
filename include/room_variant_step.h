@@ -75,7 +75,7 @@ s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Crow_ShowModelParts(Thing *t);
 void Char_RotatedDisplacement(DrawObjFull *o);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks);
 void apply_variant_e_deltas(DrawObjFull *o);
 void Crow_Update(Thing *actor);

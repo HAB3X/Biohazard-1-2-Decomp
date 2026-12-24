@@ -146,7 +146,8 @@ typedef enum {
 /* The row of the chance table D_007F1EB0 for how the player needs help: the dying row for 1, else the other.
    File 2 only. */
 static inline u8 HelpChanceRow(u8 how) {
-    /* match: enum arms compile to a branch; 1 and 0 would become a compare */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: enum arms compile to a
+       branch; 1 and 0 would become a compare */
     return how == 1 ? HELP_ROW_DYING : HELP_ROW_OTHER;
 }
 
@@ -552,8 +553,9 @@ void Partner_StepFrame(DrawObjFull *obj) {
     obj->ctrl.pressed = 0;
     obj->ctrl.prev[0] = 0;
     for (i = 0; i < 2; i++) {
-        /* match: the stick is reached from the object's start (i * 8 + the right stick's offset); from &ctrl.rmag the
-           register differs in one instruction. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the stick is reached
+           from the object's start (i * 8 + the right stick's offset); from &ctrl.rmag the register differs in one
+           instruction. */
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->mag = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->angle = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->x = 0;
@@ -842,7 +844,8 @@ void func_00822520(DrawObjFull *obj) {
         if ((u8)Char_FindItemSlot(obj, p->itemId) == 0) {
             p->item = -1;
         } else {
-            /* match: index first, then the array's offset (a real array member adds the offset to the index) */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: index first,
+               then the array's offset (a real array member adds the offset to the index) */
             FIELD((u8 *)(p->item + (s32)obj), u8, 0x10F4) = 0xFF;
         }
     }

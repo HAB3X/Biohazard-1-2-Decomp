@@ -28,9 +28,12 @@
 
    Games: File 2 only.
    Versions: Japanese. */
-/* match: the virus count is turned into a decimal number as an unsigned one. The caller (weapons.c) hands the item
-   number over as a byte; this function takes it as a full number and cuts it down itself. Both are needed for the
-   compiler to build the original code. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the virus count is turned
+   into a decimal number as an unsigned one. The caller (weapons.c) hands the item number over as a byte; this
+   function takes it as a full number and cuts it down itself. Both are needed for the compiler to build the original
+   code.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
     f32 health; /* the lead player's health as a share of full health (0 to 1) */
     u8 rank = CAPSULE_RANK_NONE; /* the answer: "do not choose it" until a case below says otherwise */
@@ -68,8 +71,9 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
 
 /* A partner takes an item.
 
-   What the player sees: the partner picks the item up. If its hands are full it first throws away one of its own items
-   that it values least; if it has nothing it may throw away, it leaves the item.
+   What the player sees: the partner picks the item up. If it has no free place it first gets rid of one of its own
+   items: the last one in its pockets that it gives a priority above 0 (and whose unk15 is 0 or less). That item is used
+   up: it is gone from the game, not dropped on the floor. If no item qualifies, it leaves the new one.
    When the game runs it: when the partner's thinking has decided to take an item.
    In: o, the partner; kind, the item's number; place, where the item lay (above 0), or 0 when it lay nowhere.
    Out: 1 when the item was taken, 0 when not.
@@ -80,8 +84,11 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
 
    Games: File 2 only.
    Versions: Japanese. */
-/* match: "room" and "extra" are kept as 16-bit numbers and added as such; with full-size numbers the compiler builds
-   different code. The extra pockets are numbered from 1, so pocket i is extraItems[i + 1]. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: "room" and "extra" are kept
+   as 16-bit numbers and added as such; with full-size numbers the compiler builds different code. The extra pockets
+   are numbered from 1, so pocket i is extraItems[i + 1].
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
     s8 how = 0; /* where the item will go: 0 nowhere, else the first pockets or Yoko's extra ones */
     s16 room; /* free places in the first pockets */
@@ -110,7 +117,8 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
                 from = TAKE_FROM_ITEMS;
             }
         }
-        /* Yoko: the same search through her extra pockets; a find there replaces the first. */
+        /* Yoko: the same search through four of her extra places (extraItems[1] to [4], as many as
+           CARRIED_ITEM_COUNT); a find there replaces the first. */
         if (o->character == CHARACTER_YOKO) {
             for (i = 0; i < CARRIED_ITEM_COUNT; i++) {
                 if (o->extraItems[i + 1] != 0 && ItemSlot_GetInfo(o->extraItems[i + 1])->unk15 <= 0 &&

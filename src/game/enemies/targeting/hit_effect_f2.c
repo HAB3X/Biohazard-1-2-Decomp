@@ -39,7 +39,8 @@ void Enemy_ShowHitEffect(Thing *t, u8 enemyType) {
     up[0] = 0.0f;
     up[1] = 1.0f;
     up[2] = 0.0f;
-    /* match: the cast keeps the compiler from saving the address of dir[1] across flmatInit. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the cast keeps the
+       compiler from saving the address of dir[1] across flmatInit. */
     ((f32 *)dir)[1] = 0.0f;
     Mat_MakeBasisZAxisZY(&m, dir, up);
 

@@ -1161,7 +1161,9 @@ void Thanatos_ChooseNext(ActorF2 *a) {
     *(Vec4F *)a->unkC8C = *(Vec4F *)D_007350EC[0][0];
     *(Vec4F *)a->sphere = *(Vec4F *)a->unkC8C;
     *(Vec4F *)a->prevSphere = *(Vec4F *)a->sphere;
-    if ((u8)func_006D4B20(a) != 0) { /* match: the empty test leaves the original's `andi v1,v0,0xff` */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the empty test leaves the
+       original's `andi v1,v0,0xff`. */
+    if ((u8)func_006D4B20(a) != 0) {
         return;
     }
 }
@@ -1198,7 +1200,8 @@ void func_006D6CC0(void) {
    File 2 only. */
 static void Enemy60_UnusedStepRead(ActorF2 *a) {
     if (a->target != NULL) {
-        /* match: a switch on the step whose one case returns: only the step's load is left */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the step
+           whose one case returns: only the step's load is left */
         switch (a->act[2]) {
         case 0:
             return;

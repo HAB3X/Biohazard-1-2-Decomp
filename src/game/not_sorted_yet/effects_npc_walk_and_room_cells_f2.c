@@ -90,8 +90,10 @@ void func_00548520(void *owner, void *fx, s32 a, s32 b, s32 c);
 void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
 
-/* match: Identity_U32 is an identity inline; it makes the model pointer load after the node shift.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_U32 is an identity
+   inline; it makes the model pointer load after the node shift. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline u32 Identity_U32(u32 v) {
     return v;
 }

@@ -134,7 +134,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `MaskedBits` | Returns the bits of "set" that are also in "mask". match: the AND through a helper loads the table word and the bit in the original's order |
+| `MaskedBits` | Returns the bits of "set" that are also in "mask". Written this way so it rebuilds the original exactly; the game plays the same |
 | `RegisLicker_CollapseStep` | Down, step 0: the Regis Licker collapses |
 | `RegisLicker_Update` | Runs the Regis Licker for one frame |
 | `RegisLicker_FallToFloorStep` | Down, step 0 (the other way of dying): the Regis Licker falls from where it hangs |

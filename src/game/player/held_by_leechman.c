@@ -71,8 +71,8 @@ void Char_HeldByLeechman(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -220,7 +220,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
     case 50:
         o->status |= VER(0x120, 0x140);
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         start_step(o, 4, 6);
         o->status |= VER(0x1000, 0x400000);
         Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */

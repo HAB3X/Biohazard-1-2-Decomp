@@ -69,7 +69,8 @@ void construct_positioned_dual_pool_transient(Thing *t, f32 *pos) {
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
-        /* match: the group is read through two forms; one form for both is loaded only once */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the group is read
+           through two forms; one form for both is loaded only once */
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, ((GroupView *)t)->group, 0);
         *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, t->floorSubKind);
     }

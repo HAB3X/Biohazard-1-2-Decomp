@@ -49,7 +49,9 @@ void TimerRunningBit_Clear(s32 n) {
 
    When the game runs it: the main program asks when it loads a room's speech.
    In: nothing.
-   Out: the variant's number, or -1 when the room script has no such table or the row asked for is past its end.
+   Out: the variant's number, or -1 when the room script has no such table or the row asked for is more than one past
+   its end. @bug (in the original game): the test is n < i, so the row just past the last one (the -1 end mark) gets
+   through and is read from offset -1.
 
    How it works: the room script's header holds a table (entry 0x18) of rows; -1 ends it. The world state says which row
    is in use (speechRow). The row has one byte for each room.
@@ -58,7 +60,7 @@ void TimerRunningBit_Clear(s32 n) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 lookup_scene_auxiliary_resource_index(void) {
+s32 Room_GetSpeechVariant(void) {
     u8 i; /* the row in use */
     u8 *script = gOptions.script; /* the room script */
     s32 n; /* how many rows the table has */
@@ -72,7 +74,7 @@ s32 lookup_scene_auxiliary_resource_index(void) {
     for (n = 0; table[n] != -1; n++) {
     }
     i = gWorldState.speechRow; /* the row the world state says is in use */
-    /* A row past the end: no variant. */
+    /* A row more than one past the end: no variant (the end mark itself gets through; see @bug above). */
     if (n < i) {
         return -1;
     }

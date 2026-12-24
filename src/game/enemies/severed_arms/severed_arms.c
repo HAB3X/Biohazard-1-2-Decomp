@@ -364,8 +364,8 @@ s32 Enemy_TakeCachedTarget(Thing *t);
    Versions: Japanese. */
 void SeveredArms_ReachUntilTouch(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-    /* The arms touched someone (answer 1) and can take them as their target: note which side they are on (0 or 1) and
-       start the grab (step 1). */
+    /* The arms touched someone (the answer 1: the animation has ended) and can take them as their target: note which
+       side they are on (0 or 1) and start the grab (step 1). */
     if (t->grabAnswer == 1) {
         if (Enemy_TakeCandidateTarget(t) != 0) {
             if (t->hitWhere == 0) {

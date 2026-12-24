@@ -19,7 +19,8 @@ extern Obj250L *gRoomModelList;
 
 /* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
    and sounds 0x82, a step later it writes the matrix back and ends. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off. */
 /* Follows an actor of the effect's kind and, every 30 frames while the actor is below height -199, plays one of two
    sounds at its position; ends when no such actor exists.
    File 1 only. */

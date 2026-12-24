@@ -412,8 +412,10 @@ s32 Licker_PickResponseAction(Thing *t) {
 /* Picks the variant of a step (act[3]): at random, by the side its target is on, or 2 in action 3 step 0 after one
    of six motions.
    Both games. */
-/* match: the action-two and action-three seeds end in `return`, which makes the original's jump to the end (and its
-   kept action byte). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the action-two and
+   action-three seeds end in `return`, which makes the original's jump to the end (and its kept action byte).
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_PickStepVariant(Thing *t) {
     if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION) {
         switch (t->act[1]) {

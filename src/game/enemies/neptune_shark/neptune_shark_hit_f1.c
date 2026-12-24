@@ -85,8 +85,9 @@ void Neptune_Flinch(Thing *t) {
             motion = 0xD;
             break;
         }
-        /* match: one argument more than the function takes, as in the original */
-        start_motion_and_activate_banks(t, motion, 0xA, 0, 0.0f);
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: one argument more
+           than the function takes, as in the original */
+        Neptune_StartMotion(t, motion, 0xA, 0, 0.0f);
         break;
     case 1:
         /* Piece 1: play the flinch to its end. */
@@ -224,12 +225,12 @@ void Neptune_DieAndFloat(Thing *t) {
         gEnemySets[t->set].hp = -1; /* the room's record: dead */
         t->timer0 = 50;
         t->shadowDef = NULL;
-        start_motion_and_activate_banks(t, 14, 10, 0, 0.0f);
+        Neptune_StartMotion(t, 14, 10, 0, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, D_00239D14) != 0) {
             t->act[2] = 99;
-            start_motion_and_activate_banks(t, 15, 10, 0, 0.0f);
+            Neptune_StartMotion(t, 15, 10, 0, 0.0f);
         }
         break;
     default:

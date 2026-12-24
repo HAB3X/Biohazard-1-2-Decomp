@@ -18,7 +18,8 @@
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);        /* vector add: out = a + b (SUBMAIN.BIN) */
 void Vec3_Sub();    /* vector subtract: out = to - from (SUBMAIN.BIN) */
 
-/* Clears n bytes (the game's inline loop). match: the NULL test and the do-while are the original's. */
+/* Clears n bytes (the game's inline loop). Written this way so it rebuilds the original exactly; the game plays the
+   same. match: the NULL test and the do-while are the original's. */
 #define CLEAR(p, n)                                                                         \
     {                                                                                       \
         u8 *q_ = (u8 *)(p);                                                                 \
@@ -33,9 +34,11 @@ void Vec3_Sub();    /* vector subtract: out = to - from (SUBMAIN.BIN) */
 /* Gives a point of actor o's shape in the room: `offset1` taken from bone `bone1`, `offset2` from bone `bone2`, or
    halfway between the two when both bones are used (then also moved by how far o moved this frame). With only one bone
    it is that one's point; with neither (NO_BONE both) it is o's own position.
-   match: the model's bone table (at 0x820) is read through integer casts and the points are copied as `*&point`, which
-   gives the original's operand order; the clear is the game's inline loop, with its NULL test (CLEAR).
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the model's bone table (at
+   0x820) is read through integer casts and the points are copied as `*&point`, which gives the original's operand
+   order; the clear is the game's inline loop, with its NULL test (CLEAR). Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1, f32 *offset2) {
     Vec3 point1;
     Vec3 point2;
@@ -72,8 +75,10 @@ void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1,
 
 /* Builds actor o's hit shape from its shadow definition (a sphere, or a capsule between two points), moved by how far
    registered actor i was pushed this frame. Does nothing for an actor without a shadow definition.
-   match: the push is read as gHitPushes[(s16)i], the index cast the original has.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the push is read as
+   gHitPushes[(s16)i], the index cast the original has. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void build_hit_shape(DrawObjFull *o, HitShape *shape, s16 i) {
     ShadowDef *def = (ShadowDef *)o->shadowDef;
 
@@ -123,8 +128,10 @@ void set_shadow_from_hit_shape(DrawObjFull *o, HitShape *shape) {
 
 /* Puts actor o's blob shadow where its shadow definition says, without building the hit shape: under the point for a
    sphere (no length, no turn), or as set_shadow_from_hit_shape does for a capsule. Does nothing for a NULL actor or an
-   actor without a shadow definition. match: the NULL test and the `else return` shape are the original's.
-   Both games. */
+   actor without a shadow definition. Written this way so it rebuilds the original exactly; the game plays the same.
+   match: the NULL test and the `else return` shape are the original's. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void set_shadow_from_shadow_def(DrawObjFull *o) {
     f32 point[4];
     f32 end1[4];

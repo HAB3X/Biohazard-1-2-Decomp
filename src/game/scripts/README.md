@@ -309,6 +309,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
+| `Script_ClaimRequestOrRelease` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `script_op_condition_predicate_nonzero` | Script condition: skips the following block unless we hold a timed claim slot (or when we do, with args[1] 0); returns 2 when it skips |
 | `script_op_condition_predicate_equals_one` | Script condition: skips the following block unless a timed claim slot's state is 1, neither ours (0) nor marked in gClaimTimes (2), or when it is, with args[1] ... |
 | `script_op_set_type_one_packed_parameter` | Script command: sets a packed parameter on every kind 1 zone record with the given id; returns 0 |
@@ -560,6 +561,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | Function | What it does |
 |---|---|
 | `Equal` | Whether a equals b |
+| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `func_0066D4F0` | Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values; returns 0 |
 | `func_0066D590` | Script command: finds the live kind 0x80 node with the given key and sets its mode to 2 with three values; returns 0 |
 | `Scr_BookStartPoint` | Script command: books start point args[8] for player args[0] (4: ours) |
@@ -577,6 +579,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
+| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `func_006D4B20` | Returns 1 when the enemy is ours to run (Enemy_IsRunHere); otherwise puts it in action 5 with a random wait from D_24A2F8 (over gFrameStep) and returns 0 |
 | `Enemy_StepReturnToPost` | The same steps as Enemy_SlideToSavedPos20 with motions 4 and 3; the halfword at 0xBD2 chooses between two motion routines |
 | `func_006D9760` | When the player record named by the first value is in use and its byte 0xBB4 is set, clears its fields at 0x10C4 and 0x10C8 and runs two reset calls |
@@ -622,8 +625,8 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 | `Script_IfFlagMain` | Script "if": goes on only when flag n of the world's flags is as asked |
 | `script_op_condition_byte_index_flag_bank` | Script "if": the same test as Script_IfFlagMain above, on flag bank 3, and with the flag's number cut to one byte (0 to 255) |
 | `Script_ClearRowBit` | Script command: switches off one bit of a room's sixth number in the world state |
-| `script_op_enable_typed_linked_records` | Script command: arms trigger zones |
-| `script_op_disable_typed_linked_records` | Script command: disarms trigger zones |
+| `Script_ArmZones` | Room script command: arms trigger zones (the spots on the floor that set something off when a character steps on them) |
+| `Script_DisarmZones` | Script_DisarmZones: room script command, disable typed linked records |
 | `script_op_add_counter_four` | Script command: adds a number to one of the script's counters |
 | `script_op_subtract_counter_four` | Script command: takes a number away from one of the script's counters |
 | `script_op_set_zone_value` | Script command: gives a value to the kind-0 trigger zones with one id |
@@ -675,6 +678,7 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
 | Function | What it does |
 |---|---|
+| `WaitIsOver` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `interpret_context_filtered_room_script` | Runs script thread t until it sleeps or ends, skipping the instructions that are not for the player the script is running as; an if-block that is skipped is ... |
 | `query_first_context_selected_script_flag` | Tests script flag n in the current script context |
 | `script_op_e3_condition_first_context` | Op 0xE3 online: if this player's event flag args[0] is args[1] |

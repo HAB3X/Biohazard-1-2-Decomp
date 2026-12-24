@@ -19,7 +19,8 @@
 s8 Grid_GetParameter4(u8 type, s32 a);
 s32 Grid_ClassifyPush(s32 id, Actor *o);
 
-/* match: macros, not functions: the original writes both endings out at each use */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: macros, not functions: the
+   original writes both endings out at each use */
 /* Lets go of the room object the actor pushes: back to the first action with the stop motion. */
 #define RELEASE_GRID_SLOT(o)                    \
     do {                                          \

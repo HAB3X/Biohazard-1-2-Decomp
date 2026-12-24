@@ -10,9 +10,9 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [flags_and_messages/](flags_and_messages) | Event flags, and asking for a line of text | 36 |
+| [flags_and_messages/](flags_and_messages) | Event flags, and asking for a line of text | 38 |
 | [game_setup/](game_setup) | Starting a game, loading and releasing models, messages | 68 |
-| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 27 |
+| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 29 |
 | [room_change/](room_change) | Changing rooms, and the results screen | 71 |
 
 ## Files here

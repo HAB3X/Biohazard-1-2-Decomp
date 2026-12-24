@@ -46,7 +46,9 @@ enum {
 u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     u8 r;
     u8 kindFirst;
-    u8 kindSecond = 0;      /* match: set here though both uses set it first */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: set here though both uses
+       set it first. */
+    u8 kindSecond = 0;
     u8 countFirst;
     u8 countSecond;
     u8 weaponFirst;

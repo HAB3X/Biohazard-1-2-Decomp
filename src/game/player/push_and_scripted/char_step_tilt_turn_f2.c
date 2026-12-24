@@ -81,7 +81,7 @@ void Char_StepTiltTurnF2(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        o->unk92 += -0x8000;
+        o->rot[1] += -0x8000;
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)D_0071E078);

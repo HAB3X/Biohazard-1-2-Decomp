@@ -39,12 +39,13 @@ s16 S16_ClampAbs(s16 v, s16 limit);
 s32 Enemy_PickTarget(ActorD *a, s32 range);
 void Enemy_UpdateTargetRelation(ActorD *t, void *target);
 void Char_RotatedDisplacement(ActorD *a);
-/* match: no prototype, because the callers pass two or three arguments. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype, because the
+   callers pass two or three arguments. */
 void Enemy30_SetStepTimers();
 s32 Enemy30_OnHit(ActorD *a);
 void Enemy30_HideInFlaggedRooms(ActorD *a);
-/* match: no prototype; Enemy_FollowPendingTargetF2 (d_more2.c) passes two arguments, Enemy_StepHiddenReturn one.
-   */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype;
+   Enemy_FollowPendingTargetF2 (common_update_f2.c) passes two arguments, Enemy_StepHiddenReturn one. */
 void Enemy_ForgetTargets();
 void set_action_and_step_keeping_previous(ActorD *a, s32 act, s32 step);
 void Actor_SetTrackRestartMarks(ActorF2 *o);

@@ -61,8 +61,11 @@ static inline f32 AngleRad(s16 a) {
    toward it or (4-6) away; kind 3 by the player's position, in the player's room. File 2's kind 7 walks
    straight to the player. 0 when it starts walking (step 2), 1 when there is no way or it is there.
    Both games. */
-/* match: the point is zeroed through the array and the enemy's place added through its struct view (as the copies
-   below use); with one view for both, the compiler keeps the addresses of at[1] and at[2]. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the point is zeroed through
+   the array and the enemy's place added through its struct view (as the copies below use); with one view for both,
+   the compiler keeps the addresses of at[1] and at[2].
+   Games: Both games.
+   Versions: Japanese. */
 s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
     DrawObjFull *t = obj->watched;
     f32 at[3];

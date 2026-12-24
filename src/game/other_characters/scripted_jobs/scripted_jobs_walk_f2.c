@@ -143,7 +143,8 @@ s32 refresh_script_target_cooldown_8(Npc *n) {
             } else {
                 p = n->found->kind + 1;
             }
-            /* match: reading unk1021[1] by name here comes out 1 instruction shorter. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: reading
+               unk1021[1] by name here comes out 1 instruction shorter. */
             if (p != *(u8 *)((s32)n + 0x103E)) {
                 n->unk1021[1] = p;
                 Npc_QueueTransitionMessage(n, 3);

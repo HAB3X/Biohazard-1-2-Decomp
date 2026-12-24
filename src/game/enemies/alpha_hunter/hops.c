@@ -11,7 +11,9 @@
 #include "game_enemies_alpha_hunter_decls.h"
 #include "enums/act_alpha_hunter.h"
 
-void AlphaHunter_CountDownCooldowns(Thing *t); /* match: the original passes the hunter, which it does not read */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes the hunter,
+   which it does not read. */
+void AlphaHunter_CountDownCooldowns(Thing *t);
 void Enemy_RunKnockbacks();
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Zone_Trigger(f32 r, f32 *pos, Thing *o, s32 mask);
@@ -67,7 +69,7 @@ void AlphaHunter_Update(Thing *t) {
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t);
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006DAE10, gHunterWork);
 #ifdef VERSION_F2
     AlphaHunter_ApplyAimTurns((ActorD *)t);
@@ -89,7 +91,10 @@ void AlphaHunter_Update(Thing *t) {
    entrance (unkC2B) when it has one, and otherwise starts moving with fresh step timers and tells the others.
    File 1 only. */
 #ifndef VERSION_F2
-/* match: the room test reads the enemy set rows as bytes, as gEnemySetsDead does. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the room test reads the
+   enemy set rows as bytes, as gEnemySetsDead does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */

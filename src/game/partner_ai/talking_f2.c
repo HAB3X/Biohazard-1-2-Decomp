@@ -168,9 +168,11 @@ AdLibEntry gAdLibEntries[20] = {
    raised by 30% when the lead player is in danger and lowered by 30% when the partner is. The once-a-room kind fails at
    once when the partner has already failed in this room, ignores danger, and marks the room when it fails.
    File 2 only. */
-/* match: the results go through `hit`, and the zero-chance branch assigns it, as below; with direct returns the
-   compiler builds different branches. The chance is read by summing the offsets in this order (the table is 8 by 4 by
-   3). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the results go through
+   `hit`, and the zero-chance branch assigns it, as below; with direct returns the compiler builds different
+   branches. The chance is read by summing the offsets in this order (the table is 8 by 4 by 3).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Partner_RollObeyAdLib(DrawObjFull *o, DrawObjFull *other, s32 kind) {
     f32 chance = ((s8 *)gObeyPercent)[other->character * 12 + kind * 3 + o->inDanger];
     s32 percent;
@@ -304,7 +306,10 @@ void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
    @bug: when the third roll succeeds and the list has no third ad-lib, the first ad-lib is called again instead of
    keeping the second.
    File 2 only. */
-/* match: the chance is read by summing the offsets in this order, and the first ad-lib is read inside the condition. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the chance is read by
+   summing the offsets in this order, and the first ad-lib is read inside the condition.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Partner_QueueAdLibEntry(DrawObjFull *obj, s32 id) {
     /* The character's own members for these bytes (unk1099, unk109A, unk109C) are wider than what File 2 stores here
        (one byte at 0x10BE, two-byte numbers at 0x10C0 and 0x10C2), so the overlay RemarkOrder is used until the

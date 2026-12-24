@@ -28,7 +28,7 @@
 
 extern DrawObjFull *gNpcList;     /* the NPCs in use */
 
-s32 Char_HasItemMatchingSelector(DrawObjFull *o, s8 sel);
+s32 Char_HasItemOfSort(DrawObjFull *o, s8 sel);
 extern u8 gCharacterCount;
 extern DrawObjFull *gEnemyList;
 
@@ -75,8 +75,10 @@ s32 condition_compare_actor_unsigned_d16(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Compares entry c->arg of the halfwords at 0xD18 of an actor with the condition's value, by the condition's operator.
-   match: the field is read into a named local for == and !=, which gives the original's xor operand order.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the field is read into a
+   named local for == and !=, which gives the original's xor operand order. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 condition_compare_indexed_actor_d18(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0: {
@@ -104,7 +106,10 @@ s32 condition_compare_indexed_actor_d18(TalkCond *c, DrawObjFull *p) {
 
 /* Talk condition: compares the number of other characters in our player's room with the condition's value.
    File 1 only. */
-/* match: the local player index is the left operand of the kind test (`me != p->kind`). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the local player index is
+   the left operand of the kind test (`me != p->kind`).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 condition_count_others_in_room(TalkCond *c) {
     u8 n = 0;
     u8 i;
@@ -468,9 +473,10 @@ s32 condition_compare_active_enabled_linked(TalkCond *c) {
 }
 
 /* Compares byte c->arg of those at 0xFB0 of an actor with the condition's value, by the condition's operator.
-   match: the index is added first (integer address arithmetic), and the field is read into a named local for == and
-   !=
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the index is added first
+   (integer address arithmetic), and the field is read into a named local for == and != Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 condition_compare_indexed_actor_fb0_byte(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0: {
@@ -497,8 +503,10 @@ s32 condition_compare_indexed_actor_fb0_byte(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Compares entry c->arg of the words at 0xD34 of an actor with the condition's value, by the condition's operator.
-   match: the field is read into a named local for == and !=, which gives the original's xor operand order.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the field is read into a
+   named local for == and !=, which gives the original's xor operand order. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 condition_compare_indexed_actor_d34(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0: {
@@ -525,8 +533,10 @@ s32 condition_compare_indexed_actor_d34(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Compares entry c->arg of the words at 0xD54 of an actor with the condition's value, by the condition's operator.
-   match: the field is read into a named local for == and !=, which gives the original's xor operand order.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the field is read into a
+   named local for == and !=, which gives the original's xor operand order. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 condition_compare_indexed_actor_d54(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0: {
@@ -554,19 +564,21 @@ s32 condition_compare_indexed_actor_d54(TalkCond *c, DrawObjFull *p) {
 
 /* Tests whether the actor holds an item of kind c->arg: val 0 asks for none, any other value for one; operator 1
    negates it.
-   match: one exit through a result variable (the original has no copy of the epilogue in the branches)
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: one exit through a result
+   variable (the original has no copy of the epilogue in the branches) Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 condition_compare_inventory_selector(TalkCond *c, DrawObjFull *p) {
     s32 r;
 
     if (c->val == 0) {
-        if (Char_HasItemMatchingSelector(p, (s8)c->arg) == 0) {
+        if (Char_HasItemOfSort(p, (s8)c->arg) == 0) {
             r = c->not == 0;
         } else {
             r = c->not == 1;
         }
     } else {
-        if (Char_HasItemMatchingSelector(p, (s8)c->arg) != 0) {
+        if (Char_HasItemOfSort(p, (s8)c->arg) != 0) {
             r = c->not == 0;
         } else {
             r = c->not == 1;
@@ -587,16 +599,17 @@ s32 condition_compare_actor_d33_to_word(TalkCond *c, DrawObjFull *p) {
 
 /* 1 when the actor's health band and flags packed into one code, with 0x40 for holding an item of kinds 2 to 4, are the
    condition's value.
-   match: each predicate result is extended to s8 before it is or-ed into an s32 (the original's dsll32/dsra32 per
-   call)
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: each predicate result is
+   extended to s8 before it is or-ed into an s32 (the original's dsll32/dsra32 per call) File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 condition_compare_actor_packed_status(TalkCond *c, DrawObjFull *p) {
     s32 r;
     s32 held;
 
-    held = (s8)Char_HasItemMatchingSelector(p, 2);
-    held |= (s8)Char_HasItemMatchingSelector(p, 3);
-    held |= (s8)Char_HasItemMatchingSelector(p, 4);
+    held = (s8)Char_HasItemOfSort(p, 2);
+    held |= (s8)Char_HasItemOfSort(p, 3);
+    held |= (s8)Char_HasItemOfSort(p, 4);
     r = pack_health_band_by_counter_300_700(p);
     if (held) {
         r |= 0x40;
@@ -613,9 +626,9 @@ s32 condition_compare_actor_packed_bit(TalkCond *c, DrawObjFull *p) {
     s32 r;
     s32 held;
 
-    held = (s8)Char_HasItemMatchingSelector(p, 2);
-    held |= (s8)Char_HasItemMatchingSelector(p, 3);
-    held |= (s8)Char_HasItemMatchingSelector(p, 4);
+    held = (s8)Char_HasItemOfSort(p, 2);
+    held |= (s8)Char_HasItemOfSort(p, 3);
+    held |= (s8)Char_HasItemOfSort(p, 4);
     r = pack_actor_health_d14_and_hundred(p);
     if (held) {
         r |= 0x40;
@@ -632,9 +645,9 @@ s32 condition_compare_actor_bit(TalkCond *c, DrawObjFull *p) {
     s32 r;
     s32 held;
 
-    held = (s8)Char_HasItemMatchingSelector(p, 2);
-    held |= (s8)Char_HasItemMatchingSelector(p, 3);
-    held |= (s8)Char_HasItemMatchingSelector(p, 4);
+    held = (s8)Char_HasItemOfSort(p, 2);
+    held |= (s8)Char_HasItemOfSort(p, 3);
+    held |= (s8)Char_HasItemOfSort(p, 4);
     r = pack_actor_health_d14_hundred(p);
     if (held) {
         r |= 0x40;
@@ -651,9 +664,9 @@ s32 condition_health_and_held_bit_equals(TalkCond *c, DrawObjFull *p) {
     s32 r;
     s32 held;
 
-    held = (s8)Char_HasItemMatchingSelector(p, 2);
-    held |= (s8)Char_HasItemMatchingSelector(p, 3);
-    held |= (s8)Char_HasItemMatchingSelector(p, 4);
+    held = (s8)Char_HasItemOfSort(p, 2);
+    held |= (s8)Char_HasItemOfSort(p, 3);
+    held |= (s8)Char_HasItemOfSort(p, 4);
     r = pack_actor_health_hundred(p);
     if (held) {
         r |= 0x40;

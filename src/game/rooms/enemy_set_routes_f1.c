@@ -68,7 +68,8 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
                                                                                 gWorldState.roomVariant[rec->room],
                                                                                 rec->params[9]);
             if (r != NULL) {
-                /* match: p1 and p2 keep the nodes' addresses in registers; node[1] and node[2] do not. */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: p1 and p2
+                   keep the nodes' addresses in registers; node[1] and node[2] do not. */
                 p2 = &node[2];
                 p1 = &node[1];
                 pos[0] = r->pos[0];
@@ -127,7 +128,8 @@ s32 poll_enemy_set_two_way_door(EnemySet *rec, EnemySetRouteWork *place, s8 to) 
         return 0;
     }
     if (--place->wait <= 0) {
-        /* match: the value is cut to 16 bits once, as the original does, before it goes to both calls. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the value is cut to
+           16 bits once, as the original does, before it goes to both calls. */
         aux = (s16)get_enemy_type_route_value(rec);
         place->wait = EnemySet_RouteWaitValue(rec);
         Switch_HoldCounter(rec->room, edgeBack, aux);

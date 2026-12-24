@@ -23,8 +23,10 @@
    another one after a while, 2 at the room's point, 4 at a place or a character for a number of frames, 5 by the left
    stick, 6 at this machine's player. A hurt or held character's head goes back (mode 0), and motion 0x6B of a player
    puts it straight at once.
-   match: the head's three turns are one struct; as three variables they take the registers of o and the bones.
-   File 2 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the head's three turns are
+   one struct; as three variables they take the registers of o and the bones. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     f32 m[4][4];
     s16 ang[3];
@@ -159,7 +161,7 @@ turn:
             d.z = to.z - eye.z;
             dir = Geom_HeadingTo(&eye.x, &to.x);
             dist = flvecCalcLength(&d.x);
-            a = flAbs((s16)((s16)dir - o->unk92));
+            a = flAbs((s16)((s16)dir - o->rot[1]));
             if (a > flAbs(16384.0f)) {
                 o->lookTime = 0;
                 o->lookWait = 0;
@@ -230,7 +232,7 @@ turn:
         Actor_GetPartPosition(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] = ang[1] - o->unk92;
+        ang[1] = ang[1] - o->rot[1];
         o->lookMode = 2;
         break;
     case 4:
@@ -300,7 +302,7 @@ turn:
         Actor_GetPartPosition(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] = ang[1] - o->unk92;
+        ang[1] = ang[1] - o->rot[1];
         if (o->lookMode != 6) {
             o->lookTime = 10;
         }

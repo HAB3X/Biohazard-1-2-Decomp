@@ -104,7 +104,7 @@ Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
             continue;
         }
         if (mode != 1) {
-            if (!(flAbs((s16)(rel[list[i]].angle - o->unk92)) <= flAbs(half))) {
+            if (!(flAbs((s16)(rel[list[i]].angle - o->rot[1])) <= flAbs(half))) {
                 continue;
             }
         } else {
@@ -114,7 +114,7 @@ Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
             } else {
                 to = *(Vec3 *)t->pos;
             }
-            if (!(flAbs((s16)((s16)Geom_HeadingTo(&eye.x, &to.x) - o->unk92)) <= flAbs(half))) {
+            if (!(flAbs((s16)((s16)Geom_HeadingTo(&eye.x, &to.x) - o->rot[1])) <= flAbs(half))) {
                 continue;
             }
         }
@@ -137,7 +137,7 @@ void Char_RotatedDisplacement(DrawObjFull *o) {
     f32 s[16];
 
     flmatInit(m);
-    Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
+    Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)m);
     if (!(o->moveFlags & 8)) {
         flmatMakeScale(s, o->scale[0], 1.0f, o->scale[2]);
         flmatMul2(m, s);
@@ -163,12 +163,12 @@ void Char_UpdateMatrix(DrawObjFull *o) {
 
     flmatInit(m);
     flmatInit(r);
-    Mtx_SetAngles(0, o->unk92, 0, (Mat44 *)r);
+    Mtx_SetAngles(0, o->rot[1], 0, (Mat44 *)r);
     z[2] = 1.0f;
     z[0] = 0.0f;
     z[1] = 0.0f;
     flvecApplyMat33((f32 *)&o->unkA8, z, r);
-    Mtx_RotAngles(o->unk90, o->unk92, o->unk94, m);
+    Mtx_RotAngles(o->unk90, o->rot[1], o->unk94, m);
     flvecApplyMat33(d, o->pushLocal, m);
     o->pos[0] += d[0] + o->pushWorld[0];
     o->pos[1] += d[1] + o->pushWorld[1];
@@ -222,10 +222,10 @@ s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how) {
 
     switch (how) {
     case 0:
-        return (u16)(s16)(p->unk92 - o->unk92 + 0x4000) < 0x8001;
+        return (u16)(s16)(p->rot[1] - o->rot[1] + 0x4000) < 0x8001;
     case 1:
         get_angles_between_characters(o, p, ang);
-        return (u16)(ang[1] - o->unk92 + 0x4000) < 0x8001;
+        return (u16)(ang[1] - o->rot[1] + 0x4000) < 0x8001;
     }
 }
 

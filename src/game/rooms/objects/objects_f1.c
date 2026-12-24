@@ -103,7 +103,8 @@ void Grid_BuildFootprintQuad(QuadObject *obj, MapPoint *out) {
     sx = 50.0f * obj->halfWidth;
     sz = 50.0f * obj->halfDepth;
     Grid_GetPos(pos, obj);
-    /* match: the loop keeps the addresses of offset[1], offset[2] and pos[2] in registers. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop keeps the
+       addresses of offset[1], offset[2] and pos[2] in registers. */
     for (i = 0, offY = &offset[1], offZ = &offset[2], posZ = &pos[2]; i < 4; i++) {
         Mtx_SetAngles(0, obj->heading << 14, 0, (Mat44 *)rot);
         offset[0] = sx * unit.p[i].x;

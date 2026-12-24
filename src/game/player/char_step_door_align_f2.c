@@ -52,8 +52,9 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
@@ -82,7 +83,7 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
         case 0x33:
             Char_StartMotion(o, 0x205B, 0.0f, VER(6.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f));
             *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-            *(s16 *)o->unkC4E = o->unk92;
+            *(s16 *)o->unkC4E = o->rot[1];
             v->alignFrames = gOptions.halfRate ? 0xA : 0x14;
             break;
         case 0x5D: /* File 2 does not turn round here and has no 0x64 */
@@ -98,13 +99,13 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
                 n = frames;
                 v->alignFrames--;
                 interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, n - v->alignFrames, n);
-                Angle_Ease(&o->unk92, (s16 *)o->unkC4E, &o->moveHeading, n - v->alignFrames, n);
+                Angle_Ease(&o->rot[1], (s16 *)o->unkC4E, &o->moveHeading, n - v->alignFrames, n);
                 o->unk4E4[0] = 0;
                 o->unk4E4[1] = 0;
                 o->unk4E4[2] = 0;
                 if (v->alignFrames == 0) {
                     *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
-                    o->unk92 = o->moveHeading;
+                    o->rot[1] = o->moveHeading;
                 }
             }
             if (Actor_AdvanceMotionTracks(o, 1.0f)) {
@@ -121,7 +122,7 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
         /* File 2 turns round only here, for 0x5D, and starts motion 0x205F. */
         switch (o->act[1]) {
         case 0x5D:
-            o->unk92 += -0x8000;
+            o->rot[1] += -0x8000;
             /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotion(o, 0x205F, 0.0f, 0.0f);

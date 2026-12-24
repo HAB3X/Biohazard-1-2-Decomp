@@ -48,7 +48,8 @@
 #include "game_not_sorted_yet_types.h"
 
 /* An effect's part lists (Obj250L.partIds and parts).
-   match: both are reached through one pointer; the members themselves are each addressed from the effect. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: both are reached through one
+   pointer; the members themselves are each addressed from the effect. */
 
 typedef struct {
     u8 pad0[0x34];
@@ -159,8 +160,10 @@ void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 s
 /* Shows up to two text lines of the given message at fixed screen positions. */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode);
 
-/* match: the original builds the "no tags left" test as a value before branching on it.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original builds the "no
+   tags left" test as a value before branching on it. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 NoTagsLeft(s32 tags) {
     return !(tags != 0);
 }
@@ -364,7 +367,10 @@ void tick_effect_fade_after_delay(Obj250L *p) {
 
 /* As func_005426E0, staying where it is and turning each part by the effect's unk9C.
    File 1 only. */
-/* match: s32 local for the s16 part id (loaded before the part pointer), declaration order from perm2. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: s32 local for the s16 part
+   id (loaded before the part pointer), declaration order from perm2.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_TurnParts(Obj250L *e) {
     PartTab *t;
     s32 id;
@@ -399,7 +405,8 @@ static s32 optional_handler_zero_stub_b(void *a, void *b) {
 }
 
 /* Runs the optional handler stub chosen by y (0: a, 1: b) when x is 0; both stubs do nothing and return 0.
-   match: the stubs are static and take the two pointers,
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the stubs are static and take
+   the two pointers,
            so the dispatcher keeps them live and masks y in its own register.
    File 1 only. */
 s32 dispatch_optional_zero_stubs(void *a, void *b, u8 x, u8 y) {
@@ -574,7 +581,8 @@ void patch_selected_color_markup(s32 msg, s32 sel, s32 tags) {
     s8 *p;
 
     if (table->offset != 0) {
-        /* match: built in two steps for the original's operand order. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: built in two steps
+           for the original's operand order. */
         e = (PackEntry *)(msg * sizeof(PackEntry));
         e = (PackEntry *)((s32)e + (s32)table);
         if (e->count != 0) {
@@ -640,7 +648,8 @@ void RoomLight_StartEffect(s32 i) {
     if (l->flags & 0x10) {
         p->unk23A = 0x10;
     }
-    /* match: the original sets the flag through its address, formed before the test. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original sets the
+       flag through its address, formed before the test. */
     blink = (u8 *)&p->blink;
     *blink = 0;
     if (l->flags & 8) {
@@ -756,7 +765,8 @@ void Room_StartColourEffects(void) {
     }
 }
 
-/* match: built at optimization level 4 (5 of 288 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 (5 of 288 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -1013,7 +1023,7 @@ void Char_RecoverFromGrab(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x25; /* what others see it doing: number 0x25 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
@@ -1093,7 +1103,10 @@ void update_camera_adjusted_effect(Obj250L *p) {
 /* Shows a weapon's object at step 0; at step 1 plays the weapon's sound, or when a hit is recorded (0x116 to 0x11A)
    clears its mark and sets bit 0 of 0x115.
    Both games. */
-/* match: the byte store at +0x116 goes through an integer address (a repeated FIELD() makes an address register). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the byte store at +0x116
+   goes through an integer address (a repeated FIELD() makes an address register).
+   Games: Both games.
+   Versions: Japanese. */
 void Weapon_StepShowAndHit(DrawObjFull *o) {
     s8 w = ItemSlot_GetWeapon(o->kind);
 
@@ -1207,7 +1220,10 @@ void func_0055F560(Thing *t) {
    (with a message for our player) when somebody else has it. File 1 shows message args[4] when args[0] is 10, File 2
    shows message args[3] unless it is -1.
    Both games. */
-/* match: the claim slot is read into a local before the first test (the original loads it in the branch delay slot). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the claim slot is read into
+   a local before the first test (the original loads it in the branch delay slot).
+   Games: Both games.
+   Versions: Japanese. */
 void InteractionJob_ClaimItemSlot(Job *job, DrawObjFull *o) {
     s32 slot = job->args[2];
 
@@ -1257,8 +1273,9 @@ void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode) {
     s32 n;
 
     if (((PackEntry *)(gMsgPack[0] + 4))->offset != 0) {
-        /* match: one pointer holds the entry and then its line offsets, and the entry's address is built in two
-           steps; this gives the original's registers and operand order. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: one pointer holds
+           the entry and then its line offsets, and the entry's address is built in two steps; this gives the
+           original's registers and operand order. */
         p = (s32 *)(msg * sizeof(PackEntry));
         p = (s32 *)((s32)p + (s32)(gMsgPack[0] + 4));
         n = ((PackEntry *)p)->count;
@@ -1284,7 +1301,8 @@ void str_play_vol(int ch, int file, int vol) {
    slides it.
    File 1 only. */
 void Slider_StepMove(DrawObjFull *o) {
-    /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the s16 temporary gives
+       the original's sign re-extension of the decremented halfword. */
     s16 t = o->timer0 - 1;
 
     o->timer0 = t;
@@ -1301,7 +1319,8 @@ void Slider_StepMove(DrawObjFull *o) {
 /* Counts down a pause, then starts the actor's return along positive x with a sound and a 480-frame timer.
    File 1 only. */
 void begin_positive_x_return_after_pause(DrawObjFull *o) {
-    /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the s16 temporary gives
+       the original's sign re-extension of the decremented halfword. */
     s16 t = o->timer0 - 1;
 
     o->timer0 = t;
@@ -1809,7 +1828,9 @@ void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
         e->flags = 0x8193;
         e->unk1F4 = D_00363950;
 #ifdef VERSION_F2
-        e->unk5 = *(u16 *)D_003967F8[item->index];   /* match: the slot's id read as a halfword */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the slot's id read as a
+           halfword. */
+        e->unk5 = *(u16 *)D_003967F8[item->index];
         if (e->unk5 > 0 && e->unk5 < 5) {
             e->unk_28 = &gPlayers[e->unk5 - 1];
         } else {

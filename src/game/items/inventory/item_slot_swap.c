@@ -36,8 +36,11 @@ void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 /* Swaps the items of two owned slots, each keeping its own slot id and owner; returns 1, or 2 when an owner cannot
    take the other's item and 0 when a slot is unused.
    Both games. */
-/* match: the item arguments reach the two callees unmasked (their parameters are s32 here); `r` is preset so the
-   original's exits share one block; the ItemSlot copies are memcpy calls (0x3C bytes). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the item arguments reach the
+   two callees unmasked (their parameters are s32 here); `r` is preset so the original's exits share one block; the
+   ItemSlot copies are memcpy calls (0x3C bytes).
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemSlot_SwapContents(s32 item, s32 at) {
     s32 r = 0;
     u16 owner;
@@ -126,7 +129,9 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
         for (i = 0; i < 4; i++) {
             s = o->items[i];
             if (s != 0) {
-                it = &gRoomItems[s]; /* match: the pointer local puts the compare's operands in the original's order */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the pointer
+                   local puts the compare's operands in the original's order. */
+                it = &gRoomItems[s];
                 if (it->itemId == id) {
                     slot = s;
                     if (consume_item_by_type_flags(o, slot) != 0) {
@@ -156,7 +161,9 @@ void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot) {
 /* In an online session, sends a type 9 message with an item slot and two operation bytes.
    Both games. */
 void Item_SendOperation(u16 a, u8 b, u8 c) {
-    u8 m[48];         /* match: the original reserves 0x30 bytes of locals (the message is the first 8) */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
+       bytes of locals (the message is the first 8) */
+    u8 m[48];
 
     if (is_session_submode_1_or_2()) {
         m[0] = 9;

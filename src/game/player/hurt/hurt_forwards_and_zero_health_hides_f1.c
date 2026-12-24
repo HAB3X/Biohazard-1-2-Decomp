@@ -32,7 +32,7 @@
 
    Games: File 1 only.
    Versions: Japanese. */
-void hurt_three_forwards_to_ballistic(void *o) {
+void Char_HurtStepToStruck(void *o) {
     Char_StepStruck(o);
 }
 
@@ -42,7 +42,7 @@ void hurt_three_forwards_to_ballistic(void *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void hurt_three_second_forwards_to_ballistic(void *o) {
+void Char_HurtStepToStruck2(void *o) {
     Char_StepStruck(o);
 }
 
@@ -69,9 +69,9 @@ void Actor_DieHiddenLoud(DrawObjFull *o) {
            its animation must not move it. */
         o->act[2]++;
         o->visible = 0;
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x1120;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->rootMove[0] = 0;
@@ -99,7 +99,8 @@ void Actor_DieHiddenLoud(DrawObjFull *o) {
    Games: File 1 only.
    Versions: Japanese. */
 void Actor_DieHiddenLoudB(DrawObjFull *o) {
-    /* Every frame: all five movement flags, and it cannot be hit. */
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+       as far as its animation does, flag 0x10), and it cannot be hit. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -110,9 +111,9 @@ void Actor_DieHiddenLoudB(DrawObjFull *o) {
         /* Piece 0, as in Actor_DieHiddenLoud: hide it, mark it dead, tell the others, local sound and note. */
         o->act[2]++;
         o->visible = 0;
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x1120;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->rootMove[0] = 0;
@@ -138,7 +139,8 @@ void Actor_DieHiddenLoudB(DrawObjFull *o) {
    Games: File 1 only.
    Versions: Japanese. */
 void Actor_DieHiddenLoudC(DrawObjFull *o) {
-    /* Every frame: all five movement flags, and it cannot be hit. */
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+       as far as its animation does, flag 0x10), and it cannot be hit. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -149,9 +151,9 @@ void Actor_DieHiddenLoudC(DrawObjFull *o) {
         /* Piece 0, as in Actor_DieHiddenLoud: hide it, mark it dead, tell the others, local sound and note. */
         o->act[2]++;
         o->visible = 0;
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x1120;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->rootMove[0] = 0;

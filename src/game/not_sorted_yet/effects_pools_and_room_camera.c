@@ -190,7 +190,8 @@ void Effects_EndFlaggedEffects(void) {
 /* Waits out an effect's delay, then shows it and runs its step 2.
    Both games. */
 void Effect_WaitThenShow(DrawObjFull *o) {
-    /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the s16 temporary gives
+       the original's sign re-extension of the decremented halfword. */
     s16 n = o->timer0 - 1;
 
     o->timer0 = n;
@@ -253,7 +254,7 @@ void Char_PlayShortMotionThenStand(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x26; /* what others see it doing: number 0x26 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
@@ -300,7 +301,7 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x35; /* what others see it doing: number 0x35 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
@@ -578,7 +579,10 @@ s32 Char_ItemStep12ZoneCheck(DrawObjFull *o) {
 /* Finds which of a character's four item places holds a given item with the smallest count (mode 0) or the largest
    (mode 1), leaving out counts of 0; returns 0xFF when none does.
    Both games. */
-/* match: `q >= bestq` for the maximum search (the compare lands in v1, not $at). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `q >= bestq` for the maximum
+   search (the compare lands in v1, not $at).
+   Games: Both games.
+   Versions: Japanese. */
 u8 Char_FindItemPlaceByCount(DrawObjFull *o, u8 mode, u16 id) {
     u16 q;
     u8 slot;
@@ -676,7 +680,9 @@ void PoseJob_Start(Job *j, DrawObjFull *o) {
    job.
    File 1 only. */
 void Job_FadeRoomModelsByEvent(Job *j) {
-    switch (j->step) { /* match: a one-case switch gives the original's branch over the return */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
+       original's branch over the return. */
+    switch (j->step) {
     case 0:
         if (j->args[4] == 0x2F) {
             spawn_fade_effect51(1, 0x12D);
@@ -697,7 +703,8 @@ void Job_FadeRoomModelsByEvent(Job *j) {
 /* Runs the handler for the sliding model's current step, then pushes anything touching it out of its rectangle.
    File 1 only. */
 void SlidingModel_Update(Thing *t) {
-    /* match: a struct copy of the table stands for the original's local array initialiser */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a struct copy of the
+       table stands for the original's local array initialiser */
     Phase6 phases = D_006D5FF0;
 
     phases.f[t->act[1]](t);
@@ -1085,7 +1092,7 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
             } else {
                 *(Vec3 *)a = *(Vec3 *)D_006D7AD8;
             }
-            Mtx_SetAngles(0, p->unk92, 0, (Mat44 *)m);
+            Mtx_SetAngles(0, p->rot[1], 0, (Mat44 *)m);
             flvecApplyMat33(b, a, m);
             Vec3_Add((f32 *)&gCamera.pos, b, (f32 *)&gCamera.target);
             gCamera.fov = D_0023A918;
@@ -1098,7 +1105,7 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
             Vec3_Sub(b, b, t->at);
             flvecApplyMat33(a, b, t->m);
             a[0] = a[1] = 0.0f;
-            Mtx_SetAngles(0, p->unk92, 0, (Mat44 *)m);
+            Mtx_SetAngles(0, p->rot[1], 0, (Mat44 *)m);
             flvecApplyMat33(b, a, m);
             Vec3_Add((f32 *)&gCamera.target, t->at, b);
             if (p->condition != CONDITION_DANGER) {
@@ -1306,7 +1313,8 @@ void Enemy_Wither(Thing *t) {
         return;
     }
     hp = t->hp;
-    /* match: the two returns as one test */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the two returns as one
+       test */
     if (hp == 0x7FFF || hp <= 0) {
         return;
     }

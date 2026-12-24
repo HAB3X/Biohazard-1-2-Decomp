@@ -110,7 +110,8 @@ s32 Player_StepStruggle(DrawObjFull *o) {
 /* In sub-step 0, turns the special item in hand into what it becomes; returns 0.
    Both games. */
 s32 Char_TransformHeldItem(DrawObjFull *o) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         remap_item_content(o, 0, o->handItem);
@@ -263,7 +264,8 @@ s32 service_struggle_table_006E7870(DrawObjFull *o) {
    only 1 health was left; returns 0.
    File 1 only. */
 s32 init_action_five_metric_71b9c8(DrawObjFull *o) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
@@ -281,7 +283,8 @@ s32 init_action_five_metric_71b9c8(DrawObjFull *o) {
 /* The same with the counts in D_006E7880.
    File 1 only. */
 s32 init_action_five_metric_71b9d0(DrawObjFull *o) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
@@ -331,7 +334,8 @@ s32 service_struggle_table_006E78A0(DrawObjFull *o) {
 /* The same with the counts in D_006E78A8.
    File 1 only. */
 s32 init_action_five_metric_71b9f8(DrawObjFull *o) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;

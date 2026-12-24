@@ -38,6 +38,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_ChooseAction` | Chooses what the Leech Man does about its target |
 | `Leechman_StartAction` | Starts an action at a step, from its first piece |
 | `Leechman_IsRoomClosed` | May the Leech Man not come out in this room? When the game runs it: when the Leech Man looks for a room to go to |
+| `Leechman_CanAttackNearTarget` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [leechman_door_waits_and_damage_f1.c](leechman_door_waits_and_damage_f1.c)
 
@@ -73,7 +74,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_HideForAWhileStep` | Action 5, step 4: the Leech Man stays out of sight for a minute |
 | `Leechman_FindTargetOrItem` | Does the Leech Man have anything to go for? In: t, the Leech Man |
 | `Leechman_ChooseItemOrPlayer` | The Leech Man looks for an item to go for, and failing that for the player it remembers |
-| `Room_RemoveFirstResource3200` | Removes one item of the kind the Leech Man goes for (item type 0x3200) from a room |
+| `Leechman_GetRememberedPlayer` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Room_RemoveLeechmanItem` | Removes one item of the kind the Leech Man goes for (item type 0x3200) from a room |
 
 ### [leechman_grabs_f1.c](leechman_grabs_f1.c)
 
@@ -114,11 +116,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_ReachItem` | Action 1, step 9: the Leech Man stands over the item |
 | `Leechman_TakeItemStep` | Action 1, step 10: the Leech Man takes the item |
 | `Leechman_WalkToPoint` | Action 1, step 11: the Leech Man walks to the point where it leaves the room |
-| `Leechman_Attack` | Action 2, attacking: runs the step, picked from a list by act[1] |
+| `Leechman_Attack` | Action 2, attacking: runs the step, the one for the step it is in (act[1]), from its list of steps |
 | `Leechman_SwipeTarget` | Action 2, step 0: the Leech Man swipes at its target |
-| `Leechman_Hurt` | Action 3, hurt: runs the step, picked from a list by act[1] |
+| `Leechman_Hurt` | Action 3, hurt: runs the step, the one for the step it is in (act[1]), from its list of steps |
 | `Leechman_Flinch` | Action 3, step 0: the Leech Man flinches |
-| `Leechman_Down` | Action 4, down: runs the step, picked from a list by act[1] |
+| `Leechman_Down` | Action 4, down: runs the step, the one for the step it is in (act[1]), from its list of steps |
 | `Leechman_LieDownStep` | Action 4, step 0: the Leech Man lies on the ground |
 | `Leechman_LieStillStep` | Action 4, step 2: the Leech Man lies still |
 | `Leechman_Hidden` | Action 5, hidden: the Leech Man is out of sight |

@@ -32,7 +32,9 @@
    Games: File 2 only.
    Versions: Japanese. */
 static inline u32 is_set_wanted(u32 n) {
-    u32 w = gWorldState.setFlags[n >> 5];    /* match: the word is read into a local first */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
+       local first. */
+    u32 w = gWorldState.setFlags[n >> 5];
 
     return w & (1 << (n & 0x1F));
 }

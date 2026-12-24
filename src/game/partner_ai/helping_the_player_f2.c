@@ -9,7 +9,8 @@
 
 s32 Partner_OtherIsBusy(DrawObjFull *o, DrawObjFull *other);
 
-/* match: both games' files have these return u8; this file reads the whole register and masks it itself. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: both games' files have these
+   return u8; this file reads the whole register and masks it itself. */
 s32 Partner_FindReloadItem(DrawObjFull *o, u8 item);
 extern s32 (*D_0083A1D0[])(DrawObjFull *o, u8 *slots, s32 n);
 
@@ -19,8 +20,10 @@ extern s32 (*D_0083A1D0[])(DrawObjFull *o, u8 *slots, s32 n);
    state (low health, status, the partner's status), then by what it can load, by the character's
    choices, and last by flag 0x10; 0 none.
 
-   match: the range 0x12F-0x132 as one unsigned compare; two compares add an instruction.
-   File 2 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the range 0x12F-0x132 as one
+   unsigned compare; two compares add an instruction. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
     u8 best = 0xFF;
     s32 at;
@@ -168,7 +171,9 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
         break;
     }
     n = flatten_single_actor_carried_item_ids(o, slots, 8);
-    want = kind;    /* match: the original masks kind to 16 bits once here, into its own register */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original masks kind to
+       16 bits once here, into its own register. */
+    want = kind;
     for (i = 0; i < n; i++) {
         /* @bug: tests the first slot instead of slot i. */
         if (slots[0] != 0) {
@@ -355,7 +360,8 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
                 o->thinkStep[0] = 4;
                 Partner_SetAction(o, 9);
             }
-        /* Arrived (answer 1) but the lead is not near: set off for the spot where the lead stood. */
+        /* Arrived (the answer 1: the animation has ended) but the lead is not near: set off for the spot where the
+           lead stood. */
         } else if (o->navResult == 1 && o->aiStep == 0) {
             o->thinkStep[0]++;
             pos = D_008055E0[o->kind];

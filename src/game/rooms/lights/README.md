@@ -75,6 +75,10 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 
 **File 2 only.**
 
+| Function | What it does |
+|---|---|
+| `LightKey_Bind` | Written this way so it rebuilds the original exactly; the game plays the same |
+
 ### [lights_light_sets.c](lights_light_sets.c)
 
 | Function | What it does |

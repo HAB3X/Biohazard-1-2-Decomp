@@ -1,6 +1,11 @@
 /* BOTH GAMES | game > enemies > g mutant > knockbacks.c */
-/* func_00659040 uses the slot's arg byte to pick the push and decay time.
-   Entries 12 and 16 reverse the push and have a larger X component. */
+/* The G mutant (enemy type 29): how a hit pushes it, one row for each kind of hit (34 kinds).
+
+   Each row is a push forward, a push sideways and how many frames the push lasts. Rows 12 and 16 push it the other way
+   and harder. The enemy's knock-back code (func_00659040) picks the row by the kind of hit.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "enemy_knock.h"
 
 KnockDef D_006E0580[34] = {

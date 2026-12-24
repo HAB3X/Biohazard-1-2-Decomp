@@ -89,7 +89,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1C; /* what others see it doing: number 0x1C (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -347,7 +347,7 @@ void Char_StepReload(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1C; /* what others see it doing: number 0x1C (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */

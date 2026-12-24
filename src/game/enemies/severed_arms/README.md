@@ -52,6 +52,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `SeveredArms_GrabStep` | Attack, step 1: the grab |
 | `SeveredArms_WaitForHold` | Piece 1 of the grab: wait for the victim to go into its "being held" state |
+| `SeveredArms_UnusedStepRead` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `SeveredArms_SetStepTimers` | Sets the wait a new step starts with |
 
 ### [severed_arms_f2.c](severed_arms_f2.c)

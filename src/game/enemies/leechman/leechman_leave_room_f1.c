@@ -81,7 +81,7 @@ void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
     case 1:
         /* Piece 1: turn. When the wait is over, pick another idle step; otherwise look for a target or an item, and
            react to one found. */
-        o->unk92 += ((Thing *)o)->turnStep;
+        o->rot[1] += ((Thing *)o)->turnStep;
         if (--o->timer1 < 0) {
             Leechman_ChooseIdleStep(o);
         } else if (Leechman_FindTargetOrItem(o) != 0) {
@@ -160,7 +160,7 @@ void Leechman_GrabAttackStep(DrawObjFull *o) {
             break;
         case 1:
             /* Piece 1: turn towards the target, at most turnSpeed2 a frame. */
-            o->unk92 += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
+            o->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
             /* The motion ended without a catch: contact flag back on, and choose the next action. */
             if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 o->unkF4[0x21] |= 1;
@@ -274,8 +274,9 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
 
 extern s8 gCharacterCount; /* how many players are in the game */
 
-/* The search for the nearest point to a place, written out where it is used. match: a macro and not a function: the
-   original has the search written out in each case. */
+/* The search for the nearest point to a place, written out where it is used. Written this way so it rebuilds the
+   original exactly; the game plays the same. match: a macro and not a function: the original has the search written
+   out in each case. */
 #define KEEP_NEAREST_POINT(from)                                                                                       \
     for (k = 0; k < gRoomLeechmanPointCounts[at]; k++) { \
         f32 dist = flvecCalcDistance(from, points + k * 3);                                                            \

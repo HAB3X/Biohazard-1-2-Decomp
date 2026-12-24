@@ -158,7 +158,7 @@ void Player_StepPairedAction(DrawObjFull *o) {
     case 0:
         o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
         partner->motionKind = 0x3B; /* what others see it doing: number 0x3B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->act[2]++; /* on to the next piece */
         /* fall through */

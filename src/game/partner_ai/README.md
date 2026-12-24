@@ -15,6 +15,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `Partner_RunMoveStep` | Runs step k of the table at 0x839CA0 |
 | `Partner_StepWalk` | Looks for the way on (advance_single_actor_navigation into unk105A): 3 when there is none; 4 when, waiting (unkFF6 3-5), the place it heads for is a room link; ... |
 | `AngleRad` | A 16-bit angle in radians |
+| `send_partner_near_enemy` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Partner_RunMoveReason` | The moving step: runs the table entry for the thinking step's next state (moveReason), then ends it (flag 4) |
 | `control_primitive0_stub` | Not done |
 | `Partner_HoldButton400UntilAction` | Sub-step: holds button 0x400 until action 0x80, then until the second action step or a weapon without flag 2 |
@@ -248,7 +249,9 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `advance_off_room_waypoint_timer` | The moving step: waits the move's frames (estimate_actor_travel_units) out, arrives on unk101C's point at unk100E, and for a door (unk1054 4, 5, 8, 9, 11, 12) ... |
 | `Partner_SetActionForMoveStep2` | Sets the action that goes with moving step 2 (by unk1054's low byte) |
 | `RandBelow` | A random number below n (0 when n is) |
+| `apply_room_transition_effects` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Partner_StartWalkToLink` | Asks Partner_ListReachableLinks8 for a way from the nearest place; moves to the link it gives (1: no way) |
+| `WayValue` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `lookup_policy_value` | The value in column col for (a, b) under key; 0 when there is none |
 | `classify_single_node_reverse_edge_action` | What the way into place of room is: 4, 5, 8, 9 or 11 from the ways of the places it leads to, else by its switch; -1 when nothing |
 | `Partner_TakeWayToRoom` | Takes the way from the partner's place by what it is (classify_single_node_reverse_edge_action: 4 and 5 doors, 8 and 9 passages, 11 a pair of places): how 1 ... |
@@ -281,6 +284,8 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
+| `Partner_RankCapsuleShooter` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Partner_TakeItem` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Partner_ChooseCapsuleMedicine` | What should the partner load an empty capsule shooter with? What the player sees: a partner with an empty capsule shooter loads it with the medicine you need ... |
 
 ### [partner_zone_tables_f1.c](partner_zone_tables_f1.c)
@@ -303,6 +308,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `does_cure_help_partner` | 1 when a cure (item flag 4) helps what ails the partner (bleeding, status 1, the virus level, or health under its character's share) |
 | `find_weapon_taking_ammo` | For ammunition (item flags 0xC02): when the weapon picked from what the partner holds takes it (Item_GetCombineKind 1, 7, 0xC or 0x16), 2 with the weapon in ... |
 | `Identity_U16` | Returns its argument unchanged; keeps the compiler from folding the value away |
+| `acquire_or_replace_single_inventory_item` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `apply_inventory_admission` | The partner does what it picked up item for (how: 1 take it, 2 with at, 3, 4 ...), then the reservations go; single_inventory_refresh_main_thunk if it did |
 | `select_item_partner_action` | Whether the partner should load the weapon in hand (the ammunition Partner_FindReloadItem finds into at): with no enemy, or with few rounds left and its enemy ... |
 | `Partner_ServiceInventoryEvents` | The partner's requests (inventoryEvents: 1 pick up an item, 2 ..., 4, 8 items, 0x10, and 0x20 for an item the player asks about), each taken once: 1 when one ... |
@@ -356,6 +362,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | Function | What it does |
 |---|---|
 | `Partner_QueueAdLib` | Queues the ad-lib for a situation, by the chance (in 100) for the partner's character |
+| `Partner_RollObeyAdLib` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [talking_f2.c](talking_f2.c)
 
@@ -363,7 +370,9 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
+| `Partner_RollObeyAdLib` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Partner_QueueAdLib` | Queues the ad-lib for a situation |
+| `Partner_QueueAdLibEntry` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [using_items.c](using_items.c)
 
@@ -373,6 +382,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `combine_inventory_pair` | Combines item slots a and b (Item_Combine): 2 used a up, 3 used b up (then dropped from the partner, Char_LetGoOfItem) |
 | `flatten_single_actor_carried_item_ids` | File 2 clears the max slots first |
 | `combine_preferred_pairs_and_stacks` | The partner tidies its items: refills each of D_0083A238's from D_0083A228's, then merges pairs of part-full stacks that combine (Item_GetCombineKind 3) |
+| `combine_char_specific_items` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `service_inventory_combinations` | Combines the partner's items by preferred pair, by stack and by character (File 2 also reloads what it carries) |
 | `use_status_recovery_items` | Request 2's second pass: the partner uses item 0x137 when bleeding, a cure when poisoned (0xBA0 & 1), item 0x138 or (unhurt otherwise and its health low) a ... |
 | `use_percent_recovery_items` | Request 2's third pass: while its health is under its character's share, the partner uses healing items (0 from Item_UseOnCharacter stops it) |
@@ -386,6 +396,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `change_single_actor_current_item` | Takes item in hand: puts the old one back, makes the new one ours and loads its weapon |
 | `should_stop_item_partner_action` | Whether to switch weapons: nothing usable in hand, or the enemy within the character's range |
 | `apply_item_partner_operation` | ItemSlot_MovePairQuantity of the item in hand with item; 3 also runs Char_LetGoOfItem |
+| `DoneVal` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `repeat_item_operation_bounded` | Runs Item_UseOne on the item in hand up to n times (2: the item is used up); 1 when it did anything |
 | `combine_item_with_partner` | Combines item with at (ItemSlot_CombinePair; 2: its owner gives it up first); 1 when it did, noted in unkD92 |
 

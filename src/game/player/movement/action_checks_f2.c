@@ -64,7 +64,7 @@ s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
     return 0;
 }
 
-/* Starts the turn on the spot (entry 1 for a pressed left, 4, and entry 2 for a pressed right, 8) of step set
+/* Starts the turn on the spot (entry 1 for a pressed right, 8, and entry 2 for a pressed left, 4) of step set
    `set`. Returns 1 when a turn button was pressed.
    File 2 only. */
 s32 Char_CheckTurnPressed(DrawObjFull *o, u8 set) {

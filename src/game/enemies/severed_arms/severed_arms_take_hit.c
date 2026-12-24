@@ -25,8 +25,8 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     DrawObjFull *attacker;
     u8 death;
 
-    /* Who hit them. If the arms had just touched someone (answer 1), that touch is off, and a player or partner who hit
-       them is told the grab is broken (answer 6). */
+    /* Who hit them. If the arms had just touched someone (the answer 1: the animation has ended), that touch is off,
+       and a player or partner who hit them is told the grab is broken (answer 6). */
     attacker = Enemy_FindAttacker(t);
     t->partner = attacker;
     if (t->grabAnswer == 1) {

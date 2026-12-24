@@ -15,7 +15,8 @@
 
 void Npc67_Init(Npc *n);
 void Npc65_Init(Npc *n);
-/* match: the original passes the flag word it just read as a second argument, which the callee ignores. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes the flag
+   word it just read as a second argument, which the callee ignores. */
 void Npc67_AdvancePhase(Npc *t, s32 flags);
 s32 Npc_GetLifeStatus(Npc *n);
 s32 Npc_StepConversationTurn(Npc *n, u8 *c);

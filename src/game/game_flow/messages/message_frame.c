@@ -24,7 +24,8 @@ s32 MsgPlay_GetModelNode(s32 a, s32 n, s32 c);
 void LightKey_Bind(MsgLightMove *m, s8 i);
 void install_camera_chunk_channels(void *p, s32 flag, f32 a, f32 b);
 
-/* match: this one function was compiled at optimization level 4; the others in the file are at level 3. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: this one function was
+   compiled at optimization level 4; the others in the file are at level 3. */
 #pragma push
 
 #pragma optimization_level 4

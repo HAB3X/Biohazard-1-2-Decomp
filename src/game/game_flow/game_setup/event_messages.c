@@ -144,7 +144,9 @@ void Msg_ShowNext(s16 unused) {
             gGame.msgs[gGame.msgCount][0] = gMsgQueue[k].v[1];
             gGame.msgs[gGame.msgCount][1] = gMsgQueue[k].v[2];
             gGame.msgs[gGame.msgCount][2] = Msg_GetSpeaker(gMsgQueue[k].v[3]);
-            k++;                /* match: two statements give addiu then andi on one register */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: two statements give
+               addiu then andi on one register. */
+            k++;
             k &= 0xF;
             gGame.msgCount++;
         }

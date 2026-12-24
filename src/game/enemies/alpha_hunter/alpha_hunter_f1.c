@@ -60,9 +60,11 @@ u8 Actor_TurnTowardPoint(Thing *t, f32 *to, s16 step);
 f32 Angle_Sin16(s32 angle);
 f32 Angle_Cos16(s32 angle);
 
-/* Whether flag `bit` of a word is set. match: passing the table word through a parameter keeps the compiler's operand
-   order of the bit test.
-   File 1 only. */
+/* Whether flag `bit` of a word is set. Written this way so it rebuilds the original exactly; the game plays the
+   same. match: passing the table word through a parameter keeps the compiler's operand order of the bit test. File 1
+   only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }

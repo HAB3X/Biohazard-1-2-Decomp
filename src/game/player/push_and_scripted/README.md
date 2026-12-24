@@ -36,14 +36,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Char_GoToDoorAndStartModelF2` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Char_GoToSpotThenPlayMotionF2` | The character goes to a spot, plays one animation there (with no shadow) and goes on to step 0x81 |
-| `func_00607140` | Normal action, step 0x82 and its twin: the character moves sideways, one way or the other, with no shadow |
+| `Char_EdgeSideways` | Normal action, step 0x82 and its twin: the character moves sideways, one way or the other, with no shadow |
 | `Char_WalkToSpotThenPlayDoorEntry` | Starts a character's work at a door: it walks to the door's spot and plays the getting-into-place animation |
 | `Char_EndInteractionAndWaitF2` | Ends a character's work at a door and holds its waiting animation (one for door type 0x18, one for the others) |
-| `func_0060A420` | The character plays one animation (D_0071DE98) at a thing in the room that can be pushed; if the thing is gone, it stands |
-| `func_0060A650` | The character plays a pushable thing's sound and the animation D_0071DEA0, sends "request 4" about the thing to the other players, then stands |
-| `func_0060A960` | The character sends "request 4" about the pushable thing it is using, plays the animation D_0071DEA8, then stands |
-| `func_0060B070` | Ends a character's push of a thing in the room: the character is turned square to the room's grid and holds the animation D_0071DEB0; when the thing is gone it ... |
+| `Char_EndInteractionAndHoldF2` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Char_PlayAtPushBoxF2` | The character plays one animation (D_0071DE98) at a thing in the room that can be pushed; if the thing is gone, it stands |
+| `Char_PushBoxWithSoundF2` | The character plays a pushable thing's sound and the animation D_0071DEA0, sends "request 4" about the thing to the other players, then stands |
+| `Char_SendPushRequestAndStandF2` | The character sends "request 4" about the pushable thing it is using, plays the animation D_0071DEA8, then stands |
+| `Char_EndPushF2` | Ends a character's push of a thing in the room: the character is turned square to the room's grid and holds the animation D_0071DEB0; when the thing is gone it ... |
 
 ### [play_visual_descriptors_f1.c](play_visual_descriptors_f1.c)
 
@@ -74,11 +76,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `step_held_release_to_five_or_action_2f` | When control 0x10 or 0x440 is let go, ends the held action: from sub-step 2 with its closing motion, from sub-step 3 with step 0xF |
 | `check_player_zones_and_idle_005F81F0` | A player's zone and idle checks; returns 1 when they started an action |
 | `check_player_zones_and_idle_005F8230` | A player's zone and idle checks; returns 1 when they started an action |
+| `end_step_four_when_input_bit_10_clear` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `check_player_zones_and_idle_005F82E0` | A player's zone and idle checks; returns 1 when they started an action |
+| `align_actor_then_play_descriptor2d3` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `play_resource_flagged_descriptor2d5` | Plays motion D_006DC118 with the door's model moving along and the top flag of the item in hand's object set, then turns half round and goes on to step 0x6D. ... |
 | `play_resource_release_descriptors2d7_26e` | Plays motion D_006DC120 with the door's model moving along and the top flag of the item in hand's object cleared, turns half round with motion D_006DC140 and ... |
 | `snap_saved_target_and_loop_descriptor2d4` | Puts o at the door's spot and heading at once and holds motion D_006DC130 there |
 | `delay_resource_release` | Waits 30 frames, then plays motion D_006DC148 with the top flag of the item in hand's object cleared and a sound at frame 16, and stands |
+| `align_states71_72` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `steer_states77_78_79` | Steps 0x77 to 0x79 of action 1: holds the moving motion D_006DC188 going straight on (0x77) or turning one way or the other (0x78, 0x79); interrupted, it goes ... |
 | `steer_states7a_7b_7c` | As steer_states77_78_79, for steps 0x7A to 0x7C and motion D_006DC190 |
 | `align_then_play_descriptor399` | Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81 |
@@ -89,12 +94,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `loop_ab9_pair_descriptor_plus_three` | Holds the third motion of the same two sets |
 | `play_ab9_pair_descriptor_plus_four` | Plays the fourth motion of the same two sets, then stands |
 | `func_005FABC0` | Plays motion D_0023AC48, then stands |
+| `complete_interaction_and_wait_timed` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Char_StepReleasePair` | Releases a paired actor: plays the release motion and clears the hold flag on both characters |
 | `Char_HoldAtGrid` | Turns o square to the grid and holds motion D_006DC360 at a room grid object; when the object is gone o stands |
 | `Char_PlayMotionAtGrid` | Plays motion D_006DC368 at a room grid object; when the object is gone o stands |
 | `Char_PushGridWithSound` | Plays the room grid object's sound and motion D_006DC370, sends request 4 about the object, then stands |
 | `Char_SendGridRequest4AndPlay` | Sends request 4 about the room grid object o uses, plays motion D_006DC378, then stands |
 | `Char_EndGridPush` | Ends o's push of a room grid object: turns o square to the grid and holds motion D_006DC388; when the object is gone o stands |
+| `Char_GoToDoorAndTurnAround` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `play_visual36_descriptors125_126` | Plays motions D_006DC3B0 and D_006DC3B8 one after the other, then stands |
 | `hold_visual1e_secondary_descriptor` | Holds motion D_006DC410 on top of the standing one until sub-step 0xFF, then plays D_006DC418 and stands; the standing motion is the unhurt one whatever its ... |
 | `Char_PlayBlowAndFollowUp` | Plays the blow D_006DC428 and, when it hit something (0x116), the follow-up D_006DC430, then stands |

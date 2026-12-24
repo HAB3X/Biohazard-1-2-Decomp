@@ -73,7 +73,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `notice_if_run_by_this_machine` | The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does) |
 | `Enemy_BearingFromTarget` | Returns the direction from a player to an enemy: the direction to the player, turned half a turn |
 | `Enemy_GetRandomLongWait` | Returns a random long wait, 1 to 7 seconds, in frames of game time (at least 1) |
-| `Enemy_TableRowHasBits` | Returns 1 when entry i of the table D_0023AC78 has any of mask's bits set, 0 when not |
+| `Enemy_TableRowHasBits` | Tells whether mark number i is on in a set of eight on-off marks |
 | `Vec_StepForward10` | Makes a step of 10 units in a direction on the flat |
 
 ### [targeting_f1.c](targeting_f1.c)
@@ -109,7 +109,7 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 
 | Function | What it does |
 |---|---|
-| `enqueue_work_pointer_with_tags2_7` | Queues an enemy for this frame's later work (request 2, 7), unless movement flag 4 (nothing can hit it) is set |
+| `Enemy_AddToHittableList` | Puts an enemy on this frame's list of things that can be hit (register_hit_entry, list 2, kind 7), unless movement flag 4 (nothing can hit it) is set |
 | `Enemy_PickRandomWait` | Returns a random short wait from one row of the table D_006F7700, in frames of game time (at least 1) |
 | `Vec_RotateByAngles` | Turns a direction by three angles |
 | `Enemy_BearingToPlayer` | Returns where a player is, seen from an enemy: the direction to the player, counted from a quarter turn before the way the enemy faces |

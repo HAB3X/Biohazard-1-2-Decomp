@@ -18,8 +18,10 @@
 /* Step table entry 0x36: takes the server's answer (serverAnswer, for request requestId). Yes moves the sub-step
    on, no or a timeout (timer0 counting down) returns to step 0 with motion 0x2050. Returns 1 when the action
    changed.
-   match: the sub-step test is a switch with one shared return 0 after it, as in File 2's version.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the sub-step test is a
+   switch with one shared return 0 after it, as in File 2's version. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     s16 left;
 

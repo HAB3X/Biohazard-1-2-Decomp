@@ -24,7 +24,8 @@
 #include "game_effects_pool_decls.h"
 #include "game_effects_shared_types.h"
 
-/* match: declared with more arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared with more
+   arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
 
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
@@ -227,7 +228,8 @@ void Effect_ResetModelAndScale(Obj250L *e, s16 model) {
     e->mtxCopy.m[0][0] = 1.0f;
 }
 
-/* match: optimization level 4, for the registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4, for
+   the registers. */
 #pragma push
 #pragma optimization_level 4
 /* Adds delta to every channel of an effect's parts and keeps each channel between 0 and 1.

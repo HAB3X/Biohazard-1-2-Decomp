@@ -746,8 +746,8 @@ void update_partner_frame(DrawObjFull *obj) {
     obj->ctrl.pressed = 0;
     obj->ctrl.prev[0] = 0;
     for (i = 0; i < 2; i++) {
-        /* match: reached as the object's start + i * 8 + the right stick's offset; from &ctrl.rmag the two registers
-           of the sum swap. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: reached as the
+           object's start + i * 8 + the right stick's offset; from &ctrl.rmag the two registers of the sum swap. */
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->mag = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->angle = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->x = 0;

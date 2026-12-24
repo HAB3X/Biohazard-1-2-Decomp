@@ -21,7 +21,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Cocoon_PlayAndFade` | Plays the cocoon's motion and fades it out |
 | `Cocoon_FadeOut` | Action 3: the cocoon goes on fading after its motion has ended, by the same step each frame, and is hidden (action 4) when nothing is left |
 | `Cocoon_Hide` | Action 4: the cocoon is hidden |
-| `start_motion_tracks_with_zero_blend` | Starts a motion (an animation) from its first frame with no blend |
+| `start_motion_tracks_with_zero_blend` | Starts a motion (an animation) from its first frame with no blend (straight into the new pose) |
 | `Cocoon_ShowOpenedParts` | Swaps in the opened cocoon: of the model's seven parts, parts 3, 4 and 5 are shown and parts 0, 1, 2 and 6 are hidden |
 
 Made by `tools/signs.py`.

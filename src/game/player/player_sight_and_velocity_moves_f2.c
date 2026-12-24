@@ -56,7 +56,9 @@ void Enemy_StepKnockedBack(ActorF2 *a) {
     Vec3_Add(&a->unkD18, &a->unkD18, (f32 *)&a->unkCC);
     Actor_CheckSpecialFloor(a);
     if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
-        a->rot[1] = a->rot[1] + 0x7FFF + 1; /* match: adding 0x8000 in one step takes 1 instruction more */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: adding 0x8000 in one
+           step takes 1 instruction more. */
+        a->rot[1] = a->rot[1] + 0x7FFF + 1;
         func_006F7500(a, 7, 20.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_EnterActionStep(a, 1, 8);

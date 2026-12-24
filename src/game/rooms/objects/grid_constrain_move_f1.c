@@ -144,7 +144,9 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     e[0] = e[2] = q[0] = q[2] = 0.0f;
     q[1] = e[1] = from[1];
     Grid_FindUnder(&floor, from);
-    dz = d0.v[2];   /* match: read once here and once from d0, for the sides along z */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: read once here and once
+       from d0, for the sides along z. */
+    dz = d0.v[2];
     do {
         bx = bz = 0.0f;
         tx = tz = 1000.0f;

@@ -200,7 +200,7 @@ void func_680090(u8 *file, s32 size);   /* RoomLight_Load */
 void func_6814A0(void);                 /* instantiate_default_lighting_handles */
 s32 func_743F50(s8 *a, s8 *b, u8 *data, s32 size, s32 bufSize);
 void init_boot_graphics_and_image(void);   /* system init: graphics, IOP modules, ... */
-s32 lookup_scene_auxiliary_resource_index(void);
+s32 Room_GetSpeechVariant(void);
 s32 project_and_emit_gouraud_line(WorldLine *l);
 void read_snd_file_and_install_bank(const char *name, u32 slot);
 void reset_scene_auxiliary_work_pools(void);

@@ -124,7 +124,9 @@ void Grid_LoadPlacementsF2(void) {
     }
     n = buf[1];
     spot = (StoSpotF2 *)(buf + 2);
-    if (buf[0] != 3 || (i = 0, n == 0)) { /* match: i is cleared between the two tests */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: i is cleared between the
+       two tests. */
+    if (buf[0] != 3 || (i = 0, n == 0)) {
         return;
     }
     for (i = 0; i < n; i++, spot++) {

@@ -94,7 +94,7 @@ void GiantSpider_Update(Thing *t) {
         *(Vec4f *)t->sphere = *(Vec4f *)D_0023B0F4[0];
     }
     Spider_TiltToFloor(t); /* tilt its body to the floor's slope */
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     Enemy_RunKnockbacks(t, D_006FD148, sp->slots); /* shake from blows */
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */

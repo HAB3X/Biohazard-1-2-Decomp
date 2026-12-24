@@ -27,7 +27,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepDoorHit` | A door breaks open in the character's face |
 | `Char_StepSideDrop` | A character is knocked over sideways by someone and drops to the ground |
 | `Char_StepShoved` | A character is shoved by someone, staggers and falls over |
-| `func_005A1EA0` | The same shove as Char_StepShoved above, with two differences: the side it staggers to is picked at random, and the animations come from another table ... |
+| `Char_StepShovedRandomSide` | The same shove as Char_StepShoved above, with two differences: the side it staggers to is picked at random, and the animations come from another table ... |
 | `Actor_StepKnockdownByHitter` | A character is knocked down by whoever hit it |
 | `Char_StepDeathFall` | A character with no health left falls down and stays lying |
 | `Player_DieAsIfHitFromBehind` | A player's character dies as if struck from behind |
@@ -81,8 +81,8 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `hurt_three_forwards_to_ballistic` | A step of the hurt action that does nothing itself: it hands the character to Char_StepStruck, which plays "struck by a hit". The game has a function of its ... |
-| `hurt_three_second_forwards_to_ballistic` | A second step that hands over to Char_StepStruck in the same way |
+| `Char_HurtStepToStruck` | A step of the hurt action that does nothing itself: it hands the character to Char_StepStruck, which plays "struck by a hit". The game has a function of its ... |
+| `Char_HurtStepToStruck2` | A second step that hands over to Char_StepStruck in the same way |
 | `Actor_DieHiddenLoud` | Dead action, step 5: a character dies and is hidden, with the local player's sound |
 | `Actor_DieHiddenLoudB` | Dead action, step 6: the same as Actor_DieHiddenLoud above |
 | `Actor_DieHiddenLoudC` | Dead action, step 8: the third copy of Actor_DieHiddenLoud |
@@ -92,8 +92,9 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | Function | What it does |
 |---|---|
 | `Char_StepDead` | Dead action, step 4: the character is dead and its animation simply plays on |
-| `tick_secondary_three_motion_30C` | A step in which the character cries out, plays one set animation and goes on to step 0x81 of the normal action |
+| `Char_StepCryAndPlayMotion` | A step in which the character cries out, plays one set animation and goes on to step 0x81 of the normal action |
 | `Actor_StepHitTurnAway` | Hurt step: hit by another person, the character turns its back to them and flinches |
+| `Actor_StepHitThenDie` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Actor_StepHitByOwner` | Hurt step: the character reacts to the second person named in its hit record (the hitter's "owner"), then stands up again |
 | `Actor_StepHitThenDieB` | Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table (D_006D6EB0) |
 

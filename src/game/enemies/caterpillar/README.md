@@ -54,6 +54,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Caterpillar_Enter` | Action 0: runs the step |
 | `Caterpillar_RunAction6` | Action 6: runs the step |
 | `Caterpillar_WaitThenAppear` | Waits until its set starts and then as many seconds as the set says, plays motion 0xA and then 0x10, and picks the next move when that ends or a player is ... |
@@ -100,6 +101,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `stop_crawling` | Comes to rest, out of reach of hits |
 | `next_route_node` | Goes on to the next node of the route to its target |
 | `measure_goal_distance` | How far it is from the next place of its route, on the floor |
+| `Caterpillar_ChaseTarget` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [caterpillar_crawl_f1.c](caterpillar_crawl_f1.c)
 
@@ -124,6 +126,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 ### [caterpillar_long_crawl_f2.c](caterpillar_long_crawl_f2.c)
 
 **File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_CrawlFarAlongRoute` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [caterpillar_saved_pose_f2.c](caterpillar_saved_pose_f2.c)
 

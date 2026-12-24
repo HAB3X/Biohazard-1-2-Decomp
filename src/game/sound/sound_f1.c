@@ -93,7 +93,10 @@ void repeat_npc_sound(Obj250L *e) {
 /* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
    and sounds 0x82, a step later it writes the matrix back and ends.
    File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ModelSlot_LowerByKeys(DropTask *t) {
     DropKey *key;
     f32 drop;

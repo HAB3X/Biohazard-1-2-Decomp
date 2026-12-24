@@ -139,8 +139,9 @@ void Zombie_ComeOutOfDoor(Thing *t) {
 
 /* A zombie leaves, and comes back at its standing place.
 
-   What the player sees: after 5 seconds the zombie is gone; it then appears at its standing place and walks from there,
-   with the walk that suits the slope it is on.
+   What the player sees: after 300 frames (5 seconds at 60 frames a second, 10 at 30: the count is not scaled to the
+   frame rate) the zombie is gone; it then appears at its standing place and walks from there, with the walk that suits
+   the slope it is on.
    When the game runs it: once a frame while the zombie is in this step.
    In: t, the zombie. Out: nothing; at the end its action ends.
 

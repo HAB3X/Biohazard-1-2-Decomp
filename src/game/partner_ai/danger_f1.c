@@ -27,7 +27,8 @@ void Players_UpdateDanger(void) {
         p->prevVirusLevel = p->virusLevel;
         p->healthLevel = Player_GetHealthLevel(i);
         p->virusLevel = Player_GetVirusLevel(i);
-        /* match: the table is indexed by adding the NPC flag times 9 and the character times 18, in this order. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the table is indexed
+           by adding the NPC flag times 9 and the character times 18, in this order. */
         rule = (DangerRule *)((u8 *)gDangerRules + (p->isNpc * 9 + p->character * 18));
         if (rule->byHealthLevel[p->healthLevel]) {
             p->inDanger = 1;

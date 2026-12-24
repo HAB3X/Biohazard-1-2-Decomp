@@ -41,7 +41,10 @@ void release_all_motion_handles(void *p);
 /* Releases the NPC and thing models and motions of the last message and clears the pools and effects before the next
    one loads.
    Both games. */
-/* match: the motion handle is held in an s32 local so the call argument is masked as in the original. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the motion handle is held in
+   an s32 local so the call argument is masked as in the original.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_ReleaseForNext(void) {
     s32 i;
     MsgThing *p;
@@ -87,7 +90,10 @@ void Msg_ReleaseForNext(void) {
 /* Loads the message's dm event file for its part (loose or from the archive), ends it with -1 and reads it. Returns 1
    when it cannot be loaded.
    Both games. */
-/* match: one local holds both the file size and the load result (kept in s0 across the calls). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: one local holds both the
+   file size and the load result (kept in s0 across the calls).
+   Games: Both games.
+   Versions: Japanese. */
 s32 Msg_LoadEventFile(void) {
     char name[128];
     s32 n;

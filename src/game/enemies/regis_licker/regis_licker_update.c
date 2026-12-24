@@ -31,7 +31,8 @@ void Enemy_RunKnockbacks(Thing *t, u8 *a, u8 *b);
 #ifdef VERSION_F1
 /* Returns the bits of "set" that are also in "mask".
 
-   match: the AND through a helper loads the table word and the bit in the original's order.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper loads
+   the table word and the bit in the original's order.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -132,11 +133,13 @@ void RegisLicker_Update(Thing *t) {
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t); /* move by what the animation says */
     }
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     Enemy_RunKnockbacks(t, (u8 *)D_006D64E0, t->unkCD8); /* shake from blows */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
 #ifndef VERSION_F2
-    if (is_session_submode_1_or_2() == 1) {   /* match: the compare stays with nothing left to skip */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the compare stays with
+       nothing left to skip. */
+    if (is_session_submode_1_or_2() == 1) {
         return;
     }
 #endif

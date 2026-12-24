@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Moth_Update` | Runs one moth for one frame |
 | `Moth_Init` | Action 0: places the moth when the room loads |
-| `Moth_Move` | Action 1, moving about: works out how well the moth knows each player, then runs the step |
+| `Moth_Move` | Action 1, moving about: updates how interested the moth is in each player (how near they are and whether it can see them), then runs the step it is in |
 | `Moth_Idle` | Action 1, step 0: the moth rests on its wall |
 | `Moth_LeaveWall` | Action 1, step 1: the moth drops off the wall |
 | `Moth_FlyAndPerch` | Action 1, step 2: the moth flies about |
@@ -43,13 +43,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Moth_FinishIdle` | Ends the moth's rest once it has seen a target |
 | `Moth_ChooseAction` | Chooses what a flying moth does next |
 | `Moth_SetAction` | Starts an action at a step, from its first piece |
-| `Moth_Unused` | Looks at how far through its step the moth is, and does nothing with the answer |
+| `Moth_CheckStepDoesNothing` | Looks at how far through its step the moth is, and does nothing with the answer |
 | `Moth_StartTimers` | Sets the timers of the step the moth is starting |
 | `Moth_TakeHit` | The moth has been hit: works out the damage and what it does about it |
 | `Moth_ChooseHurtStep` | Picks the "hurt" step for a hit the moth survives |
 | `Moth_ChooseDeathStep` | Picks the "dying" step for a hit that kills the moth: step 6 in the air (Moth_DieInAir), step 7 on the wall (Moth_DieOnWall) |
 | `Moth_SetMotion` | Starts a motion (an animation) for the moth, unless that motion is playing already |
-| `Moth_KeepMotion` | Starts a motion with no blend; if it is playing already, moves it on one frame instead |
+| `Moth_KeepMotion` | Starts a motion with no blend (straight into the new pose); if it is playing already, moves it on one frame instead |
 | `Moth_HurtMotion` | Which reeling motion the moth plays for a hit in the air |
 | `Moth_SideStep` | The moth drops off its wall, to the side with more room |
 | `Moth_ProbeWall` | Is there a wall near the moth, in a given direction? When the game runs it: whenever the moth needs to find a wall: to cling to, to land on, or to keep clear of |

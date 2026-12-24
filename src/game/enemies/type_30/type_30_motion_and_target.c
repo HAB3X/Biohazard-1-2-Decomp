@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > enemies > type 30 > type_30_motion_and_target.c */
-/* Enemy type 30 (not known yet which enemy it is): starting its animations, choosing what to do about its target,
-   starting a new step, and working out jumps and falls.
+/* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): starting its
+   animations, choosing what to do about its target, starting a new step, and working out jumps and falls.
 
    Games: Both games.
    Versions: Japanese. */

@@ -66,7 +66,8 @@ s32 Player_RollCritChance(ActorD *a) {
     if (a->act[2] != 3) {
         return 0;
     }
-    /* match: the conditional form puts the flag in the original's register; `== 0` does not. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the conditional form
+       puts the flag in the original's register; `== 0` does not. */
     reset = (random_number(1) & 1) ? 0 : 1;
     if (reset != 0) {
         a->unkBD4 = a->unkBD4 + 10.0f;
@@ -136,7 +137,7 @@ s32 check_virus_gauge_full(ActorD *a) {
     if (a->unkBC4.word >= gVirusMax[a->set]) {
         a->unkBB8.word |= 0x140;
         Char_DropHeldItems(a, 0); /* drop what it holds */
-        a->motionKind = 0xA0; /* what others see it doing: "dying" */
+        a->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         a->act[0] = 4;
         a->act[1] = 9;
         a->act[2] = 0;

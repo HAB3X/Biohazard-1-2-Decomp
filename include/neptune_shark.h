@@ -23,7 +23,7 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a, u16 view,
                                                                                 s8 frames);
 void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 #ifdef VERSION_F1
@@ -42,6 +42,6 @@ void Neptune_DieAndFloat(Thing *t);
 
 /* Start one of the shark's animations (neptune_shark_start_motions_f1.c). unused is passed by every caller and never
    read. */
-void start_motion_and_activate_banks(Thing *t, s32 motion, u32 blend, s32 unused, f32 start);
+void Neptune_StartMotion(Thing *t, s32 motion, u32 blend, s32 unused, f32 start);
 
 #endif

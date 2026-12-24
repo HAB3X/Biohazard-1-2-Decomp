@@ -77,8 +77,9 @@ void Sprite2D_DrawRectScreen(SpriteBox *b);
 /* Draws n sprites in color using an explicit picture UV rectangle (or solid boxes when kind is nonzero).
    Both games. */
 void RoomChange_DrawSprites(Sprite2 *s, SpritePicW *d, s32 n, u32 color, s32 opaque) {
-    /* match: kept in the optimize_for_size off block and written with gotos, as ScreenSprites_Draw. The same loop as a
-       while or for is as long but 113 of its 134 words differ (other registers). */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: kept in the
+       optimize_for_size off block and written with gotos, as ScreenSprites_Draw. The same loop as a while or for is
+       as long but 113 of its 134 words differ (other registers). */
     u32 tex;
     SpriteBox b;
     SpriteQuad q;

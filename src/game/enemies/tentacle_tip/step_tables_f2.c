@@ -11,8 +11,8 @@ EnemyStep D_0071A2C0[6] = {
     Enemy_StepWithInterest4, /* 1: move */
     TentacleTip_RunAttackAction, /* 2: attack */
     (EnemyStep)Enemy_PlayLoopingMotion, /* 3: hurt (one animation, over and over) */
-    dispatch_variant_f_terminal_action_four, /* 4: dying */
-    dispatch_variant_f_persistent_hidden, /* 5: hidden */
+    TentacleTip_RunDyingAction, /* 4: dying */
+    TentacleTip_RunHiddenAction, /* 5: hidden */
 };
 
 /* The steps of action 1 (move). */

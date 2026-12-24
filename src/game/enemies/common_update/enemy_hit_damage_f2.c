@@ -13,7 +13,8 @@
 void Enemy_CountKillForPlayer();
 s32 Enemy_AddKnockDown(Thing *t);
 
-/* match: a view with a named member per byte the function reads (one shared address register per FIELD otherwise). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a view with a named member
+   per byte the function reads (one shared address register per FIELD otherwise). */
 typedef struct {
     u8 pad0[0x138];
     s16 damage;
@@ -43,7 +44,8 @@ s32 Enemy_ApplyHitDamage(Thing *t, s32 player, s16 lim) {
                         info->attackerKind2,
                         info->attackerSlot2);
                 killer = info->attackerKind2;
-                /* match: the one-case switch gives the original's branch layout for the 0xFF fallback. */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the one-case
+                   switch gives the original's branch layout for the 0xFF fallback. */
                 switch (killer) {
                 case 0xFF:
                     killer = info->attackerKind;

@@ -22,8 +22,8 @@
 #include "game_enemies_caterpillar_decls.h"
 #include "game_enemies_caterpillar_file_types.h"
 
-/* match: one more (unused) integer parameter than the callee's definition, so the call leaves a2 = 0 as the original
-   does */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: one more (unused) integer
+   parameter than the callee's definition, so the call leaves a2 = 0 as the original does */
 void Caterpillar_SetMotion(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);

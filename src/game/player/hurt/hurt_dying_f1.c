@@ -34,7 +34,8 @@
    Games: File 1 only.
    Versions: Japanese. */
 void Char_RemoveDeadFromGame(DrawObjFull *o) {
-    /* Every frame: all five movement flags (among them: walls do not stop it, nothing can hit it). */
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+       as far as its animation does, flag 0x10) (among them: walls do not stop it, nothing can hit it). */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -46,9 +47,9 @@ void Char_RemoveDeadFromGame(DrawObjFull *o) {
         /* Piece 0: mark it. */
         o->act[2]++;
         o->visible = 0; /* not drawn */
-        o->motionKind = 0xA0; /* what others see it doing: 0xA0 is "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x1120; /* status flags: down (0x120) and 0x1000 (not known yet) */
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         o->hp = 0; /* no health */
         Char_SaveStart(o);
         /* Its animation must not move it. */
@@ -88,9 +89,9 @@ void Actor_DieVisible(DrawObjFull *o) {
         /* Piece 0: mark it dead ("dying" for others to see, the "down" status flags, no health) and stop its animation
            from moving it. */
         o->act[2]++;
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x120;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->rootMove[0] = 0;
@@ -119,7 +120,8 @@ void Actor_DieVisible(DrawObjFull *o) {
    Games: File 1 only.
    Versions: Japanese. */
 void Actor_DieVisibleB(DrawObjFull *o) {
-    /* Every frame: all five movement flags, and it cannot be hit. */
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+       as far as its animation does, flag 0x10), and it cannot be hit. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -129,9 +131,9 @@ void Actor_DieVisibleB(DrawObjFull *o) {
     case 0:
         /* Piece 0, as in Actor_DieVisible: mark it dead, tell the others, and the local player's sound and note. */
         o->act[2]++;
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x120;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->rootMove[0] = 0;

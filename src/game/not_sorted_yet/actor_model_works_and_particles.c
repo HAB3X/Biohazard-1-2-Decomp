@@ -107,7 +107,7 @@ void spawn_linked_effects_72_73_74(DrawObjFull *o) {
     *(Vec3 *)at = *(Vec3 *)o->pos;
     at[1] += 5.0f;
     flmatInit(m.m[0]);
-    Mtx_SetAngles(0x4000, o->unk92, 0, &m);
+    Mtx_SetAngles(0x4000, o->rot[1], 0, &m);
     e = Effect_Spawn(
         &m, at, 0xFF, 0x74, 0, 0x1A193, Effect_UpdateParentBoundFadeAndEmit);
     if (e != NULL) {
@@ -244,7 +244,10 @@ void integrate_local_effect_motion(Obj250L *e) {
    joint's matrix, lifted by its table value less 0 to 5, scale 1, for 15 frames. Kinds 1 and 2 get flag 1, the
    others flags 0x21 and a height of 10.
    Both games. */
-/* match: the joint table address goes through an identity inline so the index is added first. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the joint table address goes
+   through an identity inline so the index is added first.
+   Games: Both games.
+   Versions: Japanese. */
 void init_model_bound_effect(Obj250L *e) {
     DrawObjFull *parent = e->target;
     ModelBoundView *v = (ModelBoundView *)e;
@@ -341,8 +344,9 @@ void Effect_UpdateModelWork(Obj250L *e) {
                 break;
             case 4:
                 e->act[3]++;
-                /* match: the third argument reads the same float through the pair it starts (two views of one
-                   address, so the compiler loads it again, as the original does) */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the third
+                   argument reads the same float through the pair it starts (two views of one address, so the
+                   compiler loads it again, as the original does) */
                 set_three_model_instance_scale_fields(owner,
                     D_00239D14 + ((BurstStep *)e)->step[0] * (f32)(u32)e->act[3],
                     D_00239D18 + ((BurstStep *)e)->step[1] * (f32)(u32)e->act[3],

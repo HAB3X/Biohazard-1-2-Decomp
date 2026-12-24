@@ -391,8 +391,8 @@ void Zombie_ChaseAroundStart(Thing *t) {
     if (Coll_IsBlockedOnGrid0(&from.x, &to.x, 0x20FFFF, 0, &hit) == 1) {
         t->hasGoal = 1;
         t->nextNode = Nav_NextPoint(&((NavView *)t)->nav, (Vec3 *)p->pos, (Vec3 *)t->pos);
-        /* match: the route point again, by address: through the view the compiler keeps one copy and the bytes
-           differ. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the route point
+           again, by address: through the view the compiler keeps one copy and the bytes differ. */
         d = Geom_HeadingTo(t->pos, (f32 *)((u8 *)t + 0xC60));
     } else {
         t->hasGoal = 0;

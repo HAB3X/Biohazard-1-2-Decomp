@@ -114,11 +114,10 @@ s32 Struggle_RunStepF2(DrawObjFull *o) {
         3 to 6     count the presses; when none are left: grab 1 jumps to piece 0x14 (if the count's top bit is set)
                    or, in pieces 5 and 6 with more than 1 health, to 0xA; grab 2 jumps to 0xA from piece 5
         0x1E       set the count again
-        0x1F to 0x22  count the presses; from 0x21, when none are left (and not at the last health point): jump to
-                   0x25, or to 0x23 if it has health
-        0x34       the character dies: health 0
-        0xB, 0x15, 0x24, 0x26  the recovery pieces: once the animation's two end marks are both set, half a second
-                   safe from hits, and back to the normal action
+        0x1F to 0x22  count the presses; from 0x21, when none are left (and not at the last health point): jump to 0x25
+        if the count's top bit is set, else to 0x23 if it has health 0x34       the character dies: health 0 0xB, 0x15,
+        0x24, 0x26  the recovery pieces: once the animation's two end marks are both set, one second safe from hits (30
+        frames at 30 a second, 60 at 60), and back to the normal action
    Each jump is sent to the other players.
 
    Games: Both games.

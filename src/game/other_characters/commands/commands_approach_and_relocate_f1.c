@@ -181,7 +181,7 @@ void rotate_then_relocate_actor(Npc *n) {
         *(Vec3 *)n->pos = dest;
         n->scriptStep[2]++;
         r->pos = *(Vec3 *)n->pos;
-        n->unk92 = -0x4370;
+        n->rot[1] = -0x4370;
         r->unk14 = -0x4370;
         r->unk1 = 0x4C;
         r->unk28 = 0;

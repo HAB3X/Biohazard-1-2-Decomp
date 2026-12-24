@@ -109,7 +109,8 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
     } else if (f & 0x4000) {
         s32 i;
 
-        /* match: read through the address, so the count is reloaded each pass */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: read through the
+           address, so the count is reloaded each pass */
         for (i = 0; i < gWorldState.fileCount; i++) {
             if (gWorldState.files[i] == (z->unk52 & 0x1FFF)) {
                 t->state = 3;

@@ -25,7 +25,9 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at);
    Both games. */
 s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
     s32 need;
-    s32 i;      /* match: declared before room; any later and the saved registers come out in another order */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: declared before room; any
+       later and the saved registers come out in another order. */
+    s32 i;
     s32 room;
     s32 extra;
     u8 k;
@@ -75,7 +77,8 @@ s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
 
 /* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: find_weapon_taking_ammo)
    never set it. */
-/* match: only -O4 keeps this function's local array addresses as the original does. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: only -O4 keeps this
+   function's local array addresses as the original does. */
 #pragma push
 #pragma optimization_level 4
 /* With no room for item: which of the partner's items to give up for it. Items it must keep
@@ -184,8 +187,9 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
                 if (r == 2 && x != 0) {
                     for (i = 0; i < ndrop; i++) {
                         if (drop[i] == x) {
-                            /* match: x read again through its address; a plain x reuses the copy
-                               the compare keeps in a register (two instructions short). */
+                            /* Written this way so it rebuilds the original exactly; the game plays the same. match:
+                               x read again through its address; a plain x reuses the copy the compare keeps in a
+                               register (two instructions short). */
                             need += ItemSlot_TestFlags(keep[nkeep++] = *(u8 *)&x, 0x20000) ? 2 : 1;
                             for (; i < ndrop; i++) {
                                 drop[i] = drop[i + 1];
@@ -313,7 +317,7 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
 
 /* Picks the first item zone in the list whose item lies free in our room, may go to this partner and fits its
    inventory (classify_item_capacity_or_combine); returns how it fits (0 none) and the zone in *found.
-   match: the owner read as u16
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the owner read as u16
    Both games. */
 s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
     s8 r = 0;
@@ -380,7 +384,8 @@ s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, 
    ItemPlace_Take. 1 when taken.
    File 1 only. */
 s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
-    /* match: room and extra are kept as s32 and sign-extended again at each use. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: room and extra are kept
+       as s32 and sign-extended again at each use. */
     s8 how = 0;
     s8 got;
     s32 room = (s16)Char_GetItemRoom(obj);
@@ -636,8 +641,11 @@ static inline u16 Identity_U16(u16 v) { return v; }
 /* The partner takes item (at 0) or combines it with at: from the floor or from the player who
    holds it (unkD92 says which, for the others online).
    Both games. */
-/* match: the result is an s8 (callers cast it anyway), the owner is read through Identity_U16 (a load before the
-   item's other reads), and Log_EventRecordWithValues takes its second argument as u16. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the result is an s8 (callers
+   cast it anyway), the owner is read through Identity_U16 (a load before the item's other reads), and
+   Log_EventRecordWithValues takes its second argument as u16.
+   Games: Both games.
+   Versions: Japanese. */
 s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
     s8 r = 0;
     u16 own = Identity_U16(gRoomItems[item].owner);
@@ -1155,8 +1163,9 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
         return 0;
     }
     own = gRoomItems[item].owner;
-    /* match: the character kind is read into a local before the call, and `own` is reused for unkB98 in the last
-       call; without them the two argument loads of that call are scheduled the other way round. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the character kind is
+       read into a local before the call, and `own` is reused for unkB98 in the last call; without them the two
+       argument loads of that call are scheduled the other way round. */
     kind = obj->kind;
     if ((s8)ItemSlot_PickUp(item, kind) == 1) {
         Char_AddExtraItem(obj, item);
@@ -1185,9 +1194,10 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
 }
 
 #ifdef VERSION_F2
-/* match: this file's calls pass the item byte as it came in (no andi before the jal), so the original's callers here
-   saw Item_UseOnCharacter with a u8 first parameter; its definition (inventory_10_f2.c) takes s32. Lead ruling
-   (six-5d): a caller-side declaration that disagrees with the definition. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: this file's calls pass the
+   item byte as it came in (no andi before the jal), so the original's callers here saw Item_UseOnCharacter with a u8
+   first parameter; its definition (inventory_10_f2.c) takes s32. Lead ruling (six-5d): a caller-side declaration
+   that disagrees with the definition. */
 s8 Item_UseOnCharacter(u8 slot, DrawObjFull *o);
 
 /* What the partner does with its item when the player asks about it: 0 nothing, 1 it used or combined it itself, 2 it
@@ -1229,7 +1239,9 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
         n = flatten_single_actor_carried_item_ids(o, slots, 8);
         for (i = 0; i < n; i++) {
             if (slots[i] != 0 && slots[i] != item) {
-                p = &slots[i];      /* match: set once the slot is known to hold another item */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: set once the
+                   slot is known to hold another item. */
+                p = &slots[i];
                 e = &gRoomItems[*p];
                 if (e != NULL && e->active != 0 && ItemSlot_TestFlags(*p, 0xC01)) {
                     if (e->count < (s16)ItemSlot_GetFullCount(*p)) {

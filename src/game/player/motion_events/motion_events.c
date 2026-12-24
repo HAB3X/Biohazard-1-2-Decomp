@@ -2907,7 +2907,8 @@ void motion_event_callback_5a0920_no_op(void) {
    frame 60.
    Both games. */
 void scenario_one_motion640_position_audio34(DrawObjFull *o, f32 speed) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->motionTracks[1].motion) {
     case 0x640:
         if (Motion_PassesFrame(o, 1, 60.0f, speed)) {

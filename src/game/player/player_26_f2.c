@@ -233,7 +233,7 @@ void f2_func_0055C520(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -292,7 +292,7 @@ void func_0055C870(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -343,7 +343,7 @@ void func_0055D440(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -379,7 +379,7 @@ void func_0055D830(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -425,7 +425,7 @@ void Enemy_Step(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     D_00717C20[t->act[0]](t);
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_00717C58, &FIELD(t, f32, 0xCF0));
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
@@ -1094,7 +1094,7 @@ void func_0064BDD0(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x22; /* what others see it doing: number 0x22 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->motion != 0x1011) {
@@ -1136,7 +1136,7 @@ void func_0064BF20(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x24; /* what others see it doing: number 0x24 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->motion != 0x1015) {

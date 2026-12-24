@@ -62,7 +62,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Scissortail_StartMotionForAction(Thing *t);
 /* match: empty parameter list agrees with scissortail_steps.h while taking ScissortailSurfaceView *. */
 void Scissortail_Init();
-s32 Scissortail_CanStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal);
+s32 Scissortail_CannotStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal);
 
 typedef struct {
     f32 x;

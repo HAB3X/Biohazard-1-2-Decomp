@@ -572,7 +572,7 @@ Crow_LandWhenOnFloor = 0x005B8F80; // type:func guess
 // src: BEHAVIOUR File 1's Crow_ChooseAction by body: step 0xA with timer, step 8 on low interest, attack 10 times in 16
 Crow_ChooseActionF2 = 0x005B99D0; // type:func
 // src: BEHAVIOUR static; volatile read of act[2] that does nothing
-Crow_ReadStepForMatchF2 = 0x005B9B60; // type:func
+Crow_CheckStepDoesNothingF2 = 0x005B9B60; // type:func
 // src: BEHAVIOUR action 1 step 0 uses Enemy_RandomWaitFrames; step 8 two to ten seconds
 Crow_StartStepTimersF2 = 0x005B9B90; // type:func
 // src: BEHAVIOUR unkF4[0..1] by motion and frame
@@ -2347,3 +2347,10 @@ Char_EndInteractionAndHoldF2 = 0x00607FA0; // type:func
 Thanatos_JumpInRoomStepF2 = 0x006D2B90; // type:func
 // src: BEHAVIOUR File 2 knock-down: Char_KnockDown with a second argument
 Char_KnockDownF2 = 0x0063C500; // type:func
+Char_StepShovedRandomSide = 0x005A1EA0; // type:func guess
+Char_EdgeSideways = 0x00607140; // type:func guess
+Char_PlayAtPushBoxF2 = 0x0060A420; // type:func guess
+Char_PushBoxWithSoundF2 = 0x0060A650; // type:func guess
+Char_SendPushRequestAndStandF2 = 0x0060A960; // type:func guess
+Char_EndPushF2 = 0x0060B070; // type:func guess
+Char_SwapWadingWalkF2 = 0x00639F40; // type:func guess

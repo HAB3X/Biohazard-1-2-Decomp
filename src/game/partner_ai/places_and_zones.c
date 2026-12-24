@@ -213,7 +213,9 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
         total = r % total;
     }
     pick = 0;
-    r = 0;          /* match: the roll's variable sums the weights */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the roll's variable sums
+       the weights. */
+    r = 0;
     for (i = 0; i < n; i++) {
         place = list[i];
         r += ((u8 *)&base[place] + off)[0x20];
@@ -393,9 +395,11 @@ s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit) {
 
 /* How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row
    (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate.
-   match: each condition switch names Fine and Caution beside its default; with that the compiler keeps the
-   test for Caution that the original has.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: each condition switch names
+   Fine and Caution beside its default; with that the compiler keeps the test for Caution that the original has. Both
+   games.
+   Games: Both games.
+   Versions: Japanese. */
 u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to) {
     f32 d;
     f32 t;
@@ -599,7 +603,9 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
         }
     }
     for (i = 0; i < n - 1; i++) {
-        pi = &out[i];   /* match: a local declared before a and b, so the three take the original's registers */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a local declared before
+           a and b, so the three take the original's registers. */
+        pi = &out[i];
         for (j = i + 1; j < n - 1; j++) {
             a = *pi;
             b = out[j];
@@ -615,9 +621,11 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
 /* The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state
    says.
    Both games.
-   match: mode 0 has its own label beside the default (`case 0: default:`); without it the compiler keeps the
-   constant 1 in a register across the state test and does not load obj again for Partner_IsBusy.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: mode 0 has its own label
+   beside the default (`case 0: default:`); without it the compiler keeps the constant 1 in a register across the
+   state test and does not load obj again for Partner_IsBusy. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     s32 m = 0;
 #ifdef VERSION_F2
@@ -702,7 +710,8 @@ s32 get_actor_destination_node(DrawObjFull *obj) {
     if (obj->room == obj->goalRoom) {
         return obj->goalPlace;
     }
-    /* match: the address as integers keeps the original's operand order. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the address as integers
+       keeps the original's operand order. */
     return ((SglLink *)((s32)gPartnerBufs.links + obj->unk10AA * (s32)sizeof(SglLink)))->place;
 }
 

@@ -515,7 +515,8 @@ void Enemy_SwitchAction(ActorF2 *a, u8 act, u8 step) {
    File 2 only. */
 static void Enemy_ReadTargetForMatch(ActorF2 *a) {
     if (a->target != NULL) {
-        /* match: a switch on the step whose one case returns: only the step's load is left */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the step
+           whose one case returns: only the step's load is left */
         switch (a->act[2]) {
         case 0:
             return;
@@ -582,12 +583,12 @@ void apply_variant_e_deltas(DrawObjFull *o) {
 
     flmatInit(m->m[0]);
 #ifdef VERSION_F2   /* File 2 always turns by the three angles */
-    flmatRotZXY33(m->m[0], flConvertStoR((u16)o->unk90), flConvertStoR((u16)o->unk92), flConvertStoR((u16)o->unk94));
+    flmatRotZXY33(m->m[0], flConvertStoR((u16)o->unk90), flConvertStoR((u16)o->rot[1]), flConvertStoR((u16)o->unk94));
 #else
     if (o->act[0] == 2) {
-        Mtx_RotAngles(o->unk90, o->unk92, o->unk94, m);
+        Mtx_RotAngles(o->unk90, o->rot[1], o->unk94, m);
     } else {
-        Actor_BuildRotationFromTurns(o->unk90, o->unk92, o->unk94, m);
+        Actor_BuildRotationFromTurns(o->unk90, o->rot[1], o->unk94, m);
     }
 #endif
     flvecApplyMat33(moved, o->pushLocal, m->m[0]);

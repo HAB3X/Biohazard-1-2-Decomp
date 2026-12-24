@@ -43,7 +43,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_HasItemMatchingSelector` | Tells whether a character carries at least one item of a given sort |
+| `Char_HasItemOfSort` | Tells whether a character carries at least one item of a given sort |
 
 ### [inventory.c](inventory.c)
 
@@ -52,9 +52,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `recreate_resource_instance` | Rebuilds the item object of a slot: removes the old one, creates a new one and copies the slot's flags; returns it or NULL |
 | `Item_DeployType3201IfRoom` | Deploys a type 0x3201 item when fewer than 11 type 0x3200 items are live; returns 4, or 0 when it did not |
 | `ItemSlot_CanUseByTypeFlag` | Whether the held item in a slot may be used, by the test for its type's flag (4, 1, 8, 0x40, the first one set) |
+| `Item_CanDeployType3201` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `ItemSlot_MergePair` | Puts b's count onto a when both hold the same item and neither is full |
 | `swap_pair_quantities` | Swaps the counts of two item slots when b is not full and a is not empty; always 1 |
 | `fill_first_quantity` | Moves as much of the second slot's quantity as fits into the first; returns 0 if nothing moved, 1 if some moved and 3 if the second slot was used up |
+| `replace_target_content` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `ItemSlot_ChangeWithFollowUp` | Turns item a into id; when b combined with it then gives result 0x14, b turns into what that names |
 | `ItemSlot_CombinePair` | Tries to combine two active item slots by their recipe: merges the stacks or changes and removes one; returns the result |
 | `transfer_resource_quantity` | Moves up to amount of src's count to dst, as far as dst has room; returns 0 when nothing moved, 1 when some did and 3 when that used src up |
@@ -155,6 +157,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
+| `collect_unowned_flagged_item_positions` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `convert_item_3201_to_3200` | Turns a room item of id 0x3201 into an unowned item of id 0x3200 in the actor's room at a point (2 units above it) and, if that room is the one on screen, ... |
 
 ### [inventory_more_near_misses_f2.c](inventory_more_near_misses_f2.c)
@@ -214,6 +217,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
+| `ItemSlot_SwapContents` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `resource_effect_mask40_returns_zero` | Returns 0 |
 | `resource_use_flag4_admission_returns_one` | Returns 1 |
 | `resource_use_flag1_admission_returns_one` | Returns 1 |

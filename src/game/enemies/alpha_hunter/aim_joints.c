@@ -66,8 +66,9 @@ void AlphaHunter_StepAimJoints(Thing *t, s16 *v) {
     mdl = (HunterJointModel *)t->model;
     joints = mdl->joints;
     /* Add the turn the animation itself gives joint 22. The model keeps it in radians; times 65536 and divided by
-       kTwoPi (two pi) makes it the game's whole-number angle, and the 0.5 rounds it. match: the row of casts in front
-       is needed for the compiler to build the original code. */
+       kTwoPi (two pi) makes it the game's whole-number angle, and the 0.5 rounds it. Written this way so it rebuilds
+       the original exactly; the game plays the same. match: the row of casts in front is needed for the compiler to
+       build the original code. */
     v[0] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * mdl->joints[22]->euler[0] / kTwoPi);
     v[1] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * mdl->joints[22]->euler[1] / kTwoPi);
     v[2] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * mdl->joints[22]->euler[2] / kTwoPi);

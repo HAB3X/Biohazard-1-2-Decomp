@@ -21,8 +21,8 @@
 
 
 /* The effect's children (Obj250L.partIds and parts) as one block.
-   match: the original keeps one pointer to both; read as e->partIds[i] and e->parts[i] the loop is 2 instructions
-   shorter. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the original keeps one
+   pointer to both; read as e->partIds[i] and e->parts[i] the loop is 2 instructions shorter. */
 
 void Effect_ReleaseParts(Obj250L *e);
 typedef struct ChildTrackPart ChildTrackPart;

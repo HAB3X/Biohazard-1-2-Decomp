@@ -30,8 +30,10 @@ s8 tick_track_frame(f32 step, s32 *model, void *track);
 void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
 void Actor_StartRequestedMotion(TimelineActor *o);
 
-/* match: reading the bank's model through this accessor gives the original's registers.
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: reading the bank's model
+   through this accessor gives the original's registers. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 *Model(s32 **bank) {
     return *bank;
 }

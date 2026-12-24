@@ -27,7 +27,8 @@ void Room_ApplyScriptFlagRow(s32 mode, s32 n) {
     s32 v;
     s32 id;
 
-    /* match: the three cases, in this order, give the original's compare chain. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the three cases, in this
+       order, give the original's compare chain. */
     switch (mode) {
     case 0:
         break;

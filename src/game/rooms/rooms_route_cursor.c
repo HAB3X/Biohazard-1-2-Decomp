@@ -177,8 +177,8 @@ s8 EnemySet_CanPassNode(s8 n) {
 
 /* Returns the byte a route table gives for the actor's current point (0 past its end), and in one case sets three
    event flags.
-   match: `goto done` for the out-of-range return: the original returns the register that holds r (a plain `return r`
-   folds to the constant 0).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: `goto done` for the
+   out-of-range return: the original returns the register that holds r (a plain `return r` folds to the constant 0).
    File 1 only. */
 u8 lookup_route_point_progress_byte(DrawObjFull *o, s8 node) {
     u8 *tbl;

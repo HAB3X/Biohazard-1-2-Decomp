@@ -272,9 +272,11 @@ void Char_GetBonePos(DrawObjFull *o, u8 b, f32 *out) {
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Turns the head toward ang (x, y; limited to +-0x17FF and +-0x1FFF) over the frames left in
    unkBD2, a step a call, and poses the head bone (its matrix kept at 0xBF0).
-   match: without opt_common_subs the head bone is read again after the angles are stored, as the original does;
-   x and y then hold the new turn, and the neck bone is read once through a local.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: without opt_common_subs the
+   head bone is read again after the angles are stored, as the original does; x and y then hold the new turn, and the
+   neck bone is read once through a local. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_TurnHead(DrawObjFull *o, s16 *ang) {
     FlBone **bones = ACTOR_BONES(o);
     FlBone *neck;
@@ -439,7 +441,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
             d.z = to.z - eye.z;
             dir = Geom_HeadingTo(&eye.x, &to.x);
             dist = flvecCalcLength(&d.x);
-            a = flAbs((s16)((s16)dir - o->unk92));
+            a = flAbs((s16)((s16)dir - o->rot[1]));
             if (a > flAbs(16384.0f)) {
                 o->lookTime = 0;
                 o->lookWait = 0;
@@ -510,7 +512,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         Char_GetBonePos(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] = ang[1] - o->unk92;
+        ang[1] = ang[1] - o->rot[1];
         o->lookMode = 2;
         break;
     case 4:
@@ -575,12 +577,13 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         tgt.y = 0.0f;
         tgt.x = 0.0f;
         tgt.z = 0.0f;
-        /* match: through the array, or the compiler keeps the address of tgt.y */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: through the array,
+           or the compiler keeps the address of tgt.y */
         ((f32 *)&tgt)[1] += 170.0f;
         Char_GetBonePos(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] = ang[1] - o->unk92;
+        ang[1] = ang[1] - o->rot[1];
         if (o->lookMode != 6) {
             if (flAbs(ang[0]) > flAbs(ang[1])) {
                 o->lookTime = 1.0f + flAbs(ang[0] - o->headAngle[0]) / (6144.0f / rate);
@@ -773,7 +776,7 @@ void Player_StepHeldStill(DrawObjFull *o) {
     o->visible = 1; /* drawn */
     if (o->act[0] != 4 || o->act[1] != 1) {
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 1;
         o->act[2] = 0;
@@ -1474,7 +1477,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
     if ((o->status & 0x800) || (o->hitFlags & 8)) {
         o->status |= 0x40000800;
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = step;
@@ -1566,9 +1569,9 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
    (every frame, faster, while 0x10 or the character's grapple holds it), less what the three
    anti-virus timers (0xBB6-0xBBA, set by 0xBA4 8, 0x10, 0x20) hold back. At 100% it turns:
    1 when it did. */
-/* match: opt_lifetimes off (the add amount stays in a saved register across the calls, as in the original). The
-   declaration order
-   gives the original's load order of the constants. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: opt_lifetimes off (the add
+   amount stays in a saved register across the calls, as in the original). The declaration order gives the original's
+   load order of the constants. */
 #pragma push
 #pragma opt_lifetimes off
 /* Raises our own player's virus gauge each frame at the character's rate, changed by its status bits and some
@@ -1787,7 +1790,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
                     o->status |= 0x60;
 #endif
                     Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 1;
                     o->act[2] = 0;
@@ -1812,7 +1815,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #endif
                     }
                     Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
@@ -1827,7 +1830,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
                 o->status |= 0x40;
 #endif
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
@@ -1946,7 +1949,7 @@ void Char_KnockDown(DrawObjFull *o) {
     if (o->hp == 0 && !(o->status & 0x80)) {
         if (o->type == 1) {
             Char_DropHeldItems(o, 0); /* drop what it holds */
-            o->motionKind = 0xA0; /* what others see it doing: "dying" */
+            o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
             o->act[0] = 4;
             o->act[1] = 0;
             o->act[2] = 10;
@@ -2002,7 +2005,7 @@ void Player_UpdateDyingInfection(DrawObjFull *o) {
                 if (--o->turnTime == 0) {
                     o->status |= VER(0x40000000, 0x10000);
                     Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
@@ -2037,7 +2040,8 @@ void Char_GuardBlockFrontHit(DrawObjFull *o) {
 
     if (o->type == 0 && o->character == 1 && (o->motionKind == 0x41 || o->motion == 0x1049) &&
         o->hitStrength != 2) {
-        /* match: a switch, not an if; it puts the call after the partner case. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch, not an if;
+           it puts the call after the partner case. */
         switch (o->hitterType) {
         case 9:
             hitter = o->partner;
@@ -2186,9 +2190,9 @@ s32 Char_TiltToGround(DrawObjFull *o) {
     } else if (o->tilt < 0.0f) {
         o->tilt = 0.0f;
     }
-    flvecRotY(&a.x, kTwoPi * (u16)o->unk92 / 65536.0f);
-    flvecRotY(&b.x, kTwoPi * (u16)(o->unk92 - 0x71C) / 65536.0f);
-    flvecRotY(&c.x, kTwoPi * (u16)(o->unk92 + 0x71C) / 65536.0f);
+    flvecRotY(&a.x, kTwoPi * (u16)o->rot[1] / 65536.0f);
+    flvecRotY(&b.x, kTwoPi * (u16)(o->rot[1] - 0x71C) / 65536.0f);
+    flvecRotY(&c.x, kTwoPi * (u16)(o->rot[1] + 0x71C) / 65536.0f);
     pa.x = a.x + o->pos[0];
     pa.y = a.y + o->pos[1];
     pa.z = a.z + o->pos[2];
@@ -2571,7 +2575,7 @@ void Char_CheckDeath(DrawObjFull *o) {
             if (!(f & VER(0x1F0, 0x1E8))) {
                 if (o->type == 1) {
                     Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
@@ -2587,7 +2591,7 @@ void Char_CheckDeath(DrawObjFull *o) {
                 if (o->deathWait == 0 && (o->flags & 0x100)) {
                     o->status |= VER(0x120, 0x140);
                     Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 3;
                     o->act[2] = 0;
@@ -2597,7 +2601,7 @@ void Char_CheckDeath(DrawObjFull *o) {
             } else if (!(f & VER(0x10, 0x8))) {
                 o->status = f | VER(0x120, 0x140);
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 3;
                 o->act[2] = 0;
@@ -2751,7 +2755,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
         default:
             if (o->pushTime != 0) {
                 *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
-                o->unk92 = o->pushEndHeading;
+                o->rot[1] = o->pushEndHeading;
                 o->pushTime = 0;
                 o->pushStep[0] = 0.0f;
                 o->pushStep[1] = 0.0f;
@@ -2819,7 +2823,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
             o->pos[0] += o->pushStep[0];
             o->pos[1] += *vy;
             o->pos[2] += *vz;
-            o->unk92 += o->pushTurn;
+            o->rot[1] += o->pushTurn;
             Char_ChoosePushStep(o);
             if (o->pushTime == 0) {
                 return 0;
@@ -2829,7 +2833,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
                 return 2;
             }
             *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
-            o->unk92 = o->pushEndHeading;
+            o->rot[1] = o->pushEndHeading;
             if (o->pushTime == 0) {
                 o->pushStep[0] = 0.0f;
                 *vy = 0.0f;
@@ -2841,7 +2845,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
     default:
         if (o->pushTime != 0) {
             *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
-            o->unk92 = o->pushEndHeading;
+            o->rot[1] = o->pushEndHeading;
             o->pushTime = 0;
             o->pushStep[0] = 0.0f;
             o->pushStep[1] = 0.0f;
@@ -3506,9 +3510,9 @@ void Player_StepReduced(DrawObjFull *o) {
 
 /* A hit taken this frame (0x13F set): falls in a pit (kind-2 floor, 9), bleeds (status 0x80),
    or takes the damage (0x138) and reacts with action 3 (or 5 for strong hits, 0x13D >= 0x80).
-   match: HitView names the fields the function reads at many offsets (one address register per FIELD otherwise); the
-   slot's owner
-   is read into `cur` before the compare so it joins the compare first. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: HitView names the fields the
+   function reads at many offsets (one address register per FIELD otherwise); the slot's owner is read into `cur`
+   before the compare so it joins the compare first. */
 typedef struct {
     u8 pad115[0x115];
     u8 f115;
@@ -3535,8 +3539,10 @@ typedef struct {
 /* Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve
    health, otherwise it takes the damage and reacts with action 3 (action 5 for strong hits). File 2 adds the virus
    gauge change and the extra effect bits.
-   match: the attacker tests are switches and the early returns are separate ifs.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the attacker tests are
+   switches and the early returns are separate ifs. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_TakePendingHit(DrawObjFull *o) {
     HitView *h = (HitView *)o;
     s16 hp;
@@ -3556,7 +3562,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->hp = 0; /* no health left */
         o->status |= 0x20;
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
@@ -3846,12 +3852,12 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
     case 9:
     case 10:
     case 11:
-        if (flAbs(o->stickHeading - 0x8000 - o->unk92) <= sp) {
-            sp = flAbs(o->stickHeading - 0x8000 - o->unk92);
+        if (flAbs(o->stickHeading - 0x8000 - o->rot[1]) <= sp) {
+            sp = flAbs(o->stickHeading - 0x8000 - o->rot[1]);
         }
         return sp;
     }
-    d = o->stickHeading - o->unk92;
+    d = o->stickHeading - o->rot[1];
     if (d == -0x8000) {
         d = 0x7FFF;
     }
@@ -3896,7 +3902,7 @@ void Char_StepTurn(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0; /* what others see it doing: nothing special */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->status & 8) {
@@ -4050,7 +4056,8 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
     u16 *id;
     f32 tmp[4];
 
-    /* match: a switch keeps the original's empty delay slot */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch keeps the
+       original's empty delay slot */
     switch (o->act[2]) {
     case 0xFF:
         return;
@@ -4170,7 +4177,7 @@ void Char_StepWalk(DrawObjFull *o) {
             }
         }
         o->motionKind = 1;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         if (o->motion != 0x2003) {
             Char_StartMotion(o, 0x2003, start, 10.0f);
         }
@@ -4184,7 +4191,7 @@ void Char_StepWalk(DrawObjFull *o) {
         }
         o->act[2]++; /* on to the next piece */
         o->motionKind = 1;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         switch (o->act[1]) {
         case 3:
         case 4:
@@ -4249,7 +4256,7 @@ void Char_StepTurnRound(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 5;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, 0x200A, 0.0f, 10.0f);
@@ -4331,7 +4338,7 @@ void Char_StepRun(DrawObjFull *o) {
             }
         }
         o->motionKind = 3;
-        o->unk_D10 = 2;
+        o->startingMotion = 2;
         if (o->motion != 0x2005) {
             if (o->character == 0 && o->motion != 0x2003 && start < 1.0f) {
                 /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
@@ -4348,7 +4355,7 @@ void Char_StepRun(DrawObjFull *o) {
         }
         o->act[2]++; /* on to the next piece */
         o->motionKind = 3;
-        o->unk_D10 = 2;
+        o->startingMotion = 2;
         switch (o->act[1]) {
         case 3:
         case 4:
@@ -4546,7 +4553,7 @@ void Char_StepPickUp(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 9;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->timer1 = gOptions.halfRate != 0 ? 900 : 1800;
         if (o->type == 0 && is_session_offline() == 1 && o->isNpc != 0) {
@@ -4722,7 +4729,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x17; /* what others see it doing: number 0x17 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
@@ -4735,7 +4742,8 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         }
         if (o->handItem != 0) {
             if (o->handItem == o->useItem) {
-                /* match: the put-away block sits after the case body */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the put-away
+                   block sits after the case body */
                 goto same_item;
             }
             ItemSlot_PutAway(o->handItem);
@@ -4765,7 +4773,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
             break;
         }
         Char_StartMotion(o, 0x2051, 0.0f, 20.0f);
-        /* match: written as a switch */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: written as a switch */
         switch (o->act[3]) {
 #ifdef VERSION_F2
         case 0x3E: /* File 2 can also go on to step 0x3E */
@@ -4818,8 +4826,9 @@ void Char_StepDoor(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
+        o->motionKind = 0x38;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
@@ -4840,7 +4849,7 @@ void Char_StepDoor(DrawObjFull *o) {
         o->pos[0] = o->moveStart[0];
         o->pos[1] = o->moveStart[1];
         o->pos[2] = o->moveStart[2];
-        o->unk92 = o->moveHeading;
+        o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
@@ -4872,7 +4881,7 @@ void Char_StepDoor(DrawObjFull *o) {
         }
         if ((s8)Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             flmatInit(m);
-            Mtx_SetAngles(0, o->unk92, 0, (Mat44 *)m);
+            Mtx_SetAngles(0, o->rot[1], 0, (Mat44 *)m);
             flvecApplyMat33(v, o->moveSum, m);
             o->pos[0] += v[0];
             o->pos[1] += v[1];
@@ -4927,7 +4936,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
         o->moveSum[0] = o->pos[0];
         o->moveSum[1] = o->pos[1];
         o->moveSum[2] = o->pos[2];
-        FIELD(o, s16, 0xC4E) = o->unk92;
+        FIELD(o, s16, 0xC4E) = o->rot[1];
         if (o->status & 0x80) {
             Char_StartMotion(o, 0x2003, 0.0f, -16.0f);
             o->timer3 = gOptions.halfRate != 0 ? 8 : 16;
@@ -4995,12 +5004,12 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
             }
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, n - o->timer3, n);
-            Angle_Ease(&o->unk92, &FIELD(o, s16, 0xC4E), &o->moveHeading, n - o->timer3, n);
+            Angle_Ease(&o->rot[1], &FIELD(o, s16, 0xC4E), &o->moveHeading, n - o->timer3, n);
             if (o->timer3 == 0) {
                 o->pos[0] = o->moveStart[0];
                 o->pos[1] = o->moveStart[1];
                 o->pos[2] = o->moveStart[2];
-                o->unk92 = o->moveHeading;
+                o->rot[1] = o->moveHeading;
                 return 1;
             }
         }

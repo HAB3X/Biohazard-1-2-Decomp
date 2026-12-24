@@ -120,6 +120,10 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 
 ### [pair_steering.c](pair_steering.c)
 
+| Function | What it does |
+|---|---|
+| `Char_SteerPair` | Written this way so it rebuilds the original exactly; the game plays the same |
+
 ### [player_cancel_for_reaction.c](player_cancel_for_reaction.c)
 
 | Function | What it does |
@@ -137,5 +141,9 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 ### [route_related_actor_release_f1.c](route_related_actor_release_f1.c)
 
 **File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Actor_CheckReleaseFromLink` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 Made by `tools/signs.py`.

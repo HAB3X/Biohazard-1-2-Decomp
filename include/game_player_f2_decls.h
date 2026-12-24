@@ -82,7 +82,7 @@ s32 Effect_Free();
 void Effect_ReleaseParts();
 extern f32 gEnemySpeedsColumn2[][3];
 void *func_0063E290(ActorD *a);
-void func_00639F40(void *a);
+void Char_SwapWadingWalkF2(void *a);
 extern void *D_24B2EC;
 extern s16 D_0071A140[];
 extern s16 D_0071A146[];

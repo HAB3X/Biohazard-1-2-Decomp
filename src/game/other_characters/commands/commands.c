@@ -26,7 +26,8 @@ typedef struct {
     u8 phase;           /* 0 and 1 are handled here */
 } ScenView;
 
-/* match: unkFB7 is read through FIELD and cleared through an integer address; the phase as a view member. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: unkFB7 is read through FIELD
+   and cleared through an integer address; the phase as a view member. */
 /* Phase 0 of the scenario 29 actor: when unkBA0 does not say otherwise, drops what it held (its action, unkFB7 and
    unkFB8) and shows it; then, as phase 1, advances the room route script.
    Both games. */

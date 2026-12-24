@@ -124,12 +124,13 @@ void Scissortail_Update(Thing *t) {
     if (t->posture == 1) {
         t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006DE6A8, t->unkCD8);
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */
     }
-    /* match: steps 6 and 7, and 0xA and 0xB, as ranges; plain tests compile another way. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: steps 6 and 7, and 0xA
+       and 0xB, as ranges; plain tests compile another way. */
     if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION &&
         (t->act[1] == 2 || (u32)(t->act[1] - 6) <= 1 || (u32)(t->act[1] - 0xA) <= 1 || t->act[1] == 0x10) &&
         t->act[2] != 0) {
@@ -348,7 +349,8 @@ void Scissortail_PickVariant(Thing *t) {
             t->act[3] = random_number(1) % 3;
             break;
         case 5:
-            /* match: motions 3 and 4 as one range; three plain tests, or 3 to 5, compile another way. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: motions 3 and 4
+               as one range; three plain tests, or 3 to 5, compile another way. */
             if ((u32)(t->motion - 3) <= 1 || t->motion == 5) {
                 t->act[3] = random_number(1) % 3;
             }
@@ -396,7 +398,8 @@ s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     } else {
         angle = (s16)(yaw - 0x4000);
     }
-    /* match: the angle is narrowed to 16 bits here as well, both signed and unsigned. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle is narrowed to
+       16 bits here as well, both signed and unsigned. */
     flvecRotY(&dir.x, kTwoPi * (f32)(s32)(u16)(s16)angle / 65536.0f);
     Vec3_Add(&dir.x, &dir.x, t->pos);
     if (Grid_ShortenSegment(t->pos, &dir.x, hit,
@@ -421,7 +424,8 @@ s32 Scissortail_StartProbeStep(Thing *t) {
     f32 dz;
     u8 idx;
 
-    /* match: idx * 4 + idx * 2 (a probe point is six floats); idx * 6 and an array of structs multiply another way. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: idx * 4 + idx * 2 (a
+       probe point is six floats); idx * 6 and an array of structs multiply another way. */
     if (v->unkD2F != 0) {
         idx = v->unkD2E;
         dx = D_006DE6C0[idx * 4 + idx * 2] - t->pos[0];

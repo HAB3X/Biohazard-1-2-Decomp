@@ -87,7 +87,9 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
     FIELD(o, u16, 0x10D4) = WAIT_FRAMES(0x708, 0xE10);
     wait = 0;
     switch (o->thinkStep[3]) {
-    case 0:     /* match: listed, so the 1 below isn't shared with the compare */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: listed, so the 1 below
+       isn't shared with the compare. */
+    case 0:
     default:
         if (!(lead->status & 8)) {
             wait = 1;

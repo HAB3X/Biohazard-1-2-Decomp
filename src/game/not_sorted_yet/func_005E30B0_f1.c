@@ -21,7 +21,8 @@
 #include "enums/actor_type.h"
 
 /* The halfword at 0x3E of an enemy set.
-   match: at its own symbol; as a cast of EnemySet's bytes the offset goes into the store instead of the address. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: at its own symbol; as a cast
+   of EnemySet's bytes the offset goes into the store instead of the address. */
 typedef struct {
     s16 v;
     u8 pad2[0x5E];
@@ -32,8 +33,11 @@ void Nav_GetNodePos(f32 *route, u8 node);
 /* On its first step resets an enemy with its first motion: white, on the route node nearest to it, its enemy set's
    bytes set again, the others told; then starts action 7 step 3.
    File 1 only. */
-/* match: `switch (act[2]) { default: return; case 0: ... }` gives the original's early-return layout (branch over a
-   jump with the epilogue load in its delay slot). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `switch (act[2]) { default:
+   return; case 0: ... }` gives the original's early-return layout (branch over a jump with the epilogue load in its
+   delay slot).
+   Games: File 1 only.
+   Versions: Japanese. */
 void AlphaHunter_ResetStep(Thing *t) {
     t->moveFlags = 5;
     t->noFloor = 1; /* it is not put on the floor */

@@ -56,7 +56,7 @@ static inline u16 DigitCode(const u8 *pair, u8 step) {
     return code + step;
 }
 
-/* match: built as -O4,s */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s */
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on

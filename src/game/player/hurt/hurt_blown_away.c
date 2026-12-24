@@ -68,8 +68,8 @@ void Char_StepStruck(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* A hit of strength 0: safe from hits for 10 frames of game time only. */
         if (o->hitStrength == 0) {
@@ -275,7 +275,8 @@ void Char_StepStruck(DrawObjFull *o) {
     }
     if (o->pushLocal[2] < -10.0f) {
         o->pushLocal[2] = -10.0f;
-        /* match: an early return keeps the slots after the branches above empty. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: an early return
+           keeps the slots after the branches above empty. */
         return;
     }
 }
@@ -320,8 +321,8 @@ void Char_StepBlownAway(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->hitStrength = 2;
         request_random_actor_sound_variant(o); /* one of two sounds, at random */
@@ -358,8 +359,9 @@ void Char_StepBlownAway(DrawObjFull *o) {
         } else {
             flvecRotY(&dir.x, TWO_PI * (s32)(u16)(by->rot[1] + ((s16)o->unk14C << 8)) / 65536.0f);
         }
-        /* "facing" is below 0 when that direction is backwards for the character. A wall 60 units that way: stagger on
-           the spot and stop here. */
+        /* "facing" is below 0 when that direction is backwards for the character. A wall 60 units that way: start
+           the stagger animation and end this frame early. Piece 1 still sets up the flight on the next frame, so the
+           wall changes only the animation it starts with. */
         facing = flvecInnerProduct(o->forward, &dir.x);
         blocked = Char_ProbeAhead(o, 0x1FFFF, 0, facing < 0.0f ? -60.0f : 60.0f) != 0;
         if (blocked) {
@@ -421,7 +423,8 @@ void Char_StepBlownAway(DrawObjFull *o) {
                 return;
             }
         }
-        /* Early in the flight (up to frame 14 or 16): a wall in the way stops it, and it staggers on the spot. */
+        /* Early in the flight (up to frame 14 or 16): a wall in the way sends it back to piece 1 with the stagger
+           animation; piece 1 sets up the flight again on the next frame. */
         back = (o->act[3] != 0) ^ 1;
         if (o->motionTracks[0].frame <= (back ? 16.0f : 14.0f)) {
             blocked = Char_ProbeAhead(o, 0x1FFFF, 0, back ? -60.0f : 60.0f) != 0;

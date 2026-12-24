@@ -82,7 +82,8 @@ s32 func_00586CC0(ItemSlot *a, DrawObjFull *who) {
     if (flags & 0x1000000) {
         return 1;
     }
-    /* match: written as a switch so the two results stay separate branches (a plain if becomes a conditional move) */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: written as a switch so
+       the two results stay separate branches (a plain if becomes a conditional move) */
     switch (flags & 0x100000) {
     case 0:
         return 2;

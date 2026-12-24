@@ -50,7 +50,8 @@ void Actor_PlaceFromRoomData(DrawObjFull *obj, u16 room, u8 id, u8 kind);
    Both games. */
 void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
 #ifdef VERSION_F2   /* File 2 also calls func_00635950 at the end, and tests other status bits */
-    /* match: the saved flag held as u16 (passed on unwidened) and the room read first */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the saved flag held as
+       u16 (passed on unwidened) and the room read first */
     u16 old = obj->unk105B;
     u16 room = obj->room;
 
@@ -171,7 +172,8 @@ void Partner_SetActionForMoveStep2(DrawObjFull *obj) {
     case 2:
     case 8:
     case 9:
-        obj->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        obj->motionKind = 0x1A;
         break;
     case 6:
     case 7:
@@ -201,7 +203,10 @@ static inline s32 RandBelow(s32 n) {
 /* The partner on entering room (unless it is the room we're in and unk1060 holds it): takes a random
    few of its things there, loses a random amount of health, and sorts out the item in its hand.
    Both games. */
-/* match: the object taken from a void * and declared second, which gives it s0 and the count s1. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the object taken from a void
+   * and declared second, which gives it s0 and the count s1.
+ * Games: Both games.
+ * Versions: Japanese. */
 void apply_room_transition_effects(void *p, s32 room, s32 here) {
     s32 n;
     DrawObjFull *obj = p;
@@ -256,7 +261,10 @@ s32 Partner_StartWalkToLink(DrawObjFull *obj, s32 unused) {
 
 /* The value in column col of the first row from r that is for (a, b); 0 when there is none.
    Both games. */
-/* match: kept apart as an inline; written in one body, 0xFF isn't loaded once before the loop */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: kept apart as an inline;
+   written in one body, 0xFF isn't loaded once before the loop
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 WayValue(WayRow *r, s32 a, s32 b, s32 col) {
     while (r->a != 0xFF) {
         if (r->a == a && r->b == b) {
@@ -285,7 +293,8 @@ s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col) {
     return WayValue(r, a, b, col);
 }
 
-/* match: only -O4 hoists this function's loop values as the original does. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: only -O4 hoists this
+   function's loop values as the original does. */
 #pragma push
 #pragma optimization_level 4
 /* What the way into place of room is: 4, 5, 8, 9 or 11 from the ways of the places it leads to, else by its

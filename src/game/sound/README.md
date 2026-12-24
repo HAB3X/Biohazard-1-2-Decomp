@@ -70,6 +70,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `repeat_npc_sound` | Finds the NPC whose model matches this effect's slot, then replays sound 5 on it every 120 frames until the NPC leaves or reaches state 7 or 4 |
+| `ModelSlot_LowerByKeys` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `request_60f710_clip_sounds` | Requests the sounds that go with the frames of the current clip of an actor of the 0x60F710 family, for the clips that have any |
 | `request_6509a0_clip_sounds` | Requests the sounds that go with the frames of the current clip of an actor of the 0x6509A0 family, for the clips that have any |
 | `request_651350_clip_sounds` | Requests the sounds that go with the frames of the current clip of an actor of the 0x651350 family, for the clips that have any, two of them only in some ... |

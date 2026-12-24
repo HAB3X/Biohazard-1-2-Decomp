@@ -155,7 +155,7 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *o, f32 *normalOut, f32 *hitOut, s16 ya
     f32 to[3];
     s16 yaw;
 
-    yaw = o->unk92 + yawOffset;
+    yaw = o->rot[1] + yawOffset;
     to[0] = reach * func_3400C0(yaw);
     to[2] = reach * func_340100(yaw);
     to[1] = 0;

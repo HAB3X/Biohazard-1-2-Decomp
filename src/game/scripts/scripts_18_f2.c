@@ -18,8 +18,10 @@ extern u8 gFrameStep;
 void Enemy_StartMotionForSet(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Thanatos_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
-/* match: an identity inline, so that the divisor is read first, as in the original.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, so that
+   the divisor is read first, as in the original. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }
@@ -135,7 +137,8 @@ void func_006DC4F0(ActorF2 *t) {
         Enemy_RecoverFromHit(t);
         return;
     }
-    /* match: read through its address so that the global is loaded again after the store. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: read through its address
+       so that the global is loaded again after the store. */
     *(Vec3 *)t->unkC60 = *(Vec3 *)(*(Thing **)&D_24B298)->pos;
     D_0074DAA0[t->act[1]](t);
 }

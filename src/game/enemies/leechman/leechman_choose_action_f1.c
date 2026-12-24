@@ -285,8 +285,10 @@ s32 Leechman_IsRoomClosed(u8 flag, u16 room) {
 
    Games: File 1 only.
    Versions: Japanese. */
-/* match: written as three separate "return" lines. Joined into one test, the compiler lays the jumps out differently
-   from the original. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: written as three separate
+   "return" lines. Joined into one test, the compiler lays the jumps out differently from the original.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Leechman_CanAttackNearTarget(Thing *t) {
     DrawObjFull *target = t->target; /* who it is after */
 

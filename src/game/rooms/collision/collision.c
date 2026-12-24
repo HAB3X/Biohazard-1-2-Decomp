@@ -996,7 +996,9 @@ s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
     s32 k;
     s32 a;
     s32 b;
-    s8 dup = 0;     /* match: set here though both loops set it first */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: set here though both loops
+       set it first. */
+    s8 dup = 0;
     s32 found;
     f32 len;
     f32 most;

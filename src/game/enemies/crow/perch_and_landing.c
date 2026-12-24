@@ -362,8 +362,10 @@ void Crow_DiveAndLand(Thing *t) {
     }
 }
 
-/* match: the AND through a helper keeps the original's operand order.
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper
+   keeps the original's operand order. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
     return word & mask;
 }

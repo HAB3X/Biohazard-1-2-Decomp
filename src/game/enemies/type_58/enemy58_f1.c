@@ -43,7 +43,7 @@ void Enemy58_Update(Thing *t) {
     if (t->hp <= 0) {
         t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
 }
 
 /* Sets up variant 0: drawn, with no shadow, and back some time after it is destroyed.
@@ -126,7 +126,8 @@ void Enemy58_RunIntactAction(Thing *t) {
    Versions: Japanese. */
 void Enemy58_ShowIntactModel(Thing *t) {
     /* The first frame only: look up which of the room's models are numbers 0 (whole) and 1 (broken). */
-    /* match: a one-case switch; an if gives two instructions fewer */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch; an if
+       gives two instructions fewer */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -277,7 +278,8 @@ void Enemy58_RestoreStep(Thing *t) {
    Versions: Japanese. */
 void Enemy58_ShowBrokenModel(Thing *t) {
     /* The first frame only: not drawn, no health, and look the two room models up. */
-    /* match: a one-case switch; an if gives two instructions fewer */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch; an if
+       gives two instructions fewer */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -300,7 +302,8 @@ void Enemy58_ShowBrokenModel(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy58_HideDestroyed(Thing *t) {
-    /* match: a one-case switch gives the original's branch over the return; an if does not. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's branch over the return; an if does not. */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */

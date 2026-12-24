@@ -32,7 +32,9 @@
 #include "other_characters_commands_file_types.h"
 #include "game_other_characters_commands_decls.h"
 
-void Npc67_SaveToRecord(); /* match: declared without arguments, as the original's caller saw it */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared without arguments, as
+   the original's caller saw it. */
+void Npc67_SaveToRecord();
 
 
 extern NpcNpcRecord gNpcRecords[];
@@ -105,7 +107,7 @@ void Npc67_SaveToRecord(Npc *n) {
     NpcNpcRecord *r = &gNpcRecords[n->slot];
 
     r->pos = *(Vec3 *)n->pos;
-    r->yaw = n->unk92;
+    r->yaw = n->rot[1];
     r->room = n->room;
     r->phase = n->phase;
 }

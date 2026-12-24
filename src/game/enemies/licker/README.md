@@ -31,6 +31,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_HideStep` | Action 5, step 5 |
 | `Licker_ChooseLieStepByHealth` | Goes on from falling down (action 4, step 0 or 4): to step 2 or 6 when it has no health left, else to step 3 or 7 |
 | `Licker_PickResponseAction` | The licker picks how to answer its target (keep its distance, go for it, or attack when close), seeing 300 units all round from the ceiling and 600 units ... |
+| `Licker_PickStepVariant` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Licker_SetStepTimers` | Sets the timers a step starts with, then picks its variant |
 | `Licker_SnapToSurface` | Keeps the licker on its surface: looks 50 units out from it and 100 into it and moves the licker onto the point hit, when that is a floor, wall or ceiling that ... |
 | `Licker_StartFall` | Starts a fall: stores the fall speed and the gravity for one frame, and sets timer1 to the number of frames the fall of the given height takes |
@@ -100,6 +101,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `start_surface_turn` | Remembers what the licker was doing and starts turning onto another surface, at the given sub-step |
 | `face_along` | Turns the licker along the line between two points; when it crawls sideways, a quarter turn off it |
+| `Licker_FollowSurfaceEdge` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [licker_goal_and_heading_f1.c](licker_goal_and_heading_f1.c)
 

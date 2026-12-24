@@ -67,7 +67,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 void GiantBee_CommitMovement(Thing *t);
 void Enemy_DecayKnockDown(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void GiantBee_TurnOntoWall(Thing *t);
 s32 GiantBee_FindWall(Actor *t, Vec3 *normal, Vec3 *point);
 /* match: s16 truncates summed angles to 16 bits before calling Angle_Sin16. */

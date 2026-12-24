@@ -36,7 +36,8 @@ s32 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range,
     f32 dz;
 
     dest = *(Vec3 *)target;
-    /* The point is not ahead of it (unkC9F notes that), or it is against a wall: look this very frame. */
+    /* The point is outside the slice "range" wide around heading 0 of the room (Enemy_IsPointInHeadingRange does not
+       use the enemy's own heading; unkC9F notes the answer), or it is against a wall: look this very frame. */
     a->unkC9F = 0;
     if (Enemy_IsPointInHeadingRange(a, &dest.x, range & 0xFFFF) == 0) {
         a->unkC9F = 1;

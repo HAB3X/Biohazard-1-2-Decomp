@@ -102,8 +102,10 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
 /* Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind
    (hitWhere), and hops away from them at 5 units a frame, backward or forward, with an upward speed of 12 (motion
    0x1A or 0x1B). It
-   lands on the floor with motion 5 (File 2: with no blend) and then picks a target and its next action, or idles.
-   File 2 only. */
+   lands on the floor with motion 5 (File 2: with no blend (straight into the new pose)) and then picks a target and
+   its next action, or idles. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_HopFromHit(Thing *t) {
     Thing *target = t->partner;
     s16 yaw;

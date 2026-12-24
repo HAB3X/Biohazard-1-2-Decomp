@@ -76,7 +76,7 @@ void Effect_UpdateFogFlash(Obj250L *e) {
         fe->step[0] = 6.0f;
         fe->step[1] = 6.0f;
         fe->step[2] = 4.0f;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 2:
         if (e->timer0++ < 10) {
             fe->cur[0] += fe->step[0];

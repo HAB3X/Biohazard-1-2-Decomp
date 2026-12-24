@@ -83,7 +83,10 @@ void RoomCamera_SetOverride(s8 s);
 /* Gives the bits of a flag word that are in the mask. A helper, not a plain `&`: written this way it gives the
    original's operand order.
    File 1 only. */
-/* match: a helper, not a plain "&": it gives the original's operand order */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a helper, not a plain "&":
+   it gives the original's operand order
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 IsFlagged(u16 set, s32 mask) {
     return set & mask;
 }
@@ -100,7 +103,8 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         return;
     }
     door = NULL;
-    /* match: the loop advances in each branch, as the original does */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop advances in
+       each branch, as the original does */
     z = gZoneList;
     while (z != NULL) {
         if (z->kind != 0) {
@@ -204,7 +208,8 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
             a->motion = 0x29;
             break;
         }
-        /* match: the offset call for D_006D76C0 is written in both branches, as the original has it twice */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the offset call for
+           D_006D76C0 is written in both branches, as the original has it twice */
         if (a->character == 0x2B) {
             if (a->motion == 0x1A || a->motion == 0x29) {
                 flvecApplyMat33(offset, gDoorWalkOffsets[door->shape], DOOR_MATRIX(door));
@@ -395,8 +400,10 @@ extern u8 D_00470090[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
-/* match: a helper, not a plain sum: it gives the original's operand order
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a helper, not a plain sum:
+   it gives the original's operand order File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
@@ -1016,7 +1023,10 @@ typedef struct {
 
 /* Degrees to the 16-bit turn units, rounded.
    File 1 only. */
-/* match: the constant in a local and the count in a second one give the original's order and registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the constant in a local and
+   the count in a second one give the original's order and registers.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s16 Turn16(u32 deg) {
     f32 turn = 65536.0f;
     u32 count = deg;
@@ -1029,7 +1039,10 @@ static inline s16 Turn16(u32 deg) {
 /* Turns a bound room model about its vertical axis (10 degrees less each frame, starting from -12) and writes the
    matrix back to the model when the task is released.
    File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_TurnRoomModelAboutY(SlotTask *t) {
     f32 rot[16];
     s8 i;
@@ -1064,8 +1077,10 @@ void Task_TurnRoomModelAboutY(SlotTask *t) {
 }
 #pragma pop
 
-/* match: the sum as a call keeps the matrix height as the first operand.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
+   matrix height as the first operand. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -1075,7 +1090,10 @@ static inline f32 Raised(f32 height, f32 rise) {
 /* Lifts a bound room model along a curve of key frames picked by the task (up and down), ends the task at the last
    key and releases the model.
    File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_LiftRoomModelByCurve(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
@@ -1239,7 +1257,10 @@ s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 /* Turns a bound room model about its vertical axis along a curve of key angles (in radians); at the start it sets
    event flag 134 and sounds 167, at the end it writes the matrix back to the model and releases the task.
    File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_TurnRoomModelByCurve(SlotTask *t) {
     f32 rot[16];
     MoveKey *key;
@@ -1831,7 +1852,8 @@ void Job_RunLightPuzzleB(GridJob *job) {
         break;
     case 9:
         if (++job->tick < 8) {
-            /* match: copies of their own, as wide as the original keeps them in this step */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: copies of their
+               own, as wide as the original keeps them in this step */
             s32 bits;
             s32 before;
             a = j->lights;

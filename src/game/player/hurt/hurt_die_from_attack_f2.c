@@ -57,8 +57,8 @@ void Char_DieFromAttackA(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
@@ -77,12 +77,12 @@ void Char_DieFromAttackA(DrawObjFull *o) {
                front" animation. Otherwise turn its back to them and use the "hit from behind" one. Each body type
                (motionGroup) has its own pair in the table. */
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
-            if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
+            if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
-                o->unk92 = yaw;
+                o->rot[1] = yaw;
             } else {
                 idx = (u8)o->motionGroup * 2 + 1;
-                o->unk92 = yaw + 0x8000;
+                o->rot[1] = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718EE0[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
@@ -102,7 +102,7 @@ void Char_DieFromAttackA(DrawObjFull *o) {
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
@@ -135,8 +135,8 @@ void Char_DieFromAttackB(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
@@ -155,12 +155,12 @@ void Char_DieFromAttackB(DrawObjFull *o) {
                front" animation. Otherwise turn its back to them and use the "hit from behind" one. Each body type
                (motionGroup) has its own pair in the table. */
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
-            if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
+            if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
-                o->unk92 = yaw;
+                o->rot[1] = yaw;
             } else {
                 idx = (u8)o->motionGroup * 2 + 1;
-                o->unk92 = yaw + 0x8000;
+                o->rot[1] = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F50[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
@@ -180,7 +180,7 @@ void Char_DieFromAttackB(DrawObjFull *o) {
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
@@ -213,8 +213,8 @@ void Char_DieFromAttackC(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
@@ -233,12 +233,12 @@ void Char_DieFromAttackC(DrawObjFull *o) {
                front" animation. Otherwise turn its back to them and use the "hit from behind" one. Each body type
                (motionGroup) has its own pair in the table. */
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
-            if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
+            if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
-                o->unk92 = yaw;
+                o->rot[1] = yaw;
             } else {
                 idx = (u8)o->motionGroup * 2 + 1;
-                o->unk92 = yaw + 0x8000;
+                o->rot[1] = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718FD0[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
@@ -258,7 +258,7 @@ void Char_DieFromAttackC(DrawObjFull *o) {
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
@@ -291,8 +291,8 @@ void Char_DieFromAttackD(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
@@ -311,12 +311,12 @@ void Char_DieFromAttackD(DrawObjFull *o) {
                front" animation. Otherwise turn its back to them and use the "hit from behind" one. Each body type
                (motionGroup) has its own pair in the table. */
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
-            if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
+            if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
-                o->unk92 = yaw;
+                o->rot[1] = yaw;
             } else {
                 idx = (u8)o->motionGroup * 2 + 1;
-                o->unk92 = yaw + 0x8000;
+                o->rot[1] = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00719020[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
@@ -336,7 +336,7 @@ void Char_DieFromAttackD(DrawObjFull *o) {
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;
@@ -369,8 +369,8 @@ void Char_DieFromAttackE(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         attacker = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (attacker == NULL) {
@@ -389,12 +389,12 @@ void Char_DieFromAttackE(DrawObjFull *o) {
                front" animation. Otherwise turn its back to them and use the "hit from behind" one. Each body type
                (motionGroup) has its own pair in the table. */
             yaw = Geom_HeadingTo(o->pos, attacker->pos);
-            if (flAbs((s16)(yaw - o->unk92)) < 16384.0f) {
+            if (flAbs((s16)(yaw - o->rot[1])) < 16384.0f) {
                 idx = (u8)o->motionGroup * 2;
-                o->unk92 = yaw;
+                o->rot[1] = yaw;
             } else {
                 idx = (u8)o->motionGroup * 2 + 1;
-                o->unk92 = yaw + 0x8000;
+                o->rot[1] = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_007190C0[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
@@ -414,7 +414,7 @@ void Char_DieFromAttackE(DrawObjFull *o) {
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;

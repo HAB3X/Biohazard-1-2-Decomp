@@ -20,7 +20,8 @@
 #include "world_state.h"
 
 /* Makes the first note still to show the one that is drawn.
-   match: macros, not functions: the original has these written out each time, with the caller's own counter. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: macros, not functions: the
+   original has these written out each time, with the caller's own counter. */
 #define FIND_NOTE()                                     \
     for (i = 0; i < 16; i++) {                          \
         if (gResultWork->notes[i] != -1) {              \

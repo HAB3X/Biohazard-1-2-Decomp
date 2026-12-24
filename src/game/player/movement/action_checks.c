@@ -1236,7 +1236,7 @@ s32 Char_CheckStopTurn(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
-/* Starts the turn on the spot (entry 1 for a pressed left, 4, and entry 2 for a pressed right, 8) of step set
+/* Starts the turn on the spot (entry 1 for a pressed right, 8, and entry 2 for a pressed left, 4) of step set
    `set`. Returns 1 when a turn button was pressed.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
    File 1 only. */
@@ -1340,7 +1340,9 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
         return 0;
     }
 #endif
-    switch (o->motionKind) {   /* match: a switch gives the original's branch to the next instruction */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch gives the
+       original's branch to the next instruction. */
+    switch (o->motionKind) {
     case 0x1A:
         k = 0;
         break;

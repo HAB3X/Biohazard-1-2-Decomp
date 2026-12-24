@@ -11,7 +11,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
-| [lights/](lights) | Room lighting and fog | 49 |
+| [lights/](lights) | Room lighting and fog | 50 |
 | [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 102 |
 
 ## Files here
@@ -37,6 +37,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Offset` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `func_00683D40` | Does nothing in File 1; File 2 starts the program of the door's slot from the same place |
 | `task_swing_door_slot` | Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the curve's sounds as the frames pass |
 | `task_slide_door_slot_in_two_moves` | Slides the door's model along x by a keyframed curve (the second pair of the move lists), tells the task that started it when each part is done, and lets go of ... |

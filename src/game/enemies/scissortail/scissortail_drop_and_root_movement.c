@@ -24,8 +24,10 @@ typedef struct {
 } DropRootView;
 
 /* Returns v unchanged.
-   match: keeps the operand order of the last two position adds.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: keeps the operand order of
+   the last two position adds. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
@@ -42,17 +44,17 @@ void accumulate_aligned_root_translation(DrawObjFull *o) {
 
     if (v->alignMode == 0) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
     } else if (o->act[0] == 1 && o->act[1] == VER(0xF, 0xB)) {
         flmatCopy((Mat44 *)rot, (Mat44 *)o->unk50);
     } else if (v->alignMode == 1) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     } else if (v->alignMode == 2) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     }

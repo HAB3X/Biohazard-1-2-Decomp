@@ -22,7 +22,7 @@ void GiantBee_SwoopAndBob(Thing *t) {
         bee->swoopTimer = 6;
         GiantBee_PlayMotion(t, 2, 48.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         GiantBee_TurnTowardTarget(t);
@@ -97,7 +97,7 @@ void GiantBee_GlideStopAndGo(Thing *t) {
         t->accel[2] = D_006FC200[0] / (f32)t->timer2;
         GiantBee_PlayMotion(t, 2, 48.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         bee->swoop.z -= t->accel[2];

@@ -89,7 +89,7 @@ void Char_PushTogether(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 8;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */

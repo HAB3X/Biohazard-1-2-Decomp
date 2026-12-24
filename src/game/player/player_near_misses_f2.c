@@ -153,7 +153,10 @@ f32 Angle_Cos16(s16 angle);
 /* Starts motion 0x12 and moves the actor along its heading, reversing at half the animation, then starts motion 7
    when it ends.
    File 2 only. */
-/* match: the second read of the heading goes through the integer address, so its address is not kept in a register. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the second read of the
+   heading goes through the integer address, so its address is not kept in a register.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepLunge(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:

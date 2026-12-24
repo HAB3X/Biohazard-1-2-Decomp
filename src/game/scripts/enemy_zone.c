@@ -29,7 +29,8 @@ s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
     for (z = gZoneList; z != NULL; z = z->next) {
         if (z->kind == 12 && z->u.id == 0 && z->unk44 == id) {
             z->on = 1;
-            /* match: the script must name a zone in this room. Only that zone initializes found. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the script must
+               name a zone in this room. Only that zone initializes found. */
             found = 0;
             for (enemy = gEnemyList; enemy != NULL; enemy = enemy->next) {
                 if (enemy->active && enemy->sceneFlag == sceneFlag) {

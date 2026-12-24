@@ -198,7 +198,8 @@ void GiantSpider_StartRandomIdle(Thing *t) {
    File 2 only. */
 void GiantSpider_RollTurnSide(Thing *t) {
     if (t->act[0] == GIANT_SPIDER_ACT_MOVE) {
-        /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch
+           gives the original's beq-over-jump layout; an if gives a short branch. */
         switch (t->act[1]) {
         case 2:
             t->act[3] = (u16)random_number(1) & 1;

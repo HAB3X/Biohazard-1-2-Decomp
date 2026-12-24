@@ -176,7 +176,8 @@ void SaveNotice_Draw(void) {
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(D_0071C390);
         if (get_session_mode_byte() == 1 && (*(s8 *)0x491346 == 0 || *(s8 *)0x491347 == 0)) {
-            /* match: an early return that changes nothing: only the byte's load is left */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: an early return
+               that changes nothing: only the byte's load is left */
             if (*(s8 *)0x86BD53 == 0) {
                 return;
             }
@@ -269,7 +270,9 @@ char *ResultScreen_DecodeNote(s32 n) {
     }
     w = gResultWork;
     src = (char *)w->noteText;
-    src += n << 8;   /* match: one statement leaves src and dst in the other registers */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: one statement leaves src
+       and dst in the other registers. */
+    src += n << 8;
     dst = w->noteLine;
     len = strlen(src);
     for (i = 0; i < len; i++) {

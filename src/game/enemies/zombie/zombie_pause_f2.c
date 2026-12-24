@@ -29,7 +29,8 @@ void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
 void EnemySet_MoveThroughLinkAndTell(ActorF2 *a, void *b, s32 c, s16 d);
 void Enemy_EnterAction(ActorF2 *a, s32 state,
                                                                                                   s32 x);
-/* match: no prototype, Zombie_FinishGrab passes a flag word as the third argument. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype,
+   Zombie_FinishGrab passes a flag word as the third argument. */
 s32 Enemy_SendChangedMessage();
 
 #pragma push
@@ -37,7 +38,10 @@ s32 Enemy_SendChangedMessage();
 /* Resets its head turn: clears byte 0xD40 and the nine halfwords from 0xD46 to 0xD57, the block Zombie_UpdateHeadLook
    fills.
    File 2 only. */
-/* match: opt_propagation off; with it on, the stores use $zero instead of the masked u8. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: opt_propagation off; with it
+   on, the stores use $zero instead of the masked u8.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_ResetHeadLook(Actor *t) {
     u8 z = 0;
 
@@ -187,7 +191,10 @@ void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec) {
 #pragma opt_propagation off
 /* Clears byte 0xD04 and the nine halfwords from 0xCF2 to 0xD03.
    File 2 only. */
-/* match: opt_propagation off; with it on, the stores use $zero instead of the masked u8. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: opt_propagation off; with it
+   on, the stores use $zero instead of the masked u8.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00688410(Thing *t) {
     u8 z = 0;
 

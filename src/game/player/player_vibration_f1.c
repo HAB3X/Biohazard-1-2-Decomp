@@ -17,7 +17,10 @@ u8 D_006DEC68[] = { 6, 6, 6, 7, 6, 7, 8, 6, 8 };
 /* Authority actor's controller vibration: selector 3 by a value of the actor's (0xC8 and 0x2BC thresholds), 4 and 6
    to 8 fixed patterns, 5 from the held weapon's table.
    File 1 only. */
-/* match: the three-way pattern is one ternary chain feeding a single call, as the original does. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the three-way pattern is one
+   ternary chain feeding a single call, as the original does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_StartVibration(DrawObjFull *o, s32 a) {
     s32 v;
     s32 p;
@@ -73,7 +76,8 @@ s32 classify_actor_action_A2(Thing *t, u8 *req) {
                 return 3;
             }
             return r;
-        /* match: the unused table values are listed so the compiler emits the jump table */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the unused table
+           values are listed so the compiler emits the jump table */
         case 0x98: case 0x99: case 0x9A: case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F:
         case 0xA0: case 0xA1: case 0xA3: case 0xA4: case 0xA5: case 0xA6: case 0xA7: case 0xA8:
         case 0xA9: case 0xAA: case 0xAB: case 0xAC:

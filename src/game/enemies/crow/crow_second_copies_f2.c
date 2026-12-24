@@ -13,8 +13,10 @@ void Vec3_Set(Vec3 *v, f32 x, f32 y, f32 z);
 #define SetVector Vec3_Set
 #define Crow_StartAction Enemy_EnterActionStep
 
-/* match: the AND through a helper keeps the original's operand order.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper
+   keeps the original's operand order. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
     return word & mask;
 }

@@ -44,7 +44,7 @@ s32 Char_FindAimTarget(DrawObjFull *o, f32 range) {
         if (!(t->enemyFlags & 1) && rel[list[i]].dist <= range &&
             ((FlBone **)t->model->blockTable)[t->unk551]->world[3][1] - o->pos[1] <= 300.0f &&
             o->pos[1] - t->pos[1] <= 100.0f && (u8)rel[list[i]].hidden == 0 &&
-            flAbs((s16)(rel[list[i]].angle - o->unk92)) <= (u32)D_006E7810[o->character]) {
+            flAbs((s16)(rel[list[i]].angle - o->rot[1])) <= (u32)D_006E7810[o->character]) {
             o->aimPitchAdd = 0;
             o->aimHeading = *(u16 *)&rel[list[i]].angle;
             o->unkCD8 = 0;

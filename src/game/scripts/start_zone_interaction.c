@@ -10,7 +10,8 @@
 #include "enums/actor_type.h"
 
 /* Sets an event flag (mode 1) or a player flag for the player who touched it (mode 2).
-   match: a macro: the original reads the zone's id again at each call. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: a macro: the original reads
+   the zone's id again at each call. */
 #define PUT_ZONE_FLAG(mode, id)                 \
     switch (mode) {                             \
     case 1:                                     \
@@ -65,7 +66,9 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
             flvecCopy(o->standPos, spot);
             break;
         }
-        goto end; /* match: a `return` here leaves the delay slots of the switch's compares empty */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a `return` here leaves
+           the delay slots of the switch's compares empty. */
+        goto end;
     case 3:
         slot = c->id1;
         memset(&gJobs[who][slot], 0, sizeof(Job));

@@ -60,8 +60,10 @@ static inline u32 FlagTest(u32 *flags, u32 n) {
 
 /* Adds the velocity stored at offset 0xC0, turned by the actor's rotation, to its position.
    Both games. */
-/* match: Identity_F32 around the y and z velocity loads it before the position, like the original.
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 around the y
+   and z velocity loads it before the position, like the original. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_AddRotatedVelocity(DrawObjFull *o) {
     Mat44 m;
     f32 v[3];

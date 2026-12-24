@@ -30,8 +30,9 @@ void flmatInit(void *lpmat);
 void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2);
 void flQuatCnv(const f32 *quat, void *lpmat);
 void flvecApplyMat33(void *vertex_out, const void *vertex_in, const void *lpmat);
-/* match: the original leaves a second pointer in a1 when it calls flvecRotY, so this file declares it with one more
-   argument and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves a second
+   pointer in a1 when it calls flvecRotY, so this file declares it with one more argument and keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
@@ -145,7 +146,8 @@ void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
         bee->bobTimer = D_0023B080[idx] / 2;
         return;
     }
-    /* match: Identity_F32 makes the load of bobAccel come first; a plain sum loads bobSpeed first. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 makes the
+       load of bobAccel come first; a plain sum loads bobSpeed first. */
     vel = bee->bobSpeed + Identity_F32(bee->bobAccel);
     bee->bobSpeed = vel;
     t->pos[1] += vel;

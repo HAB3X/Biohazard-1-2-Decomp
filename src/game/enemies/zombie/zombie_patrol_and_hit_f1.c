@@ -775,7 +775,8 @@ s32 Zombie_IsTargetInZone(ActorRectRef *a, Thing *t) {
 
     if (list >= 0) {
         r = D_006E5040[(s8)list];
-        /* match: the integer sum keeps the offset as the left operand of the addu; the cast re-extends the list byte */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the integer sum
+           keeps the offset as the left operand of the addu; the cast re-extends the list byte */
         r = (XzRect *)((a->rectIndex << 3) + (u32)r);
         x0 = r->x0;
         z0 = r->z0;

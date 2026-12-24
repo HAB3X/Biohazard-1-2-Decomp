@@ -238,7 +238,8 @@ void Room_ClearTextureAnimations(void) {
     }
 }
 
-/* match: built at optimization level 4 (89 of 151 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 (89 of 151 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4

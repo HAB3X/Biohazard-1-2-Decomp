@@ -33,7 +33,8 @@ void Scissortail_TurnAway(Thing *t) {
                 Scissortail_SetAction(t, 1, 0xB);
             }
         } else {
-            /* match: casting to u16 before S16_ClampAbs keeps the 16-bit mask after adding 0x8000. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: casting to u16
+               before S16_ClampAbs keeps the 16-bit mask after adding 0x8000. */
             t->rot[1] += S16_ClampAbs((u16)(t->targetAngle + 0x8000), t->spin[1]);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
@@ -135,7 +136,9 @@ void Scissortail_DropInOnTarget(Thing *t) {
     }
 }
 
-#pragma opt_propagation off /* match: loads 21.875f into $f1 before the u32-to-f32 conversion. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: loads 21.875f into $f1 before
+   the u32-to-f32 conversion. */
+#pragma opt_propagation off
 /* Enters at full health in motion 0x14 while advancing forward, snaps to floorY for landing motion 0x15, clears its
    set's respawn byte, and picks a target response.
    File 1 only. */
@@ -225,8 +228,10 @@ s32 Scissortail_ClingToWall(Thing *t) {
     return ok;
 }
 
-/* match: inline bit helper preserves word load and bit mask evaluation order.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: inline bit helper preserves
+   word load and bit mask evaluation order. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u32 Scissortail_BitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }

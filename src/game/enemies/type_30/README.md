@@ -131,6 +131,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `IdS32` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Enemy30_GlideToSentPose` | Glides an enemy to the pose another player sent over 20 frames, walking with motion 3 (4 when it is more than 200 away), then takes over the action and timers ... |
 | `tick_shrink_timer` | Shrinks a dead enemy away over a second (its height scale runs to 0), then moves it to action 5 |
 | `tick_fade_timer` | As tick_shrink_timer, without clearing its health |

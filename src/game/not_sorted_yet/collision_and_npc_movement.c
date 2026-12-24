@@ -269,7 +269,8 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
     return n;
 }
 
-/* match: built at optimization level 4 (109 of 183 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 (109 of 183 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -568,7 +569,8 @@ s32 Coll_AnyTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to
    Both games. */
 s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, s32 a,
         s32 unused4, s32 unused5, u8 *kind) {
-    /* match: the loop is written with gotos because that form compiles to the original. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
+       gotos because that form compiles to the original. */
     s32 *cells[256];
     s32 hits;
     s32 n;
@@ -936,7 +938,7 @@ void Char_StepComputerRun(DrawObjFull *o) {
             if (o->flags & 2) {
                 o->status |= 0x60;
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
@@ -944,7 +946,7 @@ void Char_StepComputerRun(DrawObjFull *o) {
                 Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
@@ -1102,16 +1104,16 @@ void Char_TurnToward(DrawObjFull *o, s32 mode) {
         target = Geom_HeadingTo(o->pos, o->walkGoal) + 0x7FFF + 1;
         break;
     }
-    d = (u32)((s16)((target - o->unk92) & 0xFFFF) *
-              plFCVFcurveInterpolateHermite(flAbs((s16)(target - o->unk92)) / 32768.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+    d = (u32)((s16)((target - o->rot[1]) & 0xFFFF) *
+              plFCVFcurveInterpolateHermite(flAbs((s16)(target - o->rot[1])) / 32768.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
                                             0.0f));
     ds = d;
     if (flAbs(ds) < step) {
-        o->unk92 += ds;
+        o->rot[1] += ds;
     } else if (d < 0x8000) {
-        o->unk92 += (s16)step;
+        o->rot[1] += (s16)step;
     } else {
-        o->unk92 -= (s16)step;
+        o->rot[1] -= (s16)step;
     }
 }
 
@@ -1182,7 +1184,7 @@ void Npc_WayWalkTo(DrawObjFull *o) {
    left (0xA000 and over), 2 right (under 0x6000), 0x15 turning round.
    Both games. */
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol) {
-    u16 d = Geom_HeadingTo(o->pos, to) - o->unk92;
+    u16 d = Geom_HeadingTo(o->pos, to) - o->rot[1];
 
     if (d >= (u16)-tol || d < (u16)tol) {
         return 3;
@@ -1411,7 +1413,8 @@ void Task_HideTakenItem(HandTask *t) {
     }
 }
 
-/* match: built at optimization level 4 (101 of 106 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 (101 of 106 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4

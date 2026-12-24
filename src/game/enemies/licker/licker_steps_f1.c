@@ -68,14 +68,17 @@ void Task_CopyMatricesScaledByFrame();
 void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
-/* Whether bit `bit` of a word is set (it only tests the bit). match: passing the table word through a parameter keeps
-   the compiler's operand order of the bit test.
-   File 1 only. */
+/* Whether bit `bit` of a word is set (it only tests the bit). Written this way so it rebuilds the original exactly;
+   the game plays the same. match: passing the table word through a parameter keeps the compiler's operand order of
+   the bit test. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
-/* match: the original reads each goal's depth through its own symbol, D_006DB674[i].z. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads each
+   goal's depth through its own symbol, D_006DB674[i].z. */
 s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 
 void Licker_SnapToSurface(Thing *t);
@@ -304,7 +307,8 @@ void Licker_RestWhileFlagStep(Thing *t) {
     }
 }
 
-/* match: built as -O4,s; the lower level keeps the Mat44 address in another place */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s; the lower
+   level keeps the Mat44 address in another place */
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on

@@ -40,8 +40,9 @@
 
 extern u8 gNpcPool[][0x1180];
 extern ActorD gPlayers[];
-void Enemy_ForgetTargets();               /* match: no parameters listed, as Enemy_FollowPendingTargetF2 passes one
-                                             more */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no parameters listed, as
+   Enemy_FollowPendingTargetF2 passes one more */
+void Enemy_ForgetTargets();
 extern u8 D_49010C[];
 
 extern f32 D_24928C;
@@ -204,7 +205,9 @@ void Enemy_CountKillForPlayer(ActorD *rec, s32 a, s32 b, s32 c, s32 d, s32 e) {
         kind = d & 0xFF;
         if (rec->unk2B != 1) {
             slot = e & 0xFF;
-            switch (kind) { /* match: a one-case switch branches to the case instead of around it */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch
+               branches to the case instead of around it. */
+            switch (kind) {
             case 0xFF:
                 kind = b & 0xFF;
                 slot = c & 0xFF;
@@ -359,8 +362,8 @@ void Enemy_WriteAllFieldsMsg(ActorF2 *a, EnemySet *set) {
     s8 end;
     u8 *next;
     ActorAltF2 *alt = (ActorAltF2 *)a;
-    /* match: the later reads go through this second pointer, which keeps the actor in its saved register from the
-       start. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the later reads go
+       through this second pointer, which keeps the actor in its saved register from the start. */
     ActorF2 *self = (ActorF2 *)alt;
 
     set->pos[0] = (s32)a->pos[0];
@@ -481,7 +484,8 @@ void func_006EB720(ActorF2 *a, EnemySet *set) {
     s8 end;
     u8 *next;
     ActorAltF2 *alt = (ActorAltF2 *)a;
-    /* match: the later reads go through this second pointer, as in Enemy_WriteAllFieldsMsg. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the later reads go
+       through this second pointer, as in Enemy_WriteAllFieldsMsg. */
     ActorF2 *self = (ActorF2 *)alt;
 
     set->pos[0] = (s32)a->pos[0];
@@ -514,7 +518,8 @@ void func_006EB9E0(ActorF2 *a, EnemySet *set) {
     s8 end;
     u8 *next;
     ActorAltF2 *alt = (ActorAltF2 *)a;
-    /* match: the later reads go through this second pointer, as in Enemy_WriteAllFieldsMsg. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the later reads go
+       through this second pointer, as in Enemy_WriteAllFieldsMsg. */
     ActorF2 *self = (ActorF2 *)alt;
 
     set->pos[0] = (s32)a->pos[0];

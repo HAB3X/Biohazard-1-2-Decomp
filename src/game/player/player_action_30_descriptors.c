@@ -64,7 +64,7 @@ void Player_InteractionMotionA(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -122,7 +122,7 @@ void Player_InteractionMotionB(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -173,7 +173,7 @@ void hold_action30_descriptor7092c8(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -212,7 +212,7 @@ void f2_func_0055D6D0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -262,7 +262,7 @@ void func_0055DD90(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -320,7 +320,7 @@ void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -365,7 +365,7 @@ void hold_action30_descriptor7092d8(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -403,7 +403,7 @@ void play_ba0_ba4_flagged_action30_c5(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -627,7 +627,7 @@ void Player_TurnLoopA(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x22; /* what others see it doing: number 0x22 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->motion != 0x1011) {
@@ -668,7 +668,7 @@ void Player_TurnLoopB(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x24; /* what others see it doing: number 0x24 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->motion != 0x1015) {
@@ -818,7 +818,7 @@ void Char_AlignAction30ToGoal(DrawObjFull *a) {
     case 0:
         a->act[2]++; /* on to the next piece */
         a->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        a->unk_D10 = 1; /* 1 while a special animation is being started */
+        a->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(a); /* remember where it stands as this begins */
         /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;

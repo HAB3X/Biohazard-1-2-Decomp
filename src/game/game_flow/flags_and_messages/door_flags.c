@@ -188,8 +188,10 @@ void Switch_PlayByFlag(u8 room, s32 chan) {
    words, not told to the others). In the current room it also creates a task that binds the door's model slot (the
    zone's unk4C for a zone of kind 0, unk44 for kind 2) to a pose.
    Both games. */
-/* match: `slot` is an s32 that the original leaves unset for door kinds other than 0 and 2; the clear mask is
-   `(u16)~(1 << bit)`. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `slot` is an s32 that the
+   original leaves unset for door kinds other than 0 and 2; the clear mask is `(u16)~(1 << bit)`.
+   Games: Both games.
+   Versions: Japanese. */
 void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
     Zone *z;
     DoorPoseTask *t;

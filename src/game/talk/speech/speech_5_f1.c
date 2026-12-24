@@ -64,8 +64,10 @@ extern SceneWork *gScreenWorkMem[];
 
 /* A 4x4 matrix copied as one block. */
 
-/* match: the sum as a call keeps the matrix height as the first operand.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
+   matrix height as the first operand. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }

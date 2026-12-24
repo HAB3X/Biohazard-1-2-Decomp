@@ -68,8 +68,10 @@ static inline void ClearBytes(void *dst, s32 n) {
     }
 }
 
-/* match: the sum as a call keeps the matrix height as the first operand.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
+   matrix height as the first operand. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }

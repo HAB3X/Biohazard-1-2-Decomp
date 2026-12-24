@@ -214,7 +214,8 @@ void dispatch_room_one_two_script(Npc *n) {
 void wait_global400_then_advance(Npc *n) {
     if (gWorldState.flags[0x61] & 0x400) {
         Npc_AdvanceScriptPhase(n);
-        /* match: called without its actor, which the call before leaves in a0; passing it adds two instructions */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: called without its
+           actor, which the call before leaves in a0; passing it adds two instructions */
         save_actor_6d6de0_transform();
         return;
     }

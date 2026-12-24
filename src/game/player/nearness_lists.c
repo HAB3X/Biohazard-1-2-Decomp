@@ -17,7 +17,10 @@
 
 /* Where an enemy is aimed at: its bone unk551, or where it stands when its model has no bones.
    Both games. */
-/* match: the place is read as a Vec3 of its own; read as the enemy's pos its address would be kept for both uses. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the place is read as a Vec3
+   of its own; read as the enemy's pos its address would be kept for both uses.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void get_enemy_target(Thing *t, Vec3 *out) {
 #ifdef VERSION_F2
     if (t->model == NULL) {

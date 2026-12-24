@@ -44,8 +44,9 @@ extern f32 kMinusPointEight;          /* the fall acceleration */
 void Sound_StartFromBank(void *o, s32 a, s32 b);
 void Effect_SpawnAtTargetBone(void *o);
 void Shot_HideAndFree(void *o);
-/* match: the original leaves two pointers in a1 and a2 when it calls flmatInit, so this file declares it with more
-   arguments, and so keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves two
+   pointers in a1 and a2 when it calls flmatInit, so this file declares it with more arguments, and so keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flmatInit();
 
 /* Per-frame task of a falling pose effect: the first step starts the fall (speed -2, the floor height under it);

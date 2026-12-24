@@ -28,8 +28,10 @@ extern u8 D_00470090[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
-/* match: the sum as a call keeps the matrix height as the first operand.
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
+   matrix height as the first operand. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -39,7 +41,10 @@ static inline f32 Raised(f32 height, f32 rise) {
 /* Lifts a bound room model along a fixed curve of key frames, sounds 170 at the start, ends the task at the last
    key and releases the model. File 2 plays sound 3 instead, and sets event flag 0x29 when it ends.
    Both games. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+   limit again on every pass, so loop-invariant motion is off.
+   Games: Both games.
+   Versions: Japanese. */
 void Task_LiftRoomModelWithSound(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;

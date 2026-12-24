@@ -694,8 +694,10 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
 
 /* Here rather than in items.c so that the static ItemSlot_TypeInfo above is known to the compiler. */
 /* Fills size bytes at p with zero; nothing when p is null.
-   match: the zero-fill is a helper of the file's own, inlined with its null test.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the zero-fill is a helper of
+   the file's own, inlined with its null test. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void ClearBytes(u8 *p, s32 size) {
     if (p != NULL) {
         do {
@@ -787,8 +789,10 @@ s32 Item_RegroupBankList(s8 bank) {
 #pragma optimization_level 4
 #pragma optimize_for_size on
 /* Appends eligible owned item ids from extra into bank's 8-slot list and regroups them by category.
-   match: optimization_level 4 keeps the slot count check unhoisted before the store.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: optimization_level 4 keeps
+   the slot count check unhoisted before the store. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
     u8 ids[4][8];
     s32 n[4];

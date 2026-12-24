@@ -37,7 +37,8 @@ s32 service_struggle_table_006E7858(DrawObjFull *o) {
         break;
     case 3:
         if (Player_ReduceMashCount(o) <= 0) {
-            /* match: a one-case switch gives the original's beq / b exit layout for this test */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case
+               switch gives the original's beq / b exit layout for this test */
             switch (o->act[2]) {
             case 3:
                 if (o->hp > 1) {
@@ -300,7 +301,8 @@ s32 service_struggle_table_006E78C0(DrawObjFull *o) {
     case 5:
     case 6:
         if (Player_ReduceMashCount(o) <= 0) {
-            /* match: a two-case switch gives the original's beq / beq / b exit layout */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a two-case
+               switch gives the original's beq / beq / b exit layout */
             switch (o->act[2]) {
             case 5:
             case 6:

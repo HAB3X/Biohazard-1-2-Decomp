@@ -55,7 +55,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
@@ -83,7 +83,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         }
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         o->moveHeading = Geom_HeadingTo(o->pos, partner->pos);
         beside = gShoulderOffset;
         flvecRotY(&beside.x, TWO_PI * (s32)(u16)(o->moveHeading - 0x4000) / 65536.0f);

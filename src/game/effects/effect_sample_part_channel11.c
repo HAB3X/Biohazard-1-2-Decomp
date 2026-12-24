@@ -143,7 +143,9 @@ void Effect_InitSpinningParticle(SpinFx *e) {
 #endif
         t = random_number(1) & 3;
         e->vel[2] = -3.0f - t;
-        t -= 1.5f; /* match: one variable carries the value through all three steps */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: one variable carries
+           the value through all three steps. */
+        t -= 1.5f;
         e->vel[1] += t;
         t /= 10.0f;
         e->vel[0] = t;

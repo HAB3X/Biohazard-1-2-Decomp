@@ -15,6 +15,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `condition_compare_actor_unsigned_d14` | Compares a halfword at 0xD14 of an actor with the condition's value, by the condition's operator |
 | `condition_compare_actor_unsigned_d16` | Compares a halfword at 0xD16 of an actor with the condition's value, by the condition's operator |
 | `condition_compare_indexed_actor_d18` | Compares entry c->arg of the halfwords at 0xD18 of an actor with the condition's value, by the condition's operator |
+| `condition_count_others_in_room` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `condition_compare_active_other_actor` | Compares the number of other active characters with the condition's value, by the condition's operator |
 | `condition_player_is_out_of_game` | Talk condition: player arg is still in the game, or, negated, out of it |
 | `condition_compare_nonnegative_fixed` | Compares the character p talks to (unkDC2) with the condition's value (operator 0: equal, 1: different); 0 for an NPC that belongs to a player and while p ... |
@@ -57,6 +58,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_005CC800` | Whether byte 0x54B of p is arg (val set), or is not arg (val 0) |
 | `TalkCond_ListenerMotionKindIs` | Script condition: compares the record's value with byte 0x54B of the character the actor talks to (a player by 0xDD2, or an NPC through Npc_FindByModel when ... |
 | `func_005CC9D0` | Compares the u16 at 0xD34 of p with val, by the comparison the condition names (==, !=, &lt;, >, &lt;=, >=) |
+| `func_005CCFD0` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `func_005CD0C0` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `pack_actor_health_d14_and_ba0_status` | Packs a character's state into one number: 0x100 plus its range of the u16 at 0xD18 (below 400, below 600 or above), plus 3, 6 or 9 for its health (below 20%, ... |
 | `pack_actor_health_d14` | Packs a character's state into one number: 0x200 plus its range of the u16 at 0xD18 (below 200, below 800 or above), plus 3, 6 or 9 for its health (below 20%, ... |
 | `pack_actor_health_d14_and_ba0_hundred` | Packs a character's state into one number: 0x300 plus its range of the u16 at 0xD18 (below 400, below 800 or above), plus 3, 6 or 9 for its health (below 20%, ... |
@@ -68,6 +71,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TalkCond_EnemyKindPresent` | Script condition: whether an active, visible enemy of the record's kind is in the list (those with flag 1 at 0xCB0 do not count) |
 | `TalkCond_OpenFileGroupIs` | Script condition: the same test on the high 16 bits of the word |
 | `func_005CDC80` | Script condition: compares the record's value with what func_006BBCB0 returns; fails when that is negative |
+| `TalkCond_GlobalValueIs` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `TalkCond_OpenFilePage` | Script condition: compares the record's value with the low 16 bits of the word get_open_file_page returns; fails when there is none (-1) |
 
 ### [conditions_4_f2.c](conditions_4_f2.c)
@@ -125,6 +129,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `pack_actor_health_d14_and_hundred` | Packs the actor's health band and a few flags into one code |
 | `pack_actor_health_d14_hundred` | Packs the actor's health band and a few flags into one code (second variant) |
 | `pack_actor_health_hundred` | Packs the actor's health band and a few flags into one code (third variant) |
+| `TalkCond_NpcOutOfGame` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [pack_actor_health_status.c](pack_actor_health_status.c)
 

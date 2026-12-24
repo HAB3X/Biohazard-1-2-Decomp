@@ -212,8 +212,9 @@ void Licker_StepHeadTrack(Actor *t, s16 *angles) {
     mdl = (Slot1468 *)t->model;
     bones = (FlBone **)mdl->blockTable;
     /* Add the turn the animation itself gives the head bone. The model keeps it in radians; times 65536 and divided by
-       kTwoPi (two pi) makes the game's whole-number angle, and the 0.5 rounds it. match: the row of casts in front is
-       needed for the compiler to build the original code. */
+       kTwoPi (two pi) makes the game's whole-number angle, and the 0.5 rounds it. Written this way so it rebuilds
+       the original exactly; the game plays the same. match: the row of casts in front is needed for the compiler to
+       build the original code. */
     angles[0] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][0] / kTwoPi);
     angles[1] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][1] / kTwoPi);
     angles[2] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][2] / kTwoPi);

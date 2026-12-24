@@ -23,8 +23,9 @@
 
 
 extern Vec4f **D_006F4CE8[];
-/* Returns 1 when the enemy notices the actor p within the range and distance given. match: declared s32 so the call
-   site tests $v0 without s8 sign-extension shifts */
+/* Returns 1 when the enemy notices the actor p within the range and distance given. Written this way so it rebuilds
+   the original exactly; the game plays the same. match: declared s32 so the call site tests $v0 without s8
+   sign-extension shifts */
 s32 Enemy_Notices(Thing *t, void *p, u32 range, s32 a, f32 far);
 
 /* Action 0: sets the shark up.
@@ -48,7 +49,7 @@ void Neptune_Init(Thing *t) {
     t->visible = 1; /* drawn */
     t->castsShadow = 0;
     t->enemyFlags |= 0x201; /* aim skips it, partners too; undone below */
-    start_motion_and_activate_banks(t, 0, 0, 0, 0.0f);
+    Neptune_StartMotion(t, 0, 0, 0, 0.0f);
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->skipRootMotion = 0;
@@ -88,7 +89,7 @@ void Neptune_Init(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         t->pos[1] += 20.0f;
         t->shadowDef = NULL;
-        start_motion_and_activate_banks(t, 15, 10, 0, 0.0f);
+        Neptune_StartMotion(t, 15, 10, 0, 0.0f);
     }
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
@@ -107,8 +108,8 @@ void Neptune_Init(Thing *t) {
         2        when the lunge ends: bite (8) if it caught someone, else recover (9, piece 4)
         3        the bite; then recover (9)
         4        the recovery; then get ready for the next attack
-   Beside them, act[3] watches for the catch: when the shark touches someone (grabAnswer 1) and can take them as its
-   target, it marks them grabbed.
+   Beside them, act[3] watches for the catch: when the shark touches someone (grabAnswer 1: it holds someone) and can
+   take them as its target, it marks them grabbed.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -128,7 +129,7 @@ void Neptune_LungeAndBite(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->act[3] = 0;
         t->grabAnswer = 0;
-        start_motion_and_activate_banks(t, 6, 10, 0, 0.0f);
+        Neptune_StartMotion(t, 6, 10, 0, 0.0f);
         t->postureQuat = *D_006F4CE8[0][0]; /* the body sphere of kind 0 for the attack */
         *(Vec4f *)t->sphere = t->postureQuat;
         *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
@@ -150,7 +151,7 @@ void Neptune_LungeAndBite(Thing *t) {
             t->pos[2] = gNeptuneTarget->pos[2] + out[2];
             Geom_PitchAndHeadingTo(&ang.x, t->pos, gNeptuneTarget->pos);
             t->rot[1] = ang.y;
-            start_motion_and_activate_banks(t, 7, 10, 0, 0.0f);
+            Neptune_StartMotion(t, 7, 10, 0, 0.0f);
         }
         break;
     case 2:
@@ -160,11 +161,11 @@ void Neptune_LungeAndBite(Thing *t) {
                 t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 t->act[2]++; /* on to the next piece */
                 ((Thing *)t->found)->grabAnswer = 0x62;
-                start_motion_and_activate_banks(t, 8, 0, 0, 0.0f);
+                Neptune_StartMotion(t, 8, 0, 0, 0.0f);
                 Actor_ClearTrackRestartMarks(t);
             } else {
                 t->act[2] = 4;
-                start_motion_and_activate_banks(t, 9, 10, 0, 0.0f);
+                Neptune_StartMotion(t, 9, 10, 0, 0.0f);
                 Actor_ClearTrackRestartMarks(t);
                 return;
             }
@@ -174,7 +175,7 @@ void Neptune_LungeAndBite(Thing *t) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
-            start_motion_and_activate_banks(t, 9, 10, 0, 0.0f);
+            Neptune_StartMotion(t, 9, 10, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
         }
         break;
@@ -234,12 +235,12 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 2;
             t->unkCE4 = 240 / gFrameStep;
-            start_motion_and_activate_banks(t, (gGamePlayFrames[0] & 1) + 2, 10, 0, 0.0f);
+            Neptune_StartMotion(t, (gGamePlayFrames[0] & 1) + 2, 10, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
             return;
         }
         if (D_006FC5D4[0] != t->motionTracks[0].motion) {
-            start_motion_and_activate_banks(t, 0, 10, 0, 0.0f);
+            Neptune_StartMotion(t, 0, 10, 0, 0.0f);
         }
         break;
     case 1:
@@ -247,7 +248,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 2;
             t->unkCE4 = 240 / gFrameStep;
-            start_motion_and_activate_banks(t, (gGamePlayFrames[0] & 1) + 2, 10, 0, 0.0f);
+            Neptune_StartMotion(t, (gGamePlayFrames[0] & 1) + 2, 10, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
             return;
         }
@@ -264,7 +265,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2] = 1;
             t->rot[1] ^= 0x8000;
-            start_motion_and_activate_banks(t, 0, 0, 0, 0.0f);
+            Neptune_StartMotion(t, 0, 0, 0, 0.0f);
             return;
         }
         return;
@@ -318,7 +319,7 @@ void Neptune_SwimRoute(Thing *t) {
     case 0:
         t->act[2] = 1;
         if (D_006FC5D4[0] != t->motionTracks[0].motion) {
-            start_motion_and_activate_banks(t, 0, 10, 0, 0.0f);
+            Neptune_StartMotion(t, 0, 10, 0, 0.0f);
         }
         break;
     case 1:
@@ -330,7 +331,7 @@ void Neptune_SwimRoute(Thing *t) {
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 3;
             t->unkCE4 = 240 / gFrameStep;
-            start_motion_and_activate_banks(t, (gGamePlayFrames[0] & 1) + 2, 10, 0, 0.0f);
+            Neptune_StartMotion(t, (gGamePlayFrames[0] & 1) + 2, 10, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
             break;
         }
@@ -357,7 +358,7 @@ void Neptune_SwimRoute(Thing *t) {
             t->act[2] = 1;
             t->timer0 = 6 / gFrameStep;
             t->rot[1] ^= 0x8000;
-            start_motion_and_activate_banks(t, 0, 0, 0, 0.0f);
+            Neptune_StartMotion(t, 0, 0, 0, 0.0f);
         }
         break;
     }

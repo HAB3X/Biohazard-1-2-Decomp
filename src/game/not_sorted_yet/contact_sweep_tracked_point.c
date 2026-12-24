@@ -50,7 +50,8 @@ extern u8 gDoorOpen[];
    actor of type 9 is told the hit position,
            normal and the scene hit kind 0x81. Returns 1 or 2 for the grid a-contact kinds that
    the caller reacts to, 0 otherwise.
-   match: Identity_F32 around the first addend and Identity_S32 around the bone offset are identity inlines (load order,
+   Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 around the first
+   addend and Identity_S32 around the bone offset are identity inlines (load order,
            address sum order);
    found is tested with `& 0xFF`; the vector copies are struct assignments through casts.
    File 1 only. */

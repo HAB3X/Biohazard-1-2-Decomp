@@ -48,7 +48,8 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    Games: Both games.
    Versions: Japanese. */
 void Char_StepDead(DrawObjFull *o) {
-    /* Every frame: all five movement flags (among them: walls do not stop it, nothing can hit it). */
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+       as far as its animation does, flag 0x10) (among them: walls do not stop it, nothing can hit it). */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -59,9 +60,9 @@ void Char_StepDead(DrawObjFull *o) {
         /* Piece 0: mark it dead ("dying" for others to see, the "down" status flags, no health); its animation must not
            move it. */
         o->act[2]++;
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= VER(0x120, 0x140);
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->rootMove[0] = 0;
@@ -102,9 +103,10 @@ void Char_StepDead(DrawObjFull *o) {
 
    Games: Both games.
    Versions: Japanese. */
-void tick_secondary_three_motion_30C(DrawObjFull *o) {
-    /* Every frame: all five movement flags, one status flag (0x800000 in File 1, 0x2000 in File 2; not known yet), flag
-       0x40 of its own flags (not known yet), and it cannot be hit. */
+void Char_StepCryAndPlayMotion(DrawObjFull *o) {
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+       as far as its animation does, flag 0x10), one status flag (0x800000 in File 1, 0x2000 in File 2; not known
+       yet), flag 0x40 of its own flags (not known yet), and it cannot be hit. */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);
     o->flags |= 0x40;
@@ -121,7 +123,7 @@ void tick_secondary_three_motion_30C(DrawObjFull *o) {
            not move it. */
         o->act[2]++;
         o->motionKind = 0x27;
-        o->unk_D10 = 1;
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
@@ -179,8 +181,8 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
     case 0:
         /* Piece 0. */
         o->act[2]++;
-        o->motionKind = 0x90; /* what others see it doing: 0x90 is "being shoved or knocked over" */
-        o->unk_D10 = 1;
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1;
         Char_SaveStart(o);
         p = Char_Get(o->hitterType, o->hitterIndex);
         /* Nobody there any more: stand normally, action 1, with the standing animation. */
@@ -235,14 +237,17 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
         1  play it
         2  die: no health, drop everything, dead action
 
-   How the games differ: File 2 sets all five movement flags (File 1 only flag 8), uses other bits for the "down" status
+   How the games differ: File 2 sets all five movement flags (walls do not stop it, it keeps its floor, nothing can hit
+   it, it moves as far as its animation does, flag 0x10) (File 1 only flag 8), uses other bits for the "down" status
    flags, sets one more status flag (0x400000), and dies in step 8 of the dead action where File 1 uses step 4.
 
    Games: Both games.
    Versions: Japanese. */
-/* match: in the "in front" branch the table index is worked out before the heading is stored, and in the "behind"
-   branch after it. The original has them in this order; swapped, the compiler builds different code. The half turn
-   stays a plain "+ 0x8000". */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: in the "in front" branch the
+   table index is worked out before the heading is stored, and in the "behind" branch after it. The original has them
+   in this order; swapped, the compiler builds different code. The half turn stays a plain "+ 0x8000".
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_StepHitThenDie(DrawObjFull *o) {
     DrawObjFull *p; /* whoever hit it */
     s16 yaw; /* the direction to them */
@@ -257,8 +262,8 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
     case 0:
         /* Piece 0. */
         o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1;
         Char_SaveStart(o);
         p = Char_Get(o->hitterType, o->hitterIndex);
         /* Nobody there any more: stand normally. */
@@ -301,7 +306,7 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
         o->status |= VER(0x120, 0x140);
         o->hp = 0;
         Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = VER(4, 8);
         o->act[2] = 0;
@@ -344,8 +349,8 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
     case 0:
         /* Piece 0: find the person; with nobody there, stand normally. */
         o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1;
         Char_SaveStart(o);
         p = Char_Get(o->hitterOwnerType, o->hitterOwnerIndex);
         if (p == NULL) {
@@ -415,8 +420,8 @@ void Actor_StepHitThenDieB(DrawObjFull *o) {
     case 0:
         /* Piece 0: find who did it; with nobody there, stand normally. */
         o->act[2]++;
-        o->motionKind = 0x90;
-        o->unk_D10 = 1;
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1;
         Char_SaveStart(o);
         p = Char_Get(o->hitterType, o->hitterIndex);
         if (p == NULL) {
@@ -455,7 +460,7 @@ void Actor_StepHitThenDieB(DrawObjFull *o) {
         o->status |= 0x120;
         o->hp = 0;
         Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 4;
         o->act[2] = 0;

@@ -43,7 +43,7 @@ void GiantBee_WanderInAir(Thing *t) {
             break;
         }
         t->timer1 = 20;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 2:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->rot[1] += t->spin[1];

@@ -31,7 +31,10 @@ static inline void start_surface_turn(Thing *t, s32 step) {
 /* Follows the surface the scissortail clings to round a corner, or goes back to the last place that held it. When it
    meets the corner at a slant it turns by an eighth first, if there is room on that side.
    Both games. */
-/* match: `goto align` as in GiantSpider_FollowSurfaceEdge: the probes share one end. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `goto align` as in
+   GiantSpider_FollowSurfaceEdge: the probes share one end.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_FollowSurfaceEdge(Thing *t) {
     ScissortailWork *v = (ScissortailWork *)t;
     s32 kind;
@@ -151,7 +154,7 @@ align:
             t->pos[0] = hit.x + away.x * radius;
             t->pos[2] = hit.z + away.z * radius;
         } else if (turn > -0x4000 && turn < -0x1000) {
-            if (Scissortail_CanStepSideways(
+            if (Scissortail_CannotStepSideways(
                     t, yaw, 0, &normal.x)) {
                 return;
             }
@@ -161,7 +164,7 @@ align:
             t->pos[0] = hit.x + away.x * radius;
             t->pos[2] = hit.z + away.z * radius;
         } else if (turn > 0x1000 && turn < 0x4000) {
-            if (Scissortail_CanStepSideways(
+            if (Scissortail_CannotStepSideways(
                     t, yaw, 1, &normal.x)) {
                 return;
             }
@@ -180,7 +183,7 @@ align:
             t->pos[0] = hit.x - (innerEnd.x - end.x) - normal.x * radius;
             t->pos[2] = hit.z - (innerEnd.z - end.z) - normal.z * radius;
         } else if (turn > -0x4000 && turn < -0x1000) {
-            if (Scissortail_CanStepSideways(
+            if (Scissortail_CannotStepSideways(
                     t, yaw, 2, &normal.x)) {
                 return;
             }
@@ -190,7 +193,7 @@ align:
             t->pos[0] = hit.x - (innerEnd.x - end.x) - normal.x * radius;
             t->pos[2] = hit.z - (innerEnd.z - end.z) - normal.z * radius;
         } else if (turn > 0x1000 && turn < 0x4000) {
-            if (Scissortail_CanStepSideways(
+            if (Scissortail_CannotStepSideways(
                     t, yaw, 3, &normal.x)) {
                 return;
             }

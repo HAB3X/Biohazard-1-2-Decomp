@@ -118,8 +118,9 @@ extern void (*jtbl_0074C8B8[])(Thing *t);
 extern void (*jtbl_24A298[2])(Thing *t);
 
 extern s16 D_0074DD6A[];
-/* match: the original leaves D_0074DD6A[0] in a1 when it calls flmatInit33, so this file declares it with a second
-   argument and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves
+   D_0074DD6A[0] in a1 when it calls flmatInit33, so this file declares it with a second argument and keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flmatInit33();
 
 extern s16 D_24B2A4;
@@ -424,7 +425,8 @@ s32 Scr_MakeCharacterReact(s32 *args) {
 
     gPlayers[me].reactionPending = 1;
     gPlayers[me].reaction = v;
-    /* match: unkAD6 under its own symbol; through gPlayers the base address is another one. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: unkAD6 under its own
+       symbol; through gPlayers the base address is another one. */
     *(u16 *)((u8 *)D_47C806 + me * 0x1100) = 0xFFFF;
     return 0;
 }
@@ -740,7 +742,8 @@ s32 func_006C21E0(ActorF2 *a) {
         return 0;
     }
     if (a->unk1F2 == 0xC8) {
-        switch ((u8)((u8)(u32)a->motionTracks & 0x7E)) { /* match: without the casts the function is 2 instructions
+        switch ((u8)((u8)(u32)a->motionTracks & 0x7E)) { /* Written this way so it rebuilds the original exactly; the
+        game plays the same. match: without the casts the function is 2 instructions
                                                             shorter */
         case 0x1A:
             return 0x2A;

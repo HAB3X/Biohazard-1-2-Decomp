@@ -31,7 +31,7 @@ extern u32 D_0048ACD0[]; /* bank 3 of the world's flags (gWorldState.flagBanks[3
 
 extern u16 D_0048AFBA[][6]; /* the sixth number kept for each room (gWorldState.rooms[room][5]) */
 
-extern s32 gScriptRoom; /* the id of the player the script runs as */
+extern s32 gScriptRoom; /* the room the script runs for (set from the character's room) */
 extern s32 gScriptOwner; /* 0: ours, 1: another player's */
 
 /* Script "if": goes on only when flag n of the world's flags is as asked.
@@ -80,8 +80,9 @@ s32 script_op_condition_byte_index_flag_bank(u32 *args) {
 
     gScript.ifDepth[(u8)gScript.cur]++;
     if (v != 0) {
-        /* match: both branches below fetch the flag's word through "w" in the same way. Written as one shared fetch,
-           the compiler does not build the original code. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: both branches below
+           fetch the flag's word through "w" in the same way. Written as one shared fetch, the compiler does not
+           build the original code. */
         k = n;
         w = &D_0048ACD0[k >> 5];
         if ((*w & (1 << (k & 0x1F))) == 0) {
@@ -115,19 +116,18 @@ s32 Script_ClearRowBit(u32 *args) {
     return 0;
 }
 
-/* script_op_enable_typed_linked_records: room script command, enable typed linked records.
-   Script command: arms trigger zones. See script_op_disable_typed_linked_records below, which is the same with "off"
-   for "on".
+/* Room script command: arms trigger zones (the spots on the floor that set something off when a character steps on
+   them). See Script_DisarmZones below, which is the same with "off" for "on".
 
    In: args[0], the kind of zone; args[1], the id to look for; args[2], a second id (kinds 2 and 3 only).
    Out: 0.
 
-   How it differs from the disarming command, apart from on and off: its case for kind 2 ends with a "break" where the
-   other runs on into kind 3's test.
+   Apart from on and off, the two do the same: the disarming command's kind 2 runs on into kind 3's test where this one
+   stops, but that run-on is never reached (its comment says why).
 
    Games: Both games.
    Versions: Japanese. */
-s32 script_op_enable_typed_linked_records(u32 *args) {
+s32 Script_ArmZones(u32 *args) {
     s32 kind;
     s32 id;
     s32 id2;
@@ -159,8 +159,8 @@ s32 script_op_enable_typed_linked_records(u32 *args) {
                 }
                 z = z->next;
                 break;
-            /* Kind 2 must match both ids. match: the kind is tested a second time here, as the original does; the test
-               is always true. */
+            /* Kind 2 must match both ids. Written this way so it rebuilds the original exactly; the game plays the
+               same. match: the kind is tested a second time here, as the original does; the test is always true. */
             case 2:
                 if (z->kind == 2) {
                     if (z->u.id == id && FIELD(z, s32, 0x50) == id2) {
@@ -216,7 +216,7 @@ s32 script_op_enable_typed_linked_records(u32 *args) {
     return 0;
 }
 
-/* script_op_disable_typed_linked_records: room script command, disable typed linked records.
+/* Script_DisarmZones: room script command, disable typed linked records.
    Script command: disarms trigger zones.
 
    What the player sees: stepping into those zones no longer sets anything off.
@@ -237,7 +237,7 @@ s32 script_op_enable_typed_linked_records(u32 *args) {
 
    Games: Both games.
    Versions: Japanese. */
-s32 script_op_disable_typed_linked_records(u32 *args) {
+s32 Script_DisarmZones(u32 *args) {
     s32 kind;
     s32 id;
     s32 id2;
@@ -269,8 +269,9 @@ s32 script_op_disable_typed_linked_records(u32 *args) {
                 }
                 z = z->next;
                 break;
-            /* Kind 2 must match both ids. match: the kind is tested a second time, as the original does; the test is
-               always true, so the lines after it (which would run on into kind 3) are never reached. */
+            /* Kind 2 must match both ids. Written this way so it rebuilds the original exactly; the game plays the
+               same. match: the kind is tested a second time, as the original does; the test is always true, so the
+               lines after it (which would run on into kind 3) are never reached. */
             case 2:
                 if (z->kind == 2) {
                     if (z->u.id == id && FIELD(z, s32, 0x50) == id2) {
@@ -377,8 +378,10 @@ s32 script_op_subtract_counter_four(u32 *args) {
    Out: 0.
 
    How it works, and the five commands below work the same way: the change is made in two places. When the script runs
-   for our own player (gScriptOwner is 0), the zones of the room we are in are changed. Always, the stored switches of
-   the script's room (gPartnerRooms, the copy the offline game keeps for every room) are changed too.
+   for our own player (gScriptOwner is 0), the zones of the room we are in are changed. Then the stored switches of the
+   script's room (gPartnerRooms: what the room's offline script file sets up for each room) are changed too; they get
+   only the first value, not the second. One exception: when the script runs for our own player and the room we are in
+   has no zones at all, the command stops at once and the stored switches are not changed either.
 
    Games: Both games.
    Versions: Japanese. */

@@ -79,7 +79,7 @@ void Dog_Update(Thing *t) {
         memset(dog->vel, 0, sizeof(dog->vel));
     }
     Dog_PitchToSlope(t);
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006DA968, dog->slots);
     Enemy_SendChangedMessage(t, t->tellOthers);
 }

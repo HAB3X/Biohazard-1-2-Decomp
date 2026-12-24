@@ -85,7 +85,8 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
         taken->owner = left->owner;
         taken->unk2C = ItemSlot_TypeInfo(taken)->unkC + 2;
         taken->flags |= 0x800;
-        /* match: unk1 is read unsigned here (lbu) and unk2D signed (lb); plain copies load them the other way. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: unk1 is read
+           unsigned here (lbu) and unk2D signed (lb); plain copies load them the other way. */
         *(u8 *)&left->room = *(u8 *)&taken->room;
         left->place = taken->place;
         left->owner = 0;
@@ -119,14 +120,17 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
     return result;
 }
 
-/* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
 /* For an item slot in use with an owner: runs the cost update when its type has flag 1, takes one off the count when
    the
    update says 1, uses the slot up when the count has run out and the type has flag 0x40000. Returns 0, 1 (used), 2
    (used
    up) or 3 (the update said 3).
    File 1 only. */
-/* match: K&R parameters, so the u8 item reaches ItemSlot_UseUp unmasked. */
+/* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: K&R parameters, so the u8
+   item reaches ItemSlot_UseUp unmasked.
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Item_UseOne(item, user)
 u8 item;
 DrawObjFull *user;
@@ -226,8 +230,10 @@ DrawObjFull *user;
    anything
    happened (0 when there is no user or its status has one of the bits 0x1E0). The mode switch recovers the character;
    the effect is then recorded.
-   match: amount is s16, which is how the original merges the two sources.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: amount is s16, which is how
+   the original merges the two sources. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
     u16 bits;
     s16 amount;
@@ -584,7 +590,8 @@ void set_resource_instance_high_flag(u8 i, s8 on) {
    place into out and its item slot returned; 0 when none.
    Both games. */
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out) {
-    /* match: the loop is written with gotos because that form compiles to the original. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
+       gotos because that form compiles to the original. */
     f32 best = 10000;
     u8 r = 0;
     u8 *p;

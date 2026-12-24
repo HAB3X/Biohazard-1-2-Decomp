@@ -14,6 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `CrowFlagBit` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Crow_TakeHit` | Applies incoming hit damage, spawns feathers, and routes the crow to hurt, knockdown, or death |
 | `Crow_PeckGrabbedPlayer` | Latches onto a player in motionKind 0xB0 near bone 0x15, pecks up to three cycles with feather effects (motions 14 and 9), releases with grabAnswer 0x63 in ... |
 | `Crow_DropToFloorAfterHit` | Step 7 of the hurt action: plays motion 0x13, and from its frame 16 falls (speed 8 down, gravity kMinusOnePointEight) to the floor straight below, or 2000 ... |
@@ -22,7 +23,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Crow_RunMoveAction` | Action 1, moving about: works out how well the crow knows each player, then runs the step |
+| `Crow_RunMoveAction` | Action 1, moving about: updates how interested the crow is in each player (how near they are and whether it can see them), then runs the step it is in |
 | `Crow_MoveStep0` | Action 1, step 0: the crow stands and fidgets (motion 0) |
 | `Crow_MoveStep1` | Action 1, step 1: the same as Crow_MoveStep0 above, with motion 1, and without the first wait: it picks its next step as soon as the motion has played once |
 | `Crow_MoveStep2` | Action 1, step 2: the same as Crow_MoveStep1 above, with motion 2 |
@@ -31,20 +32,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_ChaseFlyStep` | Action 1, step 8: the crow flies after its target |
 | `Crow_ClimbAwayStep` | Action 1, step 10: the crow climbs away and is gone |
 | `Crow_GlideToSentPose` | Action 1, step 13: the crow glides to the place another player's machine sent for it |
-| `Crow_Attack` | Action 2, attacking: runs the step, picked from a list by act[1] |
+| `Crow_Attack` | Action 2, attacking: runs the step it is in (act[1]) from the action's list of steps |
 | `Crow_DivePeckStep` | Action 2, step 0: the crow dives and pecks |
 | `Crow_DiveLatchStep` | Action 2, step 1: the crow dives and lands on its target |
 | `Crow_TargetContactActor` | Makes the person the crow has just touched its target |
-| `Crow_RunHurtAction` | Action 3, hurt: marks the crow's record as "being hurt" (bit 0x10) and runs the step, picked from a list by act[1] |
+| `Crow_RunHurtAction` | Action 3, hurt: marks the crow's record as "being hurt" (bit 0x10) and runs the step it is in (act[1]) from the action's list of steps |
 | `Crow_TakeOffAfterHitStep` | Action 3, step 0: a hit crow flaps up and away |
 | `Crow_HurtAndTakeOffStep` | Action 3, steps 1 and 2: a harder hit |
 | `Crow_Down` | Action 4, down: the crow is dead |
 | `Crow_LieStep` | Action 4: the dead crow lies still (motion 0x15, which repeats) |
-| `Crow_Waiting` | Action 5, away: runs the step, picked from a list by act[1] |
+| `Crow_Waiting` | Action 5, away: runs the step it is in (act[1]) from the action's list of steps |
 | `Crow_CircleStep` | Action 5, steps 0 and 1: a crow waiting out of sight, then circling in the air |
 | `Crow_HideStep` | Action 5, step 3: the crow is hidden and out of play |
 | `Crow_ChooseAction` | Chooses what a flying crow does about its target |
-| `Crow_ReadStepForMatch` | Looks at how far through its step a moving crow with a target is, and does nothing with the answer |
+| `Crow_CheckStepDoesNothing` | Looks at how far through its step a moving crow with a target is, and does nothing with the answer |
 | `Crow_StartStepTimers` | Sets the timers of the step the crow is starting |
 | `Crow_StartHurt` | Puts the crow in the "hurt" action for a hit it survives |
 | `Crow_StartStrongHurt` | Puts the crow in the "hurt" action at its last two steps: step 6 on the ground, step 7 in the air |
@@ -63,7 +64,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_005B8020` | Keeps the crow at or above its floor limit, finds the floor 500 units above its position down to it, and starts func_005B29C0 when it dropped through that ... |
 | `Crow_LandWhenOnFloor` | When the crow's timer is set and it has fallen to its resting height, it runs its landing and clears the timer |
 | `Crow_ChooseActionF2` | Chooses what the crow does about its target: it keeps flying (action 1, step 8) when the target is in a state it ignores, is not noticed within 800 units or ... |
-| `Crow_ReadStepForMatchF2` | Reads the step of a flying crow with a target and drops it |
+| `Crow_CheckStepDoesNothingF2` | Reads the step of a flying crow with a target and drops it |
 | `Crow_StartStepTimersF2` | Sets the timers a step starts with: in action 1 a random wait at step 0 and two to ten seconds at step 8 |
 | `Crow_ShowModelPartsF2` | Shows one of the crow's first two model parts and hides the other, by the motion and, for three motions, by the frame |
 
@@ -155,6 +156,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `CrowFlagBit` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Crow_DescendAndLand2` | The second copy of Crow_DescendAndLand |
 | `Crow_DiveAndLand2` | The second copy of Crow_DiveAndLand |
 | `Crow_WaitReleaseTakeOff2` | The second copy of Crow_WaitReleaseTakeOff |
@@ -169,6 +171,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_RoamFlyStep` | Action 1, step 12: flies from route node to route node while banking around walls and holding cruising altitude, switching to chase flight at step 8 as soon as ... |
 | `Crow_RecoilAndFlyOff` | Slides along glideYaw during the first half of hurt motion 0x12 and reverses direction for the second half, then starts motion 7 from frame 20 and enters ... |
 | `Crow_DiveAndLand` | Dives from motion 0x19, lands on groundY in motions 0x14 and 0x16, and resumes step 8 |
+| `CrowFlagBit` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Crow_WaitReleaseTakeOff` | Keeps the crow hidden until its enemy set is released and its start delay runs out, then sets its event flag, starts motion 7 from frame 20, picks a route ... |
 
 ### [step_tables_f1.c](step_tables_f1.c)

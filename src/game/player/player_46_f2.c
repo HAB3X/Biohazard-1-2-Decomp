@@ -41,8 +41,8 @@ s32 Char_ChangeHealthIfOurs(DrawObjFull *o, s32 amount, s32 b);
 void Char_Heal(DrawObjFull *o, s32 a);
 void func_0068FCB0(Actor *o, s32 a);
 
-/* match: a view of the character with a named member per byte this function reads (one address register per FIELD
-   otherwise). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a view of the character with
+   a named member per byte this function reads (one address register per FIELD otherwise). */
 typedef struct {
     u8 pad115[0x115];
     u8 syncFlags;
@@ -103,8 +103,10 @@ void Enemy_TriggerHelperAtFrame(s32 frame, CharActor *o, s32 kind, s32 second, f
 /* Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve
    health, otherwise it takes the damage and reacts with action 3 (action 5 for strong hits). File 2 adds the virus
    gauge change and the extra effect bits.
-   match: the attacker tests are switches and the early returns are separate ifs.
-   File 2 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the attacker tests are
+   switches and the early returns are separate ifs. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_TakePendingHit(DrawObjFull *o) {
     HitView *hit = (HitView *)o;
     s16 hp;
@@ -124,7 +126,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->hp = 0; /* no health left */
         o->status |= 0x40;
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
@@ -214,7 +216,8 @@ void Char_TakePendingHit(DrawObjFull *o) {
             id = o->npcModel + 5;
         }
         {
-            /* match: compared through a local; read in the test itself, the branch's operands swap. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: compared through
+               a local; read in the test itself, the branch's operands swap. */
             u16 owner = gRoomItems[o->pickUpItem].owner;
 
             if (owner != id) {

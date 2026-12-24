@@ -127,7 +127,7 @@ void QueenLeech_Update(Thing *t) {
         request_spatial_actor_sound_bank12((DrawObjFull *)t, v->soundId, 0);
         v->soundTimer = 0;
     }
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     /* The side joints, unless it is dying. Each odd-numbered joint swings by itself; the even-numbered joint before it
        mirrors it on the other side of the body. */
     if (t->act[0] != QUEEN_LEECH_ACT_PLAY_DEATH && t->active) {

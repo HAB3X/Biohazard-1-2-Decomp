@@ -53,8 +53,10 @@ void Player_ResetProgress(DrawObjFull *obj) {
 
 /* Sets up actor obj as a character of the given type: its slot's model and parts, health, size, speeds and motions.
    Once the room's actors are set up, only its saved start position is restored.
-   match: the head's part mask loop counts unsigned, and three-float and four-float groups are copied as blocks.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the head's part mask loop
+   counts unsigned, and three-float and four-float groups are copied as blocks. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     u8 slot = obj->kind;
     f32 *p;

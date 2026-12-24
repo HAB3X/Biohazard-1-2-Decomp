@@ -491,7 +491,7 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
         Char_LeanToAim(o);
         target = Actor_FindByNumber(o->unkCDC);
         if (target != NULL) {
-            o->unk92 = Geom_HeadingTo(o->pos, target->pos);
+            o->rot[1] = Geom_HeadingTo(o->pos, target->pos);
         }
 #endif
         Char_RunSecondaryAction(o);

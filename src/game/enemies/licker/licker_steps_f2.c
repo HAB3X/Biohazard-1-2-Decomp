@@ -422,8 +422,8 @@ void Licker_HideStep(ActorD *a) {
 }
 
 #pragma push
-/* match: common-subexpression removal off, so field addresses are not kept in saved registers (as in the shared
-   copy). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: common-subexpression removal
+   off, so field addresses are not kept in saved registers (as in the shared copy). */
 #pragma opt_common_subs off
 /* Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own
    movement and the outside push stored for this frame, and clears both.

@@ -26,7 +26,9 @@
 extern f32 gEnemySpeeds[][3];
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 void Licker_PickIdleStep(Thing *t, s32 a);
-s32 Enemy_PickTarget(); /* match: no prototype, as tick_spin_in_place leaves the range out */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype, as
+   tick_spin_in_place leaves the range out. */
+s32 Enemy_PickTarget();
 
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);

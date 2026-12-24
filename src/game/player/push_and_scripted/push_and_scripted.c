@@ -321,7 +321,10 @@ s32 check_player_zones_and_idle_005F8230(DrawObjFull *o) {
 /* In step 4, letting go of button 0x10 ends the state (step 0xFF). A player's zone and idle checks come first;
    returns 1 when those started an action.
    Both games. */
-/* match: a one-case switch for the original's branch over the return */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch for the
+   original's branch over the return
+   Games: Both games.
+   Versions: Japanese. */
 s32 end_step_four_when_input_bit_10_clear(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
@@ -351,8 +354,10 @@ s32 check_player_zones_and_idle_005F82E0(DrawObjFull *o) {
    then goes on to step 0x70.
    Both games. File 2 also sends the actor's state when a motion change cuts it short.
    Both games. */
-/* match: the two blend values come from a two-label switch (the original tests 0x201C, then 0x201B, and shares the
-   -10.0 call). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the two blend values come
+   from a two-label switch (the original tests 0x201C, then 0x201B, and shares the -10.0 call).
+   Games: Both games.
+   Versions: Japanese. */
 void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -377,7 +382,7 @@ void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
@@ -451,7 +456,7 @@ void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -509,7 +514,7 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -591,7 +596,7 @@ void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -632,7 +637,7 @@ void delay_resource_release(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -693,7 +698,10 @@ void delay_resource_release(DrawObjFull *o) {
 
 /* Goes to a door's spot, starts the door's model and the motion of step 0x71 or 0x72, then stands.
    File 1 only. */
-/* match: k is left unset for the other values of act[1] (the original reads an unset register there too). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: k is left unset for the
+   other values of act[1] (the original reads an unset register there too).
+   Games: File 1 only.
+   Versions: Japanese. */
 void align_states71_72(DrawObjFull *o) {
     u16 k;
 
@@ -717,7 +725,7 @@ void align_states71_72(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2C; /* what others see it doing: number 0x2C (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
@@ -809,7 +817,7 @@ void steer_states77_78_79(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x2E; /* what others see it doing: number 0x2E (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         if (o->motion != 0x2DE) {
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC188);
@@ -851,7 +859,7 @@ void steer_states7a_7b_7c(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x2F; /* what others see it doing: number 0x2F (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         if (o->motion != 0x2DF) {
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC190);
@@ -879,7 +887,7 @@ void align_then_play_descriptor399(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
@@ -934,7 +942,7 @@ void play_descriptors39c_39e_clear_mask2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -999,7 +1007,7 @@ void play_side_motion_and_classify_collision(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1072,7 +1080,7 @@ void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x32; /* what others see it doing: number 0x32 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1109,7 +1117,7 @@ void clear_interaction_flags_play_ab9_pair(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x32; /* what others see it doing: number 0x32 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1169,7 +1177,7 @@ void loop_ab9_pair_descriptor_plus_three(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x32; /* what others see it doing: number 0x32 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1204,7 +1212,7 @@ void play_ab9_pair_descriptor_plus_four(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x32; /* what others see it doing: number 0x32 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1248,7 +1256,7 @@ void func_005FABC0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1D; /* what others see it doing: number 0x1D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1284,8 +1292,10 @@ void func_005FABC0(DrawObjFull *o) {
 
 /* Ends an interaction and holds a motion for 3600 frames, then goes from step 0x90 to 0x94, or from 0x91 to 0x95.
    File 1 only. */
-/* match: Char_StartMotionRef is declared with the motion last, so the float arguments are evaluated before the table
-   index. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: Char_StartMotionRef is
+   declared with the motion last, so the float arguments are evaluated before the table index.
+   Games: File 1 only.
+   Versions: Japanese. */
 void complete_interaction_and_wait_timed(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -1307,7 +1317,7 @@ void complete_interaction_and_wait_timed(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x33; /* what others see it doing: number 0x33 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1365,7 +1375,7 @@ void Char_StepReleasePair(DrawObjFull *o) {
     case 0:
         o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
         o->status |= VER(0x80000, 0x8000000);
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         if (link != NULL && link->type == ACTOR_TYPE_NPC) {
@@ -1473,7 +1483,7 @@ void Char_HoldAtGrid(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 8;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1533,7 +1543,7 @@ void Char_PlayMotionAtGrid(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 8;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1598,7 +1608,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 8;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1658,7 +1668,7 @@ void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 8;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1734,7 +1744,7 @@ void Char_EndGridPush(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 8;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1766,7 +1776,10 @@ void Char_EndGridPush(DrawObjFull *o) {
 
 /* Goes to a door's spot, plays motion D_006DC390, turns half round with motion D_006DC3A0 and goes on to step 0x34.
    Both games. */
-/* match: the turn of half a circle is `+= -0x8000` (the plain `-= 0x8000` splits into two adds). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the turn of half a circle is
+   `+= -0x8000` (the plain `-= 0x8000` splits into two adds).
+   Games: Both games.
+   Versions: Japanese. */
 void Char_GoToDoorAndTurnAround(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -1778,8 +1791,9 @@ void Char_GoToDoorAndTurnAround(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
@@ -1855,7 +1869,7 @@ void play_visual36_descriptors125_126(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x36; /* what others see it doing: number 0x36 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1920,7 +1934,7 @@ void hold_visual1e_secondary_descriptor(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x1E; /* what others see it doing: number 0x1E (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -1982,7 +1996,7 @@ void Char_PlayBlowAndFollowUp(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -2056,7 +2070,7 @@ void Char_PlayMotionAndHoldGunLevel(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -2076,7 +2090,7 @@ void Char_PlayMotionAndHoldGunLevel(DrawObjFull *o) {
         break;
     case 0xA:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -2137,7 +2151,7 @@ void Char_PlayMotionAndUseUpItem(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -2196,7 +2210,7 @@ void Char_LevelGunAndPlayShort(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -2251,7 +2265,7 @@ void Char_LevelGunAndPlay(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -2308,7 +2322,7 @@ void play_visual_42_then_return(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x42; /* what others see it doing: number 0x42 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -2378,7 +2392,7 @@ void play_visual33_exit_descriptors(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x33; /* what others see it doing: number 0x33 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */

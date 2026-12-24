@@ -74,7 +74,8 @@ void Npc_UpdateTalkAndLife(Npc *o) {
 void Npc_WaitForLifeToSettle(Npc *o) {
     s32 r;
 
-    /* match: integer-address read of the step byte, so the later accesses don't share its address register */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: integer-address read of
+       the step byte, so the later accesses don't share its address register */
     switch (*(s8 *)((s32)o + VER(0x1140, 0x1158))) {
     case 0:
         if (is_session_submode_1_or_2() == 1 && Room_ActorIsOurs(1, o->slot)) {
@@ -235,10 +236,10 @@ s32 func_005F5530(void) {
    File 1 only. */
 s32 Player_SetButtonModeOrStartStep6E(DrawObjFull *o) {
     if (o->ctrl.pressed != 0) {
-        o->unk_D10 = 5;
+        o->startingMotion = 5;
         play_footstep_sound(o, 0);
     } else {
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
     }
     if (o->ctrl.pressed & CTRL_CONFIRM) {
         o->act[0] = 1;
@@ -504,8 +505,10 @@ s32 func_005F5D10(void) {
 }
 
 /* On the first step sets the actor's metric to 10 and its timer to 30 frames (15 while gOptionsHalfRate is set); 0.
-   match: a one-case switch gives the original's branch over the return
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
+   original's branch over the return File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 seed_actor_cdd_and_edge_timer(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

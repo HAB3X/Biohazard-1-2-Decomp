@@ -1300,7 +1300,8 @@ void func_006F20D0(Thing *t) {
 /* Starts motion 7, then moves the actor to action 1, substate 8 once it passes frame 20.
    File 2 only. */
 void func_006F3A70(Thing *t) {
-    /* match: stored through an integer address, so the later byte stores do not share its register. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: stored through an
+       integer address, so the later byte stores do not share its register. */
     t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:

@@ -85,7 +85,7 @@ void Actor_StartDead(DrawObjFull *o) {
         o->hp = 0; /* no health left */
         o->status |= 0x20; /* status flag 0x20: dead */
         Char_DropHeldItems(o, 0); /* whatever it holds falls to the floor */
-        o->motionKind = 0xA0; /* what others see it doing: 0xA0 is "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         /* From the next frame it is in action 4 (dead), at that action's first step and first piece. */
         o->act[0] = 4;
         o->act[1] = 0;
@@ -156,7 +156,7 @@ void Char_StepGetUp(DrawObjFull *o) {
     case 0:
         /* Piece 0: get ready. */
         o->motionKind = 0x1F; /* what others see it doing: 0x1F is "getting up" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it is as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++;
@@ -267,7 +267,8 @@ void Char_StepFallAndKnockDown(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         /* Piece 0: get ready. */
-        o->motionKind = 0x1A; /* what others see it doing: 0x1A is "falling" */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it is as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -308,8 +309,8 @@ void Char_StepFallAndKnockDown(DrawObjFull *o) {
         }
         break;
     case 4:
-        /* Piece 4: land. Start the landing animation 0x1042 at its frame 2 with no blend, and show the dust at its
-           feet. */
+        /* Piece 4: land. Start the landing animation 0x1042 at its frame 2 with no blend (straight into the new
+           pose), and show the dust at its feet. */
         o->act[2]++;
         Char_StartMotion(o, 0x1042, 2.0f, 0.0f);
         Effect_Spawn41AtActor(o);
@@ -372,8 +373,9 @@ void Char_StepDoorHit(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         /* Piece 0: get ready. */
-        o->motionKind = 0x38;  /* what others see it doing: 0x38 is "being moved to a spot" */
-        o->unk_D10 = 1;        /* 1 while a special animation is being started */
+        /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
+        o->motionKind = 0x38;
+        o->startingMotion = 1;        /* 1 while a special animation is being started */
         Char_SaveStart(o);     /* remember where the character stands as the action begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
 
@@ -401,7 +403,7 @@ void Char_StepDoorHit(DrawObjFull *o) {
     case 1:
         /* Piece 1: stand exactly on the spot, face the right way and start the animation. */
         o->act[2]++; /* piece 2 next frame */
-        o->motionKind = 0xA;
+        o->motionKind = 0xA; /* what others see it doing: 0xA, "busy at a door" */
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart; /* all three position numbers copied at once */
         o->rot[1] = o->moveHeading;              /* rot[1] is the direction it faces */
         o->motionSpeed = 1.0f;
@@ -458,7 +460,8 @@ void Char_StepDoorHit(DrawObjFull *o) {
 
             /* Take the damage off. The call answers 1 when no health is left; then the door leaves 1 health
                point, unless the character had 1 or none. Each machine changes only its own characters' health.
-               match: the damage is read as a 16-bit number, as the original does. */
+               Written this way so it rebuilds the original exactly; the game plays the same. match: the damage is
+               read as a 16-bit number, as the original does. */
             if (Char_ChangeHealthIfOurs(o, *(u16 *)&o->damage, 0)) {
                 o->hp = 0;
                 if (healthBefore > 1) {
@@ -503,8 +506,9 @@ void Char_StepSideDrop(DrawObjFull *o) {
     DrawObjFull *t; /* the one who knocked it over */
     f32 d; /* how many frames the sinking is spread over */
 
-    /* For this frame: all five movement flags on (walls do not stop it, it keeps its floor, nothing can hit it, its
-       animation moves it unscaled, and 0x10, not known yet). */
+    /* For this frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it
+       moves as far as its animation does, flag 0x10) on (walls do not stop it, it keeps its floor, nothing can hit
+       it, its animation moves it unscaled, and 0x10, not known yet). */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     /* If the character was just told to change its animation, start this step from its beginning. */
@@ -515,8 +519,8 @@ void Char_StepSideDrop(DrawObjFull *o) {
     case 0:
         /* Piece 0: find who did it and start the stagger. */
         o->act[2]++; /* piece 1 next frame */
-        o->motionKind = 0x90; /* what others see it doing: 0x90 is "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o);
         /* Look up who knocked it: hitterType says player, computer-run person or enemy; hitterIndex says which one. */
         t = Char_Get(o->hitterType, o->hitterIndex);
@@ -604,8 +608,8 @@ void Char_StepSideDrop(DrawObjFull *o) {
         2  turn the body a quarter turn to match how it fell, and knock it down
 
    How the games differ: File 2 also sets movement flag 0x10 and knocks the character down with its own function
-   (Char_KnockDownF2; the 1 is passed on to it). File 2 has three more copies of this step: func_005A1EA0 below and two
-   in shove_copies_f2.c.
+   (Char_KnockDownF2; the 1 is passed on to it). File 2 has three more copies of this step: Char_StepShovedRandomSide
+   below and two in shove_copies_f2.c.
 
    Games: Both games.
    Versions: Japanese. */
@@ -626,8 +630,8 @@ void Char_StepShoved(DrawObjFull *o) {
     case 0:
         /* Piece 0: find who did it and start the stagger. */
         o->act[2]++;
-        o->motionKind = 0x90; /* what others see it doing: 0x90 is "being shoved or knocked over" */
-        o->unk_D10 = 1;
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1;
         Char_SaveStart(o);
         t = Char_Get(o->hitterType, o->hitterIndex);
         /* Nobody there any more: give up and stand normally, action 1, with the standing animation. */
@@ -700,7 +704,7 @@ void Char_StepShoved(DrawObjFull *o) {
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_005A1EA0(DrawObjFull *o) {
+void Char_StepShovedRandomSide(DrawObjFull *o) {
     s16 side; /* which side it staggers to: 0 or 1 */
     s16 yaw; /* the direction to whoever shoved it */
     u8 *t; /* whoever shoved it */
@@ -716,7 +720,7 @@ void func_005A1EA0(DrawObjFull *o) {
     case 0:
         /* Piece 0: find who did it and start the stagger. */
         o->act[2]++;
-        o->motionKind = 0x90;
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         o->unkD10[0] = 1;
         Char_SaveStart(o);
         t = Char_Get(o->hitterType, o->hitterIndex);
@@ -808,7 +812,7 @@ void Actor_StepKnockdownByHitter(DrawObjFull *o) {
     case 0:
         /* Piece 0: find who did it and start reeling. */
         o->act[2]++;
-        o->motionKind = 0x90; /* what others see it doing: 0x90 is "being shoved or knocked over" */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o);
         p = Char_Get(o->hitterType, o->hitterIndex);
@@ -900,9 +904,9 @@ void Char_StepDeathFall(DrawObjFull *o) {
         case 0:
             /* Piece 0: mark it dead. */
             o->act[2]++;
-            o->motionKind = 0xA0; /* what others see it doing: 0xA0 is "dying" */
+            o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
             o->status |= VER(0x120, 0x140); /* the status flags for "down" */
-            o->unk_D10 = 1;
+            o->startingMotion = 1;
             o->hp = 0; /* no health */
             Char_SaveStart(o);
             /* The animation must not move it this frame. */
@@ -1005,9 +1009,9 @@ void Player_DieAsIfHitFromBehind(DrawObjFull *o) {
         switch (o->act[2]) {
         case 0:
             /* Piece 0: mark it dead and make up the hit. */
-            o->motionKind = 0xA0; /* what others see it doing: 0xA0 is "dying" */
+            o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
             o->status |= 0x120; /* the status flags for "down" */
-            o->unk_D10 = 1;
+            o->startingMotion = 1;
             Char_SaveStart(o);
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;
@@ -1045,7 +1049,7 @@ void Player_DieAsIfHitFromBehind(DrawObjFull *o) {
             Char_StepStruck(o);
         }
         /* Whatever Char_StepStruck set, it stays "dying" and "down". */
-        o->motionKind = 0xA0;
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x120;
     }
 }

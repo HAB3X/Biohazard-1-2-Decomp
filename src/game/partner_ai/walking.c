@@ -637,7 +637,7 @@ void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
     case 0:
         obj->moveSubStep[0]++;
         obj->wayBusy = 1;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 1:
         if (obj->motionKind == 0x1A) {
             obj->moveSubStep[0]++;
@@ -650,7 +650,7 @@ void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
             }
             break;
         }
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 2:
         if (obj->motionKind != 0x1A) {
             obj->moveSubStep[0]++;
@@ -672,7 +672,7 @@ void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
                         }
                     }
                 }
-                /* fallthrough */
+                /* no break: the next piece runs at once, in the same frame */
             case 8:
             case 9:
                 obj->wantHeading = 0;
@@ -689,7 +689,7 @@ void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
             r = 1;
             break;
         }
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 3:
         if (obj->navResult == 1) {
             Partner_SetAction(obj, 0);
@@ -720,7 +720,8 @@ void run_waypoint_condition_action_5(DrawObjFull *obj) {
         Partner_SetAction(obj, 0);
         return;
     }
-    /* match: a switch with default first leaves the original's unfilled delay slots; if/else fills them. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch with default
+       first leaves the original's unfilled delay slots; if/else fills them. */
     switch (z->unk31) {
     default:
         r = Partner_PickHeading(obj, -1);

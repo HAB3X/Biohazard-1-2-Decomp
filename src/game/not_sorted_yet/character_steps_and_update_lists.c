@@ -140,7 +140,7 @@ void actor_phase_sequence_motion02fc(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x25; /* what others see it doing: number 0x25 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
@@ -173,7 +173,7 @@ void actor_phase_sequence_motion02fd(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x25; /* what others see it doing: number 0x25 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;

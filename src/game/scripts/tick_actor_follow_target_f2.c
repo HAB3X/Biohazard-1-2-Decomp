@@ -20,7 +20,9 @@ void Thanatos_ChooseNext(void);
 void Thanatos_FollowTarget(ActorF2 *a) {
     void *target = a->target;
 
-    gThanatosTarget = target;   /* match: volatile, so the target is read back from the global */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: volatile, so the target is
+       read back from the global. */
+    gThanatosTarget = target;
     if (target == NULL) {
         Thanatos_ChooseNext();
         return;

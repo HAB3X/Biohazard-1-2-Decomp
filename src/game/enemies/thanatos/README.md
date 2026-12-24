@@ -38,6 +38,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_Hurt` | Sets bit 4 of byte 0x45 of the actor's enemy set, saves its word at 0x11C and runs the handler for its current substate |
 | `Thanatos_Flinch` | Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40), then plays it and hands over to the next ... |
 | `Thanatos_ReactToHit` | Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40), then plays it and hands over to the next ... |
+| `Thanatos_ShowModelParts` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Thanatos_StartAction4Or7` | Puts the actor in action 7 or 4 (0xB in File 2) by its definition |
 | `Thanatos_StaggerAndHold` | Plays stagger motions 0xC and 0x13, holds motion 0x19 for a difficulty-scaled duration, and recovers in 0x18 |
 
@@ -47,6 +48,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Thanatos_SetUp` | Action 0, setting up: runs the function of its current step |
 | `Thanatos_Hidden` | Action 10: hides it and takes it out of play |
 | `Thanatos_Roam` | Action 1, walking its route: runs the function of its current step |
@@ -60,7 +62,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `forward_actor_6f18a0_one` | Online, tells the others about this frame's event (unkC36) |
 | `Thanatos_WaitIfNotRoomOwner` | When another player's console runs this enemy, makes it wait (action 5) for a random time and returns 1; else returns 0 |
 | `func_006C4DA0` | Whether bit 0x40 of byte 0x143 is set |
+| `test_actor_6f18a0_target_class_is_one` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Thanatos_SlideToSavedSpot` | Action 4: slides to a saved place over 20 frames (position and heading in equal parts), walking when it is near and in motion 4 when it is far, then goes back ... |
+| `Thanatos_Update` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [thanatos_attack_f1.c](thanatos_attack_f1.c)
 

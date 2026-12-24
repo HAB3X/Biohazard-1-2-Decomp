@@ -114,8 +114,10 @@ void Effect_FreeAllInList(u8 list) {
 /* Queues the visible effects of list 0 for drawing, by their distance from the camera; one with flag 0x2000 queues its
    parts instead, and one without flag 0x8000 is drawn its own way when it is in view. Effects whose owner is not drawn
    are left out.
-   match: built for speed (-O4,p), so the addresses of v's elements stay in registers.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: built for speed (-O4,p), so
+   the addresses of v's elements stay in registers. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_QueueList0(void) {
     Obj250L *o;
     f32 v[4];
@@ -158,7 +160,7 @@ void Effect_QueueList0(void) {
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_f2.c. */
 /* Queues the visible effects of list 1 for drawing: by their distance from the camera, or in a fixed order with flag
    0x10000.
-   match: built for speed, as above.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: built for speed, as above.
    File 1 only. */
 void Effect_QueueList1(void) {
     Obj250L *o;

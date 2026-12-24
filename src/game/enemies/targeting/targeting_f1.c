@@ -20,8 +20,8 @@ extern u8 gBestTargetIndex;
 extern f32 D_0023BEE8;
 extern u32 D_006FB4C0[];
 
-/* match: the angle parameter is declared s16 here (the definition takes s32), which gives the original's argument
-   order. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle parameter is
+   declared s16 here (the definition takes s32), which gives the original's argument order. */
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
 s32 Char_IsOutOfGame(void *o, s32 a);
 f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);

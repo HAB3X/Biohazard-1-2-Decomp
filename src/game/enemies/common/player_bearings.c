@@ -39,7 +39,7 @@ u16 Enemy_GetPlayerAngleOrOverride(DrawObjFull *o, s8 k) {
     if (FIELD(o, u32, VER(0xC94, 0xCB0)) & 0x80) {
         return FIELD(o, u16, VER(0xBD8, 0xBF4));
     }
-    return (u16)gPlayerRelations[k & 3][o->index].angle + 0x7FFF + 1 - o->unk92;
+    return (u16)gPlayerRelations[k & 3][o->index].angle + 0x7FFF + 1 - o->rot[1];
 }
 
 /* Returns 1 when an enemy is hidden from a player (something stands between them), 0 when not. Always 0 for no enemy

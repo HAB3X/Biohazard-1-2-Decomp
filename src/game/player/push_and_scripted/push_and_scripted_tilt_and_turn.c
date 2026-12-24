@@ -36,7 +36,7 @@ void Char_StepTilt(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
 #ifdef VERSION_F2
@@ -145,7 +145,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -241,12 +241,13 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->act[2]++; /* on to the next piece */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
-        /* match: the float zero is shared with the motion calls below. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the float zero is
+           shared with the motion calls below. */
         *(f32 *)&o->rootMove[2] = 0.0f;
         if (o->motion != 0x2DE) {
             switch (o->act[1]) {
@@ -292,7 +293,7 @@ void align_states8e_8f(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x33; /* what others see it doing: number 0x33 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;

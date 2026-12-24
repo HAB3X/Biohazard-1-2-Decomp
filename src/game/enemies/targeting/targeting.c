@@ -38,7 +38,7 @@ extern u8 gBestTargetKind;
 extern u8 gBestTargetIndex;
 extern f32 gBestTargetDist;
 extern s16 D_006F78C0[8];       /* waits to pick from, in 60ths */
-extern u8 D_0023AC78[8];
+extern u8 D_0023AC78[8]; /* 1, 2, 4 ... 128: the value of each of eight marks on its own */
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 s32 Char2_IsInMotion41(DrawObjFull *o);
@@ -46,7 +46,8 @@ u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
 f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
-/* match: declared s32 here so Enemy_PickTarget passes range without sign-extending to 16 bits. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared s32 here so
+   Enemy_PickTarget passes range without sign-extending to 16 bits. */
 void Enemy_PickBestPlayer();
 void Enemy_PickNpcTarget(Thing *t, s32 range);
 s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
@@ -78,9 +79,9 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
    In: t, the enemy; p, the player or partner (NPC); range, how wide the enemy's view is (0: it notices nobody); b is
    not read; far, how far it can notice. Out: 1 when noticed; 0 when not.
 
-   Noticed when: within "far", inside the view, and not hidden from the enemy; or within 300 units and inside the view
-   with status flag 0x20000000 set, hidden or not. Never noticed: someone out of the game, with status flag 8, or in
-   state 0x41.
+   Noticed when it is within "far" and inside the view, and either is not hidden from the enemy, or is within 300 units
+   with status flag 0x20000000 set (what that flag marks is not known yet; it is not the "cannot be noticed" flag, which
+   lives in another field, unkBA0). Never noticed: someone out of the game, with status flag 8, or in state 0x41.
 
    How the games differ: File 2's copy is in targeting_notices_f2.c.
 
@@ -246,14 +247,14 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
    sensed outside the view; bonePos is not read; group and slot, which interest number this is. Out: nothing.
 
    How it scores:
-        within 800 units: a bonus by what the target is doing (D_006DC770, read with the target's unk_D10), times a
-        number from the room's record of this enemy; interest tops out at 0x1FFF
-        in the open, within c and inside the view: interest grows (func_00605140, weight 1)
-        outside the view but within d: interest grows at weight 2
+        within 800 units: a bonus by what the target is doing (D_006DC770, read with the target's startingMotion), times
+        a number from the room's record of this enemy; interest tops out at 0x1FFF in the open, within c and inside the
+        view: interest grows (func_00605140, weight 1) outside the view but within d: interest grows at weight 2
         otherwise: interest fades
    For enemies that ask for it (unkC23), it also notes which target in view has the most and the least health.
 
-   How the games differ: the target's "cannot be noticed" flag is 0x20000000 in File 1 and 0x800 in File 2.
+   How the games differ: the target's "cannot be noticed" flag (in unkBA0, not in the status flags) is 0x20000000 in
+   File 1 and 0x800 in File 2.
 
    Games: Both games.
    Versions: Japanese. */
@@ -264,7 +265,7 @@ void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 c, u32 a, f32 d, f32 *
 
     dist = Enemy_MeasurePlayerDistance(t, target->kind);
     if (dist <= 800.0f) {
-        if ((bonus = D_006DC770[((DrawObjFull *)target)->unk_D10]) != 0) {
+        if ((bonus = D_006DC770[((DrawObjFull *)target)->startingMotion]) != 0) {
             t->interest[group][slot] += bonus * gEnemySets[t->set].unk5B[1];
             if (t->interest[group][slot] > 0x1FFF) {
                 t->interest[group][slot] = 0x1FFF;
@@ -449,7 +450,9 @@ s16 Enemy_GetRandomLongWait(void) {
     return n;
 }
 
-/* Returns 1 when entry i of the table D_0023AC78 has any of mask's bits set, 0 when not.
+/* Tells whether mark number i is on in a set of eight on-off marks. mask holds the eight marks; D_0023AC78 holds 1, 2,
+   4, 8 ... 128, the value of each mark on its own, so the test picks out mark i. In: i, 0 to 7; mask. Out: 1 when mark
+   i is on, 0 when it is off. (Which enemy code asks, and for what, is not found yet: no C caller.)
 
    Games: Both games.
    Versions: Japanese. */

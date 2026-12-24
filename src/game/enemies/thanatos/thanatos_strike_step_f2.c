@@ -35,7 +35,8 @@ void Thanatos_StrikeStepF2(Thing *t) {
         t->act[2] = 1;
         Thanatos_SetMotion(t, D_0024A2C8[t->act[1]], 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks((Actor *)t);
-        /* The target is not within 30 degrees of straight ahead: turn toward it. */
+        /* The target is outside its view, 0x1554 wide (30 degrees: 15 either side of straight ahead): turn toward
+           it. */
         if (Enemy_IsInView((Actor *)t, ((Thing *)gThanatosTarget)->pos, 0x1554) == 0) {
             Thanatos_SetTurnToPoint(t, (Vec3 *)((Thing *)gThanatosTarget)->pos, 0xB6);
         }

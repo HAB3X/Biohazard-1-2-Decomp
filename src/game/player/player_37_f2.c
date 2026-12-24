@@ -289,7 +289,9 @@ void load_spawn_table_and_place_actors(s32 *table) {
 
     D_24AFC8 = table[0];
     flMemcpy(D_48EC70, &table[1], D_24AFC8 << 5);
-    for (i = 0; (u32)i < gCharacterCount; i++) { /* match: the cast keeps the loop test on the unsigned count */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the cast keeps the loop
+       test on the unsigned count. */
+    for (i = 0; (u32)i < gCharacterCount; i++) {
         actor = &gPlayers[i];
         if (actor->active != 0) {
             if (gWorldState.players[i].placed == 0 && (actor->unkBB8.word & 0x1F0) == 0) {
@@ -721,7 +723,8 @@ void Enemy_FloatUp(Thing *t) {
             return;
         }
         Actor_ApplyRootMotion(t);
-        /* match: the implicit test gives the compare operand order of the original. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the implicit test
+           gives the compare operand order of the original. */
         if ((f32)0x6A4 + t->pushB.unk6) {
             t->pos[1] += t->unkD0;
             n = t->rot[0] - 0x400;
@@ -840,7 +843,8 @@ void Enemy_PickNextIdleStep(Thing *t) {
 static void Enemy_NoOpCheck(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            /* match: a switch on the step whose one case returns: only the step's load is left */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the
+               step whose one case returns: only the step's load is left */
             switch (t->act[2]) {
             case 0:
                 return;

@@ -55,7 +55,7 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void Enemy_DecayKnockDown(Thing *t);
 void Enemy_ApplyMotionMovement(Enemy *t);
 void request_spatial_actor_sound_bank12(DrawObjFull *t, s32 sound, s32 a);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 void Enemy_RunHitReaction(Thing *t, s32 a);
 void Hive_SetRoomFlag(s32 kind, s32 flag);

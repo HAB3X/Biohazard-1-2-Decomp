@@ -130,7 +130,7 @@ void send_periodic_actions_to_others(Npc *n) {
    0xA000), 2 right (below 0x6000), 0x15 straight behind.
    Both games. */
 s32 Npc_ClassifyTargetYaw(DrawObjFull *o, s16 ang, s16 w) {
-    u16 d = ang - o->unk92;
+    u16 d = ang - o->rot[1];
 
     if (d >= (u16)-w || d < (u16)w) {
         return 3;

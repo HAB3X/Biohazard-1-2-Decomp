@@ -44,9 +44,9 @@ void Char_StartCollapseA(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x140;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         o->hp = 0; /* no health left */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
@@ -80,9 +80,9 @@ void Char_StartCollapseB(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x140;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         o->hp = 0; /* no health left */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
@@ -103,7 +103,10 @@ void Char_StartCollapseB(DrawObjFull *o) {
 
 /* A task step that plays a scenario sound when the room's variant is 6, then ends the task.
    File 2 only. */
-/* match: a one-case switch gives the original's branch over the call (an if compiles to other branches). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
+   original's branch over the call (an if compiles to other branches).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_StartRoomSoundA(void *task) {
     switch (gOptionsRoom[0]) {
     case 6:
@@ -115,7 +118,9 @@ void Task_StartRoomSoundA(void *task) {
 
 /* A task step that plays a scenario sound when the room's variant is 0xE, then ends the task.
    File 2 only. */
-/* match: the same one-case switch. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the same one-case switch.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_StartRoomSoundB(void *task) {
     switch (gOptionsRoom[0]) {
     case 0xE:

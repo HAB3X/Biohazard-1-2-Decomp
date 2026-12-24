@@ -57,7 +57,7 @@ s32 Char_StartDoorOrPose(s32 mode, s32 id, Thing *t);
 void Camera_AskForKind5View(f32 a, s32 b, s32 c, s16 d);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
-/* match: the divisor is read first.
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the divisor is read first.
    File 1 only. */
 static inline s16 Identity_S16(s16 v) {
     return v;
@@ -383,7 +383,10 @@ s32 func_006C4DA0(Thing *t) {
 
 /* Whether the saved action (0xCC2) is 1, 5 or 6.
    File 1 only. */
-/* match: both arms test the same actions, as the original has two copies. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: both arms test the same
+   actions, as the original has two copies.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 test_actor_6f18a0_target_class_is_one(Thing *t) {
     u8 act = t->slideAct[0];
 
@@ -469,7 +472,10 @@ s32 Enemy_IsSetInOtherRoom(Thing *t);
    (D_00707AB0). Then it moves by its motion (by its motion's step when D_0023BFE0 is set), roars every 30 frames
    (not in action 10), and hides when its set's room is not ours.
    File 1 only. */
-/* match: the action tests are switches, with the cases in the original's compare order. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the action tests are
+   switches, with the cases in the original's compare order.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_Update(Thing *t) {
     if (t->def != 0) {
         Thanatos_UpdateScripted(t);
@@ -539,7 +545,7 @@ void Thanatos_Update(Thing *t) {
         }
     }
     Thanatos_TurnHeadToTarget(t, 0);
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     forward_actor_6f18a0_one(t);
     if (t->act[0] != THANATOS_ACT_SET_UP && t->act[0] != THANATOS_ACT_HIDDEN && Enemy_IsSetInOtherRoom(t)) {
         Thanatos_Hide(t);

@@ -20,11 +20,12 @@
 s32 Enemy_GetRawPlayerAngle(Actor *t, s8 p);
 void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang);
 
-/* Queues an enemy for this frame's later work (request 2, 7), unless movement flag 4 (nothing can hit it) is set.
+/* Puts an enemy on this frame's list of things that can be hit (register_hit_entry, list 2, kind 7), unless movement
+   flag 4 (nothing can hit it) is set.
 
    Games: Both games.
    Versions: Japanese. */
-void enqueue_work_pointer_with_tags2_7(Thing *t) {
+void Enemy_AddToHittableList(Thing *t) {
     if (!(t->moveFlags & 4)) {
         register_hit_entry(t, 2, 7);
         return;
@@ -33,8 +34,8 @@ void enqueue_work_pointer_with_tags2_7(Thing *t) {
 
 /* Returns a random short wait from one row of the table D_006F7700, in frames of game time (at least 1).
 
-   In: row, which eight waits to pick from. match: the random number is masked into a u16 before the table is read, and
-   the division is on its own line.
+   In: row, which eight waits to pick from. Written this way so it rebuilds the original exactly; the game plays the
+   same. match: the random number is masked into a u16 before the table is read, and the division is on its own line.
 
    Games: Both games.
    Versions: Japanese. */
@@ -106,12 +107,13 @@ void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out) {
    way the enemy faces. Under 0x8000: the player is in front of it.
 
    In: o, the enemy; t, the player. The direction comes from the game's table of who is where (worked out once a frame).
-   match: Enemy_GetRawPlayerAngle is declared s32 here, as the original masks its result with andi.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: Enemy_GetRawPlayerAngle is
+   declared s32 here, as the original masks its result with andi.
 
    Games: Both games.
    Versions: Japanese. */
 u16 Enemy_BearingToPlayer(DrawObjFull *o, u8 *t) {
-    return (s16)(u16)Enemy_GetRawPlayerAngle(&o->actor, (s8)t[3]) - (o->unk92 - 0x4000);
+    return (s16)(u16)Enemy_GetRawPlayerAngle(&o->actor, (s8)t[3]) - (o->rot[1] - 0x4000);
 }
 
 /* The same answer as Enemy_BearingToPlayer, but measured afresh from the two places instead of read from the table.
@@ -122,7 +124,7 @@ u16 return_geometric_target_bearing_relative(DrawObjFull *o, DrawObjFull *t) {
     s16 ang[3];
 
     get_angles_between_characters(o, t, ang);
-    return ang[1] - (o->unk92 - 0x4000);
+    return ang[1] - (o->rot[1] - 0x4000);
 }
 
 /* Returns where a player is, seen from an enemy, counted from an eighth of a turn before the way the enemy faces. The
@@ -132,7 +134,7 @@ u16 return_geometric_target_bearing_relative(DrawObjFull *o, DrawObjFull *t) {
    Versions: Japanese. */
 u16 return_cached_target_bearing_relative(DrawObjFull *o, u8 *t) {
     s16 a = Enemy_GetRawPlayerAngle(&o->actor, (s8)t[3]);
-    s16 b = o->unk92 - 0x2000;
+    s16 b = o->rot[1] - 0x2000;
     return (s16)(a - b);
 }
 

@@ -90,8 +90,10 @@ void request_bank2_sound_remapped(f32 *pos, s32 a);
 
 /* A 4x4 matrix copied as one block. */
 
-/* match: the sum as a call keeps the matrix height as the first operand.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
+   matrix height as the first operand. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
     return height + rise;
 }
@@ -113,7 +115,7 @@ void Char_StepScriptedMotionD9(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x25; /* what others see it doing: number 0x25 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
@@ -365,7 +367,8 @@ void Effect_StartThreeGroundEffects(DrawObjFull *o, f32 *ofs) {
     Effect_SpawnStandard(&m, at, 0, 0x2A, 0, 0x1A193);
 }
 
-/* match: built with loop-invariant code motion off (99 of 139 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built with loop-invariant
+   code motion off (99 of 139 words differ without it, checked with tools/try.py). */
 #pragma push
 #pragma opt_loop_invariants off
 /* A task that raises a model slot along a keyframed curve, with a sound at the start, and unbinds the slot when the

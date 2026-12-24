@@ -44,7 +44,8 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
     switch (o->act[3]) {
     case 0:
         o->act[3]++;
-        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
+        /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
+        o->motionKind = 0x38;
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
@@ -63,7 +64,7 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
     case 2:
         o->motionKind = 0x40; /* what others see it doing: number 0x40 (not named yet) */
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
-        o->unk92 = o->moveHeading;
+        o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);

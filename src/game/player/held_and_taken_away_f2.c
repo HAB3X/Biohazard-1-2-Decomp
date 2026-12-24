@@ -16,8 +16,8 @@
    File 2 only. */
 #define KEEP_BETWEEN(n, low, high) (n) = (n) > (high) ? (high) : (n) < (low) ? (low) : (n)
 
-/* Where an enemy's matrix puts it. match: as a Vec3, for the order of the loads.
-   File 2 only. */
+/* Where an enemy's matrix puts it. Written this way so it rebuilds the original exactly; the game plays the same.
+   match: as a Vec3, for the order of the loads. File 2 only. */
 #define SPOT(t) ((Vec3 *)&(t)->mtx[12])
 
 /* One of the two motions of being hurt.
@@ -75,8 +75,8 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;
@@ -109,7 +109,8 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         flvecRotY((f32 *)&from, -(kGpTwoPi * (f32)(s32)(u16)who->rot[1] / 65536.0f));
         from.x = -50.0f;
         from.y = 0.0f;
-        KEEP_BETWEEN(((f32 *)&from)[2], 440.0f, 440.0f);   /* match: through the array */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: through the array. */
+        KEEP_BETWEEN(((f32 *)&from)[2], 440.0f, 440.0f);
         flvecRotY((f32 *)&from, kGpTwoPi * (f32)(s32)(u16)who->rot[1] / 65536.0f);
         ((Vec3 *)o->pos)->x = from.x + SPOT(who)->x;
         ((Vec3 *)o->pos)->y = from.y + SPOT(who)->y;

@@ -191,7 +191,7 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
@@ -263,7 +263,7 @@ void play_d4_d5_two_motions(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -332,7 +332,7 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
     case 1:
@@ -352,10 +352,11 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
 
 /* Starts motion (in ms) on layer of o from frame start, blending over blend frames. 1 when
    there's no such motion (layer 2's is then cleared).
-   match: the layer's address and the index-table read (the 0x7D0 entries behind ids) are written as byte-address sums
-   so the
-   operands join in the original's order; the type test is a switch.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the layer's address and the
+   index-table read (the 0x7D0 entries behind ids) are written as byte-address sums so the operands join in the
+   original's order; the type test is a switch. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start,
         f32 blend) {
     ActorMotionTrack *l = (ActorMotionTrack *)((s32)o + ((u32)layer << 5) + 0x1E4);
@@ -619,8 +620,8 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed) {
 
 /* Advances layer's blend: mixes the motion in (and, on layer 0, the root position). Returns the
    blend frames left (0 when not blending).
-   match: the layer's address is formed before the frame-count test, and the plain blend goes through pointers to the
-   current and saved positions.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the layer's address is
+   formed before the frame-count test, and the plain blend goes through pointers to the current and saved positions.
    Both games. */
 u8 blend_actor_motion_track(DrawObjFull *o, u16 layer) {
     void **m;
@@ -1173,8 +1174,10 @@ void choose_actor_gauge_flag(DrawObjFull *o) {
 }
 
 /* Starts a push of the actor to p over n frames (one at least), without a step or a turn yet.
-   match: the target is copied as a Vec3 (three loads, then three stores)
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the target is copied as a
+   Vec3 (three loads, then three stores) File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void set_actor_d90_target_xyz(DrawObjFull *o, f32 *p, u16 n) {
     o->pushTime = n ? n : 1;
     *(Vec3 *)o->pushEnd = *(Vec3 *)p;
@@ -1189,7 +1192,9 @@ void set_actor_d90_target_xyz(DrawObjFull *o, f32 *p, u16 n) {
    Both games. */
 void Char_FadeColourUp(DrawObjFull *o) {
     if (--o->fadeTime != 0) {
-        o->fadeColor = (s32)o->fadeColor + o->fadeStep; /* match: signed add gives the original's operand order */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: signed add gives the
+           original's operand order. */
+        o->fadeColor = (s32)o->fadeColor + o->fadeStep;
     } else {
         o->flags &= ~0x4000;
         o->fadeColor = -1;
@@ -1318,7 +1323,7 @@ void Player_ForceDead(s32 restore) {
     p->status |= 0x120;
     p->itemEvents = 0;
     Char_DropHeldItems(p, 0); /* drop what it holds */
-    p->motionKind = 0xA0; /* what others see it doing: "dying" */
+    p->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
     p->act[0] = 4;
     p->act[1] = 7;
     p->act[2] = 0;
@@ -1512,7 +1517,7 @@ void func_0063F5D0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER) {
@@ -1580,8 +1585,9 @@ void Char_GoThroughDoor(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -1682,7 +1688,10 @@ void func_0064A670(void) {
 #pragma optimization_level 4
 /* Claims a free face-motion slot for owner and binds its target index and five track pointers from the bank.
    Both games. */
-/* match: optimization_level 4 keeps the scaled slot offset live across the inner target and bank loops. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimization_level 4 keeps
+   the scaled slot offset live across the inner target and bank loops.
+   Games: Both games.
+   Versions: Japanese. */
 void Char_BindFaceMotionSlot(void *owner, u16 kind, u16 group, u16 id) {
     s32 i;
     s32 j;
