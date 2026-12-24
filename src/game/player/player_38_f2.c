@@ -77,7 +77,7 @@ f32 Angle_Cos16(s16 a);
 typedef struct {
     s16 value[10];
 } SlotRow;
-void func_00659200(ActorF2 *a);
+void Enemy18_SetStepTimer(ActorF2 *a);
 
 s16 IdList_IndexOf(s32 id);
 
@@ -817,7 +817,7 @@ void hand_actor_over_to_target(ActorF2 *a) {
             return;
         }
         table.fn[a->unk5](a, target, slot);
-        func_00659200(a);
+        Enemy18_SetStepTimer(a);
         a->unkC54 = 1;
     }
 }

@@ -27,7 +27,7 @@ void Enemy45_GoOnWithMotion();
 s32 Zombie_IsDeadAndFlagged();
 void Enemy_UpdateTargetRelation();
 void Enemy_DecayKnockDown();
-s32 func_005E9250();
+s32 Enemy45_TakeHit();
 void func_005EA0C0();
 void Zone_CheckFloorSwitches();
 void Char_RotatedDisplacement();

@@ -9,7 +9,7 @@
 extern EnemySet gEnemySets[];
 void Enemy_ChangeShape(ActorF2 *o, u8 shape);
 void Player_RoomStartOwn();
-void func_0063FE30(ActorF2 *a);
+void Char_PlaceInNewRoom();
 s32 Enemy18_ClingToWall();
 extern ActorF2 *gEnemyList;
 void Zombie_SetMotionBlend();

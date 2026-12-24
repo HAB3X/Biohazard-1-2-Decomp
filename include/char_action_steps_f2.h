@@ -27,7 +27,7 @@ void Char_StartMotion(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 void *Char_Get();
 void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m);
 void request_random_actor_sound_variant();
-void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate();
+void Effect_SpawnHitContact();
 void Char_FallByHitSide();
 void Door_EndInteractionAdapter();
 void ItemSlot_PutAway();

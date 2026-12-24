@@ -481,7 +481,7 @@ void TentacleTip_StepComeBack(ActorF2 *o) {
         o->act[2]++;
         o->visible = 0;
         o->unkCE4 = o->unkCE5 = o->unkCE6 = 0xFF;
-        o->unkB4 = o->unkB8 = o->unkBC = Enemy_GetScale(o);
+        o->scaleX = o->scaleY = o->scaleZ = Enemy_GetScale(o);
         if (D_0071A074[o->set].v == 2) {
             o->act[2] = 0xFF;
         }
@@ -518,7 +518,7 @@ void TentacleTip_MoveByRoot(ActorF2 *o) {
         flmatMakeScale(&scale, 1.0f, o->unkC5C, o->unkC5C);
         flmatMul33(&m, &scale, &m);
     } else if (!(o->moveFlags & 8)) {
-        flmatMakeScale(&scale, o->unkB4, 1.0f, o->unkBC);
+        flmatMakeScale(&scale, o->scaleX, 1.0f, o->scaleZ);
         flmatMul33(&m, &scale, &m);
     }
     o->moveFlags &= ~8;
@@ -601,6 +601,6 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
         look[0] = head->headTurn[0];
         look[1] = head->headTurn[1];
         look[2] = head->headTurn[2];
-        func_00688580(o, look);
+        Zombie_TurnHeadBy(o, look);
     }
 }

@@ -1237,7 +1237,7 @@ game	005AC7D0	64	create_delayed_sample_effect	C	620B70 621600 560400 620C50
 game	005AC8D0	194	dispatch_nine_contact_effect_styles_and_construct_resource_children_candidate	left	541EC0 620DA0 620B70 621600 560400 620610
 game	005ACBE0	90	Eff_SpawnPlayerHitByFloor	C	5ACD50 5AD030
 game	005ACD50	181	spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate	left	620DA0 620DB0 5AFC90 620280
-game	005AD030	167	spawn_table_selected_actor_effect_and_position_notification_candidate	left	620DB0 620DA0 5BA250
+game	005AD030	167	Effect_SpawnFloorHit	left	620DB0 620DA0 5BA250
 game	005AD2D0	87	Effect_SpawnGlint	C	620DB0
 game	005AD430	96	Effect_Spawn82Cluster	C	620DB0
 game	005AD5B0	181	spawn_actor_effect_c6_with_random_mode_count_candidate	left	620DB0
@@ -2572,7 +2572,7 @@ game	006313A0	231	Char_PlaceHandItem	left	5C1210
 game	00631740	6	Char_SetFormAndCostume	C	
 game	00631760	112	Char_TouchZones	C	5ABBE0 5AC0F0
 game	00631920	49	Char_Get	C	
-game	006319F0	172	emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate	left	5AF890 631920 5AC3D0 5AEF10
+game	006319F0	172	Effect_SpawnHitContact	left	5AF890 631920 5AC3D0 5AEF10
 game	00631CA0	171	Char_StepMove	C	5A9AC0 5445D0 5E5B80 54BF70
 game	00631F50	2	get_actor_d90_unsigned_halfword	C	
 game	00631F60	118	Char_GetStepTo	left	
@@ -2700,7 +2700,7 @@ game	0063E3F0	83	actor_action_one_step39_anchor	C	635970 635920 55C520 5A4490 55
 game	0063E540	2	actor_action_one_step1f_secondary_noop	C	
 game	0063E550	80	actor_action_one_step20_motion204d	C	635970 635920 5A4490 55C030 55C4E0
 game	0063E690	141	actor_action_one_states21_22_motion	C	635970 635920 5A4490 55C030 55C4E0
-game	0063E8D0	179	actor_action_one_state24_request_wait_and_motion_candidate	left	64E360 5C4EE0 635920 64C620 635970 5A4490 55C4E0 55C030 543800
+game	0063E8D0	179	Char_StepUseHandItem	left	64E360 5C4EE0 635920 64C620 635970 5A4490 55C4E0 55C030 543800
 game	0063EBA0	76	actor_action_one_step25_completion	C	635970 635920 5A4490 55C030 55C4E0
 game	0063ECD0	226	Char_StepDoorMotion	C	635970 635920 63C1B0 5A4490 543460 683D40 540260 55C030 55C4E0
 game	0063F060	347	func_0063F060	left	635970 635920 637B90 634580 63A5F0 5A4490 55C4E0 633D00 63ACD0 6373F0

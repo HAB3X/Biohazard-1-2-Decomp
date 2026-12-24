@@ -1,6 +1,6 @@
 # What is left to do
 
-**912 functions are unfinished: 311 in File 1 and 601 in File 2.** 232 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**871 functions are unfinished: 311 in File 1 and 560 in File 2.** 232 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -16,7 +16,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
-| GAME.BIN (`game`) | 306 of 4,558 | 596 of 5,253 |
+| GAME.BIN (`game`) | 306 of 4,558 | 555 of 5,253 |
 | the main executable (`main`) | 5 of 5,171 | 5 of 5,264 |
 | NETWK.BIN (`netwk`) | 0 of 2,385 | 0 of 2,395 |
 | DEMO.BIN (`demo`) | 0 of 171 | 0 of 311 |
@@ -32,17 +32,17 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Subject | Left in File 1 | Left in File 2 | With C to start from | Finished C | Readable |
 |---|---|---|---|---|---|
 | Game: camera | [2](unfinished/file1.md#game-camera) | [1](unfinished/file2.md#game-camera) | 3 | 14 | 57% |
-| Game: combat | [4](unfinished/file1.md#game-combat) | [9](unfinished/file2.md#game-combat) | 7 | 30 | 63% |
-| Game: effects | [6](unfinished/file1.md#game-effects) | [9](unfinished/file2.md#game-effects) | 4 | 130 | 24% |
-| Game: enemies | [65](unfinished/file1.md#game-enemies) | [141](unfinished/file2.md#game-enemies) | 31 | 2,527 | 44% |
-| Game: game flow | [13](unfinished/file1.md#game-game-flow) | [22](unfinished/file2.md#game-game-flow) | 12 | 226 | 40% |
-| Game: items | [12](unfinished/file1.md#game-items) | [15](unfinished/file2.md#game-items) | 7 | 251 | 52% |
-| Game: not sorted yet | [63](unfinished/file1.md#game-not-sorted-yet) | [83](unfinished/file2.md#game-not-sorted-yet) | 43 | 791 | 35% |
-| Game: other characters | [1](unfinished/file1.md#game-other-characters) | [10](unfinished/file2.md#game-other-characters) | 4 | 241 | 35% |
-| Game: player | [87](unfinished/file1.md#game-player) | [181](unfinished/file2.md#game-player) | 51 | 1,511 | 34% |
-| Game: rooms | [17](unfinished/file1.md#game-rooms) | [42](unfinished/file2.md#game-rooms) | 25 | 355 | 25% |
-| Game: scripts | [11](unfinished/file1.md#game-scripts) | [32](unfinished/file2.md#game-scripts) | 8 | 513 | 42% |
-| Game: sound | 0 | [5](unfinished/file2.md#game-sound) | 0 | 43 | 60% |
+| Game: combat | [4](unfinished/file1.md#game-combat) | [8](unfinished/file2.md#game-combat) | 7 | 30 | 63% |
+| Game: effects | [6](unfinished/file1.md#game-effects) | [8](unfinished/file2.md#game-effects) | 4 | 136 | 23% |
+| Game: enemies | [65](unfinished/file1.md#game-enemies) | [128](unfinished/file2.md#game-enemies) | 31 | 2,552 | 43% |
+| Game: game flow | [13](unfinished/file1.md#game-game-flow) | [21](unfinished/file2.md#game-game-flow) | 12 | 227 | 40% |
+| Game: items | [12](unfinished/file1.md#game-items) | [14](unfinished/file2.md#game-items) | 7 | 252 | 52% |
+| Game: not sorted yet | [63](unfinished/file1.md#game-not-sorted-yet) | [80](unfinished/file2.md#game-not-sorted-yet) | 43 | 791 | 35% |
+| Game: other characters | [1](unfinished/file1.md#game-other-characters) | [9](unfinished/file2.md#game-other-characters) | 4 | 241 | 35% |
+| Game: player | [87](unfinished/file1.md#game-player) | [162](unfinished/file2.md#game-player) | 51 | 1,523 | 34% |
+| Game: rooms | [17](unfinished/file1.md#game-rooms) | [43](unfinished/file2.md#game-rooms) | 25 | 359 | 25% |
+| Game: scripts | [11](unfinished/file1.md#game-scripts) | [31](unfinished/file2.md#game-scripts) | 8 | 513 | 42% |
+| Game: sound | 0 | [4](unfinished/file2.md#game-sound) | 0 | 44 | 59% |
 | Game: talk | [2](unfinished/file1.md#game-talk) | [8](unfinished/file2.md#game-talk) | 4 | 149 | 48% |
 | Game: weapons | 0 | [3](unfinished/file2.md#game-weapons) | 0 | 23 | 13% |
 | Menus: in game | 0 | [2](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
@@ -54,7 +54,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,338 of the games' own 12,743 finished functions are readable (49.7%).
+Over the whole game: 6,351 of the games' own 12,793 finished functions are readable (49.6%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

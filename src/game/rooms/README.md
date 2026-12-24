@@ -361,6 +361,17 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 
 **File 2 only.**
 
+### [scenario_flag_jobs_f2.c](scenario_flag_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSetU` | Whether event flag n is set |
+| `Job_TurnToNextFlag` | Finds which flag of a row has changed, or turns to the next one when it is time, and starts what belongs to it |
+| `Job_AskThenToggleFlag` | Asks whether to throw a switch, with a camera of the room, and turns its event flag on or off |
+| `ModelTask_SwingByKeys` | Swings a model of the room by a table of keys, with a sound as it starts |
+
 ### [scenario_room_tasks_f1.c](scenario_room_tasks_f1.c)
 
 **File 1 only.**

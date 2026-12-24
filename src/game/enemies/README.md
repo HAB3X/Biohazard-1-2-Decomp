@@ -38,7 +38,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 640 |
+| [zombie/](zombie) | Zombie (type 1) | 642 |
 
 ## Files here
 
@@ -67,6 +67,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `EnemySet_ApplyToEnemy` | Loads an enemy set entry's state into its enemy when the entry is in the current room (health, posture and the action its type starts in); otherwise hides the ... |
 | `Enemy_RunStepWhileTargetInMotionB0` | Runs the handler of the enemy's current step while its target stays in state 0xB0; when the target leaves that state during steps 2 to 5, gives up and goes on ... |
 | `Enemy_IsInListedTypes` | Tells whether byte 2 of an enemy set (the enemy type) is one of the eleven kinds listed |
+
+### [enemies_take_hits_f2.c](enemies_take_hits_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Dog_TakeHit` | Applies incoming hit damage, sound, and enemy-set death state to a dog; goes to its death or a hurt step, or is only pushed |
+| `Enemy45_TakeHit` | Takes a hit: who did it, from which side, its effect and the damage; is hurt, only pushed, or dies |
+| `Caterpillar_TakeHitF2` | Takes a hit unless it is busy with a player in another's room; goes to its death or a hurt step, at once or, in two of its motions, once those are over |
 
 ### [enemy_attack_steps_f2.c](enemy_attack_steps_f2.c)
 
@@ -248,6 +258,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_FireAtShotSpots` | Every 10 frames fires at the next of its three spots; when a player was picked the last two go to where the player stood |
 | `Task_HoldPartsAtChest` | Keeps the ends of an enemy's arm at its target's chest while it holds on, then lets go and ends |
 
+### [enemy_starts_and_deaths_f2.c](enemy_starts_and_deaths_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RegisLicker_Start` | Sets up a regis licker: its shapes and its first step, or its death when its set was dead |
+| `Enemy45_Start` | Sets up enemy type 45: its shapes, its marks, and its first step by the room, by whether its set was dead, and by its kind |
+| `Enemy60_Start` | Sets up enemy type 60: whom it goes for, its shapes and its health marks |
+| `Enemy44_Start` | Sets up enemy type 44: its shapes, its first step or its death, and its two parts that move by themselves |
+| `Enemy13_StepDie` | Dies: goes through its last motion turning dark, lies there, and fades out |
+| `Enemy35_StepDie` | Enemy13_StepDie of enemy type 35 |
+
 ### [enemy_starts_and_first_steps_f2.c](enemy_starts_and_first_steps_f2.c)
 
 **File 2 only.**
@@ -324,6 +347,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy32_ChooseNearStep` | Chooses its next step by where the target is: over the edge, behind it or near; a flag of the scenario sends it away |
 | `Enemy32_StepWalkToSpot` | Walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for |
 
+### [enemy_type_32_wait_and_appear_f2.c](enemy_type_32_wait_and_appear_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Enemy32_StepLeaveAtSpot` | Turns to face the way of the nearest spot, goes through its motion there, fades out within two seconds and goes on with action 5, step 6 |
+| `Enemy32_StepLieInWait` | Lies in wait for eight seconds where nobody can touch it, with a sound; it comes out sooner when it is touched or when somebody is within 450 units |
+| `Enemy32_StepLieInWaitForFlag` | Enemy32_StepLieInWait for 15 seconds, facing one of two spots: it comes out when that spot's event flag is set or when somebody is within 350 units |
+| `Enemy32_StepShowItself` | Shows itself at one of four spots: fades in unless it was seen there already, goes through its motion, and fades out again |
+
 ### [enemy_type_41_take_hit_f2.c](enemy_type_41_take_hit_f2.c)
 
 **File 2 only.**
@@ -398,6 +433,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_StartOnType44` | Starts an enemy of type 15 or 42: looks for the enemy of type 44 it belongs to, and goes dead when there is none |
 | `Enemy_StepGrowOnType44` | Stays at one of three places at the head of its type 44, growing to its full size; hides once that enemy does something else |
 | `Enemy_AdvanceTracksAndLoop` | Goes on with every motion track; a track that ended starts motion 2 (or 0 after motion 3), blended over 8 frames |
+
+### [enemy_updates_and_steps_f2.c](enemy_updates_and_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Enemy11_Update` | Updates enemies of types 11 and 14, which cannot be hurt: one motion runs on, a random one of eight is mixed in and out |
+| `Thanatos_Update` | Updates Thanatos: his target, hits, step and parts, how he moves, and his breath every half second |
+| `Enemy48_StepSpinAndDrift` | Enemy type 48 comes to between 50 and 100 units above the floor and drifts ahead, spinning at one speed and then at another, until its flag is set |
+| `Enemy16_StepLungeToBank` | Lunges at the nearer one of two spots, faces its target there as far as the place allows, and grabs whom it touches on the way |
+| `Enemy18_SetStepTimer` | Sets how long the step that has just begun takes, by chance within limits of its own for each, and chooses which way to turn |
+| `AlphaHunter_StepJumpIn` | Waits out of sight until its set is let out, then jumps in the way it faces, lands and goes on |
+| `Caterpillar_StepRise` | Rises towards its target and turns to it, comes down again, and strikes when a player is near |
 
 ### [enemy_with_joined_parts_f2.c](enemy_with_joined_parts_f2.c)
 

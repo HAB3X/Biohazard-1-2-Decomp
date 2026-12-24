@@ -2,6 +2,7 @@
 /* Carried items: picking up, swapping, using up, sending to other players. */
 
 #include "common.h"
+#include "npc.h"
 #include "actor_f2.h"
 #include "effect.h"
 #include "job.h"
@@ -17,7 +18,7 @@
 #include "game_items_room_items_decls.h"
 #include "enums/item_id.h"
 
-DrawObjFull *Npc_FindByModel(s32 n);
+Npc *Npc_FindByModel(s32 n);
 
 s8 RoomItem_CountInRoom(u8 room, u16 id);
 s32 ItemSlot_ChangeItem(u8 slot, s32 id);
@@ -99,7 +100,7 @@ void RoomItem_PlaceOnOwner(u8 slot) {
         if (rec->owner < 5) {
             owner = &gPlayers[rec->owner - 1];
         } else {
-            owner = Npc_FindByModel(rec->owner - 5);
+            owner = (DrawObjFull *)Npc_FindByModel(rec->owner - 5);
         }
         if (owner != NULL) {
             *(Vec3 *)rec->pos = *(Vec3 *)owner->pos;

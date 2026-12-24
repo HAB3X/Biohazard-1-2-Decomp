@@ -181,7 +181,7 @@ void TentacleTip_StepShrinkAway(ActorF2 *o) {
         o->unkCE6 = 0xFF;
         o->unkCE5 = 0xFF;
         o->unkCE4 = 0xFF;
-        o->unkB4 = o->unkB8 = o->unkBC = Enemy_GetScale(o);
+        o->scaleX = o->scaleY = o->scaleZ = Enemy_GetScale(o);
         o->timer1 = o->timer3 = 60 / gFrameStep;
         o->hp = 0;
         if (o->unkBFC == 2) {
@@ -207,7 +207,7 @@ void TentacleTip_StepShrinkAway(ActorF2 *o) {
             o->unkCE6 = n;
             o->unkCE5 = n;
             o->unkCE4 = n;
-            o->unkB8 = (f32)o->timer1 / (f32)o->timer3;
+            o->scaleY = (f32)o->timer1 / (f32)o->timer3;
         }
         break;
     }

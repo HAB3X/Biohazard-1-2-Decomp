@@ -8,7 +8,7 @@
 #include "actor_f2.h"
 
 /* Actions. */
-void func_005E4D50(Thing *t);
+void Enemy45_Start();
 void Enemy45_Move(Thing *t);
 void dispatch_step_5E5ED0(ActorD *a);
 void dispatch_step_5E6640(ActorD *a);

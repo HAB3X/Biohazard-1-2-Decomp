@@ -20,7 +20,7 @@ void Enemy45_Update(ActorF2 *o) {
     o->unkC54 = 0;
     Enemy_UpdateTargetRelation(o, o->target);
     Enemy_DecayKnockDown(o);
-    if ((u8)o->hitPending != 0 && func_005E9250(o, 0) != 0) {
+    if ((u8)o->hitPending != 0 && Enemy45_TakeHit(o, 0) != 0) {
         Enemy45_SetStepTimers(o);
         Enemy_SendChangedMessage(o, 2);
     }

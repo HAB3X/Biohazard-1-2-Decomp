@@ -26,7 +26,7 @@ s32 Player_StepBeingMoved(DrawObjFull *o) {
         return 0;
     }
     if (!(o->moveFlags & 0x4000)) {
-        if (func_00638BB0(o) != 0) {
+        if (Char_NeedsPeriodicSync(o) != 0) {
             o->moveFlags &= ~0x4000;
         } else {
             o->moveFlags |= 0x4000;
@@ -40,7 +40,7 @@ s32 Player_StepBeingMoved(DrawObjFull *o) {
         o->pushTurn = 0;
         return 0;
     }
-    if (func_00638BB0(o) == 0) {
+    if (Char_NeedsPeriodicSync(o) == 0) {
         if (o->pushTime != 0) {
             *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
             o->rot[1] = o->pushEndHeading;

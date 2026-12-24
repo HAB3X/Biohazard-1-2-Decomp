@@ -1707,7 +1707,7 @@ void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
             if ((floorKind & 0x81) == 0x81) {
                 *(Vec3 *)up = *(Vec3 *)pos;
                 up[1] += 1.0f;
-                spawn_table_selected_actor_effect_and_position_notification_candidate(
+                Effect_SpawnFloorHit(
                     h->owner, 0, up, h->effectKind);
             } else {
                 spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(

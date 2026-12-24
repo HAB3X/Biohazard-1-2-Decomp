@@ -59,7 +59,7 @@ void Enemy_RunAction(ActorF2 *a) {
         a->motion = -1;
         a->unkCE7 = 0xFF;
         size = Enemy_GetScale(a);
-        a->unkB4 = a->unkB8 = a->unkBC = size;
+        a->scaleX = a->scaleY = a->scaleZ = size;
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
         }

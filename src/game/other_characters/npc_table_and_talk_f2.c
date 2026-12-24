@@ -55,7 +55,7 @@ void Npc_SetUpFromTable(ActorF2 *o) {
     ((DrawObjFull *)o)->damageScale = r->damage;
     o->unkBB1 = gNpcModelTable[id].group;
     ((DrawObjFull *)o)->gravity = gNpcModelTable[id].gravity;
-    o->unkB4 = o->unkB8 = o->unkBC = gNpcModelTable[id].scale;
+    o->scaleX = o->scaleY = o->scaleZ = gNpcModelTable[id].scale;
 }
 
 /* Runs a character's conversation turn while it lives, starting the line its record gives it; when it is dying or dead,

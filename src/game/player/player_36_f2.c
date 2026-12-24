@@ -469,7 +469,7 @@ void Enemy_Update(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -911,8 +911,8 @@ void Actor_PlayThenHide(ActorF2 *a) {
     switch (a->act[1]) {
     case 0:
         a->act[1]++;
-        a->unkBC = 1.0f;
-        a->unkB4 = 1.0f;
+        a->scaleZ = 1.0f;
+        a->scaleX = 1.0f;
         func_00709C60((Thing *)a, 0, 0.0f);
         break;
     case 1:

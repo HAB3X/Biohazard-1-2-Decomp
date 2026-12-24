@@ -59,7 +59,7 @@ void Char_StepSweptOff(DrawObjFull *o) {
         } else {
             Char_StartMotionRef(o, 0.0f, 20.0f, &D_00718ED0[(u8)o->motionGroup]);
             request_random_actor_sound_variant(o);
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_SpawnHitContact(o);
         }
         break;
     case 1:

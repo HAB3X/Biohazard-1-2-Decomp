@@ -33,7 +33,7 @@ EnemyStep jtbl_0073C630[9] = {
     (EnemyStep)Caterpillar_AttackSingle,
     (EnemyStep)Caterpillar_AttackSingle,
     func_0069D0D0,
-    func_0069D500,
+    Caterpillar_StepRise,
     (EnemyStep)Caterpillar_LungeAttack,
     (EnemyStep)Caterpillar_AttackDouble,
     (EnemyStep)Caterpillar_AttackDouble,

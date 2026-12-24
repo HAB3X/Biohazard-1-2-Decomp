@@ -137,7 +137,7 @@ u32 D_006DED10[228] = {
     (u32)actor_action_one_step1f_secondary_noop, (u32)actor_action_one_step20_motion204d,
     (u32)actor_action_one_states21_22_motion, (u32)actor_action_one_states21_22_motion,
     (u32)Char_StepScriptedMotion,
-    (u32)actor_action_one_state24_request_wait_and_motion_candidate,
+    (u32)Char_StepUseHandItem,
     (u32)actor_action_one_step25_completion, (u32)Char_StepDoorMotion, (u32)Char_StepDoorMotion,
     (u32)Char_StepDoorMotion, (u32)Char_StepDoorMotion, (u32)func_0063F060, (u32)func_0063F5D0,
     (u32)func_0063FED0, (u32)Player_LiftRecover,

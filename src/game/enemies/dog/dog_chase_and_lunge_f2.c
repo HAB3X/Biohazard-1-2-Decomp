@@ -182,7 +182,7 @@ void Dog_MoveByMotionStep(ActorF2 *o) {
         flmatMakeScale(&scale, o->unkC5C, 1.0f, o->unkC5C);
         flmatMul33_2(&turn, &scale);
     } else if (!(o->moveFlags & 8)) {
-        flmatMakeScale(&scale, o->unkB4, 1.0f, o->unkBC);
+        flmatMakeScale(&scale, o->scaleX, 1.0f, o->scaleZ);
         flmatMul33_2(&turn, &scale);
     }
     o->moveFlags &= ~8;

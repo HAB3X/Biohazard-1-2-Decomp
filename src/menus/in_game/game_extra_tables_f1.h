@@ -35,7 +35,7 @@ extern u8 Player_DoorPush[];
 extern u8 actor_action_one_step1e_motion_three[];
 extern u8 actor_action_one_step1f_secondary_noop[];
 extern u8 actor_action_one_step20_motion204d[];
-extern u8 actor_action_one_state24_request_wait_and_motion_candidate[];
+extern u8 Char_StepUseHandItem[];
 extern u8 actor_action_one_step25_completion[];
 extern u8 Player_LiftRecover[];
 extern u8 actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate[];

@@ -147,4 +147,20 @@ typedef struct {
     Mat44 mtx;          /* 0x30 */
 } SwayTask;
 
+/* A model, as far as its bones. */
+typedef struct {
+    u8 unk0[0x820];
+    Mat44 *bones[1];
+} BonesOfModel;
+
+/* An effect, as far as its size and the matrix it follows. */
+typedef struct {
+    u8 unk0[0xB4];
+    f32 x;              /* 0xB4 */
+    f32 y;              /* 0xB8 */
+    f32 z;              /* 0xBC */
+    u8 unkC0[0x130];
+    void *mtx;          /* 0x1F0 */
+} EffectSize;
+
 #endif

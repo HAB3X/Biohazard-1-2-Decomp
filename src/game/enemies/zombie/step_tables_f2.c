@@ -53,7 +53,7 @@ ZombieStep jtbl_006E4A10[38] = {
     /* 29 */ Zombie_GoToTargetNode,
     /* 30 */ Zombie_LieInWait,
     /* 31 */ Zombie_WalkAfterTarget,
-    /* 32 */ func_00678B10,
+    /* 32 */ Zombie_StepGoToRouteDoor,
     /* 33 */ Zombie_IdleThenHalfTurnGrab,
     /* 34 */ Zombie_WaitUntilNear,
     /* 35 */ Zombie_WaitUntilNear2,

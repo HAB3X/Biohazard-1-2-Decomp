@@ -47,7 +47,7 @@ void Char_StepHitTurned(DrawObjFull *o) {
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F70[a->unkBB1].m);
             request_random_actor_sound_variant(o);
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_SpawnHitContact(o);
         }
         break;
     case 1:

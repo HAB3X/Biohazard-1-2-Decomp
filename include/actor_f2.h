@@ -47,9 +47,9 @@ typedef struct ActorF2 {
     u8 pad0A8[0xAC - 0xA8];
     f32 unkAC; /* 0x0AC */
     u8 pad0B0[0xB4 - 0xB0];
-    f32 unkB4; /* 0x0B4 */
-    f32 unkB8; /* 0x0B8 */
-    f32 unkBC; /* 0x0BC */
+    f32 scaleX; /* 0x0B4: how big it is, 1 for its own size */
+    f32 scaleY; /* 0x0B8 */
+    f32 scaleZ; /* 0x0BC */
     f32 velocity[3]; /* 0x0C0 */
     s32 unkCC; /* 0x0CC */
     f32 unkD0; /* 0x0D0 */
@@ -86,7 +86,9 @@ typedef struct ActorF2 {
     u8 pad176[0x184 - 0x176];
     f32 waterY; /* 0x184: the height of the water it is in */
     u8 inWater; /* 0x188 */
-    u8 pad189[0x198 - 0x189];
+    u8 pad189[0x190 - 0x189];
+    s32 collMask; /* 0x190: what it bumps into */
+    s32 collMask2; /* 0x194 */
     u8 drawn; /* 0x198 */
     u8 weight; /* 0x199 */
     u8 pad19A[0x1A8 - 0x19A];

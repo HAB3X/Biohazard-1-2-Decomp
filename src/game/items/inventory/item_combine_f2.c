@@ -35,7 +35,7 @@ s32 func_00587DC0(ItemSlot *a, ItemSlot *b, s32 c);
 s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 arg);
 s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b);
 s8 ItemSlot_TransferCount(ItemSlot *a, ItemSlot *b, s16 n);
-void func_0058B360(s16 kind, s16 arg, s16 x, DrawObjFull *o);
+void Item_LogPlaceUse(s16 where, s16 item, s16 count, DrawObjFull *who);    /* match: the caller saw a short */
 
 void configure_resource_instance_use_vectors(s32 slot, void *vecA, void *vecB);
 
@@ -177,7 +177,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
             } else {
                 o = &gPlayers[b->owner - 1];
             }
-            func_0058B360(kind, arg, x, o);
+            Item_LogPlaceUse(kind, arg, x, o);
         }
     }
     return r;

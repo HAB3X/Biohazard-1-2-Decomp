@@ -82,7 +82,7 @@ void Char_StepShoved2(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_007190A0 + idx * 8);
         request_random_actor_sound_variant(o);
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_SpawnHitContact(o);
         o->act[3] = side;
         break;
     case 1:
@@ -149,7 +149,7 @@ void Char_StepShoved4(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F30 + idx * 8);
         request_random_actor_sound_variant(o);
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_SpawnHitContact(o);
         o->act[3] = side;
         break;
     case 1:
@@ -216,7 +216,7 @@ void Char_StepShoved3(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00719100 + idx * 8);
         request_random_actor_sound_variant(o);
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_SpawnHitContact(o);
         o->act[3] = side;
         break;
     case 1:

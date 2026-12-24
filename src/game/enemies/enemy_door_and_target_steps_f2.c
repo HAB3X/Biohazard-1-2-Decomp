@@ -140,7 +140,7 @@ void Scissortail_StepComeOut(ActorF2 *o) {
             Enemy_SendChangedMessage(o, 8);
         }
         at = D_0071F738;
-        at.z *= o->unkBC;
+        at.z *= o->scaleZ;
         flvecRotY(&at, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
         Vec3_Add(&at, &at, o->pos);
         at.y = o->unkD40;
@@ -308,7 +308,7 @@ s32 Enemy18_PlaceOnTarget(ActorF2 *o) {
     if (o->unkD24 <= 0) {
         return 0;
     }
-    Vec3_Scale(&at.x, &offs.v[o->unkD25].x, who->unkBC);
+    Vec3_Scale(&at.x, &offs.v[o->unkD25].x, who->scaleZ);
     flvecApplyMat33_2(&at, ((TwoBones *)who->model)->a);
     Vec3_Add(o->pos, &at, &((TwoBones *)who->model)->a->pos);
     if (o->unkD25 == 1) {

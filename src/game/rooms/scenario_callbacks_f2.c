@@ -19,7 +19,7 @@ ScenarioTask D_00750ED0[3] = {
 
 /* Desperate Times */
 ScenarioTask D_0074FDC0[4] = {
-    func_006FD720,
+    ModelTask_SwingByKeys,
     func_006FD9D0,
     (ScenarioTask)Task_StartTableEffect,
     Task_StartRoomSoundB,

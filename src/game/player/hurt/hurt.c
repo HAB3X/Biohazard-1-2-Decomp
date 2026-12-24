@@ -353,7 +353,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
             o->rot[1] = t->rot[1] + 0x8000;
         }
         request_random_actor_sound_variant(o);
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_SpawnHitContact(o);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
@@ -435,7 +435,7 @@ void Char_StepShoved(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E90 + idx * 8);
         request_random_actor_sound_variant(o);
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_SpawnHitContact(o);
         o->act[3] = side;
         break;
     case 1:
@@ -506,7 +506,7 @@ void func_005A1EA0(DrawObjFull *o) {
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_007190E0 + idx * 8);
         request_random_actor_sound_variant(o);
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_SpawnHitContact(o);
         o->act[3] = side;
         break;
     case 1:
@@ -571,7 +571,7 @@ void Actor_StepKnockdownByHitter(DrawObjFull *o) {
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6ED0 + idx * 8);
             request_random_actor_sound_variant(o);
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_SpawnHitContact(o);
         }
         break;
     case 1:

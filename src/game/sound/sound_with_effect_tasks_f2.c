@@ -52,7 +52,7 @@ void Sound_StartEffectTasks(SoundRow *row) {
                 t->unk5 = row->b;
                 t->unkB = row->c;
                 t->at = row->at.f;
-                t->update = func_005AB380;
+                t->update = Task_SoundAtEffectSize;
             }
             row++;
             break;

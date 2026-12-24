@@ -77,7 +77,7 @@ s8 func_0070E890(Thing *t, f32 speed);
 void func_0070DE40();
 void Enemy_ForgetTargets();
 s32 Enemy_CheckDeathOrHit();
-void func_00688580();
+void Zombie_TurnHeadBy();
 void Enemy_RunHitReaction();
 void Player_CountHit();
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);

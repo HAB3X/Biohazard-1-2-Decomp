@@ -36,7 +36,7 @@ s32 Enemy18_FallAndLand(ActorF2 *o) {
         }
         return 0;
     }
-    if (o->pos[1] + o->unkD1C + o->rootMove[1] <= o->floorY + 70.0f * o->unkB8) {
+    if (o->pos[1] + o->unkD1C + o->rootMove[1] <= o->floorY + 70.0f * o->scaleY) {
         o->rootMove[1] = 0.0f;
         o->unkD1C = 0.0f;
         return 1;

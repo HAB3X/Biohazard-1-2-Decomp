@@ -782,15 +782,15 @@ void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
         Enemy_ForgetTargets(a);
         break;
     case 5:
-        a->unkB8 = a->unkB8 - D_249310;
-        if (a->unkB8 <= D_24918C) {
+        a->scaleY = a->scaleY - D_249310;
+        if (a->scaleY <= D_24918C) {
             a->act[2]++;
             a->visible = 0;
             a->hp = a->maxHp;
             base = Enemy_GetScale(a);
-            a->unkBC = base;
-            a->unkB8 = base;
-            a->unkB4 = base;
+            a->scaleZ = base;
+            a->scaleY = base;
+            a->scaleX = base;
             spot = D_00725C00[0] + (random_number(1) & 3);
             *(Vec3 *)a->pos = *(Vec3 *)spot->pos;
             a->timer0 = 2;

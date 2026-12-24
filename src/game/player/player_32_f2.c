@@ -41,7 +41,7 @@ void Scissortail_BuildMatrixAndMove(Actor6c *a);
 void *Npc_FindInUseByModel(s32 n, s32 a);
 void Char_SaveStart(ActorF2 *a);
 void Char_SendUpdate(ActorF2 *a, s32 kind);
-void func_00659200(ActorF2 *a);
+void Enemy18_SetStepTimer(ActorF2 *a);
 
 typedef struct {
     u8 pad0[0xCBC];
@@ -647,8 +647,8 @@ void func_00653E60(ActorF2 *a) {
     a->unkC9E = 1;
 }
 
-/* Saves the actor's action and step, starts the given ones with their timers (func_00659200) and sets its message
-   number (0xC54) to 1.
+/* Saves the actor's action and step, starts the given ones with their timers (Enemy18_SetStepTimer) and sets its
+   message number (0xC54) to 1.
    File 2 only. */
 void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
@@ -657,7 +657,7 @@ void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_00659200(a);
+    Enemy18_SetStepTimer(a);
     a->unkC54 = 1;
 }
 

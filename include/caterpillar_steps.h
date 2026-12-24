@@ -48,7 +48,7 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t);
 /* Attacks. */
 void Caterpillar_AttackSingle(ActorF2 *a);
 void func_0069D0D0(Thing *t);
-void func_0069D500(Thing *t);
+void Caterpillar_StepRise();
 void Caterpillar_LungeAttack(ActorF2 *a);
 void Caterpillar_AttackDouble(ActorF2 *a);
 void func_0069CDF0(Thing *t);

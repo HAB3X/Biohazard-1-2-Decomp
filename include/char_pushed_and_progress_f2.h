@@ -16,7 +16,7 @@ extern f32 D_00728440[];    /* by difficulty */
 s32 get_session_mode_byte(void);
 s32 is_session_submode_1_or_2();
 s32 is_session_offline();
-s32 func_00638BB0();
+s32 Char_NeedsPeriodicSync();
 void Char_SetUpPush();
 void Char_ChoosePushStep();
 void func_7E9290();

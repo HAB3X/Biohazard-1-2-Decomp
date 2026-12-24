@@ -14,12 +14,6 @@ typedef struct {
     BonePlace *tail;
 } TailModel;
 
-/* A model, as far as its bones. */
-typedef struct {
-    u8 unk0[0x820];
-    Mat44 *bones[1];
-} BonesOfModel;
-
 extern DrawObjFull gPlayers[];
 extern u8 gFrameStep;
 extern u16 gOptionsScenario[];

@@ -52,7 +52,7 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
 void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
 void *Char_Get(u8 type, u8 n);
 void request_random_actor_sound_variant(DrawObjFull *o);
-void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate();
+void Effect_SpawnHitContact();
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
 void Player_StartVibration(DrawObjFull *o, s32 a);
 void Actor_StartDoorModelProgram();

@@ -261,6 +261,19 @@ Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 | `Effect_ResetModelAndScale` | Sets a new effect's model and resets its three scale values, its colour, its two float parameters and the diagonal of its matrix to 1 |
 | `Effect_AdjustPartFade` | Adds delta to every channel of an effect's parts and keeps each channel between 0 and 1 |
 
+### [effects_of_hits_and_sprays_f2.c](effects_of_hits_and_sprays_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_CopyScale` | Makes an effect as big as the enemy, when that is not of the usual size |
+| `Effect_SpawnHitContact` | Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it |
+| `Effect_SpawnFloorHit` | Spawns the effect of a row of a table at a spot, some with a tint or a random size, and tells the sound where it was |
+| `Effect_SpawnSpill` | Spawns an effect of what spills from something: one at a spot, three that follow each other, or one on the floor, as big as the thing is |
+| `Effect_UpdateStepSplashes` | Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than every half second |
+| `Effect_UpdateHeldSpray` | Keeps a spray at the muzzle of what a character holds, in four turns, and ends when the character stops |
+
 ### [landing_effects_f2.c](landing_effects_f2.c)
 
 **File 2 only.**

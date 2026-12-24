@@ -2693,8 +2693,6 @@ Eff_SpawnPlayerHitByFloor = 0x005ACBE0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate = 0x005ACD50; // type:func
 // src: COMMUNITY unverified community label (probable)
-spawn_table_selected_actor_effect_and_position_notification_candidate = 0x005AD030; // type:func
-// src: COMMUNITY unverified community label (probable)
 Effect_SpawnGlint = 0x005AD2D0; // type:func guess
 // src: BEHAVIOUR effect 0x82 on the character; mode 2 adds two more at half size
 Effect_Spawn82Cluster = 0x005AD430; // type:func
@@ -4344,8 +4342,6 @@ roll_periodic_reduction = 0x00631110; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
 Char_SetFormAndCostume = 0x00631740; // type:func
-// src: COMMUNITY unverified community label (high)
-emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate = 0x006319F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 get_actor_d90_unsigned_halfword = 0x00631F50; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -4481,8 +4477,6 @@ actor_action_one_step1f_secondary_noop = 0x0063E540; // type:func
 actor_action_one_step20_motion204d = 0x0063E550; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_states21_22_motion = 0x0063E690; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-actor_action_one_state24_request_wait_and_motion_candidate = 0x0063E8D0; // type:func
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_step25_completion = 0x0063EBA0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -9535,3 +9529,9 @@ LoadingText_Show = 0x006ABD70; // type:func
 Actor_StartTrackOfBank = 0x0055CB90; // type:func
 // src: BEHAVIOUR moves the character back from what stands within 200 units ahead: 41 units away from it, or 141 from a thing of the room
 Char_KeepOffWallAhead = 0x00558440; // type:func
+// src: BEHAVIOUR shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it
+Effect_SpawnHitContact = 0x006319F0; // type:func
+// src: BEHAVIOUR spawns the effect of a row of a table at a spot, some with a tint or a random size, and tells the sound where it was
+Effect_SpawnFloorHit = 0x005AD030; // type:func
+// src: BEHAVIOUR step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up
+Char_StepUseHandItem = 0x0063E8D0; // type:func

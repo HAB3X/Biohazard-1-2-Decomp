@@ -16,6 +16,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [item_log_place_use_f2.c](item_log_place_use_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_LogPlaceUse` | Notes in the log of events which item George or David used, when he is ours, at one of the places where that counts |
+
 ### [item_things_and_reports_f2.c](item_things_and_reports_f2.c)
 
 **File 2 only.**

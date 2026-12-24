@@ -19,7 +19,7 @@
    match: a macro: the original reads the status again after each step. */
 #ifdef VERSION_F2
 #define MARK_STANDING(o)                    \
-    if (func_00638BB0(o)) {                 \
+    if (Char_NeedsPeriodicSync(o)) {                 \
         o->status |= 0x20000;               \
     } else {                                \
         o->status &= ~0x20000;              \

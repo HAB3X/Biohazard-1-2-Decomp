@@ -67,7 +67,7 @@ void func_006762E0(void);
 void func_00677170(void);
 void func_00677180(void);
 void Zombie_ChaseNearHome(Thing *t);
-void func_00678B10(Thing *t);
+void Zombie_StepGoToRouteDoor();
 void Zombie_WaitUntilNear(Thing *t);
 void Zombie_WaitUntilNear2(Thing *t);
 void Enemy_SlideToSavedPos20(ActorF2 *a);

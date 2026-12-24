@@ -743,6 +743,15 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_TurnToDoorFacing` | Turns the zombie to the facing of its door and, when it is there, puts it on the door's spot and goes on to the next sub-step |
 | `Zombie_ChooseActionKind6` | Picks the next action for kind 6 zombies: it saves its action and goes to action 1, step 0x18 or action 2, step 7, by its event flag |
 
+### [zombie_route_door_and_head_f2.c](zombie_route_door_and_head_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Angle_FromRadians` | An angle in radians as one of 65,536 parts of a turn |
+| `Zombie_TurnHeadBy` | Turns the head by the angles in `turn`, no more than 67 degrees and sideways by 5.6 degrees a frame, on top of its motion |
+
 ### [zombie_route_starts_f1.c](zombie_route_starts_f1.c)
 
 **File 1 only.**

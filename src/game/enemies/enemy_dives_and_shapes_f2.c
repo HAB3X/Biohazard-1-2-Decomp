@@ -261,7 +261,7 @@ void Enemy_SpawnStepDustAtFrame(s32 frame, ActorF2 *o, f32 scale, f32 speed) {
     if (Motion_PassesFrame((DrawObjFull *)o, 0, frame, speed)) {
         Vec3 ofs = D_00720B50;
         Tint tint = D_00720B60;
-        ofs.z *= o->unkBC;
+        ofs.z *= o->scaleZ;
         flvecRotY(&ofs.x, kGpTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
         Effect_StartScaledAndTinted(0x92, (Mat44 *)o->mtx, &ofs.x, 0, 1.4f * scale, tint.v);
     }

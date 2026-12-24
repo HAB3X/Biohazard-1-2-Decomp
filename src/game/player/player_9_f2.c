@@ -104,7 +104,7 @@ void Enemy_ChaseGoal(ActorF2 *a) {
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
-        if (left < 0 || a->targetDist < 200.0f * a->unkBC) {
+        if (left < 0 || a->targetDist < 200.0f * a->scaleZ) {
             hand_actor_over_to_target(a);
         } else {
             if (gNavNodeCount > 0) {
@@ -198,7 +198,7 @@ void func_00655F50(ActorF2 *a) {
             a->unkCE6 = 0xFF;
             a->unkCE5 = 0xFF;
             a->unkCE4 = 0xFF;
-            a->unkB4 = a->unkB8 = a->unkBC = D_00239D14;
+            a->scaleX = a->scaleY = a->scaleZ = D_00239D14;
         }
         if (a->unkBC5 == 0) {
             request_spatial_actor_sound_bank12(a, 5, 0);
@@ -212,7 +212,7 @@ void func_00655F50(ActorF2 *a) {
             Enemy_ChangeShape(a, 1);
             ((ActorAltF2 *)a)->unkBBB = a->unkBC4 + 1;
             v = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = v;
+            a->scaleX = a->scaleY = a->scaleZ = v;
             a->castsShadow = 1;
             a->unkBC5 = 0;
             hand_actor_over_to_target(a);
@@ -330,7 +330,7 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
         Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         size = Enemy_GetScale(a);
-        a->unkB4 = a->unkB8 = a->unkBC = size;
+        a->scaleX = a->scaleY = a->scaleZ = size;
         if (gEnemySets[a->set].unk43[1] == 2) {
             a->act[2] = 0xFF;
         }
@@ -589,7 +589,7 @@ void Actor_ApplyRootMotion(ActorF2 *a) {
     flmatInit(m);
     Mtx_SetAngles(0, a->rot[1], 0, (Mat44 *)m);
     if (!(a->moveFlags & 8)) {
-        flmatMakeScale(s, a->unkB4, 1.0f, a->unkBC);
+        flmatMakeScale(s, a->scaleX, 1.0f, a->scaleZ);
         flmatMul2(m, s);
     }
     a->moveFlags &= ~8;

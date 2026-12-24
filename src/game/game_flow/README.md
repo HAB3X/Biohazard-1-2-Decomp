@@ -25,6 +25,14 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 | `Zone_OnDoorTouched` | Works out what a door without another side does when someone touches it: the character's action, whether the door opens, and where the character stands |
 | `Zone_StepDoor` | Works out what a door between two rooms does when someone steps up to it: like Zone_OnDoorTouched, but the lock is changed on both sides, and a player who ... |
 
+### [play_phase_f2.c](play_phase_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_RunPlay` | Runs a frame of play: the game, or only the menus over it; goes to the status phase, or leaves play when the scenario ends, a message is up or the game is left |
+
 ### [record_log.c](record_log.c)
 
 | Function | What it does |

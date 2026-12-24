@@ -73,6 +73,6 @@ ActorDStep jtbl_0071CF70[7] = {
     (ActorDStep)AlphaHunter_AppearAfterDelay,
     (ActorDStep)AlphaHunter_WaitForEventFlag,
     AlphaHunter_RiseAndDropIn,
-    func_005EE6E0,
+    AlphaHunter_StepJumpIn,
     AlphaHunter_WaitForSetThenIdle,
 };

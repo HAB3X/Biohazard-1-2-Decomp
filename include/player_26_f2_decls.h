@@ -17,7 +17,7 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 s32 Enemy_PickTarget(Thing *t, s32 a);
 void Enemy_InitDifficultyTimer(Thing *t);
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
-s32 func_00638BB0(DrawObjFull *t);
+s32 Char_NeedsPeriodicSync(DrawObjFull *t);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 s16 Char_GetHeldWeaponKind(DrawObjFull *o);
 s32 func_005C72C0(DrawObjFull *o, u8 *first, u8 *second);

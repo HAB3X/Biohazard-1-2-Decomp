@@ -106,7 +106,7 @@ void Scissortail_StepCallOut(ActorF2 *o) {
         o->timer3 = 180 / gFrameStep;
         Enemy_ForgetTargets(o);
         at = D_0071F728;
-        at.z *= o->unkBC;
+        at.z *= o->scaleZ;
         flvecRotY(&at, D_0024928C * (f32)(s32)(u16)o->rot[1] / 65536.0f);
         Vec3_Add(&at, &at, o->pos);
         Effect_StartPairAtPoint(&at);

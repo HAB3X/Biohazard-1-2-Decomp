@@ -24,7 +24,7 @@ void or_primary_motion_track_flags_82(ActorF2 *a);
 void Actor_ClearTrackRestartMarks(Actor *a);
 s16 Enemy_RollWaitByDifficulty(ActorF2 *a, u8 row);
 
-extern s32 D_24B1F0;
+extern s32 gCaterpillarAttacker;
 
 extern Thing *gCaterpillarTarget;
 
@@ -129,7 +129,7 @@ void Caterpillar_WaitBeforeNextMove(ActorF2 *a) {
    File 2 only. */
 void Caterpillar_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
-    D_24B1F0 = FIELD(t, s32, 0x11C);
+    gCaterpillarAttacker = FIELD(t, s32, 0x11C);
     jtbl_0073C660[t->act[1]](t);
 }
 

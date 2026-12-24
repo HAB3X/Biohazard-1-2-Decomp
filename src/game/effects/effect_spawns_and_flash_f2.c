@@ -14,7 +14,7 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
     switch (o->kind) {
     case 0x20:
         if (o->unkD30_bytes[0] == 0) {
-            p = Effect_Spawn(0, &at, D_0071F5D2[0], 0x92, 0, 0x1A193, func_006F9E30);
+            p = Effect_Spawn(0, &at, D_0071F5D2[0], 0x92, 0, 0x1A193, Effect_UpdateStepSplashes);
             if (p != NULL) {
                 (o->unkD30_bytes[0])++;
                 p->target = o;

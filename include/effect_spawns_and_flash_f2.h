@@ -42,7 +42,7 @@ void Effect_StepFallAndFade();
 void spawn_scaled_effect_by_table(f32 *, s32, f32);
 Obj250L *Effect_SpawnStandard();
 Obj250L *Effect_Spawn();
-void func_006F9E30();
+void Effect_UpdateStepSplashes();
 void Effect_UpdateSimple();
 Obj250L *Effect_SpawnSurfaceEffect();
 

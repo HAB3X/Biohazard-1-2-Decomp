@@ -111,7 +111,7 @@ void Enemy18_StepJumpDown(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        h = o->pos[1] - (o->floorY + 70.0f * o->unkB8);
+        h = o->pos[1] - (o->floorY + 70.0f * o->scaleY);
         if (h <= 0.001f) {
             h = 0.001f;
         }

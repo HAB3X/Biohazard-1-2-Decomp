@@ -93,6 +93,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy49_PlayMotionEvents` | Motion events of things of kind 0x31: those of kind 5, but motion 0x130 has another sound on a floor of kind 0x81 (looked for from 200 above the thing) |
 | `Job_CreateResourceCallback` | Job: starts the callback task ModelTask_MoveByKeysThenFlag with the entry args[2] names, and ends on the next frame |
 
+### [sound_at_effect_size_f2.c](sound_at_effect_size_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Task_SoundAtEffectSize` | Plays one of two sounds when an effect grows or shrinks past a size, in one of the three directions; Sound_StartEffectTasks starts it |
+
 ### [sound_footstep_f1.c](sound_footstep_f1.c)
 
 **File 1 only.**

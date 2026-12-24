@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_0071CC50[12] = {
-    func_005E4D50,
+    Enemy45_Start,
     Enemy45_Move,
     (EnemyStep)dispatch_step_5E5ED0,
     (EnemyStep)dispatch_step_5E6640,

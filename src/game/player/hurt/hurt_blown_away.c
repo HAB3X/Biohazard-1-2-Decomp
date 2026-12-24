@@ -55,7 +55,7 @@ void Char_StepStruck(DrawObjFull *o) {
             request_class0_actor_sound(o, random_number(1) % 2 + 8);
         } else {
             request_random_actor_sound_variant(o);
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_SpawnHitContact(o);
         }
         switch (o->hitterType) {
         case 9:
@@ -260,7 +260,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         Char_SaveStart(o);
         o->hitStrength = 2;
         request_random_actor_sound_variant(o);
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_SpawnHitContact(o);
         switch (o->hitterType) {
         case 9:
 #ifdef VERSION_F2

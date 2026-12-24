@@ -74,7 +74,7 @@ typedef struct {
     f32 goal[3]; /* 0xD84 */
 } ActorGoalF2;
 
-s32 func_00659200();
+void Enemy18_SetStepTimer();
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
 void Enemy_TurnTowardPoint(ActorF2 *a, f32 *pos, s16 step);
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
@@ -105,7 +105,7 @@ void Enemy_StartMotionF2(ActorF2 *a, s16 motion, f32 start, f32 blend);
 
 /* Resets an actor's per-room state when it changes rooms: clears its flags and speed, clears its twelve motion layers,
    clears the link words at 0xCF0 to 0xCF8 and the transition flags, then enters the room the way the session mode calls
-   for (Player_RoomStartOwn or func_0063FE30) and tells the session.
+   for (Player_RoomStartOwn or Char_PlaceInNewRoom) and tells the session.
    File 2 only. */
 void Char_ResetForRoomChange(ActorF2 *a) {
     u32 i;
@@ -140,7 +140,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
             if (a->kind == 0) {
                 Player_RoomStartOwn(a);
             } else {
-                func_0063FE30(a);
+                Char_PlaceInNewRoom(a);
             }
             if (a->unkBB4 != 0) {
                 Partner_EnterOrLeaveRoom(a, 0);
@@ -148,7 +148,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
         } else if (a->kind == gGamePlayerNo[0]) {
             Player_RoomStartOwn(a);
         } else {
-            func_0063FE30(a);
+            Char_PlaceInNewRoom(a);
         }
         route_session_op_two_zero_args(a->kind);
     }
@@ -990,7 +990,7 @@ void Enemy_UpdateClassA(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -1023,7 +1023,7 @@ void Enemy_UpdateClassB(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -1055,7 +1055,7 @@ void Enemy_UpdateClassC(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -1200,13 +1200,13 @@ void Enemy_Revive(ActorF2 *a) {
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2]++;
-            a->pos[1] += -150.0f * a->unkBC;
+            a->pos[1] += -150.0f * a->scaleZ;
             Actor_ChangeMotion(a, 2, 10.0f);
             Actor_SetTrackRestartMarks(a);
         }
         break;
     case 2:
-        if (a->pos[1] < a->floorY + 116.0f * a->unkBC) {
+        if (a->pos[1] < a->floorY + 116.0f * a->scaleZ) {
             a->act[2]++;
             Actor_ChangeMotion(a, 0xB, 0.0f);
         }
@@ -1238,7 +1238,7 @@ void Enemy_PickNextAction(ActorF2 *a) {
     a->act[2] = 0;
     a->act[3] = 0;
     table.fn[a->unk5](a);
-    func_00659200(a);
+    Enemy18_SetStepTimer(a);
     a->unkC54 = 1;
 }
 

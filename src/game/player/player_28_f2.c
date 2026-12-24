@@ -181,7 +181,7 @@ void func_00562040(Thing *t) {
     }
 }
 
-/* Runs the actor's step from jtbl_00717C48: func_00562110, func_00562250, func_005622F0.
+/* Runs the actor's step from jtbl_00717C48: func_00562110, func_00562250, Enemy13_StepDie.
    File 2 only. */
 void func_005620F0(Thing *t) {
     jtbl_00717C48[t->act[1]](t);
@@ -519,7 +519,7 @@ void func_0058D000(Thing *t) {
 }
 
 /* Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget,
-   func_0058C9F0, func_0058CCC0).
+   Enemy16_StepLungeToBank, func_0058CCC0).
    File 2 only. */
 void func_0058C570(Thing *t) {
     ((void (**)(Thing *))D_00718700)[t->act[1]](t);

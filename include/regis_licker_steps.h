@@ -24,7 +24,7 @@ void RegisLicker_RunDownAction(Thing *t);
 #else
 
 /* Actions. */
-void func_00583CA0(Thing *t);
+void RegisLicker_Start();
 void RegisLicker_RunDownAction(Thing *t);
 
 /* Attacks. */

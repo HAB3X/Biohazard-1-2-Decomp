@@ -62,7 +62,7 @@ void Vec3_AddScaledDirection(f32 s, const f32 *dir, const f32 *p, f32 *out);
 extern MoveKey *D_0024A5F0; /* the fixed lift keys */
 void Crow_MoveByMotionStepF2(Thing *t);
 void request_random_actor_sound_variant(DrawObjFull *o);
-void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
+void Effect_SpawnHitContact();
 extern u8 D_00718EE0[][8];
 extern u8 D_00718F50[][8];
 extern u8 D_00718FD0[][8];

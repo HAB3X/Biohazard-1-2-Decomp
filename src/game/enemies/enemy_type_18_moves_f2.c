@@ -34,7 +34,7 @@ void Enemy18_MoveByMotion(ActorF2 *o) {
         flmatMakeScale(&scale, 0.0f, 1.2f, 0.0f);
         flmatMul33_2(&turn, &scale);
     } else if (!(o->moveFlags & 8)) {
-        flmatMakeScale(&scale, o->unkB4, o->unkB8, o->unkBC);
+        flmatMakeScale(&scale, o->scaleX, o->scaleY, o->scaleZ);
         flmatMul33_2(&turn, &scale);
     }
     o->moveFlags &= ~8;

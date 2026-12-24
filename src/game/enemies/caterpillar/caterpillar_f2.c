@@ -45,7 +45,7 @@ s32 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(f32 *out, s32 node);
 extern ActorF2 *gCaterpillarTarget;       /* its target */
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
-extern ActorF2 *D_24B1F0;
+extern ActorF2 *gCaterpillarAttacker;
 void Actor_ClearTrackRestartMarks(Actor *a);
 void or_primary_motion_track_flags_82(ActorF2 *a);
 void Enemy_RunHitReaction();
@@ -505,11 +505,11 @@ void Caterpillar_Die(ActorF2 *a) {
     a->noHitTimer = 0xFF;
     a->contactFlags |= 1;
     a->enemyFlags |= 0x201;
-    D_24B1F0 = (ActorF2 *)a->unk11C;
+    gCaterpillarAttacker = (ActorF2 *)a->unk11C;
     switch (a->act[2]) {
     case 0:
         Enemy_RunHitReaction(a, a->kind);
-        Player_CountHit(D_24B1F0);
+        Player_CountHit(gCaterpillarAttacker);
     case 0xFF:
         if (a->act[2] == 0xFF) {
             a->unkC54 = 0x46;

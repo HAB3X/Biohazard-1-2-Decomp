@@ -128,7 +128,7 @@ void AlphaHunter_HideF2(ActorD *a);
 void AlphaHunter_AppearAfterDelay(Thing *t);
 void AlphaHunter_WaitForEventFlag(ActorM *a);
 void AlphaHunter_RiseAndDropIn();
-void func_005EE6E0(ActorD *a);
+void AlphaHunter_StepJumpIn();
 void AlphaHunter_WaitForSetThenIdle(ActorD *a);
 #endif
 

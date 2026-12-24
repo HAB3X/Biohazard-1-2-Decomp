@@ -91,6 +91,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_CheckTakeItemStep` | Step 0x24's check: turns by the stick and, on the button, takes the item; online it asks the server and waits for the answer |
 | `Char_TakeIfNearer` | Whether p is nearer than `best` in the same room and fit for what is asked (`how`): then its distance becomes `best`. Returns p, or NULL |
 
+### [char_door_spot_steps_f2.c](char_door_spot_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `Char_GetBlendByCondition` | How long a motion is mixed in, by the condition |
+| `Char_StepThroughSlidingDoor` | Steps 0x71 to 0x73: goes to the door's spot and opens it, sliding it or swinging it, with a motion |
+| `Char_StepTurnRoundAtDoor` | Step 0x1D: goes to the door's spot and goes through two motions there, which turn it round; one of three pairs by `act[3]` |
+| `Char_StepTurnAsideAtDoor` | Steps 0xCE and 0xCF: goes to the door's spot, goes through three motions there, which turn it by a quarter to one side, and goes on with step 0xCD |
+
 ### [char_falls_and_wall_steps_f2.c](char_falls_and_wall_steps_f2.c)
 
 **File 2 only.**
@@ -103,6 +115,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepTurnAlongWall` | Motion kind 0x31: turns to the left or right along a wall; stops for a wall on that side, or goes on past the end of it |
 | `Char_StepToSpotAndPlay` | Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a condition of 2 |
 | `Char_StartPickUpItem` | Starts picking an item up, by hand height or from another's hands |
+
+### [char_push_checks_and_sync_f2.c](char_push_checks_and_sync_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `start_step` | Starts a step of an action |
+| `Char_CheckPushAnswer` | While it waits to push a thing of the room: goes on once the others have answered that it may and the thing is free, or asks again and stands when they have not |
+| `Char_CheckPushTogether` | While it holds a thing of the room: lets go with the button; waits for the others who hold it too, and then pushes or lets go by the thing's state |
+| `Char_StepUseHandItem` | Step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up |
+| `Char_NeedsPeriodicSync` | Whether the others have to be told again and again where the character is: in the steps in which it moves by itself |
+| `Char_PlaceInNewRoom` | Puts a character into the room that has been loaded: at its place when nobody else plays, else on with its step or back to standing |
 
 ### [char_pushed_and_progress_f2.c](char_pushed_and_progress_f2.c)
 
@@ -720,7 +746,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00630ED0` | Same test as Zombie_CanApproachSavedSpot for nine modes, only for a visible actor, with the near limit at 10 units |
 | `Enemy_PlayMotionSounds2` | Motion events of things of kind 0x24: the sounds of each motion as its listed frames pass |
 | `Char_StartDowned` | Knocks a character down (action 1, substate 0x60, status 8 in place of 0x60) and tells the others; returns 0 |
-| `Char_PeriodicSync` | Once every 30 frames, sends our character's state (message 2) to the others when func_00638BB0 asks for it |
+| `Char_PeriodicSync` | Once every 30 frames, sends our character's state (message 2) to the others when Char_NeedsPeriodicSync asks for it |
 | `Weapon_RollBonus` | Returns the factor on an attack's damage, 1 or 2: offline by the attack's own chance, online by the next bit of the character's pattern unkBBF, which is turned ... |
 | `Char_StartCombineItems` | Combines two held items (File 1's combine_items): a recipe that applies at once is done on the spot, anything else starts the combine action on the actor |
 | `Char_HoldingItem13` | Tells whether the item in the character's hand is item 0x13 |
@@ -777,7 +803,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00561D90` | Starts motion 0xF0; once its frame reaches 100 it runs Effect_SpawnAboveActor once (flagged in hasGoal), joins hits and collision again and plays sound 0xD; ... |
 | `Enemy_StepHitReact1` | Starts motion 0x12F, then returns the actor to action 1 or moves it to action 4, substate 2 by its health when the animation ends |
 | `func_00562040` | Starts motion 0x130, then returns the actor to action 1 or moves it to action 4, substate 2 by its health when the animation ends |
-| `func_005620F0` | Runs the actor's step from jtbl_00717C48: func_00562110, func_00562250, func_005622F0 |
+| `func_005620F0` | Runs the actor's step from jtbl_00717C48: func_00562110, func_00562250, Enemy13_StepDie |
 | `func_00562110` | Step 0: starts motion 0x131, forgets its targets and plays sound 3, and waits its motion's length over the frame step more; then plays the motion out, counts ... |
 | `func_00562250` | Starts motion 0x132 and clears the actor's counters, then returns it to action 1 when the animation ends |
 | `Enemy_StartIdleOrDeath` | Starts motion 0x131 from frame 150 in action 4, or motion 0x64 otherwise, on all tracks |
@@ -796,7 +822,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0058C310` | Starts motion 7 with the actor 108 below the height at 0x184, then runs its next step when the animation ends |
 | `func_0058CFA0` | Action 3 (hurt): cannot be hit once its health is gone, raises the hurt flag of its set and runs the step from jtbl_249798 (func_0058D000, func_0058D080) |
 | `func_0058D000` | Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to func_0058D2D0 when it ends |
-| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget, func_0058C9F0, func_0058CCC0) |
+| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget, Enemy16_StepLungeToBank, func_0058CCC0) |
 | `func_0058C590` | Step 0 of action 2: plays motion 9 with two sounds and hides part 0 meanwhile, then comes up out of the water (158 below the water line) with motion 2, ... |
 | `func_0058D080` | Starts motion 0xF with the actor flagged, then moves it to action 4 when the animation ends |
 | `func_0058D130` | Action 4 (dead): runs its step from jtbl_2497A0 (func_0058D150) |
@@ -951,7 +977,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Char_LoadWhileHeldC` | Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the actor moves on to the next step if the item is at ... |
 | `func_006538F0` | Hides the actor and sets its byte at 0xC9E |
 | `func_00653E60` | Hides the actor and sets its byte at 0xC9E |
-| `Enemy_ChangeAction` | Saves the actor's action and step, starts the given ones with their timers (func_00659200) and sets its message number (0xC54) to 1 |
+| `Enemy_ChangeAction` | Saves the actor's action and step, starts the given ones with their timers (Enemy18_SetStepTimer) and sets its message number (0xC54) to 1 |
 | `func_0065B640` | Puts the actor in action 1, step 0xE |
 | `f2_func_0065B660` | Sets the colours of the model's first material: for kind 0 with unk4 1 the first colour from D_007202E0 and the second from D_007202F0, otherwise grey (0.1 ... |
 | `func_0065F590` | Online, stores the server's answer to a pick-up (0xB4C) and the request it answers (0xB4D) in player n - 1 |
