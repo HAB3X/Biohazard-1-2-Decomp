@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,109 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,108 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -1209,7 +1209,7 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `load_door_records_f2` | `game` 006BAD50 | 62 | [draft](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c#L132) | Copies the pack's door entry into the door buffer and indexes its records, as File 1's door reader does for the door%03d.dat file |
 | `func_006C66A0` | `game` 006C66A0 | 65 | [file_screen_pages_f2.c](../../src/menus/inventory_map_and_files/file_screen_pages_f2.c) | Called by func\_006AE420. Calls decode\_message\_text\_range |
 | `draw_screen_tab_strip` | `game` 006B9A00 | 66 | [draft](../../src/menus/inventory_map_and_files/item_screen_f2.c#L104) | Draws the strip of three tab pieces across the top of the item message window, then the piece of the current tab (D\_00723F9E) with its background scrolling |
-| `func_006BE890` | `game` 006BE890 | 66 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Called by func\_006B1D00. Calls ItemSlot\_GetInfo |
+| `ItemMenu_GetCellListKind` | `game` 006BE890 | 66 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | As in the other game: Stores in gCellListKind the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty); base == NULL selects the current inventory's slot, else a slot ... |
 | `func_006BCD40` | `game` 006BCD40 | 76 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Called by run\_item\_confirm\_screen\_a, run\_item\_confirm\_screen\_b. Calls find\_npc\_model\_name\_index, split\_text\_at\_tag |
 | `store_position_record` | `game` 006C9570 | 76 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Its name says: store position record |
 | `find_floor_of_room` | `game` 006B8130 | 78 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L538) | The floor of room at height y: the first whose parts include the room, among those of its group y is below the next one of; -1 if none |
@@ -1223,7 +1223,7 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006B5120` | `game` 006B5120 | 132 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Calls spawn\_scaled\_effect\_by\_table, Light\_SpawnWhiteAt, Enemy\_FindAttacker |
 | `setup_file_image_packet_buffers` | `game` 006B5740 | 135 | [draft](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c#L352) | The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the first free address after the buffer, aligned to 64 bytes |
 | `func_006CA2D0` | `game` 006CA2D0 | 148 | [item_screen_f2.c](../../src/menus/inventory_map_and_files/item_screen_f2.c) | Called by gameplay\_ui\_update\_dispatch. Calls hide\_virus\_meter, register\_menu\_draw, EnemySet\_StepCounter |
-| `func_006BDB50` | `game` 006BDB50 | 157 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Called by func\_006B1D00. Calls fill\_item\_cell\_text |
+| `ItemMenu_FillCells` | `game` 006BDB50 | 157 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Its name says: ItemMenu FillCells |
 | `func_006ABD70` | `game` 006BB550 | 163 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Called by Msg\_ShowNext, GamePhase\_ChangeRoom. Calls select\_loading\_message\_pack, set\_window\_text\_jp, func\_006BB320 |
 | `func_006BA450` | `game` 006BA450 | 173 | [item_screen_actions_f2.c](../../src/menus/inventory_map_and_files/item_screen_actions_f2.c) | Called by func\_006AAE20. Calls bounce\_spark\_in\_box |
 | `append_background_sprite` | `game` 006B9720 | 176 | [files_and_map_2.c](../../src/menus/inventory_map_and_files/files_and_map_2.c) | Its name says: append background sprite |
@@ -1241,7 +1241,6 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006B5B60` | `game` 006C5750 | 347 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls draw\_ui\_sprites, func\_006C3FF0 |
 | `func_006AA210` | `game` 006B9B10 | 415 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, write\_background\_scroll\_uv |
 | `func_006B4C70` | `game` 006C47F0 | 431 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls is\_item\_page\_ready, item\_shows\_count, is\_countable\_item |
-| `func_006B1D00` | `game` 006C17D0 | 1,209 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by update\_item\_page. Calls ItemSlot\_GetInfo, fill\_item\_cell\_text, end\_item\_selection |
 
 ## Menus: title screen
 

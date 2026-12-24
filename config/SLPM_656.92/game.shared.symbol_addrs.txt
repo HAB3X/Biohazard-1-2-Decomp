@@ -2954,7 +2954,7 @@ move_bounded_byte_cursor = 0x006BEB40; // type:func guess
 move_item_cursor = 0x006BEC00; // type:func
 // src: BEHAVIOUR counts the entries other than -1 among the four after the first of row n of D_006FFC30
 count_row_entries_in_use = 0x006BEED0; // type:func guess
-// src: BEHAVIOUR sets gItemSelecting (and clears D_00720B98), the selection mode flag draw_item_counts tests
+// src: BEHAVIOUR sets gItemSelecting (and clears gItemPagePart), the selection mode flag draw_item_counts tests
 start_item_selection = 0x006BEF20; // type:func guess
 // src: BEHAVIOUR clears gItemSelecting, which draw_item_counts tests as 'selection mode on'
 end_item_selection = 0x006BEF40; // type:func
@@ -2965,7 +2965,6 @@ find_free_extra_item_slot = 0x006C0470; // type:func guess
 reset_item_screen_state = 0x006C1730; // type:func
 // src: BEHAVIOUR compares byte 0, byte 1 and the halfword at 2 of the cell gItemCellA points at with its arguments (used flag, item id, content id)
 selected_cell_differs = 0x006C1780; // type:func
-func_006B1D00 = 0x006C17D0; // type:func
 // src: BEHAVIOUR calls Item_Combine on the slot and the selected storage slot and reacts to its result
 combine_selected_items = 0x006C2AC0; // type:func
 // src: BEHAVIOUR walks the four listed players forward or backward from the selected one and returns the next in use
@@ -3875,7 +3874,7 @@ gItemCellA = 0x007671F4;
 gItemCellB = 0x007671F8;
 gItemRequestRow = 0x007671FC;
 gBoxTargetRow = 0x00767202;
-D_00720B98 = 0x00767208;
+gItemPagePart = 0x00767208;
 gItemPopupOpen = 0x00767210;
 gItemPopupKind = 0x00767211;
 gBoxPickEnded = 0x00767212;

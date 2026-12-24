@@ -71,7 +71,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `close_status_menu` | Closes the open item menu page: frees the picked-up item, clears the screen flag and resets the shared menu state |
 | `get_item_cell_text` | fill_item_cell_text into D_007205E0; returns that buffer's part at 0x54 |
 | `count_row_entries_in_use` | How many of row n's first four entries of D_006FFC30 are in use (not -1) |
-| `start_item_selection` | Clears D_00720B98 and sets gItemSelecting |
+| `start_item_selection` | Clears gItemPagePart and sets gItemSelecting |
 | `selected_cell_differs` | Whether gItemCellA's record differs from (a, b, c): its bytes 0 and 1 and its word at 2 |
 | `draw_held_item_marker` | Draws a 40 by 16 sprite at the position the table gives for entry n |
 | `format_selected_item_text` | The text for gUiScreen's selectedRecord (formatted from its string at 8, or D_0070DDE8 when there is none) in D_007204E0; clears unk3073 |
@@ -154,7 +154,6 @@ Drafts that do not match the game yet: `func_006AAE20`.
 | `load_door_records` | Loads the scenario's door file (door%03d.dat, by gOptions.scenario) into gOptions.door and makes its offsets pointers |
 | `reset_item_screen_marks` | Clears three bytes and three halfwords of the screen state; when `reset` is 0 it first turns byte 0x303B of gUiScreen from 3 into 2 and anything else into 0 |
 | `show_obtained_file` | Calls func_006AE420 in mode 3 for our player, with the argument in the upper half |
-| `end_item_selection` | Ends the inventory screen's selection mode |
 | `reset_item_screen_state` | Resets the inventory screen's state and plays a menu sound |
 | `draw_local_extra_storage_icon` | Draws the icon of the first extra storage cell when the character is ours and no selection is being made |
 | `is_item_page_ready` | Tells whether the inventory screen is in its main mode with all its flags set |
@@ -196,12 +195,6 @@ Drafts that do not match the game yet: `mark_room_seen`.
 
 Drafts that do not match the game yet: `combine_selected_items`.
 
-### [item_box_control.c](item_box_control.c)
-
-| Function | What it does |
-|---|---|
-| `ItemMenu_RunBox` | Runs the item box, a frame: a bag's items with the actions for each (gItemActionLists), and the carried items one is combined with, swapped with, stored from ... |
-
 ### [item_cursor_and_tab_strip_f1.c](item_cursor_and_tab_strip_f1.c)
 
 **File 1 only.**
@@ -233,6 +226,16 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `append_consecutive_item_icon_uploads` | Adds the packets for a run of item icons to the item message, one after the other |
 | `Map_DrawFloor` | Draws floor `floor` of the map at (x, y), its rooms' sizes times `scale` (`size` is not used): the rooms seen, the one we are in lit, and the others when the ... |
 
+### [item_menu_control.c](item_menu_control.c)
+
+| Function | What it does |
+|---|---|
+| `end_item_selection` | Ends the inventory screen's selection mode |
+| `ItemMenu_RunBox` | Runs the item box, a frame: a bag's items with the actions for each (gItemActionLists), and the carried items one is combined with, swapped with, stored from ... |
+| `reset_selected_player_if_unlisted` | Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four listed players |
+| `takes_two_cells` | Whether what is in a cell takes the next one as well |
+| `ItemMenu_Run` | Runs the item page of the in-game menu, a frame: the cursor over the carried items and over the bag, and the actions of the item chosen |
+
 ### [item_message_files_f1.c](item_message_files_f1.c)
 
 **File 1 only.**
@@ -247,7 +250,7 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `remember_far_player_position` | Records another player's room, position and a 90-frame wait for the map display |
 | `func_006AE3D0` | Clears 0x174 bytes of an object and marks it as in use |
 | `MenuPage_GetIndex` | Returns a counter minus one |
-| `func_006AEE70` | Stores in D_00723F98 the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty); base == NULL selects the current inventory's ... |
+| `ItemMenu_GetCellListKind` | Stores in gCellListKind the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty); base == NULL selects the current inventory's ... |
 | `item_shows_count` | Decides from the mode flags and the content id whether an inventory entry's detail is shown: the low ids and a few special ones follow the flags, some id ... |
 | `draw_menu_backdrop_and_border` | Draws the interface background and its four 16-pixel border rectangles |
 | `empty_context_callback` | (empty) |

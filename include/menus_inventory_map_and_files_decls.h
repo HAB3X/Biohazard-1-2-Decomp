@@ -64,7 +64,6 @@ void deactivate_type_four_position_records(void);
 void decode_message_text_range(void *a, u8 *src, s32 from, s32 to);
 void draw_held_item_marker(s32 n);
 void draw_item_message(void);
-void end_item_selection(void);
 void enqueue_file_icon_packet(void);
 s32 find_floor_of_room(u8 room, s16 y);
 s32 find_npc_model_name_index(s32 id);
@@ -114,7 +113,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o,
 void cycle_ui_subpage(void);
 void draw_menu_border(void);
 void func_006AD960(UiScreen *s, u8 player, s32 a);
-void func_006B1D00(void);
+void ItemMenu_Run(void);
 void Map_RunScreen(void);
 void SuspendScreen_Run(void);
 void hide_virus_meter(void);
@@ -147,7 +146,7 @@ extern u8 D_007205E0[];
 extern s32 D_00720B04[];
 extern s32 D_00720B08[];
 extern s32 D_00720B18[];
-extern u8 D_00720B98[];
+extern u8 gItemPagePart[];
 extern u8 D_00720BF0[];
 extern u8 D_00723D28[];
 extern u8 D_00723EE4[];
@@ -189,7 +188,7 @@ extern u8 D_0070DE00[];
 extern u8 D_0070DE08[];
 extern u8 D_00720680[];
 extern u8 D_00720770[];
-extern s8 D_00723F98[];
+extern s8 gCellListKind[];
 #endif
 
 #ifdef VERSION_F2

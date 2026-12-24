@@ -375,12 +375,6 @@ void show_obtained_file(s32 a) {
     func_006AE420((a << 16) | 3, gGamePlayerNo[0]);
 }
 
-/* Ends the inventory screen's selection mode.
-   Both games. */
-void end_item_selection(void) {
-    gItemSelecting[0] = 0;
-}
-
 /* Resets the inventory screen's state and plays a menu sound.
    Both games. */
 void reset_item_screen_state(void) {

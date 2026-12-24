@@ -247,7 +247,7 @@ void update_item_page(void) {
         }
         switch (page[0]) {
         case 0:
-            func_006B1D00();
+            ItemMenu_Run();
             break;
         case 1:
             break;

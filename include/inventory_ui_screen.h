@@ -12,7 +12,10 @@ typedef struct InvCell {
     s16 count;          /* 0x04: the quantity */
     u8 pad6[0x48 - 6];
     s32 flags;          /* 0x48: item_shows_count reads them */
-    u8 pad4C[0x98 - 0x4C];
+    u8 itemId;          /* 0x4C: the item's type */
+    u8 unk4D[2];
+    s8 unk4F;           /* 0x4F */
+    u8 unk50[0x98 - 0x50];
 } InvCell;
 
 /* The in-game menu's state, reached through gUiScreen (File 2's own files call it gUiScreen; the game's code addresses
@@ -21,7 +24,7 @@ typedef struct InvCell {
    or by code of one game whose members do not overlap another's. Unknown members are named by offset. */
 typedef struct UiScreen {
     u8 unk0;                /* 0x0000 */
-    s8 unk1;                /* 0x0001 */
+    u8 part;                /* 0x0001: (gMenu) the part of the screen that has the controls */
     u8 partStep;            /* 0x0002: (gMenu) the step of the part with the controls: 0, 2 its cursor, 1, 3 an item */
     u8 unk3;
     u8 open;                /* 0x0004 */
@@ -50,7 +53,8 @@ typedef struct UiScreen {
     s16 unk3048;            /* 0x3048 */
     u8 unk304A[2];
     u16 storageCursor[4];   /* 0x304C: (storage box) the selected item per player */
-    u8 unk3054[0x306B - 0x3054];
+    u8 unk3054[0x306A - 0x3054];
+    u8 canTake;             /* 0x306A: whether the item to be picked up fits where the cursor is */
     u8 unk306B;             /* 0x306B */
     u8 unk306C[2];
     s8 unk306E;             /* 0x306E */
@@ -77,10 +81,16 @@ typedef struct UiScreen {
     u16 pad;                /* 0x32C0: buttons pressed */
     u16 held;               /* 0x32C2 */
     u16 repeat;             /* 0x32C4 */
-    u8 unk32C6[0x33BC - 0x32C6];
+    u8 unk32C6[0x33B6 - 0x32C6];
+    u8 canCombine;          /* 0x33B6: whether the item to be picked up combines with the one the cursor is on */
+    u8 answer;              /* 0x33B7: the answer chosen: 0 or 1 */
+    u8 unk33B8[2];
+    u8 itemRow;             /* 0x33BA: the row of the carried items the cursor is on */
+    u8 unk33BB;
     u8 boxRow;              /* 0x33BC: (item box) the row the cursor is on */
     u8 boxItem;             /* 0x33BD: (item box) the carried item it is on */
     u8 unk33BE[2];
+    u8 changePage;          /* 0x33C0: 1 to go to the page before, 2 to the one after */
 } UiScreen;
 
 #endif

@@ -6468,7 +6468,7 @@ move_bounded_byte_cursor = 0x006AF0C0; // type:func guess
 move_item_cursor = 0x006AF180; // type:func
 // src: BEHAVIOUR counts the entries other than -1 among the four after the first of row n of D_006FFC30
 count_row_entries_in_use = 0x006AF450; // type:func guess
-// src: BEHAVIOUR sets gItemSelecting (and clears D_00720B98), the selection mode flag draw_item_counts tests
+// src: BEHAVIOUR sets gItemSelecting (and clears gItemPagePart), the selection mode flag draw_item_counts tests
 start_item_selection = 0x006AF4A0; // type:func guess
 // src: BEHAVIOUR clears gItemSelecting, which draw_item_counts tests as 'selection mode on'
 end_item_selection = 0x006AF4C0; // type:func
@@ -9497,3 +9497,23 @@ Enemy_ApplyMessage = 0x00609590; // type:func
 Enemy_PackInterestRows = 0x0060EB40; // type:func
 // src: BEHAVIOUR the point of the room that a head looks at in mode 2 (Char_UpdateHeadLook), 170 above it
 gRoomLookPoint = 0x00477EE8;
+// src: BEHAVIOUR runs the item page of the in-game menu: the cursor over the carried items and the bag, and the chosen item's actions
+ItemMenu_Run = 0x006B1D00; // type:func
+// src: BEHAVIOUR fills the item page's cells from a player's item slots, with fill_item_cell_text for each
+ItemMenu_FillCells = 0x006AE0F0; // type:func
+// src: BEHAVIOUR returns the kind of action list (byte 0x10 of the item info) of the item in a cell, 0 for an empty one
+ItemMenu_GetCellListKind = 0x006AEE70; // type:func
+// src: BEHAVIOUR ItemMenu_Run: the kind of the list of actions that is open for the item chosen
+gItemListKind = 0x00720BE5;
+// src: BEHAVIOUR ItemMenu_Run clears 0x5C bytes from here when the item page starts: what is selected on it
+gItemSelection = 0x00720B80;
+// src: BEHAVIOUR ItemMenu_Run: how many rows of the bag the cursor may take (count_row_entries_in_use)
+gBagRowCount = 0x00720B9F;
+// src: BEHAVIOUR ItemMenu_Run: where the cursor of the item page is: 0 the carried items, 1 the bag, 2 the bag's rows
+gItemPagePart = 0x00720B98;
+// src: BEHAVIOUR ItemMenu_Run: how many rows each character's bag has
+gBagSizes = 0x0023B228;
+// src: BEHAVIOUR ItemMenu_FillCells and ItemMenu_Run: per player, 1 gives the short list of actions (0x10)
+gPlayerItemsHidden = 0x00720BD5;
+// src: BEHAVIOUR the kind of action list of the cell last asked about (ItemMenu_GetCellListKind)
+gCellListKind = 0x00723F98;

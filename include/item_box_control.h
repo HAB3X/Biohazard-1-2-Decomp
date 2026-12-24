@@ -22,9 +22,10 @@ extern u8 gBoxShownRow[];
 extern u8 gBoxPickEnded[];
 /* Set once two items were combined. */
 extern u8 gItemsCombined[];
+/* Whether an item is being chosen. */
+extern u8 gItemSelecting[];
 
 void start_item_selection(void);
-void end_item_selection(void);
 void combine_selected_items(DrawObjFull *o, u8 *slot);
 void request_bank_zero_sound_event_four(void);
 

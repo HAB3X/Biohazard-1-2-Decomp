@@ -2265,3 +2265,21 @@ gRoomLookPoint = 0x0047CE68;
 Char_TurnHead = 0x00634F40; // type:func
 // src: TWIN f1 Char_FindEnemyInView
 Char_FindEnemyInView = 0x006328D0; // type:func
+// src: TWIN f1 ItemMenu_Run
+ItemMenu_Run = 0x006C17D0; // type:func
+// src: TWIN f1 ItemMenu_FillCells
+ItemMenu_FillCells = 0x006BDB50; // type:func
+// src: TWIN f1 ItemMenu_GetCellListKind
+ItemMenu_GetCellListKind = 0x006BE890; // type:func
+// src: BEHAVIOUR ItemMenu_Run: the kind of the list of actions that is open for the item chosen
+gItemListKind = 0x00767255;
+// src: BEHAVIOUR ItemMenu_Run clears 0x5C bytes from here when the item page starts: what is selected on it
+gItemSelection = 0x007671F0;
+// src: BEHAVIOUR ItemMenu_Run: how many rows of the bag the cursor may take (count_row_entries_in_use)
+gBagRowCount = 0x0076720F;
+// src: BEHAVIOUR ItemMenu_Run: how many rows each character's bag has
+gBagSizes = 0x0024A230;
+// src: BEHAVIOUR ItemMenu_FillCells and ItemMenu_Run: per player, 1 gives the short list of actions (0x10)
+gPlayerItemsHidden = 0x00767245;
+// src: BEHAVIOUR the kind of action list of the cell last asked about (ItemMenu_GetCellListKind)
+gCellListKind = 0x0076A608;

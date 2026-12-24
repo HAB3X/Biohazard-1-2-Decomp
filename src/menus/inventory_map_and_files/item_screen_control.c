@@ -190,7 +190,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
         if (menu->pad & 0x10) {
             gItemMessageShown[0] = 0;
             clear_item_message();
-            gUiScreen->unk1 = 0;
+            gUiScreen->part = 0;
             gUiScreen->unk3046 = 0;
             request_bank_zero_sound_event_one();
             return 0;
@@ -392,7 +392,7 @@ s32 ItemMenu_RunScreen(InvCell *cell) {
 close:
     gItemMessageShown[0] = 0;
     clear_item_message();
-    gUiScreen->unk1 = 0;
+    gUiScreen->part = 0;
     gUiScreen->unk3046 = 0;
     return 0;
 }

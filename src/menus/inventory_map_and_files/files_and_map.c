@@ -1041,10 +1041,10 @@ s32 count_row_entries_in_use(s32 n) {
     return c;
 }
 
-/* Clears D_00720B98 and sets gItemSelecting.
+/* Clears gItemPagePart and sets gItemSelecting.
    Both games. */
 void start_item_selection(void) {
-    D_00720B98[0] = 0;
+    gItemPagePart[0] = 0;
     gItemSelecting[0] = 1;
 }
 
