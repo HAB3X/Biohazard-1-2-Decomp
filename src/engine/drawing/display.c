@@ -15,8 +15,9 @@
 
 /* flPS2VramFullClear: Capcom's PS2 hardware code, graphics memory full clear.
    Wipes all of the graphics chip's memory to black, so nothing left over can flash up. The game
-   does this as the picture is set up. It borrows a 256 KB block, fills it with zeros and sends it to video memory 16
-   times, one 1024 by 64 strip after another, then gives the block back.
+   does this as the picture is set up. It borrows a block of 256 KB (262,144 bytes) from the game's own memory, fills
+   it with zeros and sends it to the graphics chip's memory 16 times, one 1024 by 64 strip after another, then gives
+   the block back.
    Games: Both games.
    Versions: Japanese. */
 void flPS2VramFullClear(void) {
@@ -25,30 +26,38 @@ void flPS2VramFullClear(void) {
     void *zero;
     u32 i = 0;
 
+    /* Borrow the block (0x40000 bytes: 256 KB) and fill it with zeros. */
     handle = flPS2GetSystemMemoryHandle(0x40000, 0);
     zero = (void *)flPS2GetSystemBuffAdrs(handle);
 
     flPS2_Clear_Mem16_16A(zero, 0x4000);
+    /* Send it 16 times, one strip of 64 lines lower each time. Before each send, FlushCache makes the processor
+       write out the zeros it still holds in its own fast memory, so the copy takes real zeros. Then wait for the
+       send to finish. */
     for (; i < 16; i++) {
         sceGsSetDefLoadImage(&gp, 0, 16, 0, 0, i * 64, 1024, 64);
         FlushCache(0);
         sceGsExecLoadImage(&gp, zero);
         sceGsSyncPath(0, 0);
     }
+    /* Give the block back. */
     flPS2ReleaseSystemMemory(handle);
 }
 
 /* flPS2DmaAddEndTag: Capcom's PS2 hardware code, DMA copy add end tag.
-   Starts a list of drawing commands by writing its heading (a "DMA tag"). The heading tells the
-   hardware how long the list is and that nothing follows it. In: tag, where to write; qwc, the list's length in
-   16-byte units; irq, 1 to have the hardware signal when it has finished the list; one unused value. Out: the place
-   just after the heading.
+   Starts a list of drawing commands by writing its heading (a "DMA tag"). DMA is the console's copier, which moves
+   data to the graphics chip while the processor gets on with other work; the heading tells it how long the list is
+   and that nothing follows it. In: tag, where to write; qwc, the list's length in 16-byte units (blocks of 16
+   bytes, the size the copier moves at once); irq, 1 to have the copier signal when it has finished the list; one
+   unused value. Out: the place just after the heading.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0016DB90
 u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused) {
     *(u128 *)tag = U128_ZERO;
+    /* The length, plus the kind of heading: 0x70000000 is "end: nothing follows this list". */
     tag[0] = qwc + 0x70000000;
+    /* 0x80000000 asks the copier to signal when it reaches the end. */
     if (irq == 1) {
         tag[0] |= 0x80000000;
     }
@@ -58,22 +67,30 @@ u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused) {
 /* flPS2VSyncCallback: runs 60 times a second, each time the TV finishes drawing a picture.
 
    It counts the pictures. When the game has a new frame ready and has waited the set number of pictures, it swaps
-   which of the two frame buffers the TV shows, so the finished frame appears all at once. It also gives the sound
-   streaming code its regular turn.
+   which of the two frame buffers the TV shows (two pictures in the graphics chip's memory: the game draws in one
+   while the TV shows the other), so the finished frame appears all at once. It also gives the sound streaming code
+   its regular turn.
 
    Games: Both games.
    Versions: Japanese. */
-/* match: typed s32 as the handler type sceGsSyncVCallback takes; it returns no value, as in the original. */
+/* Declared to give back a number, as the console's code that calls it expects, though it gives back nothing.
+   match: typed s32 as the handler type sceGsSyncVCallback takes; it returns no value, as in the original.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1-SYM 0x0018C110
 s32 flPS2VSyncCallback(s32 cause) {
+    /* Two counts: vcount, the pictures since the last swap (the frame code sets it back to 0), and ps2_v_counter,
+       which never goes back, for timers elsewhere (the title screen, the network settings). */
     flPs2State.vcount++;
     ps2_v_counter++;
+    /* A finished frame is waiting and enough pictures have gone by: show it, and take the next wait. */
     if (flPs2State.vcount > flPs2State.swapWait && flPs2State.swapRequest == 1) {
         flPs2State.swapRequest = 0;
         flPs2State.swapWait = flPs2State.nextSwapWait;
         flPs2State.dispBuffer ^= 1;
         Gs_ShowFrame(flPs2State.dispBuffer, 0);
     }
+    /* The sound streaming's turn, then switch the console's interruptions back on (SYNC_EI) before leaving. */
     service_adx_vblank();
     SYNC_EI();
 }

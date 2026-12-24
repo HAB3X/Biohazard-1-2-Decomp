@@ -11,15 +11,17 @@
 #include "online_lobby_menus_f2_decls.h"
 #include "message_tags_f2_decls.h"
 
-#define MESSAGE_TAG_COUNT 11        /* the tags in D_005EBE50 */
+#define MESSAGE_TAG_COUNT 11        /* the tags in gMessageTagNames */
 #define MESSAGE_TAG_END 8           /* the tag that ends the text */
 
 char *Message_ReadTag(char *src);
 
 /* Message_StripTags: copies a lobby message, leaving out the tags that only change how it looks.
 
-   A message's text can hold tags in angle brackets, such as <br> for a new line. There are 11 known tags (the list
-   D_005EBE50). Tags 0, 1, 5, 6 and 7 are left out; tag 8 ends the message; every other tag, known or not, is copied.
+   A message's text can hold tags in angle brackets, such as <BR> for a new line. There are 11 known tags (the list
+   gMessageTagNames): 0 DUMMY, 1 BODY, 2 SIZE, 3 COLOR, 4 BR, 5 CENTER, 6 LEFT, 7 RIGHT, 8 END, 9 LF, 10 C. DUMMY,
+   BODY and the three line-up tags (CENTER, LEFT, RIGHT) are left out; END ends the message; every other tag, known
+   or not, is copied, so new lines (BR, LF), sizes and colours stay.
    In: src, the message; dst, where the copy goes. No end mark is written, so dst must be all zeros beforehand.
 
    Games: File 2 only.
@@ -33,7 +35,7 @@ void Message_StripTags(char *src, char *dst) {
             memset(gMessageTag, 0, sizeof(gMessageTag));
             src = Message_ReadTag(src);
             for (i = 0; i < MESSAGE_TAG_COUNT; i++) {
-                if (strstr(gMessageTag, D_005EBE50[i]) != NULL) {
+                if (strstr(gMessageTag, gMessageTagNames[i]) != NULL) {
                     break;
                 }
             }

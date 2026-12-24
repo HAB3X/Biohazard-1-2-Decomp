@@ -12,8 +12,9 @@
 #include "capcom/libkernl_2.h"
 
 
-/* sceNetGlueHtons: turns a two-byte number round for the network, which sends the high byte first where the
-   PlayStation 2 keeps the low byte first (the internet's standard "htons"). In: host16, the number; only its low two
+/* sceNetGlueHtons: turns a two-byte number round for the network (the internet's standard "htons"). A two-byte
+   number is kept as two bytes: the high byte holds the 256s, the low byte the rest. The network sends the high byte
+   first; the PlayStation 2 keeps the low byte first. In: host16, the number; only its low two
    bytes count. Out: the two bytes in the other order.
    Games: Both games.
    Versions: Japanese. */

@@ -45,8 +45,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `ignore_tag` | ignore_tag: handles a tag of a lobby web page that the reader does nothing with |
 | `read_image_alt_attribute` | read_image_alt_attribute: handles ALT="..." in an &lt;IMG> (picture) tag: the text to show in place of the picture is kept, with codes such as &amp; turned into ... |
-| `tagAct_714` | Handles ALT="..." in an &lt;AREA> tag (a part of a picture that can be chosen): its text is kept |
+| `tagAct_714` | tagAct_714: handles ALT="..." in an &lt;AREA> tag (a part of a picture that can be chosen): its text is kept (tagAct: web page, handle HTML tag) |
 | `ignore_tag_end` | ignore_tag_end: handles a closing tag the reader does nothing with |
-| `tagAct_191` | Handles COLOR="..." in a &lt;FONT> tag: the colour's name or number is kept as text for the layout to read |
+| `tagAct_191` | tagAct_191: handles COLOR="..." in a &lt;FONT> tag: the colour's name or number is kept as text for the layout to read (tagAct: web page, handle HTML tag) |
 
 Made by `tools/signs.py`.

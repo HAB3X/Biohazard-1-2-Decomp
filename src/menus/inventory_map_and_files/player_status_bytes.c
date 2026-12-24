@@ -30,8 +30,10 @@ extern PlayerRecord gPlayers[];
    When the game runs it. Each time the menu rebuilds its list of players (rebuild_menu_player_list).
 
    What goes in: the player's number (0 to 3). Nothing comes out.
+   The "out of the game" marks sit at other places in the status number in each game (File 1: the marks in 0x4A0;
+   File 2: those in 0x70).
    Games: Both games.
-   Versions: Japanese. The "out" marks are status bits 0x4A0 in File 1 and 0x70 in File 2. */
+   Versions: Japanese. */
 void refresh_player_ui_status_bytes(s32 player) {
     PlayerRecord *rec;
     u32 flags;
@@ -47,8 +49,9 @@ void refresh_player_ui_status_bytes(s32 player) {
         gMenuPlayerHealth[player] = 4;
         gMenuPlayerIcon[player] = 6;
     } else {
-        /* Two special conditions have pictures of their own: status mark 2 gives picture 5, mark 1 gives picture
-           4. Which conditions they are is not worked out. pose stays 0 when neither is on. */
+        /* Two special conditions have pictures of their own: the mark with the value 2 gives picture 5, the mark
+           with the value 1 gives picture 4. Which conditions they are is not worked out. pose stays 0 when neither
+           is on. */
         if (flags & 2) {
             pose = 5;
             gMenuPlayerIcon[player] = pose;
@@ -76,15 +79,17 @@ extern u32 gCharacterCount;      /* how many players */
 
    What the player sees. The menu shows up to four players. You are always first. The others follow in player order,
    but only those the game lets you see: in an online game (session mode 1), a player who is out is listed only when
-   in your room, and anyone else only when test_any_room_owner_by_session_mode says yes; in every other kind of
-   game, only players in your room.
+   in the room the game is showing (gOptionsRoom), and anyone else only when the online part of the game says that
+   player may be shown (test_any_room_owner_by_session_mode; what it checks is not known yet); in every other kind
+   of game, only players in the room the game is showing.
 
    When the game runs it. Each frame the item page of the menu is drawn (update_item_page).
 
    What it leaves behind: gUiScreen->players, four entries, each a player's number or 0xFF for an empty place; and
    the condition pictures of every listed player (refresh_player_ui_status_bytes).
+   File 2 tests its own "out of the game" marks (those in 0x70, in place of 0x4A0).
    Games: Both games.
-   Versions: Japanese. File 2 tests its own "out" bits (0x70 in place of 0x4A0). */
+   Versions: Japanese. */
 void rebuild_menu_player_list(void) {
     s32 n;
     s32 i;
@@ -102,7 +107,7 @@ void rebuild_menu_player_list(void) {
             continue;
         }
         if (get_session_mode_byte() == 1) {
-            /* Session mode 1. A player who is out is listed only when in the room we are looking at. */
+            /* Session mode 1 (online). A player who is out is listed only when in the room the game is showing. */
             if (rec->status & VER(0x4A0, 0x70)) {
                 if (rec->room == gOptionsRoom[0]) {
                     gUiScreen->players[n] = i;
@@ -116,7 +121,7 @@ void rebuild_menu_player_list(void) {
                 n++;
             }
         } else if (rec->room == gOptionsRoom[0]) {
-            /* Every other session mode: only players in the room we are looking at. */
+            /* Every other session mode: only players in the room the game is showing. */
             gUiScreen->players[n] = i;
             refresh_player_ui_status_bytes(i);
             n++;

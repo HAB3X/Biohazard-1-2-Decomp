@@ -9,7 +9,8 @@
 
 /* _cnet_CallBack_Result_Rule_NumOfRule: lobby client, call back result rule count of rule.
    Burst job 5's callback for a count, and for the name and password permission answers: moves the job on.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A7B20
 void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
     if (res.val == 0) {
@@ -20,7 +21,8 @@ void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
 }
 
 /* Reports one more answered room rule request to the caller.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A7B60
 void _cnet_CallBack_Result_RoomRuleCaption(void) {
     CNET_RES r;
@@ -34,12 +36,13 @@ int RoomRule_RequestCaption(int, u8, void (*)());
 int RoomRule_RequestChoiceCount(int, u8, void (*)());
 int RoomRule_RequestChoice(int, u8, void (*)());
 int RoomRule_RequestChoiceValues(int, int, u8, void (*)());
-int LobbyReq_Level1SetGroupInfo(int, u8, void (*)());
+int RoomRule_RequestEditable(int, u8, void (*)());
 int RoomRule_RequestChoiceName(int, int, u8, void (*)());
 
 /* Burst job 5: reads one room's rules, rule by rule and choice by choice (their count, caption, choices and the choice
    made), then reports the result.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void __cnet_bgProg_ReadRoomRule(void) {
     CNET_BURST *b = &CnetSys_w.burst[5];
     CNET_RES res;
@@ -153,7 +156,7 @@ void __cnet_bgProg_ReadRoomRule(void) {
             if (__cnetSub_Get_RestBgWork() >= 3) {
                 RoomRule_RequestCaption((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
                 RoomRule_RequestChoice((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
-                LobbyReq_Level1SetGroupInfo((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
+                RoomRule_RequestEditable((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
                 b->a0C++;
                 if (k + 1 >= CnetSys_w.ruletbl.unk_0x2) {
                     b->x21++;

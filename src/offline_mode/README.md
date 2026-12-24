@@ -10,6 +10,10 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 ### [aq09.c](aq09.c)
 
+| Function | What it does |
+|---|---|
+| `Single_ForwardControlMsg` | The message's data and player are read first, and the record is filled through rec, a second name for buf |
+
 ### [item_request_f2.c](item_request_f2.c)
 
 **File 2 only.**
@@ -105,7 +109,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `func_007DA6E0` | func_007DA6E0: does nothing |
-| `func_007EDE80` | func_007EDE80: does nothing |
+| `Partner_DoNothingF2` | Partner_DoNothingF2: does nothing |
+| `func_007EDE80` | func_007EDE80: does nothing, and nothing in the code calls it or keeps its address: an empty function left in the game |
 
 Made by `tools/signs.py`.

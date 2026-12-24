@@ -5171,8 +5171,8 @@ D_002167F0 = 0x0021BF10;
 D_00216820 = 0x0021BF40;
 // src: BEHAVIOUR bootinit.c: background colour presets (r, g, b)
 gBackgroundColourPresets = 0x0021BF70;
-f2_D_0021BFA0 = 0x0021BFA0;
-D_002168A0 = 0x0021BFC0;
+gLoadingSprite = 0x0021BFA0;
+gLoadingSpriteAgain = 0x0021BFC0;
 D_002168C0 = 0x0021C160;
 D_002168C4 = 0x0021C164;
 D_002168C8 = 0x0021C168;
@@ -6042,8 +6042,8 @@ gPaletteNotOneRowMsg = 0x0022A540;
 gPaletteBitDepthMsg = 0x0022A580;
 // src: BEHAVIOUR its text: "Not supported texture bit depth @flPS2ConvertTextureFromContext"; printed for a pixel format the function cannot convert
 gTextureBitDepthMsg = 0x0022A5C0;
-D_00223AC0 = 0x0022A600;
-D_00223AD0 = 0x0022A610;
+kLogFilePath = 0x0022A600;
+kLogFileHeading = 0x0022A610;
 D_00223AF0 = 0x0022A630;
 D_00223B30 = 0x0022A670;
 // src: STRING the string reads "This is not BMP image. @plCreateContextFromBMPImage"
@@ -7535,7 +7535,7 @@ D_00239EB0 = 0x00249348;
 D_00239EB4 = 0x0024934C;
 // src: BEHAVIOUR anim.c: flSetMotionEx and bind_motion_offsets_to_nodes store the handle of the motion being set, flSetMotionExSub gives it to each node
 gCurrentMotionHandle = 0x00249380;
-D_00239F04 = 0x00249384;
+gLogNeedsHeading = 0x00249384;
 // src: BEHAVIOUR input.c: -1 opens port 1 only, 0 every port of a multitap
 gPadOpenMode = 0x00249388;
 D_00239F10 = 0x00249390;
@@ -7664,7 +7664,7 @@ D_0023B5A8 = 0x0024A7E8;
 D_0023B5A9 = 0x0024A7E9;
 D_0023B5AC = 0x0024A7EC;
 D_0023B5AD = 0x0024A7ED;
-D_0023B5F8 = 0x0024A838;
+gUrlSchemeList = 0x0024A838;
 gHtmlLabelInit = 0x0024A840;
 D_0023B604 = 0x0024A844;
 D_0023B606 = 0x0024A846;
@@ -7910,8 +7910,8 @@ gUsbKbLibStarted = 0x0024AED0;
 gUsbKbSetUp = 0x0024AED4;
 // src: BEHAVIOUR usbkb.c: the result of the last sceUsbKbSync
 gUsbKbLastResult = 0x0024AEDC;
-D_0023BCA0 = 0x0024AEE0;
-D_0023BCA4 = 0x0024AEE4;
+gUsbKbReadMode = 0x0024AEE0;
+gUsbKbLayout = 0x0024AEE4;
 gBrowserKeepAccount = 0x0024AEF8;
 // src: BEHAVIOUR the message backdrop's colour key now (a kind-2 message action): Backdrop_RememberColourKey sets it, Backdrop_UpdateColour reads it (read-names)
 gBackdropColourKey = 0x0024AEFC;
@@ -8207,7 +8207,7 @@ D_0023C1B4 = 0x0024B46C;
 D_0023C1B8 = 0x0024B470;
 D_0023C1C4 = 0x0024B488;
 D_0023C1C8 = 0x0024B48C;
-D_0023C1E0 = 0x0024B498;
+gBadLobbyServerCount = 0x0024B498;
 D_0023C1EC = 0x0024B4A4;
 D_0023C1F0 = 0x0024B4A8;
 // src: BEHAVIOUR lobby_server_connect.c declares it as InetRetry; func_005BBB80 clears it, func_005BBC90 counts .a, func_005BBCD0 counts .b down

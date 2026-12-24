@@ -62,7 +62,8 @@ u8 gClutOrder[32] = {
 #endif
 
 /* Finds a free cell of the image heap, which has 64; NULL when all are used.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static ObPoolSlot *pool_find_free_slot(void) {
     s32 i;
 
@@ -75,7 +76,8 @@ static ObPoolSlot *pool_find_free_slot(void) {
 }
 
 /* Unlinks the image heap cell with the given id (the browser's BsMemFree, for this heap).
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void pool_free(s32 a0, s32 id) {
     ObPoolSlot *prev = gImageHeapCells;
     ObPoolSlot *c = prev;
@@ -97,7 +99,8 @@ void pool_free(s32 a0, s32 id) {
 }
 
 /* match: reading the cell's address through this makes the call load it before the size
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static inline u32 U32Val(u32 v) {
     return v;
 }
@@ -105,7 +108,8 @@ static inline u32 U32Val(u32 v) {
 /* zlib's allocator for the image heap: the first gap between two cells of the list (in address order) that holds n
    bytes, rounded up to a multiple of 16 and always at least one byte more, gets a new cell; cleared. NULL when the
    list is full or no gap is big enough.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void *zcalloc(void *opaque, u32 items, u32 size) {
     u32 n;
     ObPoolSlot *c;
@@ -140,7 +144,8 @@ void *zcalloc(void *opaque, u32 items, u32 size) {
 }
 
 /* n bytes from the image heap, cleared.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007513D0
 // src: MH1 0x005ED930
 void *_png_malloc(u32 n) {
@@ -149,7 +154,8 @@ void *_png_malloc(u32 n) {
 
 /* Reads n bytes of the file (fewer at its end) into dst; err -3 when
  * nothing is left. Returns the bytes read.
- * File 1 JP/US + File 2 only. */
+ * Games: Both games.
+ * Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007513F0
 s32 Png_ReadInto(PngState *s, u8 *dst, s32 n) {
     s32 left = s->left;
@@ -168,7 +174,8 @@ s32 Png_ReadInto(PngState *s, u8 *dst, s32 n) {
 
 /* Reads n raw bytes of the file (fewer at its end), not a PNG chunk as Capcom's name says: s->ptr points at them;
  * err -3 when nothing is left. Returns the bytes read.
- * File 1 JP/US + File 2 only. */
+ * Games: Both games.
+ * Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00751480
 // src: MH1 0x005ED9E0
 static s32 _png_read_chunk(PngState *s, s32 n) {
@@ -188,7 +195,8 @@ static s32 _png_read_chunk(PngState *s, s32 n) {
 
 /* Undoes a row's filter (the row's first byte): 1 Sub, 2 Up, 3 Average,
  * 4 Paeth; prev is the row above (zeros for the first row).
- * File 1 JP/US + File 2 only. */
+ * Games: Both games.
+ * Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007514E0
 void Png_FilterRow(PngRowInfo *info, u8 *row, u8 *prev, s32 filter) {
     switch (filter) {
@@ -276,7 +284,8 @@ void Png_FilterRow(PngRowInfo *info, u8 *row, u8 *prev, s32 filter) {
 
 /* Sets up the rows: the row buffer (32 bytes of room before it) and the
  * previous row (zeros).
- * File 1 JP/US + File 2 only. */
+ * Games: Both games.
+ * Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00751C60
 // src: MH1-SYM lobby 0x005EE1C0
 void _png_read_start_row(void) {
@@ -298,7 +307,8 @@ void _png_read_start_row(void) {
 }
 
 /* The next row: after the last one, zlib is reset.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00751D50
 // src: MH1-SYM lobby 0x005EE2B0
 void _png_read_finish_row(void) {
@@ -313,7 +323,8 @@ void _png_read_finish_row(void) {
 
 /* Reads the next row of the picture into dst (libpng's png_read_row): IDAT data through zlib, then the row's filter
    undone.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Png_ReadRow (mh2-decomp image_decode.c, CC0): the same steps
 void Png_DecodeIdat(u8 *dst) {
     s32 ret;
@@ -378,7 +389,8 @@ done:
 
 /* A texture width for an image w wide (see Img_TexSize); 8-bit images
  * not 32 or 64 high are at least 128 wide.
- * File 1 JP/US + File 2 only. */
+ * Games: Both games.
+ * Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007520C0
 s32 Img_TexWidth(s32 w, s32 h) {
     s32 r;
@@ -405,7 +417,8 @@ s32 Img_TexWidth(s32 w, s32 h) {
 
 /* Checks a PNG's signature, sets up zlib, reads the chunks up to IDAT (IHDR, PLTE, tRNS) and describes the picture
    in img, its sizes rounded up for a texture (8-bit palette or 32-bit RGBA); 0 when it is not a PNG this reads.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 plPNGSetContextFromImage (mh2-decomp image_decode.c, CC0): the same steps
 s32 plPNGSetContextFromImage(Image *img, u8 *data) {
     u32 len;
@@ -530,7 +543,8 @@ s32 plPNGSetContextFromImage(Image *img, u8 *data) {
 }
 
 /* A texture size for n: n itself for 32 .. 512, else the next of them.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00752860
 static s32 Img_TexSize(s32 n) {
     s32 r;
@@ -560,7 +574,8 @@ static s32 Img_TexSize(s32 n) {
 
 /* Reads the picture's rows into dst, a texture of img's size: 8-bit indices, or RGB with alpha 0x80 (0 for tRNS's
    colour); the rest of the texture is cleared.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Png_ReadImage (mh2-decomp image_decode.c, CC0): the same steps
 void Png_ReadImage(Image *img, u8 *dst) {
     u8 *row;
@@ -654,7 +669,8 @@ void Png_ReadImage(Image *img, u8 *dst) {
    an 8-bit picture, uploads its palette; gives the texture handle (the palette's in the high half) and the picture's
    size, or -1 (no free texture), -2 (not a PNG this reads, or bad data) or -3. File 1 gives the texture back at once
    when its record is of mode 4; File 2 instead gives up when the memory or the palette fails.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Png_CreateTexture (mh2-decomp, CC0): the same steps
 s32 load_png_texture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h) {
     Image img;
@@ -735,7 +751,8 @@ s32 load_png_texture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h) {
 }
 
 /* Describes a BMP (8-bit palette or 24-bit RGB) in img; 0 when it is neither.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00753040
 s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
     u16 bits;
@@ -777,7 +794,8 @@ s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
 }
 
 /* The pixels of the BMP at p; NULL when it is not one.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 u8 *bmp_pixel_data_offset(u8 *p) {
     if (((BmpHeader *)p)->type != 0x4D42) {
         return NULL;
@@ -787,7 +805,8 @@ u8 *bmp_pixel_data_offset(u8 *p) {
 
 /* Copies a BMP's bottom-up pixels (24-bit BGR as RGB, or 8-bit indices) into img, rows padded to 4 bytes; zeros
    past the source's w by h.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16 h, BmpHeader *bmp) {
     s32 pad;
     s32 x;
@@ -863,7 +882,8 @@ void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16
 
 /* Copies a BMP picture's palette into a free palette slot in video memory; returns the slot's handle, 0 when none is
    free.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
     Image img;
     u32 handle;
@@ -917,7 +937,8 @@ u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
 /* The palette of an 8-bit PNG as a palette handle: 256 colours in the GS's CLUT order, transparent where the tRNS
    chunk says so.
    match: built at optimization level 4 (the masked colour number is shared between the loop test and the body).
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/image_decode.c Png_CreatePalette (mh2-decomp, CC0)
 u32 Png_CreatePalette(s32 mode) {
     Image img;
@@ -976,7 +997,8 @@ u32 Png_CreatePalette(s32 mode) {
 
 /* Makes a texture (and, for an 8-bit picture, a palette) from a BMP picture and returns its handle: -1 when none is
    free or the picture cannot be used, -2 when it is not a BMP, -3 when there is no texture information.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 /* match: Img_TexSize is static above, so mwcc keeps &img.height in t0 across its call.
    Both games. */
 s32 load_bmp_texture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
@@ -1050,7 +1072,8 @@ s32 load_bmp_texture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
    file and unpacks the settings; on an error it shows the message for it (no card, no file, a broken save) for a
    while or until the player confirms. Returns 1 when loaded, -1 when it gave up, 0 while working.
    wait holds the card job's result, and the error steps count down wait, not timer, before their message's wait.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 NetAutoLoad (mh1-xbox netfile2l.c): the same steps for one card port
 s32 NetAutoLoad(void) {
     s32 r = 0;
@@ -1121,7 +1144,7 @@ s32 NetAutoLoad(void) {
         net_common_w.wait = McActResult();
         switch (net_common_w.wait) {
         case 0:
-            if (NetSettings_Unpack() == 0) {
+            if (Save_UnpackBlock() == 0) {
                 u = net_common_w.sub;
                 net_common_w.timer = 300;
                 net_common_w.sub = u + 1;

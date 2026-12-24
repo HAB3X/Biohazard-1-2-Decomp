@@ -23,7 +23,8 @@ void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
 char *strcpy(char *, const char *);
 
 /* Widget task: draws the two captions under a list while the dialog is of the first two kinds.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgDialog_DrawCaptions(NetWidget *w) {
     u8 *kind = w->unk10;
 
@@ -48,7 +49,8 @@ void MsgDialog_DrawCaptions(NetWidget *w) {
 
 /* Steps the list of received mails (8), then write mail and user search; OK on a mail opens its menu. Returns -2 on
    cancel, -1 otherwise.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
     u8 old = d->sel;
 
@@ -87,7 +89,8 @@ s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
 
 /* The menu on the mail picked: block the sender, reply (writes a mail to them) or add the sender as a friend; cancel
    goes back to the list.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Mailbox_StepMessageMenu(NetF2Work *w, NetF2Dialog *d) {
     Cursor_NavRepeatKeyboard(&d->top, 2, 3);
     if (input_confirm_pressed() != 0) {
@@ -124,7 +127,8 @@ s32 Mailbox_StepMessageMenu(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Once the request's result is in, picks the dialog's next step and sound: 1, 2 or another failure.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgDialog_TakeResult(NetF2Work *w, NetF2Dialog *d) {
     u8 r;
 
@@ -153,7 +157,8 @@ void MsgDialog_TakeResult(NetF2Work *w, NetF2Dialog *d) {
 
 /* The dialog's timed message: waits, shows the message for 136 frames, then leaves; sub 3 shows the result's own
    text.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgDialog_ShowResult(NetF2Work *w, NetF2Dialog *d) {
     switch (d->sub) {
     case 0:
@@ -185,7 +190,8 @@ void MsgDialog_ShowResult(NetF2Work *w, NetF2Dialog *d) {
 
 /* What stops the player entering the chosen lobby: 0 nothing, 1 to 4 a reason from its records and the options.
    The class test is the same as PlazaList_CheckEntry's; the game has it in both places.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Lobby_FindBlocker(NetF2Work *w) {
     u8 n;
     s32 kind;
@@ -222,7 +228,8 @@ s32 Lobby_FindBlocker(NetF2Work *w) {
 }
 
 /* Widget task: places and sizes the frame around the dialog's chosen line; the second widget scrolls it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgDialog_PlaceFrame(NetWidget *w) {
     NetF2Dialog *d = w->unk10;
 
@@ -260,7 +267,8 @@ void MsgDialog_PlaceFrame(NetWidget *w) {
 }
 
 /* Widget task: draws the two button captions at the foot of the screen until the screen changes to 4.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgDialog_DrawButtons(NetWidget *w) {
     if (gNetFront[0] == 4) {
         release_overlay_callback_record();
@@ -282,7 +290,8 @@ void MsgDialog_DrawButtons(NetWidget *w) {
 }
 
 /* Steps the yes/no question about the friend list (up to 50 entries); returns 1 when it is cancelled.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 FriendList_StepQuestion(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
@@ -321,7 +330,8 @@ s32 FriendList_StepQuestion(NetF2Work *w, NetF2Dialog *d) {
 
 /* Steps the friend picker: moves the cursor, and on confirm copies the friend's id and name into to. Returns 1
    when the picker is done.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     s32 i;
     s32 m;
@@ -334,7 +344,7 @@ s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
             m = 7;
         }
         for (i = 0; i < m; i++) {
-            if (f2_D_006AE420[d->top + i].frames <= 0) {
+            if (gFriendTimers[d->top + i].frames <= 0) {
                 FriendCheck_SetNext(&tmp_friend_data[d->top + i], (s8)(d->top + i));
                 return 0;
             }
@@ -363,7 +373,8 @@ s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
 
 /* Screen step: asks the server to let the player leave the room, waits for the answer, then starts the next part
    of the screen with a one-minute countdown.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_StepLeave(NetF2Work *w) {
     switch (w->step3) {
     case 0:

@@ -19,7 +19,8 @@ void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
 /* Steps the friend picker of the message screen. While a friend's place is being asked for, only that is stepped;
    otherwise the first shown row whose answer has run out starts one. Confirm takes the chosen friend as the target,
    cancel leaves (returns 1), and another button goes to the dialog's part 3 (not traced).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 m;
@@ -32,7 +33,7 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
             m = 7;
         }
         for (i = 0; i < m; i++) {
-            if (f2_D_006AE420[d->top + i].frames <= 0) {
+            if (gFriendTimers[d->top + i].frames <= 0) {
                 FriendCheck_SetNext(&tmp_friend_data[d->top + i], (s8)(d->top + i));
                 return 0;
             }
@@ -63,7 +64,8 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Takes the name entry's result: updates the friend names of the targets, or fills the chosen one.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
@@ -96,7 +98,8 @@ s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Widget task: places the frame on the chosen line of the dialog; the fourth line has a different, faint frame.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgDialog_DrawLineFrame(NetWidget *w) {
     NetF2Dialog *d = w->unk10;
 
@@ -142,7 +145,8 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
 }
 
 /* Takes the name entry's result for the user search's ids, as MessageTargets_TakeName does for the message screen.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
@@ -177,7 +181,8 @@ s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
 
 /* Steps the yes or no question about the picked target's lobby, by pad or USB keyboard; yes waits 8 frames and
    shows its message.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
     switch (d->sub) {
     case 0:
@@ -235,7 +240,8 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
    match: built at optimisation level 4, as the original keeps a target's address (w + k * 29) from the id test for
    the whole body and across the calls; at level 3 the body works it out again. The targets' lobby loop starts
    `k = 0, line = 0` (level 4 copies the second zero in that order).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005CDE80(NetWidget *o) {
     char buf[128];
     s32 k;

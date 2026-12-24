@@ -161,11 +161,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `advance_download_sub_step` | advance_download_sub_step: called when the lobby server has answered a file download request: moves the download on to its next part |
-| `func_005AA770` | func_005AA770: called when the server answers request 0xC: if that is the answer the screen was waiting for, the screen moves on a step |
-| `func_005AA7C0` | func_005AA7C0: the same for request 0xE |
-| `advance_lobby_sub_step` | advance_lobby_sub_step: called when the server answers: moves the screen's inner step on |
-| `func_005D2EA0` | func_005D2EA0: the same as func_005AA770 (request 0xC), used by another screen |
-| `func_005D2EF0` | func_005D2EF0: the same as func_005AA7C0 (request 0xE), used by another screen |
+| `advance_download_sub_step` | advance_download_sub_step: the server has answered a file download request: moves the download on to its next part (gNetDownloadSubStep) |
+| `RoomMake_OnRoomMadeAnswer` | RoomMake_OnRoomMadeAnswer: the server has answered "make my room" (request 0xC) for the player's new room (Room_Make, room_join_and_create_steps.c) |
+| `RoomMake_OnRoomSettingsAnswer` | RoomMake_OnRoomSettingsAnswer: the server has answered "set my room's settings" (request 0xE: the disc and the game mode) for the player's new room (Room_Make) |
+| `advance_lobby_sub_step` | advance_lobby_sub_step: the server has answered: moves the lobby screen's smaller step counter on (gNetFrontSubStep, the step inside the screen's current step) |
+| `QuickEntry_OnRoomMadeAnswer` | QuickEntry_OnRoomMadeAnswer: RoomMake_OnRoomMadeAnswer's twin (request 0xC, "make my room") for the room that quick entry makes (QuickEntry_MakeRoom, ... |
+| `QuickEntry_OnRoomSettingsAnswer` | QuickEntry_OnRoomSettingsAnswer: RoomMake_OnRoomSettingsAnswer's twin (request 0xE, "set my room's settings") for the room that quick entry makes ... |
 
 Made by `tools/signs.py`.

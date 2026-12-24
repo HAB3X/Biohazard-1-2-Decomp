@@ -26,8 +26,9 @@
    shown over rows in all (the whole track when everything fits). Its top is the track's top (72) plus one step for
    each row scrolled past, less the part of a row the list is still sliding through (in hundredths of a row).
 
-   Games: File 1 JP/US only.
-   Versions: Japanese. File 2's twin is Lobby_RunScrollBar in option_screen_f2.c. */
+   Games: File 1 only.
+   Versions: Japanese. File 2's twin is Lobby_RunScrollBar in option_screen_f2.c.
+   Not in the PAL release. */
 void Lobby_RunScrollBar(NetWidget *w) {
     f32 r;
     s32 n;
@@ -41,13 +42,18 @@ void Lobby_RunScrollBar(NetWidget *w) {
         w->step++;
         w->x = SCROLL_BAR_X;
         w->y = SCROLL_BAR_START_Y;
-        w->flags |= 0x200;           /* what flag 0x200 does is not known yet; both lobby widgets here set it first */
+        w->flags |= 0x200;           /* what mark 0x200 does is not known yet; both lobby widgets here set it first */
+        /* The bar's width and height (unk3C and unk3E, by the sizes put in them). Then on into step 1. */
         w->unk3C = SCROLL_BAR_WIDTH;
         w->unk3E = SCROLL_BAR_START_HEIGHT;
+        /* fallthrough */
     case 1:
+        /* cur: the rows shown at once (D_0062EB09); mx: the rows in all (D_00633E24). The bar's height is the share
+           of the list shown. */
         cur = D_0062EB09[0];
         mx = D_00633E24[0];
-        /* match: mx <= cur instead of cur >= mx keeps the compare in $at */
+        /* At or past the end of the list: the bar is full.
+           match: written mx <= cur, not cur >= mx, so the compiler uses the same scratch place ($at) for the test */
         if ((s32)mx <= cur) {
             r = 1.0f;
         } else {
@@ -60,6 +66,8 @@ void Lobby_RunScrollBar(NetWidget *w) {
         } else {
             step = (SCROLL_TRACK_HEIGHT - h) / (s16)n;
         }
+        /* Its place: step dots for each row scrolled past (the top row, D_0062EB06), less the part of a row
+           scrolled so far (D_0062EB14, in hundredths of a row). */
         w->y = (f32)(step * D_0062EB06[0] + SCROLL_TRACK_TOP) - D_0062EB14[0] / 100.0f * step;
         w->unk3E = h;
         break;

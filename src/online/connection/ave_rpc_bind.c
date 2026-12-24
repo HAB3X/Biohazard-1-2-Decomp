@@ -12,8 +12,8 @@
 #include "ave_rpc_bind_decls.h"
 
 
-/* Ave_SifBindRpc: AVE TCP network module, processor link (SIF) bind remote call (RPC).
-   Links the game to the network program ("AVE") on the console's second processor.
+/* Ave_SifBindRpc: links the game to the network program ("AVE") on the console's second processor (Ave: AVE TCP network
+   module; Sif: processor link (SIF); Rpc: remote call (RPC)).
 
    It makes the take-a-number lock for the shared block of memory if it does not exist yet, switches the "do not wait
    for answers" mode off, and then tries to make the link again and again until the network program is there, with a
@@ -48,8 +48,8 @@ s16 Ave_SifBindRpc(void) {
     return 0;
 }
 
-/* Ave_SifCallRpc: AVE TCP network module, processor link (SIF) call remote call (RPC).
-   Asks the network program to do one thing and waits for its answer.
+/* Ave_SifCallRpc: asks the network program to do one thing and waits for its answer (Ave: AVE TCP network module; Sif:
+   processor link (SIF); Rpc: remote call (RPC)).
 
    The request and the answer both travel in the shared block (SifRpcWork). In: cmd, what to do; ssize and rsize, how
    many bytes of the block to send and to get back (each made a multiple of 16 by adding 1 to 16 bytes: a size that

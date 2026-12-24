@@ -11,7 +11,7 @@
 extern char gCantLoadModuleMsg[];   /* "Can't load module %s" */
 
 #ifdef VERSION_F2   /* File 2's names for the module paths and arguments */
-extern u8 D_0024ADD0;       /* File 2: the argument of its second hdd0: control */
+extern u8 gHddIdleTime;       /* File 2: how long the hard disk waits, unused, before it spins down */
 #endif
 
 extern s32 gHddStatus;      /* the HDD's status: 0 ready, 1 not formatted, 2 unusable, 3 none */
@@ -25,11 +25,11 @@ extern char gHddDevice[];   /* "hdd0:" */
 extern char gHddIrxArgs[];   /* HDD.IRX args: "-o" "2" "-n" "3" */
 extern char gPfsIrxArgs[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
 
-/* flPS2IopModuleLoad: Capcom's PS2 hardware code, second processor (IOP) module load.
-   Loads one driver program from the disc, trying again if it fails.
+/* flPS2IopModuleLoad: loads one driver program from the disc, trying again if it fails (flPS2: Capcom's PS2 hardware
+   code; Iop: second processor (IOP)).
 
    The player sees nothing; a device simply works afterwards. The game runs it while starting up, once for each
-   driver. The name is Capcom's own (their PS2 hardware code).
+   driver.
    In: path, the file's place on the disc; argLen and args, the length and text of the settings handed to the
    driver; tries, how many times to try (0: try once).
    Out: nothing. When every try fails it writes "Can't load module" and the file's name to the developers' log and
@@ -65,11 +65,13 @@ void flPS2IopModuleLoad(char *path, s32 argLen, char *args, s32 tries) {
    before (a "stack"): DEV9 (the expansion bay the drive sits in), ATAD (the drive itself), HDD (the drive's
    sections) and PFS (the files in a section). If one will not start, there is no usable hard disk and it stops.
    In: nothing.
-   Out: nothing directly. It leaves two answers for the rest of the game: gHddStatus (0 ready, 1 not formatted,
-   2 unusable, 3 none) and gHddPartitionState (0 the game is not on it, 1 it is, 2 it is but a file is out of date).
+   Out: nothing directly. It leaves two answers for the rest of the game: gHddStatus, the drive's state (0 ready,
+   1 not formatted: never prepared for use, 2 unusable, 3 none) and gHddPartitionState, the game on the drive (0 not
+   on it, 1 on it, 2 on it but a file is out of date).
 
+   File 2 also sets how long the drive waits before it spins down.
    Games: Both games.
-   Versions: Japanese. File 2 also sets how long the drive waits before it spins down. */
+   Versions: Japanese. */
 void set_up_hdd_driver_stack(void) {
     /* Until proven otherwise: no hard disk, and the game is not on it. */
     gHddStatus = 3;
@@ -92,18 +94,19 @@ void set_up_hdd_driver_stack(void) {
     }
     /* From now on, pressing the console's power button closes the hard disk's files before the power goes. */
     ps2HddPowerOffSet();
-    /* Ask the drive how it is (Sony's request number 0x4807, "status") and keep the answer. */
+    /* Ask the drive how it is (Sony's request HDIOC_STATUS, number 0x4807) and keep the answer. */
     gHddStatus = sceDevctl(gHddDevice, 0x4807, NULL, 0, NULL, 0);
 #ifdef VERSION_F2
-    /* File 2 only: Sony's request 0x4803 sets how long the drive waits, unused, before it spins down. */
-    sceDevctl(gHddDevice, 0x4803, &D_0024ADD0, 1, NULL, 0);
+    /* File 2 only: Sony's request HDIOC_IDLE (number 0x4803) sets how long the drive waits, unused, before it spins
+       down (gHddIdleTime). */
+    sceDevctl(gHddDevice, 0x4803, &gHddIdleTime, 1, NULL, 0);
 #endif
     /* Look for the game's files on the drive and compare their sizes; this sets gHddPartitionState. */
     check_game_file_sizes();
 }
 
-/* load_and_start_iop_module: load and start second processor (IOP) module.
-   Loads one driver program from the disc and starts it, for the hard disk set-up above.
+/* load_and_start_iop_module: loads one driver program from the disc and starts it, for the hard disk set-up above (iop:
+   second processor (IOP)).
 
    In: path, the file's place on the disc; argLen and args, the length and text of the settings handed to it.
    Out: 0 when the driver is running. -1 when it started and gave up at once, which is what a driver does when its
@@ -117,6 +120,6 @@ s32 load_and_start_iop_module(char *path, s32 argLen, char *args) {
     /* Try until the load works. There is no limit: with a disc that cannot be read, the game waits here for good. */
     while (sceSifLoadStartModule(path, argLen, args, &result) < 0) {
     }
-    /* (result == 1) is 1 or 0; the minus sign turns that into the answer -1 or 0. */
+    /* The driver said "not staying" (1): answer -1. Otherwise: answer 0. */
     return -(result == 1);
 }

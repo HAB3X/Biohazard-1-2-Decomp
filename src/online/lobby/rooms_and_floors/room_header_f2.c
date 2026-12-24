@@ -16,9 +16,12 @@ s32 PlazaTable_GetEntryBar(s32);
    What the player sees: the screen's title in large letters; on a room's screen also a line naming the area the
    player chose and, for some areas, a line with a count. When the game runs it: once a frame while the heading is
    up. In: w, the heading (one of the lobby's "widgets", things it runs every frame). Step 0 (first frame) looks up
-   which heading this is in a table; 0 there ends the heading at once. Step 1 draws it each frame: when the heading's
-   number has bit 0x8000 set, the room's text and the area lines; when it has bit 0x4000, one title from the table of
-   titles. Step 2 ends the heading.
+   which heading this is in a table (f2_D_005DE0B0); 0 there ends the heading at once. The heading's number carries
+   marks in its top bits (each bit is one on/off mark in the number): 0x8000 for a room's heading, 0x4000 for a title
+   from the table of titles, 0x2000 for a heading whose picture is not drawn. Any of the three hides the heading's
+   picture (drawn goes to 0). Then step 0 runs on into step 1. Step 1 draws it each frame: with mark 0x8000 the
+   room's text and the area lines; with 0x4000 the title (the number's low byte picks it). Step 2 ends the
+   heading.
 
    Games: File 2 only.
    Versions: Japanese. File 1's draw_header_label (online_front_end_small.c) draws one text only. */
@@ -39,8 +42,11 @@ void draw_header_label(NetWidget *w) {
         if ((u16)w->pic & 0x8000 || (u16)w->pic & 0x4000 || (u16)w->pic & 0x2000) {
             w->drawn = 0;
         }
-        w->unk34 = -0x1A;
+        w->unk34 = -0x1A;           /* -26: a value of the widget not named yet */
+        /* fallthrough: on into step 1 */
     case 1:
+        /* A room's heading: its text in 30-dot letters, then the area's line in 20-dot letters (the area's row in
+           the area table, 348 bytes each, and its name), and for some areas a count in 16-dot letters. */
         if ((u16)w->pic & 0x8000) {
             ui_draw_set_size(0x1E);
             ui_draw_set_color(0);
@@ -54,6 +60,7 @@ void draw_header_label(NetWidget *w) {
                 ui_draw_set_size(0x10);
                 draw_lobby_text(0x1D0, 0x30, 0, buf);
             }
+        /* A title: 28-dot letters. */
         } else if ((u16)w->pic & 0x4000) {
             ui_draw_set_size(0x1C);
             ui_draw_set_color(0);

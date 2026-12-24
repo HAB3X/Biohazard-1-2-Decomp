@@ -26,8 +26,8 @@
 /* InetConnectAll: does one small piece of the work of connecting the console to the internet.
 
    Connecting takes many frames (dialling, logging in, getting an address), so the lobby calls this every frame until
-   it gives an answer. Out: 0 while still busy; otherwise how it ended: 2 connected, 4 stopped, 5 "dial again" (the
-   NET_STEP_ values). The work is done by InetConnectAllCore (net_connection.c), given the connection's notes.
+   it gives an answer. Out: 0 while still busy; otherwise how it ended: 2 connected, 4 stopped, 5 "dial again". The work
+   is done by InetConnectAllCore (net_connection.c), given the connection's notes.
 
    Games: Both games.
    Versions: Japanese. */

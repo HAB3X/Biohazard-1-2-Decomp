@@ -181,7 +181,7 @@ __cnet_ClearEntryFloorInfo = 0x00559620; // type:func
 // src: MH1-SYM same code and place as MH1 cnLBS_Read_PlazaCount 0x005A3B60
 cnLBS_Read_PlazaCount = 0x00559730; // type:func
 // src: MH2 0x0070C0F0
-LobbyReq_Level0Kind = 0x00559800; // type:func
+LobbyReq_PlazaName = 0x00559800; // type:func
 // src: MH1 0x005A3FF0
 cnLBS_Read_PlazaExplain = 0x00559BB0; // type:func
 // src: MH1-SYM same code and place as MH1 cnLBS_Read_LobbyCount 0x005A42F0
@@ -195,7 +195,7 @@ cnLBS_Read_RoomAllocation = 0x0055A560; // type:func
 // src: MH1-SYM same code and place as MH1 cnLBS_Read_RoomCount 0x005A4A80
 cnLBS_Read_RoomCount = 0x0055A5C0; // type:func
 // src: MH2 0x00713CB0
-LobbyReq_Level2Name = 0x0055A690; // type:func
+LobbyReq_RoomPlayers = 0x0055A690; // type:func
 // src: MH1 0x005A50F0
 cnLBS_Get_RoomJoinInfo = 0x0055AC00; // type:func
 // src: MH1 0x005A3C30
@@ -221,7 +221,7 @@ __cnet_SendReq_AppointJump = 0x0055BC90; // type:func guess
 // src: MH1 0x005A6290
 _cnet_RecvFromLbs_AnswerTopPageJump = 0x0055BD30; // type:func
 // src: MH2 0x007067F0
-LobbyReq_Level1SetGroupInfo = 0x0055BF00; // type:func
+RoomRule_RequestEditable = 0x0055BF00; // type:func
 // src: BEHAVIOUR asks the server for the name of one choice of a room's rule (sends LOBBY_CMD_RULE_CHOICE_NAME, 0x6608)
 RoomRule_RequestChoiceName = 0x0055BF80; // type:func
 // src: MH1 0x005A6670
@@ -3825,9 +3825,9 @@ Net_DrawCountdown = 0x00595320; // type:func
 // src: BEHAVIOUR the scaled sprite with a second packet header
 Sprite_DrawScaledAlt = 0x005D5520; // type:func
 // src: BEHAVIOUR undoes the XOR scrambling and checks the sum
-NetSettings_Unscramble = 0x005C6E40; // type:func
+Save_Unscramble = 0x005C6E40; // type:func
 // src: BEHAVIOUR unpacks the saved block into the settings
-NetSettings_Unpack = 0x005C6F00; // type:func
+Save_UnpackBlock = 0x005C6F00; // type:func
 // src: BEHAVIOUR empty third step of the dialog table
 Dialog_EmptyStep = 0x0056C780; // type:func
 // src: BEHAVIOUR loads overlay 4 or 5
@@ -3957,7 +3957,7 @@ Html_Parse = 0x0057E370; // type:func
 Layout_Input = 0x00583720; // type:func
 // src: MH2 Layout_CellInput, near match; the code and callers agree
 Layout_CellInput = 0x00588490; // type:func
-// src: BEHAVIOUR the place in the scheme list (D_0023B5F8) of the scheme an address starts with, -1 for none
+// src: BEHAVIOUR the place in the scheme list (gUrlSchemeList) of the scheme an address starts with, -1 for none
 Url_FindScheme = 0x00575980; // type:func
 // src: BEHAVIOUR the code and callers do what MH2 BrowserReq_Image does
 BrowserReq_Image = 0x0056E2A0; // type:func
@@ -5444,3 +5444,14 @@ gUserIdField = 0x005F2F68;
 gConnectionIdField = 0x005F2F70;
 // src: BEHAVIOUR NetSettings_RunSession sets 1, Netcnf_CloseScreens and run_network_start_steps 0; the start steps wait for it to be 0 (read-names2)
 gNetcnfSessionOpen = 0x0068C618;
+kSoftKeyboardPictureFile = 0x005F80F0; // guess
+gNetPageLineCounts = 0x005E6740; // guess
+gNetPageLines = 0x005E6700; // guess
+gNetPageTexts = 0x005E67F0; // guess
+gNetTextColours = 0x005E6AA0; // guess
+gLabelGroupEnd = 0x005E6C79; // guess
+gUserSearchResults = 0x006878A8; // guess
+gUserSearchCount = 0x006878A4; // guess
+gChosenAccount = 0x008B8EE0; // guess
+gBadLobbyServers = 0x008B8F00; // guess
+gSignInUrl = 0x008B5BCC; // guess

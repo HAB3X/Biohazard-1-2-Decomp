@@ -10,7 +10,7 @@
 /* _reset_recognize: after a telephone modem log-in has failed, moves on to the next way of proving who the player is
    to the internet provider. There are four ways, numbered 0 to 3, tried in the order 1, 3, 2, 0 and round again.
    PppRecognize is the way the try started with. Out: 0 when there is another way to try; -1 when the next way is the
-   one it started with, so all four have been tried. (The minus sign turns the test's 1 or 0 into -1 or 0.)
+   one it started with, so all four have been tried. Which way each number is has not been read yet.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00238070

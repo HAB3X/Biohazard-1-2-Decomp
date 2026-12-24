@@ -50,8 +50,8 @@ extern u64 gTex0Write[];
 extern u64 gClampWrite[];
 extern u64 gMiptbp1Write[];
 extern u64 gMiptbp2Write[];
-extern Sprite2D D_00217340[2]; /* 512 wide (logo 1) and 640 wide (logos 2, 3) */
-extern Sprite2D D_002168A0; /* the same picture and place again */
+extern Sprite2D gLogoSprites[2]; /* 512 wide (logo 1) and 640 wide (logos 2, 3) */
+extern Sprite2D gLoadingSpriteAgain; /* the same picture and place again */
 void plplInit(s32 count, u32 *items); /* ordering_table.c */
 extern u32 gDrawCallbackBuckets[0xA0];
 extern u8 D_0023BB7C;

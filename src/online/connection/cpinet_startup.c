@@ -10,10 +10,9 @@
 #include "cpinet_startup_decls.h"
 
 
-/* CpInetInitialize: network layer, initialize.
-   Gets the network layer ready before the console goes online. It forgets any earlier change of
-   network device, marks the connection as down with its problem checks on, and links the game to the network program
-   on the console's second processor. Out: always 0.
+/* CpInetInitialize: gets the network layer ready before the console goes online (CpInet: network layer). It forgets any
+   earlier change of network device, marks the connection as down with its problem checks on, and links the game to the
+   network program on the console's second processor. Out: always 0.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235260

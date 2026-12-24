@@ -14,7 +14,7 @@ extern s8 D_0024B540;
 extern s8 D_0024B541;
 extern s32 D_008B4C40[];
 void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, char *line3);
-char *func_007D66D0(s32 flags);
+char *MatchPlayer_GetCharacterName(s32 flags);
 s32 MatchPlayer_HasCode(u16 code);
 char *func_5947C0(u16 id);  /* netwk's lookup_item_label */
 char *func_1C1F40(s32 n);   /* main's func_001C1F40: string n of the current language's text table */

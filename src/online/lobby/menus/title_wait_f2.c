@@ -16,9 +16,9 @@
 
 typedef struct {
     u8 unk0[8];
-    u8 unk8;                        /* 0x8: the task's step (1 once the online side has started) */
-    u8 unk9;                        /* 0x9: the wait's own step: 0 sets the count, 1 counts it down */
-    u8 unkA;                        /* 0xA: frames still to wait */
+    u8 taskStep;                     /* 0x8: the task's step (1 once the online side has started) */
+    u8 waitStep;                     /* 0x9: the wait's own step: 0 sets the count, 1 counts it down */
+    u8 waitFrames;                   /* 0xA: frames still to wait */
 } F2StartTask;
 
 #define START_WAIT_FRAMES 30
@@ -40,21 +40,25 @@ void *memset(void *, s32, u32);
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_WaitThenStartOnline(F2StartTask *t) {
-    switch (t->unk9) {
+    switch (t->waitStep) {
     case 0:
-        t->unkA = START_WAIT_FRAMES;
-        t->unk9++;
+        t->waitFrames = START_WAIT_FRAMES;
+        t->waitStep++;
         break;
     case 1:
-        if (--t->unkA == 0) {
-            t->unk9 = 0;
-            t->unkA = 0;
+        /* Count down; at 0, start the online side. */
+        if (--t->waitFrames == 0) {
+            t->waitStep = 0;
+            t->waitFrames = 0;
+            /* Mark the session (set_session_byte_3243CD), move the task on, and name the job that runs when the
+               task ends (stopping the lobby's every-frame jobs). */
             set_session_byte_3243CD();
-            t->unk8++;
+            t->taskStep++;
             set_callback_slot_cleanup(4, Lobby_ClearFrameCallbacksF2);
             load_font_and_start_text_list(7);
             begin_immediate_text_list();
             load_named_assets_pair();
+            /* D_0023C270: the "network mode set" mark. */
             if (D_0023C270 == 0) {
                 configure_network_backend();
                 D_0023C270 = 1;
@@ -65,6 +69,7 @@ void Lobby_WaitThenStartOnline(F2StartTask *t) {
             memset(gAccountList, 0, ACCOUNT_LIST_SIZE);
             memset(CNFile, 0, NET_CNF_FILE_SIZE);
             Browser_SetWorkArea((u8 *)(gOptions.workMemory + BROWSER_AREA_OFFSET));
+            /* D_00313879: a mark of the online side, not named yet. Then wipe the lobby's 32 KB of notes. */
             D_00313879[0] = 1;
             memset(D_00672AB0, 0, LOBBY_WORK_SIZE);
         }

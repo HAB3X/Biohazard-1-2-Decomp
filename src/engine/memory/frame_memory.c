@@ -9,9 +9,9 @@
 
 #define ALIGN_UP(x, a) (~((a) - 1) & ((x) + (a) - 1))
 
-/* fmsInitialize: frame memory allocator, initialize.
-   Sets up an empty block to hand memory out of. In: heap, the block's notes; mem and size, where the
-   block is and how big; align, a power of two every address handed out must divide by. Out: always 1.
+/* fmsInitialize: sets up an empty block to hand memory out of (fms: frame memory allocator). In: heap, the block's
+   notes; mem and size, where the block is and how big; align, a power of two every address handed out must divide by.
+   Out: always 1.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x001831C0
@@ -48,9 +48,8 @@ u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
     return p;
 }
 
-/* fmsGetFrame: frame memory allocator, get frame.
-   Notes how far the block is used right now, to come back to later. In: heap, the block's notes; slot,
-   0 for the bottom end or 1 for the top; mark, where to keep the note. Out: always 1.
+/* fmsGetFrame: notes how far the block is used right now, to come back to later (fms: frame memory allocator). In:
+   heap, the block's notes; slot, 0 for the bottom end or 1 for the top; mark, where to keep the note. Out: always 1.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0016AC90
@@ -63,9 +62,8 @@ s32 fmsGetFrame(LinearHeap *heap, s32 slot, u32 *mark) {
     return 1;
 }
 
-/* fmsReleaseFrame: frame memory allocator, release frame.
-   Goes back to a note made by fmsGetFrame, freeing everything taken from that end since. In: heap,
-   the block's notes; mark, the note.
+/* fmsReleaseFrame: goes back to a note made by fmsGetFrame, freeing everything taken from that end since (fms: frame
+   memory allocator). In: heap, the block's notes; mark, the note.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0016ACB0

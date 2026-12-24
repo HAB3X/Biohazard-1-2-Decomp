@@ -2354,3 +2354,4 @@ Char_PushBoxWithSoundF2 = 0x0060A650; // type:func guess
 Char_SendPushRequestAndStandF2 = 0x0060A960; // type:func guess
 Char_EndPushF2 = 0x0060B070; // type:func guess
 Char_SwapWadingWalkF2 = 0x00639F40; // type:func guess
+ItemJob_TakeItemAndSetFlag = 0x006E71D0; // type:func guess

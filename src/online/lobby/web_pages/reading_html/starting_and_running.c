@@ -16,11 +16,10 @@ extern s32 ParseRet;
 extern char *ParseArg;              /* the page's HTML */
 #define T0_COUNT (*(volatile u32 *)0x10000000) /* EE timer 0 */
 
-/* BsParseStart: lobby web browser, parse start.
-   Starts reading a web page for the lobby's viewer, unless one is already being read. In: page, the
-   page's text.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* BsParseStart: starts reading a web page for the lobby's viewer, unless one is already being read (Bs: lobby web
+   browser). In: page, the page's text.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D93C0
 void BsParseStart(char *page) {
     if (ParseReq == 0) {
@@ -38,8 +37,8 @@ void BsParseStart(char *page) {
    being read; otherwise the address of the state: 0 or 1 still reading, 2 finished. (3 is also handled but the
    reader never gives it.)
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D9410
 s16 *run_html_parser_slice(u8 inFrame) {
     s32 result;
@@ -50,7 +49,8 @@ s16 *run_html_parser_slice(u8 inFrame) {
         start = T0_COUNT;
         do {
             result = Html_Parse((u8 *)ParseArg, 1, inFrame) & 0xFFFF;
-            /* match: <= 0x40 rather than < 0x41 keeps the compare in $at */
+            /* Keep reading while the page is not finished and under 65 ticks of the timer have passed.
+               match: written <= 0x40, not < 0x41, so the compiler uses the same scratch place ($at) for the test */
         } while ((result == 0 || result == 1) && T0_COUNT >= start && T0_COUNT - start <= 0x40);
         switch (result) {
         case 0:

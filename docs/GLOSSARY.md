@@ -169,7 +169,7 @@ those, the tables only say what the code does.
 | func_, D_ | a function or a piece of data with no name yet; the number is its address, File 1's if shared (Session_SendMessage) |
 | f2_ | File 2's own, where File 1 uses the same name for something else (Enemy_SetAction) |
 | unk | a part of a structure nobody has explained; the number is its position, in hexadecimal (unk54) |
-| jtbl_ | jump table: the list of places a switch statement jumps to (jtbl_00219060) |
+| jtbl_ | jump table: the list of places a switch statement jumps to (jtbl_ and its address) |
 | a hex number | an address, or a position in a structure (test_actor_signed_fcc_equals_zero reads 0xFCC) |
 | tick_ | does one frame's step of something (tick_collection_cursor_blink_countdown) |
 | dispatch_ | picks what to run from the current state, and runs it (dispatch_collection_state) |

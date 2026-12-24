@@ -11,8 +11,8 @@
 
 /* cnLBS_AnswerAdminMessage: tells the lobby server that its notice to the players (server message 0x6706) has been
    received.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070AAD0
 void cnLBS_AnswerAdminMessage(void) {
     SetSendCommand(&send_work, LOBBY_CMD_ADMIN_MESSAGE);
@@ -20,13 +20,13 @@ void cnLBS_AnswerAdminMessage(void) {
     Write_Socket(&send_work);
 }
 
-/* _cnet_RecvFromLbs_AnswerUserSearch: message from the lobby server, answer user search.
-   Takes the lobby server's answer to "find a user" (requests 0x6709 and 0x670A).
-   If the search worked (result 0), it reads how many users were found and then, for each one, the id (8 bytes), the
-   name (16 bytes) and a small block of details, into the list at D_006878A8 (the count goes to D_006878A4). Then it
-   calls the function that was waiting for the answer.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* _cnet_RecvFromLbs_AnswerUserSearch: takes the lobby server's answer to "find a user" (requests 0x6709 and 0x670A)
+   (_cnet_RecvFromLbs: message from the lobby server). If the search worked (result 0), it reads how many users were
+   found and then, for each one, the id (8 bytes), the name (16 bytes) and a small block of details from byte 28
+   (0x1C, leaving 4 bytes free after the name), into the list of results (gUserSearchResults; the count goes to
+   gUserSearchCount). Then it calls the function that was waiting for the answer.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerUserSearch(void) {
     if (CnetSys_w.rres == 0) {
         u8 count;
@@ -34,8 +34,8 @@ void _cnet_RecvFromLbs_AnswerUserSearch(void) {
         u8 *user;
         int r = GetRecvData8(&count, recv_work);
 
-        D_006878A4[0] = count;
-        for (user = D_006878A8, i = 0; i < count; user += CNET_USER_SIZE, i++) {
+        gUserSearchCount[0] = count;
+        for (user = gUserSearchResults, i = 0; i < count; user += CNET_USER_SIZE, i++) {
             r = GetRecvDataOption3(user, 8, r);
             r = GetRecvDataOption3(user + 8, 0x10, r);
             r = GetRecvDataOption3(user + 0x1C, CNET_MINI_SIZE, r);

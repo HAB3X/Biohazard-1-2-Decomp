@@ -5,12 +5,12 @@
    Versions: Japanese. */
 #include "system.h"
 
-/* func_001A0970: notes that the graphics have finished being set up (File 1 calls the same function
-   flInitPhaseFinished). The 2 it stores is the state "set-up done"; the drawing code checks it before drawing.
-   Gs_InitRenderState calls it. The name is its address in File 2's symbol list.
+/* Gs_FinishInitPhaseF2: notes that the graphics have finished being set up: File 2's copy of File 1's
+   flInitPhaseFinished. It stores 2 in the graphics state (bufState), which is "set-up done"; the drawing code checks
+   it before drawing. Gs_InitRenderState calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0018D890
-void func_001A0970(void) {
+void Gs_FinishInitPhaseF2(void) {
     flPs2State.bufState = 2;
 }

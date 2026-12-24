@@ -13639,3 +13639,16 @@ kNineTenths = 0x00239DD4;
 gLowZombieCount = 0x0023BF3C;
 // src: BEHAVIOUR how many of gCrowdFigures are used: crowd_figures_f1.c counts it up to 32
 gCrowdFigureCount = 0x0023BF40;
+gUsbKbRead = 0x003225A0; // guess
+gUsbKbLastRead = 0x003226C0; // guess
+gUsbKbKeys = 0x00322590; // guess
+gUsbKbLayout = 0x0023BCA4; // guess
+gUsbKbReadMode = 0x0023BCA0; // guess
+gLoadingSprite = 0x00216880; // guess
+gLoadingSpriteAgain = 0x002168A0; // guess
+gLogoSprites = 0x00217340; // guess
+kLogFilePath = 0x00223AC0; // guess
+kLogFileHeading = 0x00223AD0; // guess
+gLogNeedsHeading = 0x00239F04; // guess
+gBadLobbyServerCount = 0x0023C1E0; // guess
+gUrlSchemeList = 0x0023B5F8; // guess

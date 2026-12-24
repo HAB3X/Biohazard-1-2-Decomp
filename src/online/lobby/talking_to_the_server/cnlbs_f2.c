@@ -28,7 +28,8 @@ void UserSearch_TakeAnswerF2(void) {
 #pragma readonly_strings on
 
 /* UserSearch_RequestByIdF2: asks the lobby server to find a player by their id (server request 0x6707). In: user_id,
-   the id's text (6 letters are sent). Out: the request's running number, which pairs the answer with it.
+   the id's text: 6 letters are sent (MH2V(6, 0xC) is 6 in this game; the same code built for Monster Hunter 2
+   sends 12). Out: the request's running number, which pairs the answer with it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005A2D50
@@ -58,6 +59,8 @@ void func_00557770(void) {
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetPlazaCountF2(u16 *count) {
+    /* The count kept in the lobby connection's notes (CnetSys_w), at byte 0x488C by File 1's layout (CNET_F1 moves
+       it to File 2's place). */
     *count = CNET_F1(u16, 0x488C);
     return 0;
 }

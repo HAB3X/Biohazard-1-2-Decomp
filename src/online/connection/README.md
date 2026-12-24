@@ -12,8 +12,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Ave_SifBindRpc` | Links the game to the network program ("AVE") on the console's second processor |
-| `Ave_SifCallRpc` | Asks the network program to do one thing and waits for its answer |
+| `Ave_SifBindRpc` | Ave_SifBindRpc: links the game to the network program ("AVE") on the console's second processor (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: ... |
+| `Ave_SifCallRpc` | Ave_SifCallRpc: asks the network program to do one thing and waits for its answer (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: remote call ... |
 | `Ave_SifCallRpcNb` | Ave_SifCallRpcNb: asks the network program to do one thing without waiting for the answer; the game looks for it later |
 
 ### [ave_rpc_receive.c](ave_rpc_receive.c)
@@ -26,15 +26,15 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Ave_SifCallRpcSemaWait` | Waits for a turn with the block of memory the game shares with the network program |
-| `Ave_SifCallRpcSemaSignal` | Gives the turn back, so the next part of the game waiting can go |
-| `Ave_TcpClose` | Asks the network program to close one internet connection |
+| `Ave_SifCallRpcSemaWait` | Ave_SifCallRpcSemaWait: waits for a turn with the block of memory the game shares with the network program (Ave: AVE TCP network module; Sif: processor link ... |
+| `Ave_SifCallRpcSemaSignal` | Ave_SifCallRpcSemaSignal: gives the turn back, so the next part of the game waiting can go (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: remote ... |
+| `Ave_TcpClose` | Ave_TcpClose: asks the network program to close one internet connection (Ave: AVE TCP network module) |
 
 ### [ave_tcp_send.c](ave_tcp_send.c)
 
 | Function | What it does |
 |---|---|
-| `Ave_TcpSend` | Sends a run of bytes over one internet connection |
+| `Ave_TcpSend` | Ave_TcpSend: sends a run of bytes over one internet connection (Ave: AVE TCP network module) |
 
 ### [ave_wrap.c](ave_wrap.c)
 
@@ -134,14 +134,14 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetDnsGetTicket` | Starts looking up a server's internet address from its name (a "DNS" lookup) and gives back a ticket number to ask for the answer with |
-| `CpInetDnsReleaseTicket` | Gives a lookup ticket back when the answer has been read or is no longer wanted |
+| `CpInetDnsGetTicket` | CpInetDnsGetTicket: starts looking up a server's internet address from its name (a "DNS" lookup) and gives back a ticket number to ask for the answer with ... |
+| `CpInetDnsReleaseTicket` | CpInetDnsReleaseTicket: gives a lookup ticket back when the answer has been read or is no longer wanted (CpInet: network layer) |
 
 ### [cpinet_http_tables.c](cpinet_http_tables.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetHttpInitialize` | Gets the web-page part of the network layer ready |
+| `CpInetHttpInitialize` | CpInetHttpInitialize: gets the web-page part of the network layer ready (CpInet: network layer) |
 
 ### [cpinet_layers.c](cpinet_layers.c)
 
@@ -162,29 +162,29 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetNdgIfUp` | Notes that the network cable connection has come up |
+| `CpInetNdgIfUp` | CpInetNdgIfUp: notes that the network cable connection has come up (CpInet: network layer; Ndg: Ethernet (NDG)) |
 
 ### [cpinet_own.c](cpinet_own.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpAbort` | Cuts one internet connection off at once, without the polite goodbye a normal close sends |
-| `CpInetTcpDelete` | Frees an internet connection's slot after it has been closed |
+| `CpInetTcpAbort` | CpInetTcpAbort: cuts one internet connection off at once, without the polite goodbye a normal close sends (CpInet: network layer) |
+| `CpInetTcpDelete` | CpInetTcpDelete: frees an internet connection's slot after it has been closed (CpInet: network layer) |
 | `http_wait_thread` | http_wait_thread: the web page fetcher's short rest between two looks at the network (64 ticks of the alarm clock), so the rest of the game can run |
-| `CpInetHttpSignalThread` | Waits 64 ticks to let the web page fetcher's own job have a turn |
+| `CpInetHttpSignalThread` | CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws), so the web page fetcher's own job gets a turn while this one sleeps ... |
 
 ### [cpinet_sleep.c](cpinet_sleep.c)
 
 | Function | What it does |
 |---|---|
 | `al_cbfunc` | al_cbfunc: the alarm that ends a wait started by CpInetDelayThread, below |
-| `CpInetDelayThread` | Makes the network code wait for a short time without holding the rest of the game up |
+| `CpInetDelayThread` | CpInetDelayThread: makes the network code wait for a short time without holding the rest of the game up (CpInet: network layer) |
 
 ### [cpinet_startup.c](cpinet_startup.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetInitialize` | Gets the network layer ready before the console goes online |
+| `CpInetInitialize` | CpInetInitialize: gets the network layer ready before the console goes online (CpInet: network layer) |
 
 ### [cpinet_tcp_and_ppp.c](cpinet_tcp_and_ppp.c)
 
@@ -201,7 +201,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpClose` | Closes one internet connection |
+| `CpInetTcpClose` | CpInetTcpClose: closes one internet connection (CpInet: network layer) |
 
 ### [cpinet_tcp_receive.c](cpinet_tcp_receive.c)
 
@@ -215,7 +215,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `DeviceModuleInitialize_blocking` | DeviceModuleInitialize_blocking: gets the network devices ready when the online side starts |
 | `CngNetMcsP2PInit` | CngNetMcsP2PInit: gets the link between the players' consoles ready for a new online game: three empty message stores of 8 KB each (received, to send, and ... |
-| `CngSessionStart_online` | Starts the online game's session once the lobby server has put the players together |
+| `CngSessionStart_online` | CngSessionStart_online: starts the online game's session once the lobby server has put the players together (Cng: in-game network library) |
 
 ### [ipstr.c](ipstr.c)
 
@@ -236,10 +236,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `mcsls_syssend_command_drop2` | mcsls_syssend_command_drop2: tells this console's own game that a player has dropped out of the online game |
-| `mcsls_get_error_code` | Gives the number of the error that ended the online game, for the error screen and the game's report to the lobby (record_battle_result) |
-| `mcsls_critical_error` | Records a serious error that ends the online game, such as a broken message |
+| `mcsls_get_error_code` | mcsls_get_error_code: gives the number of the error that ended the online game, for the error screen and the game's report to the lobby (record_battle_result) ... |
+| `mcsls_critical_error` | mcsls_critical_error: records a serious error that ends the online game, such as a broken message (mcsls: keeping online players in step) |
 | `CCnNetMsg_CnShareMSGDAT` | CCnNetMsg_CnShareMSGDAT: copies a message list's 20-byte notes (where it is and how far it has been read), not the messages themselves |
-| `CCnNetMsg_Construct` | Makes a second set of notes for a message list, so a reader can look ahead without moving the original's place |
+| `CCnNetMsg_Construct` | CCnNetMsg_Construct: makes a second set of notes for a message list, so a reader can look ahead without moving the original's place (CCnNetMsg: in-game network ... |
 
 ### [mcs_session_start.c](mcs_session_start.c)
 
@@ -266,9 +266,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `mcsls_set_status` | Moves the online game's session to a new state (connecting, running, error...) and starts that state from its first step with its timers at 0 |
-| `mcsls_set_error` | Records what went wrong with the online game and puts the session in its error state |
-| `mcsls_send_size_get` | Works out how much of the waiting data can be sent to the other players right now |
+| `mcsls_set_status` | mcsls_set_status: moves the online game's session to a new state (connecting, running, error...) and starts that state from its first step: the step, the ... |
+| `mcsls_set_error` | mcsls_set_error: records what went wrong with the online game and puts the session in its error state (mcsls: keeping online players in step) |
+| `mcsls_send_size_get` | mcsls_send_size_get: works out how much of the waiting data can be sent to the other players right now (mcsls: keeping online players in step) |
 
 ### [mcs_session_sync.c](mcs_session_sync.c)
 
@@ -295,27 +295,27 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_Write` | Adds bytes to the end of a network message that is being built |
+| `CngNet_MSG_Write` | CngNet_MSG_Write: adds bytes to the end of a network message that is being built (CngNet: in-game network library) |
 
 ### [message_buffer_big_endian.c](message_buffer_big_endian.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSGBOB_ReadU16` | CngNet_MSGBOB_ReadU16: reads the next two-byte number from a network message |
+| `CngNet_MSGBOB_ReadU16` | CngNet_MSGBOB_ReadU16: reads the next two-byte number from a network message ("BOB": byte order big, the network's order) |
 
 ### [message_buffer_float.c](message_buffer_float.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_WriteFloat32` | Adds a number with a decimal point (a "float", four bytes) to a network message being built |
-| `CngNet_MSG_ReadFloat32` | Reads the next number with a decimal point (four bytes) from a network message |
+| `CngNet_MSG_WriteFloat32` | CngNet_MSG_WriteFloat32: adds a number with a decimal point (a "float", four bytes) to a network message being built (CngNet: in-game network library) |
+| `CngNet_MSG_ReadFloat32` | CngNet_MSG_ReadFloat32: reads the next number with a decimal point (four bytes) from a network message (CngNet: in-game network library) |
 
 ### [message_buffer_read_write.c](message_buffer_read_write.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_Read` | Reads the next bytes from a network message |
-| `CngNet_MSG_ReadTop` | Goes back to the start of a network message, so it can be read again from the beginning |
+| `CngNet_MSG_Read` | CngNet_MSG_Read: reads the next bytes from a network message (CngNet: in-game network library) |
+| `CngNet_MSG_ReadTop` | CngNet_MSG_ReadTop: goes back to the start of a network message, so it can be read again from the beginning (CngNet: in-game network library) |
 | `CngNet_MSG_WriteU8` | CngNet_MSG_WriteU8: adds a one-byte number to a network message being built |
 | `CngNet_MSG_ReadU8` | CngNet_MSG_ReadU8: reads the next one-byte number from a network message |
 | `CngNet_MSG_ReadU32` | CngNet_MSG_ReadU32: reads the next four-byte number from a network message, bytes in the PlayStation 2's own order |
@@ -397,7 +397,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `sceNetGlueHtons` | sceNetGlueHtons: turns a two-byte number round for the network, which sends the high byte first where the PlayStation 2 keeps the low byte first (the ... |
+| `sceNetGlueHtons` | sceNetGlueHtons: turns a two-byte number round for the network (the internet's standard "htons") |
 | `sceNetGlueInetAton` | sceNetGlueInetAton: turns an internet address written as text ("192.168.0.1") into the four-byte number the network code uses (the internet's standard ... |
 
 ### [net_sockets_bsd.c](net_sockets_bsd.c)
@@ -456,13 +456,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `DeviceUpdateStatus` | DeviceUpdateStatus: looks again at which USB network devices are plugged in, in case the player has plugged one in or pulled one out |
 | `bind_rpc_blocking` | bind_rpc_blocking: links the game to a helper program on the console's second processor, trying again and again until that program is there |
-| `rpc_initialize` | Gets the network layer ready (CpInetInitialize) |
+| `rpc_initialize` | rpc_initialize: gets the network layer ready (CpInetInitialize), which talks to the network helper program by remote calls (RPC: asking a program on the ... |
 
 ### [netdev_search_module.c](netdev_search_module.c)
 
 | Function | What it does |
 |---|---|
-| `search_sif_call_rpc` | Sends a command to the small program on the console's second processor that looks for USB network devices |
+| `search_sif_call_rpc` | search_sif_call_rpc: sends a command to the small program on the console's second processor that looks for USB network devices (sif: processor link (SIF); rpc: ... |
 | `set_device_no` | set_device_no: works out what a plugged-in USB network device is |
 
 ### [netppp.c](netppp.c)
@@ -475,7 +475,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpConnected` | Says whether the console is connected to the network right now |
+| `CpInetTcpConnected` | CpInetTcpConnected: says whether the console is connected to the network right now (CpInet: network layer) |
 
 ### [network_modules.c](network_modules.c)
 
@@ -491,7 +491,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flush_dma_and_frames` | Lets the graphics hardware finish and then forgets every picture in video memory |
+| `flush_dma_and_frames` | flush_dma_and_frames: lets the graphics hardware finish and then forgets every picture in video memory (dma: DMA copy) |
 
 ### [online_library_address.c](online_library_address.c)
 
@@ -507,17 +507,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CnInetNetworkInitialize_online` | Switches the game's online library on, as play goes online |
+| `CnInetNetworkInitialize_online` | CnInetNetworkInitialize_online: switches the game's online library on, as play goes online (CnInet: in-game network) |
 
 ### [online_library_start_stop.c](online_library_start_stop.c)
 
 | Function | What it does |
 |---|---|
-| `CnInetNetworkCleanup_online` | Switches the game's online library off, as play leaves online |
-| `CnInetNetworkStatusCheck` | Asks how the online connection is doing |
-| `CngNet_MSG_Init` | Gets a network message ready: points it at the memory it will be built in and empties it |
-| `CngNet_MSG_Clear` | Empties a network message: nothing written, nothing read |
-| `CngNet_MSG_GetReadSize` | Says how many bytes of a network message have been written but not yet read |
+| `CnInetNetworkCleanup_online` | CnInetNetworkCleanup_online: switches the game's online library off, as play leaves online (CnInet: in-game network) |
+| `CnInetNetworkStatusCheck` | CnInetNetworkStatusCheck: asks how the online connection is doing (CnInet: in-game network) |
+| `CngNet_MSG_Init` | CngNet_MSG_Init: gets a network message ready: points it at the memory it will be built in and empties it (CngNet: in-game network library) |
+| `CngNet_MSG_Clear` | CngNet_MSG_Clear: empties a network message: nothing written, nothing read (CngNet: in-game network library) |
+| `CngNet_MSG_GetReadSize` | CngNet_MSG_GetReadSize: says how many bytes of a network message have been written but not yet read (CngNet: in-game network library) |
 
 ### [p2p_poll_f2.c](p2p_poll_f2.c)
 
@@ -567,18 +567,18 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `CngNetAQSendBuffReset` | CngNetAQSendBuffReset: empties the store of data waiting to be sent to the other players, ready for the next frame's data |
-| `CngNetAQSessionInit_online` | Starts the online game's session (CngSessionStart_online) |
-| `CngNetAQSessionExit` | Leaves the session (CngExitSession, which does nothing in File 1) |
-| `CngNetAQSessionExit_online` | Leaves the online session and switches the online library off |
-| `CngNetAQSessionWait` | Says whether the online game's session is up and running |
-| `CngNetAQSessionCheck` | The same question as CngNetAQSessionWait, under another name |
-| `CngNetAQPoll` | Does one frame's work of the online game's session and counts the frame |
+| `CngNetAQSessionInit_online` | CngNetAQSessionInit_online: starts the online game's session, the link between the players' consoles (Cng: in-game network library; AQ: online packet queue) |
+| `CngNetAQSessionExit` | CngNetAQSessionExit: leaves the game's session (Cng: in-game network library; AQ: online packet queue) |
+| `CngNetAQSessionExit_online` | CngNetAQSessionExit_online: leaves the online game's session and switches off the code that runs it (Cng: in-game network library; AQ: online packet queue) |
+| `CngNetAQSessionWait` | CngNetAQSessionWait: asks whether the online game's session is up and running; it does not wait, despite its name (Cng: in-game network library; AQ: online ... |
+| `CngNetAQSessionCheck` | CngNetAQSessionCheck: asks the same question as CngNetAQSessionWait (is the session running?) and gives the same answer (Cng: in-game network library; AQ: ... |
+| `CngNetAQPoll` | Does one frame's work of the online game's session, and adds one to the count of frames since our data last went out (dropPolls) |
 
 ### [packet_queue_swap.c](packet_queue_swap.c)
 
 | Function | What it does |
 |---|---|
-| `AQSwap` | Swaps two entries of the list of network packets waiting to be sent |
+| `AQSwap` | AQSwap: swaps two entries of the list of network packets waiting to be sent (AQ: online packet queue) |
 
 ### [saved_options_copy_f2.c](saved_options_copy_f2.c)
 
@@ -594,8 +594,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngExitSession` | Does nothing |
-| `CngExitSession_online` | Switches the game's online library off as play leaves online |
+| `CngExitSession` | CngExitSession: does nothing (Cng: in-game network library) |
+| `CngExitSession_online` | CngExitSession_online: switches the game's online library off as play leaves online (Cng: in-game network library) |
 | `CngNetMcsP2PPoll` | CngNetMcsP2PPoll: keeps an online game's link between the players' consoles going, once a frame |
 
 ### [session_getters.c](session_getters.c)
@@ -666,8 +666,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngGetTrafficLevel` | Says whether the online game can send more data right now |
-| `CngSendMsg` | Puts a message in the line of data waiting to be sent to the other players |
+| `CngGetTrafficLevel` | CngGetTrafficLevel: says whether the online game can send more data right now (Cng: in-game network library) |
+| `CngSendMsg` | CngSendMsg: puts a message in the line of data waiting to be sent to the other players (Cng: in-game network library) |
 | `CngRecvMsg` | CngRecvMsg: takes the next message that has arrived from the other players |
 
 Made by `tools/signs.py`.

@@ -40,14 +40,15 @@ s32 Movie_GetState(void);
    What the player sees: a short movie plays behind the screen, then the character pictures to choose from. When the
    game runs it: once a frame while the screen is up. Each frame it first copies the controller's buttons into the
    screen's notes. The steps (w->state):
-     0  start the background movie and allow 150 frames (0x96) for it (1 frame if a developer switch is on)
+     0  start the background movie and allow 150 frames (0x96) for it; with a developer switch on (number 14), the
+        movie is not started and 1 frame is allowed
      1  wait until the movie is going or the time is up; then start the screen's music (tune 0x45)
      2  the choosing itself (CharSelect_RunChoice)
      3  finished
    Out: 0 while the screen is up; at step 3, -1 when the player backed out and 1 when a character was chosen.
 
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 CharSelect_Step(void) {
     NetSelectWork *w;
 

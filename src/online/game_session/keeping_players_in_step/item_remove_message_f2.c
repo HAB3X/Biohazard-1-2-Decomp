@@ -21,15 +21,17 @@ typedef struct {
 } ItemJob;
 void Job_Clear(void *j);
 
-/* func_006E71D0: a small job that takes an item away from a player and marks an event as having happened (for
-   example, a key used on a door: the key goes and the door counts as unlocked). In: job, the job's notes: which
-   player, which item, and the number of the event flag to set. The job then ends. The name is its address.
+/* ItemJob_TakeItemAndSetFlag: a small job (one of the game's short tasks, run once and then cleared) that takes an
+   item away from a player and switches on one of the level's event marks (gWorldState.flags, a long row of on/off
+   marks, 32 to each number). In: job, the job's notes: which player, which item, and the number of the mark. The job
+   then ends.
    Games: File 2 only.
    Versions: Japanese. */
-void func_006E71D0(ItemJob *job) {
+void ItemJob_TakeItemAndSetFlag(ItemJob *job) {
     u32 id;
 
     Char_ConsumeItemById(&gPlayers[job->player], job->item);
+    /* Mark number id: number id / 32 of the row (id >> 5), bit id % 32 within it (id & 0x1F). */
     id = job->flagBit;
     gWorldState.flags[id >> 5] |= 1 << (id & 0x1F);
     Job_Clear(job);

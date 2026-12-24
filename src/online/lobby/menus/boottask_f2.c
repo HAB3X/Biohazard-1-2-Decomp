@@ -59,10 +59,11 @@ void NetTask_ConnectAndRun(Task *t) {
 
 /* BootTask_Connect: gets the lobby going after the network settings are chosen.
 
-   In: t, the task; its `sub` is the part reached. Part 0 sets the scenario to "none" and carries straight on. Part 1
+   In: t, the task; its sub is the part reached. Part 0 sets the scenario to "none" and carries straight on. Part 1
+   names the job to run when the task ends (Lobby_ClearFrameCallbacksF2, which stops the lobby's every-frame jobs),
    loads the lobby's letters, sets the network's mode (the first time only), opens the lobby's file of pictures and
-   sounds, and leaves any earlier online session. Part 2 waits until the old connection is closed, keeps the result,
-   sets the lobby's screens up and moves the task to its next step.
+   sounds, and leaves any earlier online session. Part 2 waits until the old connection is closed, then moves the
+   task to its next step, stores two values for the network screens and sets the lobby's screens up.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -70,6 +71,7 @@ void BootTask_Connect(Task *t) {
     s32 r;
 
     switch (t->sub) {
+    /* Part 0: no scenario chosen yet. */
     case 0:
         t->sub++;
         gOptionsScenario[0] = 0xFFFF;
@@ -77,6 +79,7 @@ void BootTask_Connect(Task *t) {
     case 1:
         set_callback_slot_cleanup(4, Lobby_ClearFrameCallbacksF2);
         load_font_and_start_text_list(7);
+        /* D_0023C270: the "network mode set" mark (network_front_end.c tests it too). */
         if (D_0023C270 == 0) {
             configure_network_backend();
             D_0023C270 = 1;
@@ -89,6 +92,8 @@ void BootTask_Connect(Task *t) {
         if ((r = close_lobby_socket()) != 0) {
             t->step++;
             t->sub = 0;
+            /* 100 into D_0031F866 (a count the connecting screen raises by 2 each frame a button is held; what 100
+               starts is not known yet), and the closing's answer into D_0031F868. */
             D_0031F866[0] = 0x64;
             D_0031F868[0] = r;
             FrontEnd_Setup();

@@ -22,8 +22,8 @@ void AccountPage_Start(void);
 extern s32 D_0023C1E4;
 extern s8 D_0062E6C8[], D_0062E6C9[], D_0062E6CA[], D_0062E6CB[];
 extern void *D_005DDD1C[];
-extern u8 D_0023C200[8], D_008B8F00[], gLobbyRecord[];
-extern s8 D_0023C1E0;
+extern u8 D_0023C200[8], gBadLobbyServers[], gLobbyRecord[];
+extern s8 gBadLobbyServerCount;
 #define NULL 0
 extern u8 D_006A7D50[], gAccountScreensState[];
 extern s8 gLobbyScreen[];
@@ -263,10 +263,10 @@ typedef struct {
 } NetAccount;
 extern NetAccount D_008B8FD0[];
 extern u8 D_008B90A6[];
-/* Takes the account D_008B90A4 picks: 0 when it is unused or (with D_008B90A6) already in the list at D_008B8F00, else
-   copies it (to D_008B8EE0) and its settings (to D_008B90AC) and returns 1. */
+/* Takes the account D_008B90A4 picks: 0 when it is unused or (with D_008B90A6) already in the list at gBadLobbyServers,
+   else copies it (to gChosenAccount) and its settings (to D_008B90AC) and returns 1. */
 extern u8 gAccountCount;
-extern u8 D_008B8EE0[], D_008B90A4[];
+extern u8 gChosenAccount[], D_008B90A4[];
 extern char gAccountTexts[];
 extern u8 gAccountList[];
 s32 strncmp(const char *, const char *, u32);
@@ -292,7 +292,7 @@ u32 strlen(const char *);
 extern u8 gBrowserTopMode;
 extern s8 D_0023C1E8;
 extern struct BrowserState *gBrowserState;
-extern char D_008B5BCC[], D_005FA930[], gBrowserStartUrl[], D_008B5CCD[];
+extern char gSignInUrl[], D_005FA930[], gBrowserStartUrl[], D_008B5CCD[];
 extern s32 gOptionsWorkMemory[];
 void InetDisconnect_Start(void);
 void AccountScreens_Restart(void);

@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern char *D_005EBE50[]; /* the names of the tags */
+extern char *gMessageTagNames[]; /* the names of the tags */
 
 #endif

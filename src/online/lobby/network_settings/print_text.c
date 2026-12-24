@@ -23,6 +23,7 @@ void yn_printf(s32 x, s32 y, char *s) {
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void yn_set_pal(u32 color) {
+    /* Colour set 0 of the font (its plain one), then the colour itself. */
     set_second_font_clut(0);
     set_second_font_color(color);
 }

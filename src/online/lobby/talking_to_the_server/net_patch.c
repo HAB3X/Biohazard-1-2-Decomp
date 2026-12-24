@@ -8,7 +8,8 @@
 
 /* _cnet_RecvFromLbs_ReqestPatchLineCheck: answers the lobby server's line test during log-in (server request
    0x6124). The server sends a two-byte number and the game sends the same number straight back, which shows the line
-   works. Nothing is done unless the first fast-transfer slot is in use.
+   works. Nothing is done unless the first of the lobby connection's background jobs (burst job 0, the
+   log-in's) is running.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x0070AE50

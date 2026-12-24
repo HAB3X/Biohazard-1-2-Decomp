@@ -9,20 +9,24 @@
 struct sceHTTPClient *sceHTTPCreate(void);
 
 /* http_test_02: step 2 of fetching a web page for the lobby: makes the "client", the object Sony's web library does
-   a fetch with. In: http, the fetch's notes. If the fetch was called off, it ends at once (going to step 0x11, the
-   tidy-up). If the client cannot be made, it ends with an error. Otherwise the fetch goes on to step 3.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   a fetch with. The name is Monster Hunter's: an ordinary step, not a test. In: http, the fetch's notes. If the fetch
+   was called off, it ends at once with error 17 (0x11, "called off"); if the client cannot be made, it ends with
+   error 2. Either way CP_HTTP_END notes the error, that it came at stage 1, and sends the fetch to step 11 (0xB),
+   where a failed fetch ends. Otherwise the fetch goes on to step 3.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D9C70
 void http_test_02(CpHttp *http) {
     struct sceHTTPClient *client;
 
+    /* Called off: error 17, stage 1, on to step 11. */
     if (http->abort != 0) {
         CP_HTTP_END(http, 0x11, 1, 0xB);
         return;
     }
     client = sceHTTPCreate();
     http->client = client;
+    /* No client: error 2, stage 1, on to step 11. Else on to the next step, from its start. */
     if (client == 0) {
         CP_HTTP_END(http, 2, 1, 0xB);
         return;

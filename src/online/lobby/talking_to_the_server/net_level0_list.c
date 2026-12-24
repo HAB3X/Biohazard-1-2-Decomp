@@ -13,21 +13,20 @@
 
 /* __cnet_Recv_ByteByte: reads two one-byte numbers from the message just received from the lobby server. In: first
    and second, where to put them. Out: the place in the message after them.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070BFF0
 // src: MH1-SYM lobby 0x005ADD90
 u8 *__cnet_Recv_ByteByte(void *first, void *second) {
     return LobbyMsg_GetU8(second, LobbyMsg_GetU8(first, gLobbyRecvData));
 }
 
-/* cnLBS_Read_PlazaCount: lobby server request, read plaza count.
-   Asks the lobby server how many "plazas" (the lobby's top-level areas) there are (server
-   request 0x6203). The answer comes later, so the request takes one of the "waiting for the server" slots. In:
-   onReply, the function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and
-   nothing was sent.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* cnLBS_Read_PlazaCount: asks the lobby server how many "plazas" (the lobby's top-level areas) there are (server
+   request 0x6203) (cnLBS: lobby server request). The answer comes later, so the request takes one of the "waiting for
+   the server" slots. In: onReply, the function to call when the server answers. Out: the slot's number, or -1 when
+   every slot is taken and nothing was sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070B7C0 (same shape as LobbyReq_Level0Count)
 s32 cnLBS_Read_PlazaCount(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
@@ -40,14 +39,13 @@ s32 cnLBS_Read_PlazaCount(void (*onReply)(NetMsg, NetMsg *)) {
     return -1;
 }
 
-/* LobbyReq_Level0Kind: lobby request, level 0 kind.
-   Asks the lobby server for the name of one plaza. In: id, the plaza's number; onReply, the
-   function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and nothing was
-   sent.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* LobbyReq_PlazaName: asks the lobby server for the name of one plaza (the top level of the lobby: Req, request). In:
+   id, the plaza's number; onReply, the function to call when the server answers. Out: the slot's number, or -1 when
+   every slot is taken and nothing was sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070C0F0
-s32 LobbyReq_Level0Kind(u16 id, void (*onReply)(NetMsg, NetMsg *)) {
+s32 LobbyReq_PlazaName(u16 id, void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
 
     i = __cnetSub_Set_BgProcess(1, NULL, onReply);

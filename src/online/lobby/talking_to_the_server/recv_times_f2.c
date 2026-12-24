@@ -9,13 +9,13 @@
 
 u8 *GetRecvData32(u32 *, u8 *);
 
-/* _cnet_RecvFromLbs_AnswerTimeLimits: message from the lobby server, answer time limits.
-   Takes two time limits the lobby server sends.
+/* _cnet_RecvFromLbs_AnswerTimeLimits: takes two time limits the lobby server sends (_cnet_RecvFromLbs: message from the
+   lobby server).
 
    The limits say how long the game puts up with a stalled connection before it ends the online game. The server
-   sends each in sixtieths of a second. The first is kept (D_0024955C) as seconds times 30; the second (D_00249558)
-   in seconds. A limit of 0 leaves the old value. Nothing is read unless two lobby marks allow it (D_0064C4E8 not 0
-   and D_0064C69C 0; what they stand for is not known yet).
+   sends each in sixtieths of a second. The first is kept in frames of the game (gStallLimitFrames: seconds times 30);
+   the second in seconds (gStallLimitSeconds). A limit of 0 leaves the old value. Nothing is read unless two lobby marks
+   allow it (D_0064C4E8 not 0 and D_0064C69C 0; what they stand for is not known yet).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -26,10 +26,10 @@ void _cnet_RecvFromLbs_AnswerTimeLimits(void) {
     if (D_0064C4E8[0] != 0 && D_0064C69C[0] == 0) {
         GetRecvData32(&second, GetRecvData32(&first, recv_work));
         if (first != 0) {
-            D_0024955C = first / 60 * 30;
+            gStallLimitFrames = first / 60 * 30;
         }
         if (second != 0) {
-            D_00249558 = second / 60;
+            gStallLimitSeconds = second / 60;
         }
     }
 }

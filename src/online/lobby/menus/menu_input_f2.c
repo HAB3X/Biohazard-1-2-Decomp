@@ -11,7 +11,8 @@
 /* test_requested_held_menu_input_mask: says whether a menu button is being held, on the controller or on a USB
    keyboard.
 
-   In: mask, the button or buttons asked about (the game's button bits). Out: 1 when one of them is held on the
+   In: mask, the button or buttons asked about (each button is one bit, a power of two, of the number; they add up,
+   so 0x30 is confirm 0x20 plus cancel 0x10). Out: 1 when one of them is held on the
    controller, or when the keyboard key that stands for the button is down; else 0. The keys: Return for confirm
    (0x20), Escape for cancel (0x10), the arrow keys for the directions (left 0x4, right 0x8, up 0x1, down 0x2, and
    the same from the stick), and Page Down (0x800), Page Up (0x400), End (0x80), Home (0x40), F1 (0x8000) and F2
@@ -24,55 +25,58 @@
    Games: File 2 only.
    Versions: Japanese. */
 s32 test_requested_held_menu_input_mask(s32 mask) {
+    /* Held on the controller (gNetPad, this frame's held buttons). */
     if (gNetPad[0] & mask) {
         return 1;
     }
+    /* Else the keyboard: the key for the first button asked about (gNetUsbKey, the key down this frame). The
+       numbers are the keys' USB numbers (include/capcom/kbd.h names them: USB_KEY_ENTER is 0x28). */
     if (mask & 0x20) {
-        if (gNetUsbKey[0] == 0x28) {
+        if (gNetUsbKey[0] == 0x28) {  /* Return key */
             return 1;
         }
     } else if (mask & 0x10) {
-        if (gNetUsbKey[0] == 0x29) {
+        if (gNetUsbKey[0] == 0x29) {  /* Escape key */
             return 1;
         }
     } else if (mask & 0x40004) {
-        if (gNetUsbKey[0] == 0x50) {
+        if (gNetUsbKey[0] == 0x50) {  /* the left arrow key */
             return 1;
         }
     } else if (mask & 0x80008) {
-        if (gNetUsbKey[0] == 0x4F) {
+        if (gNetUsbKey[0] == 0x4F) {  /* the right arrow key */
             return 1;
         }
     } else if (mask & 0x10001) {
-        if (gNetUsbKey[0] == 0x52) {
+        if (gNetUsbKey[0] == 0x52) {  /* the up arrow key */
             return 1;
         }
     } else if (mask & 0x20002) {
-        if (gNetUsbKey[0] == 0x51) {
+        if (gNetUsbKey[0] == 0x51) {  /* the down arrow key */
             return 1;
         }
     } else if (mask & 0x800) {
-        if (gNetUsbKey[0] == 0x4E) {
+        if (gNetUsbKey[0] == 0x4E) {  /* Page Down key */
             return 1;
         }
     } else if (mask & 0x400) {
-        if (gNetUsbKey[0] == 0x4B) {
+        if (gNetUsbKey[0] == 0x4B) {  /* Page Up key */
             return 1;
         }
     } else if (mask & 0x80) {
-        if (gNetUsbKey[0] == 0x4D) {
+        if (gNetUsbKey[0] == 0x4D) {  /* End key */
             return 1;
         }
     } else if (mask & 0x40) {
-        if (gNetUsbKey[0] == 0x4A) {
+        if (gNetUsbKey[0] == 0x4A) {  /* Home key */
             return 1;
         }
     } else if (mask & 0x8000) {
-        if (gNetUsbKey[0] == 0x3A) {
+        if (gNetUsbKey[0] == 0x3A) {  /* F1 key */
             return 1;
         }
     } else if (mask & 0x100) {
-        if (gNetUsbKey[0] == 0x3B) {
+        if (gNetUsbKey[0] == 0x3B) {  /* F2 key */
             return 1;
         }
     }

@@ -16,13 +16,14 @@
 
 void cnLBS_Read_RoomMemberList(u8, void (*)());
 void Lobby_AskRoomTimeLeft(u16, void (*)());
-void LobbyReq_Level2Name(u16, void (*)());
+void LobbyReq_RoomPlayers(u16, void (*)());
 void cnLBS_Read_MatchEntryJoinUser(u16, void (*)());
 void cnLBS_Read_RoomJoinInfo(u16, void (*)());
 
 /* Enters the room screen (screen 4) and asks the server for the chosen room's members, its name and three more
    lists.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_EnterScreen(void) {
     s32 id;
 
@@ -43,14 +44,15 @@ void Room_EnterScreen(void) {
     D_0062EB7F[0] = 0;
     id = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(id, handle_room_member_slots_answer);
-    LobbyReq_Level2Name(id, handle_room_user_count_answer);
+    LobbyReq_RoomPlayers(id, handle_room_user_count_answer);
     Lobby_AskRoomTimeLeft(id, func_005B3DB0);
     cnLBS_Read_MatchEntryJoinUser(id, handle_match_entry_answer);
     cnLBS_Read_RoomJoinInfo(id, handle_room_join_info_answer);
 }
 
 /* Moves to screen part 2 and asks for the room's lists: members, name and two more.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Room_RequestLists(void) {
     s32 id;
 
@@ -69,7 +71,7 @@ void Room_RequestLists(void) {
     D_0062EB7F[0] = 0;
     id = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(id, RoomMembers_TakeAllRooms);
-    LobbyReq_Level2Name(id, RoomMembers_TakeAnswer);
+    LobbyReq_RoomPlayers(id, RoomMembers_TakeAnswer);
     Lobby_AskRoomTimeLeft(id, handle_room_count_answer);
     cnLBS_Read_MatchEntryJoinUser(id, MatchEntry_TakeJoinAnswer);
 }
@@ -77,7 +79,8 @@ void Room_RequestLists(void) {
 /* Picks the room to enter by itself: a waiting room (state 3) with the chosen scenario's bits whose mark (attribute
    bit 16 or 17) fits options byte 0x11, and where none of the members' 4-bit values in the attribute's low 12 bits
    equals the work's unkC; else an open room (state 1). After a set number of frames without either, gives up.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void QuickEntry_PickRoom(NetFrontWork *w) {
     s32 i;
     s32 j;
@@ -152,7 +155,8 @@ typedef struct {
 } SavedMemberMenu;
 
 /* The delete question of the friend list: asks, removes the friend, saves, and moves the cursor back.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
     s32 r;
     s32 pos;

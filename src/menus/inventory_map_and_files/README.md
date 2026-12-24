@@ -399,7 +399,7 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 | Function | What it does |
 |---|---|
 | `draw_menu_border` | draw_menu_border: draws the black frame round the in-game menu: four solid black bars 16 dots thick along the top, bottom, left and right of the 640 by 448 ... |
-| `show_item_use_message` | show_item_use_message: after an item has been given to or used on someone, shows a line such as "&lt;name> ..." centred near the bottom of the screen |
+| `show_item_use_message` | show_item_use_message: after an item has been given to or used on someone, shows a line with that character's name followed by one of two of the menu's help ... |
 
 ### [menu_setup_and_item_actions.c](menu_setup_and_item_actions.c)
 

@@ -12,22 +12,21 @@
 #include "netwk_browser.h"
 #include "clearing_and_stopping_decls.h"
 
-/* BsParseInitialize: lobby web browser, parse initialize.
-   Gets the web page reader ready for a new page. The lobby's screens are small web pages; the
-   reader works through a page a little each frame. This clears what it was asked to do and what it found last time.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* BsParseInitialize: gets the web page reader ready for a new page (Bs: lobby web browser). The lobby's screens are
+   small web pages; the reader works through a page a little each frame. This clears what it was asked to do and what it
+   found last time.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D93A0
 void BsParseInitialize(void) {
     ParseReq = 0;
     memset(ParseCk_ret, 0, 4);
 }
 
-/* BsParseCancel: lobby web browser, parse cancel.
-   Stops the web page reader part-way through a page (the player left the page before it finished
-   loading).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* BsParseCancel: stops the web page reader part-way through a page (the player left the page before it finished
+   loading) (Bs: lobby web browser).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsParseCancel(void) {
     ParseReq = 0;
 }

@@ -20,8 +20,8 @@
 
 
 /* wait_for_cancel_then_quit_one: a step of closing the lobby's web page viewer. Each frame it keeps the page on
-   screen and waits until the pictures still being fetched have stopped; then it closes the viewer, noting the way it
-   ended as 1.
+   screen and waits until the fetches of pictures, which the page's OK link called off (To_ReqCancelWait), have
+   stopped; then it closes the viewer, noting the way it ended as 1 (bs_end_type 1: closed with OK).
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005F3BF0
@@ -38,7 +38,8 @@ void wait_for_cancel_then_quit_one(void) {
     }
 }
 
-/* wait_for_cancel_then_quit_two: the same step, noting the way it ended as 2.
+/* wait_for_cancel_then_quit_two: the same step after the page's cancel link, noting the way it ended as 2
+   (closed with cancel).
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005F3C60

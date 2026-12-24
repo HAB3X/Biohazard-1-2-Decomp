@@ -16,16 +16,18 @@
 #include "capcom/browser.h"
 
 /* Forgets which accounts have been tried already: clears the list and its count.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void cnLbc_Init_NgServerId(void) {
-    memset(D_008B8F00, 0, 0xC8);
-    D_0023C1E0 = 0;
+    memset(gBadLobbyServers, 0, 0xC8);
+    gBadLobbyServerCount = 0;
     gLobbyRecord[6] = 0;
 }
 
 /* Builds the list of up to ten accounts. Kind 0 reads them from the account records with their total, used and
    remaining amounts and sorts them by what is left, most first; kind 1 moves the current account to the front.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountList_Build(s32 which) {
     NetAccount buf[10];
     s32 total[10];
@@ -83,7 +85,7 @@ void AccountList_Build(s32 which) {
         n = 0;
         for (i = 0; i < gAccountCount; i++) {
             cur = &D_008B8FD0[i];
-            if (strncmp((char *)D_008B8EE0, cur->name, 0xC) == 0) {
+            if (strncmp((char *)gChosenAccount, cur->name, 0xC) == 0) {
                 memcpy(buf, cur, sizeof(NetAccount));
                 n = 1;
                 break;
@@ -91,7 +93,7 @@ void AccountList_Build(s32 which) {
         }
         for (i = 0; i < gAccountCount; i++) {
             cur = &D_008B8FD0[i];
-            if (strncmp((char *)D_008B8EE0, cur->name, 0xC) != 0) {
+            if (strncmp((char *)gChosenAccount, cur->name, 0xC) != 0) {
                 memcpy(&buf[n], cur, sizeof(NetAccount));
                 n++;
             }
@@ -102,19 +104,20 @@ void AccountList_Build(s32 which) {
 
 /* Makes the account chosen in the list the current one and returns 1. Returns 0 when its total is zero or, with the
    already-tried check on, when the account has been tried before.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 AccountList_ChooseCurrent(void) {
     s32 i;
 
     if (D_008B8FD0[D_008B90A4[0]].unk10 != 0) {
         if (D_008B90A6[0] != 0) {
-            for (i = 0; i < (u8)D_0023C1E0; i++) {
-                if (strncmp(((NetAccount *)D_008B8F00)[i].name, D_008B8FD0[D_008B90A4[0]].name, 0xC) == 0) {
+            for (i = 0; i < (u8)gBadLobbyServerCount; i++) {
+                if (strncmp(((NetAccount *)gBadLobbyServers)[i].name, D_008B8FD0[D_008B90A4[0]].name, 0xC) == 0) {
                     return 0;
                 }
             }
         }
-        memcpy(D_008B8EE0, &D_008B8FD0[D_008B90A4[0]], sizeof(NetAccount));
+        memcpy(gChosenAccount, &D_008B8FD0[D_008B90A4[0]], sizeof(NetAccount));
         memcpy(D_008B90AC, gAccountList + D_008B90A4[0] * 0x104 + 0xD, 0x40);
         return 1;
     }
@@ -122,14 +125,16 @@ s32 AccountList_ChooseCurrent(void) {
 }
 
 /* Starts the account screens again from their first state.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_Restart(void) {
     memset(gAccountScreensState, 0, 0xC);
     gLobbyScreen[0] = 7;
 }
 
 /* Starts the account screens again at their second state.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void arm_screen_state1_mode7(void) {
     memset(gAccountScreensState, 0, 0xC);
     gAccountScreensState[0] = 1;
@@ -137,7 +142,8 @@ void arm_screen_state1_mode7(void) {
 }
 
 /* Starts the account web page in its second mode.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountPage_StartSecondMode(void) {
     AccountPage_Start();
     gBrowserKeepAccount = 2;
@@ -146,7 +152,8 @@ void AccountPage_StartSecondMode(void) {
 /* Sets the screen's state to 5 and stores a value for it.
    match: static. The compiler knows which registers a static function of the same file changes, and its callers
    (MailScreen_NextAccount, AccountScreens_RunMenu) keep v0 free around the call only then.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static void set_substate5_with_val(u8 *o, s32 v) {
     o[0] = 5;
     o[1] = 0;
@@ -160,7 +167,8 @@ s32 run_account_menu_step(s8 *);
 
 /* First state of the account screens. By why the screen was opened (and what the last account page returned) it builds
    the account list, picks the account, opens the account menu or starts the account web page.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_FirstState(u8 *state) {
     u8 why = gLobbyEntryKind[0];
 
@@ -218,7 +226,8 @@ void AccountScreens_FirstState(u8 *state) {
 
 /* Moves the mail screen on to the next stored account, by why the screen opened: tries the next account, opens the
    account menu when there is a choice, or ends the screen when none is left.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void MailScreen_NextAccount(s8 *state) {
     u8 why = gLobbyEntryKind[0];
 
@@ -265,7 +274,8 @@ void MailScreen_NextAccount(s8 *state) {
 
 /* Moves the account screens to their next state and starts a wait: 5 minutes of frames in File 1, a stored length in
    File 2.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_NextAndWait(s8 *arg0) {
     *arg0 += 1;
 #ifdef VERSION_F2
@@ -278,14 +288,15 @@ void AccountScreens_NextAndWait(s8 *arg0) {
 #define ACCOUNT_IDLE_FRAMES 18000   /* File 1: 10 minutes at 30 a second; any pad input starts the count again */
 #define ACCOUNT_IDLE_COUNTED BY_GAME(1, D_0062E348[0] != 0)  /* File 2 counts only while this is set */
 #define ACCOUNT_ENTRY_SIZE 0x104    /* one entry of the list at gAccountList */
-#define ACCOUNT_NAME_SIZE 20        /* the entry's name, copied to D_008B8EE0 */
+#define ACCOUNT_NAME_SIZE 20        /* the entry's name, copied to gChosenAccount */
 #define ACCOUNT_TEXT_SIZE 64        /* the entry's text, which starts 13 bytes in, copied to D_008B90AC */
 
 /* Account screens, state 3: runs the account menu. Sends the screen to state 5 with reason 0 when the network reports
    a problem, and with reason 1 when the idle count runs out (any pad input starts it again; File 2 takes its length
    from D_0062E34C and counts only while D_0062E348 is set). A pick copies that account's name and text out, starts
    the lobby over (Lobby_StartOver) and fades out; result -2 goes on to state 4.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_RunMenu(s8 *state) {
     s32 r;
     char *e;
@@ -309,7 +320,7 @@ void AccountScreens_RunMenu(s8 *state) {
 #else
         e = (char *)gAccountList + D_006A7CD0[gLobbySelection[0].unk6][1] * ACCOUNT_ENTRY_SIZE;
 #endif
-        memcpy(D_008B8EE0, e, ACCOUNT_NAME_SIZE);
+        memcpy(gChosenAccount, e, ACCOUNT_NAME_SIZE);
         memcpy(D_008B90AC, e + 13, ACCOUNT_TEXT_SIZE);
         Lobby_StartOver();
         fade_screen_out(0, 1);
@@ -328,7 +339,8 @@ void AccountPage_StartSecondMode(void);
 
 /* Account screens, state 4: waits until the sound has stopped, then clears the widgets and starts the account web page
    in its second mode.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_OpenPage(s8 *w) {
     switch (w[1]) {
     case 0:
@@ -351,7 +363,8 @@ void AccountScreens_OpenPage(s8 *w) {
 /* Account screens, state 5: leaves them for a reason (set_substate5_with_val: 0 the connection failed, 1 the idle
    count ran out). Fades out; for any reason but 0 it first shows the support page in the browser; then disconnects,
    shows the reason's message until the confirm button, and goes back to the front end.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_Leave(AccountScreensWork *w) {
     switch (w->step) {
     case 0:
@@ -465,7 +478,8 @@ void AccountScreens_Leave(AccountScreensWork *w) {
 /* The account folder menu: moves the cursor through the accounts; confirm opens the chosen one when its total is
    not zero, cancel switches to the leave question. Returns 0 once an account is opened, -2 when leaving and -1
    meanwhile. File 2's cursor is the byte after File 1's, and it keeps no account order table.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
     NetFrontWork *w = (NetFrontWork *)screen;
     NetFriendMenu *m = (NetFriendMenu *)state;
@@ -509,7 +523,8 @@ s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
 /* The account folder menu: moves the cursor through the accounts; confirm opens the chosen one when its total is
    not zero, cancel switches to the leave question. Returns 0 once an account is opened, -2 when leaving and -1
    meanwhile.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
     NetFrontWork *w = (NetFrontWork *)screen;
     NetFriendMenu *m = (NetFriendMenu *)state;
@@ -553,7 +568,8 @@ s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
 
 /* Asks yes or no before leaving the account menu: yes leaves (the folder menu then returns -2), no goes back to the
    folder list. Always returns -1.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 confirm_leave_account_menu(s8 *screen, s8 *state) {
     NetFrontWork *w = (NetFrontWork *)screen;
     NetFriendMenu *m = (NetFriendMenu *)state;
@@ -610,7 +626,8 @@ s32 confirm_leave_account_menu(s8 *screen, s8 *state) {
 }
 
 /* Makes the account menu's widgets from their table, then the screen header and the black backdrop.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void build_menu_node_list(void) {
     NetNodeDef *d;
 
@@ -632,7 +649,8 @@ void build_menu_node_list(void) {
 void AccountPage_Draw(u8 *);
 
 /* Makes the widget that draws the account page (AccountPage_Draw).
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void register_render_callback(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -646,7 +664,8 @@ void register_render_callback(void) {
 /* NOT USED BY FILE 2: its own is in online/lobby/accounts_and_records/account_page_f2.c. */
 /* Draws the account page of the account chosen in the menu: its text, the account's name centred at the top and its two
    amounts with their labels.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void AccountPage_Draw(u8 *w) {
     char buf[32];
     char *rec;
@@ -677,7 +696,8 @@ void AccountPage_Draw(u8 *w) {
 }
 
 /* Starts the account web page: sets the account screens to the page state and clears the page's steps.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountPage_Start(void) {
     gLobbyScreen[0] = 6;
     memset(D_006A7D50, 0, 0xC);
@@ -693,7 +713,8 @@ void AccountPage_Start(void) {
 /* Runs the account web page: starts the built-in web browser on the address of the account (the page for mode 1 or
    mode 2), runs it each frame and, when it ends, moves on or hands over to InetDisconnect_Start. A page that fails
    is retried with a default address.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void AccountPage_Run(void) {
     s8 *step = (s8 *)D_006A7D50;
 
@@ -714,7 +735,7 @@ void AccountPage_Run(void) {
         switch (*(u8 *)&gBrowserKeepAccount) {
         case 1:
             Browser_SetWorkArea(gOptionsWorkMemory[0] + 0x2FF000);
-            strcpy(gBrowserStartUrl, D_008B5BCC);
+            strcpy(gBrowserStartUrl, gSignInUrl);
             gBrowserTopMode = 0;
             Browser_Start(0);
             break;
@@ -802,7 +823,8 @@ void AccountScreens_RunMenu(s8 *state);
 void AccountScreens_OpenPage(s8 *state);
 
 /* Runs one frame of the account screens by their state, then runs the widgets.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void run_account_screens_frame(void) {
     u8 *s = gAccountScreensState;
 
@@ -837,7 +859,8 @@ s32 confirm_leave_account_menu(s8 *screen, s8 *state);
 
 /* Runs the account menu's current step: 0 lists the accounts, 1 builds the menu, 2 the folder menu, 3 the wait and 4
    the leave question; -1 when there is no step.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 run_account_menu_step(s8 *state) {
     s8 *screen = gNetFront;
 
@@ -858,7 +881,8 @@ s32 run_account_menu_step(s8 *state) {
 
 
 /* Waits about five seconds, cut short by the confirm button after half a second.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 wait_for_account_notice(s8 *screen, s8 *state) {
     switch (state[1]) {
     case 0:
@@ -884,7 +908,8 @@ s32 wait_for_account_notice(s8 *screen, s8 *state) {
 }
 
 /* Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on (to the wait step when asked).
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 AccountMenu_BuildStep(s8 *screen, s8 *state) {
     switch (state[1]) {
     case 0:
@@ -921,7 +946,8 @@ void build_menu_node_list();
 void register_render_callback();
 /* Starts the account menu: lists the accounts of the first kind (1 or 3) and then those of the second kind (2 or 3) for
    the two-column menu, then builds the menu's widgets. File 2 skips the listing.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 AccountMenu_Start(s8 *screen, s8 *state) {
     state[0]++;
     state[7] = 0;
@@ -935,7 +961,8 @@ s32 AccountMenu_Start(s8 *screen, s8 *state) {
 #else
 /* Starts the account menu: lists the accounts of the first kind (1 or 3) and then those of the second kind (2 or 3) for
    the two-column menu, then builds the menu's widgets. File 2 skips the listing.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 AccountMenu_Start(s8 *screen, s8 *state) {
     s32 count = 0;
     s32 i;

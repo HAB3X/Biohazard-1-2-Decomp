@@ -22,19 +22,21 @@ u32 strlen(const char *);
 
 #pragma push
 #pragma opt_propagation off
-/* Lbs_AnswerMatchRecord: lobby server answer match record.
-   Sends the lobby server the record of the game just played, when the server asks for it
-   (server message 0x6138).
+/* Lbs_AnswerMatchRecord: sends the lobby server the record of the game just played, when the server asks for it (server
+   message 0x6138) (Lbs: lobby server).
 
    If there is a record, it sends a version number (0x3456 in File 1, 0x4567 in File 2), then the record's values one
-   after another in a fixed order: a 15-byte text, single bytes, two four-byte numbers, then for each of three
-   players an id (6 bytes) and a name, and eight two-byte numbers. What most of the values are has not been worked
-   out (the members named unk...). With no record, it answers with the result 0xFF.
+   after another in a fixed order: a 15-byte text; two bytes (zeros in File 1; File 2 sends two of its own values,
+   D_0066A802 and D_0066A803); seven single bytes; two four-byte numbers; then, for each of three players, two single
+   bytes, the player's id (6 bytes) and name; and last eight two-byte numbers. What most of the values are has not
+   been worked out (the members named unk...). With no record, it answers with the result 0xFF.
 
-   match: with copy propagation on, mwcc reads the first field by address instead of through r.
+   The record is read through r, a second name for D_0064CA94.
+   match: with the compiler's copy propagation on (a step that replaces a copy by the thing copied), it reads the
+   first field straight from D_0064CA94 instead of through r, so that step is switched off here.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. File 2 sends two of its own bytes (D_0066A802, D_0066A803) where File 1 sends two zeros. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Lbs_AnswerMatchRecord(void) {
     NetMatchRecord *r = D_0064CA94;
 

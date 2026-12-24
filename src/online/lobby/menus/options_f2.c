@@ -14,8 +14,8 @@
 
 s32 cnLBS_Answer_PatchFinish(s32 unused);
 
-/* cnLBS_Answer_PatchFinish: lobby server request, answer patch finish.
-   Tells the lobby server that an update to the game (a "patch") has finished downloading.
+/* cnLBS_Answer_PatchFinish: tells the lobby server that an update to the game (a "patch") has finished downloading
+   (cnLBS: lobby server request).
    In: one value, not used. Out: always 0.
    Games: File 2 only.
    Versions: Japanese. */
@@ -24,9 +24,9 @@ s32 cnLBS_Answer_PatchFinish(s32 unused) {
     return 0;
 }
 
-/* tagAct_140: web page, handle HTML tag 140.
-   Handles the closing ">" of an <INPUT ...> tag in a lobby web page: the input box is complete, so it is
-   added to the page's layout. Out: always 0. (140 is the tag's number in the reader's table.)
+/* tagAct_140: handles the closing ">" of an <INPUT ...> tag in a lobby web page: the input box is complete, so it is
+   added to the page's layout (tagAct: web page, handle HTML tag). Out: always 0. (140 is the tag's number in the
+   reader's table.)
    Games: File 2 only.
    Versions: Japanese. */
 s32 tagAct_140(u8 **cur, u8 *text) {

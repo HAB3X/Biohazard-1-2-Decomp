@@ -216,9 +216,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `check_option_flags` | check_option_flags: checks that the 16 option settings in the saved network settings make sense (each must be 0, 1 or 2) |
-| `NetSettings_Unscramble` | NetSettings_Unscramble: turns the game's saved data back into readable form, and checks it is undamaged |
-| `NetSettings_Unpack` | NetSettings_Unpack: takes the saved data loaded from the memory card and puts each part where the game uses it |
+| `check_option_flags` | check_option_flags: checks that the 16 option settings in the saved network settings make sense (each must be 0, 1 or 2: every option has three choices at most) |
+| `Save_Unscramble` | Save_Unscramble: turns the game's whole saved data (not only the network settings) back into readable form, and checks it is undamaged |
+| `Save_UnpackBlock` | Save_UnpackBlock: takes the saved data loaded from the memory card and puts each part where the game uses it |
 
 ### [settings_drawing.c](settings_drawing.c)
 

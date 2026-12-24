@@ -10390,7 +10390,7 @@ netwk	005596D0	21	Lbs_StartPlazaBurst	C
 netwk	00559730	25	cnLBS_Read_PlazaCount	C	557E70 55DCC0
 netwk	005597A0	5	Cnet_GetPlazaCount	C	
 netwk	005597C0	15	_cnet_RecvFromLbs_AnswerPlazaNumOfPlaza	C	55E650 557DB0
-netwk	00559800	28	LobbyReq_Level0Kind	C	557E70 55DD60
+netwk	00559800	28	LobbyReq_PlazaName	C	557E70 55DD60
 netwk	00559870	46	_cnet_RecvFromLbs_AnswerPlazaName	C	55E660 10AD00 557DB0
 netwk	00559930	28	cnLBS_Read_PlazaJoinUser	C	557E70 55DE20
 netwk	005599A0	10	Lobby_ReadPlazaJoinedUsers	C	
@@ -10426,7 +10426,7 @@ netwk	0055A560	21	cnLBS_Read_RoomAllocation	C
 netwk	0055A5C0	25	cnLBS_Read_RoomCount	C	557E70 55DCC0
 netwk	0055A630	5	Cnet_GetRoomCount	C	
 netwk	0055A650	15	_cnet_RecvFromLbs_AnswerRoomNumOfRoom	C	55E650 557DB0
-netwk	0055A690	28	LobbyReq_Level2Name	C	557E70 55DE20
+netwk	0055A690	28	LobbyReq_RoomPlayers	C	557E70 55DE20
 netwk	0055A700	10	Lobby_ReadRoomJoinedUsers	C	
 netwk	0055A730	37	_cnet_RecvFromLbs_BothRoomJoinUser	C	55E6A0 557DB0
 netwk	0055A7D0	28	cnLBS_Read_RoomStatus	C	557E70 55DEE0
@@ -10483,7 +10483,7 @@ netwk	0055BD30	18	_cnet_RecvFromLbs_AnswerTopPageJump	C	559620 557DB0
 netwk	0055BD80	30	RoomRule_RequestCaption	C	557E70 55E2C0
 netwk	0055BE00	30	RoomRule_RequestChoiceCount	C	557E70 55E350
 netwk	0055BE80	30	RoomRule_RequestChoice	C	557E70 55E3E0
-netwk	0055BF00	30	LobbyReq_Level1SetGroupInfo	C	557E70 55E470
+netwk	0055BF00	30	RoomRule_RequestEditable	C	557E70 55E470
 netwk	0055BF80	35	RoomRule_RequestChoiceName	C	557E70 55E500
 netwk	0055C010	35	RoomRule_RequestChoiceValues	C	557E70 55E5A0
 netwk	0055C0A0	5	cnetGet_Room_LastRecvNumber	C	
@@ -12053,8 +12053,8 @@ netwk	005C6230	105	upload_bmp_palette_to_clut	C	19CA50 19C7D0 18D6D0 18D720 19C9
 netwk	005C63E0	13	bmp_pixel_data_offset	C	
 netwk	005C6420	117	load_bmp_texture	C	19C780 5C5EE0 5C50D0 5C5020 19C190 18D6D0 18D720 5C63E0 5C6030 19C3A0 5C6230 18D710 19CB50 19CCB0
 netwk	005C6600	527	NetAutoLoad	C	1BE6C0 58DEC0 1BEA60 1BE6F0 1BF5B0 1BE830 5C6F00 58D530
-netwk	005C6E40	46	NetSettings_Unscramble	C	
-netwk	005C6F00	81	NetSettings_Unpack	C	5C6E40 107B50 1B9410 107D08
+netwk	005C6E40	46	Save_Unscramble	C	
+netwk	005C6F00	81	Save_UnpackBlock	C	5C6E40 107B50 1B9410 107D08
 netwk	005C7050	16	check_option_flags	C	
 netwk	005C7090	15	check_sum_set_cn_file	C	
 netwk	005C70D0	70	load_netcnf_modules	C	5C86E0 5CDFA8 5CDE78 116588 5CEB48 5CE118 5CE120 5CE1F0 1AA7C0

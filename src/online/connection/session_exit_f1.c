@@ -13,9 +13,8 @@
 #include "online_connection_f1_decls.h"
 #include "session_exit_f1_decls.h"
 
-/* CngExitSession: in-game network library, exit session.
-   Does nothing. Leaving an online game's session needs no work here in File 1; the function is still
-   called.
+/* CngExitSession: does nothing (Cng: in-game network library). Leaving an online game's session needs no work here in
+   File 1; the function is still called.
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x0022E430
@@ -23,8 +22,7 @@ void CngExitSession() {
     /* empty */
 }
 
-/* CngExitSession_online: in-game network library, exit session online.
-   Switches the game's online library off as play leaves online.
+/* CngExitSession_online: switches the game's online library off as play leaves online (Cng: in-game network library).
    Games: File 1 only.
    Versions: Japanese. */
 void CngExitSession_online(void) {

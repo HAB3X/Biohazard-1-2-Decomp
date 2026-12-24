@@ -107,7 +107,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006E71D0` | func_006E71D0: a small job that takes an item away from a player and marks an event as having happened (for example, a key used on a door: the key goes and the ... |
+| `ItemJob_TakeItemAndSetFlag` | ItemJob_TakeItemAndSetFlag: a small job (one of the game's short tasks, run once and then cleared) that takes an item away from a player and switches on one of ... |
 
 ### [online.c](online.c)
 
@@ -126,7 +126,7 @@ Drafts that do not match the game yet: `Char_PickPlayerToHelp`.
 | Function | What it does |
 |---|---|
 | `Licker_CheckSavedPose` | Licker_CheckSavedPose: online, decides whether a Licker (the wall-crawling enemy) on this console should glide to where another console says it is |
-| `Reaction2B_EnterStepB9` | Reaction2B_EnterStepB9: puts a character into step 0xB9 of its "action 1" (which movement that is has not been worked out), remembers where it started, picks ... |
-| `Scr_EndIfF2` | Scr_EndIfF2: a level script's "end if" command (number 0xE5) |
+| `Reaction2B_EnterStepB9` | Reaction2B_EnterStepB9: starts one of a character's movements, number 0xB9 (185) of action 1, and tells the other consoles |
+| `Scr_EndIfF2` | Scr_EndIfF2: a level script's "end if" command (command number 229, 0xE5) |
 
 Made by `tools/signs.py`.

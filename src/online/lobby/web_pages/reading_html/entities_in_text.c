@@ -24,7 +24,8 @@ char *gEntityNames[ENTITY_COUNT] = {
 #endif
 };
 #ifdef VERSION_F2
-/* File 2 only. */
+/* Games: File 2 only.
+   Versions: Japanese. */
 char gEntityChars[9] = { 0x3C, 0x3E, 0x22, 0x26, 0x20, 0x22, 0x22, 0x27, 0x27 };
 #else
 #endif
@@ -33,11 +34,11 @@ char gEntityChars[9] = { 0x3C, 0x3E, 0x22, 0x26, 0x20, 0x22, 0x22, 0x27, 0x27 };
 
    A page cannot write "<" plainly (it starts a tag), so it writes "&lt;"; likewise "&gt;" for ">", "&quot;" for a
    quote mark, "&amp;" for "&" and "&nbsp;" for a space. In: s, a text, changed in place: each code found is replaced
-   by its one character and the rest of the text is moved up to close the gap. this function text_token_expand.
+   by its one character and the rest of the text is moved up to close the gap. File 2 also knows the number forms
+   of the two quote marks ("&#034;", "&#34;", "&#039;", "&#39;") and calls this function text_token_expand.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. File 2 also knows the number forms of the two quote marks ("&#034;", "&#34;", "&#039;",
-   "&#39;") and calls */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void check_special_character(char *s) {
     char *p;
     char *e;

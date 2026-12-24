@@ -83,10 +83,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Effect_MakeFileNameF2` | Effect_MakeFileNameF2: builds the name of a picture or model file on the disc from its number |
-| `Effect_MakeDefFileNameF2` | Effect_MakeDefFileNameF2: the same, with File 2's second pattern for the name (D_002472D0) |
-| `load_event_list_to_addr` | load_event_list_to_addr: loads the file named at D_00247470 from the disc and remembers where it was put (in D_00306650, noted as the options' event list) |
-| `load_event_list` | load_event_list: loads the file named at D_002474A0 and remembers where it was put as the message table (gMessageTable) |
+| `Effect_MakeFileNameF2` | Effect_MakeFileNameF2: builds the disc name of an effect file (a picture or model in an EFFECT folder) from its number: the folder for the kind, then ... |
+| `Effect_MakeDefFileNameF2` | Effect_MakeDefFileNameF2: the same as Effect_MakeFileNameF2, but the file's name starts "def" in place of "ef" ("EFFECT\def" and the number: ... |
+| `load_event_list_to_addr` | load_event_list_to_addr: loads the event list (data\rom\scene\item_msg\evelist.dat: the texts of the events the player can find, kEventListFileName) from the ... |
+| `load_event_list` | load_event_list: despite its name, loads the special items' messages (data\rom\scene\item_msg\spitem2.dat, kSpecialItemMessagesFileName) and remembers where ... |
 
 ### [bootinit_tables_f2.c](bootinit_tables_f2.c)
 
@@ -460,7 +460,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_001A0970` | func_001A0970: notes that the graphics have finished being set up (File 1 calls the same function flInitPhaseFinished) |
+| `Gs_FinishInitPhaseF2` | Gs_FinishInitPhaseF2: notes that the graphics have finished being set up: File 2's copy of File 1's flInitPhaseFinished |
 
 ### [task.c](task.c)
 

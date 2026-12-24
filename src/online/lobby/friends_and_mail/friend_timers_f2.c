@@ -21,20 +21,24 @@ s32 strncmp(const char *, const char *, u32);
 /* FriendTimers_Fill: starts the timers that keep the friend list up to date.
 
    The lobby asks the server now and then what each friend is doing (offline, in a lobby, playing). Each friend has a
-   timer; when it runs out, that friend is asked about again. This clears the 50 timers and switches one on for each
-   friend in the list, noting the friend's 8-letter id.
+   timer; when it runs out, that friend is asked about again (an answer sets it to 5,400 frames: 90 seconds). This
+   clears the 50 timers and the note of which friend to ask about next (gFriendCheckId), then switches a timer on for
+   each friend in the list, noting the friend's 8-letter id. A new timer holds no time, so every friend is asked
+   about soon.
 
    Games: File 2 only.
    Versions: Japanese. */
 void FriendTimers_Fill(void) {
     s32 i, n;
 
-    memset(f2_D_006AE420, 0, sizeof(f2_D_006AE420));
-    memset(D_006AE410, 0, 0xC);
+    /* Clear the timers and the next-friend note (the 8-letter id and the friend's place: 12 bytes). */
+    memset(gFriendTimers, 0, sizeof(gFriendTimers));
+    memset(gFriendCheckId, 0, 0xC);
+    /* One timer for each friend, holding the friend's id. */
     n = count_nonempty_names(tmp_friend_data, 0x32);
     for (i = 0; i < n; i++) {
-        f2_D_006AE420[i].on = 1;
-        memcpy(&f2_D_006AE420[i], ((NetF2Friend *)tmp_friend_data)[i].id, 8);
+        gFriendTimers[i].on = 1;
+        memcpy(&gFriendTimers[i], ((NetF2Friend *)tmp_friend_data)[i].id, 8);
     }
 }
 
@@ -60,25 +64,27 @@ void FriendTimers_CountDown(void) {
     s32 i;
 
     for (i = 0; i < 50; i++) {
-        if (f2_D_006AE420[i].on != 0 && f2_D_006AE420[i].frames > 0) {
-            f2_D_006AE420[i].frames--;
+        if (gFriendTimers[i].on != 0 && gFriendTimers[i].frames > 0) {
+            gFriendTimers[i].frames--;
         }
     }
 }
 
-/* FriendCheck_SetNext: notes which friend the server is to be asked about next, and raises the mark that a question
-   is waiting. In: id, the friend's id; slot, the friend's place in the list.
+/* FriendCheck_SetNext: notes which friend the server is to be asked about next (gFriendCheckId, gFriendCheckSlot),
+   and raises the mark that a question is waiting (gFriendCheckWaiting), so the asking job (FriendCheck_Run) sends
+   it. In: id, the friend's id; slot, the friend's place in the list.
    Games: File 2 only.
    Versions: Japanese. */
 void FriendCheck_SetNext(void *id, s32 slot) {
-    memcpy(D_006AE410, id, 8);
-    D_006AE418[0] = (s16) ((s8) (slot));
-    f2_D_0062E23F[0] = 1;
+    memcpy(gFriendCheckId, id, 8);
+    gFriendCheckSlot[0] = (s16) ((s8) (slot));
+    gFriendCheckWaiting[0] = 1;
 }
 
-/* FriendCheck_Reset: puts the "ask about a friend" job back to its start.
+/* FriendCheck_Reset: puts the "ask about a friend" job (FriendCheck_Run, message_dialogs_f2.c) back to its first
+   step, by clearing its 12 bytes of state (gFriendCheckJob, its step and its timer among them).
    Games: File 2 only.
    Versions: Japanese. */
 void FriendCheck_Reset(void) {
-    memset(D_006AE400, 0, 0xC);
+    memset(gFriendCheckJob, 0, 0xC);
 }

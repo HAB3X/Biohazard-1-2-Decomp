@@ -1,5 +1,7 @@
 /* BOTH GAMES | online > connection > packet_queue_session.c */
-/* Online packet queue: the send buffer, the session's start and end, and the per-frame poll.
+/* The online game's message queue ("packet queue": a packet is one message over the network): emptying the store
+   of data waiting to go out, starting and ending the session (the link between the players' consoles during a
+   game), and the work done on it every frame.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng06.c.
    Games: Both games.
@@ -9,9 +11,6 @@
 #include "online_connection_decls.h"
 
 int CngNetAQSessionWait();
-
-
-
 
 void CngExitSession(CNGP2P *p);
 
@@ -28,8 +27,8 @@ void CngNetAQSendBuffReset(CNGAQ *q) {
     q->scur = q->sbuf;
 }
 
-/* CngNetAQSessionInit_online: in-game network library, net online packet queue session set up online.
-   Starts the online game's session (CngSessionStart_online).
+/* CngNetAQSessionInit_online: starts the online game's session, the link between the players' consoles (Cng: in-game
+   network library; AQ: online packet queue).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED60
@@ -37,8 +36,8 @@ void CngNetAQSessionInit_online(CNGAQ *q) {
     CngSessionStart_online(&q->p2p);
 }
 
-/* CngNetAQSessionExit: in-game network library, net online packet queue session exit.
-   Leaves the session (CngExitSession, which does nothing in File 1).
+/* CngNetAQSessionExit: leaves the game's session (Cng: in-game network library; AQ: online packet queue). The function
+   it calls (CngExitSession) does nothing in File 1.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED70
@@ -46,8 +45,8 @@ void CngNetAQSessionExit(CNGAQ *q) {
     CngExitSession(&q->p2p);
 }
 
-/* CngNetAQSessionExit_online: in-game network library, net online packet queue session exit online.
-   Leaves the online session and switches the online library off.
+/* CngNetAQSessionExit_online: leaves the online game's session and switches off the code that runs it (Cng: in-game
+   network library; AQ: online packet queue).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED80
@@ -55,14 +54,15 @@ void CngNetAQSessionExit_online(CNGAQ *q) {
     CngExitSession_online(&q->p2p);
 }
 
-/* CngNetAQSessionWait: in-game network library, net online packet queue session wait.
-   Says whether the online game's session is up and running. Out: 1 when running (state 3); 0
-   when not.
+/* CngNetAQSessionWait: asks whether the online game's session is up and running; it does not wait, despite its name
+   (Cng: in-game network library; AQ: online packet queue).
+   Out: 1 when running (session state 3); 0 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022ED90
 int CngNetAQSessionWait(CNGAQ *q) {
-    /* match: the same goto as CngNetAQPoll below; a plain if/return folds into xori/sltiu */
+    /* Running (state 3): answer 1; anything else: answer 0.
+       match: the same jump as CngNetAQPoll below; a plain if/return compiles to different instructions (xori/sltiu) */
     if (CngSessionStatGet(&q->p2p) != 3) {
         goto stopped;
     }
@@ -71,8 +71,9 @@ stopped:
     return 0;
 }
 
-/* CngNetAQSessionCheck: in-game network library, net online packet queue session check.
-   The same question as CngNetAQSessionWait, under another name.
+/* CngNetAQSessionCheck: asks the same question as CngNetAQSessionWait (is the session running?) and gives the same
+   answer (Cng: in-game network library; AQ: online packet queue). The game's per-frame code (aq_leaf.c) calls it by
+   this name.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022EDD0
@@ -81,15 +82,18 @@ int CngNetAQSessionCheck(CNGAQ *q) {
 }
 
 /* CngNetAQPoll: in-game network library, net online packet queue poll.
-   Does one frame's work of the online game's session and counts the frame. Out: 1 while the session is
-   running; 0 when it has stopped.
+   Does one frame's work of the online game's session, and adds one to the count of frames since our data last went
+   out (dropPolls). Sending sets that count back to 0; when it passes the limit (drop), the next receive reports the
+   session as broken (CngNetAQPacketReceive). Out: 1 while the session is running; 0 when it has stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022EDE0
 int CngNetAQPoll(CNGAQ *q) {
     CngNetMcsP2PPoll(&q->p2p);
     q->dropPolls++;
-    /* match: the goto gives the original's branch over `return 1`; a plain if/return folds into xori/sltiu */
+    /* Running (state 3): answer 1; anything else: answer 0.
+       match: the jump gives the original's branch over `return 1`; a plain if/return compiles to different
+       instructions (xori/sltiu) */
     if (CngSessionStatGet(&q->p2p) != 3) {
         goto stopped;
     }

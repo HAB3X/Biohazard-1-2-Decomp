@@ -11,9 +11,6 @@
 #include "netwk_ranking.h"
 #include "list_line_decls.h"
 
-/* a listed entry (0x30 bytes) */
-
-/* Widget task: the line's mark, then its number, name, second string and state caption. */
 /* UserList_DrawLine: draws one line of a numbered list of players on a lobby screen.
 
    What the player sees: a small mark, the line's number, a player's name, a second text, and a word for the player's
@@ -23,8 +20,8 @@
    @bug: when the list is hidden, the line's place across the screen is set from a value that was never worked out,
    so it is whatever was in memory. Nothing is drawn then, so the player sees no fault.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void UserList_DrawLine(NetWidget *w) {
     char buf[64];
     s16 x;

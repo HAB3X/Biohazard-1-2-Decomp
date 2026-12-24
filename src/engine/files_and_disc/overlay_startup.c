@@ -19,9 +19,11 @@ typedef struct {
 
 void __initialize_cpp_rts(void *start, void *end, s32 unused0, s32 unused1);
 
-/* MWo3_Init: gets a program part that has just been loaded ready to run. In: image, where it was loaded; size, how
-   many bytes came from the disc. The part's front (its "header") says how much working memory it wants after those
-   bytes; that memory is filled with zeros. Then the part's own start-up functions are run. FlushCache makes the
+/* MWo3_Init: gets a program part that has just been loaded ready to run. MWo3 is the name of the file kind the
+   compiler's tools (Metrowerks) make for such parts. The game runs it each time a part arrives from the disc. In:
+   image, where it was loaded; size, how many bytes came from the disc. The part's front (its "header") says how much
+   working memory it wants after those bytes; that memory is filled with zeros. Then the part's own start-up functions
+   are run (the jobs its code asks to have done before anything else, listed in the header). FlushCache makes the
    processor forget its remembered copy of that memory, so it runs the new code and not what was there before.
    Games: Both games.
    Versions: Japanese. */
@@ -30,13 +32,16 @@ void MWo3_Init(void *image, s32 size) {
     MWo3Header *h;
     u32 bss;
 
+    /* The header, and how much working memory it asks for. */
     h = image;
     p = image;
     bss = h->bssSize;
     FlushCache(2);
+    /* Fill that memory, just after the loaded bytes, with zeros. */
     if (bss != 0) {
         p += size;
         memset(p, 0, bss);
     }
+    /* Run the part's start-up functions. */
     __initialize_cpp_rts(h->ctorStart, h->ctorEnd, 0, 0);
 }

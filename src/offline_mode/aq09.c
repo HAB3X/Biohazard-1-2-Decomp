@@ -16,14 +16,19 @@
 /* Single_ForwardControlMsg: passes on another player's data when this console is the host.
 
    In an online game one console (the host) relays what each player does to the others. This takes a message that
-   arrived for a player, repacks it as a "kind 1" record (the message's first number, then up to 32 bytes of its
-   data), and hands it to the host's syncing code for that player. In: m, the message; flag, 0 to hand it on,
-   anything else to repack only. The game calls it for control channels 1 to 4 and 7 (single.c).
+   arrived for a player, repacks it as a "kind 1" record (the message's first word, then up to 32 bytes of its
+   data; the message's second byte says how many), and hands it to the host's syncing code for that player. The
+   code sits in SINGLE.BIN, the program for the offline game, which also carries this part of the online code. In: m,
+   the message; flag, 0 to hand it on, anything else to repack only. The game calls it for control channels 1 to 4 and 7
+   (single.c).
 
    Games: Both games.
    Versions: Japanese. */
-/* match: the loads of the payload address and the player come first and the record is reached through a pointer; the
-   same code written straight through buf gets other instructions. */
+/* The message's data and player are read first, and the record is filled through rec, a second name for buf.
+   match: the original reads those two first and reaches the record through a pointer; written straight through
+   buf, the same code compiles to other instructions.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022D740
 void Single_ForwardControlMsg(ControlMsg *m, int flag) {
     ForwardMsg buf;

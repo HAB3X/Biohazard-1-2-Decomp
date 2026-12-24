@@ -33,8 +33,8 @@ s32 func_703A40();
 extern s32 D_006850D0[];
 extern s32 D_0066BE14[];
 /* how many frames the send window may stall before the session ends (File 1 has 900 fixed) */
-extern s32 D_0024955C;
-extern f32 D_00249558; /* the second limit, in seconds */
+extern s32 gStallLimitFrames;
+extern f32 gStallLimitSeconds; /* the second limit, in seconds */
 extern u8 recv_work[];
 
 #endif

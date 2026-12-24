@@ -47,6 +47,8 @@ s32 Browser_PostLogin(void) {
     if (BrowserForm_Add(gConnectionIdField, gBrowserAccount + 0x11) < 0) {
         return -1;
     }
+    /* Send the form, and mark the page as one of the portal's own (plain: drawn with no frame colour and no back
+       button). File 2 also notes that an answer is awaited (gBrowserAwaitingAnswer). */
     BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
     gBrowserState->plain = gBrowserAwaitingAnswer = 1;
@@ -68,7 +70,8 @@ void SetNextURL(char *url) {
 
 /* return_to_start_address: when the viewer's very first page failed to load, tries the starting address again.
 
-   If that address is the sign-in page, the ids are sent again; otherwise the page is simply loaded again. Out: 2
+   It sets that address as the next page first, even when the tries then turn out to be used up. If the address is
+   the sign-in page (gSignInUrl), the ids are sent again; otherwise the page is simply loaded again. Out: 2
    when it is trying again; 0 when this was not the first page, or the tries are used up (three in File 1, two in
    File 2).
 
@@ -80,7 +83,7 @@ s32 return_to_start_address(void) {
     }
     SetNextURL((char *)gBrowserWork->startUrl);
     if (++gBrowserWork->tries != BY_GAME(3, 2)) {
-        if (strcmp((char *)gBrowserWork->startUrl, D_008B5BCC) == 0) {
+        if (strcmp((char *)gBrowserWork->startUrl, gSignInUrl) == 0) {
             Browser_PostLogin();
             To_BodyMain_RcvSrc();
         } else {
@@ -101,6 +104,8 @@ s32 retry_page_load(void) {
             return 1;
         }
     }
+    /* Give up: the page is nothing, and the viewer's end reason is 3, "the page's data could not be read" (1 is a
+       network fault, 2 a page that never came). */
     gBrowserState->pageMode = CSV_KIND_NONE;
     gBrowserWork->endReason = 3;
     To_NetErrorDialog(0);

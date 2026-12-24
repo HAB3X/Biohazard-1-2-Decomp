@@ -8,10 +8,11 @@
 #include "collection_f2.h"
 
 
-/* HttpTaskPush: gives back the notes of one finished web-page fetch, so they can be used for the next. If the notes
-   are in use, they are wiped. In: http, the fetch's notes. Out: always 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* HttpTaskPush: gives back the notes of one finished web-page fetch, so they can be used for the next: "push" puts
+   them back on the pile of free notes (the name is Monster Hunter's). If the notes are in use, they are wiped. In:
+   http, the fetch's notes. Out: always 0.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D9710
 int HttpTaskPush(CpHttp *http) {
     if (http->used != 0) {

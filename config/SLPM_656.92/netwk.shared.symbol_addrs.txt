@@ -362,7 +362,7 @@ cnLBS_LobbyEntry = 0x0055A080; // type:func
 cnLBS_Read_RoomCount = 0x0055A250; // type:func
 // src: BEHAVIOUR copies out the number of rooms
 Cnet_GetRoomCount = 0x0055A2C0; // type:func
-LobbyReq_Level2Name = 0x0055A320; // type:func
+LobbyReq_RoomPlayers = 0x0055A320; // type:func
 // src: BEHAVIOUR cnlbs.c description: joined users of a room from its table entry (n - 1); body copies CnetSys_w.room[idx - 1].ja
 Lobby_ReadRoomJoinedUsers = 0x0055A390; // type:func
 cnLBS_Read_RoomStatus = 0x0055A480; // type:func
@@ -411,7 +411,7 @@ RoomRule_RequestCaption = 0x0055BA30; // type:func
 RoomRule_RequestChoiceCount = 0x0055BAB0; // type:func
 // src: BEHAVIOUR asks which choice one of a room's rules has now
 RoomRule_RequestChoice = 0x0055BB30; // type:func
-LobbyReq_Level1SetGroupInfo = 0x0055BBB0; // type:func
+RoomRule_RequestEditable = 0x0055BBB0; // type:func
 // src: BEHAVIOUR asks the server for the name of one choice of a room's rule (sends LOBBY_CMD_RULE_CHOICE_NAME, 0x6608)
 RoomRule_RequestChoiceName = 0x0055BC30; // type:func
 // src: BEHAVIOUR asks for the values of one choice of a room's rule (0x660E)
@@ -852,7 +852,7 @@ bs_url_dot_dot_slash = 0x00576700; // type:func
 Url_ResolveRelative = 0x00576760; // type:func guess
 BsUrlParse = 0x00576930; // type:func
 _my_tolower = 0x00576BE0; // type:func
-// src: BEHAVIOUR the place in the scheme list (D_0023B5F8) of the scheme an address starts with, -1 for none
+// src: BEHAVIOUR the place in the scheme list (gUrlSchemeList) of the scheme an address starts with, -1 for none
 Url_FindScheme = 0x00576C20; // type:func
 bs_url_cmp_list = 0x00576CD0; // type:func
 BsUrlSchemeGet = 0x00576D50; // type:func
@@ -2369,7 +2369,7 @@ D_005E1A30 = 0x005E0950;
 D_005E1A40 = 0x005E0960;
 D_005E1A50 = 0x005E0970;
 // src: BEHAVIOUR main's copy of the USB keyboard's state (usbkb.c memcpys UsbKbData there); Page_ScrollInput reads its key
-D_003226C0 = 0x0032FE00;
+gUsbKbLastRead = 0x0032FE00;
 D_005E1A60 = 0x005E0980;
 D_005E1A70 = 0x005E0990;
 gErrorPageHead = 0x005E09A0;
@@ -2423,12 +2423,12 @@ f2_D_005E51B0 = 0x005E51B0;
 f2_D_005E51E0 = 0x005E51E0;
 f2_D_005E51F0 = 0x005E51F0;
 f2_D_005E5210 = 0x005E5210;
-D_005E6700 = 0x005E5250;
-D_005E6740 = 0x005E5290;
+gNetPageLines = 0x005E5250;
+gNetPageLineCounts = 0x005E5290;
 f2_D_005E52D0 = 0x005E52D0;
 f2_D_005E52E0 = 0x005E52E0;
 f2_D_005E52F0 = 0x005E52F0;
-D_005E67F0 = 0x005E5340;
+gNetPageTexts = 0x005E5340;
 f2_D_005E53A0 = 0x005E53A0;
 f2_D_005E53E0 = 0x005E53E0;
 f2_D_005E5440 = 0x005E5440;
@@ -2443,12 +2443,12 @@ D_005E69E4 = 0x005E5534;
 D_005E69E6 = 0x005E5536;
 D_005E69E8 = 0x005E5538;
 D_005E69EA = 0x005E553A;
-D_005E6AA0 = 0x005E55F0;
+gNetTextColours = 0x005E55F0;
 D_005E6BC0 = 0x005E5660;
 D_005E6C00 = 0x005E56A0;
 gLabelGroups = 0x005E56F0;
 gLabelGroupFirst = 0x005E5718;
-D_005E6C79 = 0x005E5719;
+gLabelGroupEnd = 0x005E5719;
 f2_D_005E5730 = 0x005E5730;
 D_005E6C91 = 0x005E57A1;
 f2_D_005E5850 = 0x005E5850;
@@ -3050,7 +3050,7 @@ f2_D_005F6BA0 = 0x005F6BA0;
 f2_D_005F6BC0 = 0x005F6BC0;
 jtbl_005F7FA0 = 0x005F6BE0;
 D_005F80E0 = 0x005F6C18;
-D_005F80F0 = 0x005F6C30;
+kSoftKeyboardPictureFile = 0x005F6C30;
 gStrScenarioItem = 0x005F6C70;
 jtbl_005F8190 = 0x005F6CD0;
 D_005F81A8 = 0x005F6CE8;
@@ -3799,7 +3799,7 @@ D_0062E676 = 0x0062E23A;
 D_0062E677 = 0x0062E23B;
 f2_D_0062E23C = 0x0062E23C;
 f2_D_0062E23E = 0x0062E23E;
-f2_D_0062E23F = 0x0062E23F;
+gFriendCheckWaiting = 0x0062E23F;
 D_0062E680 = 0x0062E244;
 // src: BEHAVIOUR the server-message block flag: ServerMessage_BlockOnScreens and RoomScreen_NoteUpdate raise it; latch_mode_3_4_13_event waits while it is set (read-names2)
 gServerMessageBlocked = 0x0062E245;
@@ -4104,8 +4104,8 @@ D_0068771C = 0x0066E430;
 D_00687898 = 0x0066E5AC;
 D_0068789C = 0x0066E5B0;
 D_006878A0 = 0x0066E5B4;
-D_006878A4 = 0x0066E5B8;
-D_006878A8 = 0x0066E5BC;
+gUserSearchCount = 0x0066E5B8;
+gUserSearchResults = 0x0066E5BC;
 f2_D_00670027 = 0x00670027;
 f2_D_006700C9 = 0x006700C9;
 f2_D_006700E7 = 0x006700E7;
@@ -4390,9 +4390,9 @@ MatchPlayer_Get = 0x007D6990; // type:func
 gPersonalData = 0x00867C60;
 gAccountTexts = 0x00867E30;
 D_008B5BC1 = 0x00867E41;
-D_008B5BCC = 0x00867E4C;
-D_008B8EE0 = 0x0086BB90;
-D_008B8F00 = 0x0086BBB0;
+gSignInUrl = 0x00867E4C;
+gChosenAccount = 0x0086BB90;
+gBadLobbyServers = 0x0086BBB0;
 D_008B8FD0 = 0x0086BC80;
 D_008B8FE0 = 0x0086BC90;
 // src: BEHAVIOUR the lobby record (0x9C bytes, File 2 0xA4): LobbyRecord_Clear and NetMenu_EraseLogin clear it, the server id is at 6 (read-names2)
@@ -4445,7 +4445,7 @@ __cnet_SendSet_PersonalDataAge = 0x00558E70;
 _cnet_RecvFromLbs_AnswerPersonalDataRegisted = 0x00558F80; // type:func
 // src: BEHAVIOUR starts burst job 2, which reads what val asks for about every plaza
 Lbs_StartPlazaBurst = 0x00559210; // type:func
-LobbyReq_Level0Kind = 0x00559340; // type:func
+LobbyReq_PlazaName = 0x00559340; // type:func
 cnLBS_Read_PlazaJoinUser = 0x005594B0; // type:func
 // src: BEHAVIOUR cnlbs.c description: copies out the number of players in a plaza; body copies CnetSys_w.plaza[idx - 1].ja
 Lobby_ReadPlazaJoinedUsers = 0x00559520; // type:func
@@ -4767,7 +4767,7 @@ D_00696DD0 = 0x00696DD0;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 D_005FE670 = 0x005FE670;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
-D_006AE400 = 0x006AE400;
+gFriendCheckJob = 0x006AE400;
 // src: BEHAVIOUR compares the room's scenario bits with the disc's and checks the room is open
 check_room_scenario_matches = 0x005A91E0; // type:func guess
 acknowledge_room_error = 0x005A9A30; // type:func guess
@@ -4935,7 +4935,7 @@ f2_D_00671A24 = 0x00671A24;
 f2_D_006354A0 = 0x006354A0;
 // src: BEHAVIOUR NetCnfWork pointer
 gNetCnfWork = 0x0024B4E4;
-f2_D_006AE420 = 0x006AE420;
+gFriendTimers = 0x006AE420;
 // src: BEHAVIOUR the symbol list already has this name
 load_overlay_4_or_6 = 0x001A9030; // type:func
 // src: BEHAVIOUR the downloaded files' rows: Download_TakeFiles and Download_KeepFiles copy each row's data out, 64-byte aligned (read-names2)

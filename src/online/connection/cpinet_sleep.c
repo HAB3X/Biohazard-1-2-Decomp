@@ -14,7 +14,8 @@ void interrupt_wakeup_thread_or_defer_current_thread_candidate(int thread);
 
 
 /* al_cbfunc: the alarm that ends a wait started by CpInetDelayThread, below. The console calls it when the time is
-   up; it wakes the sleeping job and switches interrupts back on. In: alarm and ticks, the alarm's number and time
+   up; it wakes the sleeping job and lets the console's interruptions (signals from the hardware, such as this
+   alarm, that break into what the processor is doing) through again. In: alarm and ticks, the alarm's number and time
    (not used); arg, where the sleeping job's number is kept.
    Games: Both games.
    Versions: Japanese. */
@@ -24,11 +25,10 @@ void al_cbfunc(int alarm, unsigned short ticks, int *arg) {
     SYNC_EI();
 }
 
-/* CpInetDelayThread: network layer, delay thread.
-   Makes the network code wait for a short time without holding the rest of the game up. The game
-   runs several jobs side by side ("threads"). This sets an alarm, puts the calling job to sleep until the alarm
-   wakes it, and clears any wake-up call left over. In: ms, how long, in the alarm clock's ticks (lines the TV
-   draws), 65,535 at most.
+/* CpInetDelayThread: makes the network code wait for a short time without holding the rest of the game up (CpInet:
+   network layer). The game runs several jobs side by side ("threads"). This sets an alarm, puts the calling job to
+   sleep until the alarm wakes it, and clears any wake-up call left over. In: ms, how long, in the alarm clock's ticks
+   (lines the TV draws), 65,535 at most.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00237900

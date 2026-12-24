@@ -363,10 +363,10 @@ extern char kTexSuffix[];   /* ".TEX" */
 void D_00594220(Task *t);
 s32 func_001DBDC0(Task *t);
 extern s32 gBootNoticeSprites[2][5];    /* two sprite descriptions */
-extern char D_002472C0[];
-extern char D_002472D0[];
-extern char D_00247470[];
-extern char D_002474A0[];
+extern char kEffectFileNamePattern[];
+extern char kEffectDefFileNamePattern[];
+extern char kEventListFileName[];
+extern char kSpecialItemMessagesFileName[];
 extern s16 gBootNoticeScreen[];
 #endif
 

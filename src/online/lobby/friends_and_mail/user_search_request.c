@@ -7,13 +7,12 @@
    Versions: Japanese. */
 #include "capcom/lbnet_proto.h"
 
-/* LobbyReq_SearchUser: lobby request, search user.
-   Asks the lobby server where another player is (server request 0x6703), for the "find a user"
-   screen. The answer comes later, so the request takes one of the "waiting for the server" slots. In: id, the
-   player's id; done, the function to call when the server answers. Out: the slot's number, or -1 when every slot is
-   taken and nothing was sent.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* LobbyReq_SearchUser: asks the lobby server where another player is (the server's question number 0x6703), for the
+   "find a user" screen (Req: request). The answer comes later, so the request takes one of the "waiting for the server"
+   slots. In: id, the player's id; done, the function to call when the server answers. Out: the slot's number, or -1
+   when every slot is taken and nothing was sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00701C10
 int LobbyReq_SearchUser(char *id, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);

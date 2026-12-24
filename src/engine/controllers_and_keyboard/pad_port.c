@@ -21,7 +21,7 @@ extern PadPort gPadPort[];
 /* Pad_EndLibs: stops listening to the controller. The game talks to the controller through two of Sony's code
    libraries, libpad2 (the controller itself) and libdbc (the link it runs over), and through a "socket", its open
    line to one controller port. This closes the line if one is open, then shuts both libraries down. Nothing in the
-   code decompiled so far calls it; by what it does, it belongs to shutting the game down.
+   code worked out so far calls it; by what it does, it belongs to shutting the game down.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0018B7B0

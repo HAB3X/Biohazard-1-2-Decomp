@@ -29,9 +29,10 @@ void func_005C3950(DrawObjFull *o, s32 a);
    Out, mode 0: 1 when the player backed out (the question is over), 0 while it is still up.
    Out, mode 1: always 1; the item has been taken.
 
+   It keeps two bytes in gGame.unkB4 (not named yet): [0] the question's stage, [1] which take sound to play.
+   File 1's copy is in menu_sprite_packets_f1.c; it differs only in where those two bytes are kept.
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in menu_sprite_packets_f1.c; it differs only in where the two stage bytes
-   are kept. */
+   Versions: Japanese. */
 s32 update_item_prompt(DrawObjFull *o, s32 mode) {
     s32 item;
     u8 picked;
@@ -62,8 +63,8 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
         }
         break;
     case 1:
-        /* A sound for the take: sound 5 when gGame.unkB4[1] is 1, else sound 8 (which sound each is has not been
-           checked by ear). */
+        /* A sound for the take: sound 5 when gGame.unkB4[1] is 1, else sound 8 (what each sounds like is not
+           known yet). */
         if (gGame.unkB4[1] == 1) {
             play_bank_sound_default(5, 0);
         } else {

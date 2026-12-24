@@ -20,19 +20,22 @@ s32 Effect_ReleaseMovieF2(void) {
     return release_effect_movie();
 }
 
-/* func_0034A870: does nothing. An empty function left in the game.
+/* func_0034A870: does nothing, and nothing in either game calls it or keeps its address: an empty function left in
+   the game. It has no job to name it by, so it keeps its number name.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0034A870(void) {
 }
 
-/* func_0034E2F0: does nothing. An empty function left in the game.
+/* func_0034E2F0: does nothing, and nothing in either game calls it or keeps its address: an empty function left in
+   the game. It has no job to name it by, so it keeps its number name.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0034E2F0(void) {
 }
 
-/* func_0034E300: does nothing. An empty function left in the game.
+/* func_0034E300: does nothing, and nothing in either game calls it or keeps its address: an empty function left in
+   the game. It has no job to name it by, so it keeps its number name.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0034E300(void) {

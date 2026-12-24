@@ -12,13 +12,12 @@
 #include "capcom/lobby_net.h"
 
 
-/* cnLBS_Read_RoomPasswordPermission: lobby server request, read room password permission.
-   Asks the lobby server whether a room's password may be changed. The answer
-   comes later, so the request takes one of the "waiting for the server" slots. In: id, the room's number; onReply,
-   the function to call when the server answers. Out: the slot's number, or -1 when every slot is taken and nothing
-   was sent.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* cnLBS_Read_RoomPasswordPermission: asks the lobby server whether a room's password may be changed (cnLBS: lobby
+   server request). The answer comes later, so the request takes one of the "waiting for the server" slots. In: id, the
+   room's number; onReply, the function to call when the server answers. Out: the slot's number, or -1 when every slot
+   is taken and nothing was sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00716950
 // src: MH1 0x005A5CF0
 s32 cnLBS_Read_RoomPasswordPermission(s32 id, void (*onReply)(NetMsg, NetMsg *)) {
@@ -35,8 +34,8 @@ s32 cnLBS_Read_RoomPasswordPermission(s32 id, void (*onReply)(NetMsg, NetMsg *))
 /* __cnet_Recv_RuleControl: reads the start of the server's answer about a room's rule: the rule's number and one of
    its choices, a byte each. In: rule and choice, where to put them; rest, where to put the place in the message that
    follows them.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00717B40
 // src: MH1 0x005A9130
 void __cnet_Recv_RuleControl(u8 *rule, u8 *choice, u8 **rest) {

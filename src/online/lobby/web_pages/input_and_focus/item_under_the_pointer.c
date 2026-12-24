@@ -15,14 +15,14 @@
 
 /* Page_PointAt: works out what the pointer of the lobby's web page viewer is resting on.
 
-   When the game runs it: each frame the pointer has moved. If the pointer is over a scroll bar, nothing changes.
-   Otherwise it goes through the things on the page and takes the first one whose box holds the pointer and which can
-   be chosen: a link that leads somewhere, a picture that can be clicked, or a box to type in. That thing becomes the
-   one the pointer is "on". When nothing is under the pointer, or the page has a status line, the status line shows
-   the page's title.
+   When the game runs it: each frame the pointer has moved. A page with a status line first has it set to show the
+   page's title. Then, on a page that scrolls up and down, a pointer over a scroll bar changes nothing more. Otherwise
+   it goes through the things on the page and takes the first one whose box holds the pointer and which can be
+   chosen: a link that leads somewhere, a picture that can be clicked, or a box to type in. That thing becomes the
+   one the pointer is "on".
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/page_input.c Page_PointAt (mh2-decomp, CC0)
 void Page_PointAt(void) {
     s32 i;
@@ -36,6 +36,9 @@ void Page_PointAt(void) {
     if (((gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2) != 0) {
         gBrowserWork->dlgStatusState = BDLG_STATUS_TITLE;
     }
+    /* A page that scrolls up and down has scroll bars: the up-down bar along the right edge (from 624 dots across,
+       less the right margin), and the across bar along the bottom (412 to 428 dots down with a status line under it,
+       else 432 to 448, less the bottom margin). The pointer over one: nothing more to do. */
     if (((gBrowserState->style & PAGE_STYLE_VSCROLL) >> 1) != 0) {
         if (gBrowserSub->cursorX > 624 - gBrowserState->marginRight) {
             return;
@@ -50,7 +53,8 @@ void Page_PointAt(void) {
         }
     }
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
-        /* match: the object is read through the address of its slot, as in Page_Click */
+        /* Each thing on the page in turn, until the list ends.
+           match: the thing is read through where its place in the list is, as in Page_Click */
         item = (*(BrowserObj **)((u32)&gBrowserWork->pageObj[i]));
         if (item == NULL) {
             break;

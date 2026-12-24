@@ -11,8 +11,8 @@
 #include "address_schemes_decls.h"
 
 /* _my_tolower: changes the capital letters A to Z in a text to small letters. In: p, the text, changed in place.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005E91C0
 void _my_tolower(char *p) {
     while (*p != 0) {
@@ -24,13 +24,13 @@ void _my_tolower(char *p) {
 }
 
 /* Url_FindScheme: finds which kind of address a web address is, from how it starts ("http:", "file:" and so on, in
-   capitals or not). In: url, the address. Out: its place in the list of known starts (D_0023B5F8), counted from 0;
+   capitals or not). In: url, the address. Out: its place in the list of known starts (gUrlSchemeList), counted from 0;
    -1 when it starts with none of them.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Url_FindScheme(char *url) {
     s32 i = 0;
-    char **p = D_0023B5F8;
+    char **p = gUrlSchemeList;
 
     BsUrlCopy_SS((char *)gBrowserWork->urlLower, url);
     _my_tolower((char *)gBrowserWork->urlLower);
@@ -49,8 +49,8 @@ s32 Url_FindScheme(char *url) {
 
 /* bs_url_cmp_list: finds which text in a list a web address starts with. In: list, the texts (an empty entry ends
    the list); url, the address. Out: the text's place in the list, counted from 0; -1 for none.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 bs_url_cmp_list(char **list, char *url) {
     s32 i;
 
@@ -65,11 +65,10 @@ s32 bs_url_cmp_list(char **list, char *url) {
     return -1;
 }
 
-/* BsUrlSchemeGet: lobby web browser, URL scheme get.
-   Says which kind of address a web address is. Out: 1 to 6, its place in UrlSchemeList; 0 for an
-   address with no kind at its start (one that is relative to the current page).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* BsUrlSchemeGet: says which kind of address a web address is (Bs: lobby web browser). Out: 1 to 6, its place in
+   UrlSchemeList; 0 for an address with no kind at its start (one that is relative to the current page).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005E9350
 s32 BsUrlSchemeGet(char *url) {
     return (u8)(bs_url_cmp_list(UrlSchemeList, url) + 1);

@@ -11,17 +11,18 @@
 s32 flFileWrite(s8 *filename, void *buf, s32 len);
 s32 flFileAppend(char *filename, void *buf, s32 len);
 
-extern s32 D_00239F04;                  /* 1 until the log's header is written */
-extern char D_00223AC0[], D_00223AD0[]; /* the log file's path and its header */
+extern s32 gLogNeedsHeading;                  /* 1 until the log's heading is written */
+extern char kLogFilePath[], kLogFileHeading[]; /* "acrout.txt" and "Debug Message Output for PS2" */
 
 /* flLogOut: Capcom's low-level library, log out.
+   (Capcom's low-level library: Capcom's own base code, shared by its games, whose names start with fl.)
    Writes one line to the developers' log file. It is a tool from the game's making; the finished game does
    not use the log.
 
-   In: fmt, a text pattern, and the values to put in it (as with printf). The line is built, ended with the two "new
-   line" characters (13 and 10), and added to the end of the log file (its path is the text D_00223AC0). The first
-   call writes the file's heading (D_00223AD0) first; D_00239F04 is 1 until then. Out: always 1. The line that works
-   out `ap` is how this compiler finds the values after fmt.
+   In: fmt, a text pattern with gaps, and the values that fill the gaps (as C's printf does). The line is built,
+   ended with the two "new line" characters (13 and 10), and added to the end of the log file (acrout.txt,
+   kLogFilePath). The first call writes the file's heading (kLogFileHeading) first; gLogNeedsHeading is 1 until
+   then. Out: always 1.
 
    Games: Both games.
    Versions: Japanese. */
@@ -30,16 +31,19 @@ s32 flLogOut(char *fmt, ...) {
     char buf[2048];
     char *ap;
     char *p;
+    /* Find the values after fmt (the long line is this compiler's own way of doing it), and build the line. */
     ap = ((char *)__builtin_next_arg(fmt) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8));
     vsprintf(buf, fmt, ap);
+    /* End it with the two new-line characters. */
     p = buf + strlen(buf);
     p[0] = 13;
     p[1] = 10;
     p[2] = 0;
-    if (D_00239F04 != 0) {
-        flFileWrite((s8 *)D_00223AC0, D_00223AD0, strlen(D_00223AD0));
-        D_00239F04 = 0;
+    /* The first time: start the file with its heading. Then add the line to the end. */
+    if (gLogNeedsHeading != 0) {
+        flFileWrite((s8 *)kLogFilePath, kLogFileHeading, strlen(kLogFileHeading));
+        gLogNeedsHeading = 0;
     }
-    flFileAppend(D_00223AC0, buf, strlen(buf));
+    flFileAppend(kLogFilePath, buf, strlen(buf));
     return 1;
 }

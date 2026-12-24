@@ -47,7 +47,7 @@ PadMap gDigitalPadMap[16] = {
     { 0x200, 0 },
 };
 
-Sprite2D D_002168A0 = { 368, 320, 256, 128, 0xFFFFFFFFU, 0, 0, 255, 127 };
+Sprite2D gLoadingSpriteAgain = { 368, 320, 256, 128, 0xFFFFFFFFU, 0, 0, 255, 127 };
 
 char D_00216C40[16] = "\241\324\325\240\244";
 
@@ -436,9 +436,9 @@ char lit_401_0035BEB0[64] = "Not supported width...%d @flPS2GetTextureInfoFromCo
 
 char lit_402_0035BEF0[64] = "Not supported height...%d @flPS2GetTextureInfoFromContext";
 
-char D_00223AC0[16] = "acrout.txt";
+char kLogFilePath[16] = "acrout.txt";
 
-char D_00223AD0[32] = "Debug Message Output for PS2\r\n";
+char kLogFileHeading[32] = "Debug Message Output for PS2\r\n";
 
 char D_0023DB30[48] = "../data/rom/sound/ps2/snd/%s.snd";
 

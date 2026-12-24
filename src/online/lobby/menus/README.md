@@ -13,7 +13,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `Lobby_ClearFrameCallbacks` | Lobby_ClearFrameCallbacks: stops everything the lobby asked to be run every frame |
-| `load_single_resource` | load_single_resource: loads one picture for the lobby from the disc (its file name is the text at D_005F80F0) and keeps it as picture number 0x4100, unless a ... |
+| `load_single_resource` | load_single_resource: loads the on-screen keyboard's picture for the lobby (data\rom\netwk\softkey.tm2, kSoftKeyboardPictureFile): the board of letters the ... |
 
 ### [boottask_f2.c](boottask_f2.c)
 
@@ -633,8 +633,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Answer_PatchFinish` | Tells the lobby server that an update to the game (a "patch") has finished downloading |
-| `tagAct_140` | Handles the closing ">" of an &lt;INPUT ...> tag in a lobby web page: the input box is complete, so it is added to the page's layout |
+| `cnLBS_Answer_PatchFinish` | cnLBS_Answer_PatchFinish: tells the lobby server that an update to the game (a "patch") has finished downloading (cnLBS: lobby server request) |
+| `tagAct_140` | tagAct_140: handles the closing ">" of an &lt;INPUT ...> tag in a lobby web page: the input box is complete, so it is added to the page's layout (tagAct: web ... |
 
 ### [overlay_box_tables_f1.c](overlay_box_tables_f1.c)
 

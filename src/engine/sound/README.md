@@ -21,7 +21,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `SdrDelayThread` | Makes the sound code wait for a short time without holding the rest of the game up |
+| `SdrDelayThread` | SdrDelayThread: makes the sound code wait for a short time without holding the rest of the game up (Sdr: sound driver) |
 
 ### [enemy_sound_files_f1.c](enemy_sound_files_f1.c)
 
@@ -36,7 +36,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `clear_enemy_sound_state` | clear_enemy_sound_state: starts the loading of enemy sounds over from its first step |
-| `load_enemy_sounds_step` | load_enemy_sounds_step: loads the sounds of the enemies in the room being entered, a file at a time |
+| `load_enemy_sounds_step` | load_enemy_sounds_step: loads the sounds of the enemies in the room being entered, one step a call |
 
 ### [motion_sound_choices_f1.c](motion_sound_choices_f1.c)
 

@@ -15,7 +15,8 @@
 
 // src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c flPS2InitRenderState
 /* Gs_InitRenderState: graphics chip, set up render state.
-   Puts the drawing settings back to their starting values.
+   Puts the drawing settings (the "render state": how the graphics chip draws, such as how see-through things mix
+   and what hides what) back to their starting values.
 
    What the player sees: nothing by itself; it is why the first picture after start-up, or after the screen mode
    changes, is drawn correctly.
@@ -28,17 +29,21 @@
 s32 Gs_InitRenderState() {
     s32 wk0;
 
-    /* Send the chip the settings the game keeps (flSystemRenderOperation): how see-through things mix with what is
-       behind them, which dots are left out, the depth test (what is in front of what), the area that may be drawn
-       on (the whole screen), the fog colour and how pictures are smoothed. The 2 is "for both of the chip's two sets
-       of settings". */
+    /* Mark the graphics set-up as under way (flInitPhaseStarted; flInitPhaseFinished below marks it done, and the
+       drawing code waits for that). */
     flInitPhaseStarted();
+    /* Send the chip the settings the game keeps (flSystemRenderOperation, the game's record of its drawing
+       settings): how see-through things mix with what is behind them, which dots are left out, the depth test (what
+       is in front of what), the area that may be drawn on (the whole screen), the fog colour and how pictures are
+       smoothed. The chip keeps two sets of settings, one for each of two drawing jobs it can switch between; the 2
+       given to the first four calls is "both sets". */
     flPS2SendRenderState_ALPHA(flSystemRenderOperation, 2);
     flPS2SendRenderState_TEST(flSystemRenderOperation, 2);
     flPS2SendRenderState_ZBUF(flSystemRenderOperation, 2);
     flPS2SendRenderState_SCISSOR(0, 0, flWidth, flHeight, 2);
     flPS2SendRenderState_FOGCOL(flFogColor);
     Gs_QueueTexFilter(flSystemRenderOperation, 0U);
+    /* No forced see-through value on the dots drawn (flPs2FBA, the chip's FBA setting: 0 is off). */
     flPs2FBA = 0;
     flInitPhaseFinished();
 

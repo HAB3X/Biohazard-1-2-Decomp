@@ -11,11 +11,12 @@
 #include "cpinet_http_tables_decls.h"
 
 
-/* CpInetHttpInitialize: network layer, HTTP initialize.
-   Gets the web-page part of the network layer ready.
+/* CpInetHttpInitialize: gets the web-page part of the network layer ready (CpInet: network layer).
 
    It makes two "semaphores" if they do not exist yet. A semaphore is a take-a-number system: only the job holding it
-   may use what it guards. The first starts free; the second starts taken. Then it empties the table of open
+   may use what it guards. The first (Inet_http_static_sema) starts free and guards the socket layer, the part that
+   keeps the open connections (wait_http_static_sema and signal_http_static_sema take and give it back); the second
+   (Inet_http_thread_sema) starts taken, and what waits on it is not known yet. Then it empties the table of open
    connections and the table of fetches to cancel (0xFF in every byte is "none") and clears the two error numbers.
 
    Games: Both games.
