@@ -15,14 +15,15 @@ extern s32 D_0023C110;      /* the dictionary's address */
 extern s32 D_0023C10C;      /* and its size */
 extern ASKROM gAskRom;
 
-/* Returns 0x48.
+/* Gives a fixed size, 72 (0x48). From its name, likely: the size of the typing engine's window record.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 kwin_length(void) {
     return 0x48;
 }
 
-/* Keeps the loaded dictionary's address and size (both 0 when it did not load) for FAskRom_Open.
+/* Remembers where the typing engine's dictionary sits in memory and how big it is, for FAskRom_Open. Both are 0 when
+   the dictionary did not load. In: `adrs`, `size`. Out: 1.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 AskRom_SetDictionary(s32 adrs, s32 size) {
@@ -31,7 +32,8 @@ s32 AskRom_SetDictionary(s32 adrs, s32 size) {
     return 1;
 }
 
-/* Opens the dictionary in memory: hands its address and size to the engine.
+/* "Opens" the typing engine's dictionary, which is already in memory: sets the read position to its start and the
+   amount left to its size. Out: 1.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 FAskRom_Open(void) {

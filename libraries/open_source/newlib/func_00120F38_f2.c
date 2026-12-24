@@ -15,12 +15,14 @@ typedef union { double value; struct { unsigned int lsw; unsigned int msw; } par
 
 #define EXTRACT_WORDS(ix0,ix1,d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
 
-/* isinf in Outbreak: returns 1 for an infinity, else 0.
+/* Says whether a double-precision number is infinity. It does what the C library's isinf does. Out: 1 when it is, 0
+   when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c func_00120F38
 int func_00120F38(double x)  {
 	int hx,lx;
+	/* Worked out from the stored bits with no branches: infinity has the highest exponent and no digits. */
 	EXTRACT_WORDS(hx,lx,x);
 	hx &= 0x7fffffff;
 	hx |= (unsigned int)(lx|(-lx))>>31;
@@ -32,11 +34,12 @@ int func_00120F38(double x)  {
 // src: SYPHON src/lib/libgcc/libgcc_3.c Double_IsNaN
 int Double_IsNaN(double x) __asm__("isnan");
 
-/* Says whether a double-precision number is "not a number" (the C library's isnan).
+/* Says whether a double-precision number is "not a number" (the C library's isnan). Out: 1 when it is, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 int Double_IsNaN(double x)  {
     int hx, lx;
+    /* Worked out from the stored bits with no branches: "not a number" has the highest exponent and some digits set. */
     EXTRACT_WORDS(hx, lx, x);
     hx &= 0x7fffffff;
     hx |= (unsigned int)(lx | (-lx)) >> 31;
@@ -58,7 +61,8 @@ float Libc_Fabsf(float x) __asm__("fabsf");
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Atanf
 float Libc_Atanf(float x) __asm__("atanf");
 
-/* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf).
+/* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf). In: `x`. Out: the
+   angle in radians, between minus and plus a quarter turn.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Atanf(float x)  {
@@ -66,17 +70,22 @@ float Libc_Atanf(float x)  {
 	float w,s1,s2,z;
 	int ix,hx,id;
 
+	/* Step 1. Read the stored bits. */
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
+	/* A huge number: the answer is a quarter turn, with the number's sign. */
 	if(ix>=0x50800000) {
 	    if(hx>0) return  atanhi[3]+atanlo[3];
 	    else     return -atanhi[3]-atanlo[3];
+	/* A small number needs no reduction; a tiny one is its own answer. */
 	} if (ix < 0x3ee00000) {
 	    if (ix < 0x31000000) {
 		if(huge+x>one) return x;
 	    }
 	    id = -1;
 	} else {
+	/* Step 2. Otherwise reduce: the range is cut into four bands, and in each the number is changed to a small one whose
+	   arc tangent differs from the answer by a known angle. */
 	x = Libc_Fabsf(x);
 	if (ix < 0x3f980000) {
 	    if (ix < 0x3f300000) {
@@ -91,10 +100,12 @@ float Libc_Atanf(float x)  {
 		id = 3; x  = -(float)1.0/x;
 	    }
 	}}
+	/* Step 3. A series in the small number. */
 	z = x*x;
 	w = z*z;
 	s1 = z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))));
 	s2 = w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))));
+	/* Step 4. Add the band's known angle (held in two pieces for accuracy) and put the sign back. */
 	if (id<0) return x - x*(s1+s2);
 	else {
 	    z = atanhi[id] - ((x*(s1+s2) - atanlo[id]) - x);
@@ -107,7 +118,7 @@ float Libc_Atanf(float x)  {
 #define FLT_UWORD_IS_FINITE(x) 1
 #define huge 1.0e30f
 
-/* copysignf in Outbreak: returns x with the sign of y.
+/* Gives the first number with the sign of the second. It does what the C library's copysignf does. In: `x`, `y`.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c func_00121648
@@ -129,7 +140,7 @@ extern int Math_RemPio2(float x, float* y);
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Cosf
 float Libc_Cosf(float x) __asm__("cosf");
 
-/* Works out the cosine of an angle in radians (the C library's cosf).
+/* Works out the cosine of an angle in radians (the C library's cosf). In: `x`. Out: the cosine.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Cosf(float x)  {
@@ -137,9 +148,11 @@ float Libc_Cosf(float x)  {
     int n, ix;
     GET_FLOAT_WORD(ix, x);
     ix &= 0x7fffffff;
+    /* A small angle goes straight to the cosine series. */
     if (ix <= 0x3f490fd8) return Math_CosKernel(x, z);
     else if (!FLT_UWORD_IS_FINITE(ix)) return x - x;
     else {
+        /* Otherwise take off whole quarter turns. The number taken off says which series to use and with which sign. */
         n = Math_RemPio2(x, y);
         switch (n & 3) {
         case 0: return Math_CosKernel(y[0], y[1]);
@@ -150,7 +163,8 @@ float Libc_Cosf(float x)  {
     }
 }
 
-/* fabsf in Outbreak: the absolute value of x.
+/* Gives a single-precision number without its sign (the C library's fabsf), by clearing the sign bit in its stored
+   form.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabsf
@@ -171,15 +185,19 @@ float Libc_Floorf(float x) __asm__("floorf");
 float Libc_Floorf(float x)  {
     int i0, j0;
     unsigned int i, ix;
+    /* Step 1. Read the stored bits and the exponent. */
     GET_FLOAT_WORD(i0, x);
     ix = (i0 & 0x7fffffff);
     j0 = (ix >> 23) - 0x7f;
     if (j0 < 23) {
+        /* Under 1 in size: the answer is 0, or -1 for a negative number. */
         if (j0 < 0) {
             if (huge + x > (float)0.0) {
                 if (i0 >= 0) { i0 = 0; }
                 else if (!FLT_UWORD_IS_ZERO(ix)) { i0 = 0xbf800000; }
             }
+        /* Otherwise find the bits after the decimal point. None set: already whole. Some set: clear them, stepping a
+           negative number down first. */
         } else {
             i = (0x007fffff) >> j0;
             if ((i0 & i) == 0) return x;
@@ -188,6 +206,7 @@ float Libc_Floorf(float x)  {
                 i0 &= (~i);
             }
         }
+    /* Too big to have a fraction: already whole. */
     } else {
         return x;
     }

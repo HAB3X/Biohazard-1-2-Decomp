@@ -17,7 +17,8 @@ typedef struct {
 extern Rec2BB358 D_00211F98[];
 extern int func_00186EC0(int, int);
 
-/* Returns whether a cluster lies in a bad block.
+/* Says whether a block (cluster) lies inside a bad erase-block of the card. In: `i`, the card; `x`, the block. Out: 1
+   when it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186F18.c func_00186F18

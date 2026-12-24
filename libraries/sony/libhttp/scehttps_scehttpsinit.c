@@ -59,8 +59,10 @@ const char D_0071AA20[] = "PEM_read_bio_X509() failed. err = 0x%x\n";
 
 const char D_0071AA48[] = "file path too long.\n";
 
-/* Starts the secure side of the web library using certificate files: the trusted authorities' certificates and, if
-   given, the console's own. Out: 0, or a negative error.
+/* Starts the secure side of the web library using certificate files. In: `mode`, the protocol version (see
+   https_init_common); `certfiles`, a list of files holding the trusted authorities' certificates, ended by 0;
+   `cafile`, `capath`, the files holding the game's own certificate and private key (either may be 0). Out: 0, or a
+   negative number on failure (everything loaded is then freed).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInit
@@ -72,12 +74,14 @@ int sceHTTPSInit(int mode, char **certfiles, char *cafile, char *capath) {
     BIO *bio;
     X509 *x;
 
+    /* Step 1. Start the SSL library. */
     g_https_mode = 2;
     ret = https_ssl_setup(mode);
     if (ret < 0) {
         return ret;
     }
 
+    /* Step 2. Count the certificate files, get a list that long, and read one certificate from each file. */
     bio = BIO_new(BIO_s_file());
 
     if (certfiles != 0) {
@@ -107,6 +111,8 @@ int sceHTTPSInit(int mode, char **certfiles, char *cafile, char *capath) {
         }
     }
 
+    /* Step 3. Remember the names of the game's own certificate and key files, each under 256 characters. They are read
+       when a connection opens. */
     if (cafile != 0) {
         if ((int)strlen(cafile) >= 256) {
             scePrintf(D_0071AA48 /* "file path too long.\n" */);
@@ -129,6 +135,7 @@ int sceHTTPSInit(int mode, char **certfiles, char *cafile, char *capath) {
         g_https_keyfile[0] = 0;
     }
     ret = 0;
+/* Step 4. Close the file reader. On failure, undo everything. */
 done:
     BIO_free(bio);
     if (ret < 0) {
@@ -153,8 +160,10 @@ const char D_0071AAA0[] = "PRIVATE KEY";
 
 const char D_0071AAB0[] = "PEM_read_bio_PrivateKey() failed\n";
 
-/* Starts the secure side of the web library using certificates held in memory (built into the game) and not read
-   from files. Out: 0, or a negative error.
+/* Starts the secure side of the web library using certificates held in memory (built into the game) and not in files.
+   In: `mode`, the protocol version (see https_init_common); `ncert`, `certs`, the trusted authorities' certificates as
+   text; `ca`, `key`, the game's own certificate and private key as text (either may be 0). Out: 0, or a negative
+   number on failure (everything loaded is then freed).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInitCertFromMemory
@@ -165,6 +174,7 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
     unsigned int j;
     X509 *x;
 
+    /* Step 1. Start the SSL library and make a reader that reads from memory. */
     g_https_mode = 1;
     ret = https_ssl_setup(mode);
     if (ret < 0) {
@@ -182,6 +192,8 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
     g_https_cacert = 0;
     g_https_privkey = 0;
 
+    /* Step 2. Get a list for the trusted certificates. Feed each one's text to the reader and read it back as a
+       certificate. */
     if (certs != 0 && ncert > 0) {
         g_https_ncert = ncert;
         g_https_cert = (X509 **)g_https_alloc(ncert * 4);
@@ -206,6 +218,7 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
     }
     BIO_reset(bio);
 
+    /* Step 3. The game's own certificate, read in the same way. */
     if (ca != 0) {
         for (j = 0; j < ca->len; j++) {
             BIO_printf(bio, D_0071AA78 /* "%c" */, ca->data[j]);
@@ -219,6 +232,7 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
     }
     BIO_reset(bio);
 
+    /* Step 4. The game's private key, read in the same way. */
     if (key != 0) {
         for (j = 0; j < key->len; j++) {
             BIO_printf(bio, D_0071AA78 /* "%c" */, key->data[j]);
@@ -232,6 +246,7 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
         }
     }
     ret = 0;
+/* Step 5. Free the reader. On failure, undo everything. */
 out:
     BIO_free(bio);
     if (ret < 0) {

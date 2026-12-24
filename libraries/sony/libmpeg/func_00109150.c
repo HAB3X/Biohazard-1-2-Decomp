@@ -11,15 +11,17 @@ extern long __muldi3(long, long);
 // src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
 void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) __asm__("_pictureTimeStamp");
 
-/* Works out a decoded picture's time stamps: when it should be shown (`pts`) and when it was decoded (`dts`). When
-   the movie did not stamp this picture, the show time is worked out from the last known stamp and the frame rate. It
-   also packs the picture's kind and field order into `flags`. In: `m`, the decoder; `pic`, the picture.
+/* Works out a decoded picture's time stamps: when it should be shown (`pts`) and when it was decoded (`dts`). The game
+   uses them to keep picture and sound together. In: `m`, the decoder; `pic`, the picture; `pts`, `dts`, `flags`, where
+   to put the stamps and the picture's details.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags
 void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) {
     int base, n, f, odd;
 
+    /* Step 1. The show time. When the movie did not stamp this picture, work it out from the last known stamp, the
+       time one picture lasts, and how many have passed. Otherwise use the picture's own. */
     if (F(m, 0x8C, int)) {
         if (F(pic, 0x18, long) < 0 && (base = F(m, 0x98, int)) >= 0) {
             n = F(m, 0xA0, long);
@@ -34,12 +36,15 @@ void _getPtsDtsFlags(void *m, void *pic, long *pts, long *dts, long *flags) {
     } else {
         *pts = F(pic, 0x18, long);
     }
+    /* Step 2. A time the game supplied by hand takes over, once. */
     if (F(m, 0x110, int) == 2 && F(m, 0x108, long) >= 0) {
         *pts = F(m, 0x108, long);
         F(m, 0x110, int) = 0;
         F(m, 0x108, long) = -1;
     }
+    /* Step 3. The decode time is the picture's own. */
     *dts = F(pic, 0x20, long);
+    /* Step 4. Pack the picture's kind, field order and other details into one number. */
     *flags = (((long)F(pic, 0x34, int) << 8 | (long)F(pic, 0x40, int) << 5)
               | ((long)F(pic, 0x30, int) << 3 | (long)F(pic, 0x38, int) << 7))
              | ((long)F(pic, 0x2C, int) | (long)F(pic, 0x3C, int) << 6);

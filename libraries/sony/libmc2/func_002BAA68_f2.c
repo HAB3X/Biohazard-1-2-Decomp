@@ -13,7 +13,8 @@ extern S2BAA68 D_0048BD90[];
 extern char D_00518200[];
 extern int _sceMcCoreReadPage2(int, char *, int, int, int);
 
-/* Reads the card's superblock from page 0.
+/* Reads a memory card's header (its first page), which holds the format's name and version and where everything is on
+   the card. In: `idx`, the card. Out: 1 when read, 0 on a card error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BAA68.c _sceMcpReadSysInfo

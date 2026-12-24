@@ -39,6 +39,10 @@ s32 func_006C0798(void);
 /* match: the three byte locals and the operand order give the original registers
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Builds the detail number of a disc check error: which step failed, joined with three bytes kept in the library's
+   state. In: `step`, 1 to 4. Out: the detail number.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 static inline u32 DnasErrSub(s32 step) {
     u8 a = _sce_dnas2_symbol110.unk10684;
     u8 b = _sce_dnas2_symbol110.unk10685;
@@ -47,25 +51,28 @@ static inline u32 DnasErrSub(s32 step) {
     return (((b << 4) | (a << 8)) & 0x3F0) | ((step << 24) | (c << 2));
 }
 
-/* Runs the routine at 0x10720, clears 0x20 bytes at 0x10544 and moves the state machine to step 0.
+/* Ends the disc check request in progress and puts the library back to "waiting for a request". In: `arg0`, the result
+   to report; `arg1`, non-zero when the request was cancelled.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C0080(s32 arg0, s32 arg1) {
     u8 *p;
     u32 i;
 
+    /* Step 1. Run the library's tidy-up routine. */
     _sce_dnas2_symbol110.unk10720();
     /* match: through a pointer; indexing the member directly turns the loop into a moving pointer */
+    /* Step 2. Wipe 32 bytes of working data, so nothing secret is left in memory. */
     p = _sce_dnas2_symbol110.unk10544;
     for (i = 0; i < 0x20; i++) {
         p[i] = 0;
     }
+    /* Step 3. Go back to state 0, recording how the request ended. */
     WaitSema(_sce_dnas2_symbol110.unk106D4);
     _sce_dnas2_symbol15(0, arg1 ? -1 : _sce_dnas2_symbol110.unk106B4, arg0);
 }
 
-/* Ends an aborted request: back to step 0 with status 2, unk106C4 taken back if it was signalled, the abort flag
-   cleared.
+/* Ends a disc check request that the game cancelled: back to "waiting for a request", with the "cancel" mark cleared.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C0130(void) {
@@ -76,7 +83,11 @@ void func_006C0130(void) {
     SignalSema(_sce_dnas2_symbol110.unk106C8);
 }
 
-/* Moves the request thread to `state` if the current state allows it, and fills the status; -1 if it does not.
+/* Moves the disc check's worker from one stage to the next, and fills in the status the game can read. The check runs
+   as a fixed sequence of stages; a move is only allowed from the stage that comes before. (Sony hid this library's
+   real names; "_sce_dnas2_symbol15" is the label it carries.)
+   In: `state`, the stage to move to; `error`, for a move back to stage 0, how the request ended; `data`, a detail for
+   the status. Out: 0 when moved, -1 when the move is not allowed from the present stage.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
@@ -86,7 +97,11 @@ s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
     s32 ret = 0;
     s32 step;
 
+    /* Take the lock on the status. */
     WaitSema(_sce_dnas2_symbol110.unk106C8);
+    /* Stage 0 is "waiting for a request". Moving there ends a request: a negative `error` is a cancel (status 2); 10
+       and 11 are a network or server failure (status 6 or 7); 4, 8, 7 and 13 are a failed step of the check itself
+       (status 5, with a detail number that names the step). */
     switch (state) {
     case 0:
         if (error < 0) {
@@ -125,6 +140,7 @@ s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
         }
         status->unk8 = 0;
         break;
+    /* Each later stage checks that the worker is in the stage before it, and notes progress for the game to read. */
     case 1:
         if (_sce_dnas2_symbol110.unk106B4 != 0) {
             ret = -1;
@@ -201,27 +217,30 @@ s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
         status->unk8 = 4;
         break;
     }
+    /* The move is allowed: record the new stage. */
     _sce_dnas2_symbol110.unk106B4 = state;
+/* Let go of the lock. */
 end:
     SignalSema(_sce_dnas2_symbol110.unk106C8);
     return ret;
 }
 
-/* Whether the request thread waits for a request.
+/* Says whether the disc check's worker is idle, waiting for a request. Out: 1 when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol20(void) {
     return _sce_dnas2_symbol110.unk106E4 > 0;
 }
 
-/* Whether the request thread waits in the middle of a request.
+/* Says whether the disc check's worker is paused in the middle of a request, waiting for the game to supply something.
+   Out: 1 when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol19(void) {
     return _sce_dnas2_symbol110.unk106E8 > 0;
 }
 
-/* Wakes the request thread for a new request.
+/* Wakes the disc check's worker to start a new request. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol22(void) {
@@ -229,7 +248,7 @@ s32 _sce_dnas2_symbol22(void) {
     return 0;
 }
 
-/* Wakes the request thread in the middle of a request.
+/* Wakes the disc check's worker to carry on with a request it paused in. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol12(void) {
@@ -237,8 +256,8 @@ s32 _sce_dnas2_symbol12(void) {
     return 0;
 }
 
-/* Whether bits 11-13 of the record func_006C34A0 fills equal arg0; its first two bytes are then overwritten with
-   random ones.
+/* Tests one three-bit field of a small record the library fetches, and then overwrites the fetched bytes with random
+   ones so they do not linger in memory. In: `arg0`, the value to test for. Out: 1 when the field equals it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C05A8(s32 arg0) {
@@ -257,7 +276,8 @@ s32 func_006C05A8(s32 arg0) {
     return ret;
 }
 
-/* The same for bits 8-10.
+/* The same test as func_006C05A8, on the next three-bit field of the record. In: `arg0`, the value to test for. Out: 1
+   when the field equals it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0698(s32 arg0) {
@@ -276,21 +296,23 @@ s32 func_006C0698(s32 arg0) {
     return ret;
 }
 
-/* Whether a shut down is asked.
+/* Says whether the disc check library has been asked to shut down. Out: 1 when it has.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0788(void) {
     return _sce_dnas2_symbol110.unk106F0 > 0;
 }
 
-/* Whether an abort is asked.
+/* Says whether the game has asked to cancel the disc check in progress. Out: 1 when it has.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0798(void) {
     return _sce_dnas2_symbol110.unk106F4 > 0;
 }
 
-/* Waits for unk106D8, flags unk106F8 and aborts the running request, for ever.
+/* The whole life of a small helper job in the disc check library: each time its lock is freed, it marks the request as
+   "cancelled from outside" and cancels it. It never returns in normal use. Out: 0 when the network layer would not
+   accept the job.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C07A8(void) {
@@ -306,13 +328,20 @@ s32 func_006C07A8(void) {
     }
 }
 
-/* The request thread: runs the step named by unk106B4 until a shut down is asked.
+/* The whole life of the disc check's worker job. The player sees its work as the "checking the disc" wait before the
+   online lobby opens. It takes the check through its stages, each one a message sent to Sony's server or an answer
+   read back, and stops when the library is shut down.
+   Out: the result of shutting down, or a negative number when it could not start.
+   Step map: (1) start the network pieces it needs; (2) loop on the current stage; (3) after each stage, note an
+   outside cancel; (4) on any failure go back to stage 0 with the right error; (5) on shut-down, tidy up.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0840(void) {
     s32 ret;
     s32 result = 0;
 
+    /* Step 1. Start three network pieces, the second on port 443 (secure web). Any failure is reported to the job that
+       started this one. */
     ret = _sce_dnas2_symbol110.unk10710();
     if (ret < 0) {
         _sce_dnas2_symbol110.unk106DC = ret;
@@ -332,8 +361,11 @@ s32 func_006C0840(void) {
         return ret;
     }
     _sce_dnas2_symbol110.unk200 = 1;
+    /* Step 2. Do whatever the current stage calls for. */
     for (;;) {
         switch (_sce_dnas2_symbol110.unk106B4) {
+        /* Stage 0, idle: tell everyone the worker is waiting, sleep until a request arrives, then move to stage 1. A
+           shut-down or a cancel is handled here first. */
         case 0:
             WaitSema(_sce_dnas2_symbol110.unk106C8);
             _sce_dnas2_symbol110.unk106E4++;
@@ -355,6 +387,7 @@ s32 func_006C0840(void) {
                 goto stateError;
             }
             break;
+        /* Stage 1: send the first message to the server. */
         case 1:
             if (_sce_dnas2_symbol110.unk10700.unk4 == -603) {
                 WaitSema(_sce_dnas2_symbol110.unk106C8);
@@ -374,6 +407,8 @@ s32 func_006C0840(void) {
                 goto stateError;
             }
             break;
+        /* Stage 2: read the first answer. Two special results either end the request with an error or start it again;
+           otherwise move to stage 3. */
         case 2:
             result = func_006C7778(5, 0, 0);
             if (func_006C0798() > 0) {
@@ -404,6 +439,7 @@ s32 func_006C0840(void) {
                 }
             }
             break;
+        /* Stage 3: send the second message, in one of two forms depending on the kind of check. */
         case 3:
             if (func_006C05A8(2) == 0 && func_006C05A8(3) == 0) {
                 result = func_006C59B8(1, 0, 0);
@@ -430,6 +466,8 @@ s32 func_006C0840(void) {
                 goto stateError;
             }
             break;
+        /* Stage 4: read the second answer. The answer's kind then decides: finished, or one of three further exchanges
+           (stages 5, 12 or 6). */
         case 4:
             if (func_006C05A8(2) == 0 && func_006C05A8(3) == 0) {
                 result = func_006C7778(6, 0, 0);
@@ -469,6 +507,7 @@ s32 func_006C0840(void) {
                 }
             }
             break;
+        /* Stage 5: pause until the game supplies data, then send it and move to stage 7. */
         case 5:
             WaitSema(_sce_dnas2_symbol110.unk106C8);
             _sce_dnas2_symbol110.unk106E8++;
@@ -499,6 +538,7 @@ s32 func_006C0840(void) {
                 }
             }
             break;
+        /* Stage 7: read the answer to that data. More to come: back to stage 5. Otherwise finished. */
         case 7:
             result = func_006C7778(7, (s32)_sce_dnas2_symbol110.unk10690, _sce_dnas2_symbol110.unk106E0);
             if (func_006C0798() > 0) {
@@ -515,6 +555,7 @@ s32 func_006C0840(void) {
                 goto stateError;
             }
             break;
+        /* Stages 12 and 13: one more send and one more read, then finished. */
         case 12:
             result = func_006C59B8(8, _sce_dnas2_symbol110.unk10694, 1);
             if (func_006C0798() > 0) {
@@ -541,6 +582,7 @@ s32 func_006C0840(void) {
             }
             func_006C0080(0, 0);
             break;
+        /* Stages 6 and 8: the same for the third kind of exchange. */
         case 6:
             result = func_006C59B8(2, _sce_dnas2_symbol110.unk1068C, 1);
             if (func_006C0798() > 0) {
@@ -567,6 +609,7 @@ s32 func_006C0840(void) {
             }
             func_006C0080(0, 0);
             break;
+        /* Stages 10 and 11, a failure: end the request with the error. */
         case 10:
         case 11:
             func_006C0080(result, 0);
@@ -574,6 +617,7 @@ s32 func_006C0840(void) {
         case 9:
             break;
         }
+        /* Step 3. If the helper job cancelled the request from outside, show that in the status. */
         if (_sce_dnas2_symbol110.unk106F8 != 0) {
             WaitSema(_sce_dnas2_symbol110.unk106C8);
             _sce_dnas2_symbol110.unk10700.unk0 = 7;
@@ -582,6 +626,8 @@ s32 func_006C0840(void) {
             SignalSema(_sce_dnas2_symbol110.unk106C8);
         }
         continue;
+    /* Step 4. A stage that could not move on, or any failed send or read, lands here. The error's range decides
+       between "network failure" (stage 11) and "server failure" (stage 10). */
     stateError:
         result = -107;
     failed:
@@ -591,13 +637,16 @@ s32 func_006C0840(void) {
             _sce_dnas2_symbol15(10, 0, 0);
         }
     }
+/* Step 5. Shut-down: run the tidy-up routine and tell the job that asked. */
 shutdown:
     ret = _sce_dnas2_symbol110.unk10724();
     SignalSema(_sce_dnas2_symbol110.unk106CC);
     return ret;
 }
 
-/* Creates a thread and starts it with `arg`; returns its id, or the failing call's result.
+/* Makes a job and starts it. The disc check library uses it for its worker. In: `entry`, the job's function; `stack`,
+   `stackSize`, memory for it; `priority`; `arg`, a value handed to the function. Out: the job's number, or the error
+   from making or starting it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *arg) {
@@ -605,6 +654,7 @@ s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *a
     s32 id;
     s32 ret;
 
+    /* Describe the job and make it. */
     param.entry = entry;
     param.stack = stack;
     param.stackSize = stackSize;
@@ -614,6 +664,7 @@ s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *a
     if (id <= 0) {
         return id;
     }
+    /* Start it. If it will not start, delete it again. */
     ret = StartThread(id, arg);
     if (ret < 0) {
         DeleteThread(id);
@@ -622,14 +673,16 @@ s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *a
     return id;
 }
 
-/* Reboots the IOP with the image img, through func_00732FA8.
+/* Restarts the second processor from a given file of system programs, through func_00732FA8. In: `img`, the file.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C10E8(const char *img) {
     func_00732FA8(img);
 }
 
-/* Initialises the library; the 1 and 0 it adds to func_006C1100's arguments stand for no hard disk.
+/* Starts the disc check library on a console without a hard disk. (The disc check, "DNAS", is Sony's test that the
+   game disc is genuine; the game must pass it before the online lobby opens.) Out: 0 when started, or a negative error
+   number.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2InitNoHDD(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {

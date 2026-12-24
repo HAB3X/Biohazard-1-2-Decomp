@@ -45,9 +45,12 @@ DFtype SoftFloat_IntToDouble(int arg_a)  {
     fp_number_type in;
     in.class = CLASS_NUMBER;
     in.sign = arg_a < 0;
+    /* Zero is its own case. */
     if (!arg_a) {
         in.class = CLASS_ZERO;
     } else {
+        /* Otherwise take the size without the sign. The most negative number has no positive twin, so it is returned
+           as a fixed value. */
         in.normal_exp = 60;
         if (in.sign) {
             if (arg_a == (-0x7fffffff - 1)) {
@@ -56,6 +59,7 @@ DFtype SoftFloat_IntToDouble(int arg_a)  {
             in.fraction.ll = (-arg_a);
         } else
             in.fraction.ll = arg_a;
+        /* Shift the digits up until the top digit is filled, lowering the exponent to keep the value the same. */
         while (in.fraction.ll < ((fractype)1 << 60)) {
             in.fraction.ll <<= 1;
             in.normal_exp -= 1;
@@ -75,9 +79,11 @@ extern float Math_Sqrtf(float x);
 /* fdlibm's float arc cosine; the symbol lists call it Math_Atan2Kernel. */
 float Math_AcosKernel(float x) __asm__("Math_Atan2Kernel");
 
-/* Works out the arc cosine: the angle whose cosine is the given number. newlib's __ieee754_acosf.
+/* Works out the arc cosine: the angle whose cosine is the given number. newlib's __ieee754_acosf. In: `x`, from -1 to
+   1. Out: the angle, from 0 to half a turn; "not a number" when `x` is outside that range.
    Games: Both games.
    Versions: Japanese. */
+// src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel
 float Math_AcosKernel(float x)  {
 	const float
 	one =  1.0000000000e+00,
@@ -98,12 +104,14 @@ float Math_AcosKernel(float x)  {
 	int hx,ix;
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
+	/* Exactly 1 gives 0; exactly -1 gives half a turn; beyond either has no answer. */
 	if(ix==0x3f800000) {
 	    if(hx>0) return 0.0;
 	    else return pi+(float)2.0*pio2_lo;
 	} else if(ix>0x3f800000) {
 	    return (x-x)/(x-x);
 	}
+	/* Under one half in size: a quarter turn less a series in `x`. */
 	if(ix<0x3f000000) {
 	    if(ix<=0x23000000) return pio2_hi+pio2_lo;
 	    z = x*x;
@@ -111,6 +119,7 @@ float Math_AcosKernel(float x)  {
 	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
 	    r = p/q;
 	    return pio2_hi - (x - (pio2_lo-x*r));
+	/* From -1 to -0.5: half a turn less twice a series worked from the square root of (1 + x) / 2. */
 	} else  if (hx<0) {
 	    z = (one+x)*(float)0.5;
 	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
@@ -119,6 +128,8 @@ float Math_AcosKernel(float x)  {
 	    r = p/q;
 	    w = r*s-pio2_lo;
 	    return pi - (float)2.0*(s+w);
+	/* From 0.5 to 1: twice a series worked from the square root of (1 - x) / 2, with the root split in two pieces for
+	   accuracy. */
 	} else {
 	    int idf;
 	    z = (one-x)*(float)0.5;
@@ -145,9 +156,11 @@ extern float Libc_Atanf(float x);
 float Math_Atan2Kernel(float y, float x) __asm__("__ieee754_atan2f");
 
 /* Works out the angle of the direction (x, y), over the full circle. The game uses it to find which way something
-   faces. newlib's __ieee754_atan2f.
+   faces, or the bearing from one thing to another. newlib's __ieee754_atan2f. In: `y`, `x`. Out: the angle in radians,
+   from minus half a turn to half a turn.
    Games: Both games.
    Versions: Japanese. */
+// src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel
 float Math_Atan2Kernel(float y, float x)  {
 	const float
 	tiny  = 1.0e-30,
@@ -157,13 +170,17 @@ float Math_Atan2Kernel(float y, float x)  {
 	float z;
 	int k,m,hx,hy,ix,iy;
 
+	/* Step 1. Read the stored bits of both numbers. */
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
 	GET_FLOAT_WORD(hy,y);
 	iy = hy&0x7fffffff;
+	/* When `x` is exactly 1 the plain arc tangent of `y` is the answer. */
 	if(hx==0x3f800000) return Libc_Atanf(y);
+	/* Step 2. Note the two signs: together they say which quarter of the circle the direction lies in. */
 	m = ((hy>>31)&1)|((hx>>30)&2);
 
+	/* Step 3. `y` is zero: the direction lies along the x axis, forwards (0) or backwards (half a turn). */
 	if(iy < 0x00800000L) {
 	    switch(m) {
 		case 0:
@@ -172,12 +189,15 @@ float Math_Atan2Kernel(float y, float x)  {
 		case 3: return -pi-tiny;
 	    }
 	}
+	/* `x` is zero: straight up or straight down, a quarter turn. */
 	if(ix < 0x00800000L) return (hy<0)?  -pi_o_2-tiny: pi_o_2+tiny;
 
+	/* Step 4. The arc tangent of the size of y / x. A ratio too huge or too tiny to divide safely gets a fixed answer. */
 	k = (iy-ix)>>23;
 	if(k > 60) z=pi_o_2+(float)0.5*pi_lo;
 	else if(hx<0&&k<-60) z=0.0;
 	else z=Libc_Atanf(Libc_Fabsf__as_fabsf(y/x));
+	/* Step 5. Move the angle into the right quarter by the two signs. */
 	switch (m) {
 	    case 0: return       z  ;
 	    case 1: {

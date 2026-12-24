@@ -10,7 +10,8 @@ extern Sock D_0026DDC8[];
 extern int test_libmc2_handle_has_device_record(int);
 extern int sceDbcDeleteSocket(int);
 
-/* Closes a socket and frees its entry; returns 0 when the entry is not in use.
+/* Closes one of the memory card library's two connections and frees its record. In: `i`, which record. Out: 1 when
+   closed, 0 when the record was not in use.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB8C8.c _sceMcCoreDeleteSocket

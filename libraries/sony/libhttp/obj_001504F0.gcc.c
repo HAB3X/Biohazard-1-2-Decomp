@@ -4,6 +4,9 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001504F0.gcc.c.
    Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
+/* Would start the web library's network layer; on this console there is nothing to start. Out: 0.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001504F0.gcc.c func_00150540
 int sceHTTPLibInitIO(void) {
     return 0;

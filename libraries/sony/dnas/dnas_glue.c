@@ -39,13 +39,13 @@ extern void func_006FD900(s32 a);
 extern void func_006FDD58(s32 a);
 extern s32 func_007338B0(s32 a);
 
-/* Empty.
+/* Does nothing.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006CD690(void) {
 }
 
-/* Gives up one use of the semaphore D_0078BB18 and deletes it after the last.
+/* Counts one user fewer of a shared lock in the disc check library, and deletes the lock when the last user is gone.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C9900(void) {
@@ -55,7 +55,8 @@ void func_006C9900(void) {
     }
 }
 
-/* Aborts what the connection is doing: the socket's call, or the resolver's when D_00754900 can be taken.
+/* Breaks off what the disc check's network connection is doing: a server-name lookup if one is running, otherwise the
+   send or receive. Out: the network layer's result.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB818(void) {
@@ -69,10 +70,11 @@ s32 func_006CB818(void) {
     return r;
 }
 
-/* Closes the connection, its SSL channel first, with the stall timer running.
+/* Closes the disc check's connection to Sony's server: the secure (SSL) layer first, then the network socket. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB5F8(void) {
+    /* A time limit runs while it closes, and is cancelled at the end. */
     s32 timer = func_006CA340();
 
     if (D_00754908 != 0) {
@@ -93,7 +95,8 @@ s32 func_006CB5F8(void) {
     return 0;
 }
 
-/* Reboots the IOP with the image img when func_007338B0 answers 1 for it; returns the reboot's result, else 0.
+/* Restarts the second processor from a given file of system programs, if func_007338B0 accepts the file. In: `img`,
+   the file. Out: the restart's result, or 0 when it was not done.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_00732FA8(const char *img) {
@@ -108,7 +111,7 @@ s32 func_00732FA8(const char *img) {
     return r;
 }
 
-/* Sets the word at 0x28 of a to 1.
+/* Sets one switch in a record to 1 (the eleventh number). What the switch does is not shown here.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_00713388(s32 *a) {

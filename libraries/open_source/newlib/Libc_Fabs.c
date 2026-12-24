@@ -15,7 +15,7 @@ typedef union { double value; struct { unsigned int lsw; unsigned int msw; } par
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabs
 double Libc_Fabs(double x) __asm__("fabs");
 
-/* Gives a number without its sign (the C library's fabs).
+/* Gives a number without its sign (the C library's fabs), by clearing the sign bit in the number's stored form.
    Games: Both games.
    Versions: Japanese. */
 double Libc_Fabs(double x)  {
@@ -38,14 +38,19 @@ extern const double D_00499BA8;
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
 double Libc_Floor(double x) __asm__("floor");
 
-/* Rounds a decimal number down to the whole number at or below it (the C library's floor).
+/* Rounds a decimal number down to the whole number at or below it (the C library's floor). It works on the number's
+   stored bits: it finds how many bits lie after the decimal point and clears them, first adding one when the number is
+   negative and has a fraction.
    Games: Both games.
    Versions: Japanese. */
+// src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
 double Libc_Floor(double x)  {
 	int i0,i1,j0;
 	unsigned int i,j;
+	/* Step 1. Take the stored number apart and read its exponent. */
 	EXTRACT_WORDS(i0,i1,x);
 	j0 = ((i0>>20)&0x7ff)-0x3ff;
+	/* Case A. The fraction bits reach into the high half. Under 1 in size: the answer is 0, or -1 for a negative number. */
 	if(j0<20) {
 	    if(j0<0) {
 		if(x+huge>0.0) {
@@ -53,6 +58,7 @@ double Libc_Floor(double x)  {
 		    else if(((i0&0x7fffffff)|i1)!=0)
 			{ i0=0xbff00000;i1=0;}
 		}
+	    /* 1 or more: already whole? Otherwise clear the fraction bits, stepping a negative number down first. */
 	    } else {
 		i = (0x000fffff)>>j0;
 		if(((i0&i)|i1)==0) return x;
@@ -61,9 +67,11 @@ double Libc_Floor(double x)  {
 		    i0 &= (~i); i1=0;
 		}
 	    }
+	/* Case B. Too big to have any fraction bits: already whole. */
 	} else if (j0>51) {
 	    if(j0==0x400) return x+x;
 	    else return x;
+	/* Case C. The fraction bits lie only in the low half: the same, with a carry into the high half when needed. */
 	} else {
 	    i = ((unsigned int)(0xffffffff))>>(j0-20);
 	    if((i1&i)==0) return x;
@@ -79,6 +87,7 @@ double Libc_Floor(double x)  {
 		i1 &= (~i);
 	    }
 	}
+	/* Step 2. Put the number back together. */
 	INSERT_WORDS(x,i0,i1);
 	return x;
 }

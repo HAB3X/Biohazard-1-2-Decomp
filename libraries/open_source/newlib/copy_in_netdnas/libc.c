@@ -5,6 +5,9 @@
 /* likely: __env_unlock (low; Syphon Filter's decomp names these bytes so; nothing here shows a use)
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Does nothing.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc.c Newlib_EnvUnlock
 void func_006C7B60(void) {
 }

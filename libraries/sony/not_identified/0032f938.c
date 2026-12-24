@@ -10,8 +10,8 @@
 #include "sdk/sync.h"
 #include "cri/globals_2.h"
 
-/* Says whether the code is running inside an interrupt handler (interrupts are off) and not in ordinary program
-   flow. Out: 1 inside a handler.
+/* Says whether the code is running inside a signal handler (interruptions held off) and not in the ordinary flow of
+   the program. Out: 1 inside a handler, 0 otherwise.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/0032f938.c QueryIntrContext

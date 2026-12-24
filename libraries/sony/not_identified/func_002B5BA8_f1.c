@@ -83,13 +83,23 @@ extern void Libc_Strcpy(char *, char *);
    32, which swaps s2 and s3).
    Games: File 1 only.
    Versions: Japanese. */
+/* The whole life of the memory card library's worker job. It sleeps until the game asks for a card job, does it,
+   stores the result and goes back to sleep. Doing the slow card work here is what lets the game keep drawing during a
+   save or load. It never returns.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
 void basic_thread(void)  {
     Info info;
     for (;;) {
         int op;
 
+        /* Step 1. Sleep until a job is asked for. */
         func_002BC7C8();
+        /* Step 2. Do the job by its number (the cases count from job 2). Job 2: look at the card. 3: format. 4: wipe
+           the formatting. 5: read a file. 6: write a file. 7 and 11: create a file or a folder. 8: delete. 9: rename.
+           10: list a folder. 12: change folder. 13: change mode bits. 15: a job on a folder's name. 16, 17: read or
+           write raw pages. 100: nothing. */
         op = D_00506640.op - 2;
         switch (op) {
         case 0:
@@ -128,6 +138,8 @@ void basic_thread(void)  {
         case 2:
             D_00506640.x8 = _sceMcFatUnFormat(D_00506640.a);
             break;
+        /* Job 14, look up one file: find it, turn the inner result codes into 0 for "found" and "not found", and copy
+           its name, dates and size to the asker. */
         case 12: {
             Ent *e;
             D_00506640.x8 = _sceMcFatSearchFile(D_00506640.a, D_00506640.name, &info, 0, 0);
@@ -155,6 +167,7 @@ void basic_thread(void)  {
         case 98:
             break;
         }
+        /* Step 3. Free the "done" lock, which lets the asker collect the result. */
         SignalSema(D_00506B60.x8);
     }
 }

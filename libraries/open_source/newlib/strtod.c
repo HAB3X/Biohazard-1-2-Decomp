@@ -18,8 +18,8 @@ _strtod_r(struct _reent *ptr ,
         const char *s00 ,
         char **se);
 
-/* Reads a decimal number written as text, in double precision. In: the text; `se`, where to put the place the number
-   ended.
+/* Reads a decimal number written as text, in double precision (the C library's strtod). In: `s00`, the text; `se`,
+   where to put the place the number ended. Out: the number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/strtod.c strtod
@@ -27,7 +27,8 @@ double strtod(const char *s00, char **se)  {
     return _strtod_r(_REENT, s00, se);
 }
 
-/* Reads a decimal number written as text, in single precision.
+/* Reads a decimal number written as text, in single precision. In: `s00`, the text; `se`, where to put the place the
+   number ended. Out: the number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/strtod.c strtodf

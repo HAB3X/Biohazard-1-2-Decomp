@@ -7,8 +7,7 @@
 
 int sceNetGlueAbort(int sock);
 
-/* Breaks off whatever a web connection is sending or receiving right now, if it has a network socket open. In:
-   `conn`, the connection. Out: 0.
+/* Breaks off whatever a web connection is sending or receiving right now. In: `conn`, the connection. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0A570.c func_00C0A570

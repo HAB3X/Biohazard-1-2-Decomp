@@ -9,7 +9,8 @@ extern int func_00183D48(int, int, char *);
 extern int _sceMcFatSearchFile(int, char *, char *, int, int);
 extern int _GetFreeEntrySize(int, int, int, int *);
 
-/* Returns how many unused entries a directory has.
+/* Counts the unused places in a folder on a memory card. Card job 15. In: `a`, the card; `b`, the folder's name. Out:
+   the count, or an error code: 0x81010014 when the name is not a folder.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186510.c func_00186510
@@ -18,6 +19,7 @@ int func_00186510(int a, int b) {
     char name[0x80];
     int err;
     int v;
+    /* Check the name, find the entry, check it is a folder, then count. */
     err = func_00183D48(a, b, name);
     if (err) return err;
     err = _sceMcFatSearchFile(a, name, buf, 0, 0);

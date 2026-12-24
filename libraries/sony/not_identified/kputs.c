@@ -7,7 +7,7 @@
 
 int Deci2Call(int, void *);
 
-/* Prints a line of text through the developer's debugging link.
+/* Prints a line of text down the developer's debugging cable. A player never sees it. In: `s`, the text.
    Games: Both games.
    Versions: Japanese. */
 // src: SLY2 src/lib/kputs.c kputs

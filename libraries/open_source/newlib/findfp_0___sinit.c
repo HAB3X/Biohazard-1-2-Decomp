@@ -17,7 +17,8 @@ void std(FILE *ptr, int flags, int file, struct _reent *data);
 
 void _cleanup_r(struct _reent *ptr);
 
-/* Sets up the C library's three standard files (input, output, errors) the first time any file function is used.
+/* Sets up the C library's three standard files the first time any file function is used: input (read), output (written
+   a line at a time) and errors (written at once). In: `s`, the library's working record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c __sinit

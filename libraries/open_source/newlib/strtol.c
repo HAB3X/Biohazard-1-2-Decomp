@@ -14,8 +14,8 @@ long _strtol_r(struct _reent *, const char *, char **, int);
 
 long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base);
 
-/* Reads a whole number written as text in a given base. In: the text; `ptr`, where to put the place the number
-   ended; `base`.
+/* Reads a whole number written as text in a given base (the C library's strtol). In: `s`, the text; `ptr`, where to
+   put the place the number ended; `base`, 2 to 36, or 0 to tell from the text. Out: the number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/strtol.c strtol

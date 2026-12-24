@@ -21,9 +21,9 @@ extern s32 SignalSema(s32);
 
 extern s32 open_connection(void);
 
-/* The body of the helper thread that opens a network connection, so the game is not held up while it connects. When
-   the connection is open, or has failed, it stores the result and signals the thread that asked. In: `record`, the
-   request.
+/* The whole life of the helper job that opens a network connection, so the game is not held up while it connects. In:
+   `record`, the request. When the connection is open, or has failed, it stores the result and wakes the job that
+   asked.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C09670.c func_00C09670

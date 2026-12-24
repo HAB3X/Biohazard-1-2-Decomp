@@ -28,11 +28,17 @@ typedef unsigned int u32;
 /* Copies n bytes between areas that may overlap and returns dst.
    Games: Both games.
    Versions: Japanese. */
+/* Copies bytes from one place to another, safely even when the two areas overlap (the C library's memmove). In: `dst`,
+   `src`, `n`. Out: `dst`.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DOTR src/sdk/newlib_2.c memmove
 void *memmove(void *dst, const void *src, u32 n) {
     char *d = dst;
     const char *s = src;
 
+    /* When the destination starts inside the source, copy from the last byte backwards, so no byte is overwritten
+       before it is copied. Otherwise copy forwards. */
     if (s < d && d < s + n) {
         s += n;
         d += n;

@@ -32,13 +32,17 @@ extern void sceMc2SifCallback(void);
 
 extern E2BB520 *SyncDma(int);
 
-/* Writes the data sent last to n pages (command 11); returns n, or 0 when it fails.
+/* Writes the data of the last write again, to other pages of the card (card command 11). Used when the same contents
+   go to many pages, as in formatting. In: `i`, the card connection; `sec`, the first page; `n`, how many. Out: `n`
+   when written, 0 on failure.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC4A0.c _sceMcCoreWriteSameData
 int _sceMcCoreWriteSameData(int i, int sec, int n)  {
     int l;
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
+    /* Step 2. Fill in the request: which pages, and the card's measurements. */
     D_0026DE00.x0 = sec;
     D_0026DE00.x4 = n;
     D_0026DE00.x8 = D_0026DDC8[i].s.x8;
@@ -49,6 +53,7 @@ int _sceMcCoreWriteSameData(int i, int sec, int n)  {
     D_0026DE00.x1C = 0;
     D_0026DE00.x20 = 0;
     D_0026DE00.x24 = D_0026DDC8[i].s.x14;
+    /* Step 3. Send it, trying until it is taken, and wait for the driver to say it worked. */
     l = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     D_002122A4 = 0xB;

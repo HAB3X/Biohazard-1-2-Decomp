@@ -11,7 +11,8 @@
 #include "cri/string_2.h"
 #include "libc/newlib_mallocr.h"
 
-/* Gets memory for another batch of the C library's open-file records and clears it.
+/* Gets memory for another batch of the C library's open-file records and clears it. In: `d`, the library's working
+   record; `n`, how many records. Out: the batch, or 0 when there is no memory.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c __sfmoreglue

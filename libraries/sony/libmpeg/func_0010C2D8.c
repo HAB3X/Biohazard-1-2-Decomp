@@ -8,9 +8,9 @@
 #define UNCACHED(p) (((unsigned int)(p) & 0x0fffffff) | 0x20000000)
 
 
-/* Divides the decoder's picture memory into the three pictures it keeps while decoding (the one being made and the
-   two it refers back to), each with its brightness part and its two colour parts. In: the nine places to store the
-   addresses, the memory for each part, and the picture's width and height.
+/* Divides the decoder's picture memory among the pictures it keeps while decoding, each with a brightness part and two
+   colour parts. The first two pictures share the start of the memory; the third starts further in. In: nine places to
+   store the addresses; `y`, `cb`, `cr`, the memory for each part; `w`, `h`, the picture's size.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010C2D8.c _initRefImages

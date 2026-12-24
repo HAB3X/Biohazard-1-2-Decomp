@@ -14,7 +14,8 @@ extern int errno;
 
 extern int close(int fd);
 
-/* Closes a file for newlib and stores the error code, if any, in its reentrancy data.
+/* Closes a file for the C library, and stores the system's error number in the library's working record if it failed.
+   In: `ptr`, the working record; `fd`, the file. Out: 0, or -1.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/closer.c _close_r

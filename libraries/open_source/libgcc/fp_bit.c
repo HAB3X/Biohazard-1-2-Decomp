@@ -11,6 +11,7 @@
 #include "libgcc/softfloat.h"
 
 /* Packs a single-precision number from its parts (sign, exponent, digits) into the 4-byte form the processor stores.
+   In: `src`, the parts. Out: the packed number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/fp_bit.c __pack_f
@@ -20,12 +21,15 @@ FLO_type __pack_f(fp_number_type *src)  {
     int sign = src->sign;
     int exp = 0;
 
+    /* Zero is all zeros. */
     if (iszero(src)) {
         exp = 0;
         fraction = 0;
     } else if (fraction == 0) {
         exp = 0;
     } else {
+        /* An ordinary number: too small becomes zero; too big gets the highest exponent; otherwise the exponent is
+           stored with a fixed amount added and the spare low digits are dropped. */
         if (src->normal_exp < NORMAL_EXPMIN) {
             exp = 0;
             fraction = 0;
@@ -38,6 +42,7 @@ FLO_type __pack_f(fp_number_type *src)  {
             fraction >>= NGARDS;
         }
     }
+    /* Put the three parts into their places. */
     dst.bits.fraction = fraction;
     dst.bits.exp = exp;
     dst.bits.sign = sign;

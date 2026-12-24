@@ -10,6 +10,9 @@
 /* Takes a header out of its list and frees it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Takes one header out of its list, by linking its neighbours to each other, and frees it. In: `node`, the header.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c delete
 void delete (struct sceHTTPHeaderList *node) {
     if (node->prev != 0) {
@@ -23,7 +26,8 @@ void delete (struct sceHTTPHeaderList *node) {
     sceHTTPFreeHeaderList(node);
 }
 
-/* Removes every header with the given name from a header list. Out: the list's new first entry.
+/* Removes every header with the given name from a list of web headers, ignoring capitals. In: `list`; `name`. Out: the
+   list's new first entry.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPLibDelHeaderByName

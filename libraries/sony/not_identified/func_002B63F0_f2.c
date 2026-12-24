@@ -6,7 +6,8 @@
    declaration here. */
 #define isCorrFname func_00182278
 
-/* Returns whether a path has no '?', no '*' and no control characters.
+/* Checks that a file name uses only characters a memory card allows: no "?", no "*" and no control characters. Out: 1
+   when fine, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B63F0.c isCorrFname

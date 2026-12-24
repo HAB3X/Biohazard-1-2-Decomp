@@ -21,8 +21,8 @@ extern struct reent_00124F80 { int _errno; };
 // src: SYPHON src/lib/libc/libc_124F60.c Newlib_LseekR
 int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt) __asm__("_lseek_r");
 
-/* Moves the position in a file for the C library and stores the system's error number if it failed (newlib's
-   _lseek_r).
+/* Moves the position in a file for the C library, and stores the system's error number in the library's working record
+   if it failed (newlib's _lseek_r). Out: the new position, or -1.
    Games: Both games.
    Versions: Japanese. */
 int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt)  {
@@ -52,7 +52,8 @@ extern void Newlib_CleanupR(void);
 // src: SYPHON src/lib/libc/libc_124F60.c Newlib_Smakebuf
 void Newlib_Smakebuf(register FILE_X *fp) __asm__("__smakebuf");
 
-/* Gives a file its holding memory the first time it is read or written (newlib's __smakebuf).
+/* Gives a file its holding memory the first time it is read or written (newlib's __smakebuf). The file functions
+   collect small reads and writes in this memory so the disc is used in larger pieces.
    Games: Both games.
    Versions: Japanese. */
 void Newlib_Smakebuf(register FILE_X *fp)  {
@@ -60,12 +61,15 @@ void Newlib_Smakebuf(register FILE_X *fp)  {
   register void *p;
   struct stat_X st;
 
+  /* A file set to "no holding" uses the one byte inside its own record. */
   if (fp->_flags & 0x0002)
     {
       fp->_bf_base = fp->_p = fp->_nbuf;
       fp->_bf_size = 1;
       return;
     }
+  /* Otherwise 1,024 bytes are used. An ordinary disc file with the library's own seek is marked as fit for the quick
+     seek; anything else is marked as not. */
   if (fp->_file < 0 || Newlib_FstatR (fp->_data, fp->_file, &st) < 0)
     {
       couldbetty = 0;
@@ -84,6 +88,7 @@ void Newlib_Smakebuf(register FILE_X *fp)  {
       else
 	fp->_flags |= 0x0800;
     }
+  /* Get the memory. If there is none, fall back to the one byte. */
   if ((p = _malloc_r (fp->_data, size)) == 0)
     {
       fp->_flags |= 0x0002;
@@ -92,6 +97,7 @@ void Newlib_Smakebuf(register FILE_X *fp)  {
     }
   else
     {
+      /* With memory: make sure files are written out at exit, and mark a console as written a line at a time. */
       fp->_data->__cleanup = Newlib_CleanupR;
       fp->_flags |= 0x0080;
       fp->_bf_base = fp->_p = (unsigned char *) p;

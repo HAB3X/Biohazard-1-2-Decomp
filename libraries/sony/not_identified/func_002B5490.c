@@ -20,8 +20,14 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
    file. Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
+/* Starts the job of writing to a file on a memory card (job 6): this is how the game is saved. It returns at once. In:
+   `a`, the card connection; `name`, the file; `c`, the data; `d`, where in the file to start; `e`, how many bytes.
+   Out: 0 when started; error codes as func_002B5270.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5490.c func_002B5490
 int func_002B5490(int a, char *name, int c, int d, int e) {
+    /* The checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

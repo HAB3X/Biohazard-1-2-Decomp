@@ -17,18 +17,22 @@ extern int sceDbcSendData3(int, int, int *, char *, void (*)(void));
 extern void sceMc2SifCallback(void);
 extern char *SyncDma(int);
 
-/* Asks whether a new card is in the port (command 0xC).
+/* Asks whether the card in a slot has been changed since the last time this was asked. In: `i`, the card connection.
+   Out: non-zero when it is a new card; 0 when it is the same one or nothing answers.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBD00.c _sceMcCoreCheckNewCard
 int _sceMcCoreCheckNewCard(int i) {
     int hdr[4];
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0026DDC8[i].x4) == 3) return 0;
+    /* Step 2. Send card command 12, trying until the controller-port layer takes it. */
     hdr[0] = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     SyncDCache(D_0026FE80, D_0026FE80 + 0xFF);
     D_002122A4 = 0xC;
     while (sceDbcSendData3(D_0026DDC8[i].x4, D_002122A4, hdr, D_0026DE00, sceMc2SifCallback) != 1)
         ;
+    /* Step 3. Wait for the answer and read its yes-or-no. */
     return *(int *)(SyncDma(D_0026DDC8[i].x4) + 8) != 0;
 }

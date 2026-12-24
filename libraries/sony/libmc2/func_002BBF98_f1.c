@@ -17,7 +17,8 @@ extern int sceDbcSendData3(int, int, void *, void *, void *);
 extern void sceMc2SifCallback();
 extern R2BBF98 *SyncDma(int);
 
-/* Reads the clock (command 10).
+/* Reads the console's clock through the memory card driver (card command 10). Saves are stamped with it. In: `idx`,
+   the card connection; `out`, where to put the date and time. Out: non-zero when read, 0 when not.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBF98.c _sceMcCoreReadClock

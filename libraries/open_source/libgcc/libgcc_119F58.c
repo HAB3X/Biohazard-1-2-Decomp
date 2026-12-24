@@ -21,7 +21,8 @@ typedef union { struct DIstruct s; DItype ll; } DIunion;
   ({DIunion __w; umul_ppmm (__w.s.high, __w.s.low, u, v); __w.ll; })
 
 
-/* Multiplies two 64-bit whole numbers using 32-bit multiplies.
+/* Multiplies two 64-bit whole numbers using 32-bit multiplies: the two low halves in full, plus the two cross products
+   added into the high half. The compiler calls it for `*` on 64-bit numbers.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_119F58.c __muldi3

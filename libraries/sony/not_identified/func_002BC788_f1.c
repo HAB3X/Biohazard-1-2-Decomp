@@ -9,7 +9,8 @@ typedef struct { int v; int pad[6]; } EC788;
 extern EC788 D_0026DDCC[];
 extern int sceDbcGetConnection(int h);
 
-/* Returns whether a card's socket still has its connection.
+/* Says whether a memory card is still plugged in. In: `i`, the card connection. Out: 1 when something is plugged in, 0
+   when not.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/test_libmc2_dbc_connection_ready.c test_libmc2_dbc_connection_ready

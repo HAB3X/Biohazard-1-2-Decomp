@@ -13,8 +13,8 @@
 #define MAX_USI_INT ((USItype)~0)
 #define F_D_BITOFF (52 + 8 - (23 + 7))
 
-/* Packs a double-precision number from its parts (sign, exponent, digits) into the 8-byte form the processor stores,
-   rounding and handling overflow, zero, infinity and not-a-number.
+/* Packs a double-precision number from its parts (sign, exponent, digits) into the 8-byte form the processor stores.
+   In: `src`, the parts. Out: the packed number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c __pack_d
@@ -24,18 +24,22 @@ FLO_type __pack_d(fp_number_type *src)  {
     int sign = src->sign;
     int exp = 0;
 
+    /* "Not a number" and infinity both use the highest exponent; infinity has no digits. */
     if (isnan(src)) {
         exp = EXPMAX;
         fraction |= QUIET_NAN;
     } else if (isinf(src)) {
         exp = EXPMAX;
         fraction = 0;
+    /* Zero is all zeros. */
     } else if (iszero(src)) {
         exp = 0;
         fraction = 0;
     } else if (fraction == 0) {
         exp = 0;
     } else {
+        /* An ordinary number: too small becomes zero, too big becomes infinity; otherwise the exponent is stored with
+           a fixed amount added, and the spare low digits kept for rounding are dropped. */
         if (src->normal_exp < NORMAL_EXPMIN) {
             exp = 0;
             fraction = 0;
@@ -47,6 +51,7 @@ FLO_type __pack_d(fp_number_type *src)  {
             fraction >>= NGARDS;
         }
     }
+    /* Put the three parts into their places. */
     dst.bits.fraction = fraction;
     dst.bits.exp = exp;
     dst.bits.sign = sign;
@@ -55,8 +60,8 @@ FLO_type __pack_d(fp_number_type *src)  {
 
 void __unpack_d(FLO_union_type *src, fp_number_type *dst);
 
-/* Adds two unpacked double-precision numbers: lines up their digits by exponent, adds or subtracts by sign, and
-   normalises the answer.
+/* Adds two unpacked double-precision numbers. In: `a`, `b`; `tmp`, room for the answer. Out: the answer (one of the
+   three records, or a fixed "not a number" value).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c _fpadd_parts
@@ -67,6 +72,8 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
     fractype a_fraction;
     fractype b_fraction;
 
+    /* Step 1. Special cases. "Not a number" stays so. Infinity plus the opposite infinity has no answer; otherwise
+       infinity wins. Adding zero changes nothing. */
     if (isnan(a)) {
         return a;
     }
@@ -94,6 +101,8 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
         return b;
     }
 
+    /* Step 2. Line the two numbers up: shift the digits of the one with the smaller exponent down until the exponents
+       agree. When they are too far apart, the smaller one counts as nothing. */
     {
         int diff;
 
@@ -127,6 +136,7 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
         }
     }
 
+    /* Step 3. Different signs: subtract, and take the sign of the larger. Then shift up to fill the top digit again. */
     if (a->sign != b->sign) {
         if (a->sign) {
             tfraction = -a_fraction + b_fraction;
@@ -147,6 +157,7 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
             tmp->fraction.ll <<= 1;
             tmp->normal_exp--;
         }
+    /* Same signs: add. */
     } else {
         tmp->sign = a->sign;
         tmp->normal_exp = a_normal_exp;
@@ -154,6 +165,7 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
     }
     tmp->class = CLASS_NUMBER;
 
+    /* Step 4. If the sum spilled over the top digit, shift down once. */
     if (tmp->fraction.ll >= IMPLICIT_2) {
         LSHIFT(tmp->fraction.ll);
         tmp->normal_exp++;
@@ -161,7 +173,8 @@ fp_number_type *_fpadd_parts(fp_number_type *a, fp_number_type *b, fp_number_typ
     return tmp;
 }
 
-/* Adds two double-precision decimal numbers in software. The compiler calls it wherever the code adds doubles.
+/* Adds two double-precision decimal numbers in software: unpacks both, adds the parts, packs the answer. The compiler
+   calls it wherever the code adds doubles.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dpadd
@@ -199,8 +212,8 @@ FLO_type dpsub(FLO_type arg_a, FLO_type arg_b)  {
     return __pack_d(res);
 }
 
-/* Compares two unpacked double-precision numbers. Out: -1, 0 or 1 for less, equal or greater (1 when either is
-   not-a-number).
+/* Compares two unpacked double-precision numbers. In: `a`, `b`. Out: -1 when `a` is less, 0 when equal, 1 when
+   greater; also 1 when either is "not a number".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c __fpcmp_parts_d
@@ -208,6 +221,7 @@ int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     if (isnan(a) || isnan(b)) {
         return 1;
     }
+    /* Infinities: the sign decides. */
     if (isinf(a) && isinf(b)) {
         return b->sign - a->sign;
     }
@@ -217,6 +231,7 @@ int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     if (isinf(b)) {
         return b->sign ? 1 : -1;
     }
+    /* Zeros: two zeros are equal; against a zero, the other number's sign decides. */
     if (iszero(a) && iszero(b)) {
         return 0;
     }
@@ -226,9 +241,12 @@ int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     if (iszero(b)) {
         return a->sign ? -1 : 1;
     }
+    /* Different signs: the negative one is less. */
     if (a->sign != b->sign) {
         return a->sign ? -1 : 1;
     }
+    /* Same sign: the larger exponent is further from zero, then the larger digits. For negative numbers, further from
+       zero is less. */
     if (a->normal_exp > b->normal_exp) {
         return a->sign ? -1 : 1;
     }
@@ -244,8 +262,8 @@ int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b)  {
     return 0;
 }
 
-/* Turns a double-precision decimal number into a 32-bit whole number, dropping the fraction and clamping values too
-   big to fit.
+/* Turns a double-precision decimal number into a 32-bit whole number, dropping the fraction. Zero and "not a number"
+   give 0. A value too big to fit gives the largest or smallest whole number there is.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dptoli
@@ -263,17 +281,20 @@ SItype dptoli(FLO_type arg_a)  {
     if (isinf(&a)) {
         return a.sign ? (-MAX_SI_INT) - 1 : MAX_SI_INT;
     }
+    /* Smaller than 1: the answer is 0. */
     if (a.normal_exp < 0) {
         return 0;
     }
+    /* Too big for 31 bits: clamp. */
     if (a.normal_exp > 30) {
         return a.sign ? (-MAX_SI_INT) - 1 : MAX_SI_INT;
     }
+    /* Shift the digits down so only the whole part is left, and put the sign back. */
     tmp = a.fraction.ll >> ((FRACBITS + NGARDS) - a.normal_exp);
     return a.sign ? (-tmp) : (tmp);
 }
 
-/* Builds a double-precision number from a class (ordinary, zero, infinity, not-a-number), a sign, an exponent and
+/* Builds a double-precision number from a class (ordinary, zero, infinity, not a number), a sign, an exponent and
    digits.
    Games: Both games.
    Versions: Japanese. */
@@ -288,7 +309,8 @@ DFtype __make_dp(fp_class_type class, unsigned int sign, int exp, UDItype frac) 
     return __pack_d(&in);
 }
 
-/* Turns a double-precision decimal number into a single-precision one.
+/* Turns a double-precision decimal number into a single-precision one, which has fewer digits. The digits that do not
+   fit are dropped, but a note is kept that something was there, so the rounding comes out right.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dptofp
@@ -305,7 +327,8 @@ SFtype dptofp(DFtype arg_a)  {
     return __make_fp(in.class, in.sign, in.normal_exp, sffrac);
 }
 
-/* Turns a double-precision decimal number into an unsigned 32-bit whole number.
+/* Turns a double-precision decimal number into an unsigned 32-bit whole number, dropping the fraction. Zero, "not a
+   number", negative values and values under 1 give 0. A value too big to fit gives the largest there is.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dptoul

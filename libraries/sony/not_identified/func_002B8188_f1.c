@@ -14,11 +14,15 @@ extern int isCorrFname(char *);
 extern int isCorrNameSize(char *);
 extern int func_002BAA50(int);
 
-/* Turns a path into a full path in out and checks it; returns 0 or an error.
+/* Checks a file name before a card job uses it, and turns it into a full path. In: `idx`, the card; `path`, the name;
+   `out`, where the full path goes. Out: 0 when fine. 0x81010013 nothing plugged in. 0x8101006F card not readable.
+   0x81010016 bad name. 0x8101005B name too long.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00183D48.c func_00183D48
 int func_00183D48(int idx, char *path, char *out) {
+    /* The card must be plugged in and its header read; the name must turn into a full path, use allowed characters and
+       be short enough; and the card must still answer. */
     if (!test_libmc2_dbc_connection_ready(idx)) return 0x81010013;
     if (D_002688D4[idx].x == 0) return 0x8101006F;
     if (!_make_path(idx, path, out)) return 0x81010016;

@@ -8,8 +8,9 @@
 
 extern char D_0071A970[];
 
-/* Collects the new addresses a server gave in "Location" headers when it answered "this page has moved". Out: a list
-   of the addresses ending in 0, or 0 when there are none.
+/* Collects the new addresses a server gave in "Location" headers when it answered "this page has moved". In: `resp`,
+   the reply. Out: a list of copies of the addresses, ended by a 0 entry (free it with sceHTTPFreeLocations), or 0 when
+   there are none.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPParseLocations
@@ -21,6 +22,7 @@ char **sceHTTPParseLocations(struct sceHTTPResponse *resp) {
     if (resp == 0) {
         goto err;
     }
+    /* Step 1. Count the Location headers. */
     count = 0;
     for (node = resp->headers; node != 0; node = node->next) {
         if (sceHTTPLibStrcasecmp(node->name, D_0071A970 /* "Location" */) == 0) {
@@ -30,12 +32,14 @@ char **sceHTTPParseLocations(struct sceHTTPResponse *resp) {
     if (count == 0) {
         return 0;
     }
+    /* Step 2. Get a list one entry longer, for the end mark. */
     arr = xmalloc((count + 1) * 4);
     if (arr == 0) {
     err:
         return 0;
     }
     arr[count] = 0;
+    /* Step 3. Copy each address into it. */
     count = 0;
     for (node = resp->headers; node != 0; node = node->next) {
         if (sceHTTPLibStrcasecmp(node->name, D_0071A970 /* "Location" */) == 0) {

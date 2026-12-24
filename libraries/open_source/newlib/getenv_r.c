@@ -50,7 +50,7 @@ _findenv_r(struct _reent *reent_ptr, register const char *name, int *offset) {
 }
 
 
-/* The worker behind getenv, for one library state.
+/* The worker behind getenv, for one working record of the library.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/getenv_r.c _getenv_r

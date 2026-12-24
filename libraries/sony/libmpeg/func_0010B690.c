@@ -20,9 +20,9 @@ extern char D_004986E8[];
 extern char D_00498728[];
 extern char D_00498768[];
 
-/* Decodes the movie until one picture is ready to show. This is the core of playing a movie: it reads headers,
-   decodes pictures, and stops when it has one to hand back, when the movie ends, or on an error. In: `mp`, the
-   movie. Out: 1 when a picture is ready, 0 at the end, -1 on error.
+/* Decodes the movie until one picture is ready to show. This is the heart of playing a movie: the game calls it once
+   for every picture it shows.
+   In: `mp`, the movie. Out: 1 when a picture is ready or the movie has ended, -1 on an error.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010B690.c _getpic
@@ -31,6 +31,7 @@ int _getpic(char *mp) {
     int ret;
     int code;
 
+    /* Step 1. Refuse when the picture memory is not on a 64-byte boundary, or when a stop is pending. */
     ret = 0;
     code = 1;
     p = F_(mp, 0x40, char *);
@@ -43,7 +44,10 @@ int _getpic(char *mp) {
         scePrintf(D_00498728);
         return -1;
     }
+    /* Step 2. No picture is ready yet. */
     F_(p, 0x838, int) = 0;
+    /* Step 3. Read headers up to the next picture. The loop carries on past pictures the decoder has been told to pass
+       over. */
     do {
         if (ret != -1) {
             do {
@@ -56,6 +60,9 @@ int _getpic(char *mp) {
                     break;
             } while (F_(p, 0x860, int) != 0);
         }
+        /* Step 4. What came next? The movie's end: hand out the last picture held back. A whole (I) picture: start the
+           counts again and decode it. A P or B picture: decode it, or skip it when the game asked for fewer pictures
+           of that kind. */
         switch (code) {
         case 0:
             _sceMpegFlush(mp);
@@ -78,6 +85,7 @@ int _getpic(char *mp) {
             F_(p, 0xC0, int)++;
             break;
         }
+        /* Step 5. A stop arrived meanwhile: give up. A picture is ready: return it. Otherwise go round again. */
         if (F_(p, 0x10A0, int)) {
             scePrintf(D_00498768);
             return -1;

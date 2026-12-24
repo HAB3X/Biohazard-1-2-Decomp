@@ -8,7 +8,7 @@
 
 char *_setlocale_r(struct Reent *data, int category, const char *locale);
 
-/* Sets or asks for the language settings: _setlocale_r with the library's own data.
+/* Sets the language rules the C library follows; only the plain "C" rules exist here.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libc/locale/locale.c setlocale

@@ -15,7 +15,9 @@ extern int scePrintf(const char *format, ...);
 
 extern const char D_0071AC70[];
 
-/* SSL_write() failed. err = 0x%x\n
+/* Sends data over a secure (SSL, "https") connection; the data is encrypted on the way out. In: `client`, the
+   connection; `buffer`, `length`, the data. Out: how many bytes went, or a negative number on failure (the
+   connection's SSL error is then set to -2002).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0D088.c func_00C0D088

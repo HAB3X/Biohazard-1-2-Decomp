@@ -8,22 +8,26 @@
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
-/* inflate_blocks_reset: frees what the current block holds and starts
- * over at TYPE; *c gets the check value so far.
+/* Puts the unpacker's block reader back to the start, ready for a new stream of zlib-compressed data. (zlib is a
+   common way of squeezing data smaller; the game unpacks some of its files with it.) In: `s`, the reader; `z`, the
+   stream; `c`, where to put the checksum of the data unpacked so far (0 to skip).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00753B50
 void inflate_blocks_reset(inflate_blocks_statef *s, z_streamp z, uLongf *c) {
     if (c != Z_NULL)
         *c = s->check;
+    /* Free whatever the block being read had built: the table of code lengths, or the code reader. */
     if (s->mode == BTREE || s->mode == DTREE)
         ZFREE(z, s->sub.trees.blens);
     if (s->mode == CODES)
         inflate_codes_free(s->sub.decode.codes, z);
+    /* Back to "expect a block header", with no bits in hand and an empty output window. */
     s->mode = TYPE;
     s->bitk = 0;
     s->bitb = 0;
     s->read = s->write = s->window;
+    /* Start the checksum afresh. */
     if (s->checkfn != Z_NULL)
         z->adler = s->check = (*s->checkfn)(0L, (const Bytef *)Z_NULL, 0);
 }

@@ -14,6 +14,12 @@
    the response.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Points a connection at a new address, for following a server's "this page has moved" answer. It also marks the
+   connection so the next request asks for a fresh copy (see prepare_headers). In: `conn`; `uri`, the new address;
+   `flag`, which of two address settings to change (3 when 0, 4 otherwise; likely: the page's address and the proxy's).
+   Out: 0, or -1 on failure.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPSetRedirection
 #line 59
 

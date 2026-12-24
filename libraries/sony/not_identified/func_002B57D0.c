@@ -21,9 +21,14 @@ extern int Libc_Strcpy__as_strcpy(char *, char *);
    folder. Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
+/* Starts the job of making a folder on a memory card (job 11) and returns at once. In: `a`, the card connection;
+   `name`, the folder. Out: 0 when started; error codes as func_002B5270.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B57D0.c func_002B57D0
 int func_002B57D0(int a, char *name) {
     int k = 0x8427;
+    /* The checks; then write the job down, with the mode bits of a folder, and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

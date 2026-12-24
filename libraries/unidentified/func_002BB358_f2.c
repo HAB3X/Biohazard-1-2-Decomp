@@ -19,7 +19,8 @@ typedef struct {
 extern Rec2BB358 D_0048BD90[];
 extern int func_002BB300(int, int);
 
-/* Returns whether a cluster lies in a bad block.
+/* Says whether a memory card block lies in a part of the card marked as faulty. In: `i`, the card slot; `x`, the
+   block. Out: func_002BB300's answer for the erase-block that holds it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB358.c func_002BB358

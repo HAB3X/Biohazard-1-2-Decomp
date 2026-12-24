@@ -14,12 +14,14 @@ extern int strcmp(const char *, const char *);
 extern char D_00223430[];
 extern char D_00223438[];
 
-/* Returns whether the last part of a path is shorter than 32 characters and is neither "." nor "..".
+/* Checks that the last part of a path can be used as a new name on a memory card: under 32 characters, and not "." or
+   "..". Out: 1 when fine, 0 when not.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/test_libmc2_valid_basename.c test_libmc2_valid_basename
 int test_libmc2_valid_basename(char *path) {
     char buf[0x20];
+    /* Take the part after the last "/" (or the whole text) and check its length. */
     if (strchr(path, '/')) {
         if (strlen(strrchr(path, '/') + 1) >= 0x20) return 0;
         Libc_Strcpy__as_strcpy(buf, strrchr(path, '/') + 1);
@@ -27,6 +29,7 @@ int test_libmc2_valid_basename(char *path) {
         if (strlen(path) >= 0x20) return 0;
         Libc_Strcpy__as_strcpy(buf, path);
     }
+    /* The two standard folder entries cannot be used as names. */
     if (strcmp(buf, D_00223430 /* "." */) == 0 || strcmp(buf, D_00223438 /* ".." */) == 0) return 0;
     return 1;
 }

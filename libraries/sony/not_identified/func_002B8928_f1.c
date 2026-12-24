@@ -13,13 +13,16 @@ extern int func_002BB2D0(int, void *, int, int);
 extern int func_002BB2E8(int, void *, int, int);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
-/* Writes directory entry n of the directory that starts at cluster cl.
+/* Writes one entry of a folder on a memory card, by its place in the folder. In: `idx`, the card; `ent`, the entry;
+   `cl`, the folder's first block; `n`, which entry, counting from 0. Out: 0 when written, 0x8101006F on a card error
+   or when the folder is shorter than that.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8928.c _SetEntryByPos
 int _SetEntryByPos(int idx, MC2Ent *ent, int cl, int n) {
     int err = 0;
     for (;;) {
+        /* The entry is in this block: read the block, put the entry in, and write the block back. */
         if (n < 2) {
             if (!func_002BB2D0(idx, D_00269180, cl, 1)) return 0x8101006F;
             D_00269180[n] = *ent;

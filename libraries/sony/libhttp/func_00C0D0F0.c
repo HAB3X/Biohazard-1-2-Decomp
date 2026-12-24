@@ -7,9 +7,9 @@
 
 int SSL_read(void *ssl, void *buf, unsigned int len);
 
-/* Receives data over a secure (SSL, "https") connection, decrypted. In: `conn`, the connection; `buf`, `len`, where
-   to put it and how much at most. Out: how many bytes came, or below 0 on error (and the connection's SSL error is
-   set).
+/* Receives data over a secure (SSL, "https") connection; the data is decrypted on the way in. In: `conn`, the
+   connection; `buf`, `len`, where to put it and how much at most. Out: how many bytes came, or a negative number on
+   failure (the connection's SSL error is then set to -2002).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0D0F0.c func_00C0D0F0

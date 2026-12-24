@@ -24,7 +24,10 @@ extern void _sceMcFatInit(void);
 extern int CreateThread(TP2B4D08* p);
 extern int StartThread(int th, void* arg);
 
-/* Starts the memory card library: two semaphores, the worker thread and the three inner layers. mode must be 0.
+/* Starts the memory card library. The game calls it once at start-up, before any save or load. It makes the library's
+   worker job, which does the slow card work so the game can keep drawing.
+   In: `mode`, which must be 0. Out: 0 when started (or already started). 0x81010016 for a bad mode. 0x81018003 when a
+   lock could not be made. 0x81018004 when the worker job could not be made.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4D08.c sceMc2Init
@@ -32,12 +35,16 @@ int sceMc2Init(int mode) {
     TP2B4D08 tp;
     SemaParam sp;
 
+    /* Step 1. Already started: nothing to do. Only mode 0 is accepted. */
     if (D_00211F90 == 1) return 0;
     if (mode != 0) return 0x81010016;
+    /* Step 2. Mark the library started and its job and locks as not made yet. */
     D_00211F90 = 1;
     Mc2ThreadInfo.x0 = -1;
     Mc2ThreadInfo.x4 = -1;
     Mc2ThreadInfo.x8 = -1;
+    /* Step 3. Make two locks: one the worker sleeps on until a job is asked for, one the asker sleeps on until the job
+       is done. */
     sp.initCount = 0;
     sp.maxCount = 1;
     Mc2ThreadInfo.x4 = CreateSema(&sp);
@@ -49,6 +56,7 @@ int sceMc2Init(int mode) {
         sceMc2End();
         return 0x81018003;
     }
+    /* Step 4. Describe the worker job and make it. On failure undo everything. */
     D_0025BA04 = 0;
     tp.func = basic_thread;
     tp.stack = D_0025BF40;
@@ -60,6 +68,7 @@ int sceMc2Init(int mode) {
         sceMc2End();
         return 0x81018004;
     }
+    /* Step 5. Start the three layers under the library, then start the worker. */
     _sceMcCoreInit();
     _sceMcpInit();
     _sceMcFatInit();

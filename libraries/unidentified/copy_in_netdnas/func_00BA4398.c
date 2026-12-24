@@ -14,6 +14,11 @@
    uses them.) In: `number`; `words`, the wanted length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Makes a big number (one held as a list of 32-bit pieces, for encryption sums) at least a wanted number of pieces
+   long, filling the new top pieces with zeros and growing its memory first if needed. In: `number`; `words`, the
+   length wanted.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA4398.c func_00BA4398
 void func_006D4D30(BIGNUM *number, int words) {
     int i;

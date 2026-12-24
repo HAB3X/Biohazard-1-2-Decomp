@@ -23,8 +23,8 @@ extern int Math_RemPio2(float x, float* y);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Sinf
 float Libc_Sinf(float x) __asm__("sinf");
 
-/* Works out the sine of an angle in radians (the C library's sinf): reduces the angle to a quarter turn, then uses
-   the sine or cosine polynomial for that quarter.
+/* Works out the sine of an angle in radians (the C library's sinf). The game uses it wherever something turns or
+   swings. In: `x`. Out: the sine.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Sinf(float x)  {
@@ -33,7 +33,10 @@ float Libc_Sinf(float x)  {
     int n, ix;
     GET_FLOAT_WORD(ix, x);
     ix &= 0x7fffffff;
+    /* A small angle goes straight to the sine series. */
     if (ix <= 0x3f490fd8) return Math_SinKernel(x, z, 0);
+    /* Otherwise take off whole quarter turns. The number taken off says which series to use and with which sign: sine,
+       cosine, minus sine, minus cosine. */
     n = Math_RemPio2(x, y);
     switch (n & 3) {
     case 0: return Math_SinKernel(y[0], y[1], 1);
@@ -49,7 +52,8 @@ extern double Math_AcosKernel(double);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Math_Acos
 double Math_Acos(double x) __asm__("log");
 
-/* Works out the arc cosine (the C library's acosf); it passes the number on to the worker.
+/* Works out the arc cosine, the angle whose cosine is the given number (the C library's acosf). It passes the number
+   on to the worker.
    Games: File 2 only.
    Versions: Japanese. */
 double Math_Acos(double x)  {
@@ -62,7 +66,8 @@ extern double Math_AsinfImpl(double);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Asinf
 double Libc_Asinf(double x) __asm__("sqrt");
 
-/* Works out the arc sine: the angle whose sine is the given number (the C library's asinf).
+/* Works out a square root in double precision, by passing the number on to the worker. The name says arc sine, but the
+   worker's code is newlib's square root (__ieee754_sqrt), so this is the C library's sqrt.
    Games: File 2 only.
    Versions: Japanese. */
 double Libc_Asinf(double x)  {

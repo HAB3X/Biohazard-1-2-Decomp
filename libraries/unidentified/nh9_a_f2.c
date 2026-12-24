@@ -15,8 +15,9 @@ s32 sceSifCallRpc(u8 *client, s32 command, s32 mode, void *send, s32 sendSize, v
                   void (*endFunc)(void), s32 endArg);
 void signal_semaphore_from_interrupt(void);
 
-/* Sends a state question to the sound processor and does not wait for the answer, which comes into the same buffer and
-   frees the semaphore. -9 when the call fails.
+/* Sends a question about the sound's state to the second processor, which runs the sound, and does not wait for the
+   answer. The answer arrives later in the same memory, and the lock is freed when it does. In: `command`, the
+   question; `arg`, its value. Out: 0 when sent, -9 when it could not be sent.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MVC2 src/nh9_a.c func_004238A0

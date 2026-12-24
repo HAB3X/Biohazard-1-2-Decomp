@@ -11,8 +11,9 @@
 #define one 1.0
 #define tiny 1.0e-300
 
-/* Works out the arc sine with a polynomial, using a square root near 1 where the polynomial alone is not accurate
-   (newlib's __ieee754_asinf).
+/* Works out a square root in double precision, bit by bit in whole-number arithmetic. The name says arc sine, but the
+   code is newlib's __ieee754_sqrt. In: `x`. Out: its square root; zero, infinity and "not a number" come back as they
+   are; a negative number gives "not a number".
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/e_sqrt.c __ieee754_sqrt
@@ -22,6 +23,7 @@ double Math_AsinfImpl(double x)  {
     unsigned r, t1, s1, ix1, q1;
     int ix0, s0, q, m, t, i;
 
+    /* Step 1. Take the stored number apart. Deal with the special values. */
     EXTRACT_WORDS(ix0, ix1, x);
 
     if ((ix0 & 0x7ff00000) == 0x7ff00000) {
@@ -33,6 +35,7 @@ double Math_AsinfImpl(double x)  {
         else if (ix0 < 0)
             return (x - x) / (x - x);
     }
+    /* Step 2. Take out the exponent. A very small number is first shifted up until its top digit is filled. */
     m = (ix0 >> 20);
     if (m == 0) {
         while (ix0 == 0) {
@@ -46,6 +49,8 @@ double Math_AsinfImpl(double x)  {
         ix0 |= (ix1 >> (32 - i));
         ix1 <<= i;
     }
+    /* Step 3. Halve the exponent (the root of 2 to the power 2n is 2 to the power n). An odd exponent doubles the
+       digits first. */
     m -= 1023;
     ix0 = (ix0 & 0x000fffff) | 0x00100000;
     if (m & 1) {
@@ -54,6 +59,8 @@ double Math_AsinfImpl(double x)  {
     }
     m >>= 1;
 
+    /* Step 4. Find the root's high 21 bits one at a time, from the top: try setting the bit, and keep it if the square
+       still fits. */
     ix0 += ix0 + ((ix1 & sign) >> 31);
     ix1 += ix1;
     q = q1 = s0 = s1 = 0;
@@ -71,6 +78,7 @@ double Math_AsinfImpl(double x)  {
         r >>= 1;
     }
 
+    /* Step 5. The same for the root's low 32 bits, with carries between the two halves. */
     r = sign;
     while (r != 0) {
         t1 = s1 + r;
@@ -90,6 +98,7 @@ double Math_AsinfImpl(double x)  {
         r >>= 1;
     }
 
+    /* Step 6. Round to the nearest value, following the processor's rounding setting. */
     if ((ix0 | ix1) != 0) {
         z = one - tiny;
         if (z >= one) {
@@ -105,6 +114,7 @@ double Math_AsinfImpl(double x)  {
                 q1 += (q1 & 1);
         }
     }
+    /* Step 7. Put the root's digits and the halved exponent back together. */
     ix0 = (q >> 1) + 0x3fe00000;
     ix1 = q1 >> 1;
     if ((q & 1) == 1)

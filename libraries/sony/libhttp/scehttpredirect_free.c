@@ -6,7 +6,7 @@
 
 #include "http/scehttp_2.h"
 
-/* Frees each uri, then the array.
+/* Frees the list of addresses that sceHTTPParseLocations made: each text, then the list. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPFreeLocations

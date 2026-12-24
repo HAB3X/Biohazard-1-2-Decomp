@@ -21,8 +21,8 @@ extern int Math_RemPio2(float x, float* y);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Sinf
 float Libc_Sinf(float x) __asm__("sinf");
 
-/* Works out the sine of an angle in radians (the C library's sinf): reduces the angle to a quarter turn, then uses
-   the sine or cosine polynomial for that quarter.
+/* Works out the sine of an angle in radians (the C library's sinf). The game uses it wherever something turns or
+   swings. In: `x`. Out: the sine.
    Games: Both games.
    Versions: Japanese. */
 float Libc_Sinf(float x)  {
@@ -30,7 +30,10 @@ float Libc_Sinf(float x)  {
     float z = 0.0f;
     int n, ix;
     do { union { float value; int word; } gf_u; gf_u.value = x; ix = gf_u.word; } while (0); ix &= 0x7fffffff;
+    /* A small angle goes straight to the sine series. */
     if (ix <= 0x3f490fd8) return Math_SinKernel(x, z, 0);
+    /* Otherwise take off whole quarter turns. The number taken off says which series to use and with which sign: sine,
+       cosine, minus sine, minus cosine. */
     n = Math_RemPio2(x, y);
     switch (n & 3) {
     case 0: return Math_SinKernel(y[0], y[1], 1);
@@ -45,7 +48,8 @@ extern int Math_AcosKernel(float);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Math_Acos
 int Math_Acos(float f12) __asm__("log");
 
-/* Works out the arc cosine (the C library's acosf); it passes the number on to the worker.
+/* Works out the arc cosine, the angle whose cosine is the given number (the C library's acosf). It passes the number
+   on to the worker.
    Games: Both games.
    Versions: Japanese. */
 int Math_Acos(float f12)  {
@@ -57,7 +61,8 @@ extern int Math_AsinfImpl(float);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Asinf
 int Libc_Asinf(float f12) __asm__("sqrt");
 
-/* Works out the arc sine: the angle whose sine is the given number (the C library's asinf).
+/* Works out a square root in double precision, by passing the number on to the worker. The name says arc sine, but the
+   worker's code is newlib's square root (__ieee754_sqrt), so this is the C library's sqrt.
    Games: Both games.
    Versions: Japanese. */
 int Libc_Asinf(float f12)  {
@@ -69,7 +74,7 @@ extern int Math_Atan2Kernel(float, float);
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Atan2f
 int Libc_Atan2f(float f12, float f13) __asm__("acosf");
 
-/* Works out the angle of the direction (x, y) (the C library's atan2f); it passes the numbers on to the worker.
+/* Works out the angle of the direction (x, y) (the C library's atan2f). It passes the numbers on to the worker.
    Games: Both games.
    Versions: Japanese. */
 int Libc_Atan2f(float f12, float f13)  {

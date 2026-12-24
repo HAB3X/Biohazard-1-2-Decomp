@@ -6,7 +6,8 @@
    Everything else of the file is a
    declaration here. */
 
-/* Returns the position of a character in a text, or -1.
+/* Finds a character in a text. In: `s`, the text; `c`, the character. Out: how far along it first appears, or -1 when
+   it does not.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/find_char_offset_or_minus_one.c find_char_offset_or_minus_one

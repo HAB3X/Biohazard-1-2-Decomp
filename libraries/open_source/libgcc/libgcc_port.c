@@ -19,7 +19,7 @@ typedef double DFtype;
 extern UDItype func_0011B970(DFtype a);
 
 /* Turns a double-precision decimal number into a signed 64-bit whole number, by converting its size without the sign
-   and putting the sign back. It does what libgcc's __fixdfdi does.
+   and putting the sign back. libgcc's own name for it is likely: __fixdfdi.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc.c func_0011BA88

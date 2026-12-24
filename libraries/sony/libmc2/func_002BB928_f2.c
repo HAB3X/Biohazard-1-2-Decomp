@@ -9,7 +9,8 @@
 typedef struct { int used; int id; char pad[0x1C]; } SBB928;  /* Outbreak's socket entry is 0x24 bytes (the donor's 0x1C) */
 extern SBB928 D_00518A08[];
 
-/* Returns the entry of a socket, or -1.
+/* Finds which of the memory card library's two connection records belongs to a controller-port connection. In: `id`,
+   the controller-port connection's number. Out: 0 or 1, or -1 when neither matches.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB928.c _sceMcCoreChangeSocketTypeDbc2Mc (with Outbreak's socket entry size)

@@ -18,7 +18,9 @@ int func_001265F0(void *fp);
 int func_0010E3E0(int incr);
 void *func_0012A970(void *reent, const char *name, const char *mode);
 
-/* Flushes a file that is open for writing and line-buffered (flags 8 and 1).
+/* Writes out the text a file is holding, if the file is open for writing and set to send whole lines. The C library
+   runs it over every such file before reading from the keyboard. In: `fp`, the file. Out: the result, or 0 when the
+   file is not of that kind.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c func_0012A6F0
@@ -29,7 +31,8 @@ int func_0012A6F0(char *fp) {
     return 0;
 }
 
-/* Moves the end of the heap; an error also goes into the caller's reent structure, which starts with its errno.
+/* Grows the C library's memory pool and stores the system's error number if it failed. The body is newlib's _sbrk_r.
+   In: `reent`, the library's state; `incr`, how many bytes. Out: where the new part starts, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c func_0012A8A8
@@ -44,7 +47,8 @@ int func_0012A8A8(int *reent, int incr) {
     return ret;
 }
 
-/* Opens a file.
+/* Opens a file for the C library's file functions. The body is the C library's fopen. In: `name`; `mode`, such as "r"
+   or "w". Out: the file, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c func_0012AB80

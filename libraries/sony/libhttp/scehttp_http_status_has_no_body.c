@@ -12,7 +12,8 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Returns 1 for the status codes without a body (204, 205, 304).
+/* Says whether the reply's status number is one that never has a body: 204 and 205 (done, nothing to show) and 304
+   (not changed). In: `conn`. Out: 1 for those, 0 otherwise.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_status_has_no_body

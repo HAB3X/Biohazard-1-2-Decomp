@@ -18,8 +18,14 @@ extern void func_002BC7E8(void);
    started, no such connection, another job running).
    Games: Both games.
    Versions: Japanese. */
+/* Starts the job of formatting a memory card (job 3) and returns at once. It belongs with libmc2's job starters (see
+   libraries/sony/libmc2). In: `a`, the card connection. Out: 0 when started. 0x81018001 library not started.
+   0x81018002 no such connection. 0x81010010 another job is running.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B50E0.c func_002B50E0
 int func_002B50E0(int a) {
+    /* The three checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

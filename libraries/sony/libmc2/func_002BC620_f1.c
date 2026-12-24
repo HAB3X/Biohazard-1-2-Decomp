@@ -34,13 +34,16 @@ extern E2BB520 *SyncDma(int);
 
 extern void SyncDCache(void *, void *);
 
-/* Erases block a (command 9).
+/* Erases one erase-block of a memory card (card command 9). A card's memory must be erased, a block at a time, before
+   it can be written again. In: `i`, the card connection; `a`, which block. Out: 1 when erased, 0 on failure.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC620.c _sceMcCoreBlockErase
 int _sceMcCoreBlockErase(int i, int a)  {
     int l;
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
+    /* Step 2. Fill in the request: the card's measurements and the block's number. */
     D_0026DE00.x0 = 0;
     D_0026DE00.x4 = 1;
     D_0026DE00.x8 = D_0026DDC8[i].s.x8;
@@ -48,6 +51,7 @@ int _sceMcCoreBlockErase(int i, int a)  {
     D_0026DE00.x10 = D_0026DDC8[i].s.x10;
     D_0026DE00.x1C = 0;
     D_0026DE00.x20 = a;
+    /* Step 3. Send it, trying until it is taken, and wait for the driver to say it worked. */
     l = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     SyncDCache(D_0026FE80, D_0026FE80 + 0xFF);

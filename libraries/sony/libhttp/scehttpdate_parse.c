@@ -43,8 +43,8 @@ long long http_make_time(int year, int month, int day, int hour, int min, int se
 const char D_0071A700[] = " GMT";
 
 /* Turns a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37 GMT") into a count of seconds. The
-   library needs this to tell when a cookie or a cached page runs out. Out: 0 with the time in `out`, or -1 when the
-   text is not a valid date.
+   library uses it for the expiry dates of pages and cookies. In: `str`, `len`, the text; `out`, where to put the
+   seconds. Out: 0, or -1 when the text is not a date of that form.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt2
@@ -53,6 +53,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     char sep1, sep2;
     int day, month, year, hour, min, sec, leap;
 
+    /* Step 1. A weekday's name, short or long, then a comma and a space. */
     end = sceHTTPLibSkipToken((char *)str);
     if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0) {
         goto bad;
@@ -69,6 +70,8 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (sep1 != ' ') {
         goto bad;
     }
+    /* Step 2. The day, then a space or a dash; the month's name; the same separator; the four-digit year, 1970 or
+       later. */
     day = http_parse_2digits(str);
     if (day <= 0) {
         goto bad;
@@ -98,6 +101,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (*str++ != ' ') {
         goto bad;
     }
+    /* Step 3. The time: hour (0 to 23), minute and second (0 to 59), with colons between. " GMT" must follow. */
     hour = http_parse_2digits(str);
     if (hour < 0) {
         goto bad;
@@ -131,6 +135,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     if (sceHTTPLibStrsub(str + 2, D_0071A700 /* " GMT" */) != 0) {
         goto bad;
     }
+    /* Step 4. Is the year a leap year? Then the day must exist in that month. */
     if (year % 4 != 0) {
         goto notleap;
     }
@@ -149,12 +154,14 @@ gotleap:
     if (g_days_in_month[leap][month - 1] < day) {
         goto bad;
     }
+    /* Step 5. Turn it all into seconds. */
     *out = http_make_time(year, month, day, hour, min, sec);
     return 0;
 }
 
-/* Parses an asctime-like date, "Wdy Mon DD YYYY HH:MM:SS". Returns 0, or
-   -1 on error.
+/* Turns a date written the older way some servers use ("Sun Nov 06 1994 08:49:37") into a count of seconds. It differs
+   from rfc_date2time in the order of the parts: no comma, month before day, and no "GMT". In: `str`, `len`, the text;
+   `out`, where to put the seconds. Out: 0, or -1 when the text is not a date of that form.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt1
@@ -163,6 +170,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     char sep, c;
     int day, month, year, hour, min, sec, leap;
 
+    /* Step 1. A weekday's name, then a space. */
     end = sceHTTPLibSkipToken((char *)str);
     if ((end - str == 3 ? http_parse_weekday(str) : http_parse_weekday_long(str, end - str)) < 0) {
         goto bad;
@@ -176,6 +184,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     if (sep != ' ') {
         goto bad;
     }
+    /* Step 2. The month's name, the day, the four-digit year (1970 or later), with spaces between. */
     month = http_parse_month(str);
     if (month <= 0) {
         goto bad;
@@ -207,6 +216,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     if (*str++ != sep) {
         goto bad;
     }
+    /* Step 3. The time: hour (0 to 23), minute and second (0 to 59), with colons between. */
     hour = http_parse_2digits(str);
     if (hour < 0) {
         goto bad;
@@ -237,6 +247,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
     if (sec >= 60) {
         goto bad;
     }
+    /* Step 4. Is the year a leap year? Then the day must exist in that month. */
     if (year % 4 != 0) {
         goto notleap;
     }
@@ -256,6 +267,7 @@ gotleap:
     bad: /* match: the shared failure sits here */
         return -1;
     }
+    /* Step 5. Turn it all into seconds. */
     *out = http_make_time(year, month, day, hour, min, sec);
     return 0;
 }
@@ -264,8 +276,8 @@ gotleap:
    32-byte buffer. */
 const char D_0071A708[] = "%s, %02d %s %4d %02d:%02d:%02d GMT";
 
-/* Turns a count of seconds into a date written the way web headers write it. Out: the text in newly given memory, or
-   0 when there is no memory.
+/* Turns a count of seconds since 1970 into a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37
+   GMT"). Out: the text in newly got memory (the caller frees it), or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibTimeToDate
@@ -280,6 +292,7 @@ char *sceHTTPLibTimeToDate(long long when) {
         return 0;
     }
 
+    /* Step 1. Split off the seconds, minutes and hours; what is left is whole days. */
     t = (int)when;
     sec = t % 60;
     t /= 60;
@@ -287,6 +300,8 @@ char *sceHTTPLibTimeToDate(long long when) {
     t /= 60;
     hour = t % 24;
     t /= 24;
+    /* Step 2. The weekday (day 0 of 1970 was a Thursday). The year, counting a leap day every fourth year, and the day
+       within the year. */
     wday = (t + 4) % 7;
     years = t / 365;
     if (years * 365 + (years + 1) / 4 > t) {
@@ -294,6 +309,7 @@ char *sceHTTPLibTimeToDate(long long when) {
     }
     yday = t - (years * 365 + (years + 1) / 4);
 
+    /* Step 3. Walk through the months, taking each one's days off, to find the month and the day of the month. */
     leap = years % 4 == 2;
     mon = 0;
     yday -= g_days_in_month[leap][0];
@@ -308,6 +324,7 @@ char *sceHTTPLibTimeToDate(long long when) {
     }
 
     yday += g_days_in_month[leap][mon] + 1;
+    /* Step 4. Write the text. */
     sprintf(buf, D_0071A708 /* "%s, %02d %s %4d %02d:%02d:%02d GMT" */, g_wdayName[wday], yday, g_monthName[mon],
             years + 1970, hour, min, sec);
     buf[29] = 0;

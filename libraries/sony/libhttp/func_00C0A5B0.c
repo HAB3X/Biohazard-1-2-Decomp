@@ -12,8 +12,8 @@
 
 extern s32 sceHTTPClose(HttpClient *client);
 
-/* Stops a web connection's helper threads and closes its network socket if anything is still open. In: `client`, the
-   connection. Out: 0.
+/* Stops a web connection's helper jobs and closes its network connection if anything is still open. In: `client`. Out:
+   0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0A5B0.c func_00C0A5B0

@@ -12,8 +12,8 @@
 
 int eofread(void *cookie, char *buf, int len);
 
-/* A "read" step that always says "end of data". Reading from a text in memory uses it, since there is nothing more
-   to fetch once the text runs out.
+/* A "read" step that always answers "end of data". Reading values out of a text in memory uses it, since there is
+   nothing more to fetch once the text has been used up. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/sscanf.c eofread

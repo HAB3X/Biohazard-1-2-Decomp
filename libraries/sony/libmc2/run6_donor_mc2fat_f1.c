@@ -151,8 +151,8 @@ int _GetFreeEntrySize(int port, unsigned int cluster, int count, int *err);
 int _CreateEntry(int port, McEntry *entry, int cluster, int skip, int *err);
 int _SetEntryByPos(int port, McEntry *entry, int cluster, int index);
 
-/* Turns a binary-coded decimal value (each decimal digit in four bits, so 0x59 is 59), the form the card's dates
-   use, into an ordinary number.
+/* Turns a value from the console's clock, where each decimal digit takes four bits (0x59 is 59), into an ordinary
+   number.
    Games: File 1 only.
    Versions: Japanese. */
 static __inline__ int bcd_to_int(unsigned int v) {
@@ -162,7 +162,8 @@ static __inline__ int bcd_to_int(unsigned int v) {
 
 int _sceMcFatReadFatData(int port, int cluster, int *err);
 
-/* The first free cluster from the port's search position, wrapping once; 0x8101001C in *err if the card is full.
+/* Finds a free block on a card, for a file that is growing. In: `port`, the card; `err`, where to put an error code.
+   Out: the block's number; error 0x8101001C when the card is full.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClust
@@ -171,6 +172,8 @@ int _sceMcFatGetFreeClust(int port, int *err) {
     int i;
 
     *err = 0;
+    /* Search the "which block follows which" table from where the last search stopped. An entry without its top bit
+       set is free. */
     for (;;) {
         for (i = D_00268048[port].unk890; i < sb->max_allocatable; i++) {
             int entry = _sceMcFatReadFatData(port, i, err);
@@ -184,6 +187,7 @@ int _sceMcFatGetFreeClust(int port, int *err) {
                 return i;
             }
         }
+        /* Nothing found from there: go round once more from the start. Nothing again: the card is full. */
         if (D_00268048[port].unk890 == 0) {
             break;
         }
@@ -193,7 +197,8 @@ int _sceMcFatGetFreeClust(int port, int *err) {
     return 0;
 }
 
-/* The number of free clusters from the port's search position to the end of the allocation table.
+/* Counts how many blocks (clusters, 1,024 bytes each) are free on a memory card. The save screens show this as the
+   room left. In: `port`, the card; `err`, where to put an error code. Out: the count.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClustSize
@@ -216,7 +221,9 @@ int _sceMcFatGetFreeClustSize(int port, int *err) {
     return count;
 }
 
-/* Builds the absolute card path of `path` from the port's working directory, resolving "." and "..".
+/* Turns a file name into a full path on the card, starting from the current folder and working out "." (here) and ".."
+   (up one). In: `port`, the card; `path`, the name as given; `out`, where the full path goes. Out: 1, or 0 when the
+   name is 128 characters or more or climbs above the top folder.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _make_path
@@ -226,6 +233,7 @@ int _make_path(int port, char *path, char *out) {
     if (strlen(path) >= 0x80u) {
         return 0;
     }
+    /* Step 1. Start from the current folder, or from the top when the name begins with "/". */
     strcpy(out, D_00268850[port].cwd);
     if (*path == '/') {
         __builtin_memcpy(out, D_00223448, 2);
@@ -233,6 +241,8 @@ int _make_path(int port, char *path, char *out) {
     } else {
         token = _strtok(path, D_00223448);
     }
+    /* Step 2. Take the name one piece at a time. "." changes nothing; ".." removes the last folder; anything else is
+       added with a "/" after it. */
     while (token) {
         if (strcmp(token, D_00223430) == 0) {
             token = _strtok(0, D_00223448);
@@ -252,13 +262,20 @@ int _make_path(int port, char *path, char *out) {
             token = _strtok(0, D_00223448);
         }
     }
+    /* Step 3. Take off the last "/", unless the path is just "/". */
     if (strcmp(out, D_00223448) != 0) {
         *strrchr(out, '/') = 0;
     }
     return 1;
 }
 
-/* Formats the card: superblock, allocation tables and the root directory.
+/* Formats a memory card: wipes its contents and lays down an empty file system. This is the worker behind "format" on
+   the save screens.
+   In: `port`, the card. Out: 0 when formatted. 0x81010013 nothing plugged in. 0x8101006F card error. 0x81019001 the
+   card cannot be laid out.
+   Step map: (1) forget the old card and read its measurements; (2) find its bad blocks; (3) write a new header; (4)
+   lay out the "which block follows which" table; (5) mark every usable block free; (6) make the top folder; (7) write
+   everything out.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatFormat
@@ -270,6 +287,8 @@ int _sceMcFatFormat(int port) {
     McRootEntry *ent;
     int i, j, k, r, cl, fat_clusters, ifc_clusters, limit, block_clusters, n;
 
+    /* Step 1. Something must be plugged in. Forget everything remembered about the card, read its measurements and its
+       old header. */
     if (!_sceMcCoreGetConnection(port)) {
         return 0x81010013;
     }
@@ -284,6 +303,7 @@ int _sceMcFatFormat(int port) {
     if (!_sceMcpReadSysInfo(port)) {
         goto fail;
     }
+    /* Step 2. A card that was never formatted has no list of bad blocks: scan it and make one. */
     if (Libc_Strncmp(sb->magic, D_00223450, 0x1B)) {
         for (i = 0; i < 32; i++) {
             sb->bad_blocks[i] = -1;
@@ -292,6 +312,7 @@ int _sceMcFatFormat(int port) {
             goto fail;
         }
     }
+    /* Step 3. Start a new header: the format's name and version, the page and block sizes, and empty settings. */
     memset(sb, 0, 0x28);
     __builtin_memcpy(sb->magic, D_00223450, 28);
     strcat(sb->magic, D_00223470);
@@ -316,6 +337,7 @@ int _sceMcFatFormat(int port) {
     sb->unk178 = -1;
     sb->unk17C = -1;
     sb->unk180 = -1;
+    /* The last two good erase-blocks are kept back as spares for safe writing. */
     sb->backup_block1 = info[2] / info[1] - 1;
     while (_sceMcpIsSpeckOutBlock(port, sb->backup_block1)) {
         sb->backup_block1--;
@@ -324,6 +346,8 @@ int _sceMcFatFormat(int port) {
     while ((r = _sceMcpIsSpeckOutBlock(port, sb->backup_block2))) {
         sb->backup_block2--;
     }
+    /* Step 4. Work out how many blocks the table needs, and how many blocks are needed to list where the table's
+       blocks are. Give each a good block, skipping bad ones, and write empty table blocks. */
     fat_clusters = (sb->clusters_per_card * 4 - 1) / 1024 + 1;
     ifc_clusters = (fat_clusters * 4 - 1) / 1024 + 1;
     block_clusters = info[1] * info[0] / 1024;
@@ -368,6 +392,8 @@ int _sceMcFatFormat(int port) {
             j = 0;
         }
     }
+    /* Step 5. Everything after the table is the area for files. Mark each good block there "free" and each bad one
+       "bad". */
     sb->alloc_offset = cl;
     n = 0;
     sb->alloc_end = sb->backup_block2 * sb->pages_per_block / sb->pages_per_cluster - cl;
@@ -393,6 +419,7 @@ int _sceMcFatFormat(int port) {
         }
     }
     sb->alloc_end = sb->backup_block2 * sb->pages_per_block / sb->pages_per_cluster - sb->alloc_offset;
+    /* The first free block must be block 0; it becomes the top folder. */
     cl = _sceMcFatGetFreeClust(port, &err);
     if (err) {
         return err;
@@ -401,6 +428,8 @@ int _sceMcFatFormat(int port) {
         scePrintf(D_00223480, cl);
         return 0x81019001;
     }
+    /* Step 6. Read the clock and build the top folder's two entries, "." and "..", with today's date. Write them to
+       block 0 and mark block 0 as the end of its chain. */
     _sceMcCoreReadClock(port, rtc);
     ent = (McRootEntry *)D_00269180;
     memset(ent, 0, 0x200);
@@ -444,6 +473,7 @@ int _sceMcFatFormat(int port) {
     if (err) {
         return err;
     }
+    /* Step 7. Write the data, the table and the header to the card, and note the card as formatted. */
     if (!_sceMcpFlushCache(port)) {
         goto fail;
     }
@@ -459,7 +489,13 @@ int _sceMcFatFormat(int port) {
     return 0;
 }
 
-/* Creates a file or directory entry; a directory also gets its first cluster with "." and "..".
+/* Creates a file or a folder on a memory card. This is the worker behind making a new save.
+   In: `port`, the card; `path`; `mode`, the entry's mode bits (0 for an ordinary file).
+   Out: 0 when created. 0x81019004 when a folder is asked for inside another folder (the card allows one level).
+   0x81010017 when the folder already holds 20 entries. 0x8101001C when the card is full. 0x8101006F on a card error.
+   0x81010011 when the name already exists.
+   Step map: (1) checks; (2) is there room; (3) for a folder, take a block; (4) build the entry with today's date and
+   put it in its folder; (5) for a folder, write its "." and ".." entries; (6) write everything out.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatCreateFile
@@ -477,16 +513,19 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
     int index;
     McEntry *p;
 
+    /* Step 1. The card must be usable and the name good. */
     err = _sceMcFatCheckPath(port, path, full);
     if (err) {
         return err;
     }
     mode = mode ? mode : 0x8417;
     dir = mode & 0x20;
+    /* A folder may only be made in the top folder. */
     if (dir && _get_dir_nest(full) >= 2) {
         return 0x81019004;
     }
     root = _get_dir_nest(full) == 1;
+    /* The name must not exist yet; the search then reports the folder it would go in. */
     err = _sceMcFatSearchFile(port, full, &parent, 0, 0);
     if (err != 0x81010002) {
         return err;
@@ -495,6 +534,8 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
     if (!root && parent.size - count >= 20) {
         return 0x81010017;
     }
+    /* Step 2. Count the free blocks, and whether the parent folder still has an unused place. A folder needs two
+       blocks' worth, a file one. */
     free = _sceMcFatGetFreeClustSize(port, &err);
     if (err) {
         return err;
@@ -511,6 +552,7 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
             return 0x8101001C;
         }
     }
+    /* Step 3. For a folder, take a free block and mark it as the end of its own chain. */
     if (dir) {
         cl = _sceMcFatGetFreeClust(port, &err);
         if (err) {
@@ -521,6 +563,8 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
             return err;
         }
     }
+    /* Step 4. Read the clock and build the entry: mode, dates, first block, size and name. Put it in the parent
+       folder. */
     _sceMcCoreReadClock(port, rtc);
     memset(&ent, 0, 0x200);
     ent.mode = mode;
@@ -542,6 +586,7 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
     if (index < 0) {
         return err;
     }
+    /* Step 5. For a folder, build its first two entries, "." and "..", and write them to its block. */
     if (dir) {
         p = (McEntry *)D_00269180;
         memset(p, 0, 0x200);
@@ -579,6 +624,7 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
             return 0x8101006F;
         }
     }
+    /* Step 6. Write the table and the data held in memory to the card. */
     if (!_sceMcFatFlushFatCache(port)) {
         return 0x8101006F;
     }
@@ -588,7 +634,13 @@ int _sceMcFatCreateFile(int port, char *path, int mode) {
     return err;
 }
 
-/* Writes `len` bytes at offset `off` of a file, adding clusters to its chain as needed.
+/* Writes data into a file on a memory card. This is the worker behind saving the game.
+   In: `port`, the card; `path`, the file; `data`, the bytes; `off`, where in the file to start; `len`, how many bytes.
+   Out: `len` when written. 0x8101000D when the file may not be written. 0x81010002 when the path is a folder.
+   0x81010016 when the start is past the file's end. 0x8101001C when the card is full. 0x81019002 when the entry is
+   damaged. 0x8101006F on a card error.
+   Step map: (1) checks; (2) is there room for the new blocks; (3) an empty file gets its first block; (4) write block
+   by block, adding blocks at the chain's end; (5) write everything out, then set the size and date.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatWriteFile
@@ -610,6 +662,7 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
     char *p;
     char *cache;
 
+    /* Step 1. The card must be usable and the name good; find the file. */
     err = _sceMcFatCheckPath(port, path, full);
     if (err) {
         return err;
@@ -618,6 +671,7 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
     if (err != 0x81010011) {
         return err;
     }
+    /* The entry must be a plain, writable file, and the start must lie inside it. */
     if (st.unk60) {
         return 0x81019002;
     }
@@ -644,6 +698,8 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
     if (st.size < off) {
         return 0x81010016;
     }
+    /* Step 2. How many blocks the file needs after the write, and how many it has. If more are needed, there must be
+       that many free. */
     need = (off + len + 0x3FF) / 0x400;
     have = _fat_chain_trace(port, st.cluster);
     if (have < 0) {
@@ -659,6 +715,7 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
             return 0x8101001C;
         }
     }
+    /* Step 3. A file with no block yet: take a free one, set the date, write the entry back and write everything out. */
     if (st.cluster == -1) {
         cl = _sceMcFatGetFreeClust(port, &err);
         if (err) {
@@ -691,6 +748,8 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
             goto fail;
         }
     }
+    /* Step 4. Walk the file's chain. Blocks before the start point are skipped. A last block that is only partly
+       overwritten is read first, so the rest of it is kept. Copy the data in and write the block. */
     p = data;
     cache = D_00269180;
     total = len;
@@ -738,6 +797,7 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
                 goto finished;
             }
         }
+        /* Move to the next block. At the end of the chain, take a free block and link it on. */
         old = cl;
         cl = _sceMcFatGetNextClust(port, old, &io);
         if (io) {
@@ -761,6 +821,7 @@ int _sceMcFatWriteFile(int port, char *path, char *data, int off, int len) {
         cl &= 0x7FFFFFFF;
         continue;
     }
+/* Step 5. Write the table and the data held in memory to the card. */
 finished:
     io = _sceMcFatFlushFatCache(port);
     if (!io) {
@@ -770,6 +831,7 @@ finished:
     if (!io) {
         return 0x8101006F;
     }
+    /* Read the clock; raise the file's size if it grew; mark it as changed; set its date; write the entry back. */
     _sceMcCoreReadClock(port, rtc);
     st.size = st.size < position ? position : st.size;
     st.mode |= 0x80;
@@ -784,8 +846,10 @@ finished:
         goto last;
     }
     return err;
+/* Any card error on the way ends here. */
 fail:
     return 0x8101006F;
+/* The entry is written: write it out to the card and report the bytes written. */
 last: /* match: the success tail sits after the shared error return */
     io = _sceMcpFlushCache(port);
     return io ? total : 0x8101006F;

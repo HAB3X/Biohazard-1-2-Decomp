@@ -34,6 +34,7 @@ extern int sceMc2UnformatAsync(int a, int b, int c, int d);
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2WriteFile(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2WriteFileAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -46,6 +47,7 @@ int sceMc2WriteFile(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2CreateFile(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2CreateFileAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -58,6 +60,7 @@ int sceMc2CreateFile(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Delete(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2DeleteAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -70,6 +73,7 @@ int sceMc2Delete(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Rename(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2RenameAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -82,6 +86,7 @@ int sceMc2Rename(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Mkdir(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2MkdirAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -94,6 +99,7 @@ int sceMc2Mkdir(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Chdir(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2ChdirAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -107,8 +113,13 @@ int sceMc2Chdir(int a, int b, int c, int d)  {
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 /* sceMc2GetEntSpace: built from another file */
 
+/* Formats a memory card, wiping it and laying down an empty file system, and waits until it is done. Out: 0, or an
+   error code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Format(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2FormatAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -121,6 +132,7 @@ int sceMc2Format(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetDir(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2GetDirAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -128,12 +140,13 @@ int sceMc2GetDir(int a, int b, int c, int d)  {
     return r;
 }
 
-/* Asks a memory card about itself (present, kind, formatted, free room) and waits for the answer. Out: 0, or an
-   error code.
+/* Asks a memory card about itself (is one in, its kind, formatted or not, free room) and waits for the answer. Out: 0,
+   or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetInfo(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2GetInfoAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -146,6 +159,7 @@ int sceMc2GetInfo(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2ReadFile(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2ReadFileAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -158,6 +172,7 @@ int sceMc2ReadFile(int a, int b, int c, int d)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Unformat(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2UnformatAsync(a, b, c, d);
     if (r != 0)
         return r;

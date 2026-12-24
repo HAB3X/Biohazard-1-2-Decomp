@@ -15,8 +15,8 @@ typedef struct { int class; unsigned int sign; int normal_exp; union { unsigned 
 // src: SYPHON src/lib/libgcc/libgcc.c SoftFloat_UnpackFloat
 void SoftFloat_UnpackFloat(FLO_0011BCE0 *src, fpn_0011BCE0 *dst) __asm__("__unpack_f");
 
-/* Splits a stored single-precision number into its parts (class, sign, exponent, digits) for the software maths.
-   libgcc's own name for it is __unpack_f.
+/* Splits a stored single-precision number into its parts (class, sign, exponent, digits) for the software maths. In:
+   `src`, the stored number; `dst`, the parts.
    Games: Both games.
    Versions: Japanese. */
 void SoftFloat_UnpackFloat(FLO_0011BCE0 *src, fpn_0011BCE0 *dst)  {
@@ -25,10 +25,12 @@ void SoftFloat_UnpackFloat(FLO_0011BCE0 *src, fpn_0011BCE0 *dst)  {
   int sign = src->bits.sign;
 
   dst->sign = sign;
+  /* A stored exponent of 0 is treated as zero. */
   if (exp == 0)
     {
       dst->class = 2;
     }
+  /* Otherwise take the fixed amount off the exponent, and put back the leading 1 that the stored form leaves out. */
   else
     {
       dst->normal_exp = exp - 127;
@@ -84,7 +86,7 @@ typedef union {
 void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst) __asm__("__unpack_d");
 
 /* Splits a stored double-precision number into its parts for the software maths. libgcc's own name for it is
-   __unpack_d.
+   __unpack_d. In: `src`, the stored number; `dst`, the parts.
    Games: Both games.
    Versions: Japanese. */
 void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst)  {
@@ -92,8 +94,10 @@ void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst)  {
     int exp = src->bits.exp;
     int sign = src->bits.sign;
     dst->sign = sign;
+    /* A stored exponent of 0 is treated as zero. */
     if (exp == 0) {
         dst->class = CLASS_ZERO;
+    /* The highest exponent marks infinity (no digits) or "not a number" (some digits). */
     } else if (exp == 0x7FF) {
         dst->normal_exp = 0x3FF;
         if (fraction == 0) {
@@ -106,6 +110,7 @@ void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst)  {
                 dst->class = CLASS_SNAN;
             dst->fraction.ll = fraction;
         }
+    /* Otherwise take the fixed amount off the exponent, and put back the leading 1 that the stored form leaves out. */
     } else {
         dst->normal_exp = exp - 0x3FF;
         dst->class = CLASS_NUMBER;

@@ -28,20 +28,24 @@ extern int topSema;
 
 extern struct topArg topArg;
 
-/* Rotates the ready queue of a priority from an interrupt handler, by leaving a request to the library's top
-   thread; returns the priority, or -1 when it is out of range or there is no such thread.
+/* Called from a signal handler to give the next job of one priority its turn. The handler cannot do it on the spot, so
+   it leaves a note for the helper job (see InitThread in libkernl). In: `prio`, 0 to 127. Out: `prio`, or -1 for a bad
+   priority or when there is no helper job.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/thread.c iRotateThreadReadyQueue
 int iRotateThreadReadyQueue(int prio)  {
 	int i;
 
+	/* Step 1. Check the priority and that the helper job exists. */
 	if ((u_int)prio >= 128 || topId == 0)
 		return -1;
+	/* Step 2. Write the note in the next place in the list of 512. */
 	i = topArg.requestIn & 0x1FF;
 	topArg.requestIn = i + 1;
 	topArg.request[i].mode = 1;
 	topArg.request[i].data = prio;
+	/* Step 3. Wake the helper job. */
 	iSignalSema(topSema);
 	return prio;
 }

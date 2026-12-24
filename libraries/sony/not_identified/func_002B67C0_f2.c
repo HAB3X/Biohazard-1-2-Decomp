@@ -6,7 +6,7 @@
    declaration here. */
 #define _get_dir_nest func_00182628
 
-/* Counts the '/' in a path.
+/* Counts the "/" characters in a path, which says how many folders deep it is. In: `s`, the path. Out: the count.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B67C0.c _get_dir_nest

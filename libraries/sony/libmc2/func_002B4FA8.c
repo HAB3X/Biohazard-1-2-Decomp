@@ -9,7 +9,8 @@ extern int D_00211F90;
 extern int D_0025BA04;
 extern int _sceMcCoreDeleteSocket(int);
 
-/* Closes a memory card connection. In: `a`, its number. Out: 0 when closed, or an error code.
+/* Closes a memory card connection. In: `a`, its number. Out: 0 when closed. 0x81018001 library not started. 0x81010010
+   a card job is running. 0x81018002 no such connection.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4FA8.c sceMc2DeleteSocket

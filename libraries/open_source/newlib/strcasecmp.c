@@ -21,7 +21,8 @@ extern const char D_002193E9[];
 	__extension__ ({ int __x = (c); isupper(__x) ? (__x - 'A' + 'a') : __x;})
 
 
-/* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference at the first place they differ.
+/* Compares two texts ignoring capitals (the C library's strcasecmp). Out: 0 when equal, otherwise the difference
+   between the first two characters that differ.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/strcasecmp.c strcasecmp

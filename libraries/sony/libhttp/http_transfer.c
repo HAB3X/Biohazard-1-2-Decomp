@@ -17,24 +17,27 @@ int sceNetGlueAbort(int sock);
 int http_receive_timeout_callback(); /* the receive alarm's handler (http_threads.c) */
 int salarm_handler();
 
-/* Receives data on a web connection with a time limit. The receive itself runs on the connection's helper thread;
-   this starts it, sets an alarm for the limit, sleeps until the data is in or the alarm goes, and tidies up. In:
-   `conn`; `buf`, `len`, where to put data and how much at most; `timeout`, the limit (-1 for none); `flags`. Out:
-   how many bytes came, or -1 on error, timeout or cancel.
+/* Receives data on a web connection with a time limit. The receive itself runs on the connection's helper job; this
+   wakes the helper, sets an alarm, and sleeps until the data is in or the alarm rings.
+   In: `conn`; `buf`, `len`, where to put the data and how much at most; `timeout`, the limit in seconds (-1 for none);
+   `flags`, options. Out: how many bytes came, or -1 on error, time-out or cancel.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int timeout, int flags) {
     int tid;
     int prio;
 
+    /* Step 1. Already cancelled: refuse. */
     if (conn->abort_flag != 0) {
         conn->sock_flags |= 8;
         HTTP_SET_ERROR(conn, -1011);
         return -1;
     }
+    /* Step 2. Leave the request for the helper. */
     conn->io_buf = buf;
     conn->io_len = len;
     conn->sock_flags = flags | (conn->sock_flags & 0x10);
+    /* Step 3. Set the alarm for the time limit, if there is one. */
     if (timeout != -1) {
         conn->io_timeout = timeout;
         conn->io_alarm = SetTimerAlarm(TimerUSec2BusClock(timeout, 0), http_receive_timeout_callback, conn);
@@ -45,6 +48,8 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
     } else {
         conn->io_alarm = timeout;
     }
+    /* Step 4. Raise this job just above the helper's priority, so it is the first to hear the result. Wake the helper
+       and sleep until it is done or the alarm rings. Put the priority back. */
     tid = GetThreadId();
     prio = ChangeThreadPriority(tid, conn->thread_prio < 2 ? 1 : conn->thread_prio - 1);
     if (prio == -1) {
@@ -54,6 +59,8 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
     SignalSema(conn->io_rwait);
     WaitSema(conn->io_rdone);
     ChangeThreadPriority(tid, prio);
+    /* Step 5. Sort out what happened: the helper could not use the network; the game cancelled; the alarm rang (the
+       receive is then broken off); or the receive finished. */
     if (conn->sock_flags & 0x40) {
         HTTP_SET_ERROR(conn, -1016);
         return -1;
@@ -71,23 +78,26 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
     return conn->io_result;
 }
 
-/* Sends data on a web connection with a time limit, in the same way sceHTTPLibRecv receives. In: `conn`; `buf`,
-   `len`, the data; `timeout`, the limit (-1 for none); `flags`. Out: how many bytes went, or -1 on error, timeout or
-   cancel.
+/* Sends data on a web connection with a time limit, in the same way sceHTTPLibRecv receives. In: `conn`; `buf`, `len`,
+   the data; `timeout`, the limit in seconds (-1 for none); `flags`, options. Out: how many bytes went, or -1 on error,
+   time-out or cancel.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len, int timeout, int flags) {
     int tid;
     int prio;
 
+    /* Step 1. Already cancelled: refuse. */
     if (conn->abort_flag != 0) {
         conn->sock_flags |= 8;
         HTTP_SET_ERROR(conn, -1011);
         return -1;
     }
+    /* Step 2. Leave the request for the helper. */
     conn->io_buf = (void *)buf;
     conn->io_len = len;
     conn->sock_flags = flags | (conn->sock_flags & 0x10);
+    /* Step 3. Set the alarm for the time limit, if there is one. */
     if (timeout != -1) {
         conn->io_timeout = timeout;
         conn->io_alarm = SetTimerAlarm(TimerUSec2BusClock(timeout, 0), salarm_handler, conn);
@@ -98,6 +108,8 @@ int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len
     } else {
         conn->io_alarm = timeout;
     }
+    /* Step 4. Raise this job just above the helper's priority, wake the helper and sleep until it is done or the alarm
+       rings. Put the priority back. */
     tid = GetThreadId();
     prio = ChangeThreadPriority(tid, conn->thread_prio < 2 ? 1 : conn->thread_prio - 1);
     if (prio == -1) {
@@ -107,6 +119,8 @@ int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len
     SignalSema(conn->io_swait);
     WaitSema(conn->io_sdone);
     ChangeThreadPriority(tid, prio);
+    /* Step 5. Sort out what happened: the helper could not use the network; the game cancelled; the alarm rang (the
+       send is then broken off); or the send finished. */
     if (conn->sock_flags & 0x40) {
         HTTP_SET_ERROR(conn, -1016);
         return -1;

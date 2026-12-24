@@ -21,12 +21,12 @@ void _pictureCodingExtension(_sceMpegDecoder *dec);
 void _nextStartCode(_sceMpegDecoder *dec);
 
 /* Reads the optional parts that can follow any movie header. Each "extension" names its kind with a number, and the
-   matching reader is called; "user data" is skipped. It stops at the first thing that is neither. In: `dec`, the
-   decoder.
+   matching reader is called; "user data" is skipped. In: `dec`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _extensionAndUserData
 void _extensionAndUserData(_sceMpegDecoder *dec)  {
+    /* The reader for each kind of extension, by its number. Unknown and unsupported kinds report an error. */
     void (*extension[11])(_sceMpegDecoder *dec) = {
         _unknownExtension,
         _sequenceExtension,
@@ -43,7 +43,10 @@ void _extensionAndUserData(_sceMpegDecoder *dec)  {
     unsigned int code;
     unsigned int id;
 
+    /* Step 1. Find the next marker. */
     _nextStartCode(dec);
+    /* Step 2. While it is an extension or user data: for an extension, read its kind and call its reader; then move to
+       the next marker. */
     while ((code = _ipuShowBits(dec, 32)) == EXTENSION_START_CODE || code == USER_DATA_START_CODE) {
         if (code == EXTENSION_START_CODE) {
             _ipuFlushBits(dec, 32);

@@ -12,8 +12,11 @@
 #define long_sub_size_t(x, y) ( (long)(x - y) )
 
 
-/* The worker behind realloc: grows a block in place when the memory after it is free, otherwise gets a new block,
-   copies the contents and frees the old one.
+/* Changes the size of a block from the C library's memory pool (the worker behind realloc). It tries hard not to move
+   the data: it grows the block into free space after it, then before it, and only as a last resort gets a new block
+   and copies.
+   In: `reent_ptr`, the library's working record; `oldmem`, the block (0 just gets a new one); `bytes`, the new size.
+   Out: the block, which may have moved, or 0 when there is no memory (the old block is then untouched).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/reallocr.c _realloc_r
@@ -33,11 +36,14 @@ void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
   mchunkptr bck;              /* misc temp for linking */
   mchunkptr fwd;              /* misc temp for linking */
   /* realloc of null is supposed to be same as malloc */
+  /* No old block: this is a plain request for memory. */
   if (oldmem == 0) return _malloc_r(reent_ptr, bytes);
+  /* Step 1. Lock the pool and look up the block's present size. */
   __malloc_lock(reent_ptr);
   newp    = oldp    = mem2chunk(oldmem);
   newsize = oldsize = chunksize(oldp);
   nb = request2size(bytes);
+  /* Step 2. The block must grow. First look at what follows it. */
   if ((long)(oldsize) < (long)(nb))  
   {
     /* Try expanding forward */
@@ -46,6 +52,7 @@ void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
     {
       nextsize = chunksize(next);
       /* Forward into top only if a remainder */
+      /* The unused top of the pool follows: take what is needed from it and finish. */
       if (next == top)
       {
         if ((long)(nextsize + newsize) >= (long)(nb + MINSIZE))
@@ -59,6 +66,7 @@ void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
         }
       }
       /* Forward into next chunk */
+      /* A free block follows, and the two together are big enough: join them. */
       else if (((long)(nextsize + newsize) >= (long)(nb)))
       { 
         unlink(next, bck, fwd);
@@ -72,6 +80,8 @@ void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
       nextsize = 0;
     }
     /* Try shifting backwards. */
+    /* Step 3. Next look at the block before. If it is free: join it with the block after too, or use it alone, and
+       slide the data down to the new start. */
     if (!prev_inuse(oldp))
     {
       prev = prev_chunk(oldp);
@@ -120,6 +130,7 @@ void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
       }
     }
     /* Must allocate */
+    /* Step 4. No room either side: get a new block. */
     newmem = _malloc_r(reent_ptr, bytes);
     if (newmem == 0)  /* propagate failure */
     {
@@ -128,6 +139,7 @@ void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
     }
     /* Avoid copy if newp is next chunk after oldp. */
     /* (This can only happen when new chunk is sbrk'ed.) */
+    /* If the new block happens to follow the old one directly, just join them. */
     if ( (newp = mem2chunk(newmem)) == next_chunk(oldp)) 
     {
       newsize += chunksize(newp);
@@ -135,12 +147,14 @@ void *_realloc_r(struct _reent *reent_ptr, void *oldmem, unsigned int bytes) {
       goto split;
     }
     /* Otherwise copy, free, and exit */
+    /* Otherwise copy the data across and free the old block. */
     MALLOC_COPY(newmem, oldmem, oldsize - SIZE_SZ);
     _free_r(reent_ptr, oldmem);
     __malloc_unlock(reent_ptr);
     return newmem;
   }
  split:  /* split off extra room in old or expanded chunk */
+  /* Step 5. Whatever the block now is, cut off any spare room at its end and free that. Unlock. */
   remainder_size = long_sub_size_t(newsize, nb);
   if (remainder_size >= (long)MINSIZE) /* split off remainder */
   {

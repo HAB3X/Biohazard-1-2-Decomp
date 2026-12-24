@@ -36,23 +36,28 @@ extern void func_0011BAE0(void *, void *);
     (fp)->_lb._base = 0; \
 } while (0)
 
-/* Closes a file of the C library: writes out what it holds, closes it, frees its memory and marks its record free.
-   It does what fclose does.
+/* Closes a file of the C library. It does what fclose does. In: `fp`, the file. Out: 0, or -1 when writing out or
+   closing failed.
    Games: Both games.
    Versions: Japanese. */
 // src: MVC2 src/newlib_fclose_0011B380.c func_0011B380
 int func_0011B380(register FILE *fp) {
     int r;
+    /* No file, or a record not in use: nothing to do. */
     if (fp == 0) return 0;
     CHECK_INIT(fp);
     if (fp->_flags == 0) return 0;
+    /* Step 1. Write out anything still waiting, when the file was being written. */
     r = fp->_flags & __SWR ? func_0011B480(fp) : 0;
+    /* Step 2. Close the file with its own close function. */
     if (fp->_close != 0 && (*fp->_close)(fp->_cookie) < 0)
         r = EOF;
+    /* Step 3. Free its holding memory and the two smaller areas it may have (pushed-back characters, a long line). */
     if (fp->_flags & __SMBF)
         func_0011BAE0(fp->_data, (char *)fp->_bf._base);
     if (HASUB(fp)) FREEUB(fp);
     if (HASLB(fp)) FREELB(fp);
+    /* Step 4. Mark the record as free. */
     fp->_flags = 0;
     return r;
 }

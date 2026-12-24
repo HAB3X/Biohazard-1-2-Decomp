@@ -20,7 +20,8 @@ extern off_t lseek(int fd, off_t pos, int whence);
 // src: SOCOM2 src/lib/libc/lseekr.c _lseek_r
 off_t _lseek_r(struct _reent *ptr, int fd, off_t pos, int whence) __asm__("Newlib_OpenR");
 
-/* Moves the position in a file for the C library and stores the system's error number if it failed.
+/* Moves the position in a file for the C library, and stores the system's error number in the library's working record
+   if it failed. Out: the new position, or -1.
    Games: File 2 only.
    Versions: Japanese. */
 off_t _lseek_r(struct _reent *ptr, int fd, off_t pos, int whence)  {

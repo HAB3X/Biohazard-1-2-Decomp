@@ -12,7 +12,8 @@ extern int D_0026DDC0[];
 extern E2BB690 D_0026DDC8[];
 extern int CreateSema(P2BB690 *);
 
-/* Creates the core layer's two semaphores and gives both sockets the default card geometry.
+/* Starts the lowest layer of the memory card library: makes its two locks and gives both card slots the standard card
+   measurements (512-byte pages, 16 pages to an erase-block, 16,384 pages). Out: 1.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB690.c _sceMcCoreInit

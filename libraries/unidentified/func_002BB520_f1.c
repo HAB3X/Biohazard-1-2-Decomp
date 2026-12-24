@@ -13,18 +13,23 @@ extern void func_002BC808(void);
 extern void SyncDCache(void *, void *);
 extern int sceDbcGetConnection(int);
 
-/* Waits for the card's answer and returns the newer of the two receive buffers; without one its result is set to 0.
+/* Waits for the memory card driver's answer to a request and picks it up. The driver has two answer areas and uses
+   them in turn; the newer one is the answer. In: `a`, the card connection. Out: the answer; when neither area is new,
+   the first area with its result set to 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB520.c SyncDma
 E2BB520 *SyncDma(int a) {    E2BB520 *p = D_0026FE80;
     E2BB520 *q;
     int g0;
+    /* Step 1. Wait for the request to finish, and make sure the processor sees the fresh contents of the answer areas. */
     D_002122A0 = 0;
     func_002BC808();
     SyncDCache(p, (char *)p + 0xFF);
     g0 = p->gen;
     q = p + 1;
+    /* Step 2. Each area carries a running number; take the area whose number is the higher and newer than the last one
+       seen. */
     if (g0 > D_002122A0 && g0 > q->gen) {
         D_002122A0 = g0;
         return p;
@@ -32,6 +37,7 @@ E2BB520 *SyncDma(int a) {    E2BB520 *p = D_0026FE80;
     if (q->gen > D_002122A0 && q->gen > g0) {
         D_002122A0 = q->gen;
         return &D_0026FE80[1];
+    /* Step 3. Neither is new: report failure in the first area. */
     }    if (sceDbcGetConnection(a) == 3) {
         p->x8 = 0;
         return p;

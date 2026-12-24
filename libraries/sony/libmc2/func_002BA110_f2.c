@@ -19,7 +19,9 @@ extern int func_002B8188(int, char *, char *);
 extern int func_00183FA0(int);
 extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 
-/* Changes the card's current directory; out, if given, gets the full path.
+/* Changes the folder that later card commands work in. In: `idx`, the card; `path`, the folder; `out`, where to put
+   its full path (may be left out). Out: 0 when changed. 0x81010014 when the path is not a folder. Other codes from the
+   search.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA110.c _sceMcFatChDir
@@ -27,10 +29,12 @@ int _sceMcFatChDir(int idx, char *path, char *out) {
     unsigned short st[0x100];
     char name[0x80];
     int r;
+    /* Step 1. Turn the path into a full one. */
     r = func_002B8188(idx, path, name);
     if (r) {
         return r;
     }
+    /* Step 2. The top folder "/" needs no look-up: just remember it. */
     if (strcmp(name, D_004AC1C8) == 0) {
         Libc_Strcpy(D_00513490[idx].cwd, name);
         if (out) {
@@ -38,6 +42,7 @@ int _sceMcFatChDir(int idx, char *path, char *out) {
         }
         return 0;
     }
+    /* Step 3. Any other: the card must be usable; find the folder on it and check it is a folder. */
     r = func_00183FA0(idx);
     if (r) {
         return r;
@@ -49,6 +54,7 @@ int _sceMcFatChDir(int idx, char *path, char *out) {
     if (!(st[0] & 0x20)) {
         return 0x81010014;
     }
+    /* Step 4. Remember it as the current folder, with a "/" on the end. */
     Libc_Strcpy(D_00513490[idx].cwd, name);
     Libc_Strcat(D_00513490[idx].cwd, D_004AC1C8);
     if (out) {

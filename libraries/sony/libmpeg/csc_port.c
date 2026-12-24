@@ -32,27 +32,30 @@ typedef struct {
 #define D4_QWC (*(volatile unsigned int *)0x1000B420)
 #define IPU_CMD (*(volatile unsigned int *)0x10002000)
 
-/* Runs each time a chunk of converted movie picture has left the IPU (the movie chip). It starts the next chunk,
-   sized for what is left, or marks the whole picture as done. See _doCSC2, which waits on it. In: `state`, the
-   progress so far.
+/* Runs each time a piece of converted movie picture has left the movie chip (see _doCSC2). Starts the next piece, or
+   marks a fault. In: `state`, the progress record. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _ch3dmaCSC
 int _ch3dmaCSC(int channel, CscDmaState *state)  {
+    /* Step 1. Clear the "copy finished" mark and count the piece. */
     D_STAT = 8;
     state->count++;
+    /* Step 2. If the copy did not really finish, mark a fault and stop. */
     if (D3_QWC != 0 || (D3_CHCR & 0x100)) {
         state->done = 1;
         __asm__("sync");
         __asm__ volatile("ei");
         return 0;
     }
+    /* Step 3. A full piece of 1,023 blocks is next: start its copy and convert command, and move the address on. */
     if (state->count < state->total - 1) {
         D3_MADR = state->addr;
         D3_QWC = 0xFFC0;
         D3_CHCR = 0x100;
         IPU_CMD = 0x700003FF;
         state->addr = (state->addr + 0xFFC00) & 0xFFFFFFF;
+    /* The last piece: start it with whatever is left. */
     } else if (state->count == state->total - 1) {
         state->remain -= state->count * 1023;
         D3_MADR = state->addr;
@@ -60,13 +63,15 @@ int _ch3dmaCSC(int channel, CscDmaState *state)  {
         D3_CHCR = 0x100;
         IPU_CMD = state->remain | 0x70000000;
     }
+    /* End of a signal handler: allow interruptions again. */
     __asm__("sync");
     __asm__ volatile("ei");
     return 0;
 }
 
-/* Runs each time a chunk of packed movie data has been fed into the IPU. The copier can only take about a megabyte
-   at a time, so this feeds the next piece until none is left. In: `chunk`, where the rest is and how much.
+/* Runs each time a piece of a decoded picture has been fed into the movie chip (see _cscStoreImage). Feeds the next
+   piece until none is left. In: `chunk`, where the rest is and how much. Out: 1 when there was nothing left, 0
+   otherwise.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _ch4dma
@@ -77,12 +82,14 @@ int _ch4dma(int channel, DmaChunk *chunk)  {
         __asm__ volatile("ei");
         return 1;
     }
+    /* More than one copy's worth left: feed a full piece and move on. */
     if (chunk->qwc > 0xFFFF) {
         D4_MADR = chunk->addr;
         D4_QWC = 0xFFFF;
         D4_CHCR = 0x101;
         chunk->addr = (chunk->addr + 0xFFFF0) & 0xFFFFFFF;
         chunk->qwc -= 0xFFFF;
+    /* The rest fits in one copy: feed it all. */
     } else {
         D4_MADR = chunk->addr;
         D4_QWC = chunk->qwc;

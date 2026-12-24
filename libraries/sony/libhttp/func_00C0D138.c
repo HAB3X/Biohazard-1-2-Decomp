@@ -9,8 +9,8 @@ int SSL_shutdown(void *ssl);
 void SSL_free(void *ssl);
 void SSL_CTX_free(void *ctx);
 
-/* Closes the secure (SSL) side of a web connection: says goodbye to the server and frees the SSL records. In:
-   `conn`. Out: 0.
+/* Closes the secure (SSL) side of a web connection: says goodbye to the server and frees the SSL records. In: `conn`.
+   Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0D138.c func_00C0D138

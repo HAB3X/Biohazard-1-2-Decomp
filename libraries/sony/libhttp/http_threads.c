@@ -34,14 +34,17 @@ extern char D_0071A510[]; /* "libhttp recieve" */
 extern char D_0071A520[]; /* "libhttp send" */
 void run_http_send_worker(struct sceHTTPClient *conn);
 
-/* Receives len bytes, through SSL when the connection uses it; with once, a single receive. Returns the bytes
-   received, or the failing call's result.
+/* Receives bytes on a web connection, through the secure layer when the connection has one. In: `conn`; `buf`, `len`,
+   where to put them and how many; `once`, set to make a single receive and return whatever came. Out: the bytes
+   received; a negative number on failure (the connection's error numbers are then set).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
     int left = len;
     int n;
 
+    /* Keep receiving until the count is reached, the server closes the connection, or (with `once`) after the first
+       receive. */
     while (left > 0) {
         if (conn->ssl != 0) {
             n = sceHTTPSRecv(conn, buf, left);
@@ -69,13 +72,16 @@ int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
     return len - left;
 }
 
-/* Sends len bytes as recv_stream receives them.
+/* Sends bytes on a web connection, through the secure layer when the connection has one. In: `conn`; `buf`, `len`, the
+   bytes; `once`, set to make a single send and return however many went. Out: the bytes sent; 0 or a negative number
+   on failure.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) {
     int left = len;
     int n;
 
+    /* Keep sending until all have gone, a send fails, or (with `once`) after the first send. */
     while (left > 0) {
         if (conn->ssl != 0) {
             n = sceHTTPSSend(conn, buf, left);
@@ -100,22 +106,28 @@ int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) 
     return len - left;
 }
 
-/* The receive thread ("libhttp recieve").
+/* The whole life of a web connection's "receive" helper job. Each time it is woken it receives the data asked for,
+   stores the result, and wakes the asker. Running the receive here lets the asking job give up when a time limit
+   passes. It never returns. In: `conn`, the connection.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void run_http_receive_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
 
+    /* Make this job known to the network layer. If that fails, every receive is reported as failed. */
     failed = sceNetGlueThreadInit(0);
     for (;;) {
+        /* Step 1. Sleep until a receive is asked for. */
         WaitSema(conn->io_rwait);
+        /* Step 2. Do it and store the result. */
         if (failed) {
             conn->io_result = 0;
             conn->sock_flags |= 0x40;
         } else {
             conn->io_result = recv_stream(conn, conn->io_buf, conn->io_len, conn->sock_flags & 1);
         }
+        /* Step 3. Cancel the time limit, mark the receive as done, and wake the asker if it is waiting. */
         if (conn->io_alarm != -1) {
             ReleaseTimerAlarm(conn->io_alarm);
         }
@@ -127,22 +139,27 @@ void run_http_receive_worker(struct sceHTTPClient *conn) {
     }
 }
 
-/* The send thread ("libhttp send").
+/* The whole life of a web connection's "send" helper job. Each time it is woken it sends the data asked for, stores
+   the result, and wakes the asker. It never returns. In: `conn`, the connection.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void run_http_send_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
     int failed;
 
+    /* Make this job known to the network layer. If that fails, every send is reported as failed. */
     failed = sceNetGlueThreadInit(0);
     for (;;) {
+        /* Step 1. Sleep until a send is asked for. */
         WaitSema(conn->io_swait);
+        /* Step 2. Do it and store the result. */
         if (failed) {
             conn->io_result = 0;
             conn->sock_flags |= 0x40;
         } else {
             conn->io_result = send_stream(conn, conn->io_buf, conn->io_len, conn->sock_flags & 1);
         }
+        /* Step 3. Cancel the time limit, mark the send as done, and wake the asker if it is waiting. */
         if (conn->io_alarm != -1) {
             ReleaseTimerAlarm(conn->io_alarm);
         }
@@ -156,6 +173,10 @@ void run_http_send_worker(struct sceHTTPClient *conn) {
 
 /* The alarm that ends a receive that takes too long. */
 /* likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler)
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
+/* Runs when the time limit on a receive passes. Adds the time waited to the connection's timer, marks the receive as
+   timed out, and wakes the asker. Out: 0, so the alarm does not ring again.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
@@ -174,7 +195,8 @@ int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned
     return 0;
 }
 
-/* The alarm that ends a send that takes too long.
+/* Runs when the time limit on a send passes. Adds the time waited to the connection's timer, marks the send as timed
+   out, and wakes the asker. Out: 0, so the alarm does not ring again.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int salarm_handler(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
@@ -193,7 +215,9 @@ int salarm_handler(int id, unsigned long long scheduled, unsigned long long actu
     return 0;
 }
 
-/* Makes the connection's four semaphores and its receive and send threads, with stacks of size bytes each.
+/* Makes a web connection's two helper jobs (one that receives, one that sends) and the four locks they work with. In:
+   `conn`; `size`, the memory for each job; `priority`. Out: 0, or -1 when anything could not be made (what was made is
+   removed again).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) {
@@ -202,6 +226,7 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) 
     struct ThreadParam *tp = &thread;
     int id;
 
+    /* Step 1. Four locks: for each direction, one the helper sleeps on and one the asker sleeps on. */
     sema.option = (unsigned int)D_0071A4B0;
     sema.initCount = 0;
     sema.maxCount = 0;
@@ -215,12 +240,14 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) 
     if (conn->io_rwait == -1 || conn->io_rdone == -1 || conn->io_swait == -1 || conn->io_sdone == -1) {
         goto fail;
     }
+    /* Step 2. Memory for each job. */
     if ((conn->recv_stack = xmalloc(size)) == 0) {
         goto fail;
     }
     if ((conn->send_stack = xmalloc(size)) == 0) {
         goto fail;
     }
+    /* Step 3. Describe, make and start the receive job; then the send job. */
     tp->entry = run_http_receive_worker;
     tp->stack = (void *)(((int)conn->recv_stack + 15) & ~15);
     tp->stackSize = size - 16;
@@ -246,13 +273,16 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) 
         goto fail;
     }
     return 0;
+/* A failure removes everything and sets the connection's error. */
 fail:
     sceHTTPLibCleanUpThreads(conn);
     HTTP_SET_ERROR(conn, -1001);
     return -1;
 }
 
-/* Opens the connection: at once, or on a thread of its own when open_async is set.
+/* Opens a web connection to the server in the connection's address. The lobby's web pages call it before each request.
+   It either waits until the connection is open, or does the opening on a job of its own and returns at once.
+   In: `conn`. Out: 0 when open (or started), -1 on failure.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPOpen(struct sceHTTPClient *conn) {
@@ -261,13 +291,16 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
        StartThread's result for it after the failure test and keeps one register more */
     int none;
 
+    /* Step 1. Refuse while a request is running. */
     if (conn->request_busy != 0) {
         HTTP_SET_ERROR(conn, -1013);
         return -1;
     }
+    /* Step 2 (wait form). Open here and return the result. */
     if (conn->open_async == 0) {
         return http_open(conn);
     }
+    /* Step 2 (own-job form). Tidy up the job of an earlier open, get memory for a new one, make it and start it. */
     none = -1;
     if (conn->open_thread != none) {
         TerminateThread(conn->open_thread);
@@ -297,6 +330,7 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
     if (StartThread(conn->open_thread, conn) != none) {
         return 0;
     }
+    /* The job would not start: remove it and free its memory. */
     conn->request_busy = 0;
     conn->client_error = -1001;
     TerminateThread(conn->open_thread);
@@ -304,6 +338,7 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
     conn->open_thread = none;
 release:
     xfree(conn->open_stack);
+/* A cancel that arrived meanwhile is cleared, so the connection can be used again. */
 check:
     if (conn->client_error == -1011) {
         conn->abort_flag = 0;

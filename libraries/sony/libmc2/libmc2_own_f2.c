@@ -13,8 +13,8 @@ s32 func_00181D30();
 s32 sceDbcGetConnection();
 
 /* Checks, without waiting, whether the card job that was started has finished. The game calls it every frame while a
-   card job runs, so the screen keeps moving. In: where to put the job's number and its result. Out: whether a job is
-   still running, has finished, or none was started.
+   save or load runs, so the screen keeps moving. In: where to put the job's number and its result. Out: 1 finished, 0
+   still running, -1 no job.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5F48.c sceMc2CheckAsync
@@ -22,8 +22,8 @@ s32 sceMc2CheckAsync(s32 a, s32 b) {
     return func_00181D30(1, a, b);
 }
 
-/* Waits until the card job that was started has finished (File 2's copy of sceMc2WaitAsync). In: where to put the
-   job's number and its result.
+/* Waits until the card job that was started has finished. File 2's copy of sceMc2WaitAsync. In: where to put the job's
+   number and its result. Out: 1 finished, -1 no job.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5F48.c func_00181E00
@@ -31,8 +31,8 @@ s32 func_00181E00(s32 a, s32 b) {
     return func_00181D30(0, a, b);
 }
 
-/* Stores two values in the record of one of the two card connections. What they stand for is not known. In: `i`, the
-   connection (0 or 1); `a`, `b`, the values. Out: 1.
+/* Stores two numbers in the record of one of the two card connections. Card writes later pass them to the driver. What
+   they stand for is not known. In: `i`, the connection; `a`, `b`. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187838(s32 i, s32 a, s32 b) {
@@ -41,8 +41,8 @@ s32 func_00187838(s32 i, s32 a, s32 b) {
     return 1;
 }
 
-/* Stores a block of controller-port data in the record of one of the two card connections. In: `i`, the connection;
-   `p`, the block. Out: 1.
+/* Stores a card's measurements (page size, pages in an erase-block, page count) in the record of one of the two card
+   connections. In: `i`, the connection; `p`, the measurements. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187860(s32 i, DbcBlock *p) {
@@ -50,8 +50,8 @@ s32 func_00187860(s32 i, DbcBlock *p) {
     return 1;
 }
 
-/* Says whether a card connection record is in use. In: `i`, 0 or 1. Out: 1 when in use, 0 when free or the number is
-   out of range.
+/* Says whether one of the two card connection records is in use. In: `i`, 0 or 1. Out: 1 when in use; 0 when free or
+   the number is out of range.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001886C0(u32 i) {
@@ -61,8 +61,8 @@ s32 func_001886C0(u32 i) {
     return D_0027D048[i].used != 0;
 }
 
-/* Gives the controller-port connection number that belongs to a card connection. In: `i`, the card connection. Out:
-   the number, or -1 when the record is free.
+/* Gives the controller-port connection that belongs to a card connection. In: `i`, the card connection. Out: its
+   number, or -1 when the record is free.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001887A0(s32 i) {
@@ -72,8 +72,8 @@ s32 func_001887A0(s32 i) {
     return D_0027D048[i].unk4;
 }
 
-/* Says whether a memory card is still plugged in on a connection. In: `i`, the card connection. Out: 1 when
-   something is plugged in, 0 when the port reports nothing there.
+/* Says whether a memory card is still plugged in. In: `i`, the card connection. Out: 1 when something is plugged in, 0
+   when not.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00188530(s32 i) {
@@ -105,7 +105,7 @@ typedef struct Mc2Queue {
 
 extern Mc2Queue D_00278800[2];
 
-/* Marks the two entries of D_00278800 unused.
+/* Marks both cards' "waiting to be written" stores as empty. File 2's copy of _sceMcpInit. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00186AF8(void) {
@@ -155,7 +155,9 @@ typedef struct Mc2Port {
 
 Mc2Port D_00216018[2] = {0};
 
-/* func_00188118 and func_00188138 are called here before their definitions, so as functions returning int.
+/* Reads a run of blocks (clusters) from a card. A block is several of the card's pages; this turns block numbers into
+   page numbers. In: `port`, the card; `a1`, where to put the data; `a2`, the first block; `a3`, how many. Out: the
+   read's result.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00186DC8(s32 port, s32 a1, s32 a2, s32 a3) {
@@ -164,9 +166,8 @@ s32 func_00186DC8(s32 port, s32 a1, s32 a2, s32 a3) {
     return func_00188118(port, a1, a2 * k, k * a3);
 }
 
-/* Writes a run of clusters (the card's storage units) to the card. It turns the cluster numbers into the card's
-   smaller pages by multiplying by the pages per cluster. In: `port`, the card; `a1`, the data; `a2`, the first
-   cluster; `a3`, how many. Out: the write's result.
+/* Writes a run of blocks (clusters) to a card. A block is several of the card's pages; this turns block numbers into
+   page numbers. In: `port`, the card; `a1`, the data; `a2`, the first block; `a3`, how many. Out: the write's result.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00186E08(s32 port, s32 a1, s32 a2, s32 a3) {
@@ -175,8 +176,8 @@ s32 func_00186E08(s32 port, s32 a1, s32 a2, s32 a3) {
     return func_00188138(port, a1, a2 * k, k * a3);
 }
 
-/* Writes out the card data that is waiting in memory (the cached clusters) for one card, if there is any, and marks
-   the cache empty. In: `i`, the card. Out: 1 when nothing was waiting, otherwise the write's result.
+/* Writes out the blocks waiting in a card's "waiting to be written" store, if any, and marks the store empty. In: `i`,
+   the card. Out: 1 when nothing was waiting; otherwise the write's result.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00186E48(s32 i) {
@@ -190,8 +191,8 @@ s32 func_00186E48(s32 i) {
     return r;
 }
 
-/* Looks for a value in a card's list of 32 entries. From the code, the list holds the card's bad blocks, so this
-   says whether a block is bad. In: `port`, the card; `v`, the value. Out: 1 when it is in the list, 0 when not.
+/* Looks for a number in a card's list of 32. likely: the list is the card's bad blocks, so this says whether a block
+   is bad. In: `port`, the card; `v`, the number. Out: 1 when it is in the list, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001873D0(s32 port, s32 v) {
@@ -206,7 +207,8 @@ s32 func_001873D0(s32 port, s32 v) {
     return 0;
 }
 
-/* Calls func_00187F80 with the 0x14 member of slot i as the fifth argument.
+/* Reads pages from a card, passing along the option number kept in the card connection's record. In: `i`, the card
+   connection; `a1`, where to put the data; `a2`, the first page; `a3`, how many.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00188118(s32 i, s32 a1, s32 a2, s32 a3) {
@@ -221,11 +223,12 @@ void SyncDCache();
 s32 DeleteSema();
 void sceDbcDeleteSocket();
 
-/* Waits for the reply buffer's semaphore, makes the buffer visible from memory and returns it; an empty reply clears
-   its 8 member.
+/* Waits for the card driver's answer to a read, and gives the answer area. Out: the answer area; its success mark is
+   cleared when the answer is empty.
    Games: File 2 only.
    Versions: Japanese. */
 Mc2Reply *func_001876A8(void) {
+    /* Sleep until the "data has arrived" callback wakes us, then refresh the processor's fast copy of the answer. */
     WaitSema(D_0026DDC4);
     SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0x7F);
     if (D_0027F140.unk0 <= 0) {
@@ -234,8 +237,8 @@ Mc2Reply *func_001876A8(void) {
     return &D_0027F140;
 }
 
-/* Closes the card library's low-level layer: deletes its lock and closes both card connections that are open. Out:
-   1.
+/* Shuts the lowest layer of the memory card library (File 2's copy): deletes its lock and closes both card
+   connections. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001877C0(void) {
@@ -254,8 +257,8 @@ s32 func_001877C0(void) {
 }
 
 
-/* Resets what the library remembers about one card: no cluster cached, not formatted, and the current folder back to
-   the top ("/"). It runs when a card is put in or taken out. In: `i`, the card. Out: 1.
+/* Resets what the library remembers about one card: nothing held in memory, the card still to be looked at, not known
+   to be formatted, and the current folder back at the top ("/"). In: `i`, the card. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00182858(s32 i) {
@@ -274,8 +277,9 @@ s32 func_00182670();
 s32 func_00182278();
 s32 func_00182208();
 
-/* The result of func_00182B88 with its top bit cleared; the end mark -1 sets the error 0x81010059, and an error already
-   set gives 0.
+/* Gives the block that follows a given block in a file's chain, with the "in use" bit taken off. In: `a`, the card;
+   `b`, the block; `err`, where to put an error code. Out: the next block. The end-of-chain mark is passed back as it
+   is, with error 0x81010059.
    Games: File 2 only.
    Versions: Japanese. */
 u32 func_00182BD0(s32 a, s32 b, s32 *err) {
@@ -293,8 +297,8 @@ u32 func_00182BD0(s32 a, s32 b, s32 *err) {
     return r;
 }
 
-/* Checks a file request before it runs: the card and name must be valid, and the name must not be too long. Out: 0
-   when fine, or an error code saying which check failed.
+/* Checks a file name before a card job uses it, and turns it into a full path. In: `a`, the card; `b`, the name; `c`,
+   where the full path goes. Out: 0 when fine. 0x81010016 for a bad name. 0x8101005B when it is too long.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00184048(s32 a, s32 b, s32 c) {
@@ -318,7 +322,8 @@ typedef struct Mc2SemaParam {
 
 s32 CreateSema();
 
-/* Creates the semaphore D_0026DDC4 and sets up the two Dbc socket slots; 0 when the semaphore can't be made.
+/* Starts the lowest layer of the memory card library (File 2's copy of _sceMcCoreInit): makes its lock and gives both
+   card slots the standard card measurements. Out: 1, or 0 when the lock could not be made.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187730(void) {
@@ -342,17 +347,20 @@ s32 func_00187730(void) {
     return 1;
 }
 
-/* Follows the FAT chain that starts at entry b and counts its entries; an error from func_00182B88 is returned
-   as it is, a chain entry without the top bit (and not the end mark) is the error 0x81019002.
+/* Counts how many blocks a file's chain has. In: `a`, the card; `b`, the chain's first block. Out: the count (0 for an
+   empty file); 0x81019002 when the chain is broken; another error code from the card.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001830F0(s32 a, u32 b) {
     s32 err;
     s32 n;
 
+    /* An empty file has no chain. */
     if (b == 0xFFFFFFFF) {
         return 0;
     }
+    /* Count the first block, then follow the chain: each "in use" entry leads to the next block and adds one. The end
+       mark finishes the count. An entry that is not "in use" is damage. */
     n = 1;
     /* match: written with gotos; every while, for and do spelling tried puts the step block after the loop head. */
     goto test;
@@ -385,10 +393,13 @@ s32 func_00186B50();
 s32 func_00186B70();
 s32 func_00187D40(s32 slot);
 
-/* Queues one request: returns 0 once it is stored and the worker's semaphore signalled, or an error word.
+/* Starts card job number 100 on a card connection and returns at once. What job 100 does is not shown here. In: `a`,
+   the connection. Out: 0 when started. 0x81018001 library not started. 0x81018002 no such connection. 0x81010010
+   another job is running.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00181018(s32 a) {
+    /* Step 1. The library must be started and the connection must exist. */
     if (D_00216010 == 0) {
         return 0x81018001;
     }
@@ -396,11 +407,13 @@ s32 func_00181018(s32 a) {
     if (a < 0) {
         return 0x81018002;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return 0x81010010;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = a;
     D_0026AC80.unk4 = 0x64;
     SignalSema(D_0026B1A4);
@@ -408,20 +421,25 @@ s32 func_00181018(s32 a) {
     return 0;
 }
 
-/* Checks that a card can be used right now: it is plugged in, it has been looked at since it was put in, it is
-   formatted, and it still answers. Out: 0 when usable, or an error code for the first check that failed.
+/* Checks that a card can be used right now. Most card jobs begin with it. In: `port`, the card.
+   Out: 0 when usable. 0x81010013 nothing plugged in. 0x81019003 the card was changed and has not been looked at yet.
+   0x8101002F not formatted.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00183FA0(s32 port) {
+    /* Step 1. Something must be plugged in. */
     if (func_00188530(port) == 0) {
         return 0x81010013;
     }
+    /* Step 2. The card must be the same one that was last looked at. */
     if (func_00186B50(port) == 0 || D_002772C8[port].unk888 == 1) {
         return 0x81019003;
     }
+    /* Step 3. It must be formatted. */
     if (D_002772C8[port].unk88C == 0) {
         return 0x8101002F;
     }
+    /* Step 4. It must still answer. Then refresh the driver's idea of the card. */
     if (func_00186B70(port) == 0) {
         return 0x81010013;
     }
@@ -430,18 +448,21 @@ s32 func_00183FA0(s32 port) {
 }
 
 
-/* Picks the newer of the two reply buffers (D_0027F140 and the one 0x80 bytes after it) once the semaphore says a
-   reply is in; D_00216320 holds the last count taken. Gives the first buffer, with its 8 member cleared, when
-   neither is newer.
+/* Waits for the card driver's answer, and picks the newer of the two answer areas. The driver writes its answers into
+   two areas in turn, each with a running count. Out: the newer answer; when neither is new, the first area with its
+   success mark cleared.
    Games: File 2 only.
    Versions: Japanese. */
 Mc2Reply *func_001875D8(void) {
     Mc2Reply *a = &D_0027F140;
     Mc2Reply *b = (Mc2Reply *)((char *)&D_0027F140 + 0x80);
 
+    /* Step 1. Sleep until the "driver has answered" callback wakes us, then refresh the processor's fast copy of the
+       answers. */
     D_00216320 = 0;
     WaitSema(D_0026DDC4);
     SyncDCache(a, (char *)a + 0xFF);
+    /* Step 2. Take whichever area has the higher count. */
     if (D_00216320 < a->unk0 && b->unk0 < a->unk0) {
         D_00216320 = a->unk0;
         return a;
@@ -450,6 +471,7 @@ Mc2Reply *func_001875D8(void) {
         D_00216320 = b->unk0;
         return &D_0027F1C0;
     }
+    /* Step 3. Neither is new: report failure. */
     a->unk8 = 0;
     return a;
 }
@@ -458,8 +480,8 @@ s32 sceDbcSendData3();
 void *memset();
 void sceMc2SifCallback();
 
-/* Sends the reply request to the socket of slot i and returns the 8 member of the reply; 0 when the socket's
-   connection is not up (3).
+/* Sends the card driver its command 13 and gives the answer's result. What command 13 does is not shown here. In: `i`,
+   the card connection. Out: the result, or 0 when nothing is plugged in.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187B78(s32 i) {
@@ -481,8 +503,8 @@ s32 func_00187B78(s32 i) {
 s32 func_00184320();
 s32 func_00184918();
 
-/* Runs the four steps of a read in turn (check the port, look the file up, read its entry, load the data); each
-   step's error word stops it. 0x81010011 from the entry read says more data follows.
+/* Card job 15: finds a folder by name and runs func_00184918 on it. What that last step does is not shown here. In:
+   `port`, the card; `name`. Out: its result, or an error code: 0x81010014 when the name is not a folder.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00186A30(s32 port, s32 name) {
@@ -490,14 +512,17 @@ s32 func_00186A30(s32 port, s32 name) {
     u32 buf[0x20];
     s32 err;
 
+    /* Step 1. The card must be usable. */
     err = func_00183FA0(port);
     if (err != 0) {
         return err;
     }
+    /* Step 2. Check the name and turn it into a full path. */
     err = func_00184048(port, name, buf);
     if (err != 0) {
         return err;
     }
+    /* Step 3. Find it on the card. It must be a folder. */
     err = func_00184320(port, buf, info, 0, 0);
     if (err != 0x81010011) {
         return err;
@@ -505,6 +530,7 @@ s32 func_00186A30(s32 port, s32 name) {
     if (!(*(u16 *)info & 0x20)) {
         return 0x81010014;
     }
+    /* Step 4. Run the last step on the folder's first block and size. */
     {
         s32 r = func_00184918(port, info[4], info[1], &err);
 
@@ -515,13 +541,15 @@ s32 func_00186A30(s32 port, s32 name) {
 u32 strlen();
 char *strcpy();
 
-/* Queues the operation 0xC with a path (shorter than 0x80) and one argument; the errors are those of
-   func_00181018, 0x8101005B for a path that is too long.
+/* Starts the "change folder" card job (job 12) and returns at once. In: `a`, the connection; `path`, the folder;
+   `arg`, where its full path goes. Out: 0 when started. 0x81018001 library not started. 0x81018002 no such connection.
+   0x8101005B path of 128 characters or more. 0x81010010 another job is running.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00181710(s32 a, char *path, s32 arg) {
     s32 *sem;
 
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return 0x81018001;
     }
@@ -532,11 +560,13 @@ s32 func_00181710(s32 a, char *path, s32 arg) {
     if (strlen(path) >= 0x80) {
         return 0x8101005B;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return 0x81010010;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = a;
     D_0026AC80.unk4 = 0xC;
     strcpy(D_0026AC80.unk41C, path);
@@ -548,10 +578,12 @@ s32 func_00181710(s32 a, char *path, s32 arg) {
     return 0;
 }
 
-/* The same with two paths, operation 9.
+/* Starts the "rename" card job (job 9) and returns at once. In: `a`, the connection; `path1`, the entry; `path2`, its
+   new name. Out: 0 when started; the same error codes as the other job starters.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00181910(s32 a, char *path1, char *path2) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return 0x81018001;
     }
@@ -562,11 +594,13 @@ s32 func_00181910(s32 a, char *path1, char *path2) {
     if (strlen(path1) >= 0x80 || strlen(path2) >= 0x80) {
         return 0x8101005B;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return 0x81010010;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = a;
     D_0026AC80.unk4 = 9;
     strcpy(D_0026AC80.unk41C, path1);
@@ -576,10 +610,12 @@ s32 func_00181910(s32 a, char *path1, char *path2) {
     return 0;
 }
 
-/* The same with one path and no argument, operation 0xF.
+/* Starts card job 15, which takes one name, and returns at once. In: `a`, the connection; `path`, the name. Out: 0
+   when started; the same error codes as the other job starters.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00181A30(s32 a, char *path) {
+    /* Step 1. The checks. */
     if (D_00216010 == 0) {
         return 0x81018001;
     }
@@ -590,11 +626,13 @@ s32 func_00181A30(s32 a, char *path) {
     if (strlen(path) >= 0x80) {
         return 0x8101005B;
     }
+    /* Step 2. Take the lock on the job slot. A job already there: let go and refuse. */
     WaitSema(D_0026B1AC);
     if (D_0026AC80.unk4 != 0) {
         SignalSema(D_0026B1AC);
         return 0x81010010;
     }
+    /* Step 3. Write the job down, wake the worker, and let go of the lock. */
     D_0026AC80.unk0 = a;
     D_0026AC80.unk4 = 0xF;
     strcpy(D_0026AC80.unk41C, path);
@@ -603,16 +641,18 @@ s32 func_00181A30(s32 a, char *path) {
     return 0;
 }
 
-/* Sends a request of kind 1 with the argument a, copying the slot's block, and tells whether the reply's 8 member is
-   set; 0 when the socket's connection is not up.
+/* Erases one erase-block of a memory card (card command 9). File 2's copy of _sceMcCoreBlockErase. In: `i`, the card
+   connection; `a`, which block. Out: 1 when erased, 0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00188400(s32 i, s32 a) {
     s32 req;
 
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
         return 0;
     }
+    /* Step 2. Fill in the request: the card's measurements and the block's number. */
     D_0027D0C0.unk0 = 0;
     D_0027D0C0.unk4 = 1;
     D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
@@ -622,6 +662,7 @@ s32 func_00188400(s32 i, s32 a) {
     D_0027D0C0.unk18 = 0;
     D_0027D0C0.unk1C = 0;
     D_0027D0C0.unk20 = a;
+    /* Step 3. Send it, trying until it is taken, and wait for the driver to say it worked. */
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
@@ -631,8 +672,9 @@ s32 func_00188400(s32 i, s32 a) {
     return func_001875D8()->unk8 != 0;
 }
 
-/* Sends a request of kind 0 and tells whether the reply's 8 member is set; 0 when the socket's connection is not
-   up.
+/* Asks whether the card in a slot has been changed since last time (card command 12). File 2's copy of
+   _sceMcCoreCheckNewCard. In: `i`, the card connection. Out: 1 for a new card, 0 for the same one or nothing plugged
+   in.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187C50(s32 i) {
@@ -652,7 +694,8 @@ s32 func_00187C50(s32 i) {
     return func_001875D8()->unk8 != 0;
 }
 
-/* Sends a request of kind 4 with the slot's block and returns the reply's 8 member.
+/* Sends the card driver its command 4 with the card's measurements and gives the answer's result. What command 4 does
+   is not shown here. In: `i`, the card connection. Out: the result, or 0 when nothing is plugged in.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187A78(s32 i) {
@@ -674,7 +717,8 @@ s32 func_00187A78(s32 i) {
     return func_001875D8()->unk8;
 }
 
-/* Sends a request of kind 0xA; when the reply's 8 member is set, copies its two words at 0xC to *out.
+/* Reads the console's clock through the memory card driver (card command 10). File 2's copy of _sceMcCoreReadClock.
+   In: `i`, the card connection; `out`, where to put the date and time. Out: non-zero when read, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187E78(s32 i, Mc2Pair *out) {
@@ -699,15 +743,19 @@ s32 func_00187E78(s32 i, Mc2Pair *out) {
     return r->unk8;
 }
 
-/* A request of kind 0xB for the sectors from a1: gives n, or 0 when the connection is down or the reply says no.
+/* Writes the data of the last write again, to other pages of the card (card command 11). File 2's copy of
+   _sceMcCoreWriteSameData. In: `i`, the card connection; `sec`, the first page; `n`, how many. Out: `n` when written,
+   0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001882C8(s32 i, s32 sec, s32 n) {
     s32 req;
 
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
         return 0;
     }
+    /* Step 2. Fill in the request: which pages, and the card's measurements. */
     D_0027D0C0.unk0 = sec;
     D_0027D0C0.unk4 = n;
     D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
@@ -718,6 +766,7 @@ s32 func_001882C8(s32 i, s32 sec, s32 n) {
     D_0027D0C0.unk1C = 0;
     D_0027D0C0.unk20 = 0;
     D_0027D0C0.unk24 = D_0027D048[i].unk8.w[3];
+    /* Step 3. Send it, trying until it is taken, and wait for the driver to say it worked. */
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 0xB;
@@ -729,9 +778,9 @@ s32 func_001882C8(s32 i, s32 sec, s32 n) {
     return n;
 }
 
-/* Reads the card's page and block sizes and its size: sends a request of kind 3 and sets the slot's block from the
-   reply's bytes (its 0x14 word becomes 1). Copies the block to *dst and gives 1; 0 when the connection is down or the
-   reply says no.
+/* Asks a memory card for its measurements: page size, pages in an erase-block, and page count (card command 3). File
+   2's copy of _sceMcCoreGetCardSpec. In: `i`, the card connection; `dst`, where to put them. Out: 1 when read, 0 when
+   no card answers.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001878A0(s32 i, DbcBlock *dst) {
@@ -739,9 +788,11 @@ s32 func_001878A0(s32 i, DbcBlock *dst) {
     Mc2Reply *r;
     u8 *b;
 
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
         return 0;
     }
+    /* Step 2. Build an empty request and clear the answer area. */
     req = 0x2080;
     D_0027D0C0.unk8 = 0;
     D_0027D0C0.unkC = 0;
@@ -753,6 +804,7 @@ s32 func_001878A0(s32 i, DbcBlock *dst) {
     D_0027D0C0.unk24 = 0;
     memset(&D_0027F140, 0, 0x100);
     SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
+    /* Step 3. Send it, trying until it is taken, and wait for the answer. */
     D_00216324 = 3;
     while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
@@ -760,6 +812,8 @@ s32 func_001878A0(s32 i, DbcBlock *dst) {
     if (r->unk8 == 0) {
         return 0;
     }
+    /* Step 4. Read the three measurements out of the answer's bytes, keep them in the connection's record, and hand a
+       copy back. */
     b = (u8 *)r;
     D_0027D048[i].unk8.w[0] = b[0xC] + (b[0xD] << 8);
     D_0027D048[i].unk8.w[1] = b[0xE] + (b[0xF] << 8);
@@ -772,17 +826,21 @@ s32 func_001878A0(s32 i, DbcBlock *dst) {
 s32 func_001828C0();
 s32 func_001829E0();
 
-/* Reads the FAT entry n through the slot's one-sector cache, loading the sector first when it is not the cached one.
-   The error word is 0x8101006F when the sector can't be read, and the result then 0.
+/* Reads one entry of the card's "which block follows which" table (File 2's copy of _sceMcFatReadFatData). The table
+   is read from the card a piece at a time, and the last piece is kept in memory. In: `slot`, the card; `n`, the entry;
+   `err`, where to put an error code. Out: the entry's value.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00182A70(s32 slot, s32 n, s32 *err) {
+    /* Step 1. Which piece of the table holds this entry, and where in the piece. */
     s32 lo = n % 256;
     s32 sec = func_001828C0(slot, n, err);
 
     if (*err != 0) {
         return 0;
     }
+    /* Step 2. If a different piece is in memory, write that one back if it was changed, then read the right one. A
+       failed read or write gives error 0x8101006F. */
     if (D_002772C8[slot].unk800 != sec) {
         if (func_001829E0(slot) == 0) {
             *err = 0x8101006F;
@@ -794,6 +852,7 @@ s32 func_00182A70(s32 slot, s32 n, s32 *err) {
         }
         D_002772C8[slot].unk800 = sec;
     }
+    /* Step 3. Take the entry from the piece in memory. */
     sec = D_002772C8[slot].unk400[lo];
     *err = 0;
     return sec;
@@ -841,9 +900,8 @@ s32 func_00184320();
 
 extern u32 D_0027C840[];
 
-/* Lists the first (up to 16) clusters of the card, from the second on, that hold anything but erased words
-   (0xFFFFFFFF) in their first 0x800 bytes' worth of pages: reads each one into D_0027C840 and writes its number to
-   out. info is the card's block from func_001878A0 (page size, pages per cluster, number of pages). Always 1.
+/* Looks over a card for erase-blocks that are not blank, from the second on, and lists up to 16 of them. A blank block
+   reads as all ones. In: `port`, the card; `info`, its measurements; `out`, where the list goes. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187460(s32 port, DbcBlock *info, s32 *out) {
@@ -856,8 +914,11 @@ s32 func_00187460(s32 port, DbcBlock *info, s32 *out) {
     s32 used;
     s32 page;
 
+    /* How many erase-blocks the card has. */
     clusters = info->w[2] / info->w[1];
     n = 0;
+    /* For each block: read its first 2,048 bytes and look for any value other than all ones. A block with something in
+       it goes on the list. Stop at 16. */
     for (i = 1; i < clusters; i++) {
         if (n >= 16) {
             return 1;
@@ -888,8 +949,8 @@ typedef struct Mc2FreeCursor {
 
 extern Mc2FreeCursor D_00277B58[];
 
-/* Finds a cluster of the card in port whose FAT entry has the top bit clear, from where the last search ended and
-   then once from the start; its number, 0x8101001C in *err when there is none.
+/* Finds a free block on a card, for a file that is growing. In: `port`, the card; `err`, where to put an error code.
+   Out: the block's number; error 0x8101001C when the card is full.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatGetFreeClust
@@ -898,6 +959,8 @@ s32 func_00182D68(s32 port, s32 *err) {
     s32 i;
 
     *err = 0;
+    /* Search the "which block follows which" table from where the last search stopped. An entry without its top bit
+       set is free. */
     while (1) {
         for (i = D_00277B58[port].unk0; i < card->unk170; i++) {
             s32 entry = func_00182A70(port, i, err);
@@ -911,6 +974,7 @@ s32 func_00182D68(s32 port, s32 *err) {
                 return i;
             }
         }
+        /* Nothing found from there: go round once more from the start. Nothing again: the card is full. */
         if (D_00277B58[port].unk0 == 0) {
             break;
         }
@@ -941,9 +1005,14 @@ extern char D_00229F68[];   /* ".." */
 /* match: aligned, as the string literal the original used was (the copy below is made word by word) */
 extern char D_00229F80[] __attribute__((aligned(4)));   /* "Sony PS2 Memory Card Format" */
 
-/* Checks the card in port and, when it is new, reads its superblock: a card of version 1.1 or later with the format's
-   name and a root directory that starts with "." and "..", whose usable end it sets. *info (when given) gets the type,
-   whether it is formatted and its free clusters. 0x81019003 the first time after a new card is found.
+/* Looks at the memory card in a slot (File 2's copy of _sceMcFatGetInfo). This is the worker behind "check the card"
+   on the save screens.
+   In: `port`, the card; `info`, where to put its kind, whether it is formatted and the free room (may be left out).
+   Out: 0 when the card is in and formatted. 0x81019003 when a card was put in or changed since last time (the caller
+   asks again). 0x8101002F not formatted. 0x81010013 nothing answers. 0x8101006F cannot be read. 0x81010086 format too
+   old.
+   Step map: (1) is something plugged in; (2) has the card changed; (3) if so, read its header and check it; (4)
+   report; (5) tell the caller once about a change.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7360.c _sceMcFatGetInfo
@@ -955,14 +1024,17 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
     s32 type;
     s32 cluster, count, i, limit, n;
 
+    /* Step 1. Nothing plugged in. */
     if (!func_00188530(port)) {
         return 0x81010013;
     }
+    /* Start the answer as "no card". */
     if (info) {
         info->formatted = 0;
         info->type = 0;
         info->free = 0;
     }
+    /* Step 2. Ask the card whether it has been changed since last time. A changed card must be looked at afresh. */
     type = func_00186B50(port);
     if (type == 0) {
         return 0x81010013;
@@ -971,6 +1043,8 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
         func_00187B78(port);
         D_002772C8[port].unk888 = 1;
     }
+    /* Step 3. A fresh look. Read the card's measurements, forget everything remembered about the old card, and read
+       the card's header. */
     if (D_002772C8[port].unk888) {
         if (!func_00186B30(port, spec)) {
             return 0x8101006F;
@@ -989,20 +1063,24 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
         if (info) {
             info->type = 2;
         }
+        /* The header must start with Sony's format words; if not, the card is not formatted. */
         if (strncmp(card->magic, D_00229F80, 0x1B)) {
             if (info) {
                 info->formatted = 0;
             }
             return 0x8101002F;
         }
+        /* The format version must be 1.1 or later. */
         n = (card->version[0] - '0') * 10;
         n += card->version[2] - '0';
         if (n < 11) {
             return 0x81010086;
         }
+        /* Repair the header if an earlier, interrupted write left it half done; pass two of its numbers to the driver. */
         func_00183180(port, card);
         func_00187838(port, card->unk44, card->unk40);
         func_00187D40(port);
+        /* Count the usable blocks, and note where the usable area ends. */
         cluster = card->unk34;
         limit = card->unk30 / 1000 * 1000 + 1;
         count = 0;
@@ -1015,6 +1093,8 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
             }
             cluster++;
         }
+        /* The top folder must begin with its two standard entries, "." and "..". If not, treat the card as not
+           formatted. */
         err = func_00182F70(port, &ent, card->unk3C, 0);
         if (err) {
             return err;
@@ -1035,8 +1115,10 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
         if (strcmp(ent.name, D_00229F68)) {
             return 0x8101002F;
         }
+        /* The card is formatted. */
         D_002772C8[port].unk88C = 1;
     }
+    /* Step 4. Not formatted: say so. Otherwise count the free blocks and fill in the answer. */
     if (!D_002772C8[port].unk88C) {
         return 0x8101002F;
     }
@@ -1049,6 +1131,7 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
         info->free = n;
         info->type = 2;
     }
+    /* Step 5. The first answer after a change is "the card was changed"; the next call gives 0. */
     if (D_002772C8[port].unk888) {
         D_002772C8[port].unk888 = 0;
         return 0x81019003;
@@ -1059,9 +1142,13 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
 char *func_00182508(char *str, char *delim);
 s32 func_001840A8(s32 port, Mc2Dirent *out, s32 *pos, char *name, s32 cluster, s32 count);
 
-/* Follows path from the root directory, one name at a time. 0x81010011 when found: *st gets the entry, *x the
-   cluster of its directory and *y its place there. 0x81010002 when only the last name is missing: *st gets the
-   directory it would go in. 0x8101000D when a name on the way is hidden (mode 0x2000).
+/* Finds a file or folder on a memory card by its full path, walking down from the top folder one name at a time (File
+   2's copy of _sceMcFatSearchFile).
+   In: `port`, the card; `path`; `st`, where to put the entry found; `x`, `y`, where to put the folder that holds it
+   and its place in that folder.
+   Out: 0x81010011 when found. 0x81010002 when the last name does not exist (`st` then gets the folder it would be in).
+   0x81019FFF when a folder on the way does not exist. 0x8101000D when a name on the way is a protected entry.
+   0x81019002 when the card's top folder is damaged.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B84E0.c _sceMcFatSearchFile
@@ -1075,6 +1162,7 @@ s32 func_00184320(s32 port, char *path, Mc2Dirent *st, s32 *x, s32 *y) {
     s32 last;
     s32 r;
 
+    /* Step 1. Read the top folder's first entry and check it is the standard ".". */
     last = 0;
     r = func_00182F70(port, &buf, card->unk3C, 0);
     if (r) {
@@ -1086,10 +1174,12 @@ s32 func_00184320(s32 port, char *path, Mc2Dirent *st, s32 *x, s32 *y) {
     if (strcmp(buf.name, D_00229F60)) {
         return 0x81019002;
     }
+    /* Step 2. The path is just "/": the answer is the top folder itself. */
     if (strcmp(path, D_00229F78) == 0) {
         *st = buf;
         return 0x81010011;
     }
+    /* Step 3. Cut the path at each "/" and look each name up in the folder found so far. */
     p = func_00182508(path, D_00229F78);
     while (1) {
         strcpy(name, p);
@@ -1112,6 +1202,7 @@ s32 func_00184320(s32 port, char *path, Mc2Dirent *st, s32 *x, s32 *y) {
             return r;
         }
     }
+    /* Step 4. The last name was found: report it and where it is. */
     if (r == 0) {
         if (st) {
             *st = buf;
@@ -1124,6 +1215,7 @@ s32 func_00184320(s32 port, char *path, Mc2Dirent *st, s32 *x, s32 *y) {
         }
         return 0x81010011;
     }
+    /* The last name is not there: report the folder it would go in. */
     if (r == 0x81010002) {
         if (st) {
             *st = dir;
@@ -1155,6 +1247,12 @@ s32 func_00182C38();
    *err set, as the other path does.
    Games: File 2 only.
    Versions: Japanese. */
+/* Puts a new entry into a folder on a memory card. It takes the first unused place; when the folder's blocks are all
+   full it adds a block to the folder. Then it adds one to the entry count kept in the folder's own "." entry.
+   In: `port`, the card; `entry`, the new entry; `cluster`, the folder's first block; `skip`, how many entries the
+   folder has; `err`, where to put an error code. Out: the place the entry went to, or -1 with `err` set.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry
 s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
     Mc2Dirent buf;
@@ -1167,23 +1265,27 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
     Mc2Dirent *p;
 
     parent.unk10 = -1;
+    /* Go through the folder block by block; a block holds two entries. */
     for (;;) {
         if (!func_00187390(port, D_00278400, cluster, 1)) {
             *err = 0x8101006F;
             return -1;
         }
         for (i = 0, p = D_00278400; i < 2; i++, p++, count++) {
+            /* Remember the folder's "." entry when it goes past, since it says where the folder's own record is. */
             if (p->mode & 0x8000) {
                 if (!strcmp(p->name, D_00229F60)) {
                     parent = *p;
                 }
             }
+            /* A place that is unused, or the first place past the folder's last entry: write the new entry there. */
             if (!(p->mode & 0x8000) || skip == 0) {
                 *p = *entry;
                 if (!func_001873B0(port, D_00278400, cluster, 1)) {
                     *err = 0x8101006F;
                     return -1;
                 }
+                /* When the entry went past the old end, add one to the folder's entry count. */
                 if (skip == 0) {
                     if (parent.unk10 == -1) {
                         *err = 0x81019002;
@@ -1206,10 +1308,13 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
             }
             skip -= skip > 0;
         }
+        /* A folder other than the top one may hold at most 20 entries. */
         if (!root && count >= 20) {
             *err = 0x81010017;
             return -1;
         }
+        /* Move to the folder's next block. At the end of the chain, take a free block, link it on, write the new entry
+           as its first, and add one to the folder's entry count. */
         old = cluster;
         cluster = func_00182B88(port, old, err);
         if (*err) {
@@ -1256,9 +1361,8 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
     }
 }
 
-/* Sets the modified time of the directory whose dot entry is at position pos to the time in clock (the BCD
-   second, minute, hour, day, month and year of the console's clock: bytes 1 to 3 and 5 to 7). The dot entry gives
-   where the directory's own entry is; 0x81019002 when pos is not a dot entry.
+/* Sets a folder's "last changed" date to a given time. Called after anything in the folder is changed. In: `port`, the
+   card; `pos`, the folder's first block; `clock`, the console clock's reading. Out: 0, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00184F18(s32 port, s32 pos, u8 *clock) {
@@ -1267,6 +1371,7 @@ s32 func_00184F18(s32 port, s32 pos, u8 *clock) {
     s32 r;
     s32 year;
 
+    /* Step 1. Read the folder's "." entry, which says where the folder's own record is, and read that record. */
     r = func_00182F70(port, &dot, pos, 0);
     if (r != 0) {
         return r;
@@ -1278,6 +1383,7 @@ s32 func_00184F18(s32 port, s32 pos, u8 *clock) {
     if (r != 0) {
         return r;
     }
+    /* Step 2. Turn the clock's coded numbers into ordinary ones (years count from 2000) and store them as the date. */
     year = (clock[7] >> 4) * 10 + (clock[7] & 0xF);
     ent.modified.year = year + 2000;
     ent.modified.month = (clock[6] >> 4) * 10 + (clock[6] & 0xF);
@@ -1285,13 +1391,15 @@ s32 func_00184F18(s32 port, s32 pos, u8 *clock) {
     ent.modified.hour = (clock[3] >> 4) * 10 + (clock[3] & 0xF);
     ent.modified.min = (clock[2] >> 4) * 10 + (clock[2] & 0xF);
     ent.modified.sec = (clock[1] >> 4) * 10 + (clock[1] & 0xF);
+    /* Step 3. Write the record back. */
     return func_00184770(port, &ent, dot.unk10, dot.unk14);
 }
 
 s32 func_00186E48();
 
-/* Sets the mode bits 0x180F (the others of a file's mode stay) of the file at path and its modified time to the
-   console's clock now. The file has to exist (0x81010014 for an entry without the bit 0x20).
+/* Changes a folder's mode bits (such as "may not be copied") and sets its "last changed" date to now. Card job 13. In:
+   `port`, the card; `path`, the folder; `mode`, the new bits. Out: 0 when done. 0x81010014 when the path is not a
+   folder. 0x8101006F on a card error.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00186728(s32 port, char *path, u16 mode) {
@@ -1303,6 +1411,7 @@ s32 func_00186728(s32 port, char *path, u16 mode) {
     s32 r;
     s32 year;
 
+    /* Step 1. The card must be usable; check the name and find the entry. It must be a folder. */
     r = func_00183FA0(port);
     if (r != 0) {
         return r;
@@ -1318,7 +1427,9 @@ s32 func_00186728(s32 port, char *path, u16 mode) {
     if (!(ent.mode & 0x20)) {
         return 0x81010014;
     }
+    /* Step 2. Swap in the changeable mode bits, leaving the others. */
     ent.mode = (ent.mode & 0xE7F0) | (mode & 0x180F);
+    /* Step 3. Read the console's clock and store it as the "last changed" date. */
     func_00187E78(port, (Mc2Pair *)clock);
     year = (clock[7] >> 4) * 10 + (clock[7] & 0xF);
     ent.modified.year = year + 2000;
@@ -1327,6 +1438,7 @@ s32 func_00186728(s32 port, char *path, u16 mode) {
     ent.modified.hour = (clock[3] >> 4) * 10 + (clock[3] & 0xF);
     ent.modified.min = (clock[2] >> 4) * 10 + (clock[2] & 0xF);
     ent.modified.sec = (clock[1] >> 4) * 10 + (clock[1] & 0xF);
+    /* Step 4. Write the entry back, then write everything held in memory to the card. */
     r = func_00184770(port, &ent, pos, flag);
     if (r != 0) {
         return r;
@@ -1334,8 +1446,8 @@ s32 func_00186728(s32 port, char *path, u16 mode) {
     return func_00186E48(port) != 0 ? 0 : 0x8101006F;
 }
 
-/* Looks the path up and copies the entry's dates, size, mode and name to *out; the error word of the lookup, 0 when
-   found. A NULL out only checks that it exists.
+/* Reads one entry's details from a memory card: name, dates, size and mode. Card job 14. In: `port`, the card; `path`;
+   `out`, where to put them. Out: 0 when found, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00185048(s32 port, char *path, Mc2Stat *out) {
@@ -1345,6 +1457,7 @@ s32 func_00185048(s32 port, char *path, Mc2Stat *out) {
     s32 err;
     s32 r;
 
+    /* Step 1. The card must be usable; check the name. */
     err = func_00183FA0(port);
     if (err != 0) {
         return err;
@@ -1353,11 +1466,13 @@ s32 func_00185048(s32 port, char *path, Mc2Stat *out) {
     if (err != 0) {
         return err;
     }
+    /* Step 2. Find the entry. */
     r = func_00184320(port, full, &ent, 0, 0);
     if (r == 0x81010011) {
         r = 0;
     }
     err = r;
+    /* Step 3. Copy its details out. */
     if (out != 0 && err == 0) {
         strcpy(out->name, ent.name);
         out->created = ent.created;
@@ -1375,7 +1490,8 @@ s32 func_00182388();
 char *strrchr();
 void *memcpy();
 
-/* A BCD byte of the console's clock as a number.
+/* Turns a value from the console's clock, where each decimal digit takes four bits (0x59 is 59), into an ordinary
+   number.
    Games: File 2 only.
    Versions: Japanese. */
 static __inline__ s32 bcd_to_int(u32 v) {
@@ -1384,9 +1500,14 @@ static __inline__ s32 bcd_to_int(u32 v) {
     return tens + (v & 0xF);
 }
 
-/* Makes a file or directory entry at path (mode 0 is 0x8417, a file); a directory also gets its first cluster
-   with "." and "..". 0x81019004 for a directory deeper than one level, 0x81010017 when the parent is full,
-   0x8101001C when the card has no room, 0x8101006F when a write fails.
+/* Creates a file or a folder on a memory card. This is the worker behind making a new save.
+   In: `port`, the card; `path`; `mode`, the entry's mode bits (0 for an ordinary file).
+   Out: 0 when created. 0x81019004 when a folder is asked for inside another folder (the card allows one level).
+   0x81010017 when the folder already holds 20 entries. 0x8101001C when the card is full. 0x8101006F on a card error.
+   0x81010011 when the name already exists.
+   Step map: (1) checks; (2) is there room; (3) for a folder, take a block; (4) build the entry with today's date and
+   put it in its folder; (5) for a folder, write its "." and ".." entries; (6) update the parent's date and write
+   everything out.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatCreateFile
@@ -1404,6 +1525,7 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
     s32 index;
     Mc2Dirent *p;
 
+    /* Step 1. The card must be usable; check the name. */
     err = func_00183FA0(port);
     if (err) {
         return err;
@@ -1412,12 +1534,14 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
     if (err) {
         return err;
     }
+    /* A folder may only be made in the top folder. */
     mode = mode ? mode : 0x8417;
     if ((mode & 0x20) && func_00182628(full) >= 2) {
         return 0x81019004;
     }
     dir = mode & 0x20;
     root = func_00182628(full) == 1;
+    /* The name must not exist yet; the search then reports the folder it would go in. */
     err = func_00184320(port, full, &parent, 0, 0);
     if (err != 0x81010002) {
         return err;
@@ -1426,6 +1550,8 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
     if (!root && parent.size - count >= 20) {
         return 0x81010017;
     }
+    /* Step 2. Count the free blocks, and whether the parent folder still has an unused place. A folder needs two
+       blocks' worth, a file one. */
     free = func_00182E98(port, &err);
     if (err) {
         return err;
@@ -1444,6 +1570,7 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
             return 0x8101001C;
         }
     }
+    /* Step 3. For a folder, take a free block and mark it as the end of its own chain. */
     if (mode & 0x20) {
         cl = func_00182D68(port, &err);
         if (err) {
@@ -1454,6 +1581,8 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
             return err;
         }
     }
+    /* Step 4. Read the clock and build the entry: mode, first block, size, the two dates and the name. Put it in the
+       parent folder. */
     func_00187E78(port, rtc);
     memset(&ent, 0, 0x200);
     ent.mode = mode;
@@ -1475,6 +1604,7 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
     if (index < 0) {
         return err;
     }
+    /* Step 5. For a folder, build its first two entries, "." and "..", and write them to its block. */
     if (mode & 0x20) {
         p = D_00278400;
         memset(p, 0, 0x200);
@@ -1512,6 +1642,7 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
             return 0x8101006F;
         }
     }
+    /* Step 6. Set the parent folder's date, and write the table and the data held in memory to the card. */
     err = func_00184F18(port, parent.unk10, rtc);
     if (err) {
         return err;
@@ -1525,9 +1656,13 @@ s32 func_00185138(s32 port, char *path, s32 mode) {
     return err;
 }
 
-/* Writes len bytes of data at offset off of the file at path, adding clusters to its chain as needed, then sets its
-   size, its modified time and that of its directory; gives len, or an error word (0x81010016 when off is past the
-   end, 0x8101001C when the card has no room).
+/* Writes data into a file on a memory card. This is the worker behind saving the game.
+   In: `port`, the card; `path`, the file; `data`, the bytes; `off`, where in the file to start; `len`, how many bytes.
+   Out: `len` when written. 0x8101000D when the file may not be written. 0x81010002 when the path is a folder.
+   0x81010016 when the start is past the file's end. 0x8101001C when the card is full. 0x81019002 when the entry is
+   damaged. 0x8101006F on a card error.
+   Step map: (1) checks; (2) is there room for the new blocks; (3) an empty file gets its first block; (4) write block
+   by block, adding blocks at the chain's end; (5) set the size and dates and write everything out.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/mc2fat/mc2fat.c _sceMcFatWriteFile
@@ -1549,6 +1684,7 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
     char *p;
     u32 cache;   /* the cluster buffer's address */
 
+    /* Step 1. The card must be usable; check the name and find the file. */
     err = func_00183FA0(port);
     if (err) {
         return err;
@@ -1561,6 +1697,7 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
     if (err != 0x81010011) {
         return err;
     }
+    /* The entry must be a plain, writable file, and the start must lie inside it. */
     if (st.unk60) {
         return 0x81019002;
     }
@@ -1587,6 +1724,8 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
     if (st.size < off) {
         return 0x81010016;
     }
+    /* Step 2. How many blocks the file needs after the write, and how many it has. If more are needed, there must be
+       that many free. */
     need = (off + len + 0x3FF) / 0x400;
     have = func_001830F0(port, st.unk10);
     if (have < 0) {
@@ -1602,6 +1741,7 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
             return 0x8101001C;
         }
     }
+    /* Step 3. A file with no block yet: take a free one, set the date, write the entry back and write everything out. */
     if (st.unk10 == 0xFFFFFFFF) {
         cl = func_00182D68(port, &err);
         if (err) {
@@ -1636,6 +1776,8 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
             return 0x8101006F;
         }
     }
+    /* Step 4. Walk the file's chain. Blocks before the start point are skipped. A block that is only partly
+       overwritten is read first, so the rest of it is kept. Copy the data in and write the block. */
     total = len;
     cl = st.unk10;
     cache = (u32)D_00278400;
@@ -1669,6 +1811,7 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
             len -= 0x400 - off;
             off = 0;
         }
+        /* Move to the next block. At the end of the chain, take a free block and link it on. */
         old = cl;
         cl = func_00182B88(port, old, &io);
         if (io) {
@@ -1691,6 +1834,7 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
         off = off ? off - 0x400 : off;
         cl &= 0x7FFFFFFF;
     }
+    /* Step 5. Read the clock; raise the file's size if it grew; mark it as changed; set its date. */
     func_00187E78(port, rtc);
     if (st.size < position) {
         st.size = position;
@@ -1702,6 +1846,7 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
     st.modified.hour = bcd_to_int(rtc[3]);
     st.modified.min = bcd_to_int(rtc[2]);
     st.modified.sec = bcd_to_int(rtc[1]);
+    /* Write the entry back, set the folder's date, and write the table and the data held in memory to the card. */
     err = func_00184770(port, &st, parent, index);
     if (err) {
         return err;
@@ -1728,9 +1873,12 @@ typedef struct Mc2DirOut {
     char name[0x20];
 } Mc2DirOut;
 
-/* Lists the entries of a directory whose names fit the pattern at the end of path, after the first skip of them, up
-   to max into out; with max 0 or less they are only counted. *count gets the number. The root's "." and ".." are left
-   out; a "." entry gets the directory's own mode.
+/* Lists the entries of a folder on a memory card whose names fit a pattern (File 2's copy of _sceMcFatGetDir). This is
+   the worker behind the save screens' list of saves.
+   In: `port`, the card; `path`, the folder and a pattern; `skip`, how many matching entries to pass over; `max`, the
+   most to return (0 to count only); `out`, where the list goes; `count`, where to put how many were found.
+   Out: 0 when listed. 0x81010013 nothing plugged in. 0x8101006F card not looked at yet. 0x81010016 bad path.
+   0x81010014 not a folder. 0x81019002 the folder is damaged.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA220.c _sceMcFatGetDir
@@ -1747,18 +1895,21 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
     s32 i;
     u32 cl;
 
+    /* Step 1. The card must be plugged in and known to be formatted. */
     if (!func_00188530(port)) {
         return 0x81010013;
     }
     if (D_002772C8[port].unk88C == 0) {
         return 0x8101006F;
     }
+    /* Step 2. Turn the path into a full one and split it into the folder and the pattern after the last "/". */
     if (!func_00182670(port, path, buf) || !strcmp(buf, D_00229F78)) {
         return 0x81010016;
     }
     strcpy(dir, buf);
     *strrchr(dir, '/') = 0;
     strcpy(pat, &dir[strlen(dir) + 1]);
+    /* Step 3. Find the folder (the top folder when the folder part is empty). It must be a folder. */
     if (strlen(dir) == 0) {
         err = func_00184320(port, D_00229F78, &st, 0, 0);
         root = 1;
@@ -1775,6 +1926,7 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
     if (!(st.mode & 0x20)) {
         return 0x81010014;
     }
+    /* Step 4. Its first two entries must be the standard "." and "..", and it must hold at least those two. */
     err = func_00182F70(port, &ent, st.unk10, 0);
     if (err) {
         if (err == 0x81010002) {
@@ -1798,6 +1950,7 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
     if (st.size < 2) {
         return 0x81019002;
     }
+    /* Step 5. Nothing beyond the entries to pass over: none found. */
     n = 0;
     if (skip >= st.size) {
         if (count) {
@@ -1806,6 +1959,7 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
         return 0;
     }
     cl = st.unk10;
+    /* Step 6. In the top folder, leave out "." and ".." by starting at its second block. */
     if (root) {
         st.size -= 2;
         if (st.size == 0) {
@@ -1822,6 +1976,9 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
             return err;
         }
     }
+    /* Step 7. Walk the folder's chain of blocks, two entries to a block. Each entry that is in use, not hidden and
+       fits the pattern is passed over (while `skip` lasts) or copied to the list and counted. Stop at the most asked
+       for, at the folder's last entry, or at the chain's end. */
     while (!done && st.size) {
         if (!func_00187390(port, D_00278400, cl, 1)) {
             return 0x8101006F;
@@ -1872,6 +2029,7 @@ s32 func_00186208(s32 port, char *path, s32 skip, s32 max, Mc2DirOut *out, s32 *
             return err;
         }
     }
+    /* Step 8. Report the count. */
     if (count) {
         *count = n;
     }
@@ -1884,13 +2042,14 @@ s32 scePrintf();
 /* "** PANIC!\n" */
 extern char f2_D_00229FF0[];
 
-/* Sends the request; 0 when the connection is not up or the block's first two words are not set. Otherwise gives the
-   reply's 8 member.
+/* Tells the card driver the card's measurements (card command 6). File 2's copy of _sceMcCoreWriteBack. In: `i`, the
+   card connection. Out: the driver's answer; 0 when nothing is plugged in or the measurements are not known.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00187D40(s32 i) {
     s32 req;
 
+    /* Step 1. Nothing plugged in: give up. Measurements not read yet: print a message for developers and give up. */
     if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
         return 0;
     }
@@ -1898,12 +2057,14 @@ s32 func_00187D40(s32 i) {
         scePrintf(f2_D_00229FF0);
         return 0;
     }
+    /* Step 2. Fill in the request from the connection's record. */
     D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
     D_0027D0C0.unkC = D_0027D048[i].unk8.w[1];
     D_0027D0C0.unk10 = D_0027D048[i].unk8.w[2];
     D_0027D0C0.unk14 = D_0027D048[i].unk20;
     D_0027D0C0.unk18 = D_0027D048[i].unk1C;
     D_0027D0C0.unk24 = D_0027D048[i].unk8.w[3];
+    /* Step 3. Send it, trying until it is taken, and wait for the answer. */
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 6;
@@ -1933,8 +2094,9 @@ extern Mc2SockName f2_D_0022A030;
 s32 func_00188568();
 s32 sceDbcCreateSocket();
 
-/* Makes a socket from the 4 words of in in the first free slot and sets the slot's block to its start values; gives
-   the slot's number, or -1. sceMc2CreateSocket passes its work area too, which this does not read.
+/* Opens a connection to a memory card slot through the controller-port layer (File 2's copy of
+   _sceMcCoreCreateSocket). In: `in`, the port and slot; `work` is not used. Out: which of the two connection records
+   was used, or -1.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001885A0(s32 *in, void *work) {
@@ -1942,10 +2104,12 @@ s32 func_001885A0(s32 *in, void *work) {
     s32 i;
     s32 h;
 
+    /* Step 1. Find a free connection record. */
     i = func_00188568();
     if (i < 0) {
         return -1;
     }
+    /* Step 2. Describe the connection to the controller-port layer and open it. */
     s.unk0 = in[0];
     s.unk8 = in[1];
     s.unkC = in[2];
@@ -1959,6 +2123,7 @@ s32 func_001885A0(s32 *in, void *work) {
     if (h < 0) {
         return -1;
     }
+    /* Step 3. Mark the record in use and give it the standard card measurements. */
     D_0027D048[i].used = 1;
     D_0027D048[i].unk1C = 0;
     D_0027D048[i].unk20 = 0;
@@ -1974,10 +2139,13 @@ s32 strcat();
 extern char D_00229FA0[];
 extern char f2_D_00229FB0[];
 
-/* Formats the card in a port: writes a new superblock (clusters, the indirect and plain allocation tables with bad
-   blocks left out), then the root directory with its "." and ".." entries stamped with the clock. Returns 0, or a
-   memory card error code. (_sceMcFatFormat by its place and calls; the name is a guess.)
-   File 2 only.
+/* Formats a memory card (File 2's copy of _sceMcFatFormat): wipes its contents and lays down an empty file system.
+   This is the worker behind "format" on the save screens.
+   In: `port`, the card. Out: 0 when formatted (or the "card changed" answer turned into 0). 0x81010013 nothing plugged
+   in. 0x8101006F card error. 0x81019001 the card has too many bad blocks to use.
+   Step map: (1) forget the old card and read its measurements; (2) find its bad blocks; (3) write a new header; (4)
+   lay out the "which block follows which" table; (5) mark every usable block free; (6) make the top folder; (7) write
+   everything out and look at the card afresh.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00183570(s32 port) {
@@ -1992,6 +2160,8 @@ s32 func_00183570(s32 port) {
     Mc2Dirent *ent;
     s32 i, j, k, r, cl, fat_clusters, ifc_clusters, limit, block_clusters, n;
 
+    /* Step 1. Something must be plugged in. Forget everything remembered about the card, read its measurements and its
+       old header. */
     if (!func_00188530(port)) {
         return 0x81010013;
     }
@@ -2006,6 +2176,7 @@ s32 func_00183570(s32 port) {
     if (!func_00186B90(port)) {
         return 0x8101006F;
     }
+    /* Step 2. A card that was never formatted has no list of bad blocks: scan it and make one. */
     if (strncmp(sb->magic, D_00229F80, 0x1B)) {
         for (i = 0; i < 32; i++) {
             sb->unkD0[i] = -1;
@@ -2014,6 +2185,7 @@ s32 func_00183570(s32 port) {
             return 0x8101006F;
         }
     }
+    /* Step 3. Start a new header: the format's name and version, the page and block sizes, and empty settings. */
     memset(sb, 0, 0x28);
     __builtin_memcpy(sb->magic, D_00229F80, 28);
     strcat(sb->magic, D_00229FA0);
@@ -2038,6 +2210,7 @@ s32 func_00183570(s32 port) {
     sb->unk178 = -1;
     sb->unk17C = -1;
     sb->unk180 = -1;
+    /* The last two good erase-blocks are kept back as spares for safe writing. */
     sb->unk40 = info.w[2] / info.w[1] - 1;
     while (func_001873D0(port, sb->unk40)) {
         sb->unk40--;
@@ -2047,6 +2220,8 @@ s32 func_00183570(s32 port) {
         sb->unk44--;
     }
     func_00187838(port, sb->unk44, sb->unk40);
+    /* Step 4. Work out how many blocks the table needs, and how many blocks are needed to list where the table's
+       blocks are. Give each a good block, skipping bad ones, and write empty table blocks. */
     fat_clusters = (sb->unk30 * 4 - 1) / 1024 + 1;
     block_clusters = info.w[1] * info.w[0] / 1024;
     ifc_clusters = (fat_clusters * 4 - 1) / 1024 + 1;
@@ -2092,6 +2267,8 @@ s32 func_00183570(s32 port) {
         }
         cl++;
     }
+    /* Step 5. Everything after the table is the area for files. Mark each good block there "free" and each bad one
+       "bad". If too few are good, give up. */
     sb->unk34 = cl;
     n = 0;
     sb->unk38 = sb->unk44 * sb->unk2C / sb->unk2A - cl;
@@ -2120,6 +2297,7 @@ s32 func_00183570(s32 port) {
         return 0x81019001;
     }
     sb->unk38 = sb->unk44 * sb->unk2C / sb->unk2A - sb->unk34;
+    /* The first free block must be block 0; it becomes the top folder. */
     cl = func_00182D68(port, &err);
     if (err) {
         return err;
@@ -2128,6 +2306,8 @@ s32 func_00183570(s32 port) {
         scePrintf(f2_D_00229FB0, cl);
         return 0x81019001;
     }
+    /* Step 6. Read the clock and build the top folder's two entries, "." and "..", with today's date. Write them to
+       block 0 and mark block 0 as the end of its chain. */
     func_00187E78(port, rtc);
     ent = D_00278400;
     memset(ent, 0, 0x200);
@@ -2171,6 +2351,8 @@ s32 func_00183570(s32 port) {
     if (err) {
         return err;
     }
+    /* Step 7. Write the data, the table and the header to the card. Then look at the card as if it had just been put
+       in. */
     if (!func_00186E48(port)) {
         return 0x8101006F;
     }

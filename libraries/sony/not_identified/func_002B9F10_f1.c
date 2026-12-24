@@ -21,7 +21,9 @@ extern int _sceMcFatGetNextClust(int,int,int*);
 extern int _sceMcFatFlushFatCache(int);
 extern int flush_libmc2_cluster_cache(int);
 
-/* Deletes a file or an empty directory: marks its entry unused and frees its clusters.
+/* Deletes a file, or an empty folder, from a memory card. This is the worker behind "delete save".
+   In: `dev`, the card; `path`. Out: 0 when deleted. 0x8101000D when the entry may not be written. 0x8101005A when a
+   folder is not empty. 0x8101006F on a card error. Other codes from the search.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00185AD0.c func_00185AD0
@@ -33,10 +35,12 @@ int func_00185AD0(int dev, char *path) {
     int cnt;
     int err;
     int cur, cl;
+    /* Step 1. Check the name and find the entry. */
     err = func_00183D48(dev, path, full);
     if (err) return err;
     err = _sceMcFatSearchFile(dev, full, &st, &parent, &index);
     if (err != 0x81010011) return err;
+    /* Step 2. An entry that may not be written cannot be deleted. A folder must be empty. */
     if (!(st.mode & 2)) return 0x8101000D;
     if (st.mode & 0x20) {
         Libc_Strcpy__as_strcpy(tmp, full);
@@ -45,10 +49,12 @@ int func_00185AD0(int dev, char *path) {
         if (err) return err;
         if (cnt > 0) return 0x8101005A;
     }
+    /* Step 3. Mark the entry as unused in its folder and write that out. */
     st.mode ^= 0x8000;
     err = _SetEntryByPos(dev, &st, parent, index);
     if (err) return err;
     if (!flush_libmc2_cluster_cache(dev)) goto fail;
+    /* Step 4. Free the file's blocks: walk its chain, clearing the "in use" bit of each block, until the chain's end. */
     { int first = st.cl;
     if (first == -1) return 0;
     cl = first; }
@@ -63,6 +69,7 @@ int func_00185AD0(int dev, char *path) {
         if (cl == -1) break;
         cl &= 0x7FFFFFFF;
     }
+    /* Step 5. Write the table and the data held in memory back to the card. */
     if (!_sceMcFatFlushFatCache(dev)) goto fail;
     if (!flush_libmc2_cluster_cache(dev)) {
 fail:

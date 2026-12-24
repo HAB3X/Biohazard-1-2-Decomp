@@ -9,7 +9,9 @@
 
 void func_00104338(sceDmaChan *chan);
 
-/* With mode 1, tells whether the channel still runs; otherwise waits for it and returns 0. timeout is not used.
+/* Waits for a fast memory copy (DMA) on a channel to end, or checks whether it has. The body is Sony's sceDmaSync. In:
+   `chan`, the channel; `mode`, 1 to check, anything else to wait; `timeout` is not used. Out: when checking, 1 while
+   it still runs; otherwise 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_001049E0.gcc.c func_00104A60

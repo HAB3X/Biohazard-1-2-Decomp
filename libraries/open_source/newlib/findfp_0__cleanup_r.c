@@ -11,7 +11,7 @@
 #include "cri/string_2.h"
 #include "libc/newlib_mallocr.h"
 
-/* Writes out everything the C library's files are still holding, for one library state.
+/* Writes out everything the C library's files are still holding, for one working record of the library.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c _cleanup_r

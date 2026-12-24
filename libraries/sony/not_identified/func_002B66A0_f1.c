@@ -11,7 +11,10 @@ extern char *D_00267F40;
 extern char D_00223440[];
 char *strchr(const char *s, int c);
 
-/* The library's own strtok: returns the next part of a path; a part in double quotes keeps its separators.
+/* Cuts a path into its parts at the separator characters, one part per call. A part inside double quotes is kept
+   whole. The card library brings its own so that it does not disturb the game's use of the C library's version. In:
+   `str`, the text on the first call and 0 after that; `delim`, the separators. Out: the next part, or 0 when there are
+   no more.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B66A0.c _strtok

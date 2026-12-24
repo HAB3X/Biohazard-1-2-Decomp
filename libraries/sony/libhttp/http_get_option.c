@@ -38,9 +38,8 @@
         break; \
     }
 
-/* Reads one setting of a web connection: the browser name it sends, the method, the address, the proxy, the headers,
-   the timeouts and so on. In: `conn`; `option`, which setting; then where to put its value or values. Out: 0, or -1
-   for an unknown setting.
+/* Reads one setting of a web connection. In: `conn`; `option`, which setting; then where to put its value or values.
+   Out: 0, or -1 for a setting it does not know.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPGetOption(struct sceHTTPClient *conn, int option, ...) {
@@ -48,6 +47,10 @@ int sceHTTPGetOption(struct sceHTTPClient *conn, int option, ...) {
     int ret;
 
     va_start(ap, option);
+    /* One case for each setting: the browser name sent, the protocol version, the method, the address, the proxy, the
+       extra headers, the body to send, the three time limits, whether requests and opens wait, the game's functions
+       for "finished", "data arrived", "opened" and "progress", the helper jobs' size and priority, the SSL switches,
+       the keep-alive values, the block size, and where received data is written. */
     switch (option) {
     case SCE_HTTP_OPT_USER_AGENT:
         GET1(char *, conn->user_agent)

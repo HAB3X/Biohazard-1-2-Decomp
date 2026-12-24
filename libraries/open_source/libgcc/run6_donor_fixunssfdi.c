@@ -12,7 +12,8 @@ typedef double DFtype;
 #define WORD_SIZE (sizeof(int) * 8)
 #define HIGH_WORD_COEFF (((UDItype)1) << WORD_SIZE)
 
-/* Converts a float to an unsigned 64-bit integer through double, one 32-bit half at a time; negatives give 0.
+/* Turns a single-precision decimal number into an unsigned 64-bit whole number, by way of a double. A negative number
+   gives 0.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc.c __fixunssfdi
@@ -24,9 +25,11 @@ UDItype __fixunssfdi(SFtype original_a) {
     if (a < 0) {
         return 0;
     }
+    /* Step 1. The high half: divide by 2 to the power 32 and take the whole part. */
     b = (a / HIGH_WORD_COEFF);
     v = (USItype)b;
     v <<= WORD_SIZE;
+    /* Step 2. Take the high half's value off; what is left is the low half, which may come out slightly negative. */
     a -= (DFtype)v;
     if (a < 0) {
         v -= (USItype)(-a);

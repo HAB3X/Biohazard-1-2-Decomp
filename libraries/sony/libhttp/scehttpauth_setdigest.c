@@ -61,8 +61,11 @@ extern char D_0071A928[];
 
 extern char D_0071A938[];
 
-/* Adds a "digest" login to a request: it works out the answer from the user name, password and the server's one-time
-   value, and writes the Authorization header that carries it. Out: 0, or -1 on missing details or no memory.
+/* Adds a "digest" login to a request. It works out the answer from the user name, the password and the server's
+   one-time value, and writes it with the other details into an Authorization header. The password itself is never
+   sent.
+   In: `conn`; `au`, the login details; `proxy`, non-zero when the login is for a proxy. Out: 0, or -1 when a detail is
+   missing or memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetDigestAuth
@@ -77,6 +80,7 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
     char resp[33];
     char ncbuf[9];
 
+    /* Step 1. The name, realm, password, one-time value and address must be there, and the two choices in range. */
     if (au->username == 0 || au->realm == 0 || au->password == 0 || au->nonce == 0 || au->uri == 0) {
         HTTP_SET_ERR(conn, SCE_HTTP_ERR_INVALID);
         return -1;
@@ -86,6 +90,7 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
         return -1;
     }
 
+    /* Step 2. Start the header text: Digest username, realm, nonce, uri. */
     str = sceHTTPLibVStrcat(0, D_0071A898 /* "Digest username=\"" */, au->username, D_0071A8B0 /* "\"," */,
                             D_0071A8B8 /* " realm=\"" */, au->realm, D_0071A8B0 /* "\"," */,
                             D_0071A8C8 /* " nonce=\"" */, au->nonce, D_0071A8B0 /* "\"," */, D_0071A8D8 /* " uri=\"" */,
@@ -95,6 +100,8 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
         return -1;
     }
 
+    /* Step 3. Add each optional detail that is set: the algorithm, the form of protection, the request count as eight
+       hexadecimal digits, the client's one-time value, and the server's value to send back unchanged. */
     if (au->algorithm != 0) {
         tmp = sceHTTPLibVStrcat(str, D_0071A8E0 /* " algorithm=" */, digestAlg[au->algorithm - 1], D_0071A8F0 /* "," */,
                                 0);
@@ -139,6 +146,8 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
         str = tmp;
     }
 
+    /* Step 4. Work out the answer: the password half, the body's fingerprint when the form vouches for the body, then
+       the final fingerprint. */
     digest_ha1(au, ha1);
     if (au->qop == 2) {
         http_md5_hex(au->entity, au->entity_len, ha2);
@@ -148,6 +157,7 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
         goto freeret;
     }
     resp[32] = 0;
+    /* Step 5. Add the answer, and add the header to the request under the name for a server or for a proxy. */
     tmp = sceHTTPLibVStrcat(str, D_0071A928 /* " response=\"" */, resp, D_0071A938 /* "\"" */, 0);
     if (tmp == 0) {
         HTTP_SET_ERR(conn, SCE_HTTP_ERR_NOMEM);
@@ -165,6 +175,7 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
     }
     conn->headers = sceHTTPLibCatHeaderList(conn->headers, hdr);
     return 0;
+/* A failure frees the text built so far. */
 freeret:
     if (str != 0) {
         xfree(str);

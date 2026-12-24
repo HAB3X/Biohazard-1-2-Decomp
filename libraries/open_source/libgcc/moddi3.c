@@ -31,7 +31,7 @@ const unsigned char __clz_tab[256] = {
 
 
 /* Gives the remainder when one signed 64-bit whole number is divided by another; the remainder takes the sign of the
-   first.
+   first. The compiler calls it for `%` on signed 64-bit numbers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/moddi3.c __moddi3
@@ -43,12 +43,14 @@ long long __moddi3(long long u, long long v) {
     uu.ll = u;
     vv.ll = v;
 
+    /* Make both numbers positive, remembering whether the first was negative. */
     if (uu.s.high < 0)
         c = ~c,
         uu.ll = __negdi2(uu.ll);
     if (vv.s.high < 0)
         vv.ll = __negdi2(vv.ll);
 
+    /* Divide, keeping only the remainder, and put the sign back. */
     (void) __udivmoddi4(uu.ll, vv.ll, (UDWtype *) &w);
     if (c)
         w = __negdi2(w);

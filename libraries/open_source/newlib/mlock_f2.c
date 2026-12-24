@@ -15,7 +15,8 @@ extern int __sce_sema_id;
 extern int lock_owner;
 extern int lock_count;
 
-/* Takes the heap's lock; the thread that holds it can take it again.
+/* Takes the lock on the C library's memory pool, so two jobs cannot change it at once. The job that already holds it
+   may take it again; the lock counts how many times.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_lock
@@ -31,7 +32,8 @@ void __malloc_lock(struct _reent *ptr) {
 	}
 }
 
-/* Gives the heap's lock back when every __malloc_lock has had its __malloc_unlock.
+/* Lets go of the lock on the C library's memory pool. The lock is free again once the job has let go as many times as
+   it took it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_unlock

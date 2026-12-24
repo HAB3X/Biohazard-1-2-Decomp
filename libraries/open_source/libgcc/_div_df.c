@@ -22,8 +22,8 @@ extern void sdfUnpackDouble(const double *value, fp_number_type_df *parts);
 extern f64 __pack_df(const fp_number_type_df *parts);
 extern const fp_number_type_df libgccDfInvalidResult;
 
-/* Says whether an unpacked decimal number is "not a number" (the result of a sum with no answer, such as 0 divided
-   by 0).
+/* Says whether an unpacked decimal number is "not a number": the result of a sum with no answer, such as 0 divided by
+   0.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsNaN(const fp_number_type_df *number) {
@@ -44,9 +44,9 @@ static inline s32 dfIsInfinity(const fp_number_type_df *number) {
     return number->class == 4;
 }
 
-/* Divides one unpacked double-precision number by another, bit by bit, as long division. It handles the special
-   cases first (not-a-number, zero, infinity). The PS2's processor only does single-precision decimals in hardware,
-   so the compiler's helper library does doubles in software like this.
+/* Divides one unpacked double-precision number by another, a bit at a time, as in long division on paper. ("Unpacked":
+   split into its sign, its digits and its exponent, the power of two the digits are scaled by.) In: `numerator`,
+   `denominator`. Out: the answer, held in `numerator`, or a fixed "not a number" value.
    Games: Both games.
    Versions: Japanese. */
 static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerator,
@@ -56,6 +56,8 @@ static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerato
     u64 quotient;
     u64 bit;
 
+    /* Step 1. Special cases. A "not a number" on either side is the answer. Infinity by infinity and zero by zero have
+       no answer. Anything by infinity is zero; anything by zero is infinity. */
     if (dfIsNaN(numerator)) return numerator;
     if (dfIsNaN(denominator)) return denominator;
     numerator->sign ^= denominator->sign;
@@ -72,13 +74,17 @@ static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerato
         numerator->class = 4;
         return numerator;
     }
+    /* Step 2. Dividing subtracts the exponents. */
     numerator->normal_exp -= denominator->normal_exp;
     remainder = (u64)numerator->fraction;
     divisor = (u64)denominator->fraction;
+    /* Step 3. Make sure the top digits are not smaller than the bottom ones, by doubling them once if needed. */
     if (remainder < divisor) {
         numerator->normal_exp--;
         remainder <<= 1;
     }
+    /* Step 4. Long division: for each of 61 bits from the top, if the divisor fits into what is left, take it off and
+       set that bit of the answer; then double what is left. */
     bit = 1ULL << 60;
     quotient = 0;
     while (bit != 0) {
@@ -96,8 +102,8 @@ static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerato
     return numerator;
 }
 
-/* Divides two double-precision decimal numbers in software: unpacks both, divides the parts, and packs the answer.
-   The compiler calls it wherever the code divides doubles.
+/* Divides two double-precision decimal numbers in software: unpacks both, divides the parts, and packs the answer. The
+   console's processor has no circuitry for doubles, so the compiler calls this wherever the code divides them.
    Games: Both games.
    Versions: Japanese. */
 // src: RAIDOU src/shared/sdk/libgcc/_div_df.c dpdiv

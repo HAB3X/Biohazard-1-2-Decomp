@@ -15,7 +15,9 @@ extern char empty_locale[];
 extern struct lconv lconv;
 
 
-/* Sets the language rules the C library follows. Only the plain "C" rules exist here; asking for any other fails.
+/* Sets the language rules the C library follows (the worker behind setlocale). Only the plain "C" rules exist here.
+   In: `ptr`, the library's working record; `category`; `locale`, the rules' name, or 0 to just ask. Out: "C", or 0
+   when other rules are asked for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/locale.c _setlocale_r
@@ -31,7 +33,7 @@ char *_setlocale_r(struct _reent *ptr, int category, const char *locale) {
 }
 
 
-/* Gives the C library's number-formatting rules (decimal point and so on).
+/* Gives the C library's number-formatting rules: the decimal point and so on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/locale.c _localeconv_r

@@ -20,8 +20,8 @@ extern s32 _impure_ptr;
 // src: SOCOM2 src/auto/main/001915C8.c calloc
 s32 calloc(s32 arg0, s32 arg1) __asm__("realloc");
 
-/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros. Out: the block, or 0 when there is
-   no memory.
+/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc). The memory
+   pool is locked for the duration, so two jobs cannot change it at once. Out: the block, or 0 when there is no memory.
    Games: File 2 only.
    Versions: Japanese. */
 s32 calloc(s32 arg0, s32 arg1)  {

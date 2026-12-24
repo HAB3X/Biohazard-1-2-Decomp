@@ -15,8 +15,9 @@
 #define DMA_CHCR_CHAIN_START 0x105
 #define MAX_TRANSFER_BYTES 0xFFF40
 
-/* Feeds a stretch of packed movie data to the IPU (the movie chip). The data is cut into pieces the copier can take,
-   a list of the pieces is written, and the DMA copy is started. In: `dec`, the decoder; `data`, `size`, the data.
+/* Feeds a stretch of packed movie data to the movie chip. The data is cut into pieces the copier can take, a short
+   list of the pieces is written, and one fast copy that follows the list is started. In: `dec`, the decoder; `data`,
+   `size`, the data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/sendipu.c _sendDataToIPU
@@ -25,6 +26,7 @@ void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
     unsigned long long *first = tag;
     int intr;
 
+    /* Step 1. Write one list entry for each piece: where it is and how long. The last entry is marked as the end. */
     while (size > 0) {
         int chunk = size < MAX_TRANSFER_BYTES ? size : MAX_TRANSFER_BYTES;
         unsigned long long addr = (unsigned int)data & 0x0FFFFFFF;
@@ -39,6 +41,7 @@ void _sendDataToIPU(_sceMpegDecoder *dec, unsigned char *data, int size)  {
         data += chunk;
         tag += 2;
     }
+    /* Step 2. Empty the processor's fast copy of memory, then point the copier at the list and start it. */
     FlushCache(0);
     intr = DIntr();
     D4_TADR = (unsigned int)first & 0x0FFFFFFF;

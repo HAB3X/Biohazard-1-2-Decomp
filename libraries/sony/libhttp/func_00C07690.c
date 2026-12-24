@@ -13,8 +13,8 @@ extern void *xcalloc(u32 count, u32 size);
 
 extern char *sceHTTPLibStrsave(const char *s);
 
-/* Makes a full, separate copy of a web address that has been split into its parts (scheme, host, port, path and so
-   on). In: `src`, the address. Out: the copy, or 0 when there is no memory or nothing to copy.
+/* Makes a full, separate copy of a web address that has been split into its parts (scheme, host, path and so on). In:
+   `src`, the address. Out: the copy, or 0 when there is no memory or nothing to copy.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C07690.c func_00C07690
@@ -23,10 +23,12 @@ HttpAddress *sceHTTPCloneURI(const HttpAddress *src) {
     if (!src) {
         return 0;
     }
+    /* Get memory for the copy. */
     dst = xcalloc(1, sizeof(*dst));
     if (!dst) {
         return 0;
     }
+    /* Copy each text part. A part that could not be copied (out of memory) undoes the whole copy. */
     dst->component[0] = sceHTTPLibStrsave(src->component[0]);
     if (!dst->component[0] && src->component[0]) {
         goto failed;

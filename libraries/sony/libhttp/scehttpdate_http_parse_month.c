@@ -9,7 +9,8 @@
 #include <string.h>
 #include "http/scehttp_2.h"
 
-/* Returns 1..12 for an abbreviated month name, -1 if none.
+/* Turns a month's three-letter English name ("Jan", "Feb" ...) into its number. Out: 1 to 12, or -1 when it is not a
+   month's name.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_month

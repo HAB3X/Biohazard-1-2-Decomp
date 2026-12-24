@@ -9,7 +9,8 @@ typedef struct { int v; int pad[6]; } EC2A8;
 extern EC2A8 D_0026DDDC[];
 extern void _sceMcCoreReadPage2(int i, int a, int b, int c, int v);
 
-/* Reads pages, with the last of the card's four geometry words as _sceMcCoreReadPage2's fifth argument.
+/* Reads pages from a card, passing along the option number kept in the card connection's record. In: the card
+   connection, where to put the data, the first page, how many.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00187E68.c func_00187E68

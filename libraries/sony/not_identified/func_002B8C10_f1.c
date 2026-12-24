@@ -31,8 +31,11 @@ extern int _sceMcFatGetFreeClust(int,int*);
 extern int _GetEntryByPos(int,MCEnt*,int,int);
 extern int _SetEntryByPos(int,MCEnt*,int,int);
 
-/* Puts an entry into the first unused place among a directory's skip entries, or after them, where it raises the
-   directory's entry count. Returns the place, or -1.
+/* Puts a new entry into a folder on a memory card. It takes the first unused place; when the folder's blocks are all
+   full it adds a block to the folder. When the folder grows, it adds one to the entry count kept in the folder's own
+   record.
+   In: `dev`, the card; `entry`, the new entry; `cl`, the folder's first block; `skip`, how many entries the folder
+   has; `err`, where to put an error code. Out: the place the entry went to, or -1 with `err` set.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry
@@ -47,6 +50,9 @@ int _CreateEntry(int dev, MCEnt *entry, int cl, int skip, int *err) {
     int pcl;
     MCEnt *p;
     parent.cl = -1;
+    /* Go through the folder block by block; a block holds two entries. The folder's "." entry is remembered as it goes
+       past: it says where the folder's own record is. An unused place, or the first place past the last entry, takes
+       the new entry. */
     for (;;) {
         if (!func_002BB2D0(dev,D_00269180,cl,1)) { *err=0x8101006f; return -1; }
         for (i=0,p=D_00269180;i<2;i++,p++,count++) {

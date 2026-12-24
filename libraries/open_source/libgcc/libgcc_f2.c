@@ -44,8 +44,9 @@ typedef struct fp_number_type_df {
 
 void sdfUnpackDouble(const double *x, fp_number_type_df *u) __asm__("__unpack_d");
 
-/* Splits a float into class, sign, exponent and fraction, as the PS2's FPU sees it: a denormal is zero, and there
-   is no infinity or NaN.
+/* Splits a stored single-precision number into its parts (class, sign, exponent, digits) for the software maths. As on
+   the console's own number circuitry, a stored exponent of 0 counts as zero, and there is no infinity or "not a
+   number". In: `input`, the stored number; `number`, the parts.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libgcc.c sdfUnpackFloat
@@ -67,7 +68,8 @@ void sdfUnpackFloat(const void *input, fp_number_type *number)  {
     number->fraction = (fraction << 7) | 0x40000000;
 }
 
-/* Splits a double into class, sign, exponent and fraction for the software double functions; a denormal is zero.
+/* Splits a stored double-precision number into its parts for the software double routines. In: `x`, the stored number;
+   `u`, the parts.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libgcc.c sdfUnpackDouble
@@ -80,8 +82,10 @@ void sdfUnpackDouble(const double *x, fp_number_type_df *u)  {
     exponent = input.fields.exponent;
     fraction = input.fields.fraction;
     u->sign = input.fields.sign;
+    /* A stored exponent of 0 counts as zero. */
     if (exponent == 0) {
         u->class = 2;
+    /* The highest exponent marks infinity (no digits) or "not a number" (some digits). */
     } else if (exponent == 0x7FF) {
         u->normal_exp = 0x3FF;
         if (fraction == 0) {
@@ -95,6 +99,7 @@ void sdfUnpackDouble(const double *x, fp_number_type_df *u)  {
             }
             u->fraction = fraction;
         }
+    /* Otherwise take the fixed amount off the exponent, and put back the leading 1 that the stored form leaves out. */
     } else {
         fraction = (fraction << 8) | ((u64)1 << 60);
         u->normal_exp = exponent - 0x3FF;

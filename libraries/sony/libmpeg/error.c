@@ -13,7 +13,7 @@
 
 extern char D_0021FDB8[];
 
-/* Prints a movie decoding error to the debug console, with "[MPEG ERROR]" in front. The player never sees it.
+/* Prints a movie decoding error for developers, with "[MPEG ERROR]" in front. A player never sees it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _ErrMessage
@@ -22,8 +22,8 @@ void _ErrMessage(char *message) {
 }
 
 
-/* Reports a movie decoding error whose message has one number in it. In: `dec`, the decoder; `format`, the message
-   with a place for the number; `value`, the number.
+/* Reports a movie decoding error whose message has one number in it. In: `dec`, the decoder; the message with a place
+   for the number; the number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError1
@@ -35,7 +35,8 @@ void _sceMpegError1(_sceMpegDecoder *dec, char *format, int value) {
 }
 
 
-/* An error goes to the stream's error callback when one is registered, else to the console.
+/* Reports a movie decoding error. If the game registered a function for errors, the message goes there; otherwise it
+   is printed for developers. In: `dec`, the decoder; `message`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError

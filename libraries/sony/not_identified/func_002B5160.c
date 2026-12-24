@@ -17,8 +17,13 @@ extern void func_002BC7E8(void);
    when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
+/* Starts the job of wiping a memory card's formatting (job 4) and returns at once. In: `a`, the card connection. Out:
+   0 when started; error codes as func_002B50E0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5160.c func_002B5160
 int func_002B5160(int a) {
+    /* The three checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

@@ -26,14 +26,18 @@ s32 func_00183EA0();
 s32 func_00185048();
 s32 func_00186A30();
 
-/* The memory card library's worker thread. It sleeps until a card job is asked for, then does the job by its number
-   (get info, read, write, list a folder, make a folder, delete and so on), stores the result, and goes back to
-   sleep. Running the jobs here is what lets the game keep drawing while the card is busy. It does not return.
+/* The whole life of the memory card library's worker job (File 2's copy). It sleeps until the game asks for a card
+   job, does it, stores the result and goes back to sleep. Doing the slow card work here is what lets the game keep
+   drawing during a save or load. It never returns.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00181B18(void) {
     for (;;) {
+        /* Step 1. Sleep until a job is asked for. */
         WaitSema(D_0026B1A0[1]);
+        /* Step 2. Do the job by its number. 2: look at the card. 3: format. 4: wipe the formatting. 5: read a file. 6:
+           write a file. 7 and 11: create a file or a folder. 8: delete. 9: rename. 10: list a folder. 12: change
+           folder. 13: change a file's mode bits. 14, 15: two further jobs that take a name. 16 to 24 do nothing. */
         switch (D_0026AC80.unk4) {
         case 2:
             D_0026AC80.unk8 = func_001831D8(D_0026AC80.unk0, D_0026AC80.unkC);
@@ -91,9 +95,11 @@ void func_00181B18(void) {
         case 24:
             break;
         }
+        /* Step 3. Turn the inner "a folder on the way is missing" code into the plain "not found" code. */
         if (D_0026AC80.unk8 == 0x81019FFF) {
             D_0026AC80.unk8 = 0x81010002;
         }
+        /* Step 4. Free the "done" lock, which lets the asker collect the result. */
         SignalSema(D_0026B1A0[2]);
     }
 }

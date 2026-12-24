@@ -9,7 +9,9 @@
 
 void func_001043A8(sceDmaChan *chan, unsigned int addr, int timeout);
 
-/* With mode 1, tells whether the channel is still below addr; otherwise waits until it is there and returns 0.
+/* Waits until a fast memory copy (DMA) has moved past an address, or checks whether it has. The body is Sony's
+   sceDmaWatch. In: `chan`, the channel; `addr`; `mode`, 1 to check, anything else to wait; `timeout`, how many looks
+   before giving up. Out: when checking, 1 while the copy is still before the address; otherwise 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_001049E0.gcc_o1.c func_00104A98

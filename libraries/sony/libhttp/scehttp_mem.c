@@ -35,11 +35,16 @@ extern void (*sceHTTPLibFreeFunction)(void *);
  * hooks and the caller address saved by the trampolines.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Gets memory for `n` items of `size` bytes each, filled with zeros, through the function the game gave the web
+   library or the C library's own. Out: the memory, or 0 when none is left or the total size is too big to count.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c xcalloc
 void *xcalloc(size_t n, size_t size) {
     size_t total = size * n;
     void *p;
 
+    /* Only when either number is large, check that multiplying them did not overflow. */
     if ((size | n) > 0xffff) {
         if (n == 0) {
             return 0;
@@ -48,6 +53,7 @@ void *xcalloc(size_t n, size_t size) {
             return 0;
         }
     }
+    /* The game's function gives memory that is not cleared, so clear it here. */
     if (sceHTTPLibMallocFunction) {
         p = (*sceHTTPLibMallocFunction)(total);
         if (p) {
@@ -112,7 +118,9 @@ int SignalSema(int id);
 
 int pool_free(void *p);
 
-/* Sets up the pool in the memory at mem; returns 0, or -1 if too small.
+/* Sets up the web library's own memory pool in a block of memory the game hands over. The block is cut into pages of
+   4,096 bytes. The first pages hold a table with one 16-byte entry for each page; the rest are handed out.
+   In: `mem`, `size`, the block. Out: 0, or -1 when the block is too small.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c pool_init
@@ -121,6 +129,7 @@ int pool_init(unsigned int mem, int size) {
     int pad, pages, i, usable;
     struct SemaParam sema;
 
+    /* Step 1. Start on a page boundary and count the whole pages. Set aside enough of them for the table. */
     aligned = (char *)((mem + 4095) & ~4095);
     pad = aligned - (char *)mem;
     pages = (size - pad) >> 12;
@@ -129,18 +138,22 @@ int pool_init(unsigned int mem, int size) {
     if (usable <= 0) {
         return -1;
     }
+    /* Step 2. Note where the pages to hand out start and how many there are. Clear the table. */
     pool_data = aligned + i * 4096;
     pool_npages = usable;
     pool_table = (struct PoolEntry *)aligned;
     memset(aligned, 0, pages * 16);
+    /* Step 3. To begin with there is one free run: all the pages. */
     pool_head = 0;
     pool_table->type = 2;
     pool_table->next = -1;
     pool_table->count = pool_npages;
     pool_table->prev = -1;
+    /* Step 4. The lists of part-used pages, one for each small size, start empty. */
     for (i = 4; i < 12; i++) {
         pool_free_list[i - 4] = -1;
     }
+    /* Step 5. Note the free total and its lowest point, and make the pool's lock. */
     sema.option = (unsigned int)D_0071A988;
     sema.initCount = 1;
     pool_avail = pool_npages << 12;
@@ -156,8 +169,8 @@ void *pool_realloc(void *p, size_t size);
 
 int pool_free(void *p);
 
-/* Makes the library allocate from the pool at `pool` (no-op if pool is 0).
- * Returns 0, or -1 if the area is too small.
+/* Makes the web library take its memory from a block the game hands over, managed by the library's own pool. In:
+   `pool`, `size`, the block (0 leaves things as they are). Out: 0, or -1 when the block is too small.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c sceHTTPInitMemory
@@ -174,8 +187,10 @@ int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
     return 0;
 }
 
-/* Returns a piece of the smallest fitting size class, or a run of whole pages for sizes over 2048; 0 if none is
-   free.
+/* Hands out memory from the web library's pool. A request over 2,048 bytes gets a run of whole pages. A smaller one
+   gets a piece of a page that has been cut into equal pieces of that size (16, 32, 64 ... 2,048 bytes).
+   In: `size`. Out: the memory, or 0 when nothing fits.
+   Step map: 1 lock; 2 a large request; 3 a small request; 4 count and unlock.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c pool_malloc
@@ -185,15 +200,19 @@ void *pool_malloc(size_t size) {
     unsigned int i, j;
     int k, shift;
 
+    /* Step 1. No free pages at all: fail. Otherwise take the pool's lock. */
     if (pool_head == -1) {
         return 0;
     }
     WaitSema(pool_lock);
+    /* Step 2. Large. Round up to whole pages and walk the free runs. */
     if (size > 2048) {
         k = (size + 4095) >> 12;
         size = k << 12;
         for (i = pool_head; i != -1; i = pool_table[i].next) {
             j = pool_table[i].count;
+            /* A longer run: take the pages from its end, shorten it, and mark its new last page with where the run
+               starts. */
             if (k < j) {
                 int n = i + j - k;
 
@@ -205,6 +224,7 @@ void *pool_malloc(size_t size) {
                 *(int *)(pool_data + ((n - 1) << 12)) = i;
                 break;
             }
+            /* A run of exactly the right length: take it all and unlink it from the list of free runs. */
             if (j == k) {
                 ret = pool_data + (i << 12);
                 pool_table[i].type = 1;
@@ -222,16 +242,21 @@ void *pool_malloc(size_t size) {
                 break;
             }
         }
+        /* No run fits: fail. */
         if (i == -1) {
             goto fail;
         }
+        /* Mark the last page handed out as in use. */
         j = ((unsigned int)(ret - pool_data) >> 12) + k - 1;
         pool_table[j].type = 1;
     } else {
+        /* Step 3. Small. Round the size up to a power of two. */
         for (shift = 4; shift < 12 && (1 << shift) < size; shift++) {
         }
         size = 1 << shift;
         k = pool_free_list[shift - 4];
+        /* A page already cut into this size has a free piece: take its first, and move the page off the list when that
+           was its last. */
         if (k != -1) {
             ret = pool_data + (k << 12) + pool_table[k].prev;
             pool_table[k].prev = *(int *)ret;
@@ -241,6 +266,7 @@ void *pool_malloc(size_t size) {
                 pool_free_list[shift - 4] = pool_table[k].next;
             }
             pool_table[k].count--;
+        /* None: take one page from the first free run (its last page, or the whole run when it is one page long). */
         } else {
             int n;
 
@@ -259,6 +285,7 @@ void *pool_malloc(size_t size) {
                 }
                 pool_head = pool_table[i].next;
             }
+            /* Cut the new page into pieces. The first is handed out; the rest are chained together as free. */
             ret = pool_data + (i << 12);
             pool_table[i].type = shift;
             pool_table[i].prev = size;
@@ -274,6 +301,7 @@ void *pool_malloc(size_t size) {
             ((int *)(ret + size))[1] = -1;
         }
     }
+    /* Step 4. Lower the free total, note a new lowest point, unlock. */
     pool_avail -= size;
     if (pool_avail < pool_low) {
         pool_low = pool_avail;
@@ -286,7 +314,9 @@ fail:
     return 0;
 }
 
-/* Grows by allocate-copy-free; a block that is big enough is kept.
+/* Changes the size of a block from the web library's pool. A block already big enough is kept as it is; otherwise a
+   new block is got, the contents copied and the old block freed. In: `p`, the block (0 just gets a new one); `size` (0
+   just frees it). Out: the block, or 0 on failure or when `p` is not a block in use.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c pool_realloc
@@ -302,6 +332,7 @@ void *pool_realloc(void *p, size_t size) {
         pool_free(p);
         return 0;
     }
+    /* Find the block's page and check it is in use. */
     page = (unsigned int)((char *)p - pool_data) >> 12;
     if (page >= pool_npages) {
         return 0;
@@ -312,6 +343,7 @@ void *pool_realloc(void *p, size_t size) {
     if (pool_table[page].type == 0) {
         return 0;
     }
+    /* The block's present size: its run of pages, or its page's piece size. */
     WaitSema(pool_lock);
     if (pool_table[page].type == 1) {
         old = pool_table[page].count << 12;
@@ -331,9 +363,10 @@ void *pool_realloc(void *p, size_t size) {
 }
 
 
-/* Gives a piece or a run of pages back to the pool: a piece goes on its page's free list, and a page whose pieces
-   are all free becomes a free page again; free pages join the free runs before and after them. Returns 0, or -1 if
-   p is not an allocated block of the pool.
+/* Gives a block back to the web library's pool. A small piece goes back on its page's chain of free pieces; when every
+   piece of a page is free, the page itself becomes free. A free page or run of pages is joined to free neighbours on
+   either side, so large runs form again.
+   In: `p`, the block. Out: 0, or -1 when `p` is not a block in use.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c pool_free
@@ -343,6 +376,7 @@ int pool_free(void *p) {
     char *page;
     int shift, old, off, merged, count, cnt;
 
+    /* Step 1. Find the block's page and check it is in use. Take the lock. */
     i = (unsigned int)((char *)p - pool_data) >> 12;
     if (i >= pool_npages) {
         return -1;
@@ -355,6 +389,8 @@ int pool_free(void *p) {
     }
     WaitSema(pool_lock);
     shift = pool_table[i].type;
+    /* Step 2. A small piece: put it at the head of its page's chain. A page that had no free piece goes back on the
+       list for its size. */
     if (shift != 1) {
         size = 1 << shift;
         page = pool_data + (i << 12);
@@ -370,6 +406,7 @@ int pool_free(void *p) {
         }
         ((struct PoolChunk *)(page + off))->next = old;
         ((struct PoolChunk *)(page + off))->prev = -1;
+        /* Every piece of the page is now free: take the page off that list and treat it as one free page. */
         if ((pool_table[i].count << shift) == 4096) {
             link = pool_table[i].next;
             if (i == pool_free_list[shift - 4]) {
@@ -388,9 +425,12 @@ int pool_free(void *p) {
             pool_table[i].type = 2;
             pool_table[i].count = 1;
         }
+    /* A run of whole pages: mark it free. */
     } else {
         pool_table[i].type = 2;
     }
+    /* Step 3. Join up free pages. If the pages just after are free, absorb that run and take over its place in the
+       list of free runs. */
     if (pool_table[i].type == 2) {
         count = pool_table[i].count;
         if (size == 0) {
@@ -414,6 +454,7 @@ int pool_free(void *p) {
             pool_table[i].count += cnt;
             merged = 1;
         }
+        /* If the page just before is free, that run absorbs this one. Its last page says where it starts. */
         if (i != 0 && (pool_table[i - 1].type == 2 || pool_table[i - 1].type == 0)) {
             head = *(int *)(pool_data + ((i - 1) << 12));
             if (merged) {
@@ -433,9 +474,11 @@ int pool_free(void *p) {
             i = head;
             merged = 1;
         }
+        /* Mark the run's new last page with where the run starts. */
         count = pool_table[i].count;
         pool_table[i + count - 1].type = 2;
         *(int *)(pool_data + ((i + count - 1) << 12)) = i;
+        /* A run that joined nothing goes at the head of the list of free runs. */
         if (!merged) {
             pool_table[i].next = pool_head;
             pool_table[i].prev = -1;
@@ -445,12 +488,14 @@ int pool_free(void *p) {
             pool_head = i;
         }
     }
+    /* Step 4. Raise the free total and unlock. */
     pool_avail += size;
     SignalSema(pool_lock);
     return 0;
 }
 
-/* Reports the pool's free bytes and their lowest value; -1 unless the library allocates from its own pool.
+/* Reports how much of the web library's pool is free now and the least that has ever been free. A developers' aid for
+   sizing the pool. Out: 0, or -1 when the pool is not in use or a place to put an answer is missing.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c sceHTTPGetMemoryStatus
@@ -485,9 +530,8 @@ extern void *raw_free_gp;
 
 extern void *last_mfunc_ra;
 
-/* Asks the game's own function for memory on behalf of the web library. The game's function may live in another part
-   of the program with its own data base register ($gp), so this switches to the game's value for the call and back
-   afterwards. It also notes who asked.
+/* Asks the game's own function for memory on behalf of the web library. The data base register ($gp) is switched to
+   the game's for the call and back afterwards, so the game's function can find its data. In: `size`. Out: the memory.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void *cooked_malloc(size_t size) {
@@ -503,7 +547,7 @@ void *cooked_malloc(size_t size) {
 }
 
 /* Asks the game's own function to resize a block of memory, switching the data base register ($gp) for the call as
-   cooked_malloc does.
+   cooked_malloc does. In: `old`, `size`. Out: the block.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void *cooked_realloc(void *old, size_t size) {
@@ -518,8 +562,8 @@ void *cooked_realloc(void *old, size_t size) {
     return p;
 }
 
-/* Hands a block of memory back through the game's own function, switching the data base register ($gp) for the call
-   as cooked_malloc does.
+/* Hands a block of memory back through the game's own function, switching the data base register ($gp) for the call as
+   cooked_malloc does. In: `old`, the block.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void *cooked_free(void *old) {
@@ -534,7 +578,8 @@ void *cooked_free(void *old) {
     return p;
 }
 
-/* Tells the web library to get its memory from the game's function. In: `fn`, the function.
+/* Tells the web library to get its memory from the game's function. The caller's data base register is saved for the
+   calls. In: `fn`, the function.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void sceHTTPSetMallocFunction(void *(*fn)(size_t)) {

@@ -23,7 +23,8 @@ extern void WaitSema(int);
 // src: SYPHON src/lib/libc/libc_1261B0.c Newlib_MallocLock
 void Newlib_MallocLock(void) __asm__("__malloc_lock");
 
-/* Takes the lock on the heap, so two threads cannot change it at once. The same thread may take it more than once.
+/* Takes the lock on the C library's memory pool, so two jobs cannot change it at once. The job that already holds it
+   may take it again; the lock counts how many times.
    Games: Both games.
    Versions: Japanese. */
 void Newlib_MallocLock(void)  {
@@ -46,7 +47,8 @@ extern void SignalSema(int);
 // src: SYPHON src/lib/libc/libc_1261B0.c Newlib_MallocUnlock
 void Newlib_MallocUnlock(void) __asm__("__malloc_unlock");
 
-/* Lets go of the lock on the heap; it is freed when the thread has let go as many times as it took it.
+/* Lets go of the lock on the C library's memory pool. The lock is free again once the job has let go as many times as
+   it took it.
    Games: Both games.
    Versions: Japanese. */
 void Newlib_MallocUnlock(void)  {

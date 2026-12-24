@@ -16,7 +16,8 @@
 struct _glue *__sfmoreglue(struct _reent *d, int n);
 
 /* Finds a free open-file record for the C library, making another batch when all are taken, and sets it to its
-   starting state.
+   starting state. fopen calls it. In: `d`, the library's working record. Out: the record, or 0 with "out of memory"
+   noted.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c __sfp
@@ -25,8 +26,10 @@ FILE *__sfp(struct _reent *d)  {
     int n;
     struct _glue *g;
 
+    /* Step 1. Set the file system up on first use. */
     if (!d->__sdidinit)
         __sinit(d);
+    /* Step 2. Walk the batches for a record that is not in use. At the end, add a batch. */
     for (g = &d->__sglue;; g = g->_next) {
         for (fp = g->_iobs, n = g->_niobs; --n >= 0; fp++)
             if (fp->_flags == 0)
@@ -38,6 +41,7 @@ FILE *__sfp(struct _reent *d)  {
     return NULL;
 
 found:
+    /* Step 3. Mark the record taken and empty every field. */
     fp->_flags = 1;
     fp->_p = NULL;
     fp->_w = 0;

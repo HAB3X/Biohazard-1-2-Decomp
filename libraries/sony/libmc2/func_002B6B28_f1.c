@@ -9,7 +9,9 @@ typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0
 extern MC2Cache D_00268048[];
 extern int scale_libmc2_cluster_write_to_pages(int, void *, int, int);
 
-/* Writes the cached FAT cluster back when it has changed; returns 0 when the write fails.
+/* Writes back to the card the piece of the card's "which block follows which" table that is held in memory, if it was
+   changed. (A card stores a file as a chain of blocks, called clusters; this table records each chain.) In: `idx`, the
+   card. Out: 1 when written or nothing needed writing, 0 when the write failed.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6B28.c _sceMcFatFlushFatCache

@@ -14,7 +14,8 @@ int eofread(void *cookie, char *buf, int len);
 int eofread(void *cookie, char *buf, int len);
 
 
-/* Reads values out of a text according to a format: the reverse of sprintf.
+/* Reads values out of a text following a pattern: the reverse of sprintf (the C library's sscanf). In: `str`, the
+   text; `fmt`, the pattern; then the places to store the values. Out: how many values were stored.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/sscanf.c sscanf
@@ -23,6 +24,8 @@ int sscanf(const char *str, const char *fmt, ...) {
     va_list ap;
     FILE f;
 
+    /* Dress the text up as a file that is open for reading and already holds everything, and let the file reading
+       routine do the work. */
     f._flags = __SRD;
     f._bf._base = f._p = (unsigned char *)str;
     f._bf._size = f._r = strlen(str);

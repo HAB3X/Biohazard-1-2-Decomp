@@ -24,7 +24,9 @@ extern char D_0071A648[];
 
 extern char D_0071A650[];
 
-/* Returns 0..6 for a full weekday name (RFC 850), -1 if none.
+/* Turns a weekday's full English name ("Sunday", "Monday" ...) into a number. Some servers write dates with the full
+   name. In: `str`, `len`, the name and its length. Out: 0 for Sunday to 6 for Saturday, or -1 when it is not a
+   weekday's name.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday_long

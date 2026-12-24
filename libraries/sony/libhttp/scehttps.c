@@ -73,13 +73,16 @@ extern char D_0071AC98[];
 
 extern char D_0071ACA0[];
 
-/* loaded certificates (g_https_ncert entries)
+/* A developers' trace of a secure (SSL) connection being set up. The SSL library calls it at each stage of the opening
+   exchange with the server, and it records one character for each stage. A player never sees any of it.
+   In: `ssl`, the connection; `where`, `ret`, the SSL library's details of the event.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_info_cb
 void ssl_info_cb(SSL *ssl, int where, int ret) {
     int state;
 
+    /* Step 1. Note which version of the protocol is in use: SSL 2, SSL 3 or TLS 1. */
     if (strcmp(SSL_get_version(ssl), D_0071AC90 /* "SSLv2" */) == 0) {
         g_https_sslver = 2;
     } else if (strcmp(SSL_get_version(ssl), D_0071AC98 /* "SSLv3" */) == 0) {
@@ -90,12 +93,14 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
         g_https_sslver = -1;
     }
 
+    /* Step 2. Clear the last message, after a pause at the most detailed trace setting. */
     if (g_https_msg_len > 0 && g_https_trace_level == 3) {
         https_busy_wait();
         memset(g_https_msg, 0, 50);
         g_https_msg_len = 0;
     }
 
+    /* Step 3. Nothing to do when the stage has not changed. */
     state = SSL_state(ssl);
     if (g_https_last_state == state) {
         if (g_https_acc1_len != 0) {
@@ -106,6 +111,9 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
     }
     g_https_last_state = state;
 
+    /* Step 4. Record one character for the new stage. The numbers are the SSL library's stage numbers; the comments
+       give its names for them: the client's greeting, the server's greeting, its certificate, the key exchange, the
+       "finished" messages and so on. */
     switch (state) {
     case 0x1110:
     case 0x1111: /* SSL3_ST_CW_CLNT_HELLO_A/B */
@@ -198,6 +206,7 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
         break;
     }
 
+    /* Step 5. Clear the two trace areas, after a pause at the most detailed setting. */
     if (g_https_acc1_len > 0) {
         if (g_https_trace_level == 3) {
             https_busy_wait();
@@ -222,15 +231,19 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
 
 void https_alert_cb(SSL *ssl, int where, int ret);
 
-/* SSL alert callback: traces each alert with one character (64 + code
-   when sending, 80 + code when receiving) and flushes the trace buffers.
+/* A developers' trace of the warnings and errors ("alerts") on a secure (SSL) connection. The SSL library calls it for
+   every event; only alerts are traced, each as one character.
+   In: `ssl`, the connection; `where`, what kind of event; `ret`, the alert's number.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_alert_cb
 void https_alert_cb(SSL *ssl, int where, int ret) {
+    /* Not an alert: nothing to trace. */
     if (!(where & 0x4000)) {
         return;
     }
+    /* An alert being sent. Each alert number has its own trace character. Two of them (41, "no certificate", and the
+       old protocol's 2) also raise a mark the library checks later. */
     if (where & 8) {
         switch (ret & 0xff) {
         case 0:
@@ -321,6 +334,7 @@ void https_alert_cb(SSL *ssl, int where, int ret) {
             break;
         }
     }
+    /* An alert that was received: the same numbers, with trace characters 16 higher. */
     if (where & 4) {
         switch (ret & 0xff) {
         case 0:
@@ -409,6 +423,8 @@ void https_alert_cb(SSL *ssl, int where, int ret) {
             break;
         }
     }
+    /* Clear the trace areas, after a pause at the most detailed setting. SSL 2 keeps its messages in one area; the
+       newer versions keep received and sent ones apart. */
     if (g_https_sslver == 2) {
         if (g_https_msg_len > 0) {
             if (g_https_trace_level == 3) {
@@ -436,8 +452,9 @@ void https_alert_cb(SSL *ssl, int where, int ret) {
     }
 }
 
-/* BIO callback: appends len bytes of src to accumulator 1 (type 130) or 2
-   (type 131), up to 255 bytes. Does nothing if ret < 0; returns ret.
+/* A developers' trace: keeps a copy of the first 255 bytes moving through a secure connection, received bytes in one
+   area and sent bytes in another. The SSL library calls it on every read and write. In: `type`, 130 for a read and 131
+   for a write; `src`, `len`, the bytes; `ret`, the read or write's result. Out: `ret`, unchanged.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_accum
@@ -491,14 +508,15 @@ extern EVP_PKEY *user_pkey;
 
 extern void (*free_func)(void *);
 
-/* Shuts down the secure (https) side of the web library and frees the certificates it loaded. (A certificate is a
-   signed file that proves a server is who it says.) Out: 0.
+/* Shuts down the secure ("https") side of the web library and frees the certificates it loaded. (A certificate is a
+   signed statement of who a server is; the library holds those of the authorities it trusts.) Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c sceHTTPSTerminate
 int sceHTTPSTerminate(void) {
     int i;
 
+    /* Free each trusted authority's certificate and the list. */
     if (x509_list != 0) {
         for (i = 0; i < ca_num; i++) {
             if (x509_list[i] != 0) {
@@ -508,6 +526,7 @@ int sceHTTPSTerminate(void) {
         free_func(x509_list);
         x509_list = 0;
     }
+    /* Free the game's own certificate and private key, if it has them. */
     if (user_cert_X509 != 0) {
         X509_free(user_cert_X509);
         user_cert_X509 = 0;
@@ -516,6 +535,7 @@ int sceHTTPSTerminate(void) {
         EVP_PKEY_free(user_pkey);
         user_pkey = 0;
     }
+    /* Shut the SSL library down. */
     SSL_library_cleanup();
     return 0;
 }

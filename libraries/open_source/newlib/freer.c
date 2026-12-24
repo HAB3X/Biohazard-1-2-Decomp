@@ -14,8 +14,8 @@
 #define malloc_getpagesize 4096
 #define check_chunk(P)
 
-/* Gives unused memory at the top of the heap back to the system, when there is more than a page of it. Out: 1 when
-   memory was given back.
+/* Gives unused memory at the top of the C library's memory pool back to the system, when there is at least a page of
+   it. In: `pad`, how much to keep back. Out: 1 when memory was given back, 0 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/freer.c _malloc_trim_r
@@ -29,6 +29,7 @@ int _malloc_trim_r(RARG size_t pad)  {
 
   MALLOC_LOCK;
 
+  /* Step 1. Work out how many whole pages are spare. Under one page: nothing to do. */
   top_size = chunksize(top);
   extra = ((top_size - pad - MINSIZE + (pagesz-1)) / pagesz - 1) * pagesz;
 
@@ -41,6 +42,8 @@ int _malloc_trim_r(RARG size_t pad)  {
   else
   {
     /* Test to make sure no one else called sbrk */
+    /* Step 2. Check the pool's top really is the end of the program's memory; if another caller has taken memory
+       beyond it, leave it. */
     current_brk = (char*)(MORECORE (0));
     if (current_brk != (char*)(top) + top_size)
     {
@@ -50,6 +53,8 @@ int _malloc_trim_r(RARG size_t pad)  {
 
     else
     {
+      /* Step 3. Ask the system to take the pages back. If it refuses, find out where the end now is and correct the
+         pool's records. */
       new_brk = (char*)(MORECORE (-extra));
       
       if (new_brk == (char*)(MORECORE_FAILURE)) /* sbrk failed? */
@@ -70,6 +75,7 @@ int _malloc_trim_r(RARG size_t pad)  {
       else
       {
         /* Success. Adjust top accordingly. */
+        /* Step 4. On success, shorten the top block by what was given back. */
         set_head(top, (top_size - extra) | PREV_INUSE);
         sbrked_mem -= extra;
         check_chunk(top);

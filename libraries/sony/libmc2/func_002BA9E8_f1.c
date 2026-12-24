@@ -9,7 +9,7 @@
 typedef struct { int a; int b; int s; int c; char d[0x2000]; } R;
 extern R D_00269580[];
 
-/* Marks both cards' write caches as empty.
+/* Marks both cards' "waiting to be written" stores as empty. Runs when the library starts. Out: 1.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA9E8.c _sceMcpInit

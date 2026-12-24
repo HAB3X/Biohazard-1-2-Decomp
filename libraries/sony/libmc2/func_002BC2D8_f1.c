@@ -41,19 +41,23 @@ extern void *memcpy(void *, const void *, unsigned int);
 
 extern void SyncDCache(void *, void *);
 
-/* Writes n pages, at most 0x2000 bytes, from buf (command 2); returns n, or 0 when it fails.
+/* Writes pages to a memory card. Every save to a card ends up here.
+   In: `i`, the card connection; `buf`, the data; `sec`, the first page; `n`, how many. Out: `n` when written, 0 on
+   failure.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC2D8.c _sceMcCoreWritePage
 int _sceMcCoreWritePage(int i, char *buf, int sec, int n)  {
     int l;
     unsigned int size;
+    /* Step 1. Nothing plugged in: give up. One request carries at most 8,192 bytes. */
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
     size = D_0026DDC8[i].s.x8 * n;
     if (size > 0x2000) {
         scePrintf(D_002234C8);
         return 0;
     }
+    /* Step 2. Fill in the request: which pages, the card's measurements, and the data itself. */
     D_0026DE00.x0 = sec;
     D_0026DE00.x4 = n;
     D_0026DE00.x8 = D_0026DDC8[i].s.x8;
@@ -65,6 +69,7 @@ int _sceMcCoreWritePage(int i, char *buf, int sec, int n)  {
     D_0026DE00.x20 = 0;
     D_0026DE00.x24 = D_0026DDC8[i].s.x14;
     memcpy(D_0026DE00.data, buf, size);
+    /* Step 3. Send card command 2, trying until it is taken, and wait for the driver to say it worked. */
     l = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     SyncDCache(D_0026FE80, D_0026FE80 + 0xFF);
