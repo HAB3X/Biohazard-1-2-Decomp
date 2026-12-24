@@ -5058,7 +5058,8 @@ S5432 = 0x00215FA0;
 D_00211F30 = 0x00215FB0;
 D_00211F60 = 0x00215FE0;
 dat_0048B260 = 0x00215FF0;
-D_002122B8 = 0x00216338;
+// src: BEHAVIOUR (1 once sceDbcInit has started libdbc; sceDbcEnd clears it)
+dbc_started = 0x00216338;
 gModelPktSteps = 0x00216340;
 gVu1ProgLayouts = 0x00216360;
 D_002122E4 = 0x00216364;

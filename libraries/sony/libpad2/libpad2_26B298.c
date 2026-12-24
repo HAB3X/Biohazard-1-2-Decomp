@@ -5,12 +5,9 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-typedef struct { unsigned char b[16]; } N26B298;
-typedef struct { int f0; int f4; int f8; int fc; N26B298 name; } P26B298;
-typedef struct { int f0; int f4; int f8; int fc; int f10; N26B298 name; } S26B298;
-typedef struct { int used; char pad[0xC]; void* buf; char pad2[0x334 - 0x14]; } E26B298;
-extern E26B298 pad2_info[];
-extern int sceDbcCreateSocket(S26B298* p, void* rbuf, void* sbuf);
+#include "sdk/libdbc/libdbc_rpc.h"
+#include "libpad2.h"
+#include "sdk/libpad2_port.h"
 extern int scePrintf(const char* fmt, ...);
 extern void scePad2InitDmaDBuff(int i);
 
@@ -23,37 +20,37 @@ extern char D_00223220[];
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B298.c scePad2CreateSocket
-int scePad2CreateSocket(P26B298* p, void* buf) {
-    S26B298 s;
+int scePad2CreateSocket(scePad2SocketParam *p, void *buf) {
+    DbcSocketParam s;
     int r;
     /* Step 1. Refuse memory that does not start on a 64-byte boundary. */
     if ((int)buf & 0x3F) {
         scePrintf(D_00223220 /* "libpad2: buffer addr is not 64 byte align. %08x\n" */, buf);
         return -1;
     }
-    /* Step 2. Copy the caller's choices, or use blanks. */
+    /* Step 2. Copy the caller's choices, or use blanks. The 16 spare bytes of the game's record are the name. */
     if (p) {
-        s.f0 = p->f0;
-        s.f8 = p->f4;
-        s.fc = p->f8;
-        s.f10 = p->fc;
-        s.name = p->name;
+        s.flag = p->flag;
+        s.port = p->port;
+        s.slot = p->slot;
+        s.number = p->number;
+        s.name = *(DbcName *)p->reserved;
     } else {
-        s.f0 = 0;
-        s.f8 = 0;
-        s.fc = 0;
-        s.f10 = 0;
-        s.name.b[0] = 0;
+        s.flag = 0;
+        s.port = 0;
+        s.slot = 0;
+        s.number = 0;
+        s.name.c[0] = 0;
     }
     /* Step 3. Open the connection in the layer below. The memory is split in two halves, one for each of the two
        newest readings. */
-    s.f4 = 1;
-    s.f0 |= 1;
+    s.type = DBC_TYPE_PAD;
+    s.flag |= 1;
     r = sceDbcCreateSocket(&s, buf, (char*)buf + 0x80);
     if (r < 0) return r;
     /* Step 4. Record the connection as open and clear its readings. */
-    pad2_info[r].used = 1;
-    pad2_info[r].buf = buf;
+    pad2_info[r].open = 1;
+    pad2_info[r].readings = buf;
     scePad2InitDmaDBuff(r);
     return r;
 }

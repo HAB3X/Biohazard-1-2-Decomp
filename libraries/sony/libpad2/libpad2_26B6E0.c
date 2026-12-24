@@ -5,19 +5,7 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-typedef struct {
-    int valid;
-    int nbits;
-    int byte;
-    int shift;
-} Field_b6e0;
-
-typedef struct {
-    char hdr[0x14];
-    Field_b6e0 f[50]; /* sizeof == 0x334 */
-} Dev_b6e0;
-
-extern Dev_b6e0 pad2_info[];
+#include "sdk/libpad2_port.h"
 
 
 /* Picks one button's value out of the data scePad2Read returned.
@@ -27,22 +15,22 @@ extern Dev_b6e0 pad2_info[];
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B6E0.c scePad2GetButtonInfo
 int scePad2GetButtonInfo(int dev, unsigned char *data, int idx) {
-    Field_b6e0 e = pad2_info[dev].f[idx];
+    Pad2Button e = pad2_info[dev].buttons[idx];
     unsigned char v;
 
     /* The controller has this button. */
-    if (e.valid != 0) {
-        switch (e.nbits) {
+    if (e.present != 0) {
+        switch (e.size) {
         /* A plain button takes one bit. The controller sends 0 for "pressed", so the answer is flipped. */
         case 1:
-            if ((data[e.byte] >> e.shift) & 1) return 0;
+            if ((data[e.byte] >> e.bit) & 1) return 0;
             return 1;
         /* A pressure button or stick takes eight bits, which may straddle two bytes. */
         case 8:
-            v = data[e.byte] >> e.shift;
-            if (e.shift != 0) {
+            v = data[e.byte] >> e.bit;
+            if (e.bit != 0) {
                 e.byte++;
-                v |= data[e.byte] << (8 - e.shift);
+                v |= data[e.byte] << (8 - e.bit);
             }
             return v;
         default:

@@ -8,6 +8,7 @@
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"
+#include "sdk/libdbc/libdbc_rpc.h"
 
 void func_00187F80();
 s32 func_00181D30();
@@ -70,7 +71,7 @@ s32 func_001887A0(s32 i) {
     if (D_0027D048[i].used == 0) {
         return -1;
     }
-    return D_0027D048[i].unk4;
+    return D_0027D048[i].socket;
 }
 
 /* Says whether a memory card is still plugged in. In: `i`, the card connection. Out: 1 when something is plugged in, 0
@@ -78,7 +79,7 @@ s32 func_001887A0(s32 i) {
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00188530(s32 i) {
-    return sceDbcGetConnection(D_0027D048[i].unk4) != 3;
+    return sceDbcGetConnection(D_0027D048[i].socket) != 3;
 }
 
 /* Finds a free card connection record. Out: 0 or 1, or -1 when both are in use.
@@ -250,7 +251,7 @@ s32 func_001877C0(void) {
     }
     for (i = 0; i < 2; i++) {
         if (D_0027D048[i].used != 0) {
-            sceDbcDeleteSocket(D_0027D048[i].unk4);
+            sceDbcDeleteSocket(D_0027D048[i].socket);
             D_0027D048[i].used = 0;
         }
     }
@@ -488,7 +489,7 @@ void sceMc2SifCallback();
 s32 func_00187B78(s32 i) {
     s32 req;
 
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     D_0027D0C0.unk14 = 0;
@@ -496,7 +497,7 @@ s32 func_00187B78(s32 i) {
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 0xD;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     return func_001875D8()->unk8;
 }
@@ -650,7 +651,7 @@ s32 func_00188400(s32 i, s32 a) {
     s32 req;
 
     /* Step 1. Nothing plugged in: give up. */
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     /* Step 2. Fill in the request: the card's measurements and the block's number. */
@@ -668,7 +669,7 @@ s32 func_00188400(s32 i, s32 a) {
     memset(&D_0027F140, 0, 0x100);
     SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
     D_00216324 = 9;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     return func_001875D8()->unk8 != 0;
 }
@@ -681,7 +682,7 @@ s32 func_00188400(s32 i, s32 a) {
 s32 func_00187C50(s32 i) {
     s32 req;
 
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     D_0027D0C0.unk14 = 0;
@@ -690,7 +691,7 @@ s32 func_00187C50(s32 i) {
     memset(&D_0027F140, 0, 0x100);
     SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
     D_00216324 = 0xC;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     return func_001875D8()->unk8 != 0;
 }
@@ -702,7 +703,7 @@ s32 func_00187C50(s32 i) {
 s32 func_00187A78(s32 i) {
     s32 req;
 
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     D_0027D0C0.unk8 = D_0027D048[i].unk8.w[0];
@@ -713,7 +714,7 @@ s32 func_00187A78(s32 i) {
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 4;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     return func_001875D8()->unk8;
 }
@@ -726,7 +727,7 @@ s32 func_00187E78(s32 i, Mc2Pair *out) {
     s32 req;
     Mc2Reply *r;
 
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     D_0027D0C0.unk14 = 0;
@@ -734,7 +735,7 @@ s32 func_00187E78(s32 i, Mc2Pair *out) {
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 0xA;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     r = func_001875D8();
     if (r->unk8 == 0) {
@@ -753,7 +754,7 @@ s32 func_001882C8(s32 i, s32 sec, s32 n) {
     s32 req;
 
     /* Step 1. Nothing plugged in: give up. */
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     /* Step 2. Fill in the request: which pages, and the card's measurements. */
@@ -771,7 +772,7 @@ s32 func_001882C8(s32 i, s32 sec, s32 n) {
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 0xB;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     if (func_001875D8()->unk8 == 0) {
         return 0;
@@ -790,7 +791,7 @@ s32 func_001878A0(s32 i, DbcBlock *dst) {
     u8 *b;
 
     /* Step 1. Nothing plugged in: give up. */
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     /* Step 2. Build an empty request and clear the answer area. */
@@ -807,7 +808,7 @@ s32 func_001878A0(s32 i, DbcBlock *dst) {
     SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
     /* Step 3. Send it, trying until it is taken, and wait for the answer. */
     D_00216324 = 3;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     r = func_001875D8();
     if (r->unk8 == 0) {
@@ -2053,7 +2054,7 @@ s32 func_00187D40(s32 i) {
     s32 req;
 
     /* Step 1. Nothing plugged in: give up. Measurements not read yet: print a message for developers and give up. */
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     if (D_0027D048[i].unk8.w[0] == 0 || D_0027D048[i].unk8.w[1] == 0) {
@@ -2071,7 +2072,7 @@ s32 func_00187D40(s32 i) {
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 6;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     return func_001875D8()->unk8;
 }
@@ -2081,29 +2082,17 @@ typedef struct Mc2SockName {
     u16 h[5];
 } Mc2SockName;
 
-/* What sceDbcCreateSocket takes: the request words, the socket's name and the rest. */
-typedef struct Mc2SockReq {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    Mc2SockName unk14;
-    char unk1E[0x12];
-} Mc2SockReq;
-
 extern Mc2SockName f2_D_0022A030;
 
 s32 func_00188568();
-s32 sceDbcCreateSocket();
 
 /* Opens a connection to a memory card slot through the controller-port layer (File 2's copy of
-   _sceMcCoreCreateSocket). In: `in`, the port and slot; `work` is not used. Out: which of the two connection records
+   _sceMcCoreCreateSocket). In: `in`, the port and slot, and the caller's options; `work` is not used. Out: which of the two connection records
    was used, or -1.
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_001885A0(s32 *in, void *work) {
-    Mc2SockReq s;
+s32 func_001885A0(const Mc2SocketParam *in, void *work) {
+    DbcSocketParam s;
     s32 i;
     s32 h;
 
@@ -2112,17 +2101,17 @@ s32 func_001885A0(s32 *in, void *work) {
     if (i < 0) {
         return -1;
     }
-    /* Step 2. Describe the connection to the controller-port layer and open it. */
-    s.unk0 = in[0];
-    s.unk8 = in[1];
-    s.unkC = in[2];
-    s.unk10 = in[3];
-    s.unk14 = f2_D_0022A030;
-    s.unk4 = 2;
-    s.unk0 |= 1;
+    /* Step 2. Describe the connection to the controller-port layer, named "MC2SOCKET", and open it. */
+    s.flag = in->flag;
+    s.port = in->port;
+    s.slot = in->slot;
+    s.number = in->number;
+    *(Mc2SockName *)&s.name = f2_D_0022A030;
+    s.type = DBC_TYPE_MEMCARD;
+    s.flag |= 1;
     memset(&D_0027F140, 0, 0x100);
     h = sceDbcCreateSocket(&s, &D_0027F140, (char *)&D_0027F140 + 0x80);
-    D_0027D048[i].unk4 = h;
+    D_0027D048[i].socket = h;
     if (h < 0) {
         return -1;
     }

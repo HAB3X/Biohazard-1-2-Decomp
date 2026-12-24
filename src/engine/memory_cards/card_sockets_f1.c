@@ -28,10 +28,10 @@ void MemcardInit(void) {
     MemcardWork.ports = 1;
     while (sceMc2Init(0) < 0) {
     }
-    /* Open a line to each slot used: card type 2, slot number i + 2 and no multitap place (0), in the numbering of
-       Sony's memory card library. */
+    /* Open a line to each slot used: options 2, port i + 2 and no multitap place (0), in the numbering of Sony's
+       memory card library. */
     for (i = 0; i < mc->ports; i++) {
-        p.type = 2;
+        p.flag = 2;
         p.port = i + 2;
         p.slot = 0;
         gCardSockets[i] = sceMc2CreateSocket(&p, gCardSocketBufs[i]);

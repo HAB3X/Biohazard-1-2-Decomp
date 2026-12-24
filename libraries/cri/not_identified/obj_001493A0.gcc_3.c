@@ -7,14 +7,16 @@
 
 int MPSDEL_CheckDelim(unsigned char *p);
 
-/* Does nothing: this version of the sound output has no left-right balance to set.
+/* Does nothing: a step of starting the next movie file in seamless playback (one movie straight after another),
+   empty in this version.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0 (the same bytes as this function, under the donor's name)
 void MWSFSEE_StartFnameSub2() {
 }
 
-/* Sets the sound output's volume, by passing straight on to MPSDEL_CheckDelim. In: `rna`, the output; `vol`.
+/* Says which kind of start code (the 4-byte mark before each piece of movie data) `p` points at, by passing
+   straight on to MPSDEL_CheckDelim. Out: the kind's number.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A8 (the same bytes as this function, under the donor's name)

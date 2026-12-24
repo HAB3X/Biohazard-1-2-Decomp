@@ -17,7 +17,7 @@ extern s32 TerminateThread(s32 thread), DeleteThread(s32 thread), DeleteSema(s32
 
 /* Stops and removes a web connection's two helper jobs and deletes its four locks. In: `client`, the connection. Out:
    0.
-   @bug: after deleting semaphore 3 it writes -1 to slot 2 again, so slot 3 keeps the deleted semaphore's identifier.
+   @bug: after deleting lock 3 it writes -1 (none) to place 2 again, so place 3 keeps the deleted lock's number.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C09FD0.c func_00C09FD0

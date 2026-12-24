@@ -23,7 +23,7 @@ s32 func_00187F80(s32 i, char *dst, s32 sec, s32 n, s32 a5) {
     s32 k;
 
     /* Step 1. Nothing plugged in: give up. */
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     /* Step 2. Fill in the request: which pages, and the card's measurements. */
@@ -41,7 +41,7 @@ s32 func_00187F80(s32 i, char *dst, s32 sec, s32 n, s32 a5) {
     req = 0x2080;
     memset(&D_0027F140, 0, 0x100);
     D_00216324 = 1;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     r = func_001876A8();
     if (r->unk8 == 0) {

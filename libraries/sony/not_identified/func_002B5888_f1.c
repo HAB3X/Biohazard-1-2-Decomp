@@ -5,7 +5,7 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-typedef int s32; /* include/mcjob.h declares this function the same way; its common.h is too new for this compiler */
+#include "mcjob.h"
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { int a; int op; int x8; char *cur; int x10; int x14; char p[0x404]; char name[0x80]; char name2[0x80]; } RQ;
 extern int D_00211F90;

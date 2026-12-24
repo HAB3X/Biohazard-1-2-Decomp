@@ -12,7 +12,7 @@
 
 extern unsigned int D_00211F60[4];
 
-extern char pad2_info;
+#include "sdk/libpad2_port.h"
 
 /* Starts the controller library. The game calls it once at start-up, before it opens any controller. In: `mode` is not
    used. Out: 1.
@@ -24,13 +24,13 @@ int scePad2Init(int mode)  {
 
     /* Mark the library started, and clear its records of all 16 possible controller connections. */
     (*(int*)D_00211F60) = 1;
-    var_a0 = &pad2_info;
+    var_a0 = (char *)pad2_info;
     do {
-        F_(var_a0, 0x0, int) = 0;
-        F_(var_a0, 0x4, int) = 0;
-        F_(var_a0, 0x8, int) = 0;
-        F_(var_a0, 0xC, int) = 0;
-        var_a0 += 0x334;
-    } while ((int) var_a0 < (int) (&pad2_info + 0x3340));
+        ((Pad2Port *)var_a0)->open = 0;
+        ((Pad2Port *)var_a0)->linked = 0;
+        ((Pad2Port *)var_a0)->lastCount = 0;
+        ((Pad2Port *)var_a0)->kind = 0;
+        var_a0 += sizeof(Pad2Port);
+    } while ((int) var_a0 < (int) ((char *)pad2_info + sizeof(pad2_info)));
     return 1;
 }

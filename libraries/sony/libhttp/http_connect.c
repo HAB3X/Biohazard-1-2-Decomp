@@ -74,7 +74,8 @@ int connect_proxy(struct sceHTTPClient *conn) {
         }
         goto release;
     }
-    /* Step 2. Read the first line of the answer. It must start with "HTTP/" and carry the status 200. */
+    /* Step 2. Read the first line of the answer. It must start with "HTTP" (capitals or not; no slash is tested) and
+       carry the status 200. */
     line = readline(conn, &len);
     if (line == 0) {
         goto close;

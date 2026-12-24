@@ -9764,8 +9764,8 @@ dat_0048BE60 = 0x00212068;
 D_002122A0 = 0x002122A0;
 // src: SYPHON
 D_002122A4 = 0x002122A4;
-// src: SYPHON
-D_002122B8 = 0x002122B8;
+// src: BEHAVIOUR (1 once sceDbcInit has started libdbc; sceDbcEnd clears it)
+dbc_started = 0x002122B8;
 // src: PES6
 D_002176D2 = 0x002176D2;
 // src: SYPHON

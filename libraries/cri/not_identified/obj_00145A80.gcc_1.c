@@ -7,8 +7,8 @@
 
 float Math_Sqrtf(float x);
 
-/* Passes its value straight on to Math_Sqrtf and returns the answer: in this copy, a square root.
-   Games: Both games; File 1 also has its own copy in obj_00145A80.gcc_11_f1.c.
+/* Works out the square root of a number. In: `x`. Out: its square root (Math_Sqrtf does the work).
+   Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)
 float sqrtf(float x) {

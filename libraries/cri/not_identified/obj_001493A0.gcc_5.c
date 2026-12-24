@@ -5,7 +5,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Does nothing: this version of the sound output has no left-right balance to set.
+/* Does nothing: an empty function of the movie player, kept at its place in the game's code.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0 (the same bytes as this function, under the donor's name)

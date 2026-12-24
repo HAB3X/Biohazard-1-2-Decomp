@@ -5,8 +5,7 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B3A0;
-extern E26B3A0 pad2_info[];
+#include "sdk/libpad2_port.h"
 extern int sceDbcDeleteSocket(int port);
 
 /* Closes a controller connection. In: `port`, the connection's number. Out: 1 when closed, or the error from the layer
@@ -18,10 +17,10 @@ int scePad2DeleteSocket(int port) {
     int r = sceDbcDeleteSocket(port);
     /* Closed: clear the library's record of it. */
     if (r >= 0) {
-        int off = port * sizeof(E26B3A0);
-        ((E26B3A0*)(off + (int)pad2_info))->f0 = 0;
-        pad2_info[port].f4 = 0;
-        pad2_info[port].fc = 0;
+        int off = port * sizeof(Pad2Port);
+        ((Pad2Port*)(off + (int)pad2_info))->open = 0;
+        pad2_info[port].linked = 0;
+        pad2_info[port].kind = 0;
         return 1;
     }
     return r;

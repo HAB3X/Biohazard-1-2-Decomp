@@ -10,7 +10,7 @@
 
 /* Says how many bytes are waiting in one of a movie decoder's ring areas. A ring's contents can lie in two pieces; the
    answer is both together. In: `sfd`, the decoder; `index`, which ring.
-   Games: Both games; File 1 also has its own copy in obj_0017DFF0.gcc_1_f1.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070 (the same bytes as this function, under the donor's name)
 int SFBUF_RingGetDataSiz(void *sfd, int index) {

@@ -173,8 +173,7 @@ void run_http_send_worker(struct sceHTTPClient *conn) {
 }
 
 /* Runs when the time limit on a receive passes. Adds the time waited to the connection's timer, marks the receive as
-   timed out, and wakes the asker. Out: 0, so the alarm does not ring again.
-   likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler)
+   timed out (bit 4 of its socket flags), and wakes the asker. Out: 0, so the alarm does not ring again.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
@@ -312,7 +311,7 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
        store out of the following delay slot */
     conn->open_stack = xmalloc(conn->open_stack_size);
     if (conn->open_stack == 0) {
-        conn->client_error = -1002;
+        conn->client_error = -1002; /* SCE_HTTP_ERR_NOMEM: out of memory */
         goto check;
     }
     thread.entry = http_open;
@@ -323,7 +322,7 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
     thread.option = (unsigned int)D_0071A480;
     conn->open_thread = CreateThread(&thread);
     if (conn->open_thread == none) {
-        conn->client_error = -1001;
+        conn->client_error = -1001; /* SCE_HTTP_ERR_THREAD: the job could not be made or started */
         goto release;
     }
     conn->request_busy = 1;
@@ -332,7 +331,7 @@ int sceHTTPOpen(struct sceHTTPClient *conn) {
     }
     /* The job would not start: remove it and free its memory. */
     conn->request_busy = 0;
-    conn->client_error = -1001;
+    conn->client_error = -1001; /* SCE_HTTP_ERR_THREAD: the job could not be made or started */
     TerminateThread(conn->open_thread);
     DeleteThread(conn->open_thread);
     conn->open_thread = none;
@@ -340,7 +339,7 @@ release:
     xfree(conn->open_stack);
 /* A cancel that arrived meanwhile is cleared, so the connection can be used again. */
 check:
-    if (conn->client_error == -1011) {
+    if (conn->client_error == -1011) { /* SCE_HTTP_ERR_ABORTED */
         conn->abort_flag = 0;
         conn->request_busy = 0;
     }

@@ -6,8 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mcp.h"
 
-/* Passes its value straight on to MEM_Copy4 and returns the answer: in this copy, a square root.
-   Games: Both games; File 1 also has its own copy in obj_00145A80.gcc_11_f1.c.
+/* Copies `n` bytes from `src` to `dst` (CRI's in-order copy for 4-byte-aligned memory; this one is MEM_Copy4).
+   Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)
 void MEM_CopySq4(void *dst, void *src, int n) {

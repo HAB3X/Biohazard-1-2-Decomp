@@ -8,24 +8,22 @@
 
 #include "libgcc/types_7.h"
 
-typedef struct { char pad[0x7C]; int priority; } Item;
-typedef struct { char pad[0x10]; Item* items; char pad14[0x334 - 0x14]; } Slot;
-extern Slot pad2_info[];
-extern void SyncDCache(Item* a, Item* b);
+#include "sdk/libpad2_port.h"
+extern void SyncDCache(Pad2Reading* a, Pad2Reading* b);
 
 /* Picks the newer of a connection's two stored readings. The second processor writes readings into two halves of the
    memory in turn, each with a running count. In: `idx`, the connection. Out: the newer reading.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide
-Item* scePad2GetSide(int idx) {
-    Item* pair[2];
-    Item* base = pad2_info[idx].items;
-    pair[1] = (Item*)((char*)base + 0x80);
+Pad2Reading* scePad2GetSide(int idx) {
+    Pad2Reading* pair[2];
+    Pad2Reading* base = pad2_info[idx].readings;
+    pair[1] = base + 1;
     pair[0] = base;
     /* Refresh the processor's fast copy of that memory first, then compare the two counts. */
-    SyncDCache(base, (Item*)((char*)base + 0xFF));
-    return pair[pair[0]->priority < pair[1]->priority];
+    SyncDCache(base, (Pad2Reading*)((char*)base + 0xFF));
+    return pair[pair[0]->count < pair[1]->count];
 }
 
 /* Picks the newer of a connection's two stored readings, as scePad2GetSide does. In: `idx`, the connection. Out: the
@@ -33,13 +31,13 @@ Item* scePad2GetSide(int idx) {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide2
-Item* scePad2GetSide2(int idx) {
-    Item* pair[2];
-    Item* base = pad2_info[idx].items;
-    pair[1] = (Item*)((char*)base + 0x80);
+Pad2Reading* scePad2GetSide2(int idx) {
+    Pad2Reading* pair[2];
+    Pad2Reading* base = pad2_info[idx].readings;
+    pair[1] = base + 1;
     pair[0] = base;
     /* Refresh the processor's fast copy of that memory first, then compare the two counts. */
-    SyncDCache(base, (Item*)((char*)base + 0x100));
-    return pair[pair[0]->priority < pair[1]->priority];
+    SyncDCache(base, (Pad2Reading*)((char*)base + 0x100));
+    return pair[pair[0]->count < pair[1]->count];
 }
 

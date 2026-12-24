@@ -3493,7 +3493,7 @@ ssl2_data_init = 0x006F9540; // type:func
 run_http_receive_worker = 0x006C5AF8; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 run_http_send_worker = 0x006C5BA8; // type:func guess
-// src: COMMUNITY unverified community label (probable)
+// src: COMMUNITY unverified community label (probable); Sony's name is likely ralarm_handler (the send's twin is salarm_handler, the connect's calarm_handler)
 http_receive_timeout_callback = 0x006C5C58; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 decode_packed_bcd_byte = 0x007040F8; // type:func guess

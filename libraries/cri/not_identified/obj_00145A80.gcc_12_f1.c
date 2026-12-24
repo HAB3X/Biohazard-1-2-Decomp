@@ -7,7 +7,8 @@
 
 int func_00187770(int dev);
 
-/* Passes its value straight on to func_00187770 and returns the answer: in this copy, a square root.
+/* Hands a request to the memory card to the card library's core (func_00187770). In: `dev`, the card's connection.
+   Out: the core's answer.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)

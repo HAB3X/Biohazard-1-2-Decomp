@@ -5,8 +5,7 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B838;
-extern E26B838 pad2_info[];
+#include "sdk/libpad2_port.h"
 extern int sceDbcGetDepNumber(int port);
 
 /* Finds out which kind of controller is on a connection and remembers it, so the library knows how to read it. In:
@@ -17,7 +16,7 @@ extern int sceDbcGetDepNumber(int port);
 int scePad2LinkDriver(int port) {
     int n = sceDbcGetDepNumber(port);
     if (n < 0) return n;
-    pad2_info[port].fc = n;
-    pad2_info[port].f4 = 1;
+    pad2_info[port].kind = n;
+    pad2_info[port].linked = 1;
     return n;
 }
