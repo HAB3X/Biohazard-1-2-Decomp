@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-398 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+397 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -158,7 +158,7 @@ Code whose place nobody has worked out yet.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Npc_WayStand` | `game` 0058C380 | 78 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1367) | Way 0 (standing about): after two frames, a character not busy with something (actions 3-5, 7) goes back to standing |
+| `Npc_WayStand` | `game` 0058C380 | 78 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1041) | Way 0 (standing about): after two frames, a character not busy with something (actions 3-5, 7) goes back to standing |
 | `select_hit_response_motion` | `game` 005A6840 | 89 | [draft](../../src/game/not_sorted_yet/prompt_jobs_and_helpers.c#L854) | 8 words: the original builds the two row addresses in other registers (a0/v1 swapped) and starts the loop counter with `andi s5,zero,0xFF` |
 | `Job_SpawnEffectOnRoomPlayers` | `game` 005883E0 | 100 | [draft](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c#L1387) | For each player in this room (unk1E2 the room's id) not flagged 0x160, counts its timer in the job (unkC, one s16 a player) down; past 0 it spawns effect 0x1F at (0, -10, 20) turned by the player's ... |
 | `CodeEntry_EditDigitsAndRedrawLine` | `game` 005729D0 | 104 | [draft](../../src/game/not_sorted_yet/not_sorted_yet_f1.c#L1180) | The same as CodeEntry\_EditDigitsWithRedraw, redrawing with CodeEntry\_RedrawLine |
@@ -183,7 +183,7 @@ Code whose place nobody has worked out yet.
 | `select_resource_use_action_from_quantity_class_template_and_character_flags` | `game` 005562F0 | 197 | [weapon_load_and_gun_elevation.c](../../src/game/not_sorted_yet/weapon_load_and_gun_elevation.c) | Its name says: select resource use action from quantity class template and character flags |
 | `Zone_StartDoorWalkFromKind1` | `game` 005921B0 | 202 | [draft](../../src/game/not_sorted_yet/not_sorted_yet_f1.c#L704) | Hands the character standing in a door's zone its door: the door's id, motion, facing and where to start; for this machine's own character it also notes the room it goes to, and raises the zone's ... |
 | `tick_actor_category_eight_four_digit_code_entry_candidate` | `game` 006C9530 | 203 | [place_actor_from_scene_record.c](../../src/game/not_sorted_yet/place_actor_from_scene_record.c) | Its name says: tick actor category eight four digit code entry |
-| `Char_GetStrideFrame` | `game` 005A6FF0 | 204 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1630) | The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's phase from the current one; else Char\_MapFrameToMotion's |
+| `Char_GetStrideFrame` | `game` 005A6FF0 | 204 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1304) | The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's phase from the current one; else Char\_MapFrameToMotion's |
 | `Zone_ShowMessageOnEntry` | `game` 00593FE0 | 205 | [draft](../../src/game/not_sorted_yet/trigger_zones.c#L670) | A zone of kind 5 that a character steps into: shows its message (picked by a flag, an item or an event, per character, or one of a run counted by visits), forces a room camera when the zone names ... |
 | `func_00547680` | `game` 00547680 | 207 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Calls Effect\_StepKeyedChannel |
 | `func_00547AA0` | `game` 00547AA0 | 208 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Called by Effect\_StartWithNoMotion. Calls Effect\_SampleTrackPose, Eff\_SamplePieceChannels, func\_00547E10 |
@@ -202,7 +202,7 @@ Code whose place nobody has worked out yet.
 | `Char_StepReadyWeapon` | `game` 00555210 | 256 | [draft](../../src/game/not_sorted_yet/not_sorted_yet_f1.c#L283) | The standing ready-weapon action of a player: takes the weapon out, starts the aim, the fire or the reload from the buttons, and counts down the repeat delay |
 | `spawn_category_selected_effect8f_and_seeded90_cloud_candidate` | `game` 005AF890 | 256 | [motions_shots_and_room_part_tasks.c](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c) | Its name says: spawn category selected effect8f and seeded90 cloud |
 | `Job_AskThreeChoicesThenReply` | `game` 00545050 | 266 | [draft](../../src/game/not_sorted_yet/room_jobs_f1.c#L183) | A job that asks a three-answer question |
-| `Zone_Trigger` | `game` 005ABBE0 | 268 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1806) | Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its order number, within 200 units below to its bottom); r is the reach for the round zones |
+| `Zone_Trigger` | `game` 005ABBE0 | 268 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1480) | Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its order number, within 200 units below to its bottom); r is the reach for the round zones |
 | `query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate` | `game` 0054DB30 | 271 | [collision_and_npc_movement.c](../../src/game/not_sorted_yet/collision_and_npc_movement.c) | Its name says: query grid a radius contact with fixed two by two neighborhood |
 | `tick_channel_gated_actor_pose_action_with_retained_cleanup_phase_candidate` | `game` 00589320 | 275 | [prompt_jobs_and_helpers.c](../../src/game/not_sorted_yet/prompt_jobs_and_helpers.c) | Its name says: tick channel gated actor pose action with retained cleanup phase |
 | `func_005508A0` | `game` 005508A0 | 276 | [not_sorted_yet_f1.c](../../src/game/not_sorted_yet/not_sorted_yet_f1.c) | Called by Char\_StartDoorOrPose, Switch\_PlaceById. Calls Actor\_QueueReaction |
@@ -221,7 +221,6 @@ Code whose place nobody has worked out yet.
 | `select_interaction_response_code_from_actor_policy_and_contact_candidate` | `game` 00575E40 | 475 | [floor_effects_and_bone_points.c](../../src/game/not_sorted_yet/floor_effects_and_bone_points.c) | Its name says: select interaction response code from actor policy and contact |
 | `func_00546210` | `game` 00546210 | 476 | [room_jobs_f1.c](../../src/game/not_sorted_yet/room_jobs_f1.c) | Calls close\_status\_menu, Zone\_FindKind1ById, set\_actor\_xyz\_and\_clear\_delta |
 | `func_006C7B30` | `game` 006C7B30 | 492 | [slot_item_and_counter_jobs_f1.c](../../src/game/not_sorted_yet/slot_item_and_counter_jobs_f1.c) | Calls Job\_Clear, close\_status\_menu, Zone\_FindKind1ById |
-| `Grid_ConstrainMove` | `game` 0054BF70 | 994 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L533) | Moves a point from one place toward another against the room's boxes (doors, crates): the result stops at the boxes' sides (radius 49.5) or, where floors lie above 50, slides along them cell by cell ... |
 
 ## Game: other characters
 

@@ -231,7 +231,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Coll_FindNearestTriHit` | Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind |
 | `Char_StepDirectionalPose` | Evaluates all four directional pose track combinations and blends primary and secondary nodes |
 
-Drafts that do not match the game yet: `Grid_ConstrainMove`, `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
+Drafts that do not match the game yet: `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
 
 ### [collision_proxies_f2.c](collision_proxies_f2.c)
 
