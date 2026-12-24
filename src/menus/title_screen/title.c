@@ -3849,16 +3849,17 @@ void reset_character_wheel(TitleWork *w, SelectWork *s) {
                          folds to i + 137 here.
    ng-rest (23 Dec): File 2's matched twin's shape (no `from` local, its declaration order, `to > last`): 75;
    the element as &(&elems[128])[i + 9], &elems[128] + (i + 9), a byte offset, or a pointer stepped by i + 9: 65 or
-   worse. */
+   worse. 2026-12-24 (nm-4): 55 with ctx set before cfx (stmtclimb.py), 46 with i declared first (a pair-swap
+   climb); rename and merge searches, comparison spellings: no gain. */
 /* match: level 4, as File 2's func_0055B3B0 and NETWK's init_char_carousel (the same code). */
 #pragma push
 #pragma optimization_level 4
 /* Starts a turn of the character wheel (sub 0: to the right).
    File 1 only. */
 void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
+    s32 i;
     s32 last = 7;
     s32 n;
-    s32 i;
     s32 from;
     s32 to;
     f32 d;
@@ -3885,9 +3886,9 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
                 to = last;
             }
         }
-        s->cfx[i] = gCharWheelPlaces[from][0];
-        s->ctx[i] = gCharWheelPlaces[to][0];
         s->cangle[i] = 0;
+        s->ctx[i] = gCharWheelPlaces[to][0];
+        s->cfx[i] = gCharWheelPlaces[from][0];
         e = &s->elems[128 + (i + 9)];
         if (s->sub == 0) {
             if (s->wheel[i] == last) {

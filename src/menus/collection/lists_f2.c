@@ -5692,7 +5692,8 @@ void draw_records_menu(void) {
    (`n = w->unk1F4 + w->unk1F0`) for the test and the index (in place, either order: 7). Left: the original copies the
    else branch's `lui v0, 0x8080` into the bne's delay slot and keeps it in place too (ours moves it). The knob's
    `box.y += down` (as its loop's `+= 0x10`, down an int holding the s16) keeps &box.y in s2 as the original does
-   (5 -> 1). No gain: the colour test as `!=` (9), a
+   (5 -> 1). The permuter's only better result puts an empty `if (y && y) {}` between the list loop and the padding
+   loop (a trick, not taken; a guard, a while loop, a do/while there: 1-6). No gain: the colour test as `!=` (9), a
    ternary (12), `w->unk1F0 == n` (7); builds b22-b52 -O3 6 (-O4 32), 3.0/3.0.1/3.0.3 65-159. */
 /* The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown,
    the picked entry's text and the scroll knob.

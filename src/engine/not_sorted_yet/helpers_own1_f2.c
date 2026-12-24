@@ -981,7 +981,7 @@ UnlockFile D_0035A080[94] = {
 
 #ifdef NON_MATCHING   /* first draft (six-sweep s4's stand-alone draft, put on the tree's globals by nm-4, 2026-12-24):
    544 of 545 instructions; registers throughout. The loop counters' comparisons are spelled as the original's
-   (`c <= 5`, `e <= 8`: 301 -> 285 aligned in the stand-alone file); in the tree 294, a declaration climb 284. */
+   (`c <= 5`, `e <= 8`: 301 -> 285 aligned in the stand-alone file); in the tree 294, declaration climbs 272. */
 /* A stage's records from its hits on (0x90 bytes, so the last row runs into the next stage's), as the unlock
    conditions read them: the four hits counts, then rows of four counts from clearsAs on. */
 typedef union {
@@ -1018,13 +1018,13 @@ typedef struct {
    File 2 only. */
 void func_003512D0(SystemSave *sys) {
     UnlockSave *save = (UnlockSave *)sys;
-    u8 list;
-    u8 i;
+    u8 ok;
+    u32 **entries;
     u32 *p;
     s32 mode;
     u8 all;
-    u8 ok;
-    u32 **entries;
+    u8 list;
+    u8 i;
     u8 kind;
     u8 b;
     s32 c;
