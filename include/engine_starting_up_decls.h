@@ -397,6 +397,7 @@ extern char D_00231C80[];
 extern char D_00231CA0[];
 void release_motion_families_one_and_two(void);
 void load_character_motion_banks(u16 id);
+extern u16 gOptionsRoom[];    /* the room we are in: gOptions.room under its own name */
 extern u16 D_0048B7B0[];
 extern u16 D_0048B8B0[];
 extern u16 D_0048B9B0[];

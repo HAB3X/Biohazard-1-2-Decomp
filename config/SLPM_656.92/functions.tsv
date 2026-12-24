@@ -9755,7 +9755,7 @@ main	001B2A00	31	reload_motion_banks_on_room_change	C	1B1B10 1D8950
 main	001B2A80	21	func_001B2A80	C	107C70
 main	001B2AE0	13	clear_resource_selectors_reset_ids	C	107C70
 main	001B2B20	11	func_001B2B20	C	1B2B50
-main	001B2B50	203	f2_func_001B2B50	left	
+main	001B2B50	203	f2_func_001B2B50	C	
 main	001B2E80	61	Actor_InViewRoomGroup	C	
 main	001B2F80	2	bind_render_resource_in_arrays	C	18C410
 main	001B2F90	98	draw_unit_axes	C	1AEFD0 191DB0 195040
