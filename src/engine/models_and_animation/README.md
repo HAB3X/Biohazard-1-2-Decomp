@@ -158,42 +158,45 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `texset_find_free_slot` | Returns the first unused slot of the 16 enemy texture sets, or NULL when all are in use |
-| `texset_decref_and_free` | Drops one reference to an enemy texture set and frees its textures when none are left |
-| `texset_find_by_key` | Finds the loaded enemy texture set with the given group and id |
-| `texset_alloc_or_incref` | The texture slot of id (loaded when new): its index, -1 when all are taken |
-| `texset_deref_with_flags` | Lets go of a texture slot for mode |
-| `texset_bulk_clear_by_flags` | Lets go of every texture slot of group (-1: all) for mode |
-| `texset_free_contained_handles` | Releases the asset handles held by a texture set (up to six, ended by -1) |
-| `load_model_textures` | Loads a model's textures: up to 7 from its list file (from the archive in the release) |
-| `modelcache_deref_with_flags` | Lets go of a model slot for mode |
-| `modelcache_find_free_slot` | Returns the first unused slot of the 16 cached enemy models, or NULL when all are in use |
-| `modelcache_decref_and_free` | Drops one reference to a cached enemy model and releases its parts and motions when none are left |
-| `modelcache_find_by_key` | Finds the cached enemy model with the given group and id |
-| `copy_model_state_buffer` | Gives an object's model a copy of a slot's (only the parts with shared) |
-| `modelcache_bulk_clear_by_flags` | Lets go of every model slot of group (-1: all) for mode |
-| `load_enemy_model_and_textures` | Loads model id with textures tex (or takes the slots that have them) for owner (NULL: just keep them loaded); flags 0x80000000 the scenario holds them, ... |
-| `acquire_model_and_textures` | The same, held by the scenario when it is for no object |
-| `models_share_part_group` | Whether two models share a part group |
-| `scenario_model_shares_part_group` | Whether a scenario model shares part groups with m |
-| `scenario_model_shares_part_group_twin` | The same test as scenario_model_shares_part_group, a second copy in the original |
-| `free_enemy_motion_slot` | Motion buffers |
-| `release_all_enemy_motion_slots` | Frees every enemy motion slot in use (there are four) |
-| `find_empty_enemy_motion_slot` | Returns the first unused enemy motion slot, or NULL when all four are in use |
-| `find_enemy_motion_slot` | Finds the loaded enemy motion slot with the given type and kind |
-| `find_enemy_motion_slot_by_type` | Finds the loaded enemy motion slot with the given type, whatever its kind |
-| `copy_enemy_motion_slot` | A copy of type's motions |
-| `load_enemy_motion_variant` | Loads type's motion file kind into a free buffer |
-| `enemy_motion_is_cached` | Whether a motion handle is in a buffer |
-| `collect_enemy_cache_ids` | What the scenario holds now: model kinds, texture kinds and motion buffers {type, kind} |
-| `collect_npc_cache_ids` | The model and texture ids of the entries in group 2 |
-| `reconcile_enemy_asset_caches` | Loads what the room's enemy groups need for the scenario and lets go of what they no longer do |
-| `release_unused_npc_models` | Releases the models and texture sets that neither the area's characters nor the room itself need |
-| `load_room_npc_models` | The scenario's NPC models (texture ids 0x1400..) |
-| `load_thing_slot_model` | A model of enemy type n (kind 0) or NPC type n (kind 1, D_00357E60), variant sub, into slot (textures from 0x1200/0x1300 + slot \* 4); shared models (D_0023BB98 ... |
-| `decode_enemy_extra_motions` | Decodes a motion roster file in the 500-entry layout and marks it as state 2 |
-| `owner_with_model` | A record pool owner: the model number above the owner kind |
-| `load_slot_character_model` | Loads an NPC's model into its slot; kind 1 also gets the held item |
+| `init_model_caches` | Clears the texture, model and motion slots and gives each slot its memory in the game's work area (w->unk14): 16 model slots with 0x1300 bytes of parts each, ... |
+| `texset_find_free_slot` | Gives the first unused texture set slot of the 16, or NULL when all are in use |
+| `texset_decref_and_free` | Drops one user of a texture set; when none is left it frees the set's textures |
+| `texset_find_by_key` | Finds the loaded texture set with the given group and id; NULL when there is none |
+| `texset_alloc_or_incref` | Gives the slot of texture set id, adding a user (and holder mode) when it is loaded, else loading it into a free slot |
+| `texset_deref_with_flags` | Lets go of a texture set for holder mode |
+| `texset_bulk_clear_by_flags` | Lets go of every texture set of group (-1: all) for holder mode: a set nobody else holds is freed; else it drops one user (keeping at least one) |
+| `texset_free_contained_handles` | Frees the textures of a texture set (up to six, ended by -1) |
+| `load_model_textures` | Loads a model's textures |
+| `modelcache_deref_with_flags` | Lets go of a model slot for holder mode |
+| `modelcache_find_free_slot` | Gives the first unused model slot of the 16, or NULL when all are in use |
+| `modelcache_decref_and_free` | Drops one user of a model slot; when none is left it frees the model's parts and motions |
+| `modelcache_find_by_key` | Finds the loaded model with the given group and id; NULL when there is none |
+| `copy_model_state_buffer` | Gives an object's model a copy of a slot's model: the parts, counts and motion |
+| `modelcache_bulk_clear_by_flags` | Lets go of every model slot of group (-1: all) for holder mode: a model nobody else holds is freed; else it drops one user (keeping at least one) |
+| `load_enemy_model_and_textures` | Loads model id with texture set texId, or takes the slots that have them, for owner (NULL: only keep them loaded) |
+| `acquire_model_and_textures` | Loads a model and its textures as load_enemy_model_and_textures; with no owner the scenario holds them |
+| `load_cached_model_files` | Loads a model's files into slot m |
+| `models_share_part_group` | Says whether two models share a part group (one of their parts has the same nonzero group number): 1 yes, 0 no |
+| `scenario_model_shares_part_group` | Says whether any model the scenario holds shares a part group with m: 1 yes, 0 no |
+| `scenario_model_shares_part_group_twin` | The same test as scenario_model_shares_part_group (a second copy in the original) |
+| `free_enemy_motion_slot` | Frees the motion slot of enemy type and kind: its motions are let go and the slot is unused |
+| `release_all_enemy_motion_slots` | Frees every motion slot in use (there are four) |
+| `find_empty_enemy_motion_slot` | Gives the first unused motion slot, or NULL when all four are in use |
+| `find_enemy_motion_slot` | Finds the loaded motion slot of enemy type and kind; NULL when there is none |
+| `find_enemy_motion_slot_by_type` | Finds a loaded motion slot of enemy type, whatever its kind; NULL when there is none |
+| `copy_enemy_motion_slot` | Copies a loaded motion slot of enemy type into dst and notes a in the slot |
+| `load_enemy_motion_variant` | Loads enemy type's motion file kind into a free motion slot, unless it is loaded already |
+| `enemy_motion_is_cached` | Says whether a motion is in any loaded motion slot: 1 yes, 0 no |
+| `collect_enemy_cache_ids` | Lists what the scenario holds for enemies: the model ids, the texture set ids and the motion slots' type and kind |
+| `collect_npc_cache_ids` | Lists the model and texture set ids loaded for NPCs (group 2) |
+| `reconcile_enemy_asset_caches` | Loads what the room's enemy groups need and lets go of what they no longer do |
+| `release_unused_npc_models` | Lets go of the NPC models and texture sets that the next room's characters do not need |
+| `load_room_npc_models` | Loads the models of the room's four characters (asset keys from 0x1400), held by the scenario |
+| `load_thing_slot_model` | Loads a model into one of the object slots: enemy type n (kind 0) or NPC type n (kind 1, its _N variant), variant sub |
+| `decode_enemy_extra_motions` | Reads an enemy's extra motion file (500 motions) into out and marks it loaded (2) |
+| `assign_enemy_motion_banks` | Gives enemy type a motion bank (one of six), unless it has one: its motions (copied from a loaded motion slot, or read from its file) and its extra motions |
+| `owner_with_model` | Packs a record pool owner: the model number above the owner kind |
+| `load_slot_character_model` | Loads a character's model into NPC slot slot |
 
 ### [keyframe.c](keyframe.c)
 

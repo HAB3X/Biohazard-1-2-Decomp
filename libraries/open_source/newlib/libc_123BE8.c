@@ -1,16 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc_123BE8.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libc/libc_123BE8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_00489748 __malloc_av_
-#define D_00489B50 __malloc_trim_threshold
-#define D_00489B58 __malloc_top_pad
 #define Newlib_MallocLock __malloc_lock
 #define Newlib_MallocTrimR _malloc_trim_r
 #define Newlib_MallocUnlock __malloc_unlock
@@ -74,11 +69,11 @@ typedef struct malloc_chunk *mchunkptr;
 
 typedef struct malloc_chunk *mbinptr;
 
-extern mbinptr D_00489748[];
+extern mbinptr __malloc_av_[];
 
-extern unsigned long D_00489B50;
+extern unsigned long __malloc_trim_threshold;
 
-extern unsigned long D_00489B58;
+extern unsigned long __malloc_top_pad;
 
 extern void Newlib_MallocLock(void *);
 
@@ -86,7 +81,7 @@ extern void Newlib_MallocUnlock(void *);
 
 extern int Newlib_MallocTrimR(void *, unsigned int);
 
-#define av_ D_00489748
+#define av_ __malloc_av_
 #define SIZE_SZ 4
 #define PREV_INUSE 0x1
 #define SIZE_BITS 3
@@ -189,8 +184,8 @@ void _free_r(void *reent_ptr, void *mem)  {
         }
         set_head(p, sz | PREV_INUSE);
         top = p;
-        if ((unsigned long)(sz) >= (unsigned long)D_00489B50)
-            Newlib_MallocTrimR(reent_ptr, D_00489B58);
+        if ((unsigned long)(sz) >= (unsigned long)__malloc_trim_threshold)
+            Newlib_MallocTrimR(reent_ptr, __malloc_top_pad);
         Newlib_MallocUnlock(reent_ptr);
         return;
     }

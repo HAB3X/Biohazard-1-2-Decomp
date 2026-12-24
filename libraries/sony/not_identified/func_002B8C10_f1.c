@@ -1,14 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002B8C10_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8C10.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_002BB2D0 delegate_libmc2_single_cluster_read_through_bulk_cache
-#define func_002BB2E8 delegate_libmc2_buffered_single_cluster_write
 typedef struct { unsigned char b[8]; } MCDate;
 typedef struct { char b[32]; } MCName;
 typedef struct {
@@ -25,8 +21,8 @@ typedef struct {
 extern MCEnt D_00269180[];
 extern char D_00223430[];
 extern int strcmp(const char*,const char*);
-extern int func_002BB2D0(int,void*,int,int);
-extern int func_002BB2E8(int,void*,int,int);
+extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int,void*,int,int);
+extern int delegate_libmc2_buffered_single_cluster_write(int,void*,int,int);
 extern int _sceMcFatGetNextClust(int,int,int*);
 extern int _sceMcFatWriteFatData(int,int,int,int*);
 extern int _sceMcFatGetFreeClust(int,int*);
@@ -56,14 +52,14 @@ int _CreateEntry(int dev, MCEnt *entry, int cl, int skip, int *err) {
        past: it says where the folder's own record is. An unused place, or the first place past the last entry, takes
        the new entry. */
     for (;;) {
-        if (!func_002BB2D0(dev,D_00269180,cl,1)) { *err=0x8101006f; return -1; }
+        if (!delegate_libmc2_single_cluster_read_through_bulk_cache(dev,D_00269180,cl,1)) { *err=0x8101006f; return -1; }
         for (i=0,p=D_00269180;i<2;i++,p++,count++) {
             if (p->mode & 1) {
                 if (!strcmp(p->name.b,D_00223430)) parent=*p;
             }
             if (!(p->mode & 0x8000) || skip==0) {
                 *p=*entry;
-                if (!func_002BB2E8(dev,D_00269180,cl,1)) { *err=0x8101006f; return -1; }
+                if (!delegate_libmc2_buffered_single_cluster_write(dev,D_00269180,cl,1)) { *err=0x8101006f; return -1; }
                 if (skip) { *err=0; goto success; }
                 pcl = parent.cl;
                 if (pcl == -1) { *err = 0x81019002; return -1; }
@@ -85,7 +81,7 @@ int _CreateEntry(int dev, MCEnt *entry, int cl, int skip, int *err) {
             p=D_00269180;
             *p=*entry;
             p[1].mode=0;
-            if (!func_002BB2E8(dev,D_00269180,cl,1)) { *err=0x8101006f; return -1; }
+            if (!delegate_libmc2_buffered_single_cluster_write(dev,D_00269180,cl,1)) { *err=0x8101006f; return -1; }
             /* @bug: the error code is returned as a place, and *err stays 0. */
             if (parent.cl == -1) return 0x81019002;
             pcl = parent.cl;

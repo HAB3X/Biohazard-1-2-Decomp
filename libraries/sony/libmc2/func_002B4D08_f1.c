@@ -1,13 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libmc2 > func_002B4D08_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B4D08.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define D_004E9B70 _gp
 #include "sdk/libdbc/ee_kernel_types.h"
 
 typedef struct { int status; void* func; void* stack; int stack_size; void* gp_reg; int initial_priority; int current_priority; unsigned int attr; unsigned int option; int pad[15]; } TP2B4D08;
@@ -16,7 +13,7 @@ extern int D_00211F90;
 extern int D_0025BA04;
 extern T2B4D08 Mc2ThreadInfo;
 extern char D_0025BF40[];
-extern char D_004E9B70[];
+extern char _gp[];
 extern void basic_thread(void);
 extern int sceMc2End(void);
 extern void _sceMcCoreInit(void);
@@ -62,7 +59,7 @@ int sceMc2Init(int mode) {
     tp.func = basic_thread;
     tp.stack = D_0025BF40;
     tp.stack_size = 0xC000;
-    tp.gp_reg = D_004E9B70;
+    tp.gp_reg = _gp;
     tp.initial_priority = 1;
     Mc2ThreadInfo.x0 = CreateThread(&tp);
     if (Mc2ThreadInfo.x0 < 0) {

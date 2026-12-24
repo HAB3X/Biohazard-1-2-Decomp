@@ -12,7 +12,7 @@
 #include "netwk_arealist.h"
 
 extern s8 gMemberRequestResult[];
-extern s32 D_0023C1D0, D_0023C1CC;
+extern s32 gMatchEntryStep, gMatchEntryResult;
 typedef struct { s16 a, b, c; } InetRetry; /* retry count and two cleared values */
 extern InetRetry gInetRetry;
 extern s8 D_0023C1F0;
@@ -186,7 +186,7 @@ typedef struct {
     u8 unkD[0x18 - 0xD - BY_GAME(0, 1)];
     s32 wait;                       /* 0x18 */
 } NetFriendMenu;
-extern s8 D_0062E673[];
+extern s8 gNetMenuPartsClose[];
 extern u8 tmp_friend_data[];
 s32 count_nonempty_names(ObSlot30 *, u8);
 void SoftKeyboard_pos_set(f32, s16);
@@ -197,12 +197,12 @@ s32 input_cancel_pressed(void);
 extern u8 gNetUsbMods[], gNetUsbKey[], ClassInfo_by39[], gLobbyArea[], gLobbyFloor[];
 extern s8 gNetFrontAwaitedRequest[], D_0062EB02[];
 extern u8 D_0062F1D6[];
-extern u16 D_0062F1D8[], D_0062F1DA[];
+extern u16 gMemberFoundLevel[], gMemberFoundArea[];
 void enter_screen_mode(s32);
 void cnLBS_Get_ServerMessage(void *);
-extern u16 D_0062F1DC[];
+extern u16 gMemberFoundFloor[];
 extern s8 gNetFrontStep[], gNetFrontStep2[];
-extern u8 D_0062F1DF[], D_0062F1E0[];
+extern u8 D_0062F1DF[], gMemberFoundMessage[];
 void init_joined_room_frontend_plain(void);
 extern s16 D_005E9C20[], D_005E9C1C[];
 /* The friend list's cursor widgets (w->unk3 0: the arrow, 1: the lit arrow, 2 and up: the row marks), while the list
@@ -314,7 +314,7 @@ void invoke_overlay_callbacks(void);
 extern s16 D_005E9C80[][2];
 extern s8 D_0062EBAE[];
 extern s16 D_0023C1C4;
-extern u8 *D_0023B7F8[2];
+extern u8 *kUserSearchHeaderParts[2];
 extern s16 D_005E9BE0[][2];
 s32 Menu_MoveListCursor();
 extern u8 *D_005E9F60[];

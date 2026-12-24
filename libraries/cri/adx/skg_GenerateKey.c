@@ -1,14 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXKEY_GenerateKey.c */
-/* CRI ADX keys (SKG): making a key from a text.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
-   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a scrambled sound needs its key
-   text to unpack, a guard against copying.
+/* BOTH GAMES | libraries > cri > adx > skg_GenerateKey.c */
+/* CRI ADX key module SKG, the copy the sound decoder (ADXB) uses; the copy for the sound encoder (ADXSJE) is ADXKEY, in
+   adxenc_1.c. Here: making a key from a text. From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the
+   author's permission): src/cri/skg.c. Words used here: ADX is CRI's way of packing sound to about a quarter of its
+   size; a scrambled sound needs its key text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define ADXKEY_GenerateKey SKG_GenerateKey
-#define ADXKEY_Init increment_adxb_key_module_reference_word_without_setup
-#define adxkey_init_cnt skg_init_count
 #ifdef VERSION_F2   /* File 2's names for these */
 #define skg_tbl skg_prim_tbl
 #endif
@@ -145,24 +142,24 @@ const short skg_tbl[SKG_TBL_NUM] = {
     0x67DF, 0x67E5, 0x6803, 0x6809, 0x6811, 0x6817, 0x682D, 0x6839,
 };
 
-extern int adxkey_init_cnt;
+extern int skg_init_count;
 
-int ADXKEY_Init(void);
+int SKG_Init(void);
 
 /* Makes the three key numbers for scrambled ADX sound from a text (a password the game's makers chose). Each number
    starts from its own place in a table and is stepped through the table once for each character of the text. In:
    `str`, `len`, the text; `k0`, `k1`, `k2`, where to put the key. Out: 0. No text gives a key of zeros.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxenc.c ADXKEY_GenerateKey
-int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2) {
+// src: DW4 src/cri/skg.c SKG_GenerateKey
+int SKG_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2) {
     int i;
     short a;
     short b;
     short c;
 
-    if (adxkey_init_cnt == 0) {
-        ADXKEY_Init();
+    if (skg_init_count == 0) {
+        SKG_Init();
     }
     *k0 = 0;
     *k1 = 0;

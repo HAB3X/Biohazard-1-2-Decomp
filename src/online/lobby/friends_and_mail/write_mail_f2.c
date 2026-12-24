@@ -148,7 +148,7 @@ s32 WriteMail_TypeText(NetF2Work *w, NetF2Dialog *d) {
             d->state = 1;
             d->step = 0;
             d->sub = 0;
-            D_0062E673[0] = 1;
+            gNetMenuPartsClose[0] = 1;
             SoftKeyboard_exit();
             request_bank12_sound_by_event(1);
             break;

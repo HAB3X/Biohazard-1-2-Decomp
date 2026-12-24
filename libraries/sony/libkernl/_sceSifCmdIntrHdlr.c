@@ -1,17 +1,14 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > _sceSifCmdIntrHdlr.c */
 /* From Sly 2's decomp (Komasia/sly2-decomp, used with the author's permission): src/lib/_sceSifCmdIntrHdlr.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/eekernel_6.h"
 
-#define D_0044EDD8 D_0023D498
-#define func_00234E10 isceSifSetDChain
 
 typedef int qword __attribute__((mode(TI)));
 
@@ -28,9 +25,9 @@ typedef struct {
     int nusr;
 } CmdData;
 
-extern CmdData D_0044EDD8;
+extern CmdData D_0023D498;
 
-int func_00234E10(void); /* returns int, as include/sdk/functions.h declares isceSifSetDChain */
+int isceSifSetDChain(void); /* returns int, as include/sdk/functions.h declares isceSifSetDChain */
 
 /* Switches the data base register ($gp) to a given value and returns the old one. Each part of the program needs its
    own value in place to find its data, so code swaps it around a call into another part. Assembly, because C cannot
@@ -71,7 +68,7 @@ typedef struct { unsigned int psize:8; unsigned int dsize:24; unsigned int dest;
    Versions: Japanese. */
 int _sceSifCmdIntrHdlr(void) {
     qword buf[7];
-    CmdData *cd = &D_0044EDD8;
+    CmdData *cd = &D_0023D498;
     volatile SifHdr *h = (volatile SifHdr *)cd->pktbuf;
     void (*func)(void *, void *);
     qword *src;
@@ -89,7 +86,7 @@ int _sceSifCmdIntrHdlr(void) {
     for (i = 0; i < size; i++)
         buf[i] = *src++;
     /* Step 3. Tell the link it may receive again. */
-    func_00234E10();
+    isceSifSetDChain();
     /* Step 4. Read the message's kind. Kinds with the top bit set belong to Sony's libraries; the rest belong to the
        game. Each has its own table of functions. */
     h = (volatile SifHdr *)buf;

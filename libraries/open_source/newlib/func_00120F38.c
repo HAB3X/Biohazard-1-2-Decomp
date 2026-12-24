@@ -1,18 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > func_00120F38.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_3.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define Math_CosKernel __kernel_cosf
 #define Math_RemPio2 __ieee754_rem_pio2f
 #define Math_SinKernel __kernel_sinf
-#define func_00120F38 isinf
-#define func_00121648 copysignf
 
 typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; } ieee_double_shape_type;
 
@@ -27,8 +23,8 @@ extern const double D_00499BA8;
    when not.
    Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
-// src: SYPHON src/lib/libgcc/libgcc_3.c func_00120F38
-int func_00120F38(double x)  {
+// src: SYPHON src/lib/libgcc/libgcc_3.c isinf
+int isinf(double x)  {
 	int hx,lx;
 	/* Worked out from the stored bits with no branches: infinity has the highest exponent and no digits. */
 	EXTRACT_WORDS(hx,lx,x);
@@ -38,7 +34,7 @@ int func_00120F38(double x)  {
 	return 1 - (int)((unsigned int)(hx|(-hx))>>31);
 }
 
-/* merge_units: end func_00120F38 */
+/* merge_units: end isinf */
 
 /* merge_units: begin func_00120F80 */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Double_IsNaN
@@ -138,13 +134,13 @@ float Libc_Atanf(float x)  {
 
 /* merge_units: end func_00121570 */
 
-/* merge_units: begin func_00121648 */
+/* merge_units: begin copysignf */
 
 /* Gives the first number with the sign of the second. It does what the C library's copysignf does. In: `x`, `y`.
    Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
-// src: SYPHON src/lib/libgcc/libgcc_3.c func_00121648
-float func_00121648(float x, float y)  {
+// src: SYPHON src/lib/libgcc/libgcc_3.c copysignf
+float copysignf(float x, float y)  {
 	unsigned int ix,iy;
 	GET_FLOAT_WORD(ix,x);
 	GET_FLOAT_WORD(iy,y);

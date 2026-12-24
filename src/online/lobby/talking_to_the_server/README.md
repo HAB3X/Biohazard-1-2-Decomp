@@ -34,25 +34,26 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `CnfWork_Start` | Points the work at net_common_w, then clears it, sets it up and runs its page |
-| `CnfWork_SetMode` | Switches the work to a new mode, step 0 |
-| `CnfWork_Draw` | The front end's draw callback, set while its pages are up: draws the scrolling background while scrollBgOn is set, and the menu text (Net_trans_set) unless bit ... |
-| `NetFront_RunModes` | The front end's mode runner (File 2), one mode a frame: runs the start, the first page, the card read, the network menu, joining, the connection, the network ... |
-| `NetFront_ModeStart` | Mode 0, the start: waits for the network screens to be ready, clears the front end's results and puts in the default name (D_005FCFC0) if the name is empty; 1 ... |
-| `CnfWork_AskFirstPage` | Mode 1: opens the first yes/no page (message 0x37) and waits; 1 when the player says yes (the front end goes on to read the memory card, mode 2), -1 when they ... |
+| `CnfWork_Start` | Runs File 2's network front end |
+| `CnfWork_SetMode` | Switches the front end to a new mode, at its step 0 |
+| `CnfWork_DrawBackground` | Draws the front end's background: two layers of one picture, each scrolling at its own speed and wrapping at 512 |
+| `CnfWork_Draw` | The front end's drawing each frame: the scrolling background (while scrollBgOn is set) and the menu text (unless bit 1 of unkE is set) |
+| `NetFront_RunModes` | Runs the front end's current mode, one a frame, and picks the next mode from its answer |
+| `NetFront_ModeStart` | Mode 0, the start: waits for the network screens to be ready, clears the front end's results, puts in the default name (D_005FCFC0) when the name is empty, and ... |
+| `CnfWork_AskFirstPage` | Mode 1: fades in, shows the first question (message 0x37) and waits |
 | `CnfWork_ReadCard` | Mode 2: after a short wait, reads and checks the network settings file on the memory card (CnfWork_SetupCardJob, then CnfWork_RunCardJob each frame until it ... |
-| `func_005CA3D0` | Mode 6, after the player chose to join: starts the yes/no screen with unk10 (set_yn_font) and waits for its answer |
-| `CnfWork_Connect` | Mode 7: connects to the network (the same steps as File 1's connect_to_network) |
+| `func_005CA3D0` | Mode 6, after the player chose to join: runs the network settings screens (run_settings_screens), with the yes/no choice from unk10 |
+| `CnfWork_Connect` | Mode 7: connects to the network (the same steps as File 1's connect_to_network), with the connecting picture and progress bar |
 | `func_005CA660` | Mode 0x1A: reads byte 0xC81 of the network settings file (one of the sixteen choice bytes check_option_flags checks; what it chooses is not known) and marks ... |
 | `CnfWork_OpenStartPage` | Mode 0x23: opens KDDI's start page (CRS-top.jsp, the address at f2_D_005FCFE0) in the web browser and waits for the browser to finish |
-| `CnfWork_RunLobby` | Mode 0x25: after the unk2 frames' wait, clears the settings work (clr_set_work) and runs the lobby, returning Lobby_RunFrame's answer each frame: 1 ends the ... |
+| `CnfWork_RunLobby` | Mode 0x25: after the wait (sub frames), clears the settings work, sets up the lobby and runs it |
 | `NetFront_ModeLeave` | Modes 0x28, 0x2A and 0x2B: leaves the front end |
-| `CnfWork_ShowConnectError` | The connection error page: after 20 frames shows the error dialog with the message for the network library's error code (gConnErrorKind); the page closes after ... |
+| `CnfWork_ShowConnectError` | The connection error page: after 20 frames, shows the error box with the message for the network library's error code (gConnErrorKind) |
 | `CnfWork_SetupCardJob` | Sets the front end up for a memory card job: clears the card job's state, keeps the job's kind (only kind 0 is run by CnfWork_RunCardJob), and points the ... |
-| `CnfWork_RunCardJob` | One frame of the memory card job: for kind 0, starts loading the card icon, then runs the card steps (CnfWork_RunCardSteps: the card checks, and taking the ... |
-| `CnfWork_RunCardSteps` | The memory card steps of the front end's card job, one step a frame (cardStep): reads the network settings file from the card (steps 0 and 1 start and check ... |
-| `CnfWork_CopyOutSettings` | Copies the settings file out to the work's write buffer and sets its checksum |
-| `CnfWork_TakeReadSettings` | Takes the network settings file just read from the memory card, if its sixteen choice bytes are valid (check_option_flags); 1 when they are not, and the file ... |
+| `CnfWork_RunCardJob` | Runs one frame of the memory card job: for kind 0, loads the card icon first, then runs the card steps and the card library (McActMain) |
+| `CnfWork_RunCardSteps` | The memory card steps of the front end's card job, one step a frame (cardStep) |
+| `CnfWork_CopyOutSettings` | Copies the network settings file into the work's write buffer and sets its checksum, ready to save |
+| `CnfWork_TakeReadSettings` | Takes the network settings file just read from the memory card, when its sixteen choice bytes are valid (check_option_flags) |
 
 ### [cnlbs.c](cnlbs.c)
 

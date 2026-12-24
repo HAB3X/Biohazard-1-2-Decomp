@@ -1,18 +1,15 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libdbc > libdbc_26B960.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libdbc/libdbc_26B960.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_004FBB88 pad2_info
 
 typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B960;
 
-extern E26B960 D_004FBB88[];
+extern E26B960 pad2_info[];
 
 typedef struct { char pad[0x7C]; int f7c; } R26B960;
 
@@ -28,8 +25,8 @@ int scePad2CheckDma(int port)  {
     R26B960* r = scePad2GetSide(port);
     int v = r->f7c;
     if (v == 0) return 0;
-    if (v == D_004FBB88[port].f8) return 0;
-    D_004FBB88[port].f8 = v;
+    if (v == pad2_info[port].f8) return 0;
+    pad2_info[port].f8 = v;
     return 1;
 }
 

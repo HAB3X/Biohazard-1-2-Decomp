@@ -14,13 +14,13 @@ extern "C" {
 /* The SKG table: entries 256, 512 and 768 start the three keys, entries 128 + c weigh character c. */
 #define SKG_TBL_NUM 1024
 
-typedef void (*SkgErrFunc)(void *obj, int arg);
+typedef void (*SkgErrFunc)(void *obj, const char *msg);
 
 extern const short skg_tbl[SKG_TBL_NUM];
 
 int SKG_NopFunc(void);
 int SKG_EntryErrFunc(SkgErrFunc func, void *obj);
-int SKG_CallErrFunc(int arg);
+int SKG_CallErrFunc(const char *msg);
 int SKG_Init(void);
 int SKG_Finish(void);
 int SKG_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);

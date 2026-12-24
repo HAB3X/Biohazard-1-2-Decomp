@@ -1,13 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > Libc_Fabs.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libgcc/libgcc_3.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_00499BA8 D_0021AF30
 
 __asm__(".set nomove");
 
@@ -33,9 +31,9 @@ __asm__(".set nomove");
 #define EXTRACT_WORDS(ix0,ix1,d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
 #define INSERT_WORDS(d,ix0,ix1) do { ieee_double_shape_type iw_u; iw_u.parts.msw = (ix0); iw_u.parts.lsw = (ix1); (d) = iw_u.value; } while (0)
 
-extern const double D_00499BA8;
+extern const double D_0021AF30;
 
-#define huge D_00499BA8
+#define huge D_0021AF30
 
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
 double Libc_Floor(double x) __asm__("floor");

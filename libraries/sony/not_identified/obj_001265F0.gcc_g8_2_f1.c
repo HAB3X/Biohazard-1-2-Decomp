@@ -4,17 +4,15 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_001265F0.gcc_g8.c.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_001268D8 WaitSema
-#define func_001268F8 wait_libmc2_shared_work_dispatch_semaphore_second_entry
 
 extern int D_0026DDC4[];       /* the semaphore's ID */
 
-int func_001268D8(int sema);
+int WaitSema(int sema);
 
 /* Lets go of the lock on the C library's memory pool.
    Games: File 1 only.
    Versions: Japanese. */
-// src: DMC3 src/lib/sdk/obj_001265F0.gcc_g8.c func_001268F8
-void func_001268F8(void) {
-    func_001268D8(D_0026DDC4[0]);
+// src: DMC3 src/lib/sdk/obj_001265F0.gcc_g8.c wait_libmc2_shared_work_dispatch_semaphore_second_entry
+void wait_libmc2_shared_work_dispatch_semaphore_second_entry(void) {
+    WaitSema(D_0026DDC4[0]);
 }

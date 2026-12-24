@@ -1185,12 +1185,18 @@ SetResult_SetLEDStatus = 0x001DD150; // type:func
 sceDevVu1PutDBit = 0x00102438; // type:func
 // src: PES6 (File 1's name for the same function)
 sceDevVu1PutTBit = 0x00102468; // type:func
-// src: DW4 src/cri/adxenc.c ADXKEY_NopFunc (File 1's name for the same function)
-ADXKEY_NopFunc = 0x00124180; // type:func
-// src: BEHAVIOUR (File 1's name for the same function: ADXKEY_EntryErrFunc's code, the first of the two copies)
-register_adxb_diagnostic_callback_and_cookie_pair = 0x00124188; // type:func
-// src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc (File 1's name for the same function, the second of the two copies)
-set_optional_ADX_encoder_module_callback_and_context = 0x0012D730; // type:func
+// src: MH1-SYM 0x001F53B0 (File 1's name for the same function; the SKG copy that ADXB uses)
+SKG_NopFunc = 0x00124180; // type:func
+// src: MH1-SYM 0x001F53B8 (File 1's name for the same function)
+SKG_EntryErrFunc = 0x00124188; // type:func
+// src: MH1-SYM 0x001F53D0 (File 1's name for the same function)
+SKG_CallErrFunc = 0x001241A0; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_NopFunc (File 1's name for the same function; the ADXKEY copy that ADXSJE uses)
+ADXKEY_NopFunc = 0x0012D728; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc (File 1's name for the same function)
+ADXKEY_EntryErrFunc = 0x0012D730; // type:func
+// src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc (File 1's name for the same function)
+ADXKEY_CallErrFunc = 0x0012D748; // type:func
 // src: BEHAVIOUR File 1's name for the same function (SFMPS_Pause, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
 SFMPS_Pause = 0x0016B680; // type:func
 // src: BEHAVIOUR File 1's name for the same function (SFMPV_Standby, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
@@ -1247,3 +1253,7 @@ SFMPS_Start = 0x0016B670; // type:func
 SFMPS_Stop = 0x0016B678; // type:func
 // src: BEHAVIOUR File 1's name for the same function (MWSTM_Init, 0x80 bytes later in File 1; SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit has the same bytes)
 MWSTM_Init = 0x001640C0; // type:func
+// src: BEHAVIOUR (File 1's name for the same function: sceDevVu1PutDBit with VU0's switch)
+sceDevVu0PutDBit = 0x00101F00; // type:func
+// src: BEHAVIOUR (File 1's name for the same function: sceDevVu1PutTBit with VU0's switch)
+sceDevVu0PutTBit = 0x00101F30; // type:func

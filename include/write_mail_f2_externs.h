@@ -16,7 +16,7 @@ s32 input_pressed(s32);
 void request_bank12_sound_by_event(s32);
 void SoftKeyboard_pos_set(f32 x, s16 y);
 void SoftKeyboard_set();
-extern u8 D_0062E673[];
+extern u8 gNetMenuPartsClose[];
 s8 SoftKeyboard_move(char *, s32, s32);
 void SoftKeyboard_exit(void);
 void spawn_room_header_widget(s32);

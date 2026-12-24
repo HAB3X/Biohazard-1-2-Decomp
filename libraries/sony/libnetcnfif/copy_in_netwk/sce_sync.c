@@ -1,14 +1,11 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sce_sync.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027D438.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
-#define D_0048B378 g_sema_callrpc
-extern volatile int D_0048B378;
+extern volatile int g_sema_callrpc;
 extern int WaitSema(int);
 extern int PollSema(int);
 extern int sce_delete_sema(void);
@@ -21,15 +18,15 @@ extern int sce_delete_sema(void);
 // src: SYPHON src/lib/func_0027D438.c sce_sync
 int sce_sync(int mode) {
     int r = 1;
-    if (D_0048B378 < 0) return -1;
+    if (g_sema_callrpc < 0) return -1;
     switch (mode) {
     case 0:
-        WaitSema(D_0048B378);
+        WaitSema(g_sema_callrpc);
         r = 0;
         sce_delete_sema();
         break;
     case 1:
-        if (PollSema(D_0048B378) == -1) break;
+        if (PollSema(g_sema_callrpc) == -1) break;
         r = 0;
         sce_delete_sema();
         break;

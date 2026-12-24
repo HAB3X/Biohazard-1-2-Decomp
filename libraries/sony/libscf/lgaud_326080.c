@@ -1,14 +1,11 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libscf > lgaud_326080.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/lgaud/lgaud_326080.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_004914A8 gRomName
 
 int sceOpen(int *, int);
 
@@ -16,7 +13,7 @@ int sceClose(int);
 
 int sceRead(int, signed char *, int);
 
-extern signed char D_004914A8;
+extern signed char gRomName;
 
 extern char D_002323A8[];
 
@@ -28,14 +25,14 @@ extern char D_002323A8[];
 signed char *GetRomName(void)  {
     int temp_v0;
 
-    if (D_004914A8 == 0) {
+    if (gRomName == 0) {
         temp_v0 = sceOpen(((int*)D_002323A8 /* "rom0:ROMVER" */), 1);
         if (temp_v0 >= 0) {
-            sceRead(temp_v0, &D_004914A8, 0xE);
+            sceRead(temp_v0, &gRomName, 0xE);
             sceClose(temp_v0);
         }
     }
-    return &D_004914A8;
+    return &gRomName;
 }
 
 #pragma mpwc_relax on

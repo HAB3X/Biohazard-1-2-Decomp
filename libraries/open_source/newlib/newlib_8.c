@@ -5,7 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define func_0019F6E8 __svfscanf
 
 typedef unsigned int size_t;
 typedef int wchar_t;
@@ -66,8 +65,8 @@ double atof(const char *s);
    of stopping early.
    Games: Both games.
    Versions: Japanese. */
-// src: DOTR src/sdk/newlib_8.c func_0019F6E8
-int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
+// src: DOTR src/sdk/newlib_8.c __svfscanf
+int __svfscanf(FILE *fp, const char *fmt0, void *ap0) {
   __builtin_va_list ap = ap0;
   register char *fmt = (char *) fmt0;
   register int c;

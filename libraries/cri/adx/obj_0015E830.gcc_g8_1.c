@@ -4,9 +4,8 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/sj/obj_0015E830.gcc_g8.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_005945D8 D_0021F4F0
 
-extern char D_005945D8[];      /* "PS2RNA_SetPcmType: not implemented\n" */
+extern char D_0021F4F0[];      /* "PS2RNA_SetPcmType: not implemented\n" */
 
 int scePrintf(const char *fmt, ...);
 
@@ -15,7 +14,7 @@ int scePrintf(const char *fmt, ...);
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/sj/obj_0015E830.gcc_g8.c MWSFLIB_SetErrCode (the same bytes as this function, under the donor's name)
 void PS2RNA_SetPcmType() {
-    scePrintf(D_005945D8);
+    scePrintf(D_0021F4F0);
 }
 
 /* Would give a sound output's playing time. On this console it always answers 0 at 48,000 values a second; the

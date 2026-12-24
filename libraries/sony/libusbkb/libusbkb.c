@@ -1,9 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > libusbkb.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libusbkb.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -12,7 +11,6 @@
 #define data_001E4260 cdUsbKeybd
 #define data_001E42C0 SDATA
 #define data_001E4300 RDATA
-#define func_001BEF28 rpccall_end
 
 typedef unsigned int u_int;
 
@@ -104,7 +102,7 @@ extern int DIntr(void);
 
 extern int EIntr(void);
 
-void func_001BEF28(void *);
+void rpccall_end(void *);
 
 const char D_00238D98[] = "libusbkb.a : RemoveIntcHandler() --> error\n";
 
@@ -158,7 +156,7 @@ int sceUsbKbGetInfo(UsbKbInfo *info)  {
 	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 1, 1, data_001E42C0, 16, data_001E4300, 144,
-	                         func_001BEF28, 0)) != 0) {
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238DF0 /* "sceUsbKbGetInfo: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
@@ -187,7 +185,7 @@ int sceUsbKbRead(u_int no, void *data)  {
 	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 2, 1, data_001E42C0, 16, data_001E4300, 80,
-	                         func_001BEF28, 0)) != 0) {
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238E18 /* "sceUsbKbRead: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
@@ -216,7 +214,7 @@ int sceUsbKbGetLocation(int no, void *location)  {
 	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 3, 1, data_001E42C0, 16, data_001E4300, 16,
-	                         func_001BEF28, 0)) != 0) {
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238E40 /* "sceUsbKbGetLocation: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
@@ -246,7 +244,7 @@ int sceUsbKbSetLEDStatus(int no, u_char led)  {
 	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 4, 1, data_001E42C0, 16, data_001E4300, 16,
-	                         func_001BEF28, 0)) != 0) {
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238E70 /* "sceUsbKbSetLEDStatus: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
@@ -280,7 +278,7 @@ int sceUsbKbSetLEDMode(int no, u_int mode)  {
 	data_001E42C0[1] = mode;
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 5, 1, data_001E42C0, 16, data_001E4300, 16,
-	                         func_001BEF28, 0)) != 0) {
+	                         rpccall_end, 0)) != 0) {
 		scePrintf(D_00238EA0 /* "sceUsbKbSetLEDMode: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
@@ -291,4 +289,4 @@ int sceUsbKbSetLEDMode(int no, u_int mode)  {
 	return 0;
 }
 
-void func_001BEF28(void *p);
+void rpccall_end(void *p);

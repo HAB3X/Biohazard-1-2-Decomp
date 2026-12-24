@@ -71,7 +71,7 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
     case 5:
         w->step2++;
         w->countdown = 0;
-        create_modal_for_tagged_text(0x14, w->unk5C8);
+        create_modal_for_tagged_text(0x14, w->serverMessage);
         fade_screen_in(0, 0xA);
         break;
     case 6:

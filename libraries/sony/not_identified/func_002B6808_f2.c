@@ -1,14 +1,10 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > not identified > func_002B6808_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B6808.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define D_004AC1B0 D_00229F60
-#define D_004AC1B8 D_00229F68
-#define D_00513490 D_00277AD0
 #define _make_path func_00182670
 #define _strtok func_00182508
 extern char *strrchr(const char *, int);
@@ -18,10 +14,10 @@ extern char *strcpy(char *, const char *);
 extern void Libc_Strcpy(char *, char *) __asm__("strcpy");
 extern char *_strtok(char *, char *);
 extern char *Libc_Strcat(char *, char *) __asm__("strcat");
-extern char D_004AC1B0[];
-extern char D_004AC1B8[];
+extern char D_00229F60[];
+extern char D_00229F68[];
 typedef struct { char cwd[0x898]; } MC2Port;
-extern MC2Port D_00513490[];
+extern MC2Port D_00277AD0[];
 
 /* Turns a file name into a full path on the card, starting from the current folder and working out "." (here) and ".."
    (up one). In: `idx`, the card; `path`, the name as given; `out`, where the full path goes. Out: 1, or 0 when the
@@ -35,7 +31,7 @@ int _make_path(int idx, char *path, char *out) {
         return 0;
     }
     /* Step 1. Start from the current folder, or from the top when the name begins with "/". */
-    Libc_Strcpy(out, D_00513490[idx].cwd);
+    Libc_Strcpy(out, D_00277AD0[idx].cwd);
     if (*path == '/') {
         strcpy(out, "/");
         tok = _strtok(path + 1, "/");
@@ -45,9 +41,9 @@ int _make_path(int idx, char *path, char *out) {
     /* Step 2. Take the name one piece at a time. "." changes nothing; ".." removes the last folder; anything else is
        added with a "/" after it. */
     while (tok) {
-        if (strcmp(tok, D_004AC1B0) == 0) {
+        if (strcmp(tok, D_00229F60) == 0) {
             tok = _strtok(0, "/");
-        } else if (strcmp(tok, D_004AC1B8) == 0) {
+        } else if (strcmp(tok, D_00229F68) == 0) {
             char *p;
             out[strlen(out) - 1] = 0;
             p = strrchr(out, '/');

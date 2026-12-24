@@ -1,15 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > atol.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_6.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_00489738 _impure_ptr
-#define D_0058805C errno
 #define Libc_Close close
 #define Newlib_MallocLock __malloc_lock
 #define Newlib_MallocUnlock __malloc_unlock
@@ -58,7 +54,7 @@ void* Libc_Bsearch(const void* key, const void* base, unsigned int nmemb, unsign
     return 0;
 }
 
-extern void* D_00489738;
+extern void* _impure_ptr;
 
 extern void Newlib_MallocLock(void* r);
 
@@ -75,9 +71,9 @@ extern void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size)
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Calloc
 void* Libc_Calloc(unsigned int n, unsigned int size)  {
     void* r;
-    Newlib_MallocLock(D_00489738);
-    r = Newlib_CallocR(D_00489738, n, size);
-    Newlib_MallocUnlock(D_00489738);
+    Newlib_MallocLock(_impure_ptr);
+    r = Newlib_CallocR(_impure_ptr, n, size);
+    Newlib_MallocUnlock(_impure_ptr);
     return r;
 }
 
@@ -121,7 +117,7 @@ void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size)  {
     }
 }
 
-extern int D_0058805C;
+extern int errno;
 
 extern int Libc_Close(int fd);
 
@@ -136,9 +132,9 @@ int Newlib_CloseR(struct reent_00121E20* ptr, int fd) __asm__("_close_r");
    Versions: Japanese. */
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd)  {
     int ret;
-    D_0058805C = 0;
-    if ((ret = Libc_Close(fd)) == -1 && D_0058805C != 0)
-        ptr->_errno = D_0058805C;
+    errno = 0;
+    if ((ret = Libc_Close(fd)) == -1 && errno != 0)
+        ptr->_errno = errno;
     return ret;
 }
 

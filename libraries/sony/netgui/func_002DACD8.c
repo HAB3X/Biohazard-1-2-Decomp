@@ -1,13 +1,10 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DACD8.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DACD8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
-#define func_002DACD8 sceNetcnfifDataDump
 #define printf scePrintf
 
 extern void printf(const char *, ...);
@@ -16,8 +13,8 @@ extern void printf(const char *, ...);
    name and the choices. A player never sees it. In: `p`, the record.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-// src: PES6 src/sdk/netcnfif/func_002DACD8.c func_002DACD8
-void func_002DACD8(char *p) {
+// src: PES6 src/sdk/netcnfif/sceNetcnfifDataDump.c sceNetcnfifDataDump
+void sceNetcnfifDataDump(char *p) {
     printf("-----------------------\n");
     printf("attach_ifc       : \"%s\"\n", p);
     printf("attach_dev       : \"%s\"\n", p + 0x100);

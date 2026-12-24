@@ -9,9 +9,8 @@
    Games: Both games. Versions: Japanese. */
 
 #define D_004F5780 USBKB
-#define D_004F58C0 RDATA
 
-extern unsigned char D_004F58C0[];
+extern unsigned char RDATA[];
 
 typedef struct { int led; int mkey; int len; unsigned short keycode[62]; } KbData;
 
@@ -41,7 +40,7 @@ extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, uns
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
 int SetResult_Read(void)  {
-    unsigned char* raw = D_004F58C0;
+    unsigned char* raw = RDATA;
     KbData* out = D_004F5780.out;
     KbEnt* e = &D_004F5780.ents[D_004F5780.idx];
     KbRep* q = &e->rep;

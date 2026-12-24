@@ -42,37 +42,38 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `set_motion_tracks_to_loop` | Makes every motion track of o loop when it reaches its end: sets the loop flag (byte 0xC of the track, in both banks, 0x1F0 and 0x370) to 1 |
-| `advance_motion_track` | As GAME's Actor_AdvanceTrackFrame: moves a motion track on by speed frames |
-| `blend_motion_track` | As GAME's blend_actor_motion_track: mixes track's blend in (and, on track 0, the root's place, from the saved place while 0x10 is set) and counts its frames ... |
-| `step_motion_track` | As GAME's advance_track_and_extract_motion; in File 2's demo, a motion running past its end while the demo work's 0xD5 is set also puts the character back at ... |
-| `step_motion_tracks` | As GAME's Actor_AdvanceMotionTracks, without its first call: advances o's motion tracks by speed (track 0 last) |
-| `Viewer_TakeRootDelta` | As GAME's consume_model_root_translation_delta: the root bone's motion since last frame into R(o)[0-2] |
-| `save_track_pose_for_blend` | As GAME's Char_CopyMotionTrackBones: copies the track's live bones into the saved set that blend_motion_track mixes from |
-| `Viewer_Start` | Starts the viewer: all 1 only resets it; else its choices, models (gCharacterModelSlots), characters (gPlayers) and the first file |
-| `Viewer_SetUpLights` | Sets up the viewer's lights: the second light set, the fog and the colours, light mode 2 |
-| `place_viewer_characters` | Sets up the Collection viewer's characters (gCollectionWork's objs): all of them, or only the first (the rest hidden), standing at their places of row unk3E - ... |
-| `format_motion_file_name` | The picked motion file's name (into name) by unkDB |
-| `pick_motion_file_kind` | Picks unkDB (which motion file) from unkD2 and unkD3 and hands it to format_motion_file_name |
-| `load_motion_file` | Loads the picked motion file and gives the first five characters its motions and (by unkDB) its roster; 1 once it is in |
-| `Viewer_SetUpCharacter` | Gives a viewer character the picked model (unkA9: its costume and file, 0xFF the kind's own), its size, slot and render states, then its first motion; -1 for ... |
+| `set_motion_tracks_to_loop` | Makes every motion track of character o start over when it reaches its end (the loop byte at 0xC of each track, in both sets of tracks, 0x1F0 and 0x370) |
+| `advance_motion_track` | Moves a motion track on by speed frames (a copy of GAME's Actor_AdvanceTrackFrame) |
+| `Value` | Gives x back unchanged |
+| `blend_motion_track` | Mixes a track from the pose saved when its motion started into the new motion's pose, a little more each frame, so the character changes motion smoothly (a ... |
+| `step_motion_track` | Plays a track on by speed frames and poses its bones (a copy of GAME's advance_track_and_extract_motion) |
+| `step_motion_tracks` | Plays all of o's motion tracks on by speed frames, track 0 last (a copy of GAME's Actor_AdvanceMotionTracks, without its first call) |
+| `Viewer_TakeRootDelta` | Takes how far the root bone moved since last frame into the character's movement (R(o)[0-2]), then clears it (a copy of GAME's ... |
+| `save_track_pose_for_blend` | Keeps a copy of the track's current bones, the pose blend_motion_track mixes from (a copy of GAME's Char_CopyMotionTrackBones) |
+| `Viewer_Start` | Starts the COLLECTION 3D viewer |
+| `Viewer_SetUpLights` | Sets up the viewer's lights |
+| `place_viewer_characters` | Puts the viewer's characters at their places |
+| `format_motion_file_name` | Writes the motion file's name for file kind k into the viewer's name: the model test tables (0, 1, 11), a player's own or shared motions (2 to 5), sub motions ... |
+| `pick_motion_file_kind` | Picks the motion file kind (modelFile) from the viewer's choices unkD2 and unkD3, then writes its name |
+| `load_motion_file` | Loads the picked motion file and gives the first five characters its motions |
+| `Viewer_SetUpCharacter` | Gives a viewer character the picked model and size, then its first motion |
 | `ClampLow` | Raises a value to low when it is below it |
 | `ClampHigh` | Lowers a value to high when it is above it |
-| `Viewer_UpdateCamera` | The viewer's camera: the stick moves in and out, the held buttons shift it |
-| `Viewer_ResetCharacter` | Resets a viewer's character: its draw flags, status and the camera, then its first step |
-| `update_viewer_character` | A viewer character's frame: keeps where it was, then its step and update_viewer_matrix |
-| `step_viewer_character` | The character's step (act[2]): the first starts motion 0x64, the next (0x63) plays it on unless flag 0x37 is set or unkCC holds it |
-| `Viewer_DrawCharacters` | Draws the viewer's characters (the drawing callback) |
-| `draw_viewer_model_parts` | Draws o's shown model parts (as SUBMAIN's Model_DrawParts, without its sorted and env parts); a, b and color aren't used |
-| `get_viewer_skin_work_area` | As SUBMAIN's Model_GetSkinWorkArea, with the current pass in the demo work |
-| `Viewer_PoseSkeleton` | As SUBMAIN's Character_PoseSkeleton, also keeping the position at 0x80 |
-| `update_viewer_matrix` | As GAME's Char_UpdateMatrix, without its pose call: the character's world matrix (at 0x50) from its angles and position, with the frame's pushes applied |
-| `lift_viewer_root` | Moves a viewer character's root up while its bone 21 is above it (by its model's height, or `gravity` alone for type 2) |
-| `Viewer_StepMotion` | Steps the viewer's motion by d (100 steps become one) to the next one o has tracks for; past either end twice, the motion is cleared |
-| `aim_viewer_camera` | Puts the viewer's eye dist away from D_00568730 (level with it) and points the camera (gCameraPos, gCameraTarget) from there |
-| `scale_viewer_first_block` | As SUBMAIN's skeleton scaling, when the model has its first block |
-| `start_track_motion` | Starts motion (a number in the motion set ms) on track `layer` of o from frame start, blending over blend frames |
-| `start_track_motions` | Starts motion on o's tracks from its first motion set (two tracks for kinds 3 and 4) |
+| `Viewer_UpdateCamera` | Moves the viewer's camera |
+| `Viewer_ResetCharacter` | Puts a viewer character back to its starting state: clears its draw flags, status and timers, runs its first frame, scales its skeleton, takes the root's place ... |
+| `update_viewer_character` | A viewer character's frame: keeps where it was, clears the frame's marks, runs its step and its world matrix |
+| `step_viewer_character` | The character's step (act[2]): step 0 starts the standing motion (0x64) looping and goes to step 0x63; step 0x63 plays it on each frame, unless the viewer ... |
+| `Viewer_DrawCharacters` | Draws the viewer's characters |
+| `draw_viewer_model_parts` | Draws o's shown model parts (as SUBMAIN's Model_DrawParts, without its sorted and environment parts) |
+| `get_viewer_skin_work_area` | Gives pass n's 8 KB skin work area in the viewer's memory (0x2BF000 on) |
+| `Viewer_PoseSkeleton` | Poses a shown character's skeleton for drawing: keeps its place (at 0x80), sizes it, lifts the root when needed and poses the bones (as SUBMAIN's ... |
+| `update_viewer_matrix` | Builds the character's world matrix (at 0x50) from its turn and place, after the frame's pushes (a copy of GAME's Char_UpdateMatrix, without its pose call) |
+| `lift_viewer_root` | Lifts a character's root while its bone 21 sits higher than it should above its place, so tall poses do not sink in the floor |
+| `Viewer_StepMotion` | Steps the viewer to the next motion that the character has, d away (100 or -100 jump 100 at once, then single steps) |
+| `aim_viewer_camera` | Puts the viewer's eye dist away from the first character's place (D_00568730), level with it, and points the camera (gCameraPos, gCameraTarget) from there, ... |
+| `scale_viewer_first_block` | Sizes the model's skeleton (its first block's matrix) to the character's size, when the model has one (as SUBMAIN's skeleton scaling) |
+| `start_track_motion` | Starts a motion on one of o's tracks |
+| `start_track_motions` | Starts a motion on all of o's tracks from its first motion set: two tracks for kinds 3 and 4, else one per layer the set has |
 
 ### [own1_f2.c](own1_f2.c)
 

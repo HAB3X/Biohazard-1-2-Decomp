@@ -6,8 +6,6 @@
    src/Dk271AF8.cpp.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define sceDevVu0PutDBit func_00101F00
-#define sceDevVu0PutTBit func_00101F30
 
 #include "sdk/common_2.h"
 #include "sdk/libdev/libdev_internal.h"

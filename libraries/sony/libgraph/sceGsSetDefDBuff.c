@@ -1,12 +1,10 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > sceGsSetDefDBuff.c */
 /* From Sly 2's decomp (Komasia/sly2-decomp, used with the author's permission): src/lib/sceGsSetDefDBuff.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_00240FB0 sceGszbufaddr
 
 typedef unsigned long u_long;
 typedef unsigned int u_int;
@@ -33,7 +31,7 @@ sceGsGParam *sceGsGetGParam(void);
 void sceGsSetDefDispEnv(sceGsDispEnv *, short, short, short, short, short);
 int sceGsSetDefDrawEnv(sceGsDrawEnv1 *, short, short, short, short, short);
 int sceGsSetDefClear(sceGsClear *, short, short, short, short, short, unsigned char, unsigned char, unsigned char, unsigned char, u_int);
-int func_00240FB0(short, short, short);
+int sceGszbufaddr(short, short, short);
 
 /* Fills in everything needed for a pair of screen pictures, one shown while the other is drawn on. The game calls it
    once when it sets up the screen.
@@ -69,7 +67,7 @@ void sceGsSetDefDBuff(sceGsDBuff *dp, short psm, short w, short h, short ztest, 
     dp->giftag1.REGS0 = 0xE;
     /* Step 4. Unless the screen is interlaced in field mode (which uses one picture), put the second picture after the
        first in the chip's memory. */
-    fbp = func_00240FB0(psm, w, h);
+    fbp = sceGszbufaddr(psm, w, h);
     if ((gp->sceGsInterMode == 1 && gp->sceGsFFMode == 1) || gp->sceGsInterMode == 0) {
         short s = fbp >> 1;
         dp->disp[1].dispfb.FBP = s;

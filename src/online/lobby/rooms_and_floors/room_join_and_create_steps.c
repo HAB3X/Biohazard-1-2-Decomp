@@ -1555,10 +1555,10 @@ s32 guard_selected_room_status(void) {
         return 0;
     }
 #ifdef VERSION_F2
-    D_0062E673[0] = 1;
+    gNetMenuPartsClose[0] = 1;
 #else
     gNetFrontStep2[0] = 4;
-    D_0062E673[0] = 1;
+    gNetMenuPartsClose[0] = 1;
     gNetFrontStep3[0] = 0;
 #endif
     clear_task_busy_flag((u8 *)gNetFront);
@@ -1636,7 +1636,7 @@ void acknowledge_room_error(NetFrontWork *w) {
         w->step3++;
         msg = w->unk15;
         if (msg == 0x14) {
-            create_modal_for_tagged_text(0x14, w->unk5C8);
+            create_modal_for_tagged_text(0x14, w->serverMessage);
         } else {
             create_predefined_modal_text_callback(msg);
         }

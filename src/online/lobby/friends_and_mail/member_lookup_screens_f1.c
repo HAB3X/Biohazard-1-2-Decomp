@@ -12,41 +12,57 @@
 #include "lobby_rooms_and_floors_f1_decls.h"
 #include "online_lobby_friends_and_mail_decls.h"
 #include "member_lookup_screens_f1_decls.h"
+#include "ctrl_bits.h"
 
-/* Returns the result byte of the last member request.
-   File 1 JP/US only. */
-/* match: static in the same file, so its callers keep the step pointer in a1 across the call. */
+/* Gives the answer to the last member request (search, enter or send): 0 still waiting, 1 failed, 2 done.
+
+   match: static in the same file, so its callers keep the step pointer in a1 across the call.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 static s8 get_member_lookup_async_result_byte() {
     return gMemberRequestResult[0];
 }
 
 void RoomHeader_MakeWidgets(u8 *, s32);
 
-/* Starts the user search: clears its text, copies the friend data to the working list and builds the four-entry
-   menu.
-   File 1 JP/US only. */
+/* Opens the user search, the lobby screen for finding another player by their member ID. It clears the last search's
+   answer, copies the saved friend list to a working copy, and puts up the four-entry menu. In: w, the front end's
+   work (gNetFront); step, the search's own state (step[0] its phase). Out: -1, still running.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 init_member_lookup_modal(u8 *w, s8 *step) {
+    /* Go on to phase 1, the menu. */
     step[0]++;
+    /* Clear the last search's answer: the member's place and message (0x20A bytes from 0xFA8). */
     memset(w + 0xFA8, 0, 0x20A);
+    /* Work on a copy of the saved friends (tmp_friend_data). */
     FriendData_CopyToTemp();
+    /* Remove the last screen's parts, then add the header and the menu. */
     clear_overlay_callback_pool();
     RoomHeader_MakeWidgets(w, 0);
     spawn_menu_widgets_from_table(0x10, 0, (u8 *)step + 6, 4);
     return -1;
 }
 
-s32 UserSearch_IsIdLengthValid();
+s32 UserSearch_IsIdLengthValid(NetFrontWork *);
 
-/* The user search's four-entry menu (pick a saved member, type an ID, send a message, find the member): confirm opens
-   the chosen entry after 8 frames (the last two only once a 6-character ID is typed), cancel leaves with -2.
-   File 1 JP/US only. */
+/* The user search's menu. Its four entries: pick a saved member, type a member ID, send that member a message, find the
+   member. The last two need a 6-character ID first. When the game runs it: every frame of phase 1. In: w, the front
+   end's work; m, the search's state. Out: -2 when the player backs out, else -1. Step 0: the cursor moves; confirm
+   picks the entry (or buzzes), cancel leaves. Step 1: after 8 frames the chosen entry opens (phases 2 to 5).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
+        /* Step 0: move the cursor over the four entries. */
         m->unkC = 0;
         cursor_nav_byte(&m->cursor, 3, 3);
-        if (input_pressed(0x20) != 0) {
-            if ((m->cursor == 2 || m->cursor == 3) && UserSearch_IsIdLengthValid(w) == 0) {
+        /* Confirm: entries 2 and 3 buzz (sound 5) until a 6-character ID is typed; else flash the entry and wait 8
+           frames (sound 1, the confirm sound). */
+        if (input_pressed(CTRL_CONFIRM) != 0) {
+            if ((m->cursor == 2 || m->cursor == 3) && UserSearch_IsIdLengthValid((NetFrontWork *)w) == 0) {
                 request_bank12_sound_by_event(5);
             } else {
                 m->step++;
@@ -55,32 +71,38 @@ s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
                 m->wait = 8;
                 request_bank12_sound_by_event(1);
             }
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+            /* Cancel: the cancel sound, and leave the user search. */
             request_bank12_sound_by_event(2);
             return -2;
         }
         break;
     case 1:
+        /* Step 1: count down the 8 frames, then open the chosen entry as the next phase. */
         m->wait--;
         if (m->wait < 0) {
             switch (m->cursor) {
             case 0:
+                /* Pick a saved member (phase 2). */
                 m->screen = 2;
                 m->step = 0;
                 m->sub = 0;
                 break;
             case 1:
+                /* Type a member ID (phase 3). */
                 m->screen = 3;
                 m->step = 0;
                 m->sub = 0;
                 break;
             case 2:
+                /* Write a message (phase 4); close the menu's parts first. */
                 m->screen = 4;
                 m->step = 0;
                 m->sub = 0;
-                D_0062E673[0] = 1;
+                gNetMenuPartsClose[0] = 1;
                 break;
             case 3:
+                /* Find the member (phase 5). */
                 m->screen = 5;
                 m->step = 0;
                 m->sub = 0;
@@ -96,8 +118,11 @@ void init_saved_member_list(u8 *, s8 *);
 void navigate_saved_members(u8 *, s8 *);
 void apply_saved_member_selection(u8 *, s8 *);
 
-/* Runs the saved member list's step: 0 sets it up, 1 moves through it, 2 takes the chosen member, 3 deletes it.
-   File 1 JP/US only. */
+/* Phase 2 of the user search: the list of saved members (friends). It runs the list's current step: 0 sets it up, 1
+   moves through it, 2 takes the member picked, 3 deletes one. In: w, the front end's work; step, the search's state
+   (step[1] the list's step). Out: -1, still running.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 dispatch_saved_member_list(u8 *w, s8 *step) {
     switch (step[1]) {
     case 0:
@@ -116,15 +141,21 @@ s32 dispatch_saved_member_list(u8 *w, s8 *step) {
     return -1;
 }
 
-/* Starts the saved member list: counts the saved names (up to 50) and builds its menu.
-   File 1 JP/US only. */
+/* Sets up the saved member list: counts the saved names (up to 50), puts the cursor on the first, and builds the list
+   (none when no names are saved). In: w, the front end's work; step, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void init_saved_member_list(u8 *w, s8 *step) {
+    /* Go on to step 1, moving through the list. */
     step[1]++;
     step[2] = 0;
+    /* step[5]: how many names are saved; step[6]: the cursor row; step[7]: the first row shown; step[8]: the choice in
+       the row's small menu. */
     step[5] = count_nonempty_names((ObSlot30 *)tmp_friend_data, 0x32);
     step[6] = 0;
     step[7] = 0;
     step[8] = 0;
+    /* Swap the screen's parts for the list's header and rows. */
     clear_overlay_callback_pool();
     RoomHeader_MakeWidgets(w, 1);
     if (step[5] != 0) {
@@ -132,11 +163,13 @@ void init_saved_member_list(u8 *w, s8 *step) {
     }
 }
 
-void init_member_id_keyboard(u8 *, s8 *);
-void MemberId_ReadKeyboard(u8 *, s8 *);
+void init_member_id_keyboard(NetFrontWork *, s8 *);
+void MemberId_ReadKeyboard(NetFrontWork *, s8 *);
 
-/* Runs the ID keyboard's step: 0 opens it, 1 reads it.
-   File 1 JP/US only. */
+/* Phase 3 of the user search: typing a member ID on the on-screen keyboard. Step 0 opens the keyboard, step 1 reads it.
+   In: w, the front end's work; p, the search's state (p[1] the step). Out: -1, still running.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 dispatch_member_id_keyboard(void *w, s8 *p) {
     switch (p[1]) {
     case 0:
@@ -149,33 +182,39 @@ s32 dispatch_member_id_keyboard(void *w, s8 *p) {
     return -1;
 }
 
-/* Opens the soft keyboard for a member ID of 6 characters.
-   File 1 JP/US only. */
-void init_member_id_keyboard(u8 *w, s8 *step) {
+/* Opens the on-screen keyboard for a member ID of exactly 6 characters, typed into w->memberId.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+void init_member_id_keyboard(NetFrontWork *w, s8 *step) {
     step[1]++;
     step[2] = 0;
     SoftKeyboard_pos_set(76.0f, 0x118);
-    SoftKeyboard_set(1, 6, 6, (char *)w + 0xF0A);
+    SoftKeyboard_set(1, 6, 6, w->memberId);
 }
 
-/* Reads the ID keyboard: when the ID is confirmed it looks it up in the saved list and copies that member's comment;
-   either way it goes back to the menu and closes the keyboard.
-   File 1 JP/US only. */
-void MemberId_ReadKeyboard(u8 *w, s8 *step) {
+/* Reads the member ID keyboard each frame. When the player confirms, it looks the ID up in the saved friends and copies
+   that friend's comment beside it. Confirm or cancel then closes the keyboard and goes back to the menu. In: w, the
+   front end's work; step, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+void MemberId_ReadKeyboard(NetFrontWork *w, s8 *step) {
     s32 i;
     NetPadState *pad = &gNetPad;
-    s32 r = SoftKeyboard_move(w + 0xF0A, pad->unk0, pad->unk8 | pad->unk10);
+    /* The keyboard's answer: 0 still typing, 1 confirmed, -1 cancelled. */
+    s32 r = SoftKeyboard_move(w->memberId, pad->unk0, pad->unk8 | pad->unk10);
 
     switch ((s8)r) {
     case 0:
         break;
     case 1:
-        memset(w + 0xF12, 0, 0x14);
-        i = find_first_name_row((NetListName *)tmp_friend_data, 0x32, (char *)w + 0xF0A);
+        /* Confirmed: clear the old comment; if the ID is a saved friend, copy their comment (16 bytes). */
+        memset(w->memberId + 8, 0, 0x14);
+        i = find_first_name_row((NetListName *)tmp_friend_data, 0x32, w->memberId);
         if (i != -1) {
-            strncpy((char *)w + 0xF12, (char *)&((NetListName *)tmp_friend_data)[i].name[8], 0x10);
+            strncpy(w->memberId + 8, (char *)&((NetListName *)tmp_friend_data)[i].name[8], 0x10);
         }
     case -1:
+        /* Falls through from case 1: either way, back to the menu (phase 1) and close the keyboard. */
         step[0] = 1;
         step[1] = 0;
         step[2] = 0;
@@ -190,9 +229,11 @@ void MessageEntry_TypeText();
 void MessageEntry_AskSend();
 void MemberMenu_Return();
 
-/* Runs the message entry's step: 0 builds its menu, 1 the three-way choice, 2 types the text, 3 the send question and
-   request, 4 goes back to the menu.
-   File 1 JP/US only. */
+/* Phase 4 of the user search: writing a message to the member. It runs the current step: 0 builds the menu, 1 the
+   three-way choice (send, type the text, back), 2 types the text, 3 asks and sends, 4 goes back to the search menu. In:
+   w, the front end's work; p, the search's state (p[1] the step). Out: -1, still running.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MessageEntry_Run(void *w, s8 *p) {
     switch (p[1]) {
     case 0:
@@ -214,8 +255,10 @@ s32 MessageEntry_Run(void *w, s8 *p) {
     return -1;
 }
 
-/* Builds the message entry's three-entry menu with the cursor on the second entry.
-   File 1 JP/US only. */
+/* Builds the message screen's three-entry menu (send, type the text, back), with the cursor on the middle entry. In:
+   a0, not read; o, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MessageEntry_BuildMenu(s32 a0, u8 *o) {
     ((s8 *)o)[1]++;
     o[2] = 0;
@@ -226,12 +269,18 @@ void MessageEntry_BuildMenu(s32 a0, u8 *o) {
 s8 get_member_lookup_async_result_byte();
 void UserSearch_SendMessage(NetFrontWork *);
 
-/* The send question: asks yes or no; yes shows the sending message for 76 frames, sends the ID and text, waits for the
-   answer and shows the result; no goes back to the three-way choice.
-   File 1 JP/US only. */
+/* Asks "Send this message?" and, on yes, sends it. When the game runs it: every frame of the message screen's step 3.
+   In: w, the front end's work; p, the search's state (p[2] the step, p + 0x18 a frame counter). The yes/no cursor is
+   w[0x43C] (1 no, 0 yes). Steps: 0 open the question; 1 wait 16 frames; 2 the player picks yes or no; 3 wait, close the
+   question; 4 yes: show "Sending" (message 0x5C); no: back to the three-way choice; 5 send it; 6 wait for the server; 7
+   failed: show the server's message; 8 done: show "Sent" (message 0x73); 9 close the box; 10 back to the three-way
+   choice.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MessageEntry_AskSend(s8 *w, s8 *p) {
     switch (p[2]) {
     case 0:
+        /* Step 0: open the yes/no question (cursor on no) and wait 16 frames. */
         p[2]++;
         w[0x43C] = 1;
         w[0x43F] = 0;
@@ -239,12 +288,14 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         create_modal_with_choice_cursor(-0x7A, w + 0x43C);
         break;
     case 1:
+        /* Step 1: count down the wait. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) <= 0) {
             p[2]++;
         }
         break;
     case 2:
+        /* Step 2: left (or the keyboard's P, or Shift with +) moves to yes; right (O or +) moves to no. */
         if (input_pressed(0x40004) != 0 || gNetUsbKey[0] == 'P' || (gNetUsbKey[0] == '+'
                 && (gNetUsbMods[0] & 0x22) != 0)) {
             if (w[0x43C] != 0) {
@@ -257,11 +308,13 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
             }
             w[0x43C] = 1;
         } else if (input_confirm_pressed() != 0) {
+            /* Confirm: flash the answer, wait 8 frames. */
             p[2]++;
             w[0x43F] = 1;
             *(s32 *)(p + 0x18) = 8;
             request_bank12_sound_by_event(1);
         } else if (input_cancel_pressed() != 0) {
+            /* Cancel: back to the three-way choice and close the question. */
             p[1] = 1;
             p[2] = 0;
             request_bank12_sound_by_event(2);
@@ -269,6 +322,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 3:
+        /* Step 3: after the wait, close the question. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) < 0) {
             p[2]++;
@@ -278,6 +332,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 4:
+        /* Step 4: no goes back to the choice; yes shows "Sending" for 76 frames. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) < 0) {
             if (w[0x43C] != 0) {
@@ -291,6 +346,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 5:
+        /* Step 5: send the message. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) <= 0) {
             p[2]++;
@@ -298,6 +354,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 6:
+        /* Step 6: wait for the server's answer (1 failed, 2 sent), then close the box. */
         switch ((s8)get_member_lookup_async_result_byte(0)) {
         case 0:
             break;
@@ -314,6 +371,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 7:
+        /* Step 7: failed: show the server's message for 76 frames. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) <= 0) {
             p[2] = 9;
@@ -322,6 +380,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 8:
+        /* Step 8: sent: show "Sent" for 76 frames. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) <= 0) {
             p[2]++;
@@ -330,6 +389,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 9:
+        /* Step 9: close the box. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) <= 0) {
             p[2]++;
@@ -338,6 +398,7 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         }
         break;
     case 10:
+        /* Step 10: back to the three-way choice. */
         (*(s32 *)(p + 0x18))--;
         if (*(s32 *)(p + 0x18) <= 0) {
             p[1] = 1;
@@ -347,15 +408,20 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
     }
 }
 
-/* Goes back to the four-entry menu with its cursor on the third entry.
-   File 1 JP/US only. */
+/* Goes back from the message screen to the user search's menu, with the cursor on its third entry (send a message). It
+   first closes the message screen's parts, then on the next frame builds the menu. In: w, the front end's work; step,
+   the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberMenu_Return(u8 *w, s8 *step) {
     switch (step[2]) {
     case 0:
+        /* First frame: close the message screen's parts. */
         step[2]++;
-        D_0062E673[0] = 1;
+        gNetMenuPartsClose[0] = 1;
         break;
     case 1:
+        /* Next frame: back to phase 1 with the cursor on entry 2, and build the menu. */
         w[0x456] = 1;
         step[0] = 1;
         step[1] = 0;
@@ -371,9 +437,11 @@ void MemberSearch_StartJoin(s32, u8 *);
 void MemberSearch_WaitAnswer(u8 *, s8 *);
 void MemberSearch_ShowError(u8 *, s8 *);
 
-/* Runs the member search's step: 0 shows the searching message, 1 waits for the answer, 2 ends the search, 3 shows an
-   error.
-   File 1 JP/US only. */
+/* Phase 5 of the user search: finding the member on the server. It runs the current step: 0 shows "Searching" and asks,
+   1 waits for the answer, 2 found: goes on to the join, 3 not found: shows the error. In: w, the front end's work;
+   step, the search's state. Out: -1, still running.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MemberSearch_Run(u8 *w, s8 *step) {
     switch (step[1]) {
     case 0:
@@ -395,18 +463,22 @@ s32 MemberSearch_Run(u8 *w, s8 *step) {
 typedef struct { s8 unk0; s8 unk1; s8 unk2; u8 unk3[0x15]; s32 unk18; } NetStep;
 void UserSearch_RequestMember(NetFrontWork *);
 
-/* Shows the searching message for 46 frames, then asks the server where the member is (UserSearch_RequestMember).
-   File 1 JP/US only. */
+/* Shows "Searching" (message 0x64) for 46 frames, then asks the server where the member is (UserSearch_RequestMember).
+   In: w, the front end's work; step, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberSearch_Start(u8 *w, s8 *step) {
     NetStep *p = (NetStep *)step;
 
     switch (p->unk2) {
     case 0:
+        /* Step 0: show "Searching" and start the 46-frame wait. */
         p->unk2++;
         p->unk18 = 0x2E;
         create_predefined_modal_text_callback(0x64);
         break;
     case 1:
+        /* Step 1: after the wait, send the search and go on to step 1 of the phase (wait for the answer). */
         p->unk18--;
         if (p->unk18 <= 0) {
             p->unk1++;
@@ -417,14 +489,16 @@ void MemberSearch_Start(u8 *w, s8 *step) {
     }
 }
 
-/* Waits for the search answer: a failure goes to the error step with a refusal sound, a result to the end step with its
-   sound.
-   File 1 JP/US only. */
+/* Waits for the search's answer. Not found: close the box, buzz (sound 5) and go to the error step. Found: close the
+   box, play sound 4 and go on to the join. In: w, the front end's work; p, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberSearch_WaitAnswer(u8 *w, s8 *p) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
         break;
     case 1:
+        /* Failed: the error step (3) after 6 frames. */
         p[1] = 3;
         p[2] = 0;
         *(s32 *)(p + 0x18) = 6;
@@ -432,6 +506,7 @@ void MemberSearch_WaitAnswer(u8 *w, s8 *p) {
         request_bank12_sound_by_event(5);
         break;
     case 2:
+        /* Found: the join step (2) after 6 frames. */
         p[1] = 2;
         p[2] = 0;
         *(s32 *)(p + 0x18) = 6;
@@ -441,24 +516,29 @@ void MemberSearch_WaitAnswer(u8 *w, s8 *p) {
     }
 }
 
-/* The search found the member: moves on to the join phase (phase 6).
-   File 1 JP/US only. */
+/* The member was found: move on to phase 6, the join question, and close the search's parts. In: a0, not read; o, the
+   search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberSearch_StartJoin(s32 a0, u8 *o) {
     o[0] = 6;
     o[1] = 0;
     o[2] = 0;
-    D_0062E673[0] = 1;
+    gNetMenuPartsClose[0] = 1;
 }
 
 typedef struct { s8 unk0; s8 unk1; s8 unk2; u8 unk3[0x15]; s32 unk18; } NetStepT;
 
-/* Waits, shows the server's error message for 76 frames, then goes back to the menu.
-   File 1 JP/US only. */
+/* The member was not found: after the wait, shows the server's message for 76 frames, then goes back to the search
+   menu. In: w, the front end's work; step, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberSearch_ShowError(u8 *w, s8 *step) {
     NetStepT *p = (NetStepT *)step;
 
     switch (p->unk2) {
     case 0:
+        /* Step 0: after the wait, show the server's message. */
         p->unk18--;
         if (p->unk18 <= 0) {
             p->unk2++;
@@ -468,6 +548,7 @@ void MemberSearch_ShowError(u8 *w, s8 *step) {
         }
         break;
     case 1:
+        /* Step 1: after 76 frames, back to the menu (phase 1) and close the box. */
         p->unk18--;
         if (p->unk18 <= 0) {
             p->unk0 = 1;
@@ -496,9 +577,11 @@ typedef struct {
 } RoomEnterStep;
 void validate_found_member_room(NetFrontWork *, RoomEnterStep *);
 
-/* Runs the join's step: 0 and 1 ask whether to follow the member, 2 shows the progress message, 3 sends the request,
-   4 waits for the answer, 5 shows a failure and 6 checks the room before entering.
-   File 1 JP/US only. */
+/* Phase 6 of the user search: going to the member found. It runs the current step: 0 and 1 ask whether to follow the
+   member, 2 shows "Entering", 3 sends the request, 4 waits for the answer, 5 shows a failure and 6 checks the room
+   before going in. In: w, the front end's work; p, the search's state (p[1] the step). Out: -1, still running.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MemberJoin_Run(void *w, s8 *p) {
     switch (p[1]) {
     case 0:
@@ -526,19 +609,24 @@ s32 MemberJoin_Run(void *w, s8 *p) {
     return -1;
 }
 
-/* match: static in the same file, so MemberSearch_AskJoin keeps the step pointer in a2 across the call. The step is
- * passed but not read. */
-/* Returns 1 when the member found stands on the same level as we do, in an area of kind 3 and in an area or floor other
-   than ours, so that we can follow them.
-   File 1 JP/US only. */
+/* Says whether the player can follow the member found: 1 when the member is on the same lobby level as us, that level
+   is 2, the search's fourth answer is 3, and the member is in an area (or on a floor) other than ours. Else 0. In: w,
+   the front end's work; step, passed but not read.
+
+   match: static in the same file, so MemberSearch_AskJoin keeps the step pointer in a2 across the call.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 static s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step) {
     s32 r = 0;
-    u16 level = w->unkFA8;
+    u16 level = w->foundLevel;
     s32 sub;
 
+    /* Same level, level 2, and the place kind 3. */
     if (ClassInfo_by39[0] == level && level == 2 && w->unkFAF == 3) {
-        sub = w->unkFAA;
-        if (sub != 0 && ((u16)sub != gLobbyArea[0] || w->unkFAC != gLobbyFloor[0])) {
+        /* An area, and not the one we are in already. */
+        sub = w->foundArea;
+        if (sub != 0 && ((u16)sub != gLobbyArea[0] || w->foundFloor != gLobbyFloor[0])) {
             r = 1;
         }
     }
@@ -547,8 +635,11 @@ static s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step) {
 
 s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step);
 
-/* Starts the join question: builds its two-entry menu, a different one when we cannot follow the member.
-   File 1 JP/US only. */
+/* Starts the join question ("Go to this member?"): two entries, cursor on the first. When we cannot follow the member
+   it builds the other menu (table 0x15) instead of the usual one (0x13). In: w, the front end's work; step, the
+   search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberSearch_AskJoin(NetFrontWork *w, s8 *step) {
     step[1]++;
     step[2] = 0;
@@ -561,10 +652,13 @@ void MemberSearch_AskJoin(NetFrontWork *w, s8 *step) {
     }
 }
 
-/* Moves the join question's cursor; confirm on the first entry follows the member when we can (else a refusal sound),
-   confirm on the second backs out to the failure step, cancel picks the second entry.
-   File 1 JP/US only. */
+/* The join question's two entries: follow the member, or not. Left and right move the cursor. Confirm on the first
+   entry follows the member (or buzzes when we cannot); confirm on the second goes back through the failure step. Cancel
+   puts the cursor on the second entry. In: w, the front end's work; step, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberJoin_MoveCursor(NetFrontWork *w, s8 *step) {
+    /* Left and right move between the two entries (bits 0x80008 right, 0x40004 left). */
     if (step[6] == 0) {
         if (input_pressed(0x80008) != 0) {
             step[6] = 1;
@@ -576,8 +670,10 @@ void MemberJoin_MoveCursor(NetFrontWork *w, s8 *step) {
             request_bank12_sound_by_event(0);
         }
     }
+    /* Confirm. */
     if (input_confirm_pressed() != 0) {
         if (step[6] == 0) {
+            /* First entry: follow the member after 8 frames, or buzz when we cannot. */
             if (MemberSearch_CanFollow(w, step) != 0) {
                 step[1]++;
                 step[2] = 0;
@@ -587,12 +683,14 @@ void MemberJoin_MoveCursor(NetFrontWork *w, s8 *step) {
                 request_bank12_sound_by_event(5);
             }
         } else {
+            /* Second entry: back out through the failure step's last part (step 5, sub-step 2). */
             step[1] = 5;
             step[2] = 2;
             request_bank12_sound_by_event(1);
             *(s32 *)(step + 0x18) = 8;
         }
     } else if (input_cancel_pressed() != 0) {
+        /* Cancel: move the cursor to the second entry. */
         if (step[6] == 0) {
             step[6] = 1;
             request_bank12_sound_by_event(2);
@@ -602,8 +700,10 @@ void MemberJoin_MoveCursor(NetFrontWork *w, s8 *step) {
 
 typedef struct { u8 unk0; s8 unk1; u8 unk2; u8 pad3[0x15]; s32 unk18; } ObStepTimer;
 
-/* After a wait, shows the entering message for 46 frames.
-   File 1 JP/US only. */
+/* After the wait, shows "Entering" (message 0x34) for 46 frames and goes on to the request step. In: w, not read; p,
+   the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void show_member_join_progress(void *w, ObStepTimer *p) {
     p->unk18--;
     if (p->unk18 <= 0) {
@@ -617,8 +717,10 @@ void show_member_join_progress(void *w, ObStepTimer *p) {
 #define F(T, p, o) (*(T *)((u8 *)(p) + (o)))
 void UserSearch_RequestEnter(s32, u8 *);
 
-/* After a wait, asks the server to enter the member's level, area and floor (UserSearch_RequestEnter).
-   File 1 JP/US only. */
+/* After the wait, asks the server to take us to the member's level, area and floor (UserSearch_RequestEnter), and goes
+   on to the next step. In: a0, the front end's work; o, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void request_found_member_join(s32 a0, u8 *o) {
     F(s32, o, 0x18)--;
     if (F(s32, o, 0x18) <= 0) {
@@ -628,8 +730,10 @@ void request_found_member_join(s32 a0, u8 *o) {
     }
 }
 
-/* Waits for the enter request's answer: a failure goes to the failure step, a success to the room check.
-   File 1 JP/US only. */
+/* Waits for the server's answer to the enter request. Failed: close the box and go to the failure step. Done: go on to
+   the room check. In: w, not read; p, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void poll_member_room_join_async_result(u8 *w, s8 *p) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
@@ -651,31 +755,42 @@ void RoomDetails_TakeAnswer(NetResult);
 void MemberEnter_TakeAreaAnswer(NetResult);
 void UserSearch_OpenMemberFloor(NetFrontWork *);
 
-/* Asks for the member's room details and checks its rules against this disc and scenario file, then waits up to 1,800
-   frames for the answer; any refusal shows a message and goes back (init_dir3_room_frontend).
-   File 1 JP/US only. */
+/* Checks the member's room before the player goes in. It asks for the room's details, then refuses when we are not on a
+   room screen, the room is for another disc number, or its hard disk rule does not fit us. A refusal shows its message
+   and takes the player back to the floor list. When the game runs it: every frame of the join's step 6. In: w, the
+   front end's work; s, the search's state. Steps: 0 ask for the room's details; 1 wait; 2 check the room; 3 wait up to
+   1,800 frames to get in; 4 to 8 show the refusal and leave the area; 9 open the floor list. Refusal messages: 0xAA not
+   on a room screen or the member on no floor, 0xA5 another disc number, 0xA8 the room bars games run from the hard
+   disk, 0xA6 the room wants them, 0xA9 no way in.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
     s32 attr;
     u32 disc;
 
     switch (s->step) {
     case 0:
+        /* Step 0: ask for the room's details (request 8). */
         start_request_timeout();
         w->awaitedRequest = 8;
         cnLBS_Read_RoomAllocation(0, 0x80, RoomDetails_TakeAnswer);
         s->step++;
         break;
     case 1:
+        /* Step 1: wait for the answer (RoomDetails_TakeAnswer moves the step on). */
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: check the room. */
         cnLbc_CheckInFloorOrder(2);
-        cnLBS_Get_RoomProperty(D_0062F1DC[0], &attr);
-        if (w->unk0 != 4 || w->unkFAC == 0) {
+        cnLBS_Get_RoomProperty(gMemberFoundFloor[0], &attr);
+        /* Not on a room screen, or the member is on no floor: message 0xAA. */
+        if (w->unk0 != 4 || w->foundFloor == 0) {
             s->step = 4;
             s->msg = 0xAA;
             break;
         }
+        /* The room's disc number (bits 20 to 23); not ours (D_00306645): message 0xA5. */
         disc = (u32)(attr & 0xF00000) >> 20;
         if (disc != D_00306645[0]) {
             s->step = 4;
@@ -683,6 +798,8 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
             w->unk49D = disc;
             break;
         }
+        /* D_003065A1 is 2 when the game runs installed on the hard disk. Bit 0x10000: the room bars that (0xA8); bit
+           0x20000: the room wants it (0xA6). */
         if (attr & 0x10000) {
             if (D_003065A1[0] == 2) {
                 s->step = 4;
@@ -694,10 +811,12 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
             s->msg = 0xA6;
             break;
         }
+        /* All checks passed: wait up to 1,800 frames (30 seconds) to get in. */
         s->step++;
         w->unk974 = 0x708;
         break;
     case 3:
+        /* Step 3: unk979 0 we are in, 1 refused; or the time ran out. */
         w->unk974--;
         if (w->unk979 == 0) {
             UserSearch_OpenMemberFloor(w);
@@ -710,11 +829,13 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
         }
         break;
     case 4:
+        /* Step 4: close the box. */
         s->step++;
         s->wait = 4;
         request_modal_close_by_id_or_all_marker(0x4C);
         break;
     case 5:
+        /* Step 5: show the refusal for 136 frames and leave the area (request 0x13). */
         s->wait--;
         if (s->wait <= 0) {
             s->step++;
@@ -726,9 +847,11 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
         }
         break;
     case 6:
+        /* Step 6: wait for the server. */
         wait_request_or_leave();
         break;
     case 7:
+        /* Step 7: close the box. */
         s->wait--;
         if (s->wait <= 0) {
             s->step++;
@@ -736,20 +859,24 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
         }
         break;
     case 8:
+        /* Step 8: a last short wait. */
         s->wait--;
         if (s->wait <= 0) {
             s->step++;
         }
         break;
     case 9:
+        /* Step 9: back to the floor list. */
         init_dir3_room_frontend();
         break;
     }
 }
 
-/* Answer to the room details request: on success moves to the next step; on failure goes to the message step and shows
-   the server's message.
-   File 1 JP/US only. */
+/* The server's answer to the room details request (8). Done: the room check goes on. Failed: the join goes to its
+   failure step and keeps the server's message. A late answer (the front end left, screen 6, or waits for another
+   request) is ignored. In: res, the answer (0 done, 2 not finished yet, else failed).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomDetails_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)(u8)gNetFrontAwaitedRequest[0] == 8) {
         NetLobbySel *s = gLobbySelection;
@@ -771,26 +898,29 @@ void RoomDetails_TakeAnswer(NetResult res) {
     }
 }
 
-/* Answer to the enter request: on success takes the level and area it gives, on failure goes to error screen mode 4.
-   File 1 JP/US only. */
+/* The server's answer to the leave-area request (0x13) after a refusal. Done: takes the level and area it gives.
+   Failed: the error screen (mode 4). A late answer is ignored. In: res, the answer (0 done).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberEnter_TakeAreaAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x13) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
             D_0062F1D6[0] = 0;
             D_0062EB02[0]++;
-            ClassInfo_by39[0] = D_0062F1D8[0];
-            gLobbyArea[0] = D_0062F1DA[0];
+            ClassInfo_by39[0] = gMemberFoundLevel[0];
+            gLobbyArea[0] = gMemberFoundArea[0];
         } else {
             enter_screen_mode(4);
         }
     }
 }
 
-/* Returns 1 when the typed member ID is exactly 6 characters long.
-   File 1 JP/US only. */
-s32 UserSearch_IsIdLengthValid(u8 *o) {
-    if (((s8 *)o)[0xF0A] != 0 && strlen((char *)o + 0xF0A) == 6) {
+/* Says whether the typed member ID is exactly 6 characters long: 1 yes, 0 no.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+s32 UserSearch_IsIdLengthValid(NetFrontWork *w) {
+    if (w->memberId[0] != 0 && strlen(w->memberId) == 6) {
         return 1;
     }
     return 0;
@@ -799,19 +929,24 @@ s32 UserSearch_IsIdLengthValid(u8 *o) {
 void MessageSend_TakeAnswer(NetResult);
 void Mail_RequestSend(char *, char *, void (*)(NetResult));
 
-/* Sends the typed message to the typed member ID (request 0x1C) and waits for the answer.
-   File 1 JP/US only. */
+/* Sends the typed message to the typed member ID (request 0x1C). The answer comes to MessageSend_TakeAnswer. In: w, the
+   front end's work.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void UserSearch_SendMessage(NetFrontWork *w) {
     w->step = 2;
     w->step2 = 0;
-    w->unkFA7 = 0;
+    /* Clear the answer (0: waiting). */
+    w->requestResult = 0;
     start_request_timeout();
     w->awaitedRequest = 0x1C;
-    Mail_RequestSend(w->unkF0A, w->unkF26, MessageSend_TakeAnswer);
+    Mail_RequestSend(w->memberId, w->messageText, MessageSend_TakeAnswer);
 }
 
-/* Answer to the send message request: records success or failure and, on failure, the server's message.
-   File 1 JP/US only. */
+/* The server's answer to the send message request (0x1C): notes 2 (sent) or 1 (failed, and keeps the server's message).
+   A late answer is ignored. In: res, the answer (0 done).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MessageSend_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1C) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -828,23 +963,26 @@ void MessageSend_TakeAnswer(NetResult res) {
 
 void MemberSearch_TakeAnswer(NetResult);
 
-/* Asks the server where the member with the typed ID is (LobbyReq_SearchUser, request 0x1D) and waits for the
-   answer.
-   File 1 JP/US only. */
+/* Asks the server where the member with the typed ID is (request 0x1D). The answer comes to MemberSearch_TakeAnswer.
+   In: w, the front end's work.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void UserSearch_RequestMember(NetFrontWork *w) {
     w->step = 2;
     w->step2 = 0;
-    w->unkFA7 = 0;
+    w->requestResult = 0;
     start_request_timeout();
     w->awaitedRequest = 0x1D;
-    LobbyReq_SearchUser(w->unkF0A, MemberSearch_TakeAnswer);
+    LobbyReq_SearchUser(w->memberId, MemberSearch_TakeAnswer);
 }
 
 void cnLBS_Get_SerchUserPlaceMessage(u8 *);
 
-/* Answer to the member search: on success records the member's level, area, floor and message, on failure the server's
-   message.
-   File 1 JP/US only. */
+/* The server's answer to the member search (0x1D). Found: notes 2 and keeps the member's level, area, floor, place kind
+   and message. Not found: notes 1 and keeps the server's message. A late answer is ignored. In: res, the answer (0
+   found).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberSearch_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1D) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -852,8 +990,9 @@ void MemberSearch_TakeAnswer(NetResult res) {
         gNetFrontStep2[0] = 0;
         if (res.val == 0) {
             gMemberRequestResult[0] = 2;
-            cnLBS_Get_SerchUserPlace(D_0062F1D8, D_0062F1DA, D_0062F1DC, D_0062F1DF);
-            cnLBS_Get_SerchUserPlaceMessage(D_0062F1E0);
+            /* The member's place goes to gNetFront.foundLevel, foundArea, foundFloor and unkFAF. */
+            cnLBS_Get_SerchUserPlace(gMemberFoundLevel, gMemberFoundArea, gMemberFoundFloor, D_0062F1DF);
+            cnLBS_Get_SerchUserPlaceMessage(gMemberFoundMessage);
         } else {
             gMemberRequestResult[0] = 1;
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
@@ -863,23 +1002,27 @@ void MemberSearch_TakeAnswer(NetResult res) {
 
 void MemberEnter_TakeAnswer(NetResult);
 
-/* Asks the server to enter the level, area and floor of the member found (LobbyReq_EnterLevels, request 0x1E).
-   File 1 JP/US only. */
+/* Asks the server to take us to the member's level, area and floor (request 0x1E). The answer comes to
+   MemberEnter_TakeAnswer. In: obj, the front end's work; o, not read.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void UserSearch_RequestEnter(s32 obj, u8 *o) {
     NetFrontWork *w = (NetFrontWork *)obj;
 
     w->step = 2;
     w->step2 = 0;
-    w->unkFA7 = 0;
+    w->requestResult = 0;
+    /* The room entry's answer: -1 not yet (validate_found_member_room waits on it). */
     w->unk979 = -1;
     start_request_timeout();
     w->awaitedRequest = 0x1E;
-    LobbyReq_EnterLevels(w->unkFA8, w->unkFAA, w->unkFAC, MemberEnter_TakeAnswer);
+    LobbyReq_EnterLevels(w->foundLevel, w->foundArea, w->foundFloor, MemberEnter_TakeAnswer);
 }
 
-/* Answer to the enter request: on success takes the level, area and floor it gives; on failure keeps the server's
-   message.
-   File 1 JP/US only. */
+/* The server's answer to the enter request (0x1E). Done: notes 2 and makes the member's level, area and floor ours.
+   Failed: notes 1 and keeps the server's message. A late answer is ignored. In: res, the answer (0 done).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MemberEnter_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1E) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -887,9 +1030,9 @@ void MemberEnter_TakeAnswer(NetResult res) {
         gNetFrontStep2[0] = 0;
         if (res.val == 0) {
             gMemberRequestResult[0] = 2;
-            ClassInfo_by39[0] = D_0062F1D8[0];
-            gLobbyArea[0] = D_0062F1DA[0];
-            gLobbyFloor[0] = D_0062F1DC[0];
+            ClassInfo_by39[0] = gMemberFoundLevel[0];
+            gLobbyArea[0] = gMemberFoundArea[0];
+            gLobbyFloor[0] = gMemberFoundFloor[0];
         } else {
             gMemberRequestResult[0] = 1;
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
@@ -897,124 +1040,144 @@ void MemberEnter_TakeAnswer(NetResult res) {
     }
 }
 
-/* Takes over the member's level, area and floor and opens the lobby front end for it: the floor list when the floor is
-   zero, else the joined room.
-   File 1 JP/US only. */
+/* We are in: makes the member's level, area and floor ours, then opens the floor list (when the member is on no floor)
+   or the room screen. In: w, the front end's work.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void UserSearch_OpenMemberFloor(NetFrontWork *w) {
-    ClassInfo_by39[0] = w->unkFA8;
-    gLobbyArea[0] = w->unkFAA;
-    gLobbyFloor[0] = w->unkFAC;
-    if (w->unkFAC == 0) {
+    ClassInfo_by39[0] = w->foundLevel;
+    gLobbyArea[0] = w->foundArea;
+    gLobbyFloor[0] = w->foundFloor;
+    if (w->foundFloor == 0) {
         init_dir3_room_frontend();
     } else {
         init_joined_room_frontend_plain();
     }
 }
 
-/* Clears the state of the match entry request.
-   File 1 JP/US only. */
+/* Clears the match entry request's step and answer, ready for the next one.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MatchEntry_Reset(void) {
-    D_0023C1D0 = 0;
-    D_0023C1CC = 0;
+    gMatchEntryStep = 0;
+    gMatchEntryResult = 0;
 }
 
-void func_005B9680();
+void MatchEntry_TakeCancelAnswer();
 
-/* Cancels our match entry (Lobby_AskMatchEntry with 0, request 0x17) once on screen 4 and waits for the answer;
-   returns 1 when it worked, -1 when it failed, 2 when not on screen 4 and 0 while waiting.
-   File 1 JP/US only. */
+/* Takes the player out of the match they had entered (request 0x17). When the game runs it: every frame until it
+   answers. In: w, the front end's work. Out: 0 while waiting, 1 done, -1 failed, 2 not on the room screen (screen 4).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MatchEntry_Cancel(s8 *w) {
-    switch (D_0023C1D0) {
+    switch (gMatchEntryStep) {
     case 0:
+        /* Step 0: on the room screen, send the request; elsewhere answer 2 at once. */
         w[0x456] = 0;
         if (w[0] == 4) {
             start_request_timeout();
             w[0x42B] = 0x17;
-            Lobby_AskMatchEntry(0, func_005B9680);
-            D_0023C1D0++;
+            Lobby_AskMatchEntry(0, MatchEntry_TakeCancelAnswer);
+            gMatchEntryStep++;
         } else {
             w[0x456] = 1;
             return 2;
         }
         break;
     case 1:
+        /* Step 1: wait (MatchEntry_TakeCancelAnswer moves the step on). */
         wait_request_or_leave((NetFrontWork *)w);
         break;
     case 2:
-        return D_0023C1CC;
+        /* Step 2: give the answer. */
+        return gMatchEntryResult;
     }
     return 0;
 }
 
-void func_005B9610();
+void MatchEntry_TakeEnterAnswer();
 
-/* Enters the match (Lobby_AskMatchEntry with 1, request 0x16) once on screen 4 and waits for the answer; returns 1
-   when it worked, -1 when it failed, 2 when not on screen 4 and 0 while waiting.
-   File 1 JP/US only. */
+/* Puts the player into the room's match (request 0x16). When the game runs it: every frame until it answers. In: w, the
+   front end's work. Out: 0 while waiting, 1 done, -1 failed, 2 not on the room screen (screen 4).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 MatchEntry_Enter(s8 *w) {
-    switch (D_0023C1D0) {
+    switch (gMatchEntryStep) {
     case 0:
+        /* Step 0: on the room screen, send the request; elsewhere answer 2 at once. */
         if (w[0] == 4) {
             start_request_timeout();
             w[0x42B] = 0x16;
-            Lobby_AskMatchEntry(1, func_005B9610);
-            D_0023C1D0++;
+            Lobby_AskMatchEntry(1, MatchEntry_TakeEnterAnswer);
+            gMatchEntryStep++;
         } else {
             w[0x456] = 1;
             return 2;
         }
         break;
     case 1:
+        /* Step 1: wait (MatchEntry_TakeEnterAnswer moves the step on). */
         wait_request_or_leave((NetFrontWork *)w);
         break;
     case 2:
+        /* Step 2: give the answer. */
         w[0x456] = 1;
-        return D_0023C1CC;
+        return gMatchEntryResult;
     }
     return 0;
 }
 
-/* The answer to request 0x16: counts it, noting whether it worked.
-   File 1 JP/US only. */
-void func_005B9610(NetResult res) {
+/* The server's answer to the match entry request (0x16): moves MatchEntry_Enter on with 1 (done) or -1 (failed). A late
+   answer is ignored. In: res, the answer (0 done).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+void MatchEntry_TakeEnterAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x16) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
-            D_0023C1D0++;
-            D_0023C1CC = 1;
+            gMatchEntryStep++;
+            gMatchEntryResult = 1;
         } else {
-            D_0023C1D0++;
-            D_0023C1CC = -1;
+            gMatchEntryStep++;
+            gMatchEntryResult = -1;
         }
     }
 }
 
-/* The answer to request 0x17, counted the same way.
-   File 1 JP/US only. */
-void func_005B9680(NetResult res) {
+/* The server's answer to the match cancel request (0x17): moves MatchEntry_Cancel on with 1 (done) or -1 (failed). A
+   late answer is ignored. In: res, the answer (0 done).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+void MatchEntry_TakeCancelAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x17) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
-            D_0023C1D0++;
-            D_0023C1CC = 1;
+            gMatchEntryStep++;
+            gMatchEntryResult = 1;
         } else {
-            D_0023C1D0++;
-            D_0023C1CC = -1;
+            gMatchEntryStep++;
+            gMatchEntryResult = -1;
         }
     }
 }
 
-/* Runs the member page: sets it up, then runs it until it ends and returns to the screen it was opened from.
-   File 1 JP/US only. */
+/* The member page: adds players from the chat to the friend list. When the game runs it: every frame while the page is
+   open. When the page ends it goes back to the screen it came from: the room list (screen 14), the room (screen 4) or
+   the floor list. In: w, the front end's work (w[0xE] the step).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void run_member_page(u8 *w) {
     switch (*(s8 *)(w + 0xE)) {
     case 0:
+        /* Step 0: fill the list from the chat's players. */
         w[0xE] = 1;
         MemberList_FillFromChat(w);
         break;
     case 1:
+        /* Step 1: run the page until it ends (MemberPage_AddFriends gives 0). */
         if (MemberPage_AddFriends(w) == 0) {
             w[1] = 0;
+            /* Back to the room list (screen 14) at the room picked. */
             if (*(s8 *)w == 0xE) {
                 w[0xE] = 3;
                 w[0xF] = 0;
@@ -1024,11 +1187,13 @@ void run_member_page(u8 *w) {
                 w[0x8D7] = *(s8 *)(w + 0x448);
                 w[0x8D8] = 0;
             } else if (*(s8 *)w == 4) {
+                /* Back to the room (screen 4), at its step 6. */
                 w[0xE] = 0;
                 w[0xF] = 6;
                 w[0x10] = 0;
                 w[0x11] = 0;
             } else {
+                /* Back to the floor list (step 4 when unkFA6 is set, else step 0). */
                 if (*(s8 *)(w + 0xFA6) != 0) {
                     w[0xE] = 4;
                 } else {
@@ -1043,19 +1208,23 @@ void run_member_page(u8 *w) {
     }
 }
 
-/* Shows the server's failure message after a wait, then goes back to the menu with its cursor on the fourth entry.
-   File 1 JP/US only. */
-void show_join_failure(u8 *screen, s8 *state) {
+/* Shows why the join failed: after the wait, the server's message for 136 frames, then back to the search menu with the
+   cursor on its fourth entry (find the member). In: screen, the front end's work; state, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+void show_join_failure(NetFrontWork *screen, s8 *state) {
     switch (state[2]) {
     case 0:
+        /* Step 0: after the wait, show the server's message. */
         (*(s32 *)(state + 0x18))--;
         if (*(s32 *)(state + 0x18) <= 0) {
             state[2]++;
             *(s32 *)(state + 0x18) = 0x88;
-            create_modal_for_tagged_text(0x14, screen + 0x5C8);
+            create_modal_for_tagged_text(0x14, screen->serverMessage);
         }
         break;
     case 1:
+        /* Step 1: after 136 frames, close the box. */
         (*(s32 *)(state + 0x18))--;
         if (*(s32 *)(state + 0x18) <= 0) {
             state[2] = 2;
@@ -1063,13 +1232,15 @@ void show_join_failure(u8 *screen, s8 *state) {
         }
         break;
     case 2:
+        /* Step 2: after a wait, close the join question's parts. */
         (*(s32 *)(state + 0x18))--;
         if (*(s32 *)(state + 0x18) <= 0) {
             state[2]++;
-            D_0062E673[0] = 1;
+            gNetMenuPartsClose[0] = 1;
         }
         break;
     case 3:
+        /* Step 3: back to the menu (phase 1) on entry 3. */
         state[0] = 1;
         state[1] = 0;
         state[2] = 0;
@@ -1079,24 +1250,28 @@ void show_join_failure(u8 *screen, s8 *state) {
     }
 }
 
-/* Types the message text (up to 96 characters) with the soft keyboard; confirming or cancelling closes it.
-   File 1 JP/US only. */
-void MessageEntry_TypeText(u8 *screen, s8 *state) {
+/* The message screen's typing step: the on-screen keyboard for the message (up to 96 characters). Confirm or cancel
+   closes it and goes back to the three-way choice. In: screen, the front end's work; state, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+void MessageEntry_TypeText(NetFrontWork *screen, s8 *state) {
     switch (state[2]) {
     case 0:
+        /* Step 0: open the keyboard on the message. */
         state[2]++;
         SoftKeyboard_pos_set(76.0f, 0x118);
-        SoftKeyboard_set(0, 0, 0x60, (char *)screen + 0xF26);
+        SoftKeyboard_set(0, 0, 0x60, screen->messageText);
         break;
     case 1:
-        switch ((s8)SoftKeyboard_move(screen + 0xF26, gNetPad.unk0, gNetPad.unk8 | gNetPad.unk10)) {
+        /* Step 1: read the keyboard (0 typing, 1 confirmed, -1 cancelled). */
+        switch ((s8)SoftKeyboard_move(screen->messageText, gNetPad.unk0, gNetPad.unk8 | gNetPad.unk10)) {
         case 0:
             break;
         case 1:
         case -1:
             state[1] = 0;
             state[2] = 0;
-            D_0062E673[0] = 1;
+            gNetMenuPartsClose[0] = 1;
             SoftKeyboard_exit();
             request_bank12_sound_by_event(1);
             break;
@@ -1105,12 +1280,17 @@ void MessageEntry_TypeText(u8 *screen, s8 *state) {
     }
 }
 
-/* Makes the room header's widgets from the list of its kind, which ends with a negative entry.
-   File 1 JP/US only. */
+/* Puts up the user search's header: the parts in list kind (0 the menu, 1 the saved member list), each at its
+   place on screen; the list ends with a negative entry. Then the header's title part and the dark backdrop.
+   In: unused, not read; kind, which list.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomHeader_MakeWidgets(u8 *unused, int kind) {
-    u8 *entry = D_0023B7F8[kind];
+    u8 *entry = kUserSearchHeaderParts[kind];
     u8 *w;
 
+    /* One part per 12-byte entry: an id (bytes 0-1), a place (2: an index into D_005E9BE0's x and y list), byte 5
+       and word 8. */
     while (*(s16 *)entry >= 0) {
         w = allocate_first_free_overlay_callback();
         if (w == 0) {
@@ -1125,6 +1305,7 @@ void RoomHeader_MakeWidgets(u8 *unused, int kind) {
         *(s16 *)(w + 0x28) = D_005E9BE0[*(s16 *)(entry + 2)][1];
         entry += 0xC;
     }
+    /* The title part: 0x12 for the menu, 9 for the saved list. */
     switch (kind) {
     case 0:
         spawn_room_header_widget(0x12);
@@ -1136,20 +1317,26 @@ void RoomHeader_MakeWidgets(u8 *unused, int kind) {
     enable_special_black_overlay_pass();
 }
 
-/* Moves through the saved members; confirm takes the chosen one after 8 frames, cancel goes back to the menu.
-   File 1 JP/US only. */
+/* The saved member list's step 1: the cursor moves through the rows (7 on screen) and through the row's three-entry
+   menu. Confirm takes the row after 8 frames; cancel goes back to the search menu. In: screen, the front end's work;
+   state, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void navigate_saved_members(u8 *screen, s8 *state) {
+    /* With names saved: move the row cursor, and the choice in the row's menu. */
     if (state[5] != 0) {
         Menu_MoveListCursor(state + 7, state + 6, (u8)state[5], 7, 0);
         cursor_nav_byte(state + 8, 1, 3);
     }
-    if (state[5] != 0 && input_pressed(0x20) != 0) {
+    /* Confirm: flash, wait 8 frames. */
+    if (state[5] != 0 && input_pressed(CTRL_CONFIRM) != 0) {
         state[1]++;
         state[2] = 0;
         state[0xB] = 1;
         *(s32 *)(state + 0x18) = 8;
         request_bank12_sound_by_event(1);
-    } else if (input_pressed(0x10) != 0) {
+    } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        /* Cancel: back to the search menu (phase 1, cursor on entry 0). */
         request_bank12_sound_by_event(2);
         state[0] = 1;
         state[1] = 0;
@@ -1161,19 +1348,23 @@ void navigate_saved_members(u8 *screen, s8 *state) {
     }
 }
 
-/* The message entry's three-way choice: the first entry sends (step 3), the second types the text (step 2), the third
-   goes back (step 4); cancel jumps to the third.
-   File 1 JP/US only. */
+/* The message screen's three-way choice: send (entry 0), type the text (entry 1), or go back (entry 2). Confirm opens
+   the entry after a wait; cancel moves the cursor to "back". In: screen, the front end's work; state, the search's
+   state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void MessageEntry_Choose(u8 *screen, s8 *state) {
     switch (state[2]) {
     case 0:
+        /* Sub-step 0: move the cursor; confirm flashes and waits 8 frames. */
         cursor_nav_byte(state + 6, 2, 3);
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(CTRL_CONFIRM) != 0) {
             state[2]++;
             state[0xB] = 1;
             *(s32 *)(state + 0x18) = 8;
             request_bank12_sound_by_event(1);
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+            /* Cancel: the cursor to "back". */
             if (state[6] != 2) {
                 request_bank12_sound_by_event(2);
                 state[6] = 2;
@@ -1181,6 +1372,7 @@ void MessageEntry_Choose(u8 *screen, s8 *state) {
         }
         break;
     case 1:
+        /* Sub-step 1: after the wait, open the entry: type (step 2), send (step 3), back (step 4). */
         (*(s32 *)(state + 0x18))--;
         if (*(s32 *)(state + 0x18) < 0) {
             switch (state[6]) {
@@ -1205,14 +1397,19 @@ void MessageEntry_Choose(u8 *screen, s8 *state) {
     }
 }
 
-/* After a short wait, takes the picked friend's ID and name, or goes on to the next step.
-   File 1 JP/US only. */
+/* The saved member list's step 2: after the wait, does what the row's menu chose. Choice 0 takes that friend's ID and
+   comment as the member to look up and goes back to the search menu. Choice 1 goes on to step 3 (delete the friend).
+   In: screen, the front end's work; state, the search's state.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void apply_saved_member_selection(u8 *screen, s8 *state) {
     (*(s32 *)(state + 0x18))--;
     if (*(s32 *)(state + 0x18) < 0) {
         switch (state[8]) {
         case 0:
+            /* Choice 0: clear the ID, comment and message (0x9D bytes from 0xF09). */
             memset(screen + 0xF09, 0, 0x9D);
+            /* Copy the friend's ID (8 bytes), then their comment (16 bytes); a friend's entry is 48 bytes. */
             strncpy((char *)screen + 0xF0A, (char *)tmp_friend_data + (state[7] + state[6]) * 0x30, 8);
             strncpy((char *)screen + 0xF12, (char *)tmp_friend_data + (state[7] + state[6]) * 0x30 + 8, 0x10);
             state[0] = 1;
@@ -1224,6 +1421,7 @@ void apply_saved_member_selection(u8 *screen, s8 *state) {
             spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
             break;
         case 1:
+            /* Choice 1: delete the friend. */
             state[1] = 3;
             state[2] = 0;
             state[3] = 0;
@@ -1234,29 +1432,35 @@ void apply_saved_member_selection(u8 *screen, s8 *state) {
 
 s32 dispatch_member_lookup_phases(s8 *, s8 *);
 
-/* Runs the user search: the first call clears its state, then its phases run until one returns -2, which returns to the
-   screen the search was opened from.
-   File 1 JP/US only. */
+/* Runs the user search each frame while it is open. The first frame clears its state; then its phases run until one
+   answers -2 (the player backed out). It then goes back to the screen it was opened from: the room (screen 4), the room
+   list (screen 14) or the floor list. In: o, the front end's work (o[0xE] the step; the search's state at 0x8D0).
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void service_member_lookup_modal(u8 *o) {
     s8 *w = (s8 *)o;
 
     switch (w[0xE]) {
     case 0:
+        /* First frame: clear the search's 32-byte state and run phase 0. */
         w[0xE] = 1;
         memset(w + 0x8D0, 0, 0x20);
         dispatch_member_lookup_phases(w, w + 0x8D0);
         break;
     case 1:
+        /* Later frames: run the current phase. */
     case 2:
         switch (dispatch_member_lookup_phases(w, w + 0x8D0)) {
         case -2:
             w[1] = 0;
+            /* Back to the room (screen 4), at its step 6. */
             if (w[0] == 4) {
                 w[0xE] = 0;
                 w[0xF] = 6;
                 w[0x10] = 0;
                 w[0x11] = 0;
             } else if (w[0] == 0xE) {
+                /* Back to the room list (screen 14) at the room picked. */
                 w[0xE] = 3;
                 w[0xF] = 0;
                 w[0x10] = 0;
@@ -1265,6 +1469,7 @@ void service_member_lookup_modal(u8 *o) {
                 w[0x8D7] = w[0x448];
                 w[0x8D8] = 0;
             } else {
+                /* Back to the floor list (step 4 when unkFA6 is set, else step 0). */
                 if (w[0xFA6] != 0) {
                     w[0xE] = 4;
                 } else {
@@ -1290,9 +1495,11 @@ s32 MemberSearch_Run(u8 *w, s8 *step);
 s32 MemberJoin_Run(void *w, s8 *p);
 s32 UserSearch_RunMenu();
 
-/* Runs the user search's phase: 0 sets up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4 the message, 5 the
-   search and 6 the join.
-   File 1 JP/US only. */
+/* Runs the user search's current phase (state[0]): 0 set up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4
+   the message, 5 the search, 6 the join. In: screen, the front end's work; state, the search's state. Out: the phase's
+   answer: -2 when the player backed out, else -1.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 dispatch_member_lookup_phases(s8 *screen, s8 *state) {
     switch (state[0]) {
     case 0:

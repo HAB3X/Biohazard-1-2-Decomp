@@ -1,13 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > not identified > func_002BBBB0_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BBBB0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
-#define func_002BBBB0 func_00187770
 typedef struct { int x8; int xC; int x10; int x14; } Sub;
 typedef struct { int used; int sock; Sub s; int x18; } SBBBB0;
 typedef struct { int x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24; } PBBBB0;
@@ -27,8 +24,8 @@ extern E2BB520 *SyncDma(int);
    is not shown here. In: `i`, the card connection. Out: the result, or 0 when nothing is plugged in.
    Games: File 1 only.
    Versions: Japanese. */
-// src: SYPHON src/lib/func_002BBBB0.c func_002BBBB0
-int func_002BBBB0(int i) {
+// src: SYPHON src/lib/func_00187770.c func_00187770
+int func_00187770(int i) {
     LBBBB0 l;
     int n;
     /* Step 1. Nothing plugged in: give up. */

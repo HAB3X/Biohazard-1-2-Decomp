@@ -7,11 +7,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define D_0048AB18 semaid_rpc
-#define D_004A4D80 D_00238E18
-#define D_004F5820 cdUsbKeybd
-#define D_004F5880 SDATA
-#define D_004F58C0 RDATA
 
 typedef struct { int f0; int f4; int f8; int mode; int f10; int f14; int f18; int f1c; unsigned short s20; unsigned short buf[4]; char pad2[2]; int wr; int rd; int count; } E223F80;
 
@@ -27,15 +22,15 @@ typedef struct { unsigned int count; E223FF0* tbl; } G223FF0;
 #endif /* merge_units */
 #define D_004F5780 (*(G223FF0*)&USBKB) /* merge_units: the donor's two views of USBKB */
 
-extern int D_0048AB18;
+extern int semaid_rpc;
 
-extern unsigned char D_004F5880[];
+extern unsigned char SDATA[];
 
-extern char D_004F5820[];
+extern char cdUsbKeybd[];
 
-extern char D_004F58C0[];
+extern char RDATA[];
 
-extern char D_004A4D80[];
+extern char D_00238E18[];
 
 extern void rpccall_end(void* p);
 
@@ -52,14 +47,14 @@ extern int scePrintf(char* fmt, ...);
 int sceUsbKbClearRbuf(unsigned int port)  {
     E223FF0* e;
     int r;
-    if (D_0048AB18 == -1) return -1;
+    if (semaid_rpc == -1) return -1;
     if (port >= D_004F5780.count) return -11;
-    D_004F5880[0] = port;
+    SDATA[0] = port;
     /* Take the library's lock and tell the driver; the lock is freed when it answers. */
-    WaitSema(D_0048AB18);
-    r = sceSifCallRpc(D_004F5820, 6, 1, D_004F5880, 0x10, D_004F58C0, 0, rpccall_end, 0);
+    WaitSema(semaid_rpc);
+    r = sceSifCallRpc(cdUsbKeybd, 6, 1, SDATA, 0x10, RDATA, 0, rpccall_end, 0);
     if (r != 0) {
-        scePrintf(D_004A4D80, r);
+        scePrintf(D_00238E18, r);
         return -2;
     }
     /* Empty the library's own repeat state for that keyboard. */

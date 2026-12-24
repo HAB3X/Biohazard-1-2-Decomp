@@ -1,16 +1,12 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libpad2 > scePad2GetButtonProfile.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libpad2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define data_001E0E58 pad2_info
-#define func_001BDBD0 scePad2LinkDriver
-#define func_001BDC90 scePad2GetSide2
-#define func_001BDD58 scePad2SetButtonOrder
 
 typedef unsigned char u_char;
 
@@ -46,11 +42,11 @@ extern PAD2PORT data_001E0E58[16];
 
 int scePad2GetState(int port);
 
-int func_001BDBD0(int port);
+int scePad2LinkDriver(int port);
 
-PAD2BUF *func_001BDC90(int port);
+PAD2BUF *scePad2GetSide2(int port);
 
-int func_001BDD58(u_char *profile, PAD2BTN *btn);
+int scePad2SetButtonOrder(u_char *profile, PAD2BTN *btn);
 
 /* Asks which buttons a controller has. The game uses the answer to tell an ordinary controller from one with extra
    buttons. In: `port`, the connection; `profile`, where to put the list, one bit per button. Out: the list's size in
@@ -63,14 +59,14 @@ int scePad2GetButtonProfile(int port, u_char *profile)  {
 
 	/* Step 1. Refresh the connection's state, and find out the controller's kind on first use. */
 	scePad2GetState(port);
-	if (data_001E0E58[port].open == 0 && func_001BDBD0(port) < 0)
+	if (data_001E0E58[port].open == 0 && scePad2LinkDriver(port) < 0)
 		return -1;
 	/* Step 2. Pick the newer stored reading. The list of buttons follows the button data in it: copy the list out and
 	   work out where each button sits. */
-	b = func_001BDC90(port);
+	b = scePad2GetSide2(port);
 	if (b->b3 && b->f1c) {
 		memcpy(profile, b->f1c + b->b2, b->b3);
-		func_001BDD58(b->f1c + b->b2, (PAD2BTN *)data_001E0E58[port].btn);
+		scePad2SetButtonOrder(b->f1c + b->b2, (PAD2BTN *)data_001E0E58[port].btn);
 	}
 	/* Step 3. A reading not marked good counts as "no controller". */
 	if (b->f04 == 0)
@@ -80,8 +76,8 @@ int scePad2GetButtonProfile(int port, u_char *profile)  {
 
 int scePad2GetState(int port);
 
-int func_001BDBD0(int port);
+int scePad2LinkDriver(int port);
 
-PAD2BUF *func_001BDC90(int port);
+PAD2BUF *scePad2GetSide2(int port);
 
-int func_001BDD58(u_char *profile, PAD2BTN *btn);
+int scePad2SetButtonOrder(u_char *profile, PAD2BTN *btn);

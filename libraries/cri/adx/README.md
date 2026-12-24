@@ -112,15 +112,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxdvd_f2.c](adxdvd_f2.c) | File 2 only | `ADXPS2_IsExistFileDvd`, `ADXPS2_SetDvdLayer`, `ADXPS2_GetDvdLayer`, `ADXPS2_SeekDvd`, `ADXT_SetSrdRmodeSw` |
 | [adxenc.c](adxenc.c) | Both games | `ADXSJE_Finish`, `ADXSJE_Create`, `ADXSJE_ExecServer` |
 | [adxenc_f2.c](adxenc_f2.c) | File 2 only | `ADXSJE_Init`, `ADXSJE_Finish`, `ADXSJE_ExecServer` |
-| [adxenc_0_f2.c](adxenc_0_f2.c) | File 2 only | `ADXKEY_NopFunc`, `ADXKEY_EntryErrFunc` |
-| [adxenc_0_ADXKEY_CallErrFunc_f1.c](adxenc_0_ADXKEY_CallErrFunc_f1.c) | File 1 only | `ADXKEY_CallErrFunc` |
-| [adxenc_0_ADXKEY_EntryErrFunc_f1.c](adxenc_0_ADXKEY_EntryErrFunc_f1.c) | File 1 only | `ADXKEY_EntryErrFunc` |
-| [adxenc_0_ADXKEY_Finish.c](adxenc_0_ADXKEY_Finish.c) | Both games | `ADXKEY_Finish` |
-| [adxenc_0_ADXKEY_GenerateKey.c](adxenc_0_ADXKEY_GenerateKey.c) | Both games | `ADXKEY_GenerateKey` |
-| [adxenc_0_ADXKEY_GetDefKey.c](adxenc_0_ADXKEY_GetDefKey.c) | Both games | `ADXKEY_GetDefKey` |
-| [adxenc_0_ADXKEY_GetNextKey.c](adxenc_0_ADXKEY_GetNextKey.c) | Both games | `ADXKEY_GetNextKey` |
-| [adxenc_0_ADXKEY_Init.c](adxenc_0_ADXKEY_Init.c) | Both games | `ADXKEY_Init` |
-| [adxenc_0_ADXKEY_NopFunc_f1.c](adxenc_0_ADXKEY_NopFunc_f1.c) | File 1 only | `ADXKEY_NopFunc` |
 | [adxenc_0_ADXSJE_CalcLpInfo.c](adxenc_0_ADXSJE_CalcLpInfo.c) | Both games | `ADXSJE_CalcLpInfo` |
 | [adxenc_0_ADXSJE_ClearAinf.c](adxenc_0_ADXSJE_ClearAinf.c) | Both games | `ADXSJE_ClearAinf` |
 | [adxenc_0_ADXSJE_Destroy.c](adxenc_0_ADXSJE_Destroy.c) | Both games | `ADXSJE_Destroy` |
@@ -173,8 +164,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxenc_1.c](adxenc_1.c) | Both games | `ADXKEY_EntryErrFunc`, `ADXKEY_CallErrFunc`, `ADXKEY_Init`, `ADXKEY_Finish`, `ADXKEY_GenerateKey` and 2 more |
 | [adxenc_1_scan.c](adxenc_1_scan.c) | Both games | `pflt_calc_gain` |
 | [adxenc_2.c](adxenc_2.c) | Both games | `iirflt_get_delay`, `pflt_put_sig`, `adxsje_get_pcm_data`, `adxsje_calc_rsig`, `adxsje_encode_blk` and 7 more |
-| [adxenc_2_f2.c](adxenc_2_f2.c) | File 2 only | `func_0012D728`, `ADXKEY_EntryErrFunc` |
+| [adxenc_2_f2.c](adxenc_2_f2.c) | File 2 only | `ADXKEY_NopFunc`, `ADXKEY_EntryErrFunc` |
 | [adxenc_3_f2.c](adxenc_3_f2.c) | File 2 only | `iirflt_init`, `iirflt_destroy`, `ADXSJE_SetExtString` |
+| [adxenc_3_CallErrFunc_f2.c](adxenc_3_CallErrFunc_f2.c) | File 2 only | `ADXKEY_CallErrFunc` |
 | [adxenc_scan.c](adxenc_scan.c) | Both games | `ADXSJE_Init` |
 | [adxenc_scan2.c](adxenc_scan2.c) | Both games | `adxsje_set_rsig` |
 | [adxerrs.c](adxerrs.c) | Both games | `ADXERR_Init`, `ADXERR_Finish`, `ADXERR_EntryErrFunc`, `ADXERR_CallErrFunc1`, `ADXERR_CallErrFunc2` and 2 more |
@@ -418,5 +410,15 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [ps2rna_tables_f1.c](ps2rna_tables_f1.c) | File 1 only |  |
 | [ps2rna_tables_f2.c](ps2rna_tables_f2.c) | File 2 only |  |
 | [rna_crs_init.c](rna_crs_init.c) | Both games | `RNACRS_Init` |
+| [skg_f2.c](skg_f2.c) | File 2 only | `SKG_NopFunc`, `SKG_EntryErrFunc` |
+| [skg_CallErrFunc_f1.c](skg_CallErrFunc_f1.c) | File 1 only | `SKG_CallErrFunc` |
+| [skg_CallErrFunc_f2.c](skg_CallErrFunc_f2.c) | File 2 only | `SKG_CallErrFunc` |
+| [skg_EntryErrFunc_f1.c](skg_EntryErrFunc_f1.c) | File 1 only | `SKG_EntryErrFunc` |
+| [skg_Finish.c](skg_Finish.c) | Both games | `SKG_Finish` |
+| [skg_GenerateKey.c](skg_GenerateKey.c) | Both games | `SKG_GenerateKey` |
+| [skg_GetDefKey.c](skg_GetDefKey.c) | Both games | `SKG_GetDefKey` |
+| [skg_GetNextKey.c](skg_GetNextKey.c) | Both games | `SKG_GetNextKey` |
+| [skg_Init.c](skg_Init.c) | Both games | `SKG_Init` |
+| [skg_NopFunc_f1.c](skg_NopFunc_f1.c) | File 1 only | `SKG_NopFunc` |
 
 Made by `tools/signs.py`.

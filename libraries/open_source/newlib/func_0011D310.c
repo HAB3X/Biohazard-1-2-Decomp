@@ -1,13 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > func_0011D310.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/runtime/libm/func_0011D310.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_0011D310 modff
 
 typedef union {
     float value;
@@ -19,8 +16,8 @@ typedef union {
    library's modff does. In: `x`; `iptr`, where to put the whole part. Out: the fraction.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/runtime/libm/func_0011D310.c func_0011D310
-float func_0011D310(float x, float *iptr) {
+// src: PES6 src/runtime/libm/modff.c modff
+float modff(float x, float *iptr) {
     int i0;
     int j0;
     unsigned int i;

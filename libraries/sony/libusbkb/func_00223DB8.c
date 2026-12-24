@@ -1,16 +1,11 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > func_00223DB8.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/func_00223DB8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_004A4E50 Keycode_table_101
-#define D_004A5250 Keycode_table_106
-#define D_004A5650 Keycode_table_106_KANA
-extern const unsigned short D_004A4E50[2][256],D_004A5250[2][256],D_004A5650[2][256];
+extern const unsigned short Keycode_table_101[2][256],Keycode_table_106[2][256],Keycode_table_106_KANA[2][256];
 extern int scePrintf(const char *,...);
 extern unsigned short cnv_keypad(unsigned char,unsigned char);
 
@@ -28,9 +23,9 @@ unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key
  /* Step 1. Is either Shift key held? Pick the layout's table for with or without Shift. */
  shift=(mods&0x22)!=0;
  switch(type){
- case 0:table=D_004A4E50[shift];break;
- case 1:table=D_004A5250[shift];break;
- case 2:table=D_004A5650[shift];break;
+ case 0:table=Keycode_table_101[shift];break;
+ case 1:table=Keycode_table_106[shift];break;
+ case 2:table=Keycode_table_106_KANA[shift];break;
  default:scePrintf("Arrangement error!\n");break;
  }
  /* Step 2. No key gives nothing; a number of 256 or more is passed through. */
@@ -47,7 +42,7 @@ unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key
  return v;
 }
 
-const unsigned short D_004A4E50[2][256] = {
+const unsigned short Keycode_table_101[2][256] = {
     {
         0x0000, 0x8000, 0x8000, 0x8000, 0x0061, 0x0062, 0x0063, 0x0064,
         0x0065, 0x0066, 0x0067, 0x0068, 0x0069, 0x006A, 0x006B, 0x006C,
@@ -118,7 +113,7 @@ const unsigned short D_004A4E50[2][256] = {
     },
 };
 
-const unsigned short D_004A5250[2][256] = {
+const unsigned short Keycode_table_106[2][256] = {
     {
         0x0000, 0x8000, 0x8000, 0x8000, 0x0061, 0x0062, 0x0063, 0x0064,
         0x0065, 0x0066, 0x0067, 0x0068, 0x0069, 0x006A, 0x006B, 0x006C,
@@ -189,7 +184,7 @@ const unsigned short D_004A5250[2][256] = {
     },
 };
 
-const unsigned short D_004A5650[2][256] = {
+const unsigned short Keycode_table_106_KANA[2][256] = {
     {
         0x0000, 0x8000, 0x8000, 0x8000, 0x00C1, 0x00BA, 0x00BF, 0x00BC,
         0x00B2, 0x00CA, 0x00B7, 0x00B8, 0x00C6, 0x00CF, 0x00C9, 0x00D8,

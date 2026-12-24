@@ -1,20 +1,17 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libmc2 > func_002BA790_f2.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002BA790.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define _SetEntryByPos func_00184770
 #define _make_path func_00184048
 #define _sceMcFatRename func_001868B0
 #define _sceMcFatSearchFile func_00184320
-#define func_002BAD48 func_00186E48
-#define func_002BC788 func_00183FA0
 #define isCorrFname func_00182278
 #define isCorrNameSize func_00182208
-extern int func_002BC788(int);
+extern int func_00183FA0(int);
 extern int _make_path(int, char *, char *);
 extern int isCorrFname(char *);
 extern int isCorrNameSize(char *);
@@ -23,7 +20,7 @@ extern char *strrchr(const char *, int);
 extern char *Libc_Strcpy(char *, const char *) __asm__("strcpy");
 extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 extern int _SetEntryByPos(int, unsigned short *, int, int);
-extern int func_002BAD48(int);
+extern int func_00186E48(int);
 
 /* Renames a file or folder on a memory card. In: `idx`, the card; `path`, the entry; `newname`, the new name, with no
    "/" in it. Out: 0 when renamed. 0x81010016 bad name. 0x8101005B name too long. 0x81010011 when the new name is
@@ -38,7 +35,7 @@ int _sceMcFatRename(int idx, char *path, char *newname) {
     int x, y;
     int r;
     /* Step 1. The card must be usable. */
-    r = func_002BC788(idx);
+    r = func_00183FA0(idx);
     if (r) {
         return r;
     }
@@ -75,5 +72,5 @@ int _sceMcFatRename(int idx, char *path, char *newname) {
     if (r) {
         return r;
     }
-    return func_002BAD48(idx) ? 0 : 0x8101006F;
+    return func_00186E48(idx) ? 0 : 0x8101006F;
 }

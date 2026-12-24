@@ -9,7 +9,6 @@
    plays again and again, as music does.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define SKG_Init increment_adxb_key_module_reference_word_without_setup
 #define adxb_ahx_setextfunc ahxsetextfunc
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/adxdcd.h"

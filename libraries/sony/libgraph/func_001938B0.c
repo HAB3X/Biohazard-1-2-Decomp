@@ -1,16 +1,12 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libgraph > func_001938B0.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libdma/func_001938B0.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define func_001938B0 sceGsExecLoadImage
-#define func_0019DBD0 scePrintf
 
-extern int func_0019DBD0(const char *fmt, ...);
+extern int scePrintf(const char *fmt, ...);
 
 
 extern char D_0021A560[];
@@ -22,14 +18,14 @@ extern char D_0021A560[];
    when the chip's data channel never came free.
    Games: Both games.
    Versions: Japanese. */
-// src: PES6 src/overlays/ntgui2eu/sdk/libdma/func_001938B0.c func_001938B0
-int func_001938B0(void *pkt, void *img) {
+// src: PES6 src/overlays/ntgui2eu/sdk/libdma/sceGsExecLoadImage.c sceGsExecLoadImage
+int sceGsExecLoadImage(void *pkt, void *img) {
     unsigned int i = 0;
     /* Step 1. Wait for the data channel to the chip to be free. After about 16 million looks, print a message and give
        up. */
     while ((*((volatile int *)0x1000A000)) & 0x100) {
         if ((i++) > 0x1000000) {
-            func_0019DBD0(D_0021A560 /* "sceGsExecLoadImage: DMA Ch.2 does not terminate\r\n" */);
+            scePrintf(D_0021A560 /* "sceGsExecLoadImage: DMA Ch.2 does not terminate\r\n" */);
             return -1;
         }
     }
@@ -46,7 +42,7 @@ int func_001938B0(void *pkt, void *img) {
     /* Step 3. Wait for the header to go. */
     while ((*((volatile int *)0x1000A000)) & 0x100) {
         if ((i++) > 0x1000000) {
-            func_0019DBD0(D_0021A560 /* "sceGsExecLoadImage: DMA Ch.2 does not terminate\r\n" */);
+            scePrintf(D_0021A560 /* "sceGsExecLoadImage: DMA Ch.2 does not terminate\r\n" */);
             return -1;
         }
     }

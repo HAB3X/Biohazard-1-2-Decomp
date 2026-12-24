@@ -12,8 +12,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|---|
 | [func_006288B0_f2.c](func_006288B0_f2.c) | File 2 only | `release_all_motion_resources` |
 | [func_006288B0_2_f2.c](func_006288B0_2_f2.c) | File 2 only | `release_models_and_motion_caches` |
-| [func_00108338_f1.c](func_00108338_f1.c) | File 1 only | `func_00108338` |
-| [func_00108338_1.c](func_00108338_1.c) | Both games | `func_00108338` |
-| [func_00108338_2.c](func_00108338_2.c) | Both games | `func_00108338` |
+| [func_00108338_f1.c](func_00108338_f1.c) | File 1 only | `PS2RNA_IsOverflow` |
+| [func_00108338_1.c](func_00108338_1.c) | Both games | `PS2RNA_DiscardData` |
+| [func_00108338_2.c](func_00108338_2.c) | Both games | `PS2RNA_SetStmHdInfo` |
 
 Made by `tools/signs.py`.

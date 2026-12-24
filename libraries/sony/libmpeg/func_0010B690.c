@@ -1,26 +1,21 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmpeg > func_0010B690.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/libmpeg/func_0010B690.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. Its data stays in the game's data.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define D_004986E8 D_0021FCD8
-#define D_00498728 D_0021FD18
-#define D_00498768 D_0021FD58
 #define _nextHeader _sceMpegNextHeader
-#define func_0010BD58 _sceMpegError1
 #define F_(b, o, T) (*(T *)((char *)(b) + (o)))
 
-extern void func_0010BD58(void *, const char *, ...);
+extern void _sceMpegError1(void *, const char *, ...);
 extern void scePrintf(const char *);
 extern int _nextHeader(void *);
 extern int _sceMpegFlush(void *);
 extern int _decodeOrSkip(void *, int, int);
-extern char D_004986E8[];
-extern char D_00498728[];
-extern char D_00498768[];
+extern char D_0021FCD8[];
+extern char D_0021FD18[];
+extern char D_0021FD58[];
 
 /* Decodes the movie until one picture is ready to show. This is the heart of playing a movie: the game calls it once
    for every picture it shows.
@@ -39,11 +34,11 @@ int _getpic(char *mp) {
     p = F_(mp, 0x40, char *);
     F_(p, 0x0, int) = 0;
     if (F_(p, 0xF0, int) & 0x3F) {
-        func_0010BD58(p, D_004986E8, F_(p, 0xF0, int));
+        _sceMpegError1(p, D_0021FCD8, F_(p, 0xF0, int));
         return -1;
     }
     if (F_(p, 0x10A0, int)) {
-        scePrintf(D_00498728);
+        scePrintf(D_0021FD18);
         return -1;
     }
     /* Step 2. No picture is ready yet. */
@@ -89,7 +84,7 @@ int _getpic(char *mp) {
         }
         /* Step 5. A stop arrived meanwhile: give up. A picture is ready: return it. Otherwise go round again. */
         if (F_(p, 0x10A0, int)) {
-            scePrintf(D_00498768);
+            scePrintf(D_0021FD58);
             return -1;
         }
         if (F_(p, 0x838, int))

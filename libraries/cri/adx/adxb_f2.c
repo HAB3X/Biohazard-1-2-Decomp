@@ -7,7 +7,6 @@
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_Init initialize_ADXB_decoder_pools_and_clear_sixteen_decoder_objects_candidate
 #define ADXPD_Init initialize_sixteen_ADX_predictor_context_pool_candidate
-#define SKG_Init func_001241D8
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 #include "cri/skg.h"
