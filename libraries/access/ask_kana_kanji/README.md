@@ -46,9 +46,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [imex.c](imex.c) | Both games | `api_henkan`, `get_kouhostr`, `api_movekh`, `api_moveblk`, `api_allfix` and 3 more |
 | [imey.c](imey.c) | Both games | `syn_2to3`, `apis_dicname` |
 | [imey_2.c](imey_2.c) | Both games | `api_khlong`, `api_khshort`, `api_backbunsetu`, `api_nextbunsetu`, `api_khhenkan` and 1 more |
-| [kana_reset.c](kana_reset.c) | Both games |  |
+| [kana_reset.c](kana_reset.c) | Both games | `func_0059A980` |
 | [romaji.c](romaji.c) | Both games | `convert_command_text_to_external_two_byte_romanization` |
 | [synonym.c](synonym.c) | Both games | `larger`, `func_0059BD30` |
-| [synref.c](synref.c) | Both games |  |
+| [synref.c](synref.c) | Both games | `set_synref` |
 
 Made by `tools/signs.py`.

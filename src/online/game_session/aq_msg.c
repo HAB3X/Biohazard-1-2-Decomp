@@ -1060,13 +1060,6 @@ extern AQTALLY gSystemSave;
 #endif
 
 #ifdef VERSION_F2
-#ifdef NON_MATCHING   /* 3 instructions: the last loop's record pointer and the 0x3C element pointer swap registers.
-   Also tried: the two pointers declared and set in the other order, no pointers (30 words), compilers 3.0b38 and
-   3.0b50.
-   2026-12-23: the game has &out->unk_0x3C[i] in t1, the record address the compiler hoists (t + i * 0x90) in t3 and
-   &out->unk_0x1C[i] in t2; here the first two are swapped. Tried 240 declaration orders, a record pointer local in
-   72 declaration and assignment orders (one instruction longer), one pointer or none (two shorter), block-scope
-   pointers with and without initial values, the clears through the pointers: 5 at best. */
 #pragma push
 #pragma optimization_level 4
 /* File 2's version of build_play_statistics (func_007D4B30): fills the summary sent for the tally at gSystemSave.
@@ -1081,8 +1074,6 @@ void func_007D4B30(AQSUMMARY *out) {
     u32 best;
     u32 v;
     u8 flags;
-    u16 *p3;
-    u16 *p1;
 
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 4; j++) {
@@ -1151,18 +1142,18 @@ void func_007D4B30(AQSUMMARY *out) {
         out->unk_0x9C[i] = flags;
     }
     for (i = 0; i < 16; i++) {
-        out->unk_0x3C[i] = 0;
-        out->unk_0x1C[i] = 0;
-        p3 = &out->unk_0x3C[i];
-        p1 = &out->unk_0x1C[i];
+        /* match: the two sums' addresses go through a number, so each is worked out once per record and the sum is
+           read and written through it (as capture_game_state's bit word); indexed directly the offsets are folded
+           into each access, and through pointer locals the record's address and the 0x3C one swap registers */
+        *(u16 *)(u32)&out->unk_0x3C[i] = 0;
+        *(u16 *)(u32)&out->unk_0x1C[i] = 0;
         for (j = 0; j < 4; j++) {
-            *p1 += t->rec[i].unk_0x0[j];
-            *p3 += t->rec[i].unk_0x8[j];
+            *(u16 *)(u32)&out->unk_0x1C[i] += t->rec[i].unk_0x0[j];
+            *(u16 *)(u32)&out->unk_0x3C[i] += t->rec[i].unk_0x8[j];
         }
     }
 }
 #pragma pop
-#endif
 #else
 /* match: only -O4 puts the last loop's record offset and output offset in the original's registers. */
 #pragma push

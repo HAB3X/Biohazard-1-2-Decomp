@@ -226,17 +226,15 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft (nm-3, 24 Dec), from m2c's reading of the asm and File 1's MailList_DrawTexts:
-   10 aligned differences (141 before nm-3b, 24 Dec). What moved it: the name column read from the column table
-   itself (gMailListColumnX[on][1]), which gives the original's seventh saved register; the button text's length in
-   its own statement and local (len: the original reads e->ptr again after strlen); the texts' lengths in len, not
-   n; the declarations in the order a climb found. Left: the targets' loop: the original works out w + k * 29 once
-   at the id test and keeps it (s1) for the whole body; here the body works it out again (continue form, a target
-   pointer at the top, inside the test or inside the body: 10 to 27). */
-
+#pragma push
+#pragma optimization_level 4
 /* Widget task of the mail screens' texts, by the widget's number: 0 the received list (number, sender's id and name,
    the unread count and the two rows below), 1 the mail being read, 2 the mail being written (its targets, its body
    and the send row), 3 its targets and the next row, 4 each target's lobby.
+   File 2 only.
+   match: built at optimisation level 4, as the original keeps a target's address (w + k * 29) from the id test for
+   the whole body and across the calls; at level 3 the body works it out again. The targets' lobby loop starts
+   `k = 0, line = 0` (level 4 copies the second zero in that order).
    File 2 only. */
 void func_005CDE80(NetWidget *o) {
     char buf[128];
@@ -386,8 +384,7 @@ void func_005CDE80(NetWidget *o) {
     case 4:
         ui_draw_set_size(0x14);
         ui_draw_set_color(0);
-        line = 0;
-        for (k = 0; k < 3; k++) {
+        for (k = 0, line = 0; k < 3; k++) {
             if (w->entry[k].name[0] != 0) {
                 ui_draw_set_size(0x12);
                 if (w->target[k].name[0] != 0) {
@@ -404,4 +401,4 @@ void func_005CDE80(NetWidget *o) {
         break;
     }
 }
-#endif
+#pragma pop

@@ -161,7 +161,13 @@ void Camera_SendToRenderer(void) {
    order does matter for some moves. `#pragma scheduling off` is not one of this compiler's pragmas (it changes
    nothing; its name is `schedule`): with `#pragma schedule off` the stores come out in exactly the original's
    order but the three constants are no longer loaded first (43). No gain: the stores through a `Camera *` local
-   (13) or a volatile view (50), -O0 to -O4 with ,s and ,p on every build. */
+   (13) or a volatile view (50), -O0 to -O4 with ,s and ,p on every build.
+   2026-12-24 (fb-demo): reached through a constant address (`((Camera *)0x306320)->x`) or declared volatile, the
+   stores come out in source order with the scheduler on; the original's store order is then the source's (target z y
+   x, aimDist, pos.z, fov, pos.y, height, pos.x, move z y x, roll, far, angY, angX, unk48, up, near, unk14, unk0,
+   unk4, unk10) and 15 differ: the compiler loads 500, 27 and 0x1C0 first (v0, a0, v1), the original 500, 27 and 1.0
+   (v0, v1, a0) with 0x1C0 and 50000 late in v0. Not solved: what puts 1.0 ahead of 0x1C0. With plain gCamera a
+   random walk over 3,233 more orders stayed at 5. */
 #include "ingame_decls.h"
 /* The camera's defaults.
    Both games. */
@@ -455,23 +461,19 @@ extern u8 gMaterials[][0x4C];
 void draw_sorted_part(DrawCb *cb);
 void draw_sorted_skinned_part(DrawCb *cb);
 
-#ifdef NON_MATCHING   /* register allocation; logic follows the asm (172 aligned differences at level 4, 133 after a
-   declaration climb; big-noc). 2026-12-24 (nm-4): 133 -> 124 with the part-range tests written `lo <= i && i < hi`
-   (`i >= lo` puts the compare in a register; the original branches on $at as this form does); 96 with `glowed =
-   1` set after the glow part is queued. nm-2: no part pointer (the original keeps i * 0x98 in $s5 and indexes the
-   parts each time) and the group's -1 test a statement of its own (with `|| == 0` the compiler merges both into one
-   unsigned compare). All of these together: 61. Left: obj and anim swap $s4/$s2, and what follows from it. */
 #include "ingame_decls.h"
 #pragma push
-/* match: level 4 is this draft's closest (172 aligned differences before the climb; 195 at the file's level 3) */
+/* match: level 4 (the file's level 3 gives other code throughout) */
 #pragma optimization_level 4
 /* Draws a model: each shown part with its materials and render state, or queued for sorted
    drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part)
    after each.
    Both games. */
 void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void *, s32), u32 color) {
-    s32 i;
     DrawObjFull *o = obj;
+    s32 i;
+    MotionEntry *an = anim;     /* match: the sorted-part data through a local copy, declared here, puts the
+                                   object in s4 and this in s2 as the original; with anim itself they swap */
     Slot1468 *model = (Slot1468 *)o->model;
     Mat44 m;
     f32 pos[4];
@@ -479,6 +481,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
     u8 glowed;
     s32 k;
     FlBone *b;
+    PartXf *xf;
 
     flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
@@ -498,15 +501,16 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         if (((ModelPart *)model->buf)[i].group == 0 || shown[i] == 0) {
             continue;
         }
-        if (anim != NULL && anim->alpha <= i && i < anim->alpha + anim->nalpha) {
+        if (an != NULL && an->alpha <= i && i < an->alpha + an->nalpha) {
             if (D_0023BCC8 >= 0x100) {
                 continue;
             }
             SORTED.obj = o;
             SORTED.model = model;
             SORTED.part = i;
-            SORTED.m = *(Mat44 *)((FlBone **)model->blocks)[anim->alphaXf[i - anim->alpha].bone];
-            flvecApplyMat33(pos, anim->alphaXf[i - anim->alpha].v, (f32 *)&SORTED.m);
+            xf = an->alphaXf;
+            SORTED.m = *(Mat44 *)((FlBone **)model->blocks)[xf[i - an->alpha].bone];
+            flvecApplyMat33(pos, xf[i - an->alpha].v, (f32 *)&SORTED.m);
             pos[0] += SORTED.m.m[3][0];
             pos[1] += SORTED.m.m[3][1];
             pos[2] += SORTED.m.m[3][2];
@@ -514,7 +518,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             SORTED.m.m[3][1] = pos[1];
             SORTED.m.m[3][2] = pos[2];
             pos[3] = 1.0f;
-            if (anim->env <= i && i < anim->env + anim->nenv) {
+            if (an->env <= i && i < an->env + an->nenv) {
                 SORTED.env = 1;
                 get_env_map_offsets(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0], &SORTED.envU,
                               &SORTED.envV);
@@ -528,22 +532,22 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             D_0023BCC8++;
             continue;
         }
-        if (anim != NULL && anim->glow <= i && i < anim->glow + anim->nglow) {
+        if (an != NULL && an->glow <= i && i < an->glow + an->nglow) {
             if (D_0023BCC8 >= 0x100) {
                 continue;
             }
             SORTED.obj = o;
             SORTED.model = model;
             SORTED.part = i;
-            b = ((FlBone **)model->blocks)[anim->glowXf[i - anim->glow].bone];
-            flvecApplyMat33(pos, anim->glowXf[i - anim->glow].v, b->world[0]);
+            b = ((FlBone **)model->blocks)[an->glowXf[i - an->glow].bone];
+            flvecApplyMat33(pos, an->glowXf[i - an->glow].v, b->world[0]);
             pos[0] += b->world[3][0];
             pos[1] += b->world[3][1];
             pos[2] += b->world[3][2];
             pos[3] = 1.0f;
             SORTED.glow = D_0023BCC0;
             glowed = 1;
-            if (anim->env <= i && i < anim->env + anim->nenv) {
+            if (an->env <= i && i < an->env + an->nenv) {
                 SORTED.env = 1;
                 get_env_map_offsets(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0], &SORTED.envU,
                               &SORTED.envV);
@@ -566,12 +570,12 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             set_model_render_defaults();
         }
         flSetRenderState(0x67, (u32)color);
-        if (anim != NULL && anim->nenv != 0) {
-            if (anim->env == i) {
+        if (an != NULL && an->nenv != 0) {
+            if (an->env == i) {
                 set_env_map_texture_matrix_at(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0]);
                 flSetRenderState(0x5E, 0x12);
             }
-            if (i == anim->env + anim->nenv) {
+            if (i == an->env + an->nenv) {
                 reset_texture_matrix();
                 flSetRenderState(0x5E, 0x32);
             }
@@ -589,7 +593,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
     }
 }
 #pragma pop
-#endif
+
 
 #pragma push
 #pragma optimization_level 4
@@ -1697,7 +1701,7 @@ void compute_shadow_normals(void *obj) {
 
 extern u8 *D_0023BD00;
 extern u8 *D_0023BD10;
-extern u8 D_0023BCD8;
+extern u8 D_0023BCD8[4];
 extern f32 D_0023BCDC;
 extern f32 D_00239E0C;          /* what a zero height counts as */
 extern u8 flPS2VIEWPROJ[];
@@ -1726,7 +1730,7 @@ s32 draw_drop_shadow(DrawObjFull *o) {
 #endif
     D_0023BD10 = (u8 *)0x70003F40;
     D_0023BD00 = flPS2VIEWPROJ;
-    D_0023BCD8 = 1;
+    D_0023BCD8[0] = 1;
     ((u64 *)gShadowPacketPos)[0] = 0x68 | ((u64)0x80 << 32);
     ((u64 *)gShadowPacketPos)[1] = 0x42;
     gShadowPacketPos += 0x10;
@@ -1759,7 +1763,15 @@ s32 draw_drop_shadow(DrawObjFull *o) {
    at optimisation level 4 (129 at 3). Left: the cull flag D_0023BCD8 is read again after its store in the original;
    the far value and the screen tests (`>= 0x10000` through $at) sit in other registers. D_0035D150 holds the
    24 points in view space here. 2026-12-24 (nm-4): the screen tests as `> 0xFFFF`: 77 in both games; v declared
-   before far (a pair swap): 42; all four screen tests as `> 0xFFFF`: 36. */
+   before far (a pair swap): 42; all four screen tests as `> 0xFFFF`: 36.
+   2026-12-24 (fb-demo): 575 -> 581 of 581 instructions, 28 words left. (1) The blend flag is declared an array
+   (D_0023BCD8[4], used as [0]): the compiler then reads it again after its store, as the original does at both sites
+   (a plain u8 is forwarded; a struct member or a cast gives the same reads). Its size is a guess: only the first
+   byte is used. (2) The last screen test is two ifs (`< 0` and `> 0xFFFF` each with its own return): the original
+   branches round the first return there, and only there. Left, registers only: the addresses of v[1][0], v[2][0],
+   v[2][1] sit in t5, t2, t1 (here t1, t5, t2), and at the strips' test the flag and the new value sit in a2 and v0
+   (here v0 and a3). No gain: the PRIM write before the facing test (one instruction long), the four operand orders
+   of the facing products, 150 declaration orders (27 aligned at best). */
 #include "shadow_volume.h"
 
 #pragma push
@@ -1840,7 +1852,10 @@ s32 func_00347D60(ShadowPoint *p) {
         if (D_0035CCD0[i][0] < 0 || D_0035CCD0[i][0] > 0xFFFF) {
             return 0;
         }
-        if (D_0035CCD0[i][1] < 0 || D_0035CCD0[i][1] > 0xFFFF) {
+        if (D_0035CCD0[i][1] < 0) {
+            return 0;
+        }
+        if (D_0035CCD0[i][1] > 0xFFFF) {
             return 0;
         }
     }
@@ -1863,9 +1878,9 @@ s32 func_00347D60(ShadowPoint *p) {
         v[3][3] = D_0035CCD0[i + 1][3];
         back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
         PutGsReg(0x44, 0);                  /* PRIM: triangle strip */
-        if (D_0023BCD8 != back) {
-            D_0023BCD8 = back;
-            if (D_0023BCD8 != 0) {
+        if (D_0023BCD8[0] != back) {
+            D_0023BCD8[0] = back;
+            if (D_0023BCD8[0] != 0) {
                 PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
                 PutGsReg(0x383838, 1);                      /* RGBAQ */
             } else {
@@ -1887,9 +1902,9 @@ s32 func_00347D60(ShadowPoint *p) {
             v[k][2] = D_0035CFD0[*caps++][2];
         }
         back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
-        if (D_0023BCD8 != back) {
-            D_0023BCD8 = back;
-            if (D_0023BCD8 != 0) {
+        if (D_0023BCD8[0] != back) {
+            D_0023BCD8[0] = back;
+            if (D_0023BCD8[0] != 0) {
                 PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);
                 PutGsReg(0x383838, 1);
             } else {

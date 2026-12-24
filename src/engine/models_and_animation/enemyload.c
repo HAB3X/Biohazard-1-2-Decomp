@@ -860,20 +860,13 @@ void collect_npc_cache_ids(u16 *models, u16 *texs) {
     }
 }
 
-/* Loads what the room's enemy groups need for the scenario and lets go of what they no longer
-   do.
-   Both games. */
-#ifdef NON_MATCHING /* 5 aligned differences (268 of 268 instructions; was 123): only the last loop's type and sub
-   swap $s4 and $s0. Optimisation level 4 (level 3 is 68), the kind lists walked by pointer, type and sub as s32 (the
-   original masks them at the call), `(u16)type` and `(u16)k` in the motion test, the texture id through an s32 for its
-   call, load_enemy_motion_variant's sub a u16 (as the original passes it). Declaration climbs, both lines of type and
-   sub at every place, the type/sub reads in every order, an own variable for the last loop's type: no better.
-   2026-12-24 (nm-2b): the last loop's sub in id (14) or j (16), its type in id (5); other variables for loop 2's or
-   loop 3's type (5); the type read in the test (5) or the loop as `!= 0xFFFF` block (5); sub read in the call (10);
-   sub read before the type test (8); type and sub read straight in the call (47). */
 #pragma push
-#pragma optimization_level 4 /* match: level 4 is this draft's closest (68 at level 3) */
+#pragma optimization_level 4 /* match: level 4 (level 3 gives 68 differences) */
 /* Loads what the room's enemy groups need for the scenario and lets go of what they no longer do.
+   match: one local, n, holds a group's type in the first three passes and its sub-type in the last, where the type
+   has a local of its own; with two locals used the same way all through, the last pass's type and sub-type swap
+   $s4 and $s0. Type and sub-type are s32 (the original masks them at the call), and the kind lists are walked by
+   pointer.
    Both games. */
 void reconcile_enemy_asset_caches(void) {
     u16 models[16];
@@ -886,8 +879,8 @@ void reconcile_enemy_asset_caches(void) {
     s32 *kinds;
     s32 j;
     s32 k;
+    s32 n;
     s32 type;
-    s32 sub;
     u16 model;
     u16 tex;
     s32 id;
@@ -929,7 +922,7 @@ void reconcile_enemy_asset_caches(void) {
             if (gWorldState.type[g] == 0xFFFF) {
                 continue;
             }
-            type = gWorldState.type[g];
+            n = gWorldState.type[g];
             kinds = gRoomEnemyKinds.models[g];
             for (i = 0; i < 32; i++) {
                 k = *kinds++;
@@ -937,7 +930,7 @@ void reconcile_enemy_asset_caches(void) {
                     continue;
                 }
                 for (j = 0; j < 4; j++) {
-                    if ((u16)type == motions[j][0] && (u16)k == motions[j][1]) {
+                    if ((u16)n == motions[j][0] && (u16)k == motions[j][1]) {
                         motions[j][0] = 0xFFFF;
                         motions[j][1] = 0xFFFF;
                         break;
@@ -966,11 +959,11 @@ void reconcile_enemy_asset_caches(void) {
         set_current_asset_registry_key(0x1200);
         set_model_load_render_state();
         for (g = 0; g < VER(2, 3); g++) {
-            type = gWorldState.type[g];
-            if (type == 0xFFFF) {
+            n = gWorldState.type[g];
+            if (n == 0xFFFF) {
                 continue;
             }
-            defs = gThingKinds[type].defs;
+            defs = gThingKinds[n].defs;
             kinds = gRoomEnemyKinds.kinds[g];
             for (i = 0; i < 32; i++) {
                 k = *kinds++;
@@ -985,12 +978,12 @@ void reconcile_enemy_asset_caches(void) {
             if (type == 0xFFFF) {
                 continue;
             }
-            sub = gWorldState.sub[g];
+            n = gWorldState.sub[g];
             kinds = gRoomEnemyKinds.models[g];
             for (i = 0; i < 32; i++) {
                 k = *kinds++;
                 if (k != -1) {
-                    load_enemy_motion_variant(type, sub, k);
+                    load_enemy_motion_variant(type, n, k);
                 }
             }
         }
@@ -998,7 +991,6 @@ void reconcile_enemy_asset_caches(void) {
     }
 }
 #pragma pop
-#endif
 
 /* Releases the models and texture sets that neither the area's characters nor the room itself
    need.

@@ -284,11 +284,17 @@ void point_movie_upload_at_frame(u32 *p, u32 src, s32 w, s32 h) {
 
 #ifdef NON_MATCHING   /* the packet's last values are scheduled differently: 26 aligned differences with this
    declaration order (ng-rest's climb; 42 before)
-   Also tried: Sony's SCE_GS_SET_XYZ / SCE_GS_SET_UV for the two vertices and the UVs (38, 61, 26) */
+   Also tried: Sony's SCE_GS_SET_XYZ / SCE_GS_SET_UV for the two vertices and the UVs (38, 61, 26)
+   2026-12-24 (fb-demo): the draft was one instruction short: the first texture coordinate is shifted in 64 bits
+   (`(u64)(u * 16) << 16`) and z is sign-extended (`(s64)z << 32`); now 174 of 174, still 26 aligned: the original
+   puts u * 16 in v1 and the extended z in v0, here u * 16 stays in v0 and z goes to a2. 72 cast spellings and a
+   local for the coordinate (s32, u64, s64) compile to the same code. Monster Hunter 2's MovieSfd_FramePacket
+   (mh2-decomp src/sub_main/movie.c, CC0) is this function's later version, written with `*reg++`: not tried as a
+   rewrite yet. */
 /* A GS vertex position: x, y (12.4) and z.
    Both games. */
 static inline u64 GsXyz(s32 x, s32 y, s32 z) {
-    return ((u64)z << 32) | ((s64)x | ((s64)y << 16));
+    return ((s64)z << 32) | ((s64)x | ((s64)y << 16));
 }
 
 /* The sprite packet: the picture at (x, y), w x h on screen.
@@ -357,9 +363,9 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     }
     ((u64 *)p)[16] = 0x116;
     ((u64 *)p)[17] = (0x80808080) | ((u64)0x3F800000 << 32);
-    ((u64 *)p)[18] = u * 16 << 16;
+    ((u64 *)p)[18] = (u64)(u * 16) << 16;
     ((u64 *)p)[19] = GsXyz(ox + x0, y0 + 0x7200, z);
-    ((u64 *)p)[20] = (gMovieWidth * 16) | ((s64)(h * 16) << 16);
+    ((u64 *)p)[20] = (gMovieWidth * 16) | ((u64)(h * 16) << 16);
     ((u64 *)p)[21] = GsXyz(ox + x1, y1 + 0x7200, z);
     return p + 44;
 }

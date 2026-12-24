@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,083 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,066 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -515,7 +515,7 @@ The partners the computer plays offline: choosing a goal, walking, fighting, usi
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `select_position_node_query_mode` | `single` 007EDC40 | 80 | [draft](../../src/game/partner_ai/places_and_zones.c#L633) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
+| `select_position_node_query_mode` | `single` 007EDC40 | 80 | [draft](../../src/game/partner_ai/places_and_zones.c#L638) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
 | `combine_char_specific_items` | `single` 007E55A0 | 304 | [draft](../../src/game/partner_ai/using_items.c#L193) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
 
 ## Game: player
@@ -1088,20 +1088,10 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Camera_SetDefaults` | `submain` 00348800 | 103 | [draft](../../src/engine/drawing/ingame.c#L168) | The camera's defaults |
-| `flPS2DmaInterrupt` | `main` 0018CFF0 | 191 | [draft](../../src/engine/drawing/dmaq.c#L245) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
-| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1542) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `Model_DrawParts` | `submain` 00346970 | 520 | [draft](../../src/engine/drawing/ingame.c#L472) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
-| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2158) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
-| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1774) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
-
-## Engine: files and disc
-
-Reading files from the disc and the hard drive.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `load_nbd_bundle_by_name` | `main` 001AA480 | 145 | [draft](../../src/engine/files_and_disc/nbd_loading.c#L363) | Loads the NBD bundle NAME.NBD, or with no name the bundle of entry id, then its textures and model |
+| `Camera_SetDefaults` | `submain` 00348800 | 103 | [draft](../../src/engine/drawing/ingame.c#L174) | The camera's defaults |
+| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1546) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2173) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
+| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1786) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: models and animation
 
@@ -1109,9 +1099,7 @@ Reading files from the disc and the hard drive.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `decode_motion_groups_20` | `main` 001D8490 | 187 | [draft](../../src/engine/models_and_animation/motionload.c#L177) | Reads a roster file's motion groups into a motion set, from the front (mode 0) or from the end |
-| `load_door_skeleton_matrices` | `main` 001D9B70 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L639) | The room's door models: per skeleton root its first bone, scale number, position and matrices |
-| `reconcile_enemy_asset_caches` | `main` 001D6860 | 268 | [draft](../../src/engine/models_and_animation/enemyload.c#L878) | Loads what the room's enemy groups need for the scenario and lets go of what they no longer do |
+| `load_door_skeleton_matrices` | `main` 001D9B70 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L637) | The room's door models: per skeleton root its first bone, scale number, position and matrices |
 
 ## Engine: movies
 
@@ -1119,7 +1107,7 @@ Playing the movies (CRI Sofdec).
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `build_movie_sprite_packet` | `submain` 0034C5C0 | 174 | [draft](../../src/engine/movies/movie.c#L296) | The sprite packet: the picture at (x, y), w x h on screen |
+| `build_movie_sprite_packet` | `submain` 0034C5C0 | 174 | [draft](../../src/engine/movies/movie.c#L302) | The sprite packet: the picture at (x, y), w x h on screen |
 
 ## Engine: not sorted yet
 
@@ -1145,7 +1133,7 @@ Character select: the lookups behind the select screen and the record pages.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `capture_game_state` | `submain` 00351F10 | 549 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1538) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
+| `capture_game_state` | `submain` 00351F10 | 549 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1526) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
 
 ## Menus: collection
 
@@ -1153,12 +1141,11 @@ The Collection menu, its list screens and unlock flags.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1401) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
-| `build_extra_item_lists` | `demo` 00552340 | 187 | [draft](../../src/menus/collection/lists_f2.c#L501) | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of the first 160 that the file's table ... |
-| `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3621) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
-| `func_00563450` | `demo` 00563450 | 273 | [draft](../../src/menus/collection/lists_f2.c#L5701) | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
-| `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5468) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
-| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5810) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
+| `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1408) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
+| `build_extra_item_lists` | `demo` 00552340 | 187 | [draft](../../src/menus/collection/lists_f2.c#L505) | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of the first 160 that the file's table ... |
+| `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3627) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
+| `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5474) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
+| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5808) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
 
 ## Menus: in game
 
@@ -1233,32 +1220,7 @@ The title screen, the menus before a game, the demos.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Viewer_StepMotion` | `demo` 00549290 | 123 | [draft](../../src/menus/title_screen/objmot_f2.c#L1302) | Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end twice, the motion is cleared |
-| `func_00549650` | `demo` 00549650 | 222 | [draft](../../src/menus/title_screen/objmot_f2.c#L411) | Sets up the viewer's lights: the second light set, fog and colours, light mode 2 |
-
-## Online: connection
-
-Talking to the online servers: the network connection itself.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `DeviceUpdateStatus` | `main` 001CF420 | 88 | [netdev_load_selected_driver.c](../../src/online/connection/netdev_load_selected_driver.c) | Its name says: DeviceUpdateStatus |
-
-## Online: disc check
-
-Sony's online disc check: the steps that run and set it up. The rest of it is in libraries/.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_006AF1D0` | `insdnas` 006AF1D0 | 80 | [draft](../../src/online/disc_check/inetdnas_f2.c#L70) | The same steps with func\_006C97E8 and func\_006CA128 |
-
-## Online: game session
-
-An online game while it runs: joining it, passing messages, who owns which item.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_007D4B30` | `netaq` 007D4B30 | 225 | [draft](../../src/online/game_session/aq_msg.c#L1074) | File 2's version of build\_play\_statistics (func\_007D4B30): fills the summary sent for the tally at gSystemSave |
+| `Viewer_StepMotion` | `demo` 00549290 | 123 | [draft](../../src/menus/title_screen/objmot_f2.c#L1301) | Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end twice, the motion is cleared |
 
 ## Online: game session, keeping players in step
 
@@ -1287,22 +1249,6 @@ Chat.
 |---|---|---|---|---|
 | `mask_dictionary_terms` | `netwk` 005A3C50 | 117 | [draft](../../src/online/lobby/chat/chat_window.c#L231) | Scans the text for each word in the banned-word list and replaces every match that stands at the start of the text or between the listed separator characters with full-width asterisks |
 
-## Online: lobby, friends and mail
-
-Friend lists and messages.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_005CDE80` | `netwk` 005CDE80 | 559 | [draft](../../src/online/lobby/friends_and_mail/message_targets_f2.c#L241) | Widget task of the mail screens' texts, by the widget's number: 0 the received list (number, sender's id and name, the unread count and the two rows below), 1 the mail being read, 2 the mail being ... |
-
-## Online: lobby, menus
-
-The lobby's menus and options.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `draw_menu_page_lines` | `netwk` 005935D0 | 177 | [draft](../../src/online/lobby/menus/menu_page_lines.c#L17) | One line's place and look |
-
 ## Online: lobby, rooms and floors
 
 Choosing an area and a room, and waiting in it.
@@ -1318,25 +1264,16 @@ The small web browser that shows the lobby's pages.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `DlgPointer_Draw` | `netwk` 00574480 | 500 | [draft](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c#L437) | Draws the pointer, or the focus |
-
-## Online: secure web
-
-Fetching secure web pages: the game's side of it. The rest of it is in libraries/.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `get_CA_size` | `nethttp` 00701830 | 9 | [draft](../../src/online/secure_web/lb_t.c#L17) | Returns the first entry of the CA size list |
+| `DlgPointer_Draw` | `netwk` 00574480 | 500 | [draft](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c#L444) | Draws the pointer, or the focus |
 
 ## Libraries: engine
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `mwPlyFxGetLumiPrm` | `main` 00161BA0 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L46) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
-| `sfxzmv_GetZfrmInf` | `main` 0017D730 | 32 | [draft](../../libraries/cri/sofdec/sfxz_scan2.c#L51) | The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group |
+| `mwPlyFxGetLumiPrm` | `main` 00161BA0 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L58) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
 | `memcpy` | `main` 00107AB8 | 44 | [libc_125660.c](../../libraries/open_source/newlib/libc_125660.c) | Its name says: memcpy |
 | `memmove` | `main` 00107B68 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L23) | Copies n bytes between areas that may overlap and returns dst |
-| `Sofdec_latch_first_picture_offset` | `main` 0016EEF0 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L296) | Records the start offset of the video: the time code of the current picture less the stream's start time |
+| `Sofdec_latch_first_picture_offset` | `main` 0016EEF0 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L300) | Records the start offset of the video: the time code of the current picture less the stream's start time |
 | `func_001840A8` | `main` 001840A8 | 157 | [draft](../../libraries/sony/not_identified/func_002B8260_f2.c#L35) | Called by func\_00184320. Calls strcmp, strlen, func\_00182B88 |
 | `func_00184A48` | `main` 00184A48 | 307 | [draft](../../libraries/sony/libmc2/libmc2_own_f2.c#L1053) | Puts entry into the first unused place among a directory's entries (after the first skip of them), adding a cluster to the directory when it is full, and raises the count of its parent's entry; ... |
 
@@ -1344,16 +1281,13 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `set_synref` | `netwk` 00596E90 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L28) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
-| `func_0059A980` | `netwk` 005956B0 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L99) | Clears the engine's state, work buffers and dictionary tables before it is set up |
 | `func_0059FDA0` | `netwk` 0059AAD0 | 332 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1055) | Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket or a half-width character is a word of its own class; plain kana or katakana runs, ... |
 
 ## Libraries: secure web library
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `parsei` | `nethttp` 006B73F0 | 310 | [draft](../../libraries/sony/libhttp/scehttpauth.c#L616) | Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc) |
-| `SHA1_Update` | `nethttp` 006F3F18 | 369 | [draft](../../libraries/rsa/sslc/crypto/sha/sha1dgst.c#L145) | Adds len bytes of data to the hash: fills the partial block first, hashes each whole 64-byte block through c->block, and keeps the rest for later |
+| `parsei` | `nethttp` 006B73F0 | 310 | [draft](../../libraries/sony/libhttp/scehttpauth.c#L625) | Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc) |
 | `read_response` | `nethttp` 006B0D88 | 974 | [draft](../../libraries/sony/libhttp/scehttp.c#L695) | Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length, up to the close, or chunked (handing each chunk to chunk\_cb) |
 
 Made by `tools/todo.py`.

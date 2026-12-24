@@ -103,10 +103,11 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `set_collection_entry_purchased_bit` | Marks record bit as seen by who (-1: all three) |
 | `build_purchased_picture_page_counts` | Counts the pages of the records seen (unk20), and places the page shown (unk22) and record (unk24) on entry unk6, or on the first one seen |
 | `step_purchased_picture_pages` | Turns to the page before (up) or after, moving to the next record seen when the record's pages run out |
+| `build_purchased_movie_groups` | Groups the unlocked entries of D_0055BA50, and places the cursor on entry pick's line, four groups and four lines shown |
 | `build_purchased_sound_collection_rows` | Lists the unlocked entries of D_0055BEF0 and places the cursor on unk6, four lines shown |
 | `draw_collection_category_tabs` | The list tabs: all five dim, then the picked list's two pictures lit |
 
-Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_collection_grid_of_sixteen`.
+Drafts that do not match the game yet: `draw_collection_grid_of_sixteen`.
 
 ### [collection_f2.c](collection_f2.c)
 
@@ -308,11 +309,12 @@ Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_col
 | `fill_picked_list` | Fills the picked list (kind) and sets its scroll bar |
 | `Records_RunScreenF2` | The records menu: back, or one of the two lists (0x20), picked with 1 and 2 |
 | `draw_records_menu` | The records menu drawn: its boxes, the picked line lit, title and prompts |
+| `func_00563450` | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
 | `LeaveList` | Starts the entries sliding out: the last entry first, as many as the list has |
 | `step_main_menu_list` | Runs the main menu's list screen for one frame: the entries slide in one by one, up and down move the cursor, and a button slides them out and picks the next ... |
 | `run_select_step_15F2` | Select step 15: the wheel of the extra entries (eight places, each with a row of opened entries): turns it, moves along the row, and on confirm takes the ... |
 
-Drafts that do not match the game yet: `build_extra_item_lists`, `func_0055DF80`, `func_00562A20`, `func_00563450`, `func_005638A0`.
+Drafts that do not match the game yet: `build_extra_item_lists`, `func_0055DF80`, `func_00562A20`, `func_005638A0`.
 
 ### [listscreen_f2.c](listscreen_f2.c)
 

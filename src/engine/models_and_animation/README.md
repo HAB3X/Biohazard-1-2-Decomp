@@ -185,14 +185,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `enemy_motion_is_cached` | Whether a motion handle is in a buffer |
 | `collect_enemy_cache_ids` | What the scenario holds now: model kinds, texture kinds and motion buffers {type, kind} |
 | `collect_npc_cache_ids` | The model and texture ids of the entries in group 2 |
+| `reconcile_enemy_asset_caches` | Loads what the room's enemy groups need for the scenario and lets go of what they no longer do |
 | `release_unused_npc_models` | Releases the models and texture sets that neither the area's characters nor the room itself need |
 | `load_room_npc_models` | The scenario's NPC models (texture ids 0x1400..) |
 | `load_thing_slot_model` | A model of enemy type n (kind 0) or NPC type n (kind 1, D_00357E60), variant sub, into slot (textures from 0x1200/0x1300 + slot \* 4); shared models (D_0023BB98 ... |
 | `decode_enemy_extra_motions` | Decodes a motion roster file in the 500-entry layout and marks it as state 2 |
 | `owner_with_model` | A record pool owner: the model number above the owner kind |
 | `load_slot_character_model` | Loads an NPC's model into its slot; kind 1 also gets the held item |
-
-Drafts that do not match the game yet: `reconcile_enemy_asset_caches`.
 
 ### [keyframe.c](keyframe.c)
 

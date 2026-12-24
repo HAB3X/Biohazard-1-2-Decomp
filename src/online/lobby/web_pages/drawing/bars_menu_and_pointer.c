@@ -419,13 +419,20 @@ void DlgPointer_Update(BrowserObj *obj) {
 
 /* Draws layer 6's objects: the dialog box.
    File 1 JP/US + File 2 only. */
-#ifdef NON_MATCHING /* DlgPointer_Draw: 499 instructions for 500, 14 aligned differences in both games (84
-   and 88 before; nm-3, 24 Dec: `target` set after the width test, not before it, freed the registers of the whole
-   function; File 2's glow pulses in steps of 40, not 15). Left: the original reads the object again for the width
-   and the height (t3, its address built with lui/ori as a full 0x5FFC0 offset, not folded into the load), and the
-   x and y through the loop's own read (v1).
-   No change or worse: target first as in MH2 (16), target after x's test (16), the object as
-   `*(gBrowserWork->pageObj + i)` (84, 138), a state pointer local (84 to 304; fable-3 too). */
+#ifdef NON_MATCHING /* DlgPointer_Draw: 499 instructions for 500, 4 aligned differences in both games (84 and 88,
+   then 14 before). Only the read of `target` is left: the original adds the list's offset to the object's slot
+   address with lui/ori and reads 0(t3) (5 instructions); here the offset is folded into the load (lui at,6 /
+   lw -0x40, 4 instructions).
+   What moved it (fb-net, 24 Dec): `target` is read between the x test and the width test, the width is read
+   through the list again (it shares target's read), y through the list (the loop's own read) and only the height
+   through target. nm-3: the glow's step is 40 in File 2.
+   The 5-instruction read comes out when the slot's address is a value of its own: an inline helper that returns
+   `&w->pageObj[i]` gives exactly lui/ori/addu/lw 0, but its index is then worked out again (andi/sll) where the
+   original uses the loop's i * 4 in s2 (5 differences); `*(BrowserObj **)&gBrowserWork->pageObj[i]` makes the
+   loop's own reads share the address (138). No change or worse, in this arrangement: 16 cast and pointer forms of
+   the read, a slot pointer local, struct and array views, ten inline helpers (object or slot, int/u16/u32 index,
+   the work or the list as a parameter), levels 2 and 3 (240+), four optimiser pragmas. Older: target first as
+   in MH2 (16), a state pointer local (84 to 304). */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
 #define POINTER_GLOW_STEP BY_GAME(15, 40)   /* how fast the frame's glow pulses (File 2's is faster) */
 /* Draws the pointer, or the focus. Nothing on a plain page, nor while the browser's first page is requested, parsed
@@ -553,10 +560,10 @@ void DlgPointer_Draw(BrowserObj *obj) {
                     if (pointerX < x) {
                         continue;
                     }
+                    target = PAGE_OBJ(i);
                     if (!(pointerX <= PAGE_OBJ(i)->w + x)) {
                         continue;
                     }
-                    target = PAGE_OBJ(i);
                     y = PAGE_OBJ(i)->y - (f32)gBrowserState->y;
                     pointerY = gBrowserSub->cursorY;
                     if (pointerY <= y) {

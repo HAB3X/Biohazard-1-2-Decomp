@@ -1510,26 +1510,14 @@ void SuspendedGame_Restore(void) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* 5 aligned differences (ng-rest; 35 at first): the player loop written as a goto loop
-   entered at its test (the original's `b` to `slti; bnez; nop`), the room timers read as D_00470090.room[i] directly.
-   Left: the room loop works out the bits' address before the room's (the original the other way). Tried for that:
-   no bits local (9), an r local first (3 but one instruction long: the room address kept in a register), bits
-   assigned on its own line (5), `1 << j` without the cast (5), a room table local (36), declaration climbs. A
-   for or while loop with `i < 3` or `i <= 2` cannot give the loop's entry at its test (levels 3/4, pragmas, b52).
-   2026-12-23 (ng-D): File 2's copy (0x351F10) is this function with File 2's fields (the #ifdef
-   VERSION_F2 parts, from SuspendedGame_Restore and restore_saved_world); everything but the room loop is the same
-   in File 2 (63 aligned differences, all register choices in that loop). A `RoomTimersView *rv = &D_00470090`
-   local for the room reads gives File 2 16 (base in a0, the original's in v0; i in v0, the original's in v1) and
-   File 1 36. Tried in both games: rv's declaration in each of 8 places, rv set in the for's first part (either
-   order), in the outer body, at the top, block-scope; bits as `g->unk117A + i`, `(u16 *)((u8 *)g + 0x117A) + i`,
-   in the for's first part (either order), declared at the top; gSuspendedGame for bits; a k loop counter (F1 14);
-   `< 501`, `500 >=`; builds 3.0b38/3.0.3/3.0/3.0.1 at -O3/-O4 (no gain); pragmas off one at a time
-   (strength_reduction, dead_assignments, scheduling: no change; the others worse). Scheduling off changes nothing
-   in File 1, so the bits-before-room order comes from the code's own order, not the scheduler.
-   2026-12-24 (nm-4): File 2 63 -> 40 aligned with its room loop counting the rooms with j and the timers with i
-   (rename search; in File 1 the same swap is worse); not kept: File 2's own copy of the loop doubles the loop's
-   unnamed fields and address names for the ratchet. Also tried for File 2: `j <= 15` for the timer bits (44; File 1
-   45), new counter names (42). */
+#if !defined(VERSION_F2) || defined(NON_MATCHING)   /* File 1 matches. File 2 (0x351F10, 549 instructions): 40 words
+   differ, all register choices in the room loop: the original keeps the room record's address in v0 and the room
+   counter in v1 (File 1 and this copy: the counter in v0, the address last, in t0); the instructions and their order
+   are the same. Tried for File 2 (ng-D, nm-4, fb-demo): the room loop counting rooms with j and timers with i (40
+   words too, other registers), new counter names (54), a `RoomTimersView *rv = &D_00470090` local (14 aligned: rv in
+   a0, the counter in v0) declared in each of 15 places and set before the loop or in either place of its first
+   part, the record declared as an open array, a pointer, const or through a cast (no change), `j <= 15`, builds
+   3.0b38/3.0.3/3.0/3.0.1 at -O3/-O4, the optimiser pragmas one at a time. */
 s32 get_single_resource_variant_or_minus_one(s32 room, s32 entry);     /* SINGLE.BIN */
 
 /* Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the
@@ -1605,11 +1593,13 @@ void capture_game_state(void) {
         }
     }
     for (i = 0; i < 128; i++) {
-        u16 *bits = &g->unk117A[i];
-
         for (j = 0; j < 16; j++) {
             if (D_00470090.room[i].unk0[j] <= 500) {
-                *bits |= (u16)(1 << j);
+                /* match: the bit word's address goes through a number, so it is worked out once per room, after
+                   the room's timers' address, and the word is read and written through it; indexed directly or
+                   through a pointer local, the offset is folded into each access or the two addresses come in
+                   the other order */
+                *(u16 *)(u32)&g->unk117A[i] |= (u16)(1 << j);
             }
         }
         for (j = 0; j < ROOM_WAITS; j++) {

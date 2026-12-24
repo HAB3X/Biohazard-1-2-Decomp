@@ -343,22 +343,13 @@ typedef struct {
     s32 unk28[2];       /* 0x30 bytes: the size its loader copies */
 } NbdHeadShort;
 
-/* Loads the NBD bundle NAME.NBD (from the room archive with flag 0x10000, else from COMMON\ in ROMDATA.AFS), or with
-   no name the bundle of entry id, then takes in its textures and model. */
-/* 5 aligned differences (144 of 145 instructions; was 57): ng-main's form (the header declared before the path, the
-   two file-name tests apart), level 4 and a declaration climb (26); 2026-12-24 (nm-2b): the header 0x30 bytes as
-   copied (24), sprintf with one name for "%s.NBD" (14: name now stays in a0), the texture loop in its matched
-   siblings' (u32) forms (7) and ntex read before the tex test (5). Left: the id test is not threaded through the
-   second name test (the original branches from it straight into the name path and returns with a `b`). Tried:
-   `name != NULL && id == -1` (5), if/else with the id test inside (9), an if/else then a second name test (13),
-   levels 0-4 x up to three of nine optimiser switches (5).
-   Both games. */
-#ifdef NON_MATCHING
 #pragma push
-/* match: level 4 is this draft's closest (36 at level 3) */
-#pragma optimization_level 4
+#pragma optimization_level 4 /* match: level 4 (level 3 keeps the header's addresses in registers) */
 // src: PAL-SERVER 0x001A1750 GUESS (confidence: medium)
-/* Loads the NBD bundle NAME.NBD, or with no name the bundle of entry id, then its textures and model.
+/* Loads the NBD bundle NAME.NBD (from the room archive with flag 0x10000, else from COMMON\ in ROMDATA.AFS), or with
+   no name the bundle of entry id, then takes in its textures and model.
+   match: the no-name path ends in a goto over the named path. The original's id test jumps straight to the named
+   path and its no-name path jumps over it; with the two paths as if/else the name is tested a second time.
    Both games. */
 void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
     NbdHeadShort hdr;
@@ -377,8 +368,7 @@ void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
         if (id == -1) {
             return;
         }
-    }
-    if (name == NULL) {
+    } else {
         n = id;
         id = get_current_asset_registry_key();
         if (id == -1) {
@@ -405,18 +395,19 @@ void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
         if (read_room_file(path, buf) <= 0) {
             return;
         }
-    } else {
-        if (flags & 0x10000) {
-            sprintf(path, gNbdNameFmt, name);
-            n = read_room_file(path, buf);
-        } else {
-            sprintf(path, gNbdPathFmt, gCommonFolder, name);
-            n = read_default_archive_member(path, buf);
-        }
-        if (n <= 0) {
-            return;
-        }
+        goto loaded;
     }
+    if (flags & 0x10000) {
+        sprintf(path, gNbdNameFmt, name);
+        n = read_room_file(path, buf);
+    } else {
+        sprintf(path, gNbdPathFmt, gCommonFolder, name);
+        n = read_default_archive_member(path, buf);
+    }
+    if (n <= 0) {
+        return;
+    }
+loaded:
     memcpy(&hdr, buf, 0x30);
     set_current_asset_registry_key(id);
     ntex = hdr.ntex;
@@ -439,7 +430,6 @@ void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags) {
     }
 }
 #pragma pop
-#endif
 
 /* The head of a COMMON\\*.NBD picture bundle. */
 typedef struct {

@@ -24,8 +24,7 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 |---|---|
 | `func_006AF080` | The last result of the steps below |
 | `func_006AF090` | One step per call: sets up with func_006C97A0, gets the data with func_006CF888 into arg3 and arg2 (refused when longer than `limit`), hands it to ... |
-
-Drafts that do not match the game yet: `func_006AF1D0`.
+| `func_006AF1D0` | The same steps with func_006C97E8 and func_006CA128 |
 
 ### [inetdnas2_f2.c](inetdnas2_f2.c)
 

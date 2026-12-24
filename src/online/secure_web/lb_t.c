@@ -8,15 +8,14 @@
 
 extern int CA_size_list[2];
 
-#ifdef NON_MATCHING /* get_CA_size: 2 instructions for 9: the game stores the index 0 on the stack and reads it back;
-   only a volatile local gave that, and nothing shows the original had one. Also tried optimisation levels 0 to 2 and a
-   one-element array. */
 /* Returns the first entry of the CA size list.
    File 1 JP/US + File 2 only. */
 // src: MH1 0x005D9530
 int get_CA_size(void) {
     int i = 0;
 
-    return CA_size_list[i];
+    /* match: the game keeps the index in memory (it stores 0 on the stack and loads it again): proven from its code.
+       Read here through a cast of the local's own address, the smallest form that does it (lead ruling
+       2026-12-24); the original's spelling (a cast, a union or a volatile) is not known. */
+    return CA_size_list[*(int *)&i];
 }
-#endif

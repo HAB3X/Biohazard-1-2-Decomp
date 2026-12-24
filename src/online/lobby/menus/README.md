@@ -278,7 +278,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 ### [menu_page_lines.c](menu_page_lines.c)
 
-Drafts that do not match the game yet: `draw_menu_page_lines`.
+| Function | What it does |
+|---|---|
+| `draw_menu_page_lines` | Draws a page's lines |
 
 ### [menu_screens_f2.c](menu_screens_f2.c)
 
@@ -613,8 +615,6 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `draw_popup_menu_and_help` | Draws the popup menu's list of items, the chosen one highlighted, and item n's two lines of help |
 | `split_text_into_segments` | Splits the text at the cursor into at most 30 segments of start pointer and byte length; returns the next free segment |
 | `draw_text_segments` | Draws the parsed segments (up to 30): applies each one's layout flags (alignment, size, colour, line breaks), then the text |
-
-Drafts that do not match the game yet: `Session_PickVariant`.
 
 ### [option_screen_f2.c](option_screen_f2.c)
 
