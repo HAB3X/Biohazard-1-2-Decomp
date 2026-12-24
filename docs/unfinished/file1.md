@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-369 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+367 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -419,22 +419,6 @@ Spoken lines and when they are said.
 |---|---|---|---|---|
 | `SlotTask_TurnSlotMatrix` | `game` 00684600 | 201 | [draft](../../src/game/talk/speech/speech_5_f1.c#L192) | 11 words differ, all registers: the key pointer and the loop count have each other's saved register (s0 and s1) |
 | `Speech_Update` | `game` 00687420 | 405 | [draft](../../src/game/talk/speech/speech.c#L1021) | Plays speech s on channel ch (0 ours, 1 the other's): fades in each line of its text, shows it letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out, and ... |
-
-## Engine: models and animation
-
-3D models and how they move.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `load_door_skeleton_matrices` | `main` 001D5DE0 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L650) | The room's door models: per skeleton root its first bone, scale number, position and matrices |
-
-## Engine: starting up
-
-Starting the game, the options and running each frame.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `RoomEnemies_CollectKinds` | `main` 001B1E70 | 308 | [draft](../../src/engine/starting_up/gamework.c#L184) | The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups: the lists before are kept in prev\*, and D\_0023BD84/5 say the group's table changed |
 
 ## Menus: inventory map and files
 

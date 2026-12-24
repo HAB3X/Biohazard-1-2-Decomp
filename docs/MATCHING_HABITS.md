@@ -234,6 +234,14 @@ This is the most common near-miss. The habits below are for MWCC unless they say
 - **A cast copy keeps two pointers apart.** A same-type copy of a pointer is folded away; a copy through another
   pointer type is kept. That often replaces `#pragma opt_propagation off`. *MWCC.*
 
+- **Which side of `a & b` is worked out first follows the conversions.** A side with a conversion in it goes
+  first: an int mask `1 << n` met with a `u32` word is converted, so the mask is worked out before the table's
+  address. When the original forms the address first (srl, sll, addu, then andi, sllv, then the load), the table is
+  plain `int`. Check a table's signedness against the mask before trying statement orders
+  (RoomEnemies_CollectKinds: D_006D6150 as `s32[]`). *MWCC.*
+- **A `u16` local compared with a byte is converted, and the loop pass lifts that conversion out as a temporary of
+  its own**; an `int` local is compared as it is and keeps its declared place among the registers. *MWCC.*
+
 ## Float registers
 
 - **An `extern f32 D_...` read through `gp` is often a plain literal.** The linker merges equal float literals from
@@ -269,6 +277,13 @@ This is the most common near-miss. The habits below are for MWCC unless they say
 - **Where a table pointer is assigned decides how it is used.** Assigned in the block that uses it, the compiler
   folds it to absolute addresses. One block further out, it keeps a register and lifts the assignment out of the
   loop. *MWCC.*
+- **The original works an address out again although an earlier block already has it: the block names it twice.**
+  The optimiser replaces an expression by the value an earlier block worked out (and keeps that in a saved register
+  across calls), except when the same expression comes a second time later in the same block: then the first one in
+  the block is worked out afresh. `start = &first[r]; ... for (k = *start; ...)` reuses the first loop's address;
+  `start = &first[r]; ... for (k = first[r]; ...)`, with `*start` read inside the loop, works it out again. Matched
+  load_door_skeleton_matrices in both games (22 words for two days). Print the optimiser's code as expressions to see
+  it (`scratch/fb-main4/irpp.py` on a trace). *MWCC.*
 - **Big offsets: scale the index in its own step and add it as a number.**
 
   ```c
@@ -415,6 +430,14 @@ When forms stop helping, read the compiler's own trace before you try more of th
   4. Two values joined by a copy are merged into one before colouring and keep one of the two numbers, not always
      the declared one (a byte local merged with the int copy made for a comparison took the copy's early number;
      a count merged with the optimiser's copy took the copy's later one). Read which from the trace.
+  5. Which values are "too crowded" decides more than the numbers do. Two values that live through the whole
+     function (a room number and a count read once and used by two loops) overlap everything. Numbered LOW (locals
+     declared first) they wait a round and are coloured first: the lowest registers (v1, a0 in a leaf function).
+     The same two values hoisted by the optimiser have high numbers, are taken at their turn, and land in the middle.
+     So the lowest registers held for a whole function mean declared locals, declared early.
+  6. Further lives of a reused local are numbered in the order the variables first appear in the code (not the
+     declaration order). A value that has the same register in two separate stretches, while its neighbours'
+     registers change, is two declared locals (type0 / type1), not one local used twice.
   What to do with it: to move a value DOWN the registers give it a late number (let the compiler make it, or use a
   local's second life); to move it UP give it an early one (a local of its own, declared early, first used there).
   A local set by `?:` cannot be placed by its declaration (write if / else). A pointer local for an address the
@@ -489,6 +512,11 @@ When forms stop helping, read the compiler's own trace before you try more of th
   unknown; the same form as PAGE_OBJ_BY_SLOT). Source: the decompiled compiler, `IroLoop.c` func_00591860. *MWCC.*
 - **`slti $at` against `slti` into a register.** `i <= 5` tests through $at, `i < 6` through a register; check
   every loop test of a draft against the original before reading anything else from its registers. *MWCC.*
+  scratch copy shows the order the instructions were made in. `scratch/fb-main4/colord.py` lists the colouring
+  order with each value's name and first instruction, and `pos.py` scores a variant word by word at the same place
+  (a better score than the aligned difference when only registers differ). Five rows that had been "registers only"
+  for days matched this way on 2026-12-24 (draw_collection_grid_of_sixteen, func_0055DF80,
+  combine_char_specific_items in both games). *MWCC.*
 
 ## When to stop
 

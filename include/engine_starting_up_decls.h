@@ -402,7 +402,7 @@ extern u16 D_0048B7B0[];
 extern u16 D_0048B8B0[];
 extern u16 D_0048B9B0[];
 extern u16 D_0048B9B2[];
-extern u32 D_006D6150[];
+extern s32 D_006D6150[];    /* enemy types whose models are shared, one bit each */
 extern s32 *CurDevice;
 void update_player_ctrls(void);
 void build_menu_input_snapshot(void);

@@ -9025,7 +9025,7 @@ main	001B1D40	5	clear_two_shared_motion_bank_cursors	C
 main	001B1D60	31	reload_motion_banks_on_room_change	C	1B0EC0 1D4CD0
 main	001B1DE0	19	clear_scene_resource_trackers	C	107D08
 main	001B1E30	13	clear_resource_selectors_reset_ids	C	107D08
-main	001B1E70	308	RoomEnemies_CollectKinds	left	
+main	001B1E70	308	RoomEnemies_CollectKinds	C	
 main	001B2340	42	test_scene_record_in_active_group	C	
 main	001B23F0	2	bind_render_resource_in_arrays	C	18C030
 main	001B2400	98	draw_unit_axes	C	1AE9C0 1919D0 194960
@@ -9842,7 +9842,7 @@ main	001D5700	134	load_model_materials	C	1A2800 1A2900 1B0400 1A29D0 1D0460 1D04
 main	001D5920	135	load_model_parts	C	1A2700 1A2A00 1A2A50 1AE9C0 1A25E0 1D5B40 18D680 1A32E0 189790 1B00D0 1A2540 18D6A0
 main	001D5B40	124	write_part_render_commands	C	1AE9C0
 main	001D5D30	43	load_model_skeleton	C	1D6670 191E50 1B01A0 1929B0 1B0330 192F20
-main	001D5DE0	203	load_door_skeleton_matrices	left	1A2050 1A2090 1A20C0 18F7C0 1D6670 191E50 1B01A0 192D20 192BE0 18FAB0 191F50 1B01F0
+main	001D5DE0	203	load_door_skeleton_matrices	C	1A2050 1A2090 1A20C0 18F7C0 1D6670 191E50 1B01A0 192D20 192BE0 18FAB0 191F50 1B01F0
 main	001D6110	71	load_effects_bone_matrices	C	1A2050 18F7C0 1D6670 191E50 1B01A0 192D20 192BE0 191F50 1B01F0
 main	001D6230	148	load_object_model_skeletons	C	1A2050 1A2090 1A20C0 18F7C0 1D6670 191E50 1B01A0 192D20 192BE0 191F50 1B01F0
 main	001D6480	123	load_body_part_bone_ids	C	1A2050 1A2090 1A20C0 1D6670 191E50 1B01A0 192D20 191F50 1B01F0

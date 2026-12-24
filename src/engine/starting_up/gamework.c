@@ -23,6 +23,7 @@ u8 *record_pool_reserve(s32 count, s32 owner);
 extern u16 D_0048B9B8[];    /* the player motion set loaded */
 extern s16 D_0048B9BA[];
 extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
+/* Bit n of a table of 32-bit words (not zero when set). */
 #define BIT(a, n) ((1 << ((n) & 0x1F)) & (a)[(u32)(n) >> 5])
 void RoomEnemies_CollectKinds(void);
 
@@ -160,37 +161,45 @@ void trim_model_part_arena_tail(void) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Whether enemy type `type` shares its models (its bit in D_006D6150), as 0 or 1.
+   match: D_006D6150 is an array of plain (signed) int, so the mask is not converted and the compiler works the
+   table's address out before the mask, as the original does (as u32 the mask comes first: 20 words differ). The
+   parameter is a plain int and the result s8, like File 2's Enemy_IsTypeAllowed.
    File 1 only. */
-inline s32 EnemyType_SharesModels(u32 type) {
+inline s8 EnemyType_SharesModels(s32 type) {
     return BIT(D_006D6150, type) != 0;
 }
 
 /* The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups:
-   the lists before are kept in prev*, and D_0023BD84/5 say the group's table changed.
-   Draft, 308 of 308 words, 238 aligned differences, 4 instruction kinds off (was 13): the original has the two groups
-   written out one after the other, and the type test as an inline helper returning 0 or 1 (the original's sltu).
-   fb-main3 (2026-12-24), from the original's three reads of the room number:
-   - the first is kept as `id` for the whole function: the second group's area pointer is the first group's
-     `gWorldState + id * 2` plus 0xCA0, so id is NOT set again for the second group;
-   - the enemy loops compare with a second view of the same word (gOptionsRoom[0], the name other matched files use):
-     the original reads it again before the first loop and keeps that value, where one view gives no second read;
-   - the second group's `cur` is indexed by that second view (the original masks the kept value: `andi`).
-   Left: registers only (the original has nk in $s0 and the hoisted room and count in $a0 and $v1; here cur takes $s0
-   and they take $t6 and $t5), and where three address halves are put. A declaration climb gave 245 -> 238.
-   One-loop form over both groups: 197 words.
+   the lists before are kept in prev*, and D_0023BD84/5 say the group's table changed. The two groups are written out
+   one after the other (File 2 has one function per group, f2_func_001B2B50).
+   match: read from the original's registers with the compiler's colouring rules (the value coloured first takes the
+   lowest register, and a value that overlaps everything is coloured first):
+   - the room and the enemy count are locals set once, in the first enemy loop's first part, and used by both groups
+     (the original keeps them in $a0 and $v1 through the whole function). The room is read under its second name
+     gOptionsRoom, as the original reads the word again after `id`;
+   - each group's type is a plain int local, and each group has its own type and area pointer (type0 / area0,
+     type1 / area1), while cur, nk, nm, e and i are used again for the second group: the original has type, area and
+     cur in the same registers in both halves, which a second use of one local does not give for type and area;
+   - the loop's first part sets e, then i, then the area pointer; nk, nm, e, type, area, cur are declared in that
+     order (the original's $s0, $t9, $t8, $t7, $t6, $t5);
+   - the set's flag is tested as File 2 does (word & mask), the shared-models bit as mask & word.
    File 1 only. */
 void RoomEnemies_CollectKinds(void) {
+    u16 room;
+    s32 count;
     s32 nk;
     s32 nm;
-    u16 id;
     EnemySet *e;
+    s32 type0;
+    u16 *area0;
     u16 cur;
+    s32 type1;
+    u16 *area1;
+    u16 id;
     s32 i;
     s32 j;
     s32 found;
-    u16 *area;
 
     id = gOptions.room;
     cur = gWorldState.area[2][id];
@@ -203,20 +212,22 @@ void RoomEnemies_CollectKinds(void) {
         gRoomEnemyKinds.kinds[0][i] = -1;
         gRoomEnemyKinds.models[0][i] = -1;
     }
-    area = &gWorldState.area[2][id];
+    type0 = gWorldState.type[0];
     nk = 0;
     nm = 0;
-    for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
-        if (EnemyType_SharesModels(e->type) == 0 || e->type != gWorldState.type[0]) {
+    for (e = gEnemySets, i = 0, area0 = &gWorldState.area[2][id], room = gOptionsRoom[0],
+         count = gGame.enemySetCount;
+         i < count; i++, e++) {
+        if (EnemyType_SharesModels(e->type) == 0 || e->type != type0) {
             continue;
         }
-        if (gWorldState.area[2][e->room] != *area) {
+        if (gWorldState.area[2][e->room] != *area0) {
             continue;
         }
-        if (e->always == 0 && e->room != gOptionsRoom[0]) {
+        if (e->always == 0 && e->room != room) {
             continue;
         }
-        if (!BIT(gWorldState.setFlags, e->flag)) {
+        if (!(gWorldState.setFlags[(u32)e->flag >> 5] & (1 << (e->flag & 0x1F)))) {
             continue;
         }
         if (nk == 0) {
@@ -233,21 +244,21 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area];
+            gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area0];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[0][j] == gWorldState.model[0][*area]) {
+                if (gRoomEnemyKinds.models[0][j] == gWorldState.model[0][*area0]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area];
+                gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area0];
             }
         }
     }
     gWorldState.prevArea[0] = cur;
-    cur = gWorldState.area[3][gOptionsRoom[0]];
+    cur = gWorldState.area[3][room];
     if (cur != gWorldState.prevArea[1]) {
         D_0023BD85 = 1;
     }
@@ -257,20 +268,20 @@ void RoomEnemies_CollectKinds(void) {
         gRoomEnemyKinds.kinds[1][i] = -1;
         gRoomEnemyKinds.models[1][i] = -1;
     }
-    area = &gWorldState.area[3][id];
+    type1 = gWorldState.type[1];
     nk = 0;
     nm = 0;
-    for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
-        if (EnemyType_SharesModels(e->type) == 0 || e->type != gWorldState.type[1]) {
+    for (e = gEnemySets, i = 0, area1 = &gWorldState.area[3][id]; i < count; i++, e++) {
+        if (EnemyType_SharesModels(e->type) == 0 || e->type != type1) {
             continue;
         }
-        if (gWorldState.area[3][e->room] != *area) {
+        if (gWorldState.area[3][e->room] != *area1) {
             continue;
         }
-        if (e->always == 0 && e->room != gOptionsRoom[0]) {
+        if (e->always == 0 && e->room != room) {
             continue;
         }
-        if (!BIT(gWorldState.setFlags, e->flag)) {
+        if (!(gWorldState.setFlags[(u32)e->flag >> 5] & (1 << (e->flag & 0x1F)))) {
             continue;
         }
         if (nk == 0) {
@@ -287,22 +298,21 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area];
+            gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area1];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[1][j] == gWorldState.model[1][*area]) {
+                if (gRoomEnemyKinds.models[1][j] == gWorldState.model[1][*area1]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area];
+                gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area1];
             }
         }
     }
     gWorldState.prevArea[1] = cur;
 }
-#endif
 
 /* Whether an enemy set of a group's type is in the same area (by the group's table) as us.
    File 1 only. */
