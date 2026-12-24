@@ -4,6 +4,8 @@
    Several of these have a File 2 twin in the *_f2.c files of this folder. */
 
 #include "common.h"
+#include "capcom/render_state.h"
+#include "map_state.h"
 #include "ver.h"
 #include "gamedecl.h"
 #include "files_background.h"
@@ -23,7 +25,7 @@
 #include "partner_ai_talking.h"
 #include "menus_collection_decls.h"
 
-extern s32 gMapScreen[];
+extern MapState gMapScreen;
 extern s32 gImagePacketBase[];
 extern u8 gItemSelecting[];
 s32 find_floor_of_room(u8 room, s32 y);
@@ -40,13 +42,6 @@ extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
 extern MapViews *gMapDefinition;
 
 /* The item message window's background (its picture scrolls by scroll, a 0x200 wide wrap). */
-
-/* A file icon: the 128 by 128 texture of a save slot. */
-typedef struct {
-    u8 padC4[0xC4];
-    u32 tbp;            /* 0xC4: GS address of the texture */
-    s32 cbp;            /* 0xC8: GS address of the first palette */
-} FileIcon;
 
 extern s32 D_00281DBC[];    /* screen width */
 
@@ -92,14 +87,14 @@ void draw_file_reader_page(void);
 void draw_menu_border(void);
 
 /* Marks the menu page as shown (1, when its draw hook is registered) or gone (0, when the menu closes) in
-   gMapScreen[0]; it stays 0 when the item icon buffer (gImagePacketBase) was never set up. While it is 1,
+   gMapScreen.shown; it stays 0 when the item icon buffer (gImagePacketBase) was never set up. While it is 1,
    queue_menu_background skips its spark-only pass.
    Both games. */
 void MenuPage_SetShown(s32 v) {
     if (gImagePacketBase[0] == 0) {
         v = 0;
     }
-    gMapScreen[0] = v;
+    gMapScreen.shown = v;
 }
 
 /* Looks up the floor that shows the NPC's room at its height.
@@ -162,7 +157,7 @@ void advance_background_scroll(ItemMsgBg *o) {
 
 /* Builds the packet that uploads a file icon's 128 by 128 texture and draws it; clutIndex picks the palette.
    Both games. */
-u32 *build_file_icon_packet(FileIcon *icon, u32 *p, u32 src, s32 clutIndex) {
+u32 *build_file_icon_packet(MapState *icon, u32 *p, u32 src, s32 clutIndex) {
     s32 i;
     s32 offsetY;
     s32 x;
@@ -180,7 +175,7 @@ u32 *build_file_icon_packet(FileIcon *icon, u32 *p, u32 src, s32 clutIndex) {
     f32 sprX;
     f32 sprW;
 
-    p = append_gs_image_upload_dma_packet(p, src, icon->tbp, 2, 0x13, 0, 0, 0x80, 0x80);
+    p = append_gs_image_upload_dma_packet(p, src, icon->fileTbp, 2, 0x13, 0, 0, 0x80, 0x80);
     screenWidth = D_00281DBC[0];
     offsetY = VER(0xB80, 0x980);
     x = ((0x1000 - screenWidth) / 2) << 4;
@@ -195,7 +190,7 @@ u32 *build_file_icon_packet(FileIcon *icon, u32 *p, u32 src, s32 clutIndex) {
         offsetY >>= 1;
         height >>= 1;
     }
-    cbp = icon->cbp;
+    cbp = icon->fileTbp2;
     x0 = x + offsetX;
     y0 = y + offsetY;
     x1 = x0 + width;
@@ -212,7 +207,7 @@ u32 *build_file_icon_packet(FileIcon *icon, u32 *p, u32 src, s32 clutIndex) {
     ((u64 *)p)[3] = 0xE;
     ((u64 *)p)[4] = 0;
     ((u64 *)p)[5] = 0x3F;
-    ((u64 *)p)[6] = ((icon->tbp | ((((u64)0xDD30 << 16) | 0x8000) | ((u64)5 << 32))) | ((u64)(u32)cbp << 37)) |
+    ((u64 *)p)[6] = ((icon->fileTbp | ((((u64)0xDD30 << 16) | 0x8000) | ((u64)5 << 32))) | ((u64)(u32)cbp << 37)) |
                     ((u64)0x20000000 << 32);
     ((u64 *)p)[7] = 6;
     ((u64 *)p)[8] = 0x60;
@@ -460,22 +455,32 @@ void draw_menu_page_five(void) {
     set_blend_mode(4, 5);
 }
 
-/* Draws the inventory page the screen is on and its border rectangles.
-   Both games. */
+/* draw_item_file_pages: draws whichever page of the in-game menu is showing.
+
+   What the player sees: the menu opened during play has three pages, turned with the shoulder buttons: the items
+   carried, the special items found, and the files (documents) found. This draws the one showing, then the frame
+   around it.
+   When the game runs it: once a frame while the menu is open on these pages.
+   In: nothing. D_00723F9E is gMenu.page under its older name: 0, 1 or 2. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void draw_item_file_pages(void) {
     switch (D_00723F9E[0]) {
-    case 0:
+    case 0:     /* the items carried */
         draw_inventory_screen();
         break;
-    case 1:
+    case 1:     /* the special items found */
         draw_special_item_list_page();
         break;
-    case 2:
+    case 2:     /* the files found */
         draw_file_reader_page();
         break;
     }
     draw_menu_border();
-    flSetRenderState(0x6C, 1);
+    /* Leave the drawing settings as the rest of the frame expects: writing to the depth buffer (the memory that
+       says what is in front of what) back on, and the usual see-through blend. */
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }
 

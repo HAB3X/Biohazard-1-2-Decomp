@@ -11,7 +11,9 @@
      File 1: 0 BsPoster00_PostData0 (talking_to_the_server/page_poster.c), 1 skip_post_step_one, 2 skip_post_step_two,
              3 skip_post_step_three, 4 skip_post_step_four, 5 wait_for_post_answer, 6 wait_for_last_post_answer
      File 2: 0 BsPoster00_PostData0, 1 skip_post_step_two, 2 BsPoster_NextStep (browser_dialog_steps_f2.c), 3 to 6 as
-             in File 1 */
+             in File 1
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
@@ -24,37 +26,43 @@
 /* What BsRequestCheck returns once a request has its answer (as MH2's BrowserReq_Poll, which fills BrowserResult). */
 BrowserResult *BsRequestCheck(void *work);
 
-/* Post step 1 does nothing but go on to the next step.
-   File 1 JP/US only. */
+/* skip_post_step_one: step 1 of sending a form to the server: nothing to do but go on to the next step.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 // src: MH1 0x005F2940
 void skip_post_step_one(void) {
     gBrowserState->step++;
 }
 
-/* Post step 2 does nothing but go on to the next step.
-   File 1 JP/US + File 2 only. */
+/* skip_post_step_two: step 2: nothing to do but go on.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005F2960
 void skip_post_step_two(void) {
     gBrowserState->step++;
 }
 
-/* Post step 3 does nothing but go on to the next step.
-   File 1 JP/US + File 2 only. */
+/* skip_post_step_three: step 3: nothing to do but go on.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005F2980
 void skip_post_step_three(void) {
     gBrowserState->step++;
 }
 
-/* Post step 4 does nothing but go on to the next step.
-   File 1 JP/US + File 2 only. */
+/* skip_post_step_four: step 4: nothing to do but go on.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005F29A0
 void skip_post_step_four(void) {
     gBrowserState->step++;
 }
 
-/* Waits for the answer, then ends. Answer 0 with detail 9 starts over instead, until the third try (File 2: the
-   second).
-   File 1 JP/US + File 2 only. */
+/* wait_for_post_answer: step 5: waits for the server's answer to the form that was sent, then ends the sending. One
+   answer (result 0 with detail 9) starts the whole sending again instead, until the tries are used up (three in File
+   1, two in File 2).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void wait_for_post_answer(void) {
     BrowserResult *r = BsRequestCheck(gBrowserWork->urlWork);
 
@@ -83,8 +91,9 @@ void wait_for_post_answer(void) {
     }
 }
 
-/* Waits for the last answer, then leaves the browser as failed.
-   File 1 JP/US + File 2 only. */
+/* wait_for_last_post_answer: step 6: waits for the last answer, then closes the viewer as "failed".
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void wait_for_last_post_answer(void) {
     if (BsRequestCheck(gBrowserWork->urlWork) != NULL) {
 #ifdef VERSION_F2

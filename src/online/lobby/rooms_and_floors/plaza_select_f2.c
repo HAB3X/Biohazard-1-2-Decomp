@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_select_f2.c */
 /* NETWK.BIN, File 2: the step that enters the plaza menu: asks the plaza for its players, then works out what each
-   lobby row shows (gLobbyRowScenarios). */
+   lobby row shows (gLobbyRowScenarios).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -13,9 +15,19 @@
 void Lbs_RefreshLobbyList(s32, s32, void *);
 void cnLBS_Read_PlazaJoinUser(u16, void *);
 
-/* Screen step: asks the server for the plaza and waits, then asks for its players and fills gLobbyRowScenarios with
-   each lobby row's scenario: 0 for a lobby with none, 0xFF for no lobby (row 0 is 1 when it has one).
-   File 2 only. */
+/* PlazaMenu_StepEnter: the step that opens the lobby's list of areas.
+
+   What the player sees: a short wait, then the list of lobbies in the chosen area, each with the scenario played
+   there. When the game runs it: once a frame during this step. The steps (w->step2):
+     0  clear the screen's pieces, build the menu, and ask the server for the list of lobbies
+     1  wait for the answer
+     2  after a 10-frame pause: ask who is in the area, work out which scenarios may be chosen, and note for each
+        of the list's rows which scenario it shows (gLobbyRowScenarios: 0xFF no lobby in that row, 0 a lobby with
+        no scenario, else the scenario's number). A row that would show scenario 5 is set to 0 when the player may
+        not choose scenario 5. Then the screen moves on to its next step.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void PlazaMenu_StepEnter(NetF2Work *w) {
     u32 mask;
     s32 i;

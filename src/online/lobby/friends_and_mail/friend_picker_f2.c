@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > friend_picker_f2.c */
-/* NETWK.BIN, File 2: the friend picker's list. */
+/* The list of friends to pick from in the lobby. Part of NETWK.BIN, the program the disc loads for the online lobby.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -8,9 +10,17 @@
 #include "netwk_ranking.h"
 #include "friend_picker_f2_decls.h"
 
-/* Widget task: draws seven rows of the friend list from the first row shown: each friend's id, name, row number, a
-   count (at most 9999) and state; a list with no friends shows its empty-list caption.
-   File 2 only. */
+/* FriendPicker_DrawRows: draws the lobby's list of friends.
+
+   What the player sees: a heading with the number of friends, then up to seven rows. Each row has its number, the
+   friend's id and name, a count (shown as 9999 at most) and a word for what the friend is doing; the row under the
+   cursor has its number highlighted. An empty list shows one line saying so. When the game runs it: once a frame
+   while the list is up. In: w, the list (one of the lobby's "widgets"); its notes say how many friends there are,
+   which row is at the top and which is picked. The numbers in the calls are places on screen in dots and colour
+   numbers.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void FriendPicker_DrawRows(NetWidget *w) {
     s32 i;
     NetF2Dialog *d = w->unk10;

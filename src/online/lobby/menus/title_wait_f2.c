@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | online > lobby > menus > title_wait_f2.c */
 /* NETWK.BIN, File 2: step 0 of the boot network task (NetTask_WaitThenStartOnline in boottask_f2.c): wait 30 frames,
-   then start the online side. Afterwards the task goes on to step 1, NetTask_Frame. */
+   then start the online side. Afterwards the task goes on to step 1, NetTask_Frame.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "options.h"
@@ -28,10 +30,15 @@ typedef struct {
 void LobbyRecord_Clear(void);
 void *memset(void *, s32, u32);
 
-/* Waits 30 frames, then starts the online side: sets the cleanup callback of slot 4, loads the font and its text list
-   and the assets, sets NETAQ's network mode (only the first time), starts the keyboard and the lobby dictionary,
-   clears the account list, the settings file and D_00672AB0, and gives the browser its work area in the work memory.
-   File 2 only. */
+/* Lobby_WaitThenStartOnline: after a short pause, gets everything ready for going online.
+
+   When the game runs it: once a frame as the first step of the task that runs the online side. It waits 30 frames.
+   Then it loads the lobby's letters and pictures, sets the network's mode (the first time only), gets the on-screen
+   keyboard and the lobby's word list ready, wipes the list of accounts, the connection settings and the lobby's
+   notes, gives the web page viewer its block of memory, and moves the task to its next step.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lobby_WaitThenStartOnline(F2StartTask *t) {
     switch (t->unk9) {
     case 0:

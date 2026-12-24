@@ -459,7 +459,7 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
         ((u64 *)q)[7] = 8;
         st->pktEnd[k] = append_map_psm4_texture_upload_reference(st, append_palette_uploads(st, q + 0x40));
     }
-    st->unk30 = 0;
+    st->side = 0;
     st->cursor = st->pktEnd[0];
     st->used = p - m->file;
     st->spriteX = 0;
@@ -892,10 +892,20 @@ void gameplay_ui_update_dispatch(void) {
 }
 #endif
 
-/* Hides the virus meter: unregisters its draw callback and clears its two state flags.
-   Both games. */
+/* hide_virus_meter: takes the virus meter off the screen.
+
+   What the player sees: the meter that shows how far the virus infection has gone (a percentage; at 100 the
+   character dies) pops up by itself at certain marks and above 95. This puts it away again.
+   When the game runs it: from update_virus_meter, below, when the meter's time is up or the meter is switched off.
+   In: nothing. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void hide_virus_meter(void) {
+    /* Stop drawing the percentage each frame. */
     unregister_render_callback(Inventory_DrawVirusPercent);
+    /* Clear the meter's two notes: unkB0 (1 while the meter is up by itself) and unkB1 (the meter's stage: 0
+       watching the percentage, 1 or 2 showing). */
     gGame.unkB0 = 0;
     gGame.unkB1 = 0;
 }

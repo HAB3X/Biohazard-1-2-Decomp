@@ -31,7 +31,7 @@ typedef struct {
     s16 panY;           /* 0x2E */
     u8 *file;           /* 0x30: the map file: a header of 8 words, offsets from here */
     u8 unk34;           /* 0x34 */
-    u8 nfloors;         /* 0x35: floor records (D_00720B18, 0x5C bytes) */
+    u8 nfloors;         /* 0x35: floor records (gMapScreen.floors, 0x5C bytes each) */
     u8 nused;           /* 0x36: floors with rooms */
     u8 shownLevel;      /* 0x37: the shown floor's level */
     u8 *unk38;          /* 0x38 */

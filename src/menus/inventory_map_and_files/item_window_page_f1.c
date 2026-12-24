@@ -1,12 +1,21 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly -sdatathreshold 0
 /* FILE 1 ONLY | menus > inventory map and files > item_window_page_f1.c */
 /* The item window's per-frame page callback for File 1, built with -sdatathreshold 0 so its resource pointers are
-   addressed without gp. */
+   addressed without gp.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "ui_page_cb.h"
 
-/* Draws the current item-window page once its four resources are loaded.
-   File 1 only. */
+/* draw_menu_page: draws the in-game menu, once a frame while it is open.
+
+   What the player sees: the menu's backdrop, then the page that is open: the items and files, the map, the options,
+   or "page 5" (func_006B92B0). With no page open it draws the virus meter, when that is switched on. The menu is
+   drawn from four pictures (numbers 0x2600 to 0x2603). They are looked up every frame and kept in D_00723EB4 to
+   D_00723EC0 (gMenu.tex under older names); until all four are loaded, only the backdrop is drawn.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in item_window_page_f2.c. */
 void draw_menu_page(void) {
     if (gOpenMenuPage != 5) {
         draw_menu_backdrop();

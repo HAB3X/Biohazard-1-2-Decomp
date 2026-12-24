@@ -236,7 +236,7 @@ void Placement_CreateRoomEnemies(void) {
         if (!BIT(gWorldState.setFlags, e->flag)) {
             continue;
         }
-        if (test_scene_record_in_active_group(e) == 0) {
+        if (EnemySet_IsInPlayersArea(e) == 0) {
             continue;
         }
         if ((t = Enemy_Alloc(1)) == NULL) {

@@ -3,15 +3,20 @@
    read_col_numeric from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67
    and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbsh.c; write_col_numeric from
    Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/net_codes.c.
-   match: the helpers are static: the original keeps values in a1-a3/t-registers across their calls. */
+   match: the helpers are static: the original keeps values in a1-a3/t-registers across their calls.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/lbnet_proto.h"
 #include "common.h"
 #pragma readonly_strings on
 
 #pragma push
 #pragma optimization_level 4
-/* Writes the width lowest decimal digits of value at out (no terminator).
-   Both games. */
+/* write_col_numeric: writes a number as text with a fixed count of digits, filling with zeros in front (5 digits:
+   "00042"). In: out, where to write; value, the number; width, how many digits. No end mark is written. Out: always
+   0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0030AB90
 // src: MH1 0x005AE5C0
 static int write_col_numeric(char *out, int value, int width) {
@@ -26,8 +31,10 @@ static int write_col_numeric(char *out, int value, int width) {
 }
 #pragma pop
 
-/* The value of n characters at str as a decimal number; anything that is not a digit is skipped.
-   Both games. */
+/* read_col_numeric: reads a number written as digits in text. In: str, the text; n, how many characters to look at.
+   Characters that are not digits are skipped. Out: the number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x005AE7F0
 static int read_col_numeric(str, n)
 char *str;
@@ -49,8 +56,14 @@ int n;
     return v;
 }
 
-/* Writes the 10-byte message block header: the length in `in` plus `add`, in 5 digits, twice.
-   Both games. */
+/* mmbbc_encode: writes the 10-character front part of a block of lobby messages.
+
+   The front part is two numbers of 5 digits each, written as text. Each is a 4-digit number read from the input,
+   plus a fixed amount. In: out, where to write (10 characters and an end mark); in, the text holding the two 4-digit
+   numbers; add, the amount. Out: 0; -1 when either text is missing.
+
+   Games: Both games.
+   Versions: Japanese. */
 int mmbbc_encode(out, in, add)
 char *out;
 char *in;

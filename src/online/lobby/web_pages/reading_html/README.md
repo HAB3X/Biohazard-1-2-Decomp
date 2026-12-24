@@ -12,14 +12,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsParseInitialize` | Clears the parser's request and results |
-| `BsParseCancel` | Stops the reading of the page |
+| `BsParseInitialize` | Gets the web page reader ready for a new page |
+| `BsParseCancel` | Stops the web page reader part-way through a page (the player left the page before it finished loading) |
 
 ### [entities_in_text.c](entities_in_text.c)
 
 | Function | What it does |
 |---|---|
-| `check_special_character` | Replaces each entity in s by its character, in place |
+| `check_special_character` | check_special_character: turns the codes a web page uses for special characters back into the characters |
 
 ### [parser.c](parser.c)
 
@@ -39,8 +39,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsParseStart` | Starts reading a page's HTML, unless one is being read |
-| `run_html_parser_slice` | Runs the HTML parser on the page being loaded for up to 0x40 ticks of EE timer 0, then reports the load's state: 0 or 1 while it goes on, 2 when done; NULL ... |
+| `BsParseStart` | Starts reading a web page for the lobby's viewer, unless one is already being read |
+| `run_html_parser_slice` | run_html_parser_slice: reads a little more of the web page being loaded, without holding the game up |
 
 ### [tag_attributes.c](tag_attributes.c)
 

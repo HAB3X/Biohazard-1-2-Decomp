@@ -1,16 +1,28 @@
 /* FILE 2 ONLY | online > lobby > menus > menu_input_f2.c */
 /* NETWK.BIN, File 2: whether a menu button is held, on the pad or on the keyboard (File 1's
-   test_requested_held_menu_input_mask only reads the pad). */
+   test_requested_held_menu_input_mask only reads the pad).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "online_lobby_menus_f2_decls.h"
 #include "menu_input_f2_decls.h"
 
-/* 1 when a pad bit of mask is held (gNetPad), or the key that stands for the button is down: gNetUsbKey holds a key
-   code that reads as a USB keyboard usage code (0x28 Return, 0x29 Escape, 0x4F to 0x52 the arrows).
-   @bug: only the first button group of mask in the order below is tried against the key, so a mask with two groups
-   (such as 0x30, confirm and cancel) never tests the second one's key; input_pressed in File 1 does the same.
-   File 2 only. */
+/* test_requested_held_menu_input_mask: says whether a menu button is being held, on the controller or on a USB
+   keyboard.
+
+   In: mask, the button or buttons asked about (the game's button bits). Out: 1 when one of them is held on the
+   controller, or when the keyboard key that stands for the button is down; else 0. The keys: Return for confirm
+   (0x20), Escape for cancel (0x10), the arrow keys for the directions (left 0x4, right 0x8, up 0x1, down 0x2, and
+   the same from the stick), and Page Down (0x800), Page Up (0x400), End (0x80), Home (0x40), F1 (0x8000) and F2
+   (0x100).
+
+   @bug: only the first button of the mask, in the order of the tests below, is tried against the keyboard. A mask of
+   two buttons (such as 0x30, confirm and cancel) never tests the second one's key, so Escape does nothing where the
+   game asks for "confirm or cancel". File 1's input_pressed does the same.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 test_requested_held_menu_input_mask(s32 mask) {
     if (gNetPad[0] & mask) {
         return 1;

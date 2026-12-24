@@ -1,6 +1,8 @@
 /* BOTH GAMES | engine > controllers and keyboard > pad_port.c */
 /* Closing the controller socket and ending Sony's libpad2 and libdbc.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/pad_port.c. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/pad_port.c.
+   Games: Both games.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define gPadPort ps2slot
 #define Pad_EndLibs PADDeviceDestroy

@@ -105,7 +105,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `func_007DA6E0` | Empty |
-| `func_007EDE80` | Empty |
+| `func_007DA6E0` | func_007DA6E0: does nothing |
+| `func_007EDE80` | func_007EDE80: does nothing |
 
 Made by `tools/signs.py`.

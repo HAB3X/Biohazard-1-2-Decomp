@@ -1,14 +1,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > text_colours.c */
 /* NETWK.BIN: the colours of the page's text, kept as palettes of the font.
    A page's text colours live in palette slots of the font. Browser_InitTextColors sets up the first;
-   Browser_ColorSlot finds or makes the slot for any other colour. */
+   Browser_ColorSlot finds or makes the slot for any other colour.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "netwk_browser.h"
 
 void Font_SetSlotColours(s32, s32, u32, u32, u32);
 
-/* Sets up the page's text colour table, starting with white.
-   File 1 JP/US + File 2 only. */
+/* Browser_InitTextColors: sets up the colours of a lobby web page's text. The font can hold 16 colour sets at a
+   time. This fills the first two: white, and near-black (0xFF000001), and marks them in use.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void Browser_InitTextColors(void) {
     gBrowserWork->colors[0].used = 1;
     gBrowserWork->colors[0].color = -1;
@@ -20,9 +24,14 @@ void Browser_InitTextColors(void) {
     Font_SetSlotColours(0xE, 0, 0xFF000000, 0xFF000001, 0xFF000001);
 }
 
-/* The browser's text colour as a palette slot: finds the one already made for color (0 means 1) and flag, else makes
-   one in a free slot (2 to 15); 1 if none is free.
-   File 1 JP/US + File 2 only. */
+/* Browser_ColorSlot: finds the font colour set for a colour a web page asks for, making one if needed.
+
+   In: color, the colour (0 counts as 1); flag, 1 for a second style of the colour. If a set with that colour and
+   flag exists, its number is the answer. Otherwise the first unused set from 2 to 15 is filled with the colour. Out:
+   the set's number, 0 to 15; 1 (the near-black set) when all 16 are taken.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 u8 Browser_ColorSlot(s32 color, s32 flag) {
     u8 k;
     u8 i;

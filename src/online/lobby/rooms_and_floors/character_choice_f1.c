@@ -1,5 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > character_choice_f1.c */
-/* NETWK.BIN, File 1: the room's character choice: the cursor skips characters another member already plays. */
+/* NETWK.BIN, File 1: the room's character choice: the cursor skips characters another member already plays.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "lobby_rooms_and_floors_f1_decls.h"
@@ -35,9 +37,16 @@ typedef struct {
     NetPick pick[4];                /* 0x2C24 */
 } NetPickList;
 
-/* Moves the cursor one step (left goes back, any other direction goes on), passing over the choices another
-   player holds.
-   File 1 JP/US only. */
+/* CharChoice_MoveCursor: moves the cursor on the lobby's "choose your character" list, skipping characters another
+   player in the room has already taken.
+
+   In: list, the screen's notes: the cursor, the choices, and the four players' picks. Left moves back one; any other
+   direction moves on one. Then, as long as the character under the cursor is one that another player in the room
+   holds, it keeps stepping the same way (wrapping round the ends). A character can be written two ways (`kind`), so
+   the two are brought to the same form (lookup_id_to_byte) before they are compared.
+
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 void CharChoice_MoveCursor(NetPickList *list) {
     s32 i;
     s32 cur;

@@ -22,13 +22,14 @@
 #include "engine_text_decls.h"
 #include "menus_decls.h"
 #include "menus_inventory_map_and_files_types.h"
+#include "map_state.h"
 #include "capcom/lobby_f.h"
 #include "player_movement.h"
 #include "menus_collection_decls.h"
 #include "inventory_map_and_files_f1_decls.h"
 
 extern u8 gOptionsVramKind[16];
-extern u8 gMapScreen[];
+extern MapState gMapScreen;
 
 
 extern u8 gItemRequestRow[];
@@ -72,7 +73,7 @@ s32 load_menu_icon_images(void) {
         return 0;
     }
     buf = (D_00306620[0] + 0x3F) / 64 * 64;
-    memset(gMapScreen, 0, 0xD4);
+    memset(&gMapScreen, 0, sizeof(MapState));
     if (D_0048C00C[0] == 0) {
         gfx_decode_image_dispatch(D_0070D9E0, (void *)buf, 1, 0);
     }
@@ -353,16 +354,32 @@ void MapData_LoadSnapshot(Restore *r) {
     memcpy(gPositionRecords, r->src2, 0x200);
 }
 
-/* Puts the message text into the speaker line. When the local player is the speaker and the first line says
-   "same time", only the text after that line is kept.
-   File 1 only. */
-void set_window_text_en(TextWindow *window, char *id) {
-    char text[64];
-    char line[64];
-    char *eol;
+/* set_window_text_en: puts a short text into a message window's name line.
 
+   What the player sees: the line of a window that names something. One special case: the text can start with a
+   marker line (the fixed text D_0070DBA8, noted as "same time"). The player whose own action brought the window up
+   does not see that marker line; everyone else does.
+   The "_en" in the name sets it apart from set_window_text_jp (menu_setup_and_item_actions.c), which does the same
+   job with other marker texts; "en" for English is our guess.
+   When the game runs it: when such a window is filled in.
+   In: window, the window to fill; id, the text as stored. The game stores these texts scrambled (every bit of every
+   letter flipped), so they cannot be read straight off the disc.
+   Out: nothing; window->speaker holds the text.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void set_window_text_en(TextWindow *window, char *id) {
+    char text[64];      /* the text, unscrambled */
+    char line[64];      /* a copy cut off after its first line */
+    char *eol;          /* where the first line ends */
+
+    /* Unscramble the text. */
     String_CopyInverted(id, text);
+    /* Did this console's player cause it? flagOwner says, for each event in the level, which player set it off
+       (player number + 1); D_00360010 holds the number of the event in question. */
     if (gWorldState.flagOwner[D_00360010[0]] == gGamePlayerNo[0] + 1) {
+        /* Cut a copy at the end of its first line (0xA is the "new line" character) and compare that line with the
+           marker. If it is the marker, keep only what comes after it. */
         strcpy(line, text);
         eol = strchr(line, 0xA);
         if (eol != NULL) {

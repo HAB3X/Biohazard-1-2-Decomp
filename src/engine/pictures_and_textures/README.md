@@ -12,7 +12,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `read_bmp_header` | Reads a 24-bit BM picture's header s into d: its width, height, row size and colour layout; 0 (with a report) when it is not "BM" or not 24-bit |
+| `read_bmp_header` | read_bmp_header: reads the front part of a BMP picture file (the common Windows picture type) and notes what the loader needs |
 
 ### [flps2vram.c](flps2vram.c)
 
@@ -63,9 +63,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Gs_ScreenX` | Screen x to GS x: subtracts the scroll (gSysScrollX) |
-| `Gs_ScreenXf` | Gs_ScreenX for a float |
-| `Gs_DepthToZ` | Depth z in -1..1 to a GS Z value: (1 - z) / 2 times gSysZMax, so 1 maps to 0 and -1 to gSysZMax |
+| `Gs_ScreenX` | Gs_ScreenX: turns a place across the screen into the number the graphics chip uses, by taking off how far the picture is scrolled sideways (gSysScrollX) |
+| `Gs_ScreenXf` | Gs_ScreenXf: the same as Gs_ScreenX for a number with a decimal point |
+| `Gs_DepthToZ` | Gs_DepthToZ: turns a depth (how far into the screen a point is, from -1 to 1) into the number the graphics chip's depth memory uses: (1 - z) / 2 times the ... |
 
 ### [ipu.c](ipu.c)
 
@@ -91,7 +91,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Packet_Alloc` | Returns size bytes of the frame's packet buffer at the next multiple of align (a power of two) |
+| `Packet_Alloc` | Packet_Alloc: hands out a piece of the scratch memory in which each frame's drawing commands are written |
 
 ### [texconv.c](texconv.c)
 
@@ -120,7 +120,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flReleaseTextureHandle_NOWAITDMA` | flReleaseTextureHandle_NOWAITDMA: palettes, release keep |
+| `flReleaseTextureHandle_NOWAITDMA` | flReleaseTextureHandle_NOWAITDMA: throws a loaded picture away to free its memory, without first waiting for the graphics hardware to finish its drawing ... |
 
 ### [texture_f2.c](texture_f2.c)
 
@@ -128,7 +128,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flReleaseTextureHandle_NOWAITDMA` | flReleaseTextureHandle_NOWAITDMA: palettes, release keep |
+| `flReleaseTextureHandle_NOWAITDMA` | flReleaseTextureHandle_NOWAITDMA: throws a loaded picture away to free its memory, without first waiting for the graphics hardware to finish its drawing ... |
 
 ### [tim2.c](tim2.c)
 

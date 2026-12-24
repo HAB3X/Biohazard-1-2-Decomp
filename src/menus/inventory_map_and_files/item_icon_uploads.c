@@ -28,13 +28,13 @@ static void flAdjustScreen(s32 x, s32 y) {
 /* Sets the palette choice for item message packets.
    Both games. */
 static void set_item_icon_palette(s32 v) {
-    D_00720B04[0] = v;
+    gMapScreen.palette = v;
 }
 
 /* Sets the colour word for item message packets.
    Both games. */
 static void set_item_icon_color(s32 v) {
-    D_00720B08[0] = v;
+    gMapScreen.rgba = v;
 }
 
 /* Returns the address of row y of a texture's pixels.

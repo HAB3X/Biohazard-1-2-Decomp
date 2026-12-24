@@ -1,5 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > list_line.c */
-/* NETWK.BIN: one line of a numbered list on a lobby screen. */
+/* NETWK.BIN: one line of a numbered list on a lobby screen.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -12,8 +14,17 @@
 /* a listed entry (0x30 bytes) */
 
 /* Widget task: the line's mark, then its number, name, second string and state caption. */
-/* @bug: when the list is hidden, the line's x position is set from a local that was never written.
-   File 1 JP/US + File 2 only. */
+/* UserList_DrawLine: draws one line of a numbered list of players on a lobby screen.
+
+   What the player sees: a small mark, the line's number, a player's name, a second text, and a word for the player's
+   state; the line under the cursor has its state in a highlight colour. When the game runs it: once a frame for each
+   line on screen. In: w, the line (one of the lobby's "widgets").
+
+   @bug: when the list is hidden, the line's place across the screen is set from a value that was never worked out,
+   so it is whatever was in memory. Nothing is drawn then, so the player sees no fault.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void UserList_DrawLine(NetWidget *w) {
     char buf[64];
     s16 x;

@@ -131,12 +131,26 @@ void dispatch_handoff_frontend(u8 *w) {
 
 void Annex_RequestLists();
 
-/* Runs the hand-over phase the front end's step byte names: 0 Room_RequestTiming, 1 Annex_RequestLists,
-2 Room_FillOwnRecord,
-   3 Handoff_RunMemberScreen, 4 func_005B3B30.
-   File 1 JP/US only. */
+/* dispatch_handoff_phases: the screen between the online lobby and the start of a game, one frame at a time.
+
+   What the player sees: after everyone in a room is ready, the lobby "hands over" to the game: the players'
+   records are fetched and shown on a page with a small menu, then a short message, then the game starts.
+   When the game runs it: once a frame while that screen is up.
+   How it works: the screen's notes (o, the lobby front end's work record) keep a step number, and each step has
+   its own function:
+     0  Room_RequestTiming       ask the server for its timing value and clear the player records
+     1  Annex_RequestLists       ask the server for the member list and the player count
+     2  Room_FillOwnRecord       find ourselves among the four members; fill in our name and match data
+     3  Handoff_RunMemberScreen  the page that shows a member's record, with its menu
+     4  func_005B3B30            show the closing message (number 0x14) for 76 frames, then leave the room
+                                 (not named yet)
+   Each function moves the step on itself.
+   In: o, the notes. Out: nothing.
+
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 void dispatch_handoff_phases(u8 *o) {
-    switch (*(s8 *)(o + 0xe)) {
+    switch (((struct NetFrontWork *)o)->step) {
     case 0:
         Room_RequestTiming(o);
         break;

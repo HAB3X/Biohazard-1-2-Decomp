@@ -4028,14 +4028,25 @@ void yn_scecom_reboot(void) {
     LoadExecPS2(D_0056C6F0, 2, &D_002496D0);
 }
 
-/* An install page's boxes (six past page 10, else fifteen) and its title (get_hdd_install_msg_group 0x10).
-   File 2 only. */
+/* draw_install_prompt: draws the frame and the title of the "install to hard disk" screens.
+
+   What the player sees: on the screens that copy the game to the PlayStation 2's hard disk, the background, the
+   title bar and the bordered box, with the screen's title centred near the top.
+   When the game runs it: once a frame while one of those screens is up.
+   How it works: the frame is a list of picture pieces at D_0056ADC0. Each piece is six numbers (the type Item12:
+   which picture, a flag, across, down, width, height). Pages up to 10 draw the first 15 pieces; later pages draw
+   only the first 6, so they have the background and title bar without the box.
+   In: nothing (D_0024B090->page is the page showing). Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_install_prompt(void) {
     Item12 *t = D_0056ADC0;
     char **msg;
     s32 i;
     s32 width;
 
+    /* The frame's pieces. */
     if (D_0024B090->page > 10) {
         for (i = 0; i < 6; i++, t++) {
             MenuText_DrawList(t, 1, -1);
@@ -4045,11 +4056,15 @@ void draw_install_prompt(void) {
             MenuText_DrawList(t, 1, -1);
         }
     }
+    /* The title: in front of the frame (draw order -2), letters 20 dots square, first colour set, normal
+       brightness. Its text is message group 0x10 (16) of the install screens. */
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     msg = get_hdd_install_msg_group(0x10);
+    /* Centre it: measure_text_width counts letters and each is 10 dots wide at this size, on a screen 640 (0x280)
+       dots across. It sits 50 (0x32) dots from the top. */
     width = measure_text_width(msg[0]);
     set_active_font_cursor_xy((0x280 - width * 10) / 2, 0x32);
     draw_text_at_cursor(msg[0]);

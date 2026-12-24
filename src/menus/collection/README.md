@@ -14,8 +14,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `CollectionFlagsA_IsSetByte` | Tells whether bit n of a row of the first flag table (flags_f2.c) is set |
-| `CollectionFlagsB_IsSetByte` | Tells whether bit n of a row of the second flag table is set |
+| `CollectionFlagsA_IsSetByte` | CollectionFlagsA_IsSetByte: says whether one thing in the Collection (the gallery of unlocked extras) is unlocked, from the first table of on/off marks |
+| `CollectionFlagsB_IsSetByte` | CollectionFlagsB_IsSetByte: the same question for the second table of on/off marks |
 
 ### [collection_f1.c](collection_f1.c)
 
@@ -137,8 +137,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `CollectionFrame_Draw` | The menu's frame at (x, y): its boxes, the first w by h, then its lines |
 | `CollectionPreview_Draw` | Draw callback of the preview screen (CollectionPreview_Setup registers it): the list behind it, black bars, in step 4 the entry's 3D parts, the arrows and the ... |
 | `CollectionPreview_Setup` | Sets up the collection menu's entry list and registers its draw callback |
-| `CollectionPreview_Leave` | Hands the picked entry back to the list screen (the shop list shows it again), removes the preview's two draw callbacks and clears the palette entry |
-| `CollectionPreview_LoadItems` | Takes the picked entry's parts (four bytes each, at most 8) into the menu; returns how many |
+| `CollectionPreview_Leave` | CollectionPreview_Leave: closes the preview and goes back to the list it was opened from |
+| `CollectionPreview_LoadItems` | CollectionPreview_LoadItems: notes which 3D models the picked Collection entry is made of |
 | `CollectionPreview_Run` | The Collection's preview screen: shows the picked entry's items, loading them one model at a time, then lets the player turn them, show or hide the help, move ... |
 | `CollectionEntry_DrawText` | Prints the picked entry's text |
 | `Collection_PumpFileRequest` | Moves the queued file request on: opens the file, reads it in the background and copies it when done |
@@ -161,7 +161,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Scenario_LoadPicture` | Loads the picture file of the chosen scenario into the buffer; 0 when it fails |
-| `MovieSubtitles_Start` | Starts a movie's subtitles: loads its subtitle files (and the extra ones some movies add) and, unless the movie is of the first kind, the text file for them |
+| `MovieSubtitles_Start` | MovieSubtitles_Start: gets a movie's subtitles ready before the movie plays |
 | `SubtitlePack_Append` | Appends the source's records to the destination, moving their offsets (65535 means none) to the destination's base; an empty last record of the destination is ... |
 | `SubtitlePack_ReadHeader` | Reads a packed file's header into a table: its base, then past the blocks of chunk lists to the record count and the records |
 | `MovieSubtitles_RunFrame` | Once a frame while a movie plays: shows the next subtitle on its frame and ends the box |
@@ -209,10 +209,10 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `CollectionFlagsA_IsSet` | Tells whether bit n of a row of the first flag table is set |
-| `Collection_IsFlagSet` | Tells whether bit n of a row of the second flag table is set |
-| `Collection_SetFlagBit` | Sets bit n of a row of the second flag table |
-| `Collection_ClearFlag` | Clears bit n of a row of the second flag table |
+| `CollectionFlagsA_IsSet` | CollectionFlagsA_IsSet: says whether a mark is on in the first table of marks (D_003130D8) |
+| `Collection_IsFlagSet` | Collection_IsFlagSet: says whether a mark is on in the second table of marks (gCollectionFlags) |
+| `Collection_SetFlagBit` | Collection_SetFlagBit: switches a mark on in the second table |
+| `Collection_ClearFlag` | Collection_ClearFlag: switches a mark off in the second table |
 
 ### [gallery_caption_tables_f1.c](gallery_caption_tables_f1.c)
 
@@ -280,7 +280,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `draw_quit_confirm_screen` | The question screen: three title lines, the two answers (the picked one by yes) and four lines under them |
 | `step_quit_confirm_screen` | The yes/no steps of the quit screen: fade in, choose (8 and 4 switch, 0x20 takes it), fade out, then act: Yes runs yn_scecom_reboot, which leaves the game for ... |
 | `yn_scecom_reboot` | Leaves the game: shuts the machine's services down and loads another program (the disc's guide, cdrom0:\NTGUI2\YN_FILEJ) |
-| `draw_install_prompt` | An install page's boxes (six past page 10, else fifteen) and its title (get_hdd_install_msg_group 0x10) |
+| `draw_install_prompt` | draw_install_prompt: draws the frame and the title of the "install to hard disk" screens |
 | `draw_install_progress` | An install page: its boxes, the progress bar (page 10 has none), the two prompts and the heading (as File 1's HddInstall_DrawProgress) |
 | `Shop_DrawPoints` | Draws value in digits (gCollectionLayout[22]'s picture ids from 0x15), right to left |
 | `StartWheelMove` | Starts the wheel moving to the new entry |
@@ -361,6 +361,6 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `fill_wheel_pictures` | Fills the wheel's pictures, elements 9 on, from two entries before the picked one around to it, and the one in the middle (element 19); hides elements 0-8 |
+| `fill_wheel_pictures` | fill_wheel_pictures: chooses the pictures on the turning wheel of a Collection list |
 
 Made by `tools/signs.py`.

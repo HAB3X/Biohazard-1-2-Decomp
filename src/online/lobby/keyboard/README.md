@@ -68,8 +68,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `sk_letlenB` | Returns the size of the character that ends at byte pos of str |
 | `sk_letlenU` | Returns the size of the character at byte pos of str: 0 for an empty str, -1 when pos is inside a character |
 | `Han2zen` | Copies the two-byte characters of src to dst; a pair that starts with an ASCII letter becomes the full-width letter |
-| `cmd_dakuten` | The dakuten key (゛): on the hiragana, katakana and half-width katakana boards, joins the mark to the kana before the cursor; elsewhere, or when that kana takes ... |
-| `cmd_handakuten` | The handakuten key (゜): the same as cmd_dakuten, with the p-sound mark |
+| `cmd_dakuten` | The ゛ key of the on-screen keyboard |
+| `cmd_handakuten` | The ゜ key of the on-screen keyboard |
 
 ### [other_keys_and_romaji.c](other_keys_and_romaji.c)
 
@@ -120,7 +120,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `kbd_free_set` | Going to the free-key palette: enters the letters typed, then asks Softkey_free_0 for the free keys |
 | `kbdExecServer_flag_clear` | Lets kbdExecServer read the USB keyboard again: the front end clears the flag once a frame |
 | `yn_mask_char_check` | True for a key a name may not use (sk_moji_input asks while a name is typed): on the hiragana and katakana boards, the keys drawn with eleven glyphs ... |
-| `SoftKeyboard_IsKeyRefused` | File 2 only: whether a key may not be used in the current input mode: no key at all; a palette key whose palette the mode bars (palette_ng_sub2); in a name, ... |
+| `SoftKeyboard_IsKeyRefused` | SoftKeyboard_IsKeyRefused: says whether a key of the on-screen keyboard cannot be used right now |
 
 ### [romaji_tables_f1.c](romaji_tables_f1.c)
 

@@ -5,15 +5,21 @@
    JIS code that Sony's font has. font.c calls both. From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp,
    used with the author's permission): src/anniversary/sf33rd/Source/PS2/mc/knjsub.c. These functions compile to
    the same bytes as Outbreak's. Their names stay as the donor has them; a #define maps the table names to the ones
-   the assembly uses. */
+   the assembly uses.
+   Games: Both games.
+   Versions: Japanese. */
 #define kata1 D_00216C40
 #define kata2 D_00216C50
 #include "capcom/knjsub.h"
 #include "knjsub_work.h"
 
 
-/* Converts a Shift JIS code to a JIS X 0208 code in the NEC arrangement.
-   Both games. */
+/* sjis2jis_nec: finds a Japanese letter's place in the font. The game's text stores each Japanese letter as a
+   two-byte number in the Shift JIS scheme; the font is laid out in rows and columns by the JIS scheme. In: code, the
+   Shift JIS number. Out: the JIS number, row in the high byte and column in the low byte. (Font_SjisToJis in
+   sjis_to_jis.c does the same job for another font; its comment explains the two schemes.)
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c sjis2jis_nec
 u32 sjis2jis_nec(u32 code) {
     u16 hib;
@@ -50,8 +56,12 @@ u32 sjis2jis_nec(u32 code) {
 
 
 
-/* Returns the Shift JIS code that Sony's font has for an ASCII or half-width katakana character.
-   Both games. */
+/* ascii2sjis_sce: finds the wide (Japanese-width) form of a one-byte character in Sony's font. In: data, the
+   character. Control codes and the space give the wide space (0x8140). English letters, digits and signs give their
+   wide forms. The one-byte katakana letters (0xA1 to 0xDF) are looked up in two tables; three of them (the
+   long-vowel mark and the two voicing marks) have codes of their own. Out: the Shift JIS number of the wide form.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c ascii2sjis_sce
 u32 ascii2sjis_sce(u8 data) {
     // Maps control characters and space to full-width space

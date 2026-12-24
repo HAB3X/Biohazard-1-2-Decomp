@@ -1,12 +1,16 @@
 /* FILE 2 ONLY | menus > title screen > scene_f2.c */
-/* File 2's demo copy of a lighting mode of GAME.BIN's (Lights_ApplySecondSet). */
+/* File 2's demo copy of a lighting mode of GAME.BIN's (Lights_ApplySecondSet).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "scene.h"
 #include "actor_step.h"
 
 
-/* Adds a value to a colour component and clamps the result to 0 to 255.
-   File 2 only. */
+/* clamp_color: adds an amount to one part of a colour (red, green, blue or see-through) and keeps the answer between
+   0 and 255, the range a colour part can hold. In: c, the colour part; add, the amount (it may be negative).
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s16 clamp_color(s16 c, s16 add) {
     s16 v;
 
@@ -14,8 +18,15 @@ static inline s16 clamp_color(s16 c, s16 add) {
     return v < 0 ? 0 : v > 0xFF ? 0xFF : v;
 }
 
-/* As GAME's Lights_ApplySecondSet (mode 2), with all three lights always handed over unmoved.
-   File 2 only. */
+/* publish_secondary_scene_color: hands the scene's second set of lighting to the drawing code, for the 3D models
+   shown in the title screen's demo.
+
+   It takes the second light colour, adds the scene's colour shift to each part, packs the four parts into one number
+   and sets it as the drawing colour. Then it gives the drawing code the scene's three lights as they are. The game
+   proper has the same function (Lights_ApplySecondSet, mode 2), which can also move the lights.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void publish_secondary_scene_color(void) {
     s16 r;
     s16 g;

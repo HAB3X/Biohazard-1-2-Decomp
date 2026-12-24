@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | online > lobby > accounts and records > account_page_f2.c */
 /* NETWK.BIN, File 2: the account page of the lobby entry picked (File 1's AccountPage_Draw in
-   mail_account_screens.c draws a page of the mail folders). */
+   mail_account_screens.c draws a page of the mail folders).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "collection_f2.h"
@@ -12,9 +14,15 @@
 void draw_tagged_text_default_font(f32, f32, f32, u8 *);
 u32 strlen(const char *);
 
-/* Draws the account page of the account chosen in the menu: its text, the account's name centred at the top and its two
-   amounts with their labels.
-   File 2 only. */
+/* AccountPage_Draw: draws the page that shows one of the player's online accounts.
+
+   What the player sees: two lines of text about the account, the account's name centred near the top, two amounts
+   each with a label, and "n / total" (which account of how many) centred below. When the game runs it: once a frame
+   while the page is up. The numbers in the calls are places on the 640 by 448 screen and letter sizes in dots; a
+   line is centred by starting it half its own width left of the middle (0x140, 320).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void AccountPage_Draw(void) {
     char buf[32];
     char *rec;

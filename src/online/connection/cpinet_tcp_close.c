@@ -2,15 +2,20 @@
 /* BOTH GAMES | online > connection > cpinet_tcp_close.c */
 /* CpInet: closes a TCP socket and invalidates the handle.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet14.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet14.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "online_connection_decls.h"
 
 
 
 /* CpInetTcpClose: network layer, TCP close.
-   Closes a TCP socket, sets the handle to -1 and returns any error.
-   Both games. */
+   Closes one internet connection. In: sock, where the connection's number is kept. The number is
+   always set to -1 ("no connection") afterwards, so the connection cannot be used by mistake. Out: 0, or a failure
+   number from the network program (below 0). A number already below 0 is not open: nothing is closed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002358E0
 int CpInetTcpClose(int *sock) {
     int r = 0;

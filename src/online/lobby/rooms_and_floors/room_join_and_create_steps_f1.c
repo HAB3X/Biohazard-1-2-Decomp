@@ -1,5 +1,8 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > room_join_and_create_steps_f1.c */
-/* NETWK.BIN, File 1: restarts the front end's room screens. */
+/* Going back to the start of the lobby's room screens. Part of NETWK.BIN, the program the disc loads for the online
+   lobby.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -8,9 +11,11 @@
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
 
-/* Restarts the front end's second screen: resets the member list, clears the steps, the chosen area and floor and the
-   lobby selection (File 1 only).
-   File 1 JP/US only. */
+/* FrontEnd_RestartSecondScreen: sends the player back to the start of the lobby's area and room screens (screen 2 of
+   the lobby), as if just arrived. It closes the chat window, puts the screen number at 2 with all four of its step
+   counters at 0, resets the background, and forgets the area, the floor, the list of rooms and the room picked.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 void FrontEnd_RestartSecondScreen(void) {
     Lb_mix_init_member();
     D_0062E231[0] = 0;

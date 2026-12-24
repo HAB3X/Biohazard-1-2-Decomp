@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* BOTH GAMES | engine > files and disc > log_file.c */
 /* From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/nq38_a.c.
-   It compiles to the same bytes as Outbreak's. */
+   It compiles to the same bytes as Outbreak's.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "sce.h"
 #include "libc/stdio_3.h"
@@ -13,8 +15,16 @@ extern s32 D_00239F04;                  /* 1 until the log's header is written *
 extern char D_00223AC0[], D_00223AD0[]; /* the log file's path and its header */
 
 /* flLogOut: Capcom's low-level library, log out.
-   Writes a printf-style line to the log file, ending it with a new line; the first call writes the log's header.
-   Both games. */
+   Writes one line to the developers' log file. It is a tool from the game's making; the finished game does
+   not use the log.
+
+   In: fmt, a text pattern, and the values to put in it (as with printf). The line is built, ended with the two "new
+   line" characters (13 and 10), and added to the end of the log file (its path is the text D_00223AC0). The first
+   call writes the file's heading (D_00223AD0) first; D_00239F04 is 1 until then. Out: always 1. The line that works
+   out `ap` is how this compiler finds the values after fmt.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MVC2 src/nq38_a.c func_003ED0D0
 s32 flLogOut(char *fmt, ...) {
     char buf[2048];

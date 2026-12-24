@@ -1,13 +1,22 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | engine > memory cards > card_sockets_f1.c */
-/* Opening the memory cards at start-up (MemcardInit): a libmc2 socket for each port, then reads the clock. */
+/* Opening the memory cards at start-up (MemcardInit): a libmc2 socket for each port, then reads the clock.
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "sce.h"
 #include "mcjob.h"
 #include "engine_memory_cards_f1_decls.h"
 #include "card_sockets_f1_decls.h"
 
-/* Clears the memory card work and opens a card socket for each port.
-   File 1 only. */
+/* MemcardInit: gets the memory card slots ready when the game starts.
+
+   What the player sees: nothing; afterwards the game can check, load and save on the memory card. When the game runs
+   it: once, while starting up. It wipes the memory card code's notes, starts Sony's memory card library (trying
+   until it starts), opens a line to each slot the game uses (one: `ports` is set to 1), and reads the console's
+   clock so saves can be dated.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's form is in card_sockets_f2.c. */
 void MemcardInit(void) {
     sceMc2SocketParam p;
     s32 i;

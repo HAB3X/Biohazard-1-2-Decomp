@@ -116,25 +116,42 @@ void Han2zen(char *src, char *dst) {
 }
 
 /* cmd_dakuten: Japanese typing command, voicing mark.
-   The dakuten key (゛): on the hiragana, katakana and half-width katakana boards, joins the mark to the kana before
-   the cursor; elsewhere, or when that kana takes no mark, it types the key pressed (sk_cmd_input; from the USB
-   keyboard that is the USB key). Does nothing while converting. The free-key palette with freeKeysFailed set would
-   count as a kana board, but nothing in Outbreak sets it.
-   File 1 JP/US + File 2 only. */
+   The ゛ key of the on-screen keyboard.
+
+   Background for readers who do not know Japanese: Japanese is typed in sound-letters ("kana"; there are two sets,
+   hiragana and katakana, and katakana also has a narrow "half-width" form). Two small marks change a letter's
+   sound: the two-stroke mark ゛ ("dakuten") turns k into g (か ka becomes が ga), and the small circle ゜
+   ("handakuten") turns h into p (は ha becomes ぱ pa).
+   What the player sees: typing chat or a name, pressing ゛ after a letter that can take the mark changes that
+   letter. Anywhere else the key just types its own character.
+   When the game runs it: when the ゛ key is pressed, on screen or on a USB keyboard.
+   In: nothing (lpSKey is the keyboard's notes). Out: nothing.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. File 1's European disc has no online play. */
 void cmd_dakuten(void) {
+    /* Nothing happens while typed sounds are being turned into kanji ("converting"). */
     if (lpSKey->converting == 0) {
+        /* Boards 0 and 1 (hiragana and katakana) and the half-width katakana board are the kana boards. On any
+           other board, type the key's own character. (The second line of the test would also count the free-key
+           board as a kana board when its "failed" flag is set; nothing in Outbreak sets that flag.) */
         if (lpSKey->board > 1U && lpSKey->board != KBD_SET_HALF_KATA &&
             (lpSKey->mode != SK_PALETTE_FREE || !(lpSKey->freeKeysFailed & SK_FREE_KEYS_FAILED))) {
             sk_cmd_input(lpSKey->key);
         } else if (dakuten_ck_ten() == 0) {
+            /* On a kana board: dakuten_ck_ten puts the mark on the letter before the cursor and answers 0 when
+               that letter cannot take it; then the key's own character is typed. */
             sk_cmd_input(lpSKey->key);
         }
     }
 }
 
 /* cmd_handakuten: Japanese typing command, half-voicing mark.
-   The handakuten key (゜): the same as cmd_dakuten, with the p-sound mark.
-   File 1 JP/US + File 2 only. */
+   The ゜ key of the on-screen keyboard. The same as cmd_dakuten, above, with the small-circle mark
+   that turns h into p (は ha becomes ぱ pa).
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. File 1's European disc has no online play. */
 void cmd_handakuten(void) {
     if (lpSKey->converting == 0) {
         if (lpSKey->board > 1U && lpSKey->board != KBD_SET_HALF_KATA &&

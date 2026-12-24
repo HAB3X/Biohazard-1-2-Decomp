@@ -328,10 +328,20 @@ void append_background_sprite(FileBgSprite *spr) {
 }
 #endif
 
-/* The item pickup prompt. Mode 0 returns 1 when the player cancels it (cancel pressed, and confirm not), and 0
-   otherwise.
-   Mode 1 gives the player the chosen item through the pickup route, clears the pending pickup and ends the prompt.
-   File 1 only. */
+/* update_item_prompt: the question "pick this item up?" that comes up when the player's bag is open on an item
+   lying in the room.
+
+   What the player sees: the item screen with the found item waiting. The player either takes it into a slot or
+   backs out, and the item stays on the floor.
+   When the game runs it: the item screen calls it with mode 0 every frame while the question is up, and with mode 1
+   once, when the player has chosen to take the item.
+   In: o, the player's character; mode, 0 or 1 as above.
+   Out, mode 0: 1 when the player backed out (the question is over), 0 while it is still up.
+   Out, mode 1: always 1; the item has been taken.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in item_pickup_prompt_f2.c; it differs only in where the two stage bytes
+   are kept. */
 s32 update_item_prompt(DrawObjFull *o, s32 mode) {
     s32 item;
     u8 picked;
@@ -339,7 +349,11 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
 
     switch (mode) {
     case 0:
+        /* A call to an empty function (it has no name yet); the game still makes it. */
         func_005C3950(o, 0);
+        /* D_0048C014 is the question's stage. While it is under 2, the player's own buttons count: the cancel
+           button (the same button as "run"), pressed without the confirm button, backs out. Backing out tells the
+           other players, by network message 2, that this item is free again. */
         if (D_0048C014[0] < 2) {
             flags = o->ctrl.pressed;
             if (!(flags & CTRL_CONFIRM)) {
@@ -350,17 +364,24 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
                 return 0;
             }
         }
-        if (D_00723EA0[0] & 0x10) {
+        /* The menu's own reading of the buttons (D_00723EA0 is gMenu.pressed under its older name) also has the
+           cancel button: back out the same way. */
+        if (D_00723EA0[0] & CTRL_MENU_CANCEL) {
             clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             return 1;
         }
         break;
     case 1:
+        /* A sound for the take: sound 5 when D_0048C015 is 1, else sound 8 (which sound each is has not been
+           checked by ear). */
         if (D_0048C015[0] == 1) {
             play_bank_sound_default(5, 0);
         } else {
             play_bank_sound_default(8, 0);
         }
+        /* Take the item into the slot the cursor is on. If that slot held another item and still holds it afterwards
+           (the swap did not happen), tell the others that item is free. Then free the found item's claim too, and
+           put the question's stage back to 0: the question is over. */
         picked = o->items[gItemCursor[0]];
         item = picked;
         Item_TakeConfirmed(o, picked);

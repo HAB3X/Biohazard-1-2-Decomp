@@ -1,7 +1,9 @@
 /* BOTH GAMES | online > connection > netdev_load_selected_driver.c */
 /* Network devices: loads the driver for the selected device.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev14.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev14.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "kernel.h"
@@ -10,10 +12,19 @@
 
 void module_load_00232F60();
 
-/* Unloads the USB device searcher and loads the modules the selected device needs: for a modem or another PPP
-   device its driver, AVE's PPP and wrapper; for Ethernet AVE's DHCP and PPP. Does nothing once the driver has been
-   rolled back. Returns 1.
-   Both games. */
+/* DeviceLoadDriver: loads the driver programs the player's network device needs, before connecting.
+
+   First it unloads the small program that was looking for USB devices. Then, by the kind of device:
+     a telephone modem     its own driver (one of two makes), then the dial-up ("PPP") part and the modem helper of
+                           the network program, and the link to the network program is started
+     a network adaptor     the glue module, then the parts that get an address from the network (DHCP) and that log
+                           in over the cable (PPP)
+     another dial-up device (ISDN adaptors and the like)  its own driver, then the same two parts as a modem
+   It notes which kind was loaded (LoadedDeviceType). It does nothing once the driver has been taken out again
+   (Device_driver_rollbacked). Out: always 1.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233540
 int DeviceLoadDriver(void) {
     int r;

@@ -1,5 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > rooms and floors > list_scroll_f1.c */
-/* NETWK.BIN: a paged list's scrolling. */
+/* NETWK.BIN: a paged list's scrolling.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "lobby_rooms_and_floors_f1_decls.h"
@@ -21,9 +23,17 @@ typedef struct {
     s16 last;                   /* 0x16: the last top row */
 } PagedList;
 
-/* One frame of scrolling a list: up and down move it a row at a time, left and right two rows at a time, and the
-   cancel button closes it.
-   File 1 JP/US only. */
+/* PagedList_Scroll: scrolls a long list on a lobby screen, one frame at a time.
+
+   What the player sees: holding up or down slides the list a row at a time; holding left or right slides it twice as
+   fast; the cancel button closes the list with a sound. When the game runs it: once a frame while the list is up.
+   In: source, the screen's notes (its row count is read from them); list, this list's notes. Step 0 (first frame)
+   sets the list to its top and works out how many rows there are and how many fit. Step 1, every frame: the button
+   held adds to or takes from `offset`, the part of a row scrolled so far. When offset passes 100 either way, the top
+   row moves by one and offset starts again. The list cannot go past its first or last row. Out: always 1.
+
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 s32 PagedList_Scroll(u8 *source, PagedList *list) {
     switch (list->step) {
     case 0:

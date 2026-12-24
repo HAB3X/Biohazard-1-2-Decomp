@@ -121,8 +121,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `sjis2jis_nec` | Converts a Shift JIS code to a JIS X 0208 code in the NEC arrangement |
-| `ascii2sjis_sce` | Returns the Shift JIS code that Sony's font has for an ASCII or half-width katakana character |
+| `sjis2jis_nec` | sjis2jis_nec: finds a Japanese letter's place in the font |
+| `ascii2sjis_sce` | ascii2sjis_sce: finds the wide (Japanese-width) form of a one-byte character in Sony's font |
 
 ### [language_tables_f2.c](language_tables_f2.c)
 
@@ -160,7 +160,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Font_SjisToJis` | Converts a Shift JIS code (the first byte gives the row pair, the second the column) to a JIS X 0208 code |
+| `Font_SjisToJis` | Font_SjisToJis: finds a Japanese letter's place in the font |
 
 ### [status_label_tables_f1.c](status_label_tables_f1.c)
 
@@ -192,7 +192,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `draw_tagged_text_line` | Draws a line of tagged text ("&lt;Cn>" sets colour n) at (x, y); with max > 0 only its first max characters |
+| `draw_tagged_text_line` | draw_tagged_text_line: writes a line of text that can change colour part-way through |
 
 ### [text.c](text.c)
 
@@ -233,6 +233,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `utf82unicode` | Reads one UTF-8 character (one to three bytes) from the text, moves the pointer past it and returns its code, or -1 when the bytes are not valid |
+| `utf82unicode` | utf82unicode: reads the next letter from a text stored as UTF-8 |
 
 Made by `tools/signs.py`.

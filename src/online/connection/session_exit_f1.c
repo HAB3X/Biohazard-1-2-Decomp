@@ -2,7 +2,9 @@
 /* FILE 1 ONLY | online > connection > session_exit_f1.c */
 /* File 1: ending the online session before it starts: the empty CngExitSession.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng03.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng03.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "cngnet.h"
@@ -12,22 +14,37 @@
 #include "session_exit_f1_decls.h"
 
 /* CngExitSession: in-game network library, exit session.
-   Empty function; leaving a session needs nothing in File 1.
-   File 1 only. */
+   Does nothing. Leaving an online game's session needs no work here in File 1; the function is still
+   called.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: MH1 0x0022E430
 void CngExitSession() {
     /* empty */
 }
 
 /* CngExitSession_online: in-game network library, exit session online.
-   Shuts the online network library down.
-   File 1 only. */
+   Switches the game's online library off as play leaves online.
+   Games: File 1 only.
+   Versions: Japanese. */
 void CngExitSession_online(void) {
     CnInetNetworkCleanup_online();
 }
 
-/* Runs the peer-to-peer session each frame: waits for the network, sets the player order, then keeps it up.
-   File 1 only. */
+/* CngNetMcsP2PPoll: keeps an online game's link between the players' consoles going, once a frame.
+
+   In: p, the link's notes. Each frame it works out how much time has passed, asks how the network is, and acts by
+   the link's state:
+     1  waiting for the network: move to state 2 once it is ready
+     2  joining: when all players are connected, note how many there are, which one this console is, the order of
+        play, and whether this console is the host (player 0); start the session and move to state 3
+     3  running: do one frame of the session; if it reports an error, move to state 5
+     4, 5  finished: nothing more to do
+   If the network itself reports an error (status 4), the link goes to state 5.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy (p2p_poll_f2.c) also records a serious session error when the network reports an
+   error. */
 // src: MH1 0x0022E450
 void CngNetMcsP2PPoll(CNGP2P *p) {
     f32 t;

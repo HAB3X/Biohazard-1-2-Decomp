@@ -1,6 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > accounts and records > lobby_values_for_other_parts.c */
 /* NETWK.BIN: small values the lobby hands to other parts of the game: the match time limit, the lobby flags and the
-   room's member data. */
+   room's member data.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -11,14 +13,18 @@
 #include "lobby_values_for_other_parts_decls.h"
 
 #ifdef VERSION_F2
-/* Stores the match time limit: 54,000 frames (15 minutes) in File 1; File 2 stores the value of a variable instead.
-   File 2 only. */
+/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames. In: arg0, where to put it.
+   Games: File 2 only.
+   Versions: Japanese. File 1 always gives 54,000 frames (0xD2F0: 15 minutes); File 2 gives the value the lobby set
+   (D_0062E348). */
 void Lobby_GetTimeLimit(s32 *arg0) {
     *arg0 = D_0062E348[0];
 }
 #else
-/* Stores the match time limit: 54,000 frames (15 minutes) in File 1; File 2 stores the value of a variable instead.
-   File 1 JP/US only. */
+/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames. In: arg0, where to put it.
+   Games: File 1 JP/US only.
+   Versions: Japanese. File 1 always gives 54,000 frames (0xD2F0: 15 minutes); File 2 gives the value the lobby set
+   (D_0062E348). */
 void Lobby_GetTimeLimit(s32 *arg0) {
     *arg0 = 0xD2F0;
 }
@@ -26,9 +32,14 @@ void Lobby_GetTimeLimit(s32 *arg0) {
 
 #define MATCH(i) (((NetListedView *)w)->match[i])
 
-/* Hands the room's member data to the match: clears netaq's entries and adds one for each member, then stores the
-   room's three list settings and its rule for the match.
-   File 1 JP/US + File 2 only. */
+/* Match_TakeRoomMembers: hands the list of players in a lobby room over to the game about to start.
+
+   It empties the game's player list, adds each member of the room (with two values from the member's details, the
+   name and a block of data), and keeps the room's three list settings and its rule for the game. In: w, the lobby's
+   notes. func_823FD0 and func_823FF0 are the game-side functions that clear the list and add a player.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void Match_TakeRoomMembers(u8 *w) {
     s32 i;
 
@@ -42,8 +53,10 @@ void Match_TakeRoomMembers(u8 *w) {
     D_008B90AB[0] = ((NetFrontWork *)w)->unk6;
 }
 
-/* Returns the second lobby flag byte when the first is set, otherwise the third.
-   File 1 JP/US + File 2 only. */
+/* func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not. What the
+   settings are is not known, so the function keeps its address name.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 s8 func_005BE100(void) {
     if (D_0062E6C8[0] != 0) {
         return D_0062E6C9[0];
@@ -52,8 +65,10 @@ s8 func_005BE100(void) {
 }
 
 #ifndef VERSION_F2
-/* Returns the fourth lobby flag byte (File 1 only).
-   File 1 JP/US only. */
+/* func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address
+   name.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 s8 func_005BE130(void) {
     return D_0062E6CB[0];
 }

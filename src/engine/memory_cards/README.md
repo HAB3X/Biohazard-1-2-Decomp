@@ -59,7 +59,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `MemcardInit` | Clears the memory card work and opens a card socket for each port |
+| `MemcardInit` | MemcardInit: gets the memory card slots ready when the game starts |
 
 ### [card_sockets_f2.c](card_sockets_f2.c)
 
@@ -67,7 +67,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `MemcardInit` | Clears the memory card work and opens a card socket for each port |
+| `MemcardInit` | MemcardInit: gets the memory card slots ready when the game starts |
 
 ### [save_data.c](save_data.c)
 
@@ -121,7 +121,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `SaveScreen_CheckedSave` | File 2's screen 5 (its screen runner is SaveScreen_RunF2): saving: checks the card, asks before writing or formatting, then writes the save |
-| `SaveScreen_Saving` | File 1's screen 2: saving: checks for a save to replace, asks, formats or deletes as needed, and writes |
+| `SaveScreen_Saving` | SaveScreen_Saving: the "save your game" screen, one frame at a time |
 | `SaveScreen_ConfirmedSave` | File 1's screen 5: saving with the player's confirmation: checks the card, asks one of three questions, then formats and writes |
 | `SaveScreen_AutomaticSave` | File 1's screen 4: the automatic save: reads the save first, then writes it back; failures turn it off |
 

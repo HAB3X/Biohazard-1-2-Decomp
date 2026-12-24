@@ -1,7 +1,9 @@
 /* BOTH GAMES | online > connection > netdev_load_driver.c */
 /* Network devices: loads the driver module for the device in use.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev13.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev13.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "kernel.h"
@@ -9,9 +11,16 @@
 #include "netdev_load_driver_decls.h"
 
 
-/* Unloads the USB device searcher; for an Ethernet device then loads its adapter's driver and AVE's wrapper
-   module, and starts the network library. Returns 1.
-   Both games. */
+/* DeviceLoadDriver2: loads the driver program for the network device the player's console uses.
+
+   When the game runs it: while connecting, once the device is known. First it unloads the small program that was
+   looking for USB network devices, if it is loaded. For a telephone modem nothing more is needed here. For a network
+   (Ethernet) adaptor it loads that adaptor's own driver (one of three kinds: two USB adaptors, AN986 and LANEGG, or
+   Sony's own adaptor, SMAP), then the network program's helper module, and starts the link to the network program.
+   Out: always 1.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233420
 int DeviceLoadDriver2(void) {
     int r;

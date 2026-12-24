@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > item_label.c */
-/* NETWK.BIN: the text of an item's label. */
+/* NETWK.BIN: the text of an item's label.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "online_lobby_chat_decls.h"
@@ -14,9 +16,15 @@ typedef struct {
 } LabelRecord;
 
 
-/* The label of item id: a fixed text from 10000 up, else the name found in the label file; 0 when the file is not
-   loaded or has no such item.
-   File 1 JP/US + File 2 only. */
+/* lookup_item_label: finds the name of an item, for the lobby's screens.
+
+   In: id, the item's number. Numbers from 10000 up all get one fixed text ("scenario item"). Others are looked up in
+   the label file the lobby loaded: the items are in 9 groups, each a range of numbers; the group is found from the
+   number, then the item's record within the group, then its name, which is stored scrambled (every bit flipped) and
+   is unscrambled into gItemLabel. Out: the name; 0 when the file is not loaded or has no such item.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 char *lookup_item_label(u16 id) {
     s32 last;
     s32 item; /* match: the item number as an int of its own (a u16 local would take the lowest register) */

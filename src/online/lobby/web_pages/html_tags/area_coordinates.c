@@ -1,5 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > html tags > area_coordinates.c */
-/* NETWK.BIN: a browser tag whose value is four numbers separated by commas (the corners of an area on the page). */
+/* NETWK.BIN: a browser tag whose value is four numbers separated by commas (the corners of an area on the page).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "capcom/html.h"
@@ -11,11 +13,16 @@
    other (a loop over the four numbers gives 47 instructions instead of 117). */
 #pragma optimization_level 4
 
-/* Reads the tag's value, four decimal numbers separated by commas (such as "10,20,110,60"), into the parser's four area
-   numbers, storing each as its digits come in; stops, leaving the rest unread, where the value ends early. Capcom's
-   function table lists the tag HREF beside this function, but the code reads coordinates, so it may serve the
-   coordinates of an area (unknowns.tsv). It always returns 0.
-   File 1 JP/US + File 2 only. */
+/* read_area_coords_attribute: reads four numbers separated by commas from a tag of a lobby web page, such as
+   "10,20,110,60": the corners of a part of the page that can be chosen.
+
+   In: tag, the reader's place in the page. Each number is built digit by digit (times ten, plus the digit) and
+   stored as it grows; anything that is not a digit is skipped. If the text ends early, the numbers not reached keep
+   their old values. Out: always 0. Capcom's table lists this function for the tag HREF, but the code reads corner
+   numbers.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 s32 read_area_coords_attribute(char *tag) {
     u8 value[272];      /* match: the frame holds 272 bytes, though only 256 are filled */
     s32 i;

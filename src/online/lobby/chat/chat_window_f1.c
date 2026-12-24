@@ -1,5 +1,7 @@
 /* FILE 1 JP/US ONLY | online > lobby > chat > chat_window_f1.c */
-/* NETWK.BIN, File 1: adding a message to the chat window and the markers beside its rows. */
+/* NETWK.BIN, File 1: adding a message to the chat window and the markers beside its rows.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -9,17 +11,26 @@
 #include "netwk_lobby_screens.h"
 #include "online_lobby_chat_f1_decls.h"
 
-/* Whether the byte starts a two-byte Japanese (Shift-JIS) character.
-   File 1 JP/US only. */
+/* IsLead0: says whether a byte is the first half of a two-byte Japanese letter (Shift JIS: 0x80 to 0x9F, or 0xE0 and
+   above). Out: 1 or 0.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 static inline s32 IsLead0(s8 c) {
     return ((u8)c >= 0x80 && (u8)c < 0xA0) || ((u8)c >= 0xE0 && (u8)c < 0x100);
 }
 
 inline s32 IsLead0(s8 c);
 
-/* Adds a chat message to the window: a line of at most 64 columns counting the sender's name, the rest on the next
-   line.
-   File 1 JP/US only. */
+/* ChatLog_AddMessage: adds a line of chat to the lobby's chat window.
+
+   What the player sees: "name: text" appears at the bottom of the chat window; a long message runs on to a second
+   line. In: from, the sender's id; name, the sender's name; text, what they said; a, b, c and d, four values kept
+   with the line (not worked out). A line holds 64 columns counting the name. If the message is longer, it is cut
+   where the room runs out, never in the middle of a two-byte Japanese letter, and the rest goes on a second line
+   with no name.
+
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 d) {
     char buf[48];
     NetChatLog *log = (NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
@@ -69,8 +80,11 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
     }
 }
 
-/* Makes the widgets that show the button mark beside the chat rows: 10 of them for kind 0, 5 otherwise.
-   File 1 JP/US only. */
+/* alloc_chat_row_marker_cbs: makes the small marks drawn beside the rows of the chat window: 10 of them for kind 0,
+   5 for any other kind. In: kind. Each is one of the lobby's "widgets" (things it runs every frame), run by
+   update_chat_row_markers. It stops early if no more can be had.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 void alloc_chat_row_marker_cbs(u8 kind) {
     s32 i;
     s32 n;

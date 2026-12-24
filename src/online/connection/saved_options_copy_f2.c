@@ -1,12 +1,16 @@
 /* FILE 2 ONLY | online > connection > saved_options_copy_f2.c */
 /* File 2 only: copying the 16 saved option bytes. Only not_sorted_yet/own2_f2.c calls it, so it may not belong with the
-   online code; it sits here because of its address. */
+   online code; it sits here because of its address.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "netwk_lobby_screens.h"
 #include "online_connection_f2_decls.h"
 
-/* Copies the 16 saved option bytes to dst.
-   File 2 only. */
+/* copy_saved_option_bytes: copies the player's 16 saved option settings (one byte each) to where the caller wants
+   them. In: dst, the place to copy to.
+   Games: File 2 only.
+   Versions: Japanese. */
 void copy_saved_option_bytes(void *dst) {
     memcpy(dst, gSavedOptions, 0x10);
 }

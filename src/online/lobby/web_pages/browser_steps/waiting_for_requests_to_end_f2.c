@@ -8,7 +8,9 @@
 
    Functions of this file, by the page state the browser is in (gBrowserState->page):
      wait_for_cancel_then_quit_one   images still loading: check them; load done: end the browser, end type 1
-     wait_for_cancel_then_quit_two   the same, end type 2 */
+     wait_for_cancel_then_quit_two   the same, end type 2
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -17,8 +19,11 @@
 #include "online_lobby_web_pages_decls.h"
 
 
-/* Waits for the cancelled requests to end, then ends the browser with end type 1.
-   File 2 only. */
+/* wait_for_cancel_then_quit_one: a step of closing the lobby's web page viewer. Each frame it keeps the page on
+   screen and waits until the pictures still being fetched have stopped; then it closes the viewer, noting the way it
+   ended as 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005F3BF0
 void wait_for_cancel_then_quit_one(void) {
     MoveAndTransSet();
@@ -33,8 +38,9 @@ void wait_for_cancel_then_quit_one(void) {
     }
 }
 
-/* Waits for the cancelled requests to end, then ends the browser with end type 2.
-   File 2 only. */
+/* wait_for_cancel_then_quit_two: the same step, noting the way it ended as 2.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005F3C60
 void wait_for_cancel_then_quit_two(void) {
     MoveAndTransSet();

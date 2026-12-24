@@ -1,7 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > browser steps > watching_the_connection.c */
 /* NETWK.BIN: the browser watching for the network connection going away.
 
-   Browser_CheckConnection is not in a step table: Browser_RunFrame calls it each frame (frame.c). */
+   Browser_CheckConnection is not in a step table: Browser_RunFrame calls it each frame (frame.c).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_browser.h"
 #include "web_pages.h"
@@ -17,12 +19,18 @@
 void To_ReqCancelWait(s32);
 void To_NetErrorDialog(s32);
 
-/* Unless the login is being saved: starts leaving the browser when that was asked for; else, the first time the
-   network fails (CpInetGetStatus gives 1 or 2) and the browser was not opened on the lobby server's own address
-   (lbs://): in top mode 0 cancels the request or puts up the error dialog, as the load state asks; in top mode 1
-   cancels all requests and goes to step 6 (from step 5), or else ends the browser with result -1. File 2 does all
-   this only in the browser's mode 1.
-   File 1 JP/US + File 2 only. */
+/* Browser_CheckConnection: watches for the internet connection dropping while the lobby's web page viewer is open.
+
+   When the game runs it: every frame the viewer is up (Browser_RunFrame), except while the log-in is being saved. If
+   the player has asked to leave, it starts leaving. Otherwise, the first time the network reports a fault (status 1
+   or 2), and unless the viewer was opened on the lobby server's own pages ("lbs://"), it notes the fault and acts by
+   where the viewer is: in its ordinary mode it calls off the page or pictures being fetched, or puts up the "network
+   error" box; in its other top mode it calls everything off and re-shows the page, or closes the viewer with the
+   answer -1.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. File 2 does all this only while the viewer is in its running mode, and also resets a retry
+   count. */
 void Browser_CheckConnection(void) {
     if (gBrowserSub->dlgMode != 4 && BY_GAME(1, gBrowserState->mode == BMODE_RUN)) {
         if (gBrowserLeaving != 0) {

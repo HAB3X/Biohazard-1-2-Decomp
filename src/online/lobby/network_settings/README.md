@@ -209,16 +209,16 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `yn_printf` | Draws s at x, y |
-| `yn_set_pal` | Sets the colour of the text printed after it (the second font entry, palette 0) |
+| `yn_printf` | yn_printf: writes a line of text on the network settings screens |
+| `yn_set_pal` | yn_set_pal: sets the colour of the text yn_printf writes after it |
 
 ### [saved_settings_block.c](saved_settings_block.c)
 
 | Function | What it does |
 |---|---|
-| `check_option_flags` | Returns -1 when one of the 16 option bytes from 0xC7D of the saved network settings is not 0, 1 or 2, else 0 |
-| `NetSettings_Unscramble` | Undoes the scrambling of a saved data block in place; returns -1 for a wrong mark and -2 for a wrong sum |
-| `NetSettings_Unpack` | Unscrambles the save data loaded into the work memory and copies its parts into the game's settings and caches; -1 when the block is bad |
+| `check_option_flags` | check_option_flags: checks that the 16 option settings in the saved network settings make sense (each must be 0, 1 or 2) |
+| `NetSettings_Unscramble` | NetSettings_Unscramble: turns the game's saved data back into readable form, and checks it is undamaged |
+| `NetSettings_Unpack` | NetSettings_Unpack: takes the saved data loaded from the memory card and puts each part where the game uses it |
 
 ### [settings_drawing.c](settings_drawing.c)
 

@@ -3,7 +3,9 @@
    the host receives for another player as a kind 1 record (the message's first word, then up to OTHER_DATA_MAX bytes
    of its data) and hands it to the host sync for that player. single.c calls it for control channels 1 to 4 and 7.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/aq/aq09.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/aq/aq09.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "control_message.h"
 #include "netwk_lobby_screens.h"
@@ -11,9 +13,15 @@
 #define OTHER_DATA_MAX 32   /* the most bytes of another player's data a message carries */
 
 
-/* Wraps control message m as a kind 1 record and hands it to the host sync for its sender (player counted from 1);
-   with flag set it only copies it.
-   Both games. */
+/* Single_ForwardControlMsg: passes on another player's data when this console is the host.
+
+   In an online game one console (the host) relays what each player does to the others. This takes a message that
+   arrived for a player, repacks it as a "kind 1" record (the message's first number, then up to 32 bytes of its
+   data), and hands it to the host's syncing code for that player. In: m, the message; flag, 0 to hand it on,
+   anything else to repack only. The game calls it for control channels 1 to 4 and 7 (single.c).
+
+   Games: Both games.
+   Versions: Japanese. */
 /* match: the loads of the payload address and the player come first and the record is reached through a pointer; the
    same code written straight through buf gets other instructions. */
 // src: MH1 0x0022D740

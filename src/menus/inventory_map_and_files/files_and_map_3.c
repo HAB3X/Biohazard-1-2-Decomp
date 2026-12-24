@@ -20,29 +20,14 @@
 #include "menus_inventory_map_and_files_decls.h"
 #include "shared_decls.h"
 #include "menus_inventory_map_and_files_types.h"
+#include "map_state.h"
 #include "prompt_wait_step.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "menus_collection_decls.h"
 #include "enums/scenario.h"
 #include "files_and_map_3_decls.h"
 
-/* An entry of the map table (0x5C bytes). */
-typedef struct {
-    u8 unk0[0x48];
-    s16 scale;   /* 0x48 */
-    s16 originX; /* 0x4A: (-1 in all three: none) */
-    s16 unk4C;   /* 0x4C */
-    s16 originZ; /* 0x4E */
-    u8 unk50[0x5C - 0x50];
-} FilesAndMapMapInfo;
-
-/* The map screen's state: its map table. */
-typedef struct {
-    u8 unk0[0x78];
-    FilesAndMapMapInfo *maps; /* 0x78 */
-} FilesAndMapMapScreen;
-
-extern FilesAndMapMapScreen gMapScreen;
+extern MapState gMapScreen;
 
 
 extern MarkerTable gMapData[];
@@ -112,24 +97,24 @@ void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
    map screen is off or that map has no origin.
    Both games. */
 s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
-    FilesAndMapMapScreen *screen = &gMapScreen;
-    FilesAndMapMapInfo *map;
+    MapState *screen = &gMapScreen;
+    MapFloor *map;
     s16 originX;
     u8 i;
 
-    if (D_00720B18[0] == 0) {
+    if (gMapScreen.floors == NULL) {
         return 0;
     }
     i = view->floor;
-    map = screen->maps;
+    map = screen->floors;
     map += i;
-    view->zoom = (f32)map->scale;
-    originX = map->originX;
-    if (originX == -1 && map->unk4C == -1 && map->originZ == -1) {
+    view->zoom = (f32)map->size;
+    originX = map->left;
+    if (originX == -1 && map->height == -1 && map->top == -1) {
         return 0;
     }
     out[0] = view->floorScale * (view->zoom * (((f32)x - (f32)originX) / 100.0f));
-    out[1] = view->floorScale * (view->zoom * (((f32)z - (f32)map->originZ) / 100.0f));
+    out[1] = view->floorScale * (view->zoom * (((f32)z - (f32)map->top) / 100.0f));
     return 1;
 }
 

@@ -2,7 +2,9 @@
 /* File 1: releasing a texture handle without waiting for the DMA queue.
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c. The donor named the function for
    palettes; the bytes here use the texture table (flTexture, gTexCount), so it is the texture release.
-   MH1's symbol table calls it flReleaseTextureHandle_NOWAITDMA. */
+   MH1's symbol table calls it flReleaseTextureHandle_NOWAITDMA.
+   Games: File 1 only.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Mem_Free flPS2ReleaseSystemMemory
 #define Tex_Evict flPS2DeleteVramList
@@ -16,10 +18,15 @@
 #include "capcom/mem_util.h"
 #include "capcom/packet_tim2.h"
 
-/* flReleaseTextureHandle_NOWAITDMA: palettes, release keep.
-   Frees texture handle handle like flReleaseTextureHandle, but without ending the DMA first: takes it out of VRAM,
-   releases its pixels and clears its slot. Returns 1, or 0 for a handle that is not in use.
-   File 1 only. */
+/* flReleaseTextureHandle_NOWAITDMA: throws a loaded picture away to free its memory, without first waiting for the
+   graphics hardware to finish its drawing commands (the ordinary flReleaseTextureHandle waits).
+
+   In: handle, the picture's number (1 and up). It takes the picture out of video memory, frees its pixels, wipes its
+   row in the table of pictures and lowers the count. Out: 1 when done; 0 for a number that is 0, too big, or not in
+   use.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in texture_f2.c. */
 // src: MH2 0x0017C000
 s32 flReleaseTextureHandle_NOWAITDMA(u32 handle) {
     TexRec *texRec = &gTexRecs[handle - 1];

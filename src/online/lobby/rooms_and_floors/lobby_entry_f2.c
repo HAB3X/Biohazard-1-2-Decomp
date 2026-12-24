@@ -164,26 +164,41 @@ void Download_StepFiles(NetF2Work *w) {
     }
 }
 
-/* Notice step: shows message 0x14 and waits for the confirm button.
-   File 2 only. */
+/* Notice_StepMessage: shows a notice from the server and waits for the player to press the confirm button.
+
+   What the player sees: on the way into the online lobby, a box with a notice (news from the server; its text
+   arrives over the network, in w->message), and under it a "press the button" line. Pressing confirm closes it.
+   When the game runs it: once a frame while the notice step of the lobby's entry is up.
+   In: w, the lobby entry's notes. Its unk76B2 is this step's own part (0, 1, 2), unk76B4 a countdown, and unk76B1
+   the entry's step, moved on when the notice is done. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Notice_StepMessage(NetF2Work *w) {
     switch (w->unk76B2) {
     case 0:
+        /* Part 0: put the box up. 0x14 (20) is the box's layout number; the text is the server's. */
         create_modal_for_tagged_text(0x14, w->message);
         w->unk76B2++;
         break;
     case 1:
+        /* Part 1: wait for the confirm button (CTRL_CONFIRM, 0x20). When pressed: play the "chosen" sound, start
+           a six-frame countdown and close the box (0x4C is its number among the boxes). */
         if (input_pressed(0x20) != 0) {
             w->unk76B2++;
             request_bank12_sound_by_event(1);
             w->unk76B4 = 6;
             request_modal_close_by_id_or_all_marker(0x4C);
         }
+        /* Each frame, draw the line under the box: colour 4, letters 20 dots high, at 210 across and 352 down. Its
+           text is the fixed one at D_005DCD94. */
         ui_draw_set_color(4);
         ui_draw_set_size(0x14);
         draw_lobby_text(0xD2, 0x160, 2, *D_005DCD94[0]);
         break;
     case 2:
+        /* Part 2: let the countdown run out (the box needs the frames to close), then go on to the entry's next
+           step. */
         w->unk76B4--;
         if (w->unk76B4 < 0) {
             w->unk76B1++;
@@ -193,20 +208,31 @@ void Notice_StepMessage(NetF2Work *w) {
     }
 }
 
-/* Copies the downloaded files into the first 8,448 bytes of the script buffer, each on a 64-byte boundary, and
-   keeps where each one is.
-   File 2 only. */
+/* Download_KeepFiles: puts the files the lobby server sent somewhere they will last.
+
+   What the player sees: nothing. On the way into the lobby the server can send small files (the game's online
+   settings and events). They arrive in the network code's own memory, which is reused, so they are copied out.
+   Where to: the block of memory that holds a level's script while a level is played (gOptions.script). No level
+   is loaded in the lobby, so that block is free to borrow.
+   When the game runs it: once, when the downloads have finished.
+   In: w, not used. Out: nothing. gNetFront.file[i] is left pointing at file i.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Download_KeepFiles(NetF2Work *w) {
-    u8 n;
-    F2DownloadFile *list;
-    u8 *p;
+    u8 n;                   /* how many files came */
+    F2DownloadFile *list;   /* the network code's list of them: where each is and its size */
+    u8 *p;                  /* where the next file goes */
     s32 i;
 
+    /* Get the list and keep our own copy of each row. */
     cnLBS_Get_FileDownloadInfo(&n, &list);
     for (i = 0; i < n; i++) {
         gDownloadFiles[i] = *list;
         list++;
     }
+    /* Wipe the first 0x2100 (8,448) bytes of the borrowed block, then copy the files in one after the other. Each
+       starts at an address that divides by 64 (adding 0x3F and clearing the low six bits rounds up to one). */
     memset(gOptions.script, 0, 0x2100);
     p = gOptions.script;
     for (i = 0; i < n; i++) {

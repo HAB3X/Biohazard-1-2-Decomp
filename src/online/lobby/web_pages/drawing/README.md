@@ -102,8 +102,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `TransReset` | Empties the list of draw callbacks |
-| `TransSet` | Adds a draw callback to the list (up to 0x80) unless it is there already |
+| `TransReset` | TransReset: empties the list of things the lobby's web page viewer draws each frame (room for 128 drawing functions) |
+| `TransSet` | TransSet: adds a drawing function to that list, unless it is already on it or the list is full (128) |
 
 ### [one_line_of_text.c](one_line_of_text.c)
 
@@ -123,11 +123,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsBgImgTrans` | Draws layer 0, the page's background picture |
-| `DlgBackImg_Create` | Makes the object that shows the page's background picture (mode 1) |
-| `BsPageObjTrans` | Draws layer 1, the page's objects |
-| `DlgPage_Create` | Makes the object that draws the page itself (mode 1) |
-| `DlgPage_Update` | Keeps the page's drawing object shown, or closes it when the browser asks for it to go |
+| `BsBgImgTrans` | BsBgImgTrans: draws the back layer of the lobby's web page viewer: the page's background picture |
+| `DlgBackImg_Create` | DlgBackImg_Create: makes the piece that shows a web page's background picture |
+| `BsPageObjTrans` | BsPageObjTrans: draws the second layer: the things on the page (text, pictures, links) |
+| `DlgPage_Create` | DlgPage_Create: makes the piece that draws the page itself |
+| `DlgPage_Update` | DlgPage_Update: each frame, keeps the page's piece shown, or closes it (state 0x63) when the viewer has asked for the page to go |
 
 ### [page_objects_and_small_menu.c](page_objects_and_small_menu.c)
 
@@ -140,14 +140,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MoveAndTransSet` | Each frame: sets the background colour (the page's own, or black while a dialog or fade has the screen) and queues the browser's draw layers in order: ... |
+| `MoveAndTransSet` | MoveAndTransSet: decides what the lobby's web page viewer draws this frame, and in which order |
 
 ### [rectangles_and_sprites.c](rectangles_and_sprites.c)
 
 | Function | What it does |
 |---|---|
-| `Prim_DrawRect` | Fills the rectangle from x0, y0 to x1, y1 |
-| `Prim_DrawSprite` | Draws a part of texture tex (u0, v0 to u1, v1) in the rectangle x0, y0 to x1, y1 |
+| `Prim_DrawRect` | Prim_DrawRect: fills a rectangle on the lobby's web page with one colour (a table cell's background, a rule) |
+| `Prim_DrawSprite` | Prim_DrawSprite: draws a picture, or a part of one, on the lobby's web page |
 
 ### [shapes.c](shapes.c)
 
@@ -175,8 +175,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Browser_InitTextColors` | Sets up the page's text colour table, starting with white |
-| `Browser_ColorSlot` | The browser's text colour as a palette slot: finds the one already made for color (0 means 1) and flag, else makes one in a free slot (2 to 15); 1 if none is ... |
+| `Browser_InitTextColors` | Browser_InitTextColors: sets up the colours of a lobby web page's text |
+| `Browser_ColorSlot` | Browser_ColorSlot: finds the font colour set for a colour a web page asks for, making one if needed |
 
 ### [windows_and_scroll_bars.c](windows_and_scroll_bars.c)
 
@@ -206,6 +206,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_AllocObjs` | Empties the page's texture list and takes up to 500 work objects for the page's items |
+| `Page_AllocObjs` | Page_AllocObjs: gets a blank page ready in the lobby's web page viewer |
 
 Made by `tools/signs.py`.

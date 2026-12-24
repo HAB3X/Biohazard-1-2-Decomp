@@ -2,15 +2,19 @@
 /* From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_by89.c.
    The functions below compile to the same bytes as Outbreak's. MH1's names stay in the code; the game's
-   symbol lists give the asm the same names. Everything else of MH1's file is a declaration here. */
+   symbol lists give the asm the same names. Everything else of MH1's file is a declaration here.
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 #include "capcom/lobby_s.h"
 #include "capcom/lbsys_g.h"
 
 
 /* Lb_shop_init: lobby code from Monster Hunter, shop set up.
-   Clears lbShop (Monster Hunter's name: the lobby shop's work; Outbreak keeps the match's four players there,
-   aq_shop.h).
-   File 1 JP/US only. */
+   Wipes the record of the four players of an online game before a new game is set up. The name is
+   Monster Hunter's, where this memory (lbShop) belongs to the lobby's shop; Outbreak keeps the game's four players
+   there (aq_shop.h).
+   Games: File 1 JP/US only.
+   Versions: Japanese. */
 // src: MH1 0x00536710
 void Lb_shop_init(void) {
     memset(&lbShop, 0, LBSHOP_SIZE);

@@ -130,17 +130,30 @@ void clear_one_room_sound_work_record(void *p) {
     memset(p, 0, sizeof(RoomSound));
 }
 
-/* Leaving the room: the sounds that don't loop play their end, then all are cleared.
-   File 1 only. */
+/* RoomSounds_EndAndClear: finishes the room's own sounds when the player leaves the room.
+
+   What the player hears: a room can have up to four sounds of its own going (a machine, a fire, an alarm). Leaving
+   the room, each sound that was not a loop gets its ending played at the place it came from; then all four are
+   forgotten, so the next room starts silent.
+   When the game runs it: as a room is left.
+   In: nothing. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomSounds_EndAndClear(void) {
-    f32 pos[4];
+    f32 pos[4];     /* where a moving sound source is right now */
     s32 i;
     RoomSound *s;
     s32 k;
 
     for (i = 0; i < 4; i++) {
         s = &gRoomSounds[i];
+        /* Only sounds that are going and are not loops have an ending to play. */
         if (s->active != 0 && s->loop == 0) {
+            /* Ask for the ending (sound number unk2 + 1 of sound bank 2), heard from where the sound is. Kind 0 is
+               a sound with a fixed place: the place in its definition if it has one, else its own. Kind 2 is tied
+               to a thing that can move: use where that thing is now, or no place if it cannot be found. Other
+               kinds have no ending. */
             k = s->kind;
             if (k == 0) {
                 if (s->def != NULL) {
@@ -157,6 +170,7 @@ void RoomSounds_EndAndClear(void) {
             }
         }
     }
+    /* Forget all four. */
     memset(gRoomSounds, 0, sizeof(gRoomSounds));
 }
 

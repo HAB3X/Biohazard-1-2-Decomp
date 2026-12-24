@@ -1016,13 +1016,24 @@ void CollectionPreview_Setup(void) {
     register_unique_render_callback_up(CollectionPreview_Draw);
 }
 
-/* Hands the picked entry back to the list screen (the shop list shows it again), removes the preview's two draw
-   callbacks and clears the palette entry.
-   File 2 only. */
+/* CollectionPreview_Leave: closes the preview and goes back to the list it was opened from.
+
+   What the player sees: in the Collection (the gallery of unlocked extras), the 3D preview of an entry goes away
+   and the list is back, with the cursor on the entry that was last previewed.
+   When the game runs it: once, when the player leaves the preview.
+   In: w, not used. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPreview_Leave(void *w) {
+    /* Put the list's cursor on the entry the preview ended on (the player may have stepped to another entry). */
     gShopWork->sel = gCollectionWork->sel;
+    /* The list shows 16 rows a page. Dividing by 16 drops the remainder, so this is the first row of the page the
+       entry is on: 37 gives 32. */
     gShopWork->top = gShopWork->sel / 16 * 16;
     Shop_ReadPickedEntry(gShopWork);
+    /* Stop drawing the preview, free its 3D models, put the background colour back, and reset the preview's step
+       for next time. */
     unregister_render_callback(Viewer_DrawCharacters);
     unregister_render_callback(CollectionPreview_Draw);
     Collection_FreeModels(1);
@@ -1030,16 +1041,27 @@ void CollectionPreview_Leave(void *w) {
     gCollectionWork->step = 0;
 }
 
-/* Takes the picked entry's parts (four bytes each, at most 8) into the menu; returns how many.
-   File 2 only. */
+/* CollectionPreview_LoadItems: notes which 3D models the picked Collection entry is made of.
+
+   What the player sees: nothing yet. A Collection entry can show up to 8 models together (the preview loads them
+   one at a time afterwards). The entry's row in the table gives four numbers for each model; this copies them into
+   the preview's notes, one list per number (unkAC, unkB4, unkBC, unkC4; what each number is has not been worked
+   out, so the lists keep their address names).
+   When the game runs it: when the preview opens and each time the player steps to another entry.
+   In: nothing (it reads the entry under the cursor, gCollectionWork->sel).
+   Out: how many models the entry has; 0 for an entry with nothing to show.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 CollectionPreview_LoadItems(void) {
-    CollectionEntry *e;
-    u8 *p;
+    CollectionEntry *e;     /* the picked entry's row */
+    u8 *p;                  /* walks the row's numbers, four at a time */
     s32 i;
     s32 n;
 
     e = gCollectionWork->unk2248;
     e += gCollectionWork->sel;
+    /* Empty all 8 places first (0xFF is "no model"). */
     for (i = 0; i < 8; i++) {
         gCollectionWork->unkAC[i] = 0xFF;
         gCollectionWork->unkB4[i] = 0;
@@ -1047,6 +1069,7 @@ s32 CollectionPreview_LoadItems(void) {
         gCollectionWork->unkC4[i] = 0;
     }
     gCollectionWork->unkA8 = 0xFF;
+    /* Copy the four numbers of each of the entry's models. */
     p = e->items;
     n = e->n;
     for (i = 0; i < n; i++, p += 4) {
@@ -1055,6 +1078,7 @@ s32 CollectionPreview_LoadItems(void) {
         gCollectionWork->unkBC[i] = p[2];
         gCollectionWork->unkC4[i] = p[3];
     }
+    /* If there is anything to show: keep the count and start the one-at-a-time loading from the first model. */
     if (n != 0) {
         gCollectionWork->unk3E = n;
         gCollectionWork->unk3F = 0;

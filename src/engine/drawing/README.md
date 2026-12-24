@@ -12,15 +12,15 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flPS2VramFullClear` | Clears all of GS memory (16 strips of 1024x64 32-bit pixels) from a zeroed 256 KiB block |
-| `flPS2DmaAddEndTag` | Starts a DMA packet: an "end" tag for qwc quadwords (with an interrupt when irq is 1) |
+| `flPS2VramFullClear` | Wipes all of the graphics chip's memory to black, so nothing left over can flash up |
+| `flPS2DmaAddEndTag` | Starts a list of drawing commands by writing its heading (a "DMA tag") |
 
 ### [dma_packets.c](dma_packets.c)
 
 | Function | What it does |
 |---|---|
-| `flPS2DmaAddRefTag` | Writes a REF tag at tag: qwc quadwords are sent from addr, then the chain goes on after the tag |
-| `flPS2DmaAddRefeTag` | Writes a REFE tag at tag: qwc quadwords are sent from addr and the chain ends |
+| `flPS2DmaAddRefTag` | flPS2DmaAddRefTag: writes a heading that says "send this many 16-byte units from that address, then carry on with what comes after this heading". In: tag, ... |
+| `flPS2DmaAddRefeTag` | flPS2DmaAddRefeTag: the same as flPS2DmaAddRefTag, but the chain ends after this piece |
 
 ### [dmaq.c](dmaq.c)
 
@@ -80,9 +80,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flPS2CheckUV` | Keeps u and v inside texture t |
-| `flPS2ConvScreenY` | Converts a screen y coordinate to the display's line, halving it for interlaced fields |
-| `flPS2ConvScreenFY` | Converts a floating-point screen y coordinate to the display's line, halving it for interlaced fields |
+| `flPS2CheckUV` | flPS2CheckUV: keeps a position inside a picture |
+| `flPS2ConvScreenY` | flPS2ConvScreenY: turns a height on the screen into the line the graphics chip uses |
+| `flPS2ConvScreenFY` | flPS2ConvScreenFY: the same as flPS2ConvScreenY for a height with a decimal point |
 
 ### [flps2dma.c](flps2dma.c)
 
@@ -94,7 +94,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flPS2MakeClipViewport` | Builds the clip viewport matrix flPS2VIEWPORT for a viewport of dwWidth by dwHeight pixels and depths dvMinz to dvMaxz: the half sizes (the height flipped) and ... |
+| `flPS2MakeClipViewport` | Works out the numbers that turn a 3D point into a place on the screen |
 
 ### [flps2render_f1.c](flps2render_f1.c)
 
@@ -102,7 +102,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Gs_InitRenderState` | Sets the GS drawing state to its start values (alpha, test, depth buffer, scissor, fog colour and texture filter for context 2), the frame's texture scale (the ... |
+| `Gs_InitRenderState` | Puts the drawing settings back to their starting values |
 
 ### [flps2render_f2.c](flps2render_f2.c)
 
@@ -110,7 +110,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Gs_InitRenderState` | Sets the GS drawing state to its start values (alpha, test, depth buffer, scissor, fog colour and texture filter for context 2), the frame's texture scale (the ... |
+| `Gs_InitRenderState` | Puts the drawing settings back to their starting values |
 
 ### [gfxstate.c](gfxstate.c)
 
@@ -220,17 +220,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Logo_Draw` | Draws boot logo 1, 2 or 3 over the screen |
-| `Loading_DrawPictureThrice` | The "now loading" picture (texture 0, a 256x128 sprite at 368,320) drawn for 3 frames |
-| `Loading_DrawPicture` | Draws the "now loading" picture (texture 0) into the frame being built |
+| `Logo_Draw` | Logo_Draw: draws one of the three start-up pictures over the whole screen (the notices shown when the console is switched on) |
+| `Loading_DrawPictureThrice` | Loading_DrawPictureThrice: shows the small "Now Loading" picture in the bottom right corner (256 by 128 dots at 368, 320) and keeps it there for three frames, ... |
+| `Loading_DrawPicture` | Loading_DrawPicture: draws the "Now Loading" picture into the frame being built, once |
 
 ### [ordering_table.c](ordering_table.c)
 
 | Function | What it does |
 |---|---|
-| `plplInit` | Chains count buckets in order, with no items in them; the last link is 0 |
-| `plplAdd` | Links an item in right after a bucket, before the items already there |
-| `plplNext` | Moves the cursor \*list on to the next item, past the empty buckets, and returns it; 0 at the end of the chain |
+| `plplInit` | plplInit: makes an empty row of buckets, each pointing to the next; the last points to nothing (0) |
+| `plplAdd` | plplAdd: puts a thing to draw into a bucket, in front of what is already there |
+| `plplNext` | plplNext: steps along the chain to the next thing to draw, passing over empty buckets |
 
 ### [pool.c](pool.c)
 

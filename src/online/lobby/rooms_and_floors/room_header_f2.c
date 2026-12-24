@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > room_header_f2.c */
 /* NETWK.BIN, File 2: the room header widget (File 1's draw_header_label in the shared
-   online_front_end_small.c draws one text, without the player's own line). */
+   online_front_end_small.c draws one text, without the player's own line).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -9,10 +11,17 @@
 
 s32 PlazaTable_GetEntryBar(s32);
 
-/* The room header's task: takes its header number from the header table (0 ends it), then draws each frame what
-   the number's top bits ask: 0x8000 the room's text and a line for the chosen class's record (and a second line
-   when the record has one), 0x4000 one line from the header text table.
-   File 2 only. */
+/* draw_header_label: draws the heading at the top of a lobby screen.
+
+   What the player sees: the screen's title in large letters; on a room's screen also a line naming the area the
+   player chose and, for some areas, a line with a count. When the game runs it: once a frame while the heading is
+   up. In: w, the heading (one of the lobby's "widgets", things it runs every frame). Step 0 (first frame) looks up
+   which heading this is in a table; 0 there ends the heading at once. Step 1 draws it each frame: when the heading's
+   number has bit 0x8000 set, the room's text and the area lines; when it has bit 0x4000, one title from the table of
+   titles. Step 2 ends the heading.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's draw_header_label (online_front_end_small.c) draws one text only. */
 void draw_header_label(NetWidget *w) {
     char buf[128];
     u16 id;

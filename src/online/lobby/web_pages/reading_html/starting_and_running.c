@@ -3,7 +3,9 @@
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z41.c.
-   The names are those projects'. */
+   The names are those projects'.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #include "lobby_web_pages_reading_html_decls.h"
@@ -15,8 +17,10 @@ extern char *ParseArg;              /* the page's HTML */
 #define T0_COUNT (*(volatile u32 *)0x10000000) /* EE timer 0 */
 
 /* BsParseStart: lobby web browser, parse start.
-   Starts reading a page's HTML, unless one is being read.
-   File 1 JP/US + File 2 only. */
+   Starts reading a web page for the lobby's viewer, unless one is already being read. In: page, the
+   page's text.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005D93C0
 void BsParseStart(char *page) {
     if (ParseReq == 0) {
@@ -27,10 +31,15 @@ void BsParseStart(char *page) {
     }
 }
 
-/* Runs the HTML parser on the page being loaded for up to 0x40 ticks of EE timer 0, then reports the load's state: 0 or
-   1 while it goes on, 2 when done; NULL when no page is being parsed. (The case for 3 is never reached: Html_Parse does
-   not return it.) MH1's BsParseCheck is the same code.
-   File 1 JP/US + File 2 only. */
+/* run_html_parser_slice: reads a little more of the web page being loaded, without holding the game up.
+
+   Reading a whole page takes longer than one frame, so each call reads for a short time only (up to 0x40 ticks of
+   one of the console's timers) and stops. In: inFrame, passed on to the reader. Out: nothing (NULL) when no page is
+   being read; otherwise the address of the state: 0 or 1 still reading, 2 finished. (3 is also handled but the
+   reader never gives it.)
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005D9410
 s16 *run_html_parser_slice(u8 inFrame) {
     s32 result;

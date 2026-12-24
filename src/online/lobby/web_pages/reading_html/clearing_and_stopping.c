@@ -2,7 +2,9 @@
 /* NETWK.BIN: clears what the HTML parser was asked to do and what it found, and stops it.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ar.c. */
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ar.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/lobby_f.h"
 #include "netwk_ver.h"
 #include "common.h"
@@ -11,8 +13,10 @@
 #include "clearing_and_stopping_decls.h"
 
 /* BsParseInitialize: lobby web browser, parse initialize.
-   Clears the parser's request and results.
-   File 1 JP/US + File 2 only. */
+   Gets the web page reader ready for a new page. The lobby's screens are small web pages; the
+   reader works through a page a little each frame. This clears what it was asked to do and what it found last time.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005D93A0
 void BsParseInitialize(void) {
     ParseReq = 0;
@@ -20,8 +24,10 @@ void BsParseInitialize(void) {
 }
 
 /* BsParseCancel: lobby web browser, parse cancel.
-   Stops the reading of the page.
-   File 1 JP/US + File 2 only. */
+   Stops the web page reader part-way through a page (the player left the page before it finished
+   loading).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void BsParseCancel(void) {
     ParseReq = 0;
 }

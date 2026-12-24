@@ -4,7 +4,9 @@
    The browser draws in layers, back to front: the page's background picture, the page's objects, the scroll bars and
    the title bar, the tool menu, the soft keyboard, then the dialog box and the pointer. MoveAndTransSet (Capcom's name:
    "move the work, set the transfer") is called once a frame by the steps that show the page; it queues the layers that
-   apply, each as a transfer task (TransSet) after BsWorkMove has chosen its layer. */
+   apply, each as a transfer task (TransSet) after BsWorkMove has chosen its layer.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "capcom/browser.h"
@@ -22,12 +24,16 @@
 #define LAYER_DIALOG 6
 #define LAYER_POINTER 8
 
-/* Each frame: sets the background colour (the page's own, or black while a dialog or fade has the screen) and
-   queues the browser's draw layers in order: background, page objects, scroll bars and title, tool menu, soft keyboard,
-   then the dialog box and the pointer. Only the dialog is queued while the browser was started with a mode, the page
-   is not yet in and the screen is not fading out; only the dialog and the pointer while an end dialog is up (endReason
-   above 0); only the dialog while firstPage is set.
-   File 1 JP/US + File 2 only. */
+/* MoveAndTransSet: decides what the lobby's web page viewer draws this frame, and in which order.
+
+   The viewer is drawn in layers from back to front: the page's background, the things on the page, the scroll bars
+   and title bar, the tool menu, the on-screen keyboard, then any message box and the pointer. Most frames all are
+   drawn. Only the message box is drawn while the first page is still loading; only the box and the pointer while a
+   closing message is up. It also sets the background colour: the page's own, or black while a box or a fade has the
+   screen. (The name is Capcom's: "move the work, set the transfer".)
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void MoveAndTransSet(void) {
     s32 busy = gBrowserState->initMode;
 

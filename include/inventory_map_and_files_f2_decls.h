@@ -47,13 +47,6 @@ extern s32 D_0076A718[];
 extern u8 *D_0023BFD0;
 s32 f2_func_006B5440(void);
 s32 func_006B5E40(u8 *map);
-extern s32 D_00767128[];
-extern s32 D_00767114[];
-extern s32 D_0076711C[];
-extern s32 D_00767120[];
-extern s32 D_00767124[];
-extern s32 D_0076712C[];
-extern s32 D_00767154[];
 extern s32 D_0076A6EC[];
 
 #endif

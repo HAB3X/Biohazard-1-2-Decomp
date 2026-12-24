@@ -1,7 +1,9 @@
 /* BOTH GAMES | online > connection > cpinet_sleep.c */
 /* CpInet: puts the calling thread to sleep for a number of ticks, woken by an alarm.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet22.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet22.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "system.h"
 #include "dnas2.h"
@@ -11,8 +13,11 @@ void interrupt_wakeup_thread_or_defer_current_thread_candidate(int thread);
 
 
 
-/* The alarm handler: wakes the thread whose id arg points to.
-   Both games. */
+/* al_cbfunc: the alarm that ends a wait started by CpInetDelayThread, below. The console calls it when the time is
+   up; it wakes the sleeping job and switches interrupts back on. In: alarm and ticks, the alarm's number and time
+   (not used); arg, where the sleeping job's number is kept.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002378D0
 void al_cbfunc(int alarm, unsigned short ticks, int *arg) {
     interrupt_wakeup_thread_or_defer_current_thread_candidate(*arg);
@@ -20,8 +25,12 @@ void al_cbfunc(int alarm, unsigned short ticks, int *arg) {
 }
 
 /* CpInetDelayThread: network layer, delay thread.
-   Sleeps for ms ticks of the alarm clock; al_cbfunc wakes the thread.
-   Both games. */
+   Makes the network code wait for a short time without holding the rest of the game up. The game
+   runs several jobs side by side ("threads"). This sets an alarm, puts the calling job to sleep until the alarm
+   wakes it, and clears any wake-up call left over. In: ms, how long, in the alarm clock's ticks (lines the TV
+   draws), 65,535 at most.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00237900
 void CpInetDelayThread(int ms) {
     int id;

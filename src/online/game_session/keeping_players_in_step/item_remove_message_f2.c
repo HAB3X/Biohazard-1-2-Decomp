@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | online > game session > keeping players in step > item_remove_message_f2.c */
-/* GAME.BIN, File 2: the network messages of the actors, both ways, and a few effect jobs. */
+/* GAME.BIN, File 2: the network messages of the actors, both ways, and a few effect jobs.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -19,9 +21,11 @@ typedef struct {
 } ItemJob;
 void Job_Clear(void *j);
 
-/* Removes the item the job names from its player's inventory, raises the flag the job's first value names, then ends
-   the job.
-   File 2 only. */
+/* func_006E71D0: a small job that takes an item away from a player and marks an event as having happened (for
+   example, a key used on a door: the key goes and the door counts as unlocked). In: job, the job's notes: which
+   player, which item, and the number of the event flag to set. The job then ends. The name is its address.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006E71D0(ItemJob *job) {
     u32 id;
 

@@ -1,15 +1,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > secure web > lb_t.c */
 /* NETHTTP.BIN: the size of the CA certificate built into the overlay.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_t.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_t.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 /* the donor's name for it */
 #define CA_size_list D_0023B8F8
 
 extern int CA_size_list[2];
 
-/* Returns the first entry of the CA size list.
-   File 1 JP/US + File 2 only. */
+/* get_CA_size: gives the size of the security certificate built into the game. Secure web pages (https) are checked
+   against it. Out: the size in bytes, the first entry of the list CA_size_list.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x005D9530
 int get_CA_size(void) {
     int i = 0;

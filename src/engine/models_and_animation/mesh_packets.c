@@ -1005,9 +1005,24 @@ void flPS2RetouchMaterialTexData(s32 count, u32 kind, u32 pkt, s32 *tex) {
 }
 
 // src: MH1 0x0016D0A0
-/* Writes one texture's GS registers into a material block, or zeros when it has none.
-   Both games. */
+/* flPS2SetMaterialData_sub: fills in the picture settings of one surface of a 3D model.
+
+   What it is for. A model's surface (a "material") is drawn with a picture (a "texture") stretched over it. Before
+   the surface is drawn, the graphics chip (the "GS") must be told which picture to use and how. That is six
+   settings; each is a pair: the value (data) and the number of the chip's setting it goes to (addr). This writes
+   the six pairs into the surface's ready-made block of drawing commands, so drawing it later costs nothing extra.
+   When the game runs it: when a model's surfaces are set up, once for each surface with one picture.
+   In: tex, the picture (0: the surface has none); then the six places to write to. The six settings: texa, how
+   see-through the picture's dots are; tex1, how it is smoothed; tex0, where the picture is in video memory and its
+   size; clamp, whether it repeats or stops at its edges; mip1 and mip2, where its smaller copies for far-away
+   drawing are.
+   Out: nothing; the six pairs are written.
+
+   Games: Both games.
+   Versions: Japanese. */
 void flPS2SetMaterialData_sub(s32 tex, GsReg *texa, GsReg *tex1, GsReg *tex0, GsReg *clamp, GsReg *mip1, GsReg *mip2) {
+    /* With a picture: work out the six values from it and label each with its setting's number. The "_1" in the
+       names is the first of the chip's two sets of settings. Without one: the same labels with every value 0. */
     if (tex != 0) {
         Gs_BuildTexRegisters(tex, &texa->data, &tex1->data, &tex0->data, &clamp->data, &mip1->data, &mip2->data,
                                 flSystemRenderOperation);
@@ -1034,14 +1049,27 @@ void flPS2SetMaterialData_sub(s32 tex, GsReg *texa, GsReg *tex1, GsReg *tex0, Gs
 }
 
 // src: MH1 0x0016D190
-/* Writes the GS registers of two textures into a material block: the first for drawing context 1, the second for
-   context 2.
-   @bug: with a second texture, its mipmap addresses go to context 1's registers (0x34, 0x36) instead of context 2's
-   (0x35, 0x37), so they replace the first texture's.
-   Both games. */
+/* flPS2SetMaterialData_sub_mult: the same as flPS2SetMaterialData_sub, above, for a surface with two pictures.
+
+   Some surfaces are drawn with two pictures, one over the other (say, a wall and the dirt on it). The graphics chip
+   keeps two sets of picture settings; the first picture's go to set 1 and the second's to set 2.
+   When the game runs it: when a model's surfaces are set up, once for each surface with two pictures.
+   In: tex and its six places (as in flPS2SetMaterialData_sub); then tex2, the second picture, and its five places
+   (names ending in b). The see-through setting, texa, has one place for both: the second picture's value replaces
+   the first's.
+   Out: nothing; the pairs are written.
+
+   @bug: when there is a second picture, the places of its smaller copies are labelled for set 1 (GS_MIPTBP1_1,
+   GS_MIPTBP2_1) and not set 2 (GS_MIPTBP1_2, GS_MIPTBP2_2), so they replace the first picture's. The "no second
+   picture" lines below use the right labels. What the player could see: a two-picture surface far from the camera
+   could show the wrong small copy. This is Capcom's mistake, kept so the code rebuilds the same.
+
+   Games: Both games.
+   Versions: Japanese. */
 void flPS2SetMaterialData_sub_mult(s32 tex, GsReg *texa, GsReg *tex1, GsReg *tex0, GsReg *clamp, GsReg *mip1,
                                    GsReg *mip2, s32 tex2, GsReg *tex1b, GsReg *tex0b, GsReg *clampb, GsReg *mip1b,
                                    GsReg *mip2b) {
+    /* The first picture, for set 1: its six values, or zeros when there is none. */
     if (tex != 0) {
         Gs_BuildTexRegisters(tex, &texa->data, &tex1->data, &tex0->data, &clamp->data, &mip1->data, &mip2->data,
                                 flSystemRenderOperation);
@@ -1065,6 +1093,7 @@ void flPS2SetMaterialData_sub_mult(s32 tex, GsReg *texa, GsReg *tex1, GsReg *tex
         mip2->data = 0;
         mip2->addr = GS_MIPTBP2_1;
     }
+    /* The second picture, for set 2 (names ending "_2"), with the mislabelled pair described above. */
     if (tex2 != 0) {
         Gs_BuildTexRegisters(tex2, &texa->data, &tex1b->data, &tex0b->data, &clampb->data, &mip1b->data,
                                 &mip2b->data,

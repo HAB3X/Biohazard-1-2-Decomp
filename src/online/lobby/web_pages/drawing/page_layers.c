@@ -2,19 +2,24 @@
 /* NETWK.BIN: the page's two layers: the background picture, and the page's objects.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
-   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ak.c. */
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_ak.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/browser.h"
 #include "capcom/html.h"
 #include "netwk_browser.h"
 
-/* Draws layer 0, the page's background picture.
-   File 1 JP/US + File 2 only. */
+/* BsBgImgTrans: draws the back layer of the lobby's web page viewer: the page's background picture.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void BsBgImgTrans(void) {
     PageObj_DrawLayer(0);
 }
 
-/* Makes the object that shows the page's background picture (mode 1).
-   File 1 JP/US + File 2 only. */
+/* DlgBackImg_Create: makes the piece that shows a web page's background picture. In: mode; only 1 does anything. The
+   piece starts visible, at the page's corner, with its own update and draw functions.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void DlgBackImg_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -45,14 +50,16 @@ void DlgBackImg_Create(s32 mode) {
     }
 }
 
-/* Draws layer 1, the page's objects.
-   File 1 JP/US + File 2 only. */
+/* BsPageObjTrans: draws the second layer: the things on the page (text, pictures, links).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void BsPageObjTrans(void) {
     PageObj_DrawLayer(1);
 }
 
-/* Makes the object that draws the page itself (mode 1).
-   File 1 JP/US + File 2 only. */
+/* DlgPage_Create: makes the piece that draws the page itself. In: mode; only 1 does anything.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void DlgPage_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -82,8 +89,10 @@ void DlgPage_Create(s32 mode) {
     }
 }
 
-/* Keeps the page's drawing object shown, or closes it when the browser asks for it to go.
-   File 1 JP/US + File 2 only. */
+/* DlgPage_Update: each frame, keeps the page's piece shown, or closes it (state 0x63) when the viewer has asked for
+   the page to go. In: obj, the piece.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void DlgPage_Update(BrowserObj *obj) {
     switch (gBrowserWork->dlgPageState) {
     case BDLG_PAGE_SHOWN:

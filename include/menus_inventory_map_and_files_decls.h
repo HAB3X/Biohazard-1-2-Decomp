@@ -27,7 +27,6 @@ extern char D_0070DDB0[];
 extern u8 D_00720790[];
 extern u8 D_00720890[];
 extern s32 gImagePacketBase[];
-extern s32 D_00720B44[];
 extern u8 gItemSelecting[];
 extern u8 *gItemCellA[];
 extern s32 D_00723EB4[];
@@ -143,9 +142,6 @@ extern char D_0070DDD0[]; /* a format with one %s */
 extern char D_0070DDE8[];
 extern char D_007204E0[];
 extern u8 D_007205E0[];
-extern s32 D_00720B04[];
-extern s32 D_00720B08[];
-extern s32 D_00720B18[];
 extern u8 gItemPagePart[];
 extern u8 D_00720BF0[];
 extern u8 D_00723D28[];

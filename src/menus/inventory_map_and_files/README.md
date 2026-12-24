@@ -12,8 +12,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `get_file_icon_row` | The pixel row y of the file icon's picture |
-| `append_file_icon_sprite` | Appends the packets that upload file icon row y and draw it, and marks the icon ready |
+| `get_file_icon_row` | get_file_icon_row: finds where one of the files page's pictures starts in memory |
+| `append_file_icon_sprite` | append_file_icon_sprite: adds the drawing commands for one of the files page's pictures to this frame's list, and marks that there is something to send |
 
 ### [file_reader_page_f1.c](file_reader_page_f1.c)
 
@@ -60,7 +60,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `reset_ui_state_for_previous_subpage` | In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (gMenu) |
 | `func_006AC490` | Whether a menu page is open: never while gGame.unk63 is 0, and the page with state 2 only when gGame.unk1E is set |
 | `Menu_IsOptionsPageOpen` | Whether the options screen is the open menu page |
-| `hide_virus_meter` | Hides the virus meter: unregisters its draw callback and clears its two state flags |
+| `hide_virus_meter` | hide_virus_meter: takes the virus meter off the screen |
 | `update_virus_meter` | Each frame: shows the virus meter when the virus percent reaches 95 or one of the marks of D_006FFCB0 (when nothing holds the virus back), and hides it again ... |
 | `close_status_menu` | Closes the open item menu page: frees the picked-up item, clears the screen flag and resets the shared menu state |
 | `get_item_cell_text` | fill_item_cell_text into D_007205E0; returns that buffer's part at 0x54 |
@@ -88,7 +88,7 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 | `bounce_spark_in_box` | Keeps spark i of the files background inside its box, x 522 to 580 and y 334 to 392: a spark that reaches an edge is put back on it and turns round on that axis |
 | `MapData_SaveSnapshot` | Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped at 0x5C0 bytes |
 | `MapData_LoadSnapshot` | Copies three blocks of inventory menu data from a record into their work areas |
-| `set_window_text_en` | Puts the message text into the speaker line |
+| `set_window_text_en` | set_window_text_en: puts a short text into a message window's name line |
 | `run_item_confirm_screen_a` | Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on cancel and 1 otherwise |
 | `run_item_confirm_screen_b` | Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on cancel and 1 otherwise |
 | `run_room_item_take_request` | Steps of the item pickup choice that goes through the server: step 0 records the item and sends the request, then waits up to 600 or 1200 frames; step 1 waits ... |
@@ -136,7 +136,7 @@ Drafts that do not match the game yet: `func_006AAE20`.
 
 | Function | What it does |
 |---|---|
-| `MenuPage_SetShown` | Marks the menu page as shown (1, when its draw hook is registered) or gone (0, when the menu closes) in gMapScreen[0]; it stays 0 when the item icon buffer ... |
+| `MenuPage_SetShown` | Marks the menu page as shown (1, when its draw hook is registered) or gone (0, when the menu closes) in gMapScreen.shown; it stays 0 when the item icon buffer ... |
 | `find_npc_floor` | Looks up the floor that shows the NPC's room at its height |
 | `find_next_map_view` | Returns the index of the next map view that is set and differs from the current one, or -1 |
 | `write_background_scroll_uv` | Writes the scrolling texture coordinates of the item message background |
@@ -154,7 +154,7 @@ Drafts that do not match the game yet: `func_006AAE20`.
 | `is_countable_item` | Whether a content id is one of the numeric ones the detail view takes (ranges and singles) |
 | `draw_item_message` | Draws the inventory screen's temporary message and clears it when its time runs out |
 | `draw_menu_page_five` | Draws the interface's sprites and solid rectangles from a table and sets the render mode for what follows |
-| `draw_item_file_pages` | Draws the inventory page the screen is on and its border rectangles |
+| `draw_item_file_pages` | draw_item_file_pages: draws whichever page of the in-game menu is showing |
 | `unregister_menu_draw` | Removes the interface page's draw callback when it is registered and clears the flag |
 | `remove_first_position_record_id` | Removes the first position record with the given id from the list of 64 and shifts the rest up |
 
@@ -255,7 +255,7 @@ Drafts that do not match the game yet: `store_position_record`.
 
 | Function | What it does |
 |---|---|
-| `queue_menu_background` | Scrolls and draws the item-message or file-screen background packet, submits it to VIF1, and flips its buffer |
+| `queue_menu_background` | queue_menu_background: draws the moving backdrop behind the in-game menu |
 
 ### [item_notice_f1.c](item_notice_f1.c)
 
@@ -283,7 +283,7 @@ Drafts that do not match the game yet: `store_position_record`.
 
 | Function | What it does |
 |---|---|
-| `update_item_prompt` | The item pickup prompt |
+| `update_item_prompt` | update_item_prompt: the question "pick this item up?" that comes up when the player's bag is open on an item lying in the room |
 
 ### [item_screen_f2.c](item_screen_f2.c)
 
@@ -344,7 +344,7 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 
 | Function | What it does |
 |---|---|
-| `draw_menu_page` | Draws the current item-window page once its four resources are loaded |
+| `draw_menu_page` | draw_menu_page: draws the in-game menu, once a frame while it is open |
 
 ### [item_window_page_f2.c](item_window_page_f2.c)
 
@@ -352,7 +352,7 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 
 | Function | What it does |
 |---|---|
-| `draw_menu_page` | Every frame while the menu is open: draws the backdrop (not on page 5), loads the four textures (resources 0x2600 to 0x2603) and, once all are there, draws the ... |
+| `draw_menu_page` | draw_menu_page: draws the in-game menu, once a frame while it is open |
 
 ### [map_doors_draw.c](map_doors_draw.c)
 
@@ -375,12 +375,12 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 
 | Function | What it does |
 |---|---|
-| `load_screen_data_packs` | Reads pit_comn.dat and the scenario's pit_s%03d.dat (packs of the item messages, documents, doors, map and load messages) into one buffer, indexes their ... |
+| `load_screen_data_packs` | load_screen_data_packs: loads what the in-game menu needs to show items, files and the map |
 | `select_loading_message_pack` | Chooses the pack entry stored in D_0023BFC8 (what reads it is not known) and clears a 0xE8-byte block and sets D_0023BFCC. Mode 0 reads the packs with ... |
 | `cycle_ui_subpage` | Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2: remembers the old page, resets the state of the page it leaves, ... |
 | `draw_item_icon_entry` | For an entry in use whose record names an icon (its byte 1 is not 0xFF): draws that icon with append_consecutive_item_icon_uploads, or with ... |
 | `setup_image_packet_buffers` | Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload the picture's colour tables, whose alpha ... |
-| `start_screen_data_load` | Starts loading the common item messages (mode 0) or the room's map (mode 1), marking the other as gone, unless it is loaded already; returns 1 if it started |
+| `start_screen_data_load` | start_screen_data_load: makes sure the right data is in memory for the menu page about to open |
 | `reload_map_if_loaded` | Reloads the map when a map definition is set: points the loader at the file buffer and runs it |
 
 Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image_packet_buffers`.
@@ -389,8 +389,8 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 
 | Function | What it does |
 |---|---|
-| `center_map_view_on_player` | Sets the view's scale from its map and centres it on our player |
-| `MapView_ProjectPlayer` | Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed |
+| `center_map_view_on_player` | center_map_view_on_player: opens the map with the player's own position in the middle of the screen |
+| `MapView_ProjectPlayer` | MapView_ProjectPlayer: works out where a player's marker goes on the map |
 
 ### [menu_border_f1.c](menu_border_f1.c)
 
@@ -398,8 +398,8 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 
 | Function | What it does |
 |---|---|
-| `draw_menu_border` | Draws four opaque black 16-pixel border rectangles (top, bottom, left, right) around the 640x448 screen |
-| `show_item_use_message` | After an item was given or used on the confirm screens: shows the chosen player's character name followed by inventory help text 0x13 (or 0x16 when mode is ... |
+| `draw_menu_border` | draw_menu_border: draws the black frame round the in-game menu: four solid black bars 16 dots thick along the top, bottom, left and right of the 640 by 448 ... |
+| `show_item_use_message` | show_item_use_message: after an item has been given to or used on someone, shows a line such as "&lt;name> ..." centred near the bottom of the screen |
 
 ### [menu_setup_and_item_actions.c](menu_setup_and_item_actions.c)
 
@@ -424,7 +424,7 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 
 | Function | What it does |
 |---|---|
-| `update_item_prompt` | The item pickup prompt |
+| `update_item_prompt` | update_item_prompt: the question "pick this item up?" that comes up when the player's bag is open on an item lying in the room |
 | `setup_item_preview_model` | Sets up the model slot that shows an item: its bone matrices, scale, tilt and turn from the item's properties |
 
 Drafts that do not match the game yet: `append_sprite_blend_state`, `append_sprite_texture_setup`, `append_sprite_geometry`, `write_dma_tag`, `append_background_sprite`.
@@ -435,8 +435,8 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 
 | Function | What it does |
 |---|---|
-| `get_open_file_page` | While a file is open on the item screen's page 2, returns the file's number (the screen state's byte 0x3077, in the high half) and the page being read (low ... |
-| `show_local_player_obtained_item_text` | Shows the "obtained &lt;item>" line, centred, when the item went to the local player |
+| `get_open_file_page` | get_open_file_page: says which file (document) the player is reading in the in-game menu, and which page of it |
+| `show_local_player_obtained_item_text` | show_local_player_obtained_item_text: puts the line "Obtained &lt;item>" on screen when this console's player gets an item |
 
 ### [player_status_bytes.c](player_status_bytes.c)
 
@@ -455,7 +455,7 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 
 | Function | What it does |
 |---|---|
-| `show_virus_meter` | Starts the stat notification for the local player or extends its time to 300 frames |
+| `show_virus_meter` | show_virus_meter: makes the virus meter pop up on screen for five seconds (0x12C, 300 frames) |
 
 ### [window_text_f2.c](window_text_f2.c)
 

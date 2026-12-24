@@ -1,7 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > work_objects_of_the_page.c */
 /* NETWK.BIN: the work objects for the items of the browser's page.
    Each item of a page (text, picture, link or form field) is a work object. Page_AllocObjs takes up to 500 of them
-   when a page is cleared and hides them until the parser fills them in. */
+   when a page is cleared and hides them until the parser fills them in.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -12,8 +14,15 @@
 /* match: Page_AllocObjs comes out at optimisation level 4 only. */
 #pragma optimization_level 4
 
-/* Empties the page's texture list and takes up to 500 work objects for the page's items.
-   File 1 JP/US + File 2 only. */
+/* Page_AllocObjs: gets a blank page ready in the lobby's web page viewer.
+
+   Everything on a page (a piece of text, a picture, a link, a box to type in) is one "work object". When a page is
+   cleared, this forgets the old page's pictures and takes up to 500 blank objects for the next page, each switched
+   off and hidden, with a do-nothing function (func_00560F80) for its update and its drawing, until the page reader
+   fills it in. It stops early if no more objects can be had.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void Page_AllocObjs(void) {
     u16 i;
 

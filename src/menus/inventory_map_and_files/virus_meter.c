@@ -1,5 +1,7 @@
 /* BOTH GAMES | menus > inventory map and files > virus_meter.c */
-/* Showing the virus meter. */
+/* Showing the virus meter.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "files_background.h"
@@ -18,8 +20,16 @@
 #include "menus_inventory_map_and_files_decls.h"
 #include "src/engine/memory_cards/save_work.h"
 
-/* Starts the stat notification for the local player or extends its time to 300 frames.
-   Both games. */
+/* show_virus_meter: makes the virus meter pop up on screen for five seconds (0x12C, 300 frames).
+
+   What the player sees: the meter showing how far the infection has gone, with a warning sound the first time (sound
+   9; not played if the character's status has bit 8 set). If the meter is already up, its five seconds start again.
+   It does not appear when the option unk10[2] is on, when the meter is switched off (unkBD), or while the in-game
+   menu is open. When the game runs it: from update_virus_meter (files_and_map.c), when the percentage reaches a
+   mark.
+
+   Games: Both games.
+   Versions: Japanese. */
 void show_virus_meter(void) {
     GameState *g = &gGame;
 

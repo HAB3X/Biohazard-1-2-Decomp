@@ -2,13 +2,22 @@
 /* NETWK.BIN: a message received from the lobby server: __cnetSub_RecvThreeData takes the code, category, sequence
  * number, size and result out of the header and runs the code's handler.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_net.c. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_net.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/lbnet.h"
 #include "capcom/lobby_net.h"
 #include "received_message_header_decls.h"
 
-/* Takes the code, category, sequence number, size and result out of the header received and runs the code's handler.
-   File 1 JP/US + File 2 only. */
+/* __cnetSub_RecvThreeData: reads the front part (the "header") of a message that has arrived from the lobby server,
+   and runs the function that deals with that kind of message.
+
+   The header says what the message is: its command number, its category, a running number that pairs an answer with
+   its question, the size of what follows, and a result. Two-byte numbers arrive high byte first, so each is put
+   together from its two bytes (the first shifted up by 8). The values are kept in the network notes (CnetSys_w).
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH2 0x00718AB0
 void __cnetSub_RecvThreeData(void) {
     u16 cmd;

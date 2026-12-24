@@ -12,10 +12,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `_my_tolower` | Puts the letters A to Z of p in lower case |
-| `Url_FindScheme` | The place in D_0023B5F8 of the scheme that url starts with, in any case; -1 for none of them |
-| `bs_url_cmp_list` | The place in list, which a null pointer ends, of the string that url starts with; -1 for none of them |
-| `BsUrlSchemeGet` | url's scheme: 1 to 6 in UrlSchemeList's order, 0 for a relative address |
+| `_my_tolower` | _my_tolower: changes the capital letters A to Z in a text to small letters |
+| `Url_FindScheme` | Url_FindScheme: finds which kind of address a web address is, from how it starts ("http:", "file:" and so on, in capitals or not) |
+| `bs_url_cmp_list` | bs_url_cmp_list: finds which text in a list a web address starts with |
+| `BsUrlSchemeGet` | Says which kind of address a web address is |
 
 ### [addresses.c](addresses.c)
 
@@ -42,10 +42,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Browser_PostLogin` | Posts the user ID (the one typed in the page's form when it differs from the account's) and the connection ID to the page's address |
-| `SetNextURL` | Makes url the page asked for |
-| `return_to_start_address` | After the first page failed, goes back to the start address: sends the ids again when it is the session's, else loads it again, and returns 2 |
-| `retry_page_load` | Reads the page's data again and returns 1 when that worked |
+| `Browser_PostLogin` | Browser_PostLogin: signs the player in to the game's online service through the lobby's web page viewer |
+| `SetNextURL` | SetNextURL: sets the address of the web page the viewer is to load next |
+| `return_to_start_address` | return_to_start_address: when the viewer's very first page failed to load, tries the starting address again |
+| `retry_page_load` | retry_page_load: tries once more to read the data of a page that failed |
 
 ### [browser_dialog_tables_f2.c](browser_dialog_tables_f2.c)
 
@@ -128,13 +128,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsMemRealloc` | Gives block p a new size (rounded up to 16 bytes, and 16 more when it already is): a new block with the old one's contents |
+| `BsMemRealloc` | BsMemRealloc: changes the size of a piece of memory the lobby's web page viewer is using |
 
 ### [setting_up_the_lists.c](setting_up_the_lists.c)
 
 | Function | What it does |
 |---|---|
-| `BrowserCache_Init` | Empties the browser's page, image, history and request lists and links their free nodes |
+| `BrowserCache_Init` | BrowserCache_Init: empties the lobby web page viewer's memory of pages when the viewer opens |
 
 ### [text_encodings.c](text_encodings.c)
 

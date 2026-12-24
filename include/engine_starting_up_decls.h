@@ -157,7 +157,7 @@ void Stream_StopChannel(s32 n);
 u16 take_material_slot(void);
 u8 * take_node_block(void);
 s32 test_any_room_owner_by_session_mode(s32 player);
-s32 test_scene_record_in_active_group(EnemySet *e);
+s32 EnemySet_IsInPlayersArea(EnemySet *e);
 void unpause_three_nonnull_stream_channels(void);
 void update_all_controllers(void);
 void zero_motion_stores_reset_id_map(void);
@@ -362,12 +362,12 @@ extern char kTexSuffix[];   /* ".TEX" */
 #ifdef VERSION_F2
 void D_00594220(Task *t);
 s32 func_001DBDC0(Task *t);
-extern s32 D_0021CC10[2][5];    /* two sprite descriptions */
+extern s32 gBootNoticeSprites[2][5];    /* two sprite descriptions */
 extern char D_002472C0[];
 extern char D_002472D0[];
 extern char D_00247470[];
 extern char D_002474A0[];
-extern s16 D_00313884[];
+extern s16 gBootNoticeScreen[];
 #endif
 
 extern AxisLine D_00216930[3];      /* the unit axes */

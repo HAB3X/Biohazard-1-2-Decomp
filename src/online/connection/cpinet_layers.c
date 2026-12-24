@@ -86,12 +86,20 @@ s16 CpInetDhcpInitialize(void) {
     return r;
 }
 
-/* Starts a DHCP request without waiting for the answer; the two values go straight to the AVE call.
-   Nothing in either game calls it.
-   Both games. */
+/* CpInetDhcpRequestNb: asks the network for an address for this console, without waiting for the answer.
+
+   Going online, a console needs an address on the network. With "DHCP" the network's router hands one out when
+   asked. "Nb" in the name is "non-blocking": the game carries on and looks for the answer later. "AVE" is the
+   network program on the console's second processor that does the asking.
+   Nothing in either game calls this; the games ask through another function.
+   In: two settings handed on unchanged; what each is has not been worked out (nothing calls it to show).
+   Out: the network program's answer; below 0 is a failure.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002366B0
-s16 CpInetDhcpRequestNb(s32 a, s32 b) {
-    return Ave_DhcpRequestNb(a, b);
+s16 CpInetDhcpRequestNb(s32 dhcpArg1, s32 dhcpArg2) {
+    return Ave_DhcpRequestNb(dhcpArg1, dhcpArg2);
 }
 
 /* CpInetDhcpGetGateway: network layer, automatic network address (DHCP) get gateway.

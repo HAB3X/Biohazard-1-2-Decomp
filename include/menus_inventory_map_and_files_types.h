@@ -55,18 +55,6 @@ typedef struct {
     s16 h;
 } UiSprite;
 
-/* The files screen state (gMapScreen): the icon texture's stride and pixels and the packet cursor. */
-typedef struct {
-    u8 pad0[0x9C];
-    s32 stride; /* 0x9C */
-    u8 padA0[4];
-    u8 *pixels; /* 0xA4 */
-    u8 padA8[0xC0 - 0xA8];
-    u32 *cursor; /* 0xC0 */
-    u8 padC4[0xD0 - 0xC4];
-    s32 ready; /* 0xD0 */
-} FileWin;
-
 /* One player's record (stride 0x10E0), seen at its flags word. */
 typedef struct {
     u32 flags;
@@ -177,25 +165,6 @@ typedef struct {
 } BgBlock;
 
 typedef struct {
-    s32 active;       /* 0x00 */
-    u8 pad04[0x1C];
-    u32 tagA[2];      /* 0x20 */
-    u32 *bufA[2];     /* 0x28 */
-    s32 sideA;        /* 0x30 */
-    u32 *curA;        /* 0x34 */
-    u8 pad38[0x10];
-    s32 pendingA;     /* 0x48 */
-    s32 prevPendingA; /* 0x4C */
-    u8 pad50[0x5C];
-    u32 tagB[2];      /* 0xAC */
-    u32 *bufB[2];     /* 0xB4 */
-    s32 sideB;        /* 0xBC */
-    u32 *curB;        /* 0xC0 */
-    u8 padC4[0xC];
-    s32 pendingB;     /* 0xD0 */
-} MapDraw;
-
-typedef struct {
     union {
         struct {
             u8 type;
@@ -247,58 +216,6 @@ typedef struct UiPoint {
     s16 x;
     s16 y;
 } UiPoint;
-
-/* The item icon upload buffer: the icons' colour tables and two packet lists that send them to the GS. */
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[0x14 - 8];
-    u32 clutCount;          /* 0x14: how many 256-colour tables */
-    s32 start;              /* 0x18: where the buffer begins */
-    u8 *clut;               /* 0x1C: the tables, 4 bytes per colour (alpha last) */
-    u8 *packets[2];         /* 0x20: the two upload packet lists */
-    u8 *packetEnd[2];       /* 0x28: where each list ends */
-    s32 unk30;
-    s32 unk34;
-    s32 clutBase;           /* 0x38 */
-    s32 unk3C;
-    s32 used;               /* 0x40: bytes of the buffer in use */
-    s32 unk44;
-    u8 pad48[0x50 - 0x48];
-    s32 unk50;
-    u8 pad54[4];
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-} ItemIconBuf;
-
-/* The map screen's image packet buffers (File 2 layout), named by offset. */
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[0x14 - 8];
-    s32 unk14;
-    s32 unk18;
-    u8 *unk1C;
-    s32 unk20[2];
-    s32 unk28[2];
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 unk3C;
-    s32 unk40;
-    s32 unk44;
-    u8 pad48[0x50 - 0x48];
-    s32 unk50;
-    u8 pad54[4];
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-} GsBuf;
 
 /* A picture: its texture (gMenu's table at 0x32D4) and where in it. */
 typedef struct {

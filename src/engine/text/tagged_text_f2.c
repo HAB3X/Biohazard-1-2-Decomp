@@ -1,16 +1,25 @@
 /* FILE 2 ONLY | engine > text > tagged_text_f2.c */
 /* File 2's own functions (no File 1 twin) that compile from the C of File 1 functions in
    engine/memory_cards/, renamed and pointed at File 2's own callees and data. The declarations and
-   notes below are that file's. */
+   notes below are that file's.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "collection_f2.h"
 #include "engine_text_f2_decls.h"
 
 s32 classify_font_char_span(char *s);
 
-/* Draws a line of tagged text ("<Cn>" sets colour n) at (x, y); with max > 0 only its first max characters.
-   Returns how many characters were drawn when it stopped early, else 0.
-   File 2 only. */
+/* draw_tagged_text_line: writes a line of text that can change colour part-way through.
+
+   The text may hold tags in angle brackets: "<C3>" switches to colour 3 for what follows. In: x and y, where on the
+   screen; s, the text; max, 0 to write it all, or a number of letters to stop after (used to make text appear letter
+   by letter). Out: how many letters were written when it stopped at max; otherwise 0. It works through the text
+   piece by piece: a tag changes the colour; a run of plain text is written, whole when max is 0, or one letter at a
+   time (a Japanese letter is two bytes) while counting.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 draw_tagged_text_line(s32 x, s32 y, char *s, s32 max) {
     char text[140];
     char one[4];

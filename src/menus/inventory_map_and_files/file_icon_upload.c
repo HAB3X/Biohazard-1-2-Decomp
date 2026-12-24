@@ -1,30 +1,40 @@
 // cc: mwcps2-3.0b52-030722 -O3,p -sdatathreshold 0 -str readonly
 /* BOTH GAMES | menus > inventory map and files > file_icon_upload.c */
-/* GAME.BIN: the files screen's icon upload (both games). The pixel address function sits above its caller as a
-   static, as in the original unit, so the caller keeps its argument registers across the call. */
+/* The big picture on the in-game menu's files page (the document being read). Part of GAME.BIN, the program that
+   holds the game proper. The row function sits above its caller as a static, as in the original, so the caller keeps
+   its values across the call.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "item_msg_bg.h"
+#include "map_state.h"
 #include "menus_inventory_map_and_files_decls.h"
 
-extern FileWin gMapScreen;
-u32 *build_file_icon_packet(FileWin *w, u32 *p, u32 src, s32 clutIndex);
+extern MapState gMapScreen;
+u32 *build_file_icon_packet(MapState *w, u32 *p, u32 src, s32 clutIndex);
 
-/* The pixel row y of the file icon's picture.
-   Both games. */
-static u8 *get_file_icon_row(FileWin *w, s32 y) {
-    return w->pixels + w->stride * y;
+/* get_file_icon_row: finds where one of the files page's pictures starts in memory. The pictures are stored one
+   after another, each `fileStride` bytes long. In: w, the menu's picture notes (gMapScreen); y, which picture,
+   counted from 0. Out: the address of its first dot.
+   Games: Both games.
+   Versions: Japanese. */
+static u8 *get_file_icon_row(MapState *w, s32 y) {
+    return w->filePixels + w->fileStride * y;
 }
 
-/* Appends the packets that upload file icon row y and draw it, and marks the icon ready.
-   Both games. */
+/* append_file_icon_sprite: adds the drawing commands for one of the files page's pictures to this frame's list, and
+   marks that there is something to send. In: y, which picture. Nothing is added when the pictures are not loaded or
+   video memory is not laid out for the menu (kind 1).
+   Games: Both games.
+   Versions: Japanese. */
 void append_file_icon_sprite(s32 y) {
-    FileWin *w = &gMapScreen;
+    MapState *w = &gMapScreen;
 
-    if (D_00720B44[0] != 0 && gOptionsVramKind[0] == 1) {
-        u32 *p = w->cursor;
+    if (gMapScreen.filePixels != NULL && gOptionsVramKind[0] == 1) {
+        u32 *p = w->fileCursor;
 
-        w->cursor = build_file_icon_packet(w, p, (u32)get_file_icon_row(w, y), y);
-        w->ready = 1;
+        w->fileCursor = build_file_icon_packet(w, p, (u32)get_file_icon_row(w, y), y);
+        w->fileReady = 1;
     }
 }

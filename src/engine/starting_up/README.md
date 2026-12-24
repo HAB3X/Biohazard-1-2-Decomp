@@ -20,7 +20,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Boot_DrawNotice` | Draws the boot notice of the screen D_00313884 names: its picture and, for screen 3, its lines of text centred on the screen |
+| `Boot_DrawNotice` | Boot_DrawNotice: draws the notice that is up while the game starts |
 | `Boot_SequenceStep` | Steps the boot sequence through its screens and fades |
 
 ### [bootinit.c](bootinit.c)
@@ -83,10 +83,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Effect_MakeFileNameF2` | Builds the file name of asset n of the given kind, in File 2's format, in a shared text buffer and returns it |
-| `Effect_MakeDefFileNameF2` | Builds the file name of asset n of the given kind, in File 2's second format, in a shared text buffer and returns it |
-| `load_event_list_to_addr` | Loads the event list to addr |
-| `load_event_list` | Loads the event list to addr |
+| `Effect_MakeFileNameF2` | Effect_MakeFileNameF2: builds the name of a picture or model file on the disc from its number |
+| `Effect_MakeDefFileNameF2` | Effect_MakeDefFileNameF2: the same, with File 2's second pattern for the name (D_002472D0) |
+| `load_event_list_to_addr` | load_event_list_to_addr: loads the file named at D_00247470 from the disc and remembers where it was put (in D_00306650, noted as the options' event list) |
+| `load_event_list` | load_event_list: loads the file named at D_002474A0 and remembers where it was put as the message table (gMessageTable) |
 
 ### [bootinit_tables_f2.c](bootinit_tables_f2.c)
 
@@ -301,14 +301,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `trim_model_part_arena_tail` | trim_model_part_arena_tail: tidies the memory that holds the pieces of 3D models |
 | `EnemyType_SharesModels` | Whether enemy type `type` shares its models (its bit in D_006D6150), as 0 or 1 |
 | `RoomEnemies_CollectKinds` | The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups: the lists before are kept in prev\*, and D_0023BD84/5 say the ... |
-| `test_scene_record_in_active_group` | Whether an enemy set of a group's type is in the same area (by the group's table) as us |
+| `EnemySet_IsInPlayersArea` | EnemySet_IsInPlayersArea: says whether a set of enemies belongs to the part of the level the player is in |
 | `clear_model_part_arena` | Gives the game's work memory back, when it is taken |
 
 ### [main.c](main.c)
 
 | Function | What it does |
 |---|---|
-| `main` | Sets the system up, then runs one frame step after another; while online it checks the connection every 32 frames |
+| `main` | main: the whole game, from switch-on to switch-off |
 
 ### [misc2.c](misc2.c)
 
@@ -460,7 +460,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_001A0970` | Marks the end of the loading phase of the graphics system |
+| `func_001A0970` | func_001A0970: notes that the graphics have finished being set up (File 1 calls the same function flInitPhaseFinished) |
 
 ### [task.c](task.c)
 
@@ -487,7 +487,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_001B7A10` | Replaces the task in slot 4 and requests overlays 3 and 9 |
+| `func_001B7A10` | func_001B7A10: gets the game ready to load two of its program parts |
 
 ### [zombie_step_pairs_f2.c](zombie_step_pairs_f2.c)
 

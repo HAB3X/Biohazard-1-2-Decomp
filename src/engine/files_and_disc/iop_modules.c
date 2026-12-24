@@ -1,6 +1,9 @@
 /* BOTH GAMES | engine > files and disc > iop_modules.c */
-/* Loading the I/O processor's driver modules (IRX files) from the disc, retrying until each loads.
-   set_up_hdd_driver_stack loads the hard disk drivers in order: DEV9, ATAD, HDD, PFS. */
+/* Loading driver programs from the disc. The PlayStation 2 has a second, smaller processor (the "IOP") that runs the
+   small programs ("modules", files ending .IRX) that work the disc drive, the memory cards, the network adaptor and
+   the hard disk. The game loads each one from the disc before it uses that device.
+   Games: Both games.
+   Versions: Japanese. */
 #include "sce.h"
 #include "kernel.h"
 #include "engine_files_and_disc_decls.h"
@@ -23,16 +26,27 @@ extern char gHddIrxArgs[];   /* HDD.IRX args: "-o" "2" "-n" "3" */
 extern char gPfsIrxArgs[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
 
 /* flPS2IopModuleLoad: Capcom's PS2 hardware code, second processor (IOP) module load.
-   Load an IOP module from disc, retrying `tries` times (0: once, report failure).
-   Both games. */
+   Loads one driver program from the disc, trying again if it fails.
+
+   The player sees nothing; a device simply works afterwards. The game runs it while starting up, once for each
+   driver. The name is Capcom's own (their PS2 hardware code).
+   In: path, the file's place on the disc; argLen and args, the length and text of the settings handed to the
+   driver; tries, how many times to try (0: try once).
+   Out: nothing. When every try fails it writes "Can't load module" and the file's name to the developers' log and
+   carries on.
+
+   Games: Both games.
+   Versions: Japanese. */
 void flPS2IopModuleLoad(char *path, s32 argLen, char *args, s32 tries) {
     s32 i;
 
     if (tries == 0) {
+        /* One try. A result below 0 is a failure. */
         if (sceSifLoadModule(path, argLen, args) < 0) {
             printf(gCantLoadModuleMsg, path);
         }
     } else {
+        /* Up to `tries` tries; stop at the first that works (a result above 0). */
         for (i = 0; i < tries; i++) {
             if (sceSifLoadModule(path, argLen, args) > 0) {
                 return;
@@ -42,11 +56,25 @@ void flPS2IopModuleLoad(char *path, s32 argLen, char *args, s32 tries) {
     }
 }
 
-/* HDD setup: load the HDD driver stack and check for the game's data on the HDD.
-   Both games. */
+/* set_up_hdd_driver_stack: gets the PlayStation 2's hard disk ready, if the console has one.
+
+   What the player sees: nothing here. Later, the game offers to load from the hard disk (the "HDD", an add-on drive
+   the game can be copied to for shorter loading) only if this found one with the game on it.
+   When the game runs it: once, while starting up.
+   How it works: the hard disk needs four driver programs, loaded in this order because each builds on the one
+   before (a "stack"): DEV9 (the expansion bay the drive sits in), ATAD (the drive itself), HDD (the drive's
+   sections) and PFS (the files in a section). If one will not start, there is no usable hard disk and it stops.
+   In: nothing.
+   Out: nothing directly. It leaves two answers for the rest of the game: gHddStatus (0 ready, 1 not formatted,
+   2 unusable, 3 none) and gHddPartitionState (0 the game is not on it, 1 it is, 2 it is but a file is out of date).
+
+   Games: Both games.
+   Versions: Japanese. File 2 also sets how long the drive waits before it spins down. */
 void set_up_hdd_driver_stack(void) {
+    /* Until proven otherwise: no hard disk, and the game is not on it. */
     gHddStatus = 3;
     gHddPartitionState = 0;
+    /* DEV9 may be loaded already (the network adaptor uses it too): load it only if it is not. */
     if (sceSifSearchModuleByName(gDev9Name) < 0) {
         if (load_and_start_iop_module(gDev9IrxPath, 0, NULL) < 0) {
             return;
@@ -55,27 +83,40 @@ void set_up_hdd_driver_stack(void) {
     if (load_and_start_iop_module(gAtadIrxPath, 0, NULL) < 0) {
         return;
     }
+    /* The numbers 10 and 16 are the lengths of the settings texts (gHddIrxArgs, gPfsIrxArgs above). */
     if (load_and_start_iop_module(gHddIrxPath, 10, gHddIrxArgs) < 0) {
         return;
     }
     if (load_and_start_iop_module(gPfsIrxPath, 16, gPfsIrxArgs) < 0) {
         return;
     }
+    /* From now on, pressing the console's power button closes the hard disk's files before the power goes. */
     ps2HddPowerOffSet();
+    /* Ask the drive how it is (Sony's request number 0x4807, "status") and keep the answer. */
     gHddStatus = sceDevctl(gHddDevice, 0x4807, NULL, 0, NULL, 0);
 #ifdef VERSION_F2
+    /* File 2 only: Sony's request 0x4803 sets how long the drive waits, unused, before it spins down. */
     sceDevctl(gHddDevice, 0x4803, &D_0024ADD0, 1, NULL, 0);
 #endif
+    /* Look for the game's files on the drive and compare their sizes; this sets gHddPartitionState. */
     check_game_file_sizes();
 }
 
 /* load_and_start_iop_module: load and start second processor (IOP) module.
-   Load and start an IOP module; -1 when the module ends right away (its device isn't there).
-   Both games. */
-s32 load_and_start_iop_module(char *path, s32 argLen, char *args) {
-    s32 result;
+   Loads one driver program from the disc and starts it, for the hard disk set-up above.
 
+   In: path, the file's place on the disc; argLen and args, the length and text of the settings handed to it.
+   Out: 0 when the driver is running. -1 when it started and gave up at once, which is what a driver does when its
+   device is not there (no hard disk fitted).
+
+   Games: Both games.
+   Versions: Japanese. */
+s32 load_and_start_iop_module(char *path, s32 argLen, char *args) {
+    s32 result;     /* what the driver itself answered when started: 1 is "I am not staying" */
+
+    /* Try until the load works. There is no limit: with a disc that cannot be read, the game waits here for good. */
     while (sceSifLoadStartModule(path, argLen, args, &result) < 0) {
     }
+    /* (result == 1) is 1 or 0; the minus sign turns that into the answer -1 or 0. */
     return -(result == 1);
 }
