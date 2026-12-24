@@ -25,10 +25,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPADInitialize` | Starts the pads and gives the game an empty input record per pad, with the default dead zones |
-| `flPADDestroy` | Shuts the pad system down |
-| `flPADWorkClear` | Clears the game's per-pad input records (flpad_root) |
-| `flPADConfigSet` | Stores the configuration of pad i and applies its three dead-zone values |
+| `flPADInitialize` | Switches the controllers on when the game starts |
+| `flPADDestroy` | Switches the controller code off (see tarPADDestroy) |
+| `flPADWorkClear` | Wipes the game's notes on what each controller is doing |
+| `flPADConfigSet` | flPADConfigSet: keeps a controller's settings and applies its three stick dead zones (how far a stick must move before it counts) |
 
 ### [input.c](input.c)
 
@@ -45,7 +45,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flpad_ram_clear` | Clears size bytes of memory starting at dst |
+| `flpad_ram_clear` | flpad_ram_clear: fills a block of memory with zeros, for the controller code |
 
 ### [pad_port.c](pad_port.c)
 
@@ -70,34 +70,34 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPADShockSet` | Starts or stops the rumble of pad pad_id: level 0 to 7 is the strength, time the number of frames; time 0 stops it |
+| `flPADShockSet` | Makes the controller shake, or stops it |
 
 ### [tarpad01.c](tarpad01.c)
 
 | Function | What it does |
 |---|---|
-| `tarPADDestroy` | Clears the pad work and shuts the pad device down |
-| `flPADConfigSetACRtoXX` | Stores the three dead-zone values of pad i (x, then y for the right stick and z for the left) |
-| `ps2PADWorkClear` | Clears the pad work areas |
+| `tarPADDestroy` | tarPADDestroy: shuts the controller code down: wipes its notes and closes Sony's controller libraries (PADDeviceDestroy) |
+| `flPADConfigSetACRtoXX` | flPADConfigSetACRtoXX: sets a controller's "dead zones": how far a stick must be pushed before the game counts it as moved, so a worn stick that does not rest ... |
+| `ps2PADWorkClear` | Wipes the controller code's notes: each controller's state, what was read this frame and last frame, and the "nothing pressed" pattern |
 
 ### [usb_kbd.c](usb_kbd.c)
 
 | Function | What it does |
 |---|---|
-| `UsbKb_IsConnected` | 0 when keyboard port is connected (gUsbKbInfo, read again), else -1 |
+| `UsbKb_IsConnected` | Asks whether a USB keyboard (used for typing chat online) is still plugged in |
 
 ### [usbkb.c](usbkb.c)
 
 | Function | What it does |
 |---|---|
-| `UsbKb_StartLibrary` | Start the library: done (0) if it can't or no keyboard can connect |
-| `UsbKb_WaitForKeyboard` | Start-up step: waits until the library reports a keyboard plugged in; ends the start-up when there is none |
-| `UsbKb_Configure` | Start-up step: turns key repeat off and sets the code type, the key arrangement and the read mode |
-| `UsbKb_SetLeds` | Sets the USB keyboard's LED mode and moves to the next step once it takes effect |
-| `UsbKb_FinishSetup` | The last step: marks a keyboard as ready |
-| `read_usb_keyboard` | Reads the keyboard once it's set up (running the set-up step until then): returns its keys as {modifiers, LEDs, 7 key codes}, or 0 |
-| `UsbKb_RunSetupStep` | Runs the current step of the USB keyboard start-up |
-| `UsbKb_SkipStep` | Moves the keyboard start-up to its next step |
+| `UsbKb_StartLibrary` | UsbKb_StartLibrary: set-up step 1, starts Sony's keyboard library |
+| `UsbKb_WaitForKeyboard` | Set-up step 2, asks whether a keyboard is plugged in |
+| `UsbKb_Configure` | UsbKb_Configure: set-up step 3, tells the first keyboard how the game wants its keys |
+| `UsbKb_SetLeds` | UsbKb_SetLeds: set-up step 4, chooses who works the keyboard's lights (Num Lock, Caps Lock, Scroll Lock) |
+| `UsbKb_FinishSetup` | Set-up step 5, the last: marks the keyboard as ready, so read_usb_keyboard starts reading keys |
+| `read_usb_keyboard` | read_usb_keyboard: reads the keys held on the USB keyboard this frame |
+| `UsbKb_RunSetupStep` | Runs the keyboard set-up's current step, while the game starts |
+| `UsbKb_SkipStep` | Set-up step 0, does nothing but go on to the next step |
 
 ### [vibe.c](vibe.c)
 

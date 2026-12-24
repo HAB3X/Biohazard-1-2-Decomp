@@ -1,6 +1,8 @@
 /* BOTH GAMES | engine > files and disc > debug_file_write.c */
 /* Writing a file to the disc path (debug output).
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/screen_tex.c. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/screen_tex.c.
+   Games: Both games.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define File_Write flFileWrite
 #define gCdromPrefix gFlDiscDevice
@@ -28,12 +30,16 @@ char *strupr(char *s);
 extern char gCdromPrefix[];     /* "cdrom0:" */
 extern char gCdromSuffix[];     /* ";1" */
 
-/*
- * Creates or truncates cdrom0:NAME;1 (NAME upper-cased) and writes size
- * bytes of buf to it. Returns 1, or 0 when the file cannot be opened.
- * flLogOut uses it to start the debug log.
- * Both games.
- */
+/* File_Write: writes a block of memory out as a file, for the developers. The finished game has no use for it; only
+   the log (flLogOut) calls it.
+
+   In: name, the file's name; buf and size, the bytes and how many. The name is put in capitals between the disc's
+   prefix and suffix ("cdrom0:" ... ";1"). The file is made, or emptied if it exists, and the bytes written. The two
+   adxm calls keep the disc-reading code for sound out of the way meanwhile. Out: 1 when written; 0 when the file
+   could not be opened.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017FBA0
 // src: MH1 0x0016F370
 s32 File_Write(const char *name, const void *buf, s32 size) {

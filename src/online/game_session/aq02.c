@@ -1,7 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > game session > aq02.c */
 /* NETAQ.BIN: setting up the AQ session's queues of received commands.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/aq/aq02.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/aq/aq02.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "aq02_decls.h"
 
@@ -28,8 +30,15 @@ s32 recv_buf_one[11] = {
 };
 
 /* init_AQWork: set up online packet queue work.
-   Empties the two command lists of sender n (1 and up) and gives them their nodes.
-   File 1 JP/US + File 2 only. */
+   Empties the lists of commands received from one other player, before an online game starts.
+
+   Each player has two lists of commands that have arrived and wait to be acted on. This sets both lists for player n
+   to empty and tells each how many commands it may hold (aq_max_size) and where its memory is (recv_buf_adrs for the
+   first; the second follows it, recv_buf_one bytes on). In: n, the player, counted from 1; 0 does nothing. The
+   members named x00, x11 and so on are not understood yet (x11 and x21 are set to 0xE6).
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x0022CD60
 void init_AQWork(int n) {
     AQU *p;

@@ -16,6 +16,7 @@
 #include "engine_sound_decls.h"
 #include "menus_decls.h"
 #include "menus_inventory_map_and_files_types.h"
+#include "map_state.h"
 #include "src/engine/memory_cards/save_work.h"
 #include "inventory_map_and_files_f2_decls.h"
 
@@ -45,26 +46,41 @@ extern u8 D_00723FA0[];
 void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
 
-/* Reads pit_comn.dat and the scenario's pit_s%03d.dat (packs of the item messages, documents, doors, map and load
-   messages) into one buffer, indexes their entries (at most 15; the scenario's follow the common ones) in D_0076A6E0
-   (pointers) and D_0076A6A0 (sizes), and points the item message, document and special item readers at their
-   entries.
-   File 2 only. */
+/* load_screen_data_packs: loads what the in-game menu needs to show items, files and the map.
+
+   What the player sees: nothing but a slightly longer wait when a scenario (a level) starts. Afterwards the menu
+   can show each item's description, the documents found, the doors and the map.
+   When the game runs it: once, as a scenario is loaded.
+   How it works: the data is in two files on the disc. Each is a "pack": several pieces of data in one file, with
+   a list at the front saying where each piece starts and how long it is. pit_comn.dat has the pieces every
+   scenario shares; pit_s###.dat (### is the scenario's number) has this scenario's own. Both are read into one
+   block of memory, one after the other. The places and lengths of all the pieces (15 at most) are listed in two
+   tables: D_0076A6E0 (places) and D_0076A6A0 (lengths), the shared pieces first.
+   In: nothing. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void load_screen_data_packs(void) {
-    char name[256];
-    u8 **ptr;
-    s32 *e;
-    s32 *size;
-    u8 *buf;
-    s32 count;
-    s32 n;
-    u8 *scene;
+    char name[256];     /* the scenario file's name */
+    u8 **ptr;           /* the next free row of the table of places */
+    s32 *e;             /* walks a pack's list: place, length, place, length... */
+    s32 *size;          /* the next free row of the table of lengths */
+    u8 *buf;            /* where the shared pack is loaded */
+    s32 count;          /* how many pieces a pack has */
+    s32 n;              /* how many bytes were loaded; 0 if the file could not be read */
+    u8 *scene;          /* where the scenario's pack is loaded */
     s32 i;
 
+    /* Three one-byte notes are set while loading (2, 1, 1); the first two go back to 0 at the end. What reads them
+       is not known yet, so they keep their address names. */
     D_0049134C[0] = 2;
     D_0049134D[0] = 1;
     D_0049134E[0] = 1;
+    /* Empty the table of places (15 rows of 4 bytes). */
     memset(D_0076A6E0, 0, 0x3C);
+    /* Load the shared pack (the name D_00755000) 0xA0000 bytes into the memory the options menu lends us. The loader
+       is called "image" but loads any file. Then list its pieces: the count is the pack's second number, and the
+       list starts 8 bytes in. */
     buf = (u8 *)(gOptionsWorkMemory[0] + 0xA0000);
     n = gfx_decode_image_dispatch(D_00755000, buf, 1, 0);
     if (n != 0) {
@@ -78,6 +94,8 @@ void load_screen_data_packs(void) {
             e += 2;
         }
     }
+    /* The scenario's pack goes right after it, at the next address that divides by 64 (adding 0x3F and clearing
+       the low six bits rounds up to one). Its pieces are listed after the shared ones. */
     scene = (u8 *)(((s32)buf + n + 0x3F) & ~0x3F);
     sprintf(name, D_00755030, gOptionsScenario[0]);
     n = gfx_decode_image_dispatch(name, scene, 0x10001, 0);
@@ -90,6 +108,9 @@ void load_screen_data_packs(void) {
             e += 2;
         }
     }
+    /* The memory after both packs is shared out to three more loaders, one after the other: the files page's
+       background, the item messages and the map. Each answers where its data ended, and that is where the next one
+       starts; D_0076A718 carries that address along and D_0076A708 to D_0076A714 remember each start. */
     n = ((s32)scene + n + 0x3F) & ~0x3F;
     D_0076A708[0] = n;
     D_0076A718[0] = n;
@@ -99,6 +120,9 @@ void load_screen_data_packs(void) {
     D_0076A718[0] = f2_func_006B5440();
     D_0076A714[0] = D_0076A718[0];
     D_0076A718[0] = func_006B5E40(gMapDefinition);
+    /* Point four readers at their pieces, where the piece is there (its length is not 0): piece 0 (also kept at the
+       fixed address 0x313874), piece 4, piece 5 (the room's) and piece 6. Which reader is the item messages', the
+       documents' and the special items' has not been pinned to each name yet. */
     D_0023BFC0 = NULL;
     D_0023BFC4 = NULL;
     D_0023BFD0 = NULL;
@@ -240,8 +264,8 @@ void draw_item_icon_entry(s32 unused, s32 x, s32 y, IconEntry *e, s32 unused2, s
     }
 }
 
-extern GsBuf gMapScreen;
-s32 append_item_icon_clut_upload_reference(GsBuf *g, s32 a, void *b);
+extern MapState gMapScreen;
+s32 append_item_icon_clut_upload_reference(MapState *g, s32 a, void *b);
 
 /* Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload
    the picture's colour tables, whose alpha is halved first in video mode 2; returns the first free address, aligned to
@@ -250,25 +274,25 @@ s32 append_item_icon_clut_upload_reference(GsBuf *g, s32 a, void *b);
 s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase) {
     s32 i;
     s32 step;
-    GsBuf *g = &gMapScreen;
+    MapState *g = &gMapScreen;
     u8 c;
     u8 *p;
     s32 *slot;
     u8 mode;
     u8 *q;
 
-    D_00767114[0] = 0x30;
-    D_0076711C[0] = 0x81;
-    D_00767120[0] = 0x900;
-    D_00767124[0] = 2;
-    D_00767154[0] = 0x28;
+    gMapScreen.width = 0x30;
+    gMapScreen.rows = 0x81;
+    gMapScreen.stride = 0x900;
+    gMapScreen.nclut = 2;
+    gMapScreen.unk44 = 0x28;
     mode = D_0048C00C[0];
-    D_00767128[0] = D_0076A6EC[0];
-    D_0076712C[0] = (D_0076A6EC[0] + D_00767120[0] * D_0076711C[0] + 0x3F) & ~0x3F;
+    gMapScreen.pixels = (u8 *)D_0076A6EC[0];
+    gMapScreen.clut = (u8 *)((D_0076A6EC[0] + gMapScreen.stride * gMapScreen.rows + 0x3F) & ~0x3F);
     if (mode == 2) {
-        p = g->unk1C;
+        p = g->clut;
         p += 3;
-        for (i = 0; i < (g->unk14 << 8); i++, p += 4) {
+        for (i = 0; i < (s32)(g->nclut << 8); i++, p += 4) {
             c = *p;
             if (c != 0) {
                 if (c == 0xFF) {
@@ -282,10 +306,10 @@ s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase)
             }
         }
     }
-    step = (g->unk14 * 0x90 + 0x9F + g->unk44 * 0x120) & ~0x3F;
+    step = (g->nclut * 0x90 + 0x9F + g->unk44 * 0x120) & ~0x3F;
     q = base;
-    g->unk38 = clutBase;
-    g->unk3C = clutBase + 0x20;
+    g->tbp = clutBase;
+    g->tbp2 = clutBase + 0x20;
     for (i = 0; i < 2; i++) {
         u8 *e = q;
 
@@ -306,42 +330,21 @@ s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase)
         *(s64 *)(e + 0x48) = 8;
         slot[10] = append_item_icon_clut_upload_reference(g, (s32)(e + 0x50), e);
     }
-    g->unk30 = 0;
-    g->unk34 = g->unk28[0];
-    g->unk40 = (s32)q - g->unk18;
-    g->unk50 = g->unk4;
-    g->unk58 = 0;
-    g->unk5C = 0;
-    g->unk60 = -2;
-    g->unk64 = 0;
-    g->unk68 = 0x80808080;
+    g->side = 0;
+    g->cursor = g->pktEnd[0];
+    g->used = (s32)q - (s32)g->pixels;
+    g->spriteW = g->width;
+    g->spriteX = 0;
+    g->spriteY = 0;
+    g->spriteZ = -2;
+    g->palette = 0;
+    g->rgba = 0x80808080;
     return ((s32)q + 0x3F) & ~0x3F;
 }
 
 #ifdef NON_MATCHING   /* setup_file_image_packet_buffers: constants and video mode byte load in another order */
 
-/* The display environment of the GS list (File 2 layout), named by offset. */
-typedef struct GsPacketList {
-    u8 pad00[0xA0];
-    s32 unkA0; /* 0xA0 */
-    u8 *unkA4; /* 0xA4 */
-    u8 *unkA8; /* 0xA8 */
-    u8 *unkAC[2]; /* 0xAC */
-    u32 *unkB4[2]; /* 0xB4 */
-    s32 unkBC; /* 0xBC */
-    u32 *unkC0; /* 0xC0 */
-    s32 unkC4; /* 0xC4 */
-    s32 unkC8; /* 0xC8 */
-    s32 unkCC; /* 0xCC */
-    s32 unkD0; /* 0xD0 */
-} GsPacketList;
 
-extern s32 D_00720B44[];
-extern s32 D_007671A4[];
-extern s32 D_007671A8[];
-extern s32 D_007671AC[];
-extern s32 D_007671B0[];
-extern s32 D_007671B8[];
 extern s32 D_0076A6E8[];
 u32 *append_file_clut_upload_reference(u8*, u32*);
 
@@ -354,18 +357,19 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     u8 a;
     s32 aligned;
     s32 listSize;
-    GsPacketList *buf = (GsPacketList *)&gMapScreen;
+    MapState *buf = &gMapScreen;
     u8 *slot;
     u8 *end;
     s32 i;
 
-    D_007671A4[0] = 0x80;
-    D_007671A8[0] = 7;
-    D_007671AC[0] = 0x4000;
-    D_007671B0[0] = 7;
-    D_007671B8[0] = ((D_00720B44[0] = D_0076A6E8[0]) + D_007671AC[0] * D_007671A8[0] + 0x3F) & ~0x3F;
+    gMapScreen.fileHeight = 0x80;
+    gMapScreen.fileRows = 7;
+    gMapScreen.fileStride = 0x4000;
+    gMapScreen.fileNclut = 7;
+    gMapScreen.fileClut = (u8 *)(((s32)(gMapScreen.filePixels = (u8 *)D_0076A6E8[0]) +
+                                  gMapScreen.fileStride * gMapScreen.fileRows + 0x3F) & ~0x3F);
     if (*(u8 *)0x49134C == 2) {
-        for (alpha = buf->unkA8, alpha += 3, n = 0; n < (s32)(buf->unkA0 << 8); n++, alpha += 4) {
+        for (alpha = buf->fileClut, alpha += 3, n = 0; n < (s32)(buf->fileNclut << 8); n++, alpha += 4) {
             a = *alpha;
             if (a != 0) {
                 if (a == 0xFF) {
@@ -380,9 +384,9 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
         }
     }
     end = (u8 *)base;
-    listSize = (buf->unkA0 * 0x90 + 0x1BF) & ~0x3F;
-    buf->unkC4 = clutBase;
-    buf->unkC8 = clutBase + 0x40;
+    listSize = (buf->fileNclut * 0x90 + 0x1BF) & ~0x3F;
+    buf->fileTbp = clutBase;
+    buf->fileTbp2 = clutBase + 0x40;
     for (i = 0; i < 2; i++) {
         u8 *list = end;
 
@@ -403,19 +407,28 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
         *(s64 *)(list + 0x48) = 8;
         *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50));
     }
-    buf->unkD0 = 0;
-    buf->unkBC = 0;
-    buf->unkC0 = buf->unkB4[0];
-    buf->unkCC = end - buf->unkA4;
+    buf->fileReady = 0;
+    buf->fileSide = 0;
+    buf->fileCursor = (u32 *)buf->filePktEnd[0];
+    buf->fileUsed = end - buf->filePixels;
     return ((u32)end + 0x3F) & ~0x3F;
 }
 #endif
 
-/* Starts loading the common item messages (mode 0) or the room's map (mode 1), marking the other as gone, unless it is
-   loaded already; returns 1 if it started.
-   File 2 only. */
+/* start_screen_data_load: makes sure the right data is in memory for the menu page about to open.
+
+   Why: the item messages and the map share one piece of memory, so only one of them can be loaded at a time.
+   Opening the item pages needs the first; opening the map needs the second.
+   When the game runs it: as the in-game menu opens on one or the other.
+   In: mode, 0 for the item messages, 1 for the map.
+   Out: 1 when it had to load (the other is now gone); 0 when what was asked for was already loaded, or mode was
+   neither 0 nor 1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 start_screen_data_load(s32 mode) {
     gGame.filesScreenLoaded = 1;
+    /* The two loaders have no names yet: f2_func_006B5440 loads the item messages, func_006B5E40 the map. */
     if (mode == 0) {
         gGame.mapLoaded = 0;
         if (gGame.itemMessagesLoaded == 1) {

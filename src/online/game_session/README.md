@@ -18,7 +18,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `init_AQWork` | Empties the two command lists of sender n (1 and up) and gives them their nodes |
+| `init_AQWork` | Empties the lists of commands received from one other player, before an online game starts |
 
 ### [aq09.c](aq09.c)
 
@@ -26,7 +26,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `dispatch_received_gameplay_message` | Acts on a gameplay message that arrived on channel n (1 to 9) from player m[2]: bundles (1 to 4), flags (5), game setup while the game starts (6, state 7) and ... |
 | `set_other_data` | Copies another player's data out of message d (at most 0x20 bytes) and, unless flag is set, passes it to the host sync for that player |
-| `dispatch_received_control_channel` | Handles a control message by its channel: channels 1 to 4 and 7 set another player's data; the rest need nothing |
+| `dispatch_received_control_channel` | dispatch_received_control_channel: deals with one message that came from another player during an online game |
 
 ### [aq_items_f2.c](aq_items_f2.c)
 
@@ -122,7 +122,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Lb_shop_init` | Clears lbShop (Monster Hunter's name: the lobby shop's work; Outbreak keeps the match's four players there, aq_shop.h) |
+| `Lb_shop_init` | Wipes the record of the four players of an online game before a new game is set up |
 
 ### [netaq_ptr_tables_f1.c](netaq_ptr_tables_f1.c)
 
@@ -146,10 +146,10 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_007D4EC0` | Stores two values |
-| `func_007D4ED0` | Returns the two values func_007D4EC0 stored, each less one |
-| `func_007D66D0` | Returns the name func_1C17D0 gives for bits 12 to 15 of flags (for 0 when they are 8 or more) |
-| `MatchPlayer_ClearAll` | Clears the four match player slots (lbShop) and the buffers beside them |
+| `func_007D4EC0` | func_007D4EC0: keeps two small numbers (in D_0024B540 and D_0024B541) for func_007D4ED0 to give back |
+| `func_007D4ED0` | func_007D4ED0: gives back the two numbers func_007D4EC0 kept, each lowered by 1 |
+| `func_007D66D0` | func_007D66D0: gives the name for a setting held in bits 12 to 15 of a number (a value 0 to 15; 8 and above count as 0) |
+| `MatchPlayer_ClearAll` | MatchPlayer_ClearAll: wipes the record of the four players of an online game, and the notes kept beside it, before a new game is set up |
 
 ### [stubs_f2.c](stubs_f2.c)
 

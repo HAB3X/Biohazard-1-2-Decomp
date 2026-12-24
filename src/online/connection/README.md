@@ -12,29 +12,29 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Ave_SifBindRpc` | Creates the RPC semaphore if needed and binds to the network library's RPC server, retrying until it is there |
-| `Ave_SifCallRpc` | Calls the network library through RPC, waiting for the answer, or without waiting when non-blocking calls are on |
-| `Ave_SifCallRpcNb` | Starts a non-blocking RPC call to the network library; returns AVE_ERR_RPC when the previous one is still running or the call fails |
+| `Ave_SifBindRpc` | Links the game to the network program ("AVE") on the console's second processor |
+| `Ave_SifCallRpc` | Asks the network program to do one thing and waits for its answer |
+| `Ave_SifCallRpcNb` | Ave_SifCallRpcNb: asks the network program to do one thing without waiting for the answer; the game looks for it later |
 
 ### [ave_rpc_receive.c](ave_rpc_receive.c)
 
 | Function | What it does |
 |---|---|
-| `Ave_TcpRecv` | Reads up to len bytes (at most 970 at a time) from a TCP socket into buf and returns the count |
+| `Ave_TcpRecv` | Ave_TcpRecv: takes the bytes that have arrived on one internet connection |
 
 ### [ave_rpc_semaphore.c](ave_rpc_semaphore.c)
 
 | Function | What it does |
 |---|---|
-| `Ave_SifCallRpcSemaWait` | Waits for the semaphore that guards the network RPC buffer |
-| `Ave_SifCallRpcSemaSignal` | Releases the semaphore that guards the network RPC buffer |
-| `Ave_TcpClose` | Asks the network library to close a TCP socket and returns its result |
+| `Ave_SifCallRpcSemaWait` | Waits for a turn with the block of memory the game shares with the network program |
+| `Ave_SifCallRpcSemaSignal` | Gives the turn back, so the next part of the game waiting can go |
+| `Ave_TcpClose` | Asks the network program to close one internet connection |
 
 ### [ave_tcp_send.c](ave_tcp_send.c)
 
 | Function | What it does |
 |---|---|
-| `Ave_TcpSend` | Sends len bytes on a TCP socket, at most 970 per call, and returns the last call's result |
+| `Ave_TcpSend` | Sends a run of bytes over one internet connection |
 
 ### [ave_wrap.c](ave_wrap.c)
 
@@ -93,19 +93,19 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `swapb` | Reverses the order of n bytes in a buffer |
+| `swapb` | swapb: turns a run of bytes back to front (the first byte becomes the last) |
 
 ### [byte_swap_halfword.c](byte_swap_halfword.c)
 
 | Function | What it does |
 |---|---|
-| `CngNetSwapByteU16` | Returns a 16-bit value with its two bytes swapped |
+| `CngNetSwapByteU16` | CngNetSwapByteU16: turns a two-byte number round |
 
 ### [cnlbsh.c](cnlbsh.c)
 
 | Function | What it does |
 |---|---|
-| `write_col_numeric` | Writes the width lowest decimal digits of value at out (no terminator) |
+| `write_col_numeric` | write_col_numeric: writes a number as text with a fixed count of digits, filling with zeros in front (5 digits: "00042") |
 
 ### [connect_disconnect_step.c](connect_disconnect_step.c)
 
@@ -128,20 +128,20 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `InetConnectAll` | Runs one step of the network connection routine (InetConnectAllCore runs one handler per call) and returns the step's result: 0 while it is busy, else ... |
+| `InetConnectAll` | InetConnectAll: does one small piece of the work of connecting the console to the internet |
 
 ### [cpinet_dns_ticket.c](cpinet_dns_ticket.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetDnsGetTicket` | Asks the network library for a DNS ticket; any failure is returned as -1 |
-| `CpInetDnsReleaseTicket` | Gives a DNS ticket back to the network library; any failure is returned as -1 |
+| `CpInetDnsGetTicket` | Starts looking up a server's internet address from its name (a "DNS" lookup) and gives back a ticket number to ask for the answer with |
+| `CpInetDnsReleaseTicket` | Gives a lookup ticket back when the answer has been read or is no longer wanted |
 
 ### [cpinet_http_tables.c](cpinet_http_tables.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetHttpInitialize` | Creates the HTTP layer's two semaphores the first time, and clears its tables and error codes |
+| `CpInetHttpInitialize` | Gets the web-page part of the network layer ready |
 
 ### [cpinet_layers.c](cpinet_layers.c)
 
@@ -154,7 +154,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CpInetNdgFinish` | Stops the Ethernet (NDG) link and marks the interface as stopping |
 | `CpInetNdgCleanup` | Releases the Ethernet (NDG) layer and clears its started flag |
 | `CpInetDhcpInitialize` | Starts the DHCP module and sets its started flag |
-| `CpInetDhcpRequestNb` | Starts a DHCP request without waiting for the answer; the two values go straight to the AVE call |
+| `CpInetDhcpRequestNb` | CpInetDhcpRequestNb: asks the network for an address for this console, without waiting for the answer |
 | `CpInetDhcpGetGateway` | Reads the gateway (router) address that DHCP assigned into \*out |
 | `CpInetTcpDelayCloseReset` | Resets the count of TCP sockets closing with a delay |
 
@@ -162,29 +162,29 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetNdgIfUp` | Marks the Ethernet (NDG) interface as up, with no problem |
+| `CpInetNdgIfUp` | Notes that the network cable connection has come up |
 
 ### [cpinet_own.c](cpinet_own.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpAbort` | Aborts a TCP socket; AVE's result is passed back unchanged |
-| `CpInetTcpDelete` | Deletes \*sock (when open) and marks it closed |
-| `http_wait_thread` | The HTTP thread's pause between polls |
-| `CpInetHttpSignalThread` | Waits 64 ticks to let the HTTP thread run |
+| `CpInetTcpAbort` | Cuts one internet connection off at once, without the polite goodbye a normal close sends |
+| `CpInetTcpDelete` | Frees an internet connection's slot after it has been closed |
+| `http_wait_thread` | http_wait_thread: the web page fetcher's short rest between two looks at the network (64 ticks of the alarm clock), so the rest of the game can run |
+| `CpInetHttpSignalThread` | Waits 64 ticks to let the web page fetcher's own job have a turn |
 
 ### [cpinet_sleep.c](cpinet_sleep.c)
 
 | Function | What it does |
 |---|---|
-| `al_cbfunc` | The alarm handler: wakes the thread whose id arg points to |
-| `CpInetDelayThread` | Sleeps for ms ticks of the alarm clock; al_cbfunc wakes the thread |
+| `al_cbfunc` | al_cbfunc: the alarm that ends a wait started by CpInetDelayThread, below |
+| `CpInetDelayThread` | Makes the network code wait for a short time without holding the rest of the game up |
 
 ### [cpinet_startup.c](cpinet_startup.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetInitialize` | Resets the network interface state and binds to the network library's RPC server |
+| `CpInetInitialize` | Gets the network layer ready before the console goes online |
 
 ### [cpinet_tcp_and_ppp.c](cpinet_tcp_and_ppp.c)
 
@@ -201,27 +201,27 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpClose` | Closes a TCP socket, sets the handle to -1 and returns any error |
+| `CpInetTcpClose` | Closes one internet connection |
 
 ### [cpinet_tcp_receive.c](cpinet_tcp_receive.c)
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpRecv` | Receives up to len bytes from a TCP socket into buf; AVE's result is passed back unchanged |
+| `CpInetTcpRecv` | CpInetTcpRecv: takes the bytes that have arrived on one internet connection |
 
 ### [device_and_session_start.c](device_and_session_start.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceModuleInitialize_blocking` | Sets up the network devices at start-up: resets all network settings, loads the AVE TCP module, copies Sony's device list into the device table when its module ... |
-| `CngNetMcsP2PInit` | Sets up the three message buffers of a peer-to-peer session (8 KiB each) and resets its state |
-| `CngSessionStart_online` | Joins the session the server set up: the members in order, ourselves, and the mcs session on its socket |
+| `DeviceModuleInitialize_blocking` | DeviceModuleInitialize_blocking: gets the network devices ready when the online side starts |
+| `CngNetMcsP2PInit` | CngNetMcsP2PInit: gets the link between the players' consoles ready for a new online game: three empty message stores of 8 KB each (received, to send, and ... |
+| `CngSessionStart_online` | Starts the online game's session once the lobby server has put the players together |
 
 ### [ipstr.c](ipstr.c)
 
 | Function | What it does |
 |---|---|
-| `parse_ipv4_string` | "a.b.c.d" with one to three digits in each part: a \| b &lt;&lt; 8 \| c &lt;&lt; 16 \| d &lt;&lt; 24, or 0 for anything else |
+| `parse_ipv4_string` | parse_ipv4_string: turns an internet address written as text, such as "192.168.0.1", into one four-byte number |
 
 ### [mcs_session_attend.c](mcs_session_attend.c)
 
@@ -235,11 +235,11 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `mcsls_syssend_command_drop2` | Puts a player-drop message (a system message of 3 bytes) into the receive queue as if the system had sent it: which player dropped and who is the host now |
-| `mcsls_get_error_code` | Returns the session's error code: the critical error's plus 100 when there is one, else the plain one |
-| `mcsls_critical_error` | Records a critical session error with the given code |
-| `CCnNetMsg_CnShareMSGDAT` | Copies a message queue's record (its 20-byte header, not the bytes it holds) |
-| `CCnNetMsg_Construct` | Copies a message queue's record, so that a reader can look ahead without moving the original |
+| `mcsls_syssend_command_drop2` | mcsls_syssend_command_drop2: tells this console's own game that a player has dropped out of the online game |
+| `mcsls_get_error_code` | Gives the number of the error that ended the online game, for the error screen |
+| `mcsls_critical_error` | Records a serious error that ends the online game, such as a broken message |
+| `CCnNetMsg_CnShareMSGDAT` | CCnNetMsg_CnShareMSGDAT: copies a message list's 20-byte notes (where it is and how far it has been read), not the messages themselves |
+| `CCnNetMsg_Construct` | Makes a second set of notes for a message list, so a reader can look ahead without moving the original's place |
 
 ### [mcs_session_start.c](mcs_session_start.c)
 
@@ -266,9 +266,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `mcsls_set_status` | Moves the online session to a status and clears its step counters |
-| `mcsls_set_error` | Records an error code and moves the session to the error status, unless it is already there |
-| `mcsls_send_size_get` | How many bytes of whole packets in q fit the socket's free send window (keeping 7,682 bytes spare), at most 200; a 40-byte packet in it is reported as error 5 |
+| `mcsls_set_status` | Moves the online game's session to a new state (connecting, running, error...) and starts that state from its first step with its timers at 0 |
+| `mcsls_set_error` | Records what went wrong with the online game and puts the session in its error state |
+| `mcsls_send_size_get` | Works out how much of the waiting data can be sent to the other players right now |
 
 ### [mcs_session_sync.c](mcs_session_sync.c)
 
@@ -295,32 +295,32 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_Write` | Appends n bytes to a message, and raises a session error when they do not fit |
+| `CngNet_MSG_Write` | Adds bytes to the end of a network message that is being built |
 
 ### [message_buffer_big_endian.c](message_buffer_big_endian.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSGBOB_ReadU16` | Reads a 16-bit value from a message and swaps its bytes |
+| `CngNet_MSGBOB_ReadU16` | CngNet_MSGBOB_ReadU16: reads the next two-byte number from a network message |
 
 ### [message_buffer_float.c](message_buffer_float.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_WriteFloat32` | Appends a float to a message |
-| `CngNet_MSG_ReadFloat32` | Reads a float from a message |
+| `CngNet_MSG_WriteFloat32` | Adds a number with a decimal point (a "float", four bytes) to a network message being built |
+| `CngNet_MSG_ReadFloat32` | Reads the next number with a decimal point (four bytes) from a network message |
 
 ### [message_buffer_read_write.c](message_buffer_read_write.c)
 
 | Function | What it does |
 |---|---|
-| `CngNet_MSG_Read` | Reads n bytes from a message into dst, and raises a session error when fewer are left |
-| `CngNet_MSG_ReadTop` | Moves a message's read position back to the start |
-| `CngNet_MSG_WriteU8` | Appends one byte to a message |
-| `CngNet_MSG_ReadU8` | Reads one byte from a message |
-| `CngNet_MSG_ReadU32` | Reads a 32-bit value from a message |
-| `CngNet_MSG_WriteU16` | Appends a 16-bit value to a message |
-| `CngNet_MSG_ReadU16` | Reads a 16-bit value from a message |
+| `CngNet_MSG_Read` | Reads the next bytes from a network message |
+| `CngNet_MSG_ReadTop` | Goes back to the start of a network message, so it can be read again from the beginning |
+| `CngNet_MSG_WriteU8` | CngNet_MSG_WriteU8: adds a one-byte number to a network message being built |
+| `CngNet_MSG_ReadU8` | CngNet_MSG_ReadU8: reads the next one-byte number from a network message |
+| `CngNet_MSG_ReadU32` | CngNet_MSG_ReadU32: reads the next four-byte number from a network message, bytes in the PlayStation 2's own order |
+| `CngNet_MSG_WriteU16` | CngNet_MSG_WriteU16: adds a two-byte number to a network message being built, bytes in the PlayStation 2's own order |
+| `CngNet_MSG_ReadU16` | CngNet_MSG_ReadU16: reads the next two-byte number from a network message, bytes in the PlayStation 2's own order |
 
 ### [net_connection.c](net_connection.c)
 
@@ -390,15 +390,15 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `SlashToBackslash` | Turns every '/' of a path into a backslash |
-| `InetDbgPrint` | The network code's log, compiled out: it does nothing |
+| `SlashToBackslash` | SlashToBackslash: changes every "/" in a file's path into "\", the form the console's disc code wants |
+| `InetDbgPrint` | InetDbgPrint: does nothing |
 
 ### [net_sockets.c](net_sockets.c)
 
 | Function | What it does |
 |---|---|
-| `sceNetGlueHtons` | htons(): x's low 16 bits with the two bytes swapped |
-| `sceNetGlueInetAton` | inet_aton(): \*out = ipaddr_from_string(str) |
+| `sceNetGlueHtons` | sceNetGlueHtons: turns a two-byte number round for the network, which sends the high byte first where the PlayStation 2 keeps the low byte first (the ... |
+| `sceNetGlueInetAton` | sceNetGlueInetAton: turns an internet address written as text ("192.168.0.1") into the four-byte number the network code uses (the internet's standard ... |
 
 ### [net_sockets_bsd.c](net_sockets_bsd.c)
 
@@ -424,46 +424,46 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `_reset_dialtype` | Switches to the other dial type after a failed attempt; returns 0 when it did, -1 once both have been tried |
+| `_reset_dialtype` | _reset_dialtype: after a telephone modem call has failed, switches to the other way of dialling (tones or pulses) for one more try |
 
 ### [netdev_dial_type.c](netdev_dial_type.c)
 
 | Function | What it does |
 |---|---|
-| `_decide_dialtype` | Fixes the dial type to the one that worked |
+| `_decide_dialtype` | _decide_dialtype: remembers which way of dialling worked |
 
 ### [netdev_load_driver.c](netdev_load_driver.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceLoadDriver2` | Unloads the USB device searcher; for an Ethernet device then loads its adapter's driver and AVE's wrapper module, and starts the network library |
+| `DeviceLoadDriver2` | DeviceLoadDriver2: loads the driver program for the network device the player's console uses |
 
 ### [netdev_load_selected_driver.c](netdev_load_selected_driver.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceLoadDriver` | Unloads the USB device searcher and loads the modules the selected device needs: for a modem or another PPP device its driver, AVE's PPP and wrapper; for ... |
+| `DeviceLoadDriver` | DeviceLoadDriver: loads the driver programs the player's network device needs, before connecting |
 
 ### [netdev_ppp_recognition.c](netdev_ppp_recognition.c)
 
 | Function | What it does |
 |---|---|
-| `_reset_recognize` | Moves the PPP connection parameter on (1, 3, 2, 0, then 1 again) after a failed attempt; returns -1 once it is back at PppRecognize, so every value has been ... |
+| `_reset_recognize` | _reset_recognize: after a telephone modem log-in has failed, moves on to the next way of proving who the player is to the internet provider |
 
 ### [netdev_rpc_init.c](netdev_rpc_init.c)
 
 | Function | What it does |
 |---|---|
-| `DeviceUpdateStatus` | Re-reads the USB device list when the count changed: asks the IOP's device searcher for the count, then for each of the 32 USB places its answer (vendor id, ... |
-| `bind_rpc_blocking` | Binds client to the IOP's RPC server id, retrying until the server is there |
-| `rpc_initialize` | Starts the network library |
+| `DeviceUpdateStatus` | DeviceUpdateStatus: looks again at which USB network devices are plugged in, in case the player has plugged one in or pulled one out |
+| `bind_rpc_blocking` | bind_rpc_blocking: links the game to a helper program on the console's second processor, trying again and again until that program is there |
+| `rpc_initialize` | Gets the network layer ready (CpInetInitialize) |
 
 ### [netdev_search_module.c](netdev_search_module.c)
 
 | Function | What it does |
 |---|---|
-| `search_sif_call_rpc` | Sends a command to the device search RPC server and returns its result, or -1 on failure |
-| `set_device_no` | Fills out from the table entry for this USB vendor and product (the modems, then the Ethernet adaptors), with the given status; marks it unknown when neither ... |
+| `search_sif_call_rpc` | Sends a command to the small program on the console's second processor that looks for USB network devices |
+| `set_device_no` | set_device_no: works out what a plugged-in USB network device is |
 
 ### [netppp.c](netppp.c)
 
@@ -475,7 +475,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpConnected` | Tells whether the network interface is connected (NET_IF_CONNECTED) |
+| `CpInetTcpConnected` | Says whether the console is connected to the network right now |
 
 ### [network_modules.c](network_modules.c)
 
@@ -491,7 +491,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flush_dma_and_frames` | Waits for the DMA to end, runs Frame_RunSystemFrames(1) and empties the list of textures in video memory |
+| `flush_dma_and_frames` | Lets the graphics hardware finish and then forgets every picture in video memory |
 
 ### [online_library_address.c](online_library_address.c)
 
@@ -507,17 +507,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CnInetNetworkInitialize_online` | Switches the online network library on and sets its status to 2 |
+| `CnInetNetworkInitialize_online` | Switches the game's online library on, as play goes online |
 
 ### [online_library_start_stop.c](online_library_start_stop.c)
 
 | Function | What it does |
 |---|---|
-| `CnInetNetworkCleanup_online` | Switches the online network library off and sets its status to 5 |
-| `CnInetNetworkStatusCheck` | Polls the network library's status; returns -1 when it is off |
-| `CngNet_MSG_Init` | Sets up a message over a buffer of the given size and empties it |
-| `CngNet_MSG_Clear` | Empties a message: both the read and write positions go to zero |
-| `CngNet_MSG_GetReadSize` | Returns how many unread bytes a message holds |
+| `CnInetNetworkCleanup_online` | Switches the game's online library off, as play leaves online |
+| `CnInetNetworkStatusCheck` | Asks how the online connection is doing |
+| `CngNet_MSG_Init` | Gets a network message ready: points it at the memory it will be built in and empties it |
+| `CngNet_MSG_Clear` | Empties a network message: nothing written, nothing read |
+| `CngNet_MSG_GetReadSize` | Says how many bytes of a network message have been written but not yet read |
 
 ### [p2p_poll_f2.c](p2p_poll_f2.c)
 
@@ -525,7 +525,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngNetMcsP2PPoll` | Runs the peer-to-peer session each frame: waits for the network, sets the player order, then keeps it up |
+| `CngNetMcsP2PPoll` | CngNetMcsP2PPoll: keeps an online game's link between the players' consoles going, once a frame |
 
 ### [packet_queue_commands.c](packet_queue_commands.c)
 
@@ -566,19 +566,19 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngNetAQSendBuffReset` | Rewinds the send buffer, and the command buffer when its position was unset |
-| `CngNetAQSessionInit_online` | Starts the online session of a command queue |
-| `CngNetAQSessionExit` | Leaves the session of a command queue |
-| `CngNetAQSessionExit_online` | Leaves the online session of a command queue |
-| `CngNetAQSessionWait` | Returns 1 when the session is running (status 3), and 0 otherwise |
-| `CngNetAQSessionCheck` | Checks whether the session is running (calls CngNetAQSessionWait) |
-| `CngNetAQPoll` | Runs the session a step and counts it; 1 while the session is running (state 3) |
+| `CngNetAQSendBuffReset` | CngNetAQSendBuffReset: empties the store of data waiting to be sent to the other players, ready for the next frame's data |
+| `CngNetAQSessionInit_online` | Starts the online game's session (CngSessionStart_online) |
+| `CngNetAQSessionExit` | Leaves the session (CngExitSession, which does nothing in File 1) |
+| `CngNetAQSessionExit_online` | Leaves the online session and switches the online library off |
+| `CngNetAQSessionWait` | Says whether the online game's session is up and running |
+| `CngNetAQSessionCheck` | The same question as CngNetAQSessionWait, under another name |
+| `CngNetAQPoll` | Does one frame's work of the online game's session and counts the frame |
 
 ### [packet_queue_swap.c](packet_queue_swap.c)
 
 | Function | What it does |
 |---|---|
-| `AQSwap` | Swaps two node pointers |
+| `AQSwap` | Swaps two entries of the list of network packets waiting to be sent |
 
 ### [saved_options_copy_f2.c](saved_options_copy_f2.c)
 
@@ -586,7 +586,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `copy_saved_option_bytes` | Copies the 16 saved option bytes to dst |
+| `copy_saved_option_bytes` | copy_saved_option_bytes: copies the player's 16 saved option settings (one byte each) to where the caller wants them |
 
 ### [session_exit_f1.c](session_exit_f1.c)
 
@@ -594,9 +594,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngExitSession` | Empty function; leaving a session needs nothing in File 1 |
-| `CngExitSession_online` | Shuts the online network library down |
-| `CngNetMcsP2PPoll` | Runs the peer-to-peer session each frame: waits for the network, sets the player order, then keeps it up |
+| `CngExitSession` | Does nothing |
+| `CngExitSession_online` | Switches the game's online library off as play leaves online |
+| `CngNetMcsP2PPoll` | CngNetMcsP2PPoll: keeps an online game's link between the players' consoles going, once a frame |
 
 ### [session_getters.c](session_getters.c)
 
@@ -616,13 +616,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CCnNetMsg_CnReadSeek` | Skips n bytes of a message, and raises a session error when fewer are left |
+| `CCnNetMsg_CnReadSeek` | CCnNetMsg_CnReadSeek: skips part of a network message that is being read |
 
 ### [session_message_setup.c](session_message_setup.c)
 
 | Function | What it does |
 |---|---|
-| `tmplCCnNetMsg_CnClear` | Sets up a message over a buffer and empties it |
+| `tmplCCnNetMsg_CnClear` | tmplCCnNetMsg_CnClear: gets a network message ready to be written |
 
 ### [session_message_write.c](session_message_write.c)
 
@@ -666,8 +666,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngGetTrafficLevel` | Returns 1 when the session is running, past its start-up and has room for 700 more bytes, and 3 otherwise |
-| `CngSendMsg` | Pushes a message into the session's send queue; returns 0 when the session is not running |
-| `CngRecvMsg` | The next message from the session into out, with its sender in \*id: a member leaving is taken out of the member list (4), game data is appended (1); 32 after a ... |
+| `CngGetTrafficLevel` | Says whether the online game can send more data right now |
+| `CngSendMsg` | Puts a message in the line of data waiting to be sent to the other players |
+| `CngRecvMsg` | CngRecvMsg: takes the next message that has arrived from the other players |
 
 Made by `tools/signs.py`.

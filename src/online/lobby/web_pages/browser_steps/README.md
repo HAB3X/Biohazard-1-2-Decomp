@@ -25,8 +25,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_New` | Empties the browser's page so a new one can be loaded (Capcom's name Page_New means "a new, empty page"): the keyboard text, the page's objects, textures and ... |
-| `BsSetRenderState` | Passes the render states 1 and RS_BG_COLOR on to the graphics library (as a byte) and returns its result; it ignores any other state and answers 1 |
+| `Page_New` | Page_New: clears the lobby's web page viewer before a new page is loaded |
+| `BsSetRenderState` | Sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed to change (setting 1, and the background colour) |
 
 ### [frame.c](frame.c)
 
@@ -76,12 +76,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `skip_post_step_one` | Post step 1 does nothing but go on to the next step |
-| `skip_post_step_two` | Post step 2 does nothing but go on to the next step |
-| `skip_post_step_three` | Post step 3 does nothing but go on to the next step |
-| `skip_post_step_four` | Post step 4 does nothing but go on to the next step |
-| `wait_for_post_answer` | Waits for the answer, then ends |
-| `wait_for_last_post_answer` | Waits for the last answer, then leaves the browser as failed |
+| `skip_post_step_one` | skip_post_step_one: step 1 of sending a form to the server: nothing to do but go on to the next step |
+| `skip_post_step_two` | skip_post_step_two: step 2: nothing to do but go on |
+| `skip_post_step_three` | skip_post_step_three: step 3: nothing to do but go on |
+| `skip_post_step_four` | skip_post_step_four: step 4: nothing to do but go on |
+| `wait_for_post_answer` | wait_for_post_answer: step 5: waits for the server's answer to the form that was sent, then ends the sending |
+| `wait_for_last_post_answer` | wait_for_last_post_answer: step 6: waits for the last answer, then closes the viewer as "failed" |
 
 ### [starting.c](starting.c)
 
@@ -109,8 +109,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `wait_for_cancel_then_quit_one` | Waits for the cancelled requests to end, then ends the browser with end type 1 |
-| `wait_for_cancel_then_quit_two` | Waits for the cancelled requests to end, then ends the browser with end type 2 |
+| `wait_for_cancel_then_quit_one` | wait_for_cancel_then_quit_one: a step of closing the lobby's web page viewer |
+| `wait_for_cancel_then_quit_two` | wait_for_cancel_then_quit_two: the same step, noting the way it ended as 2 |
 
 ### [waiting_for_the_page.c](waiting_for_the_page.c)
 
@@ -123,6 +123,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Browser_CheckConnection` | Unless the login is being saved: starts leaving the browser when that was asked for; else, the first time the network fails (CpInetGetStatus gives 1 or 2) and ... |
+| `Browser_CheckConnection` | Browser_CheckConnection: watches for the internet connection dropping while the lobby's web page viewer is open |
 
 Made by `tools/signs.py`.

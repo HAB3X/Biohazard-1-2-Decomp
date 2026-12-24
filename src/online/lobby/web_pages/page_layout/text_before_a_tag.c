@@ -1,5 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > page layout > text_before_a_tag.c */
-/* NETWK.BIN: the browser's tag parser handing on its buffered text. */
+/* NETWK.BIN: the browser's tag parser handing on its buffered text.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "capcom/html.h"
@@ -7,10 +9,14 @@
 #include "text_before_a_tag_decls.h"
 
 
-/* Hands the text the tag parser has buffered (text, gHtml->textLen bytes) on to tagoutprintf3 to be laid out, as the
-   parser reaches a tag. A last byte that is only the first half of a two-byte (Shift-JIS) character is held back: it
-   becomes the first byte of the next buffer, so no character is cut in two.
-   File 1 JP/US + File 2 only. */
+/* tagoutprintf2: passes on the plain text read so far when the web page reader comes to a tag.
+
+   The reader collects a page's text in a small store and hands it to the layout (tagoutprintf3) each time a tag
+   begins. Japanese letters take two bytes. If the store ends half-way through one, the first half is held back and
+   becomes the start of the next store, so no letter is cut in two. In: text, the store (gHtml->textLen bytes).
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void tagoutprintf2(u8 *text) {
     u8 lead = 0;
     u8 i;

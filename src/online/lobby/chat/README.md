@@ -14,7 +14,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyReq_ChatData` | Sends n bytes of chat data to the user with the given id (server command 0xF7); done gets the reply |
+| `LobbyReq_ChatData` | Sends a piece of chat data to another player through the lobby server (server command 0xF7) |
 
 ### [chat_line_f2.c](chat_line_f2.c)
 
@@ -46,9 +46,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `IsLead0` | Whether the byte starts a two-byte Japanese (Shift-JIS) character |
-| `ChatLog_AddMessage` | Adds a chat message to the window: a line of at most 64 columns counting the sender's name, the rest on the next line |
-| `alloc_chat_row_marker_cbs` | Makes the widgets that show the button mark beside the chat rows: 10 of them for kind 0, 5 otherwise |
+| `IsLead0` | IsLead0: says whether a byte is the first half of a two-byte Japanese letter (Shift JIS: 0x80 to 0x9F, or 0xE0 and above) |
+| `ChatLog_AddMessage` | ChatLog_AddMessage: adds a line of chat to the lobby's chat window |
+| `alloc_chat_row_marker_cbs` | alloc_chat_row_marker_cbs: makes the small marks drawn beside the rows of the chat window: 10 of them for kind 0, 5 for any other kind |
 
 ### [chat_window_draw_f1.c](chat_window_draw_f1.c)
 
@@ -62,7 +62,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lb_mix_init_member` | Closes the chat window and clears its lines |
+| `Lb_mix_init_member` | Closes the lobby's chat window and empties its lines |
 
 ### [pl78.c](pl78.c)
 
@@ -77,7 +77,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `RoomRule_RequestChoiceName` | Asks the server for the name of one choice of a room's rule (LOBBY_CMD_RULE_CHOICE_NAME, 0x6608); done gets the reply |
-| `RoomRule_RequestChoiceValues` | Asks the server for the values of one choice of a room's rule (server request 0x660E); done gets the reply |
+| `RoomRule_RequestChoiceName` | RoomRule_RequestChoiceName: asks the lobby server for the name of one choice of a room's rule (a rule such as "difficulty" has choices such as "easy" and ... |
+| `RoomRule_RequestChoiceValues` | RoomRule_RequestChoiceValues: asks the lobby server for the values that go with one choice of a room's rule (server request 0x660E) |
 
 Made by `tools/signs.py`.

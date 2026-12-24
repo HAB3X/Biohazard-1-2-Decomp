@@ -44,18 +44,18 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `fmsInitialize` | Sets up heap over size bytes (rounded up to align) from start, both ends aligned to align, with nothing allocated |
-| `fmsAllocMemory` | Takes size bytes (rounded up to the heap's alignment) from the bottom of a linear heap, or from its top when fromTop is set; returns 0 when it is full |
-| `fmsGetFrame` | Records a heap's current position (the bottom or the top, by slot) in a mark |
-| `fmsReleaseFrame` | Puts a heap's position back to a mark, freeing everything allocated since |
+| `fmsInitialize` | Sets up an empty block to hand memory out of |
+| `fmsAllocMemory` | fmsAllocMemory: hands out a piece of the block |
+| `fmsGetFrame` | Notes how far the block is used right now, to come back to later |
+| `fmsReleaseFrame` | Goes back to a note made by fmsGetFrame, freeing everything taken from that end since |
 
 ### [pl_memory.c](pl_memory.c)
 
 | Function | What it does |
 |---|---|
 | `plReport` | By its name and its callers, a report for the programmers, such as "could not load this picture". In the finished game it builds the line (fmt is the pattern, ... |
-| `plMemset` | Fills size bytes with a value |
-| `plMemmove` | Copies size bytes from src to dst, safely when they overlap (the heap's own memmove): backwards when dst lies inside the source |
+| `plMemset` | Fills a block of memory with one byte value, a byte at a time |
+| `plMemmove` | Copies a block of memory to another place, safely even when the two places overlap |
 
 ### [system_heap.c](system_heap.c)
 

@@ -1,5 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lbs_send_rule.c */
-/* NETWK.BIN: lobby server client: the record of the match just played, for the server (0x6138). */
+/* NETWK.BIN: lobby server client: the record of the match just played, for the server (0x6138).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "lbs_send_rule_decls.h"
@@ -21,9 +23,18 @@ u32 strlen(const char *);
 #pragma push
 #pragma opt_propagation off
 /* Lbs_AnswerMatchRecord: lobby server answer match record.
-   Answers the server's 0x6138 with the match record, or with result 0xFF when there is none.
-   match: with copy propagation on, mwcc reads the first field by address instead of through r
-   File 1 JP/US + File 2 only. */
+   Sends the lobby server the record of the game just played, when the server asks for it
+   (server message 0x6138).
+
+   If there is a record, it sends a version number (0x3456 in File 1, 0x4567 in File 2), then the record's values one
+   after another in a fixed order: a 15-byte text, single bytes, two four-byte numbers, then for each of three
+   players an id (6 bytes) and a name, and eight two-byte numbers. What most of the values are has not been worked
+   out (the members named unk...). With no record, it answers with the result 0xFF.
+
+   match: with copy propagation on, mwcc reads the first field by address instead of through r.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. File 2 sends two of its own bytes (D_0066A802, D_0066A803) where File 1 sends two zeros. */
 void Lbs_AnswerMatchRecord(void) {
     NetMatchRecord *r = D_0064CA94;
 

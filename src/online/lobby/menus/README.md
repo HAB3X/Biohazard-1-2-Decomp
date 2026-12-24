@@ -12,8 +12,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_ClearFrameCallbacks` | Clears the frame callbacks (clear_frame_callbacks); the connect task registers it as its cleanup callback |
-| `load_single_resource` | Loads the picture named at D_005F80F0 as texture 0x4100, unless that one is already there |
+| `Lobby_ClearFrameCallbacks` | Lobby_ClearFrameCallbacks: stops everything the lobby asked to be run every frame |
+| `load_single_resource` | load_single_resource: loads one picture for the lobby from the disc (its file name is the text at D_005F80F0) and keeps it as picture number 0x4100, unless a ... |
 
 ### [boottask_f2.c](boottask_f2.c)
 
@@ -21,10 +21,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `NetTask_WaitThenStartOnline` | A network task: runs Lobby_WaitThenStartOnline, then NetTask_Frame |
-| `NetTask_ConnectAndRun` | The task func_001B7A10 puts in slot 4: connects (BootTask_Connect), then runs Lobby_RunTaskFrame |
-| `BootTask_Connect` | The task's first step: sets the network up, connects, then keeps the result in D_0031F868 and goes on |
-| `NetTask_Frame` | Step 1 of the boot task's network task, every frame: reads the USB keyboard (kbdExecServer_flag_clear lets kbdExecServer read it again), then runs the network ... |
+| `NetTask_WaitThenStartOnline` | NetTask_WaitThenStartOnline: the task that runs the network settings screens |
+| `NetTask_ConnectAndRun` | NetTask_ConnectAndRun: the task that runs the online lobby |
+| `BootTask_Connect` | BootTask_Connect: gets the lobby going after the network settings are chosen |
+| `NetTask_Frame` | NetTask_Frame: one frame of the network settings screens: reads the USB keyboard, then runs the screens |
 
 ### [character_select_f1.c](character_select_f1.c)
 
@@ -46,7 +46,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `request_modal_close_by_id_or_all_marker` | Asks for the modal box with this id to be closed (-1: none) |
+| `request_modal_close_by_id_or_all_marker` | request_modal_close_by_id_or_all_marker: asks for a message box to be closed |
 
 ### [config_name_entry.c](config_name_entry.c)
 
@@ -126,12 +126,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `do_nothing_a` | Does nothing in the released game |
-| `init_auto_frontend_mode12` | Starts the front end's screen 12 at its first step |
-| `do_nothing_b` | Does nothing in the released game |
-| `dispatch_contact_reconcile` | The friend list: runs the step held in its work (gNetFront) |
-| `presence_list_reset` | The friend list's first step: removes the old widgets, darkens the screen and starts the sound |
-| `leave_joined_room_after_fade` | Waits for the sound, asks the server to let the player leave the room (Room_RequestLeave), then goes back to the front end's step 1 |
+| `do_nothing_a` | do_nothing_a: does nothing |
+| `init_auto_frontend_mode12` | init_auto_frontend_mode12: sends the lobby to its screen 12, starting from that screen's first step, with the background reset |
+| `do_nothing_b` | do_nothing_b: does nothing |
+| `dispatch_contact_reconcile` | dispatch_contact_reconcile: brings the friend list up to date, one step at a time: 0 clear the screen, 1 look through the players met, 2 add the ones found to ... |
+| `presence_list_reset` | presence_list_reset: the first step of bringing the friend list up to date: removes the old on-screen pieces, switches on the dark layer and fades the screen in |
+| `leave_joined_room_after_fade` | leave_joined_room_after_fade: takes the player out of a lobby room |
 
 ### [error_html_tables_f1.c](error_html_tables_f1.c)
 
@@ -147,12 +147,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FrontMenu_NextState` | Moves the front end menu to its next state and builds the widgets of the next screen kind (Screen_MakeKindWidgets) |
-| `func_005C0490` | Draws a caption above the widget |
-| `func_005C0E70` | Draws a caption above the widget (the same text as func_005C0490); the full ranking list's line calls it for a row with no record, with the row, its slot and ... |
-| `func_005C1060` | Hides the widget and draws two captions |
-| `FrontEnd_GoToScreen10` | Sets the front end to screen 10 and clears its steps |
-| `Screen_MakeKindWidgets` | Makes screen kind's widgets from its list, which ends with a negative entry |
+| `FrontMenu_NextState` | FrontMenu_NextState: moves the lobby's main menu on to its next state and builds the on-screen pieces of the screen that comes next |
+| `func_005C0490` | func_005C0490: writes a caption (the text D_005FAB20) in 24-dot letters just above an on-screen piece |
+| `func_005C0E70` | func_005C0E70: writes the same caption above a piece of the full ranking list, for a row with no record |
+| `func_005C1060` | func_005C1060: hides an on-screen piece and writes two fixed captions (D_005FAB50 and D_005FAB60) at set places on the screen |
+| `FrontEnd_GoToScreen10` | FrontEnd_GoToScreen10: sends the lobby to its screen 10, starting from that screen's first step |
+| `Screen_MakeKindWidgets` | Screen_MakeKindWidgets: builds the on-screen pieces of one kind of lobby screen |
 
 ### [front_end_setup_f2.c](front_end_setup_f2.c)
 
@@ -194,7 +194,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `lookup_item_label` | The label of item id: a fixed text from 10000 up, else the name found in the label file; 0 when the file is not loaded or has no such item |
+| `lookup_item_label` | lookup_item_label: finds the name of an item, for the lobby's screens |
 
 ### [lobby_caption_tables_f1.c](lobby_caption_tables_f1.c)
 
@@ -228,7 +228,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_PlayMusic` | Plays music 10 on stream 0 (request_stream_or_prior_transition keeps it going if it already plays) |
+| `Lobby_PlayMusic` | Lobby_PlayMusic: starts the online lobby's background music (tune 10, on music channel 0) |
 
 ### [lobby_param_tables_f1.c](lobby_param_tables_f1.c)
 
@@ -274,13 +274,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `test_requested_held_menu_input_mask` | 1 when a pad bit of mask is held (gNetPad), or the key that stands for the button is down: gNetUsbKey holds a key code that reads as a USB keyboard usage code ... |
+| `test_requested_held_menu_input_mask` | test_requested_held_menu_input_mask: says whether a menu button is being held, on the controller or on a USB keyboard |
 
 ### [menu_page_lines.c](menu_page_lines.c)
 
 | Function | What it does |
 |---|---|
-| `draw_menu_page_lines` | Draws a page's lines |
+| `draw_menu_page_lines` | draw_menu_page_lines: writes the fixed lines of text on one of the online menu's 13 pages |
 
 ### [menu_screens_f2.c](menu_screens_f2.c)
 
@@ -299,19 +299,19 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `request_net_menu_sound_2a` | Plays sound 2 of bank 0 |
-| `request_net_menu_sound_2b` | Plays sound 2 of bank 0 |
-| `request_net_menu_sound_0a` | Plays sound 0 of bank 0 |
-| `request_network_menu_sound_event_three` | Plays sound 3 of bank 0 |
-| `request_network_menu_sound_event_one` | Plays sound 1 of bank 0 |
-| `eft26_e` | Plays sound 0 of bank 0 |
-| `skip_net_frontend_audio_init` | Empty |
+| `request_net_menu_sound_2a` | request_net_menu_sound_2a: plays menu sound 2, the "cursor moved" sound |
+| `request_net_menu_sound_2b` | request_net_menu_sound_2b: plays menu sound 2, the "cursor moved" sound (the same as request_net_menu_sound_2a) |
+| `request_net_menu_sound_0a` | request_net_menu_sound_0a: plays menu sound 0, the "chosen" sound |
+| `request_network_menu_sound_event_three` | request_network_menu_sound_event_three: plays menu sound 3 |
+| `request_network_menu_sound_event_one` | request_network_menu_sound_event_one: plays menu sound 1 |
+| `eft26_e` | eft26_e: plays menu sound 0, the "chosen" sound (the same as request_net_menu_sound_0a) |
+| `skip_net_frontend_audio_init` | skip_net_frontend_audio_init: does nothing |
 
 ### [message_boxes.c](message_boxes.c)
 
 | Function | What it does |
 |---|---|
-| `create_predefined_modal_text_callback` | Starts the message widget with message n |
+| `create_predefined_modal_text_callback` | create_predefined_modal_text_callback: puts up one of the lobby's ready-made message boxes ("Connecting...", "The room is full" and so on) |
 
 ### [message_markup.c](message_markup.c)
 
@@ -327,8 +327,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Message_StripTags` | Copies the message text src to dst, dropping the tags that only format it (tags 0, 1, 5, 6 and 7) and stopping at the end tag (tag 8) |
-| `Message_ReadTag` | Copies the tag at src, up to and including its closing bracket, into the tag buffer and returns the character after it |
+| `Message_StripTags` | Message_StripTags: copies a lobby message, leaving out the tags that only change how it looks |
+| `Message_ReadTag` | Message_ReadTag: copies one tag, from its "&lt;" up to and including its ">", into the tag store (gMessageTag) |
 
 ### [netwk_textures_f2.c](netwk_textures_f2.c)
 
@@ -336,13 +336,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `NetScreens_LoadTextures` | Loads netwk.tex (D_005F6C50) into the work memory, unpacks its nine pictures into the resource cache (ids from 0x4000 on) and gives the first seven handles to ... |
+| `NetScreens_LoadTextures` | NetScreens_LoadTextures: loads the pictures the online screens are drawn from |
 
 ### [obj_pools.c](obj_pools.c)
 
 | Function | What it does |
 |---|---|
-| `Lobby_RunTaskFrame` | The front end task's frame once it is set up: clears D_0064AFCB, reads the USB keyboard and runs the lobby |
+| `Lobby_RunTaskFrame` | Lobby_RunTaskFrame: one frame of the online lobby |
 
 ### [online_front_end_short.c](online_front_end_short.c)
 
@@ -633,8 +633,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Answer_PatchFinish` | The server's end of patch command: answers it |
-| `tagAct_140` | The server's layout tag 140: tells the layout an input field ends |
+| `cnLBS_Answer_PatchFinish` | Tells the lobby server that an update to the game (a "patch") has finished downloading |
+| `tagAct_140` | Handles the closing ">" of an &lt;INPUT ...> tag in a lobby web page: the input box is complete, so it is added to the page's layout |
 
 ### [overlay_box_tables_f1.c](overlay_box_tables_f1.c)
 
@@ -712,7 +712,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_RunScrollBar` | Widget task: a scroll bar, its length the share of the rows shown and its top at the first row shown |
+| `Lobby_RunScrollBar` | Lobby_RunScrollBar: draws the scroll bar at the right edge of the lobby's lists |
 
 ### [select_pictures_f1.c](select_pictures_f1.c)
 
@@ -728,6 +728,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_WaitThenStartOnline` | Waits 30 frames, then starts the online side: sets the cleanup callback of slot 4, loads the font and its text list and the assets, sets NETAQ's network mode ... |
+| `Lobby_WaitThenStartOnline` | Lobby_WaitThenStartOnline: after a short pause, gets everything ready for going online |
 
 Made by `tools/signs.py`.

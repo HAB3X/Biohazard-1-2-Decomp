@@ -29,7 +29,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PageObj_Activate` | Gives page item number item the focus when it can be chosen: 1 when it did |
+| `PageObj_Activate` | PageObj_Activate: tries to put the pointer of the lobby's web page viewer on one thing on the page |
 
 ### [drawing_the_focus.c](drawing_the_focus.c)
 
@@ -41,7 +41,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_PointAt` | Puts the focus on the page item under the pointer; over a scroll bar or over no item the focus stays as it was |
+| `Page_PointAt` | Page_PointAt: works out what the pointer of the lobby's web page viewer is resting on |
 
 ### [links_and_forms.c](links_and_forms.c)
 
@@ -64,7 +64,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_ScrollToItem` | Moves the focus to a page item, scrolling the page until the item shows, and returns 1 |
+| `Page_ScrollToItem` | Page_ScrollToItem: moves the pointer of the lobby's web page viewer to a link or box on the page, scrolling the page if that thing is off screen |
 
 ### [pointer_and_keys_f2.c](pointer_and_keys_f2.c)
 

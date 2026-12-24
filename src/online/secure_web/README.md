@@ -47,38 +47,38 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 
 | Function | What it does |
 |---|---|
-| `get_CA_size` | Returns the first entry of the CA size list |
+| `get_CA_size` | get_CA_size: gives the size of the security certificate built into the game |
 
 ### [lb_z07.c](lb_z07.c)
 
 | Function | What it does |
 |---|---|
-| `HttpTaskCleanup` | Shuts down the HTTPS and HTTP libraries and returns 0 |
+| `HttpTaskCleanup` | HttpTaskCleanup: switches off the two Sony libraries that fetch web pages (the secure one, then the plain one) |
 
 ### [lb_z08.c](lb_z08.c)
 
 | Function | What it does |
 |---|---|
-| `http_test_02` | State 2 of the HTTP task: makes the libhttp client, or ends the task with an error when it was aborted or the client cannot be made |
+| `http_test_02` | http_test_02: step 2 of fetching a web page for the lobby: makes the "client", the object Sony's web library does a fetch with |
 
 ### [lb_z09.c](lb_z09.c)
 
 | Function | What it does |
 |---|---|
-| `http_test_16` | Records an error at stage 1 and sets the HTTP task to state 0x11 |
+| `http_test_16` | http_test_16: one step of fetching a web page for the lobby, the step taken when the fetch is given up early |
 
 ### [lb_z10.c](lb_z10.c)
 
 | Function | What it does |
 |---|---|
-| `http_test_19` | Moves the HTTP task on to its next state |
-| `http_test_20` | Marks the transfer finished (used = 2) |
+| `http_test_19` | http_test_19: step 19 of fetching a web page for the lobby: nothing to do but go on to the next step |
+| `http_test_20` | http_test_20: step 20, the last: marks the fetch as finished (the 2 in `used`), so the page can be shown |
 
 ### [lb_z121.c](lb_z121.c)
 
 | Function | What it does |
 |---|---|
-| `HttpTaskPush` | Clears the HTTP task record if it is in use and returns 0 |
+| `HttpTaskPush` | HttpTaskPush: gives back the notes of one finished web-page fetch, so they can be used for the next |
 
 ### [nethttp_table_data_f1.c](nethttp_table_data_f1.c)
 

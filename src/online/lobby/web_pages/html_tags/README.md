@@ -12,7 +12,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `read_area_coords_attribute` | Reads the tag's value, four decimal numbers separated by commas (such as "10,20,110,60"), into the parser's four area numbers, storing each as its digits come ... |
+| `read_area_coords_attribute` | read_area_coords_attribute: reads four numbers separated by commas from a tag of a lobby web page, such as "10,20,110,60": the corners of a part of the page ... |
 
 ### [attribute_readers_f1.c](attribute_readers_f1.c)
 
@@ -20,9 +20,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `read_image_alt_attribute` | &lt;IMG ALT=...>: keeps the image's alternative text, with its entities turned into characters |
-| `tagAct_714` | &lt;AREA ALT=...>: keeps the area's alternative text |
-| `tagAct_191` | &lt;FONT COLOR=...>: keeps the font colour as text |
+| `read_image_alt_attribute` | read_image_alt_attribute: the lobby's screens are small web pages, read tag by tag |
+| `tagAct_714` | Handles ALT="..." in an &lt;AREA> tag (a part of a picture that can be chosen): its text is kept |
+| `tagAct_191` | Handles COLOR="..." in a &lt;FONT> tag: the colour's name or number is kept as text for the layout to read |
 
 ### [character_entities_f1.c](character_entities_f1.c)
 
@@ -30,11 +30,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `add_less_than_entity` | &lt; |
-| `add_greater_than_entity` | &gt; |
-| `add_quote_entity` | &quot; |
-| `add_ampersand_entity` | &amp; |
-| `add_nbsp_entity` | &nbsp; |
+| `add_less_than_entity` | add_less_than_entity: the page reader found "&lt;" in a lobby web page: adds the character "&lt;" to the text being collected |
+| `add_greater_than_entity` | add_greater_than_entity: the same for "&gt;": adds ">" |
+| `add_quote_entity` | add_quote_entity: the same for "&quot;": adds a double quote mark |
+| `add_ampersand_entity` | add_ampersand_entity: the same for "&amp;": adds "&" |
+| `add_nbsp_entity` | add_nbsp_entity: the same for "&nbsp;": adds a space that a line may not be broken at |
 
 ### [character_entities_f2.c](character_entities_f2.c)
 
@@ -42,12 +42,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `add_less_than_entity` | &lt; |
-| `add_greater_than_entity` | &gt; |
-| `add_quote_entity` | &quot; |
-| `add_ampersand_entity` | &amp; |
-| `add_nbsp_entity` | &nbsp; |
-| `add_apostrophe_entity` | &#039; |
+| `add_less_than_entity` | add_less_than_entity: the page reader found "&lt;" in a lobby web page: adds the character "&lt;" to the text being collected |
+| `add_greater_than_entity` | add_greater_than_entity: the same for "&gt;": adds ">" |
+| `add_quote_entity` | add_quote_entity: the same for "&quot;": adds a double quote mark |
+| `add_ampersand_entity` | add_ampersand_entity: the same for "&amp;": adds "&" |
+| `add_nbsp_entity` | add_nbsp_entity: the same for "&nbsp;": adds a space that a line may not be broken at |
+| `add_apostrophe_entity` | add_apostrophe_entity: the same for "&#039;": adds an apostrophe |
 
 ### [document_tags.c](document_tags.c)
 
@@ -76,8 +76,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `tagAct_170` | &lt;A ...>'s ">" |
-| `end_link_tag` | &lt;/A>: lays out the link's text without its trailing spaces and ends the link |
+| `tagAct_170` | Handles the closing ">" of an &lt;A ...> tag (the start of a link) in a lobby web page |
+| `end_link_tag` | end_link_tag: handles &lt;/A>, the end of a link in a lobby web page |
 
 ### [form_tags.c](form_tags.c)
 
@@ -116,8 +116,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `read_input_checked_attribute` | &lt;INPUT CHECKED> |
-| `tagAct_140` | &lt;INPUT ...>'s ">" |
+| `read_input_checked_attribute` | read_input_checked_attribute: the lobby's screens are small web pages, read tag by tag |
+| `tagAct_140` | Handles the closing ">" of an &lt;INPUT ...> tag in a lobby web page: the input box is complete, so it is added to the page's layout |
 
 ### [input_checked_f2.c](input_checked_f2.c)
 
@@ -125,7 +125,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `read_input_checked_attribute` | &lt;INPUT CHECKED> |
+| `read_input_checked_attribute` | read_input_checked_attribute: the lobby's screens are small web pages, read tag by tag |
 
 ### [line_and_paragraph_tags.c](line_and_paragraph_tags.c)
 

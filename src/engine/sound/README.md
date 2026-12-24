@@ -12,8 +12,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `request_card_confirm_sound` | Plays the confirm sound (sound 0 of bank 0) |
-| `Sound_PlayCursor` | Plays the cursor sound (sound 2 of bank 0) |
+| `request_card_confirm_sound` | request_card_confirm_sound: plays the menu's "chosen" sound (sound 0 of sound set 0) |
+| `Sound_PlayCursor` | Sound_PlayCursor: plays the menu's "cursor moved" sound (sound 2 of sound set 0) |
 
 ### [delay_thread_f2.c](delay_thread_f2.c)
 
@@ -21,7 +21,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `SdrDelayThread` | Sleeps for time horizontal lines: sets an alarm that wakes the thread |
+| `SdrDelayThread` | Makes the sound code wait for a short time without holding the rest of the game up |
 
 ### [enemy_sound_files_f1.c](enemy_sound_files_f1.c)
 
@@ -35,8 +35,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `clear_enemy_sound_state` | Clears the enemy sound state table |
-| `load_enemy_sounds_step` | Loads the sounds of the enemy types in types (four at most, 0 for none), one step a call: the common bank first |
+| `clear_enemy_sound_state` | clear_enemy_sound_state: starts the loading of enemy sounds over from its first step |
+| `load_enemy_sounds_step` | load_enemy_sounds_step: loads the sounds of the enemies in the room being entered, a file at a time |
 
 ### [motion_sound_choices_f1.c](motion_sound_choices_f1.c)
 
@@ -170,6 +170,6 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Sound_StageBank` | Copies a .snd file's bank header and sample data to the staging areas |
+| `Sound_StageBank` | Sound_StageBank: sets a loaded sound file aside to be joined with the others |
 
 Made by `tools/signs.py`.

@@ -1,15 +1,24 @@
 // cc: mwcps2-3.0.3-020716 -O3 -sdatathreshold 0
 /* BOTH GAMES | engine > pictures and textures > bm_picture_header.c */
 /* From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/w1910_d.c.
-   It compiles to the same bytes as Outbreak's. */
+   It compiles to the same bytes as Outbreak's.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/heap.h"
 #include "engine_pictures_and_textures_decls.h"
 
 
-/* Reads a 24-bit BM picture's header s into d: its width, height, row size and colour layout; 0 (with a report) when
-   it is not "BM" or not 24-bit.
-   Both games. */
+/* read_bmp_header: reads the front part of a BMP picture file (the common Windows picture type) and notes what the
+   loader needs.
+
+   In: s, the file's first bytes, read as two-byte numbers; d, the notes to fill in. It checks the file starts with
+   the letters "BM" (0x4D42) and has 24 bits a dot; if not, it writes a line to the developers' log. Then it notes
+   the width (d[1]), the height (d[2]), the bytes in a row (3 a dot, d[3]) and where red, green and blue sit in a dot
+   (d[5] to d[17]). Out: 1 when the picture can be used, 0 when not.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MVC2 src/w1910_d.c func_003F3770
 s32 read_bmp_header(s32 *d, u16 *s) {
     s32 w;

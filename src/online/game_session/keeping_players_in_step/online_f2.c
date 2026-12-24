@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | online > game session > keeping players in step > online_f2.c */
 /* Online, File 2 only: the licker's saved-pose check (Licker_CheckSavedPose, slot 0 of the per-type table), the
-   reaction 0x2B step 0xB9 (Reaction2B_EnterStepB9) and the script command 0xE5, end if (Scr_EndIfF2). */
+   reaction 0x2B step 0xB9 (Reaction2B_EnterStepB9) and the script command 0xE5, end if (Scr_EndIfF2).
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -16,9 +18,17 @@
 s32 random_number(s32 n);
 
 
-/* Tells whether a licker can glide to the pose another player sent: it has one in action 1 with step 0 to 10 and is
-   more than 10 and less than 500 units away. It keeps the way there, the turn and whether it is more than 200 away.
-   File 2 only. */
+/* Licker_CheckSavedPose: online, decides whether a Licker (the wall-crawling enemy) on this console should glide to
+   where another console says it is.
+
+   Each enemy is run by one console; the others get its position sent and must move their copy there without a
+   visible jump. In: o, the Licker. Out: 1 when it should glide: it has a position waiting (in action 1, step 0 to
+   10), is not held back by two marks (bytes 0xBBB and 0xCE3), and is more than 10 and less than 500 units from that
+   position. It also keeps the way to go, how far to turn, and whether the distance is over 200 (a faster glide).
+   Otherwise 0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Licker_CheckSavedPose(ActorF2 *o) {
     f32 d;
     s32 r = 0;
@@ -58,9 +68,11 @@ s32 Licker_CheckSavedPose(ActorF2 *o) {
     return r;
 }
 
-/* Reaction 0x2B: puts the character in step 0xB9 of action 1, saves where it starts, picks a random variant and
-   sends its state to the other players.
-   File 2 only. */
+/* Reaction2B_EnterStepB9: puts a character into step 0xB9 of its "action 1" (which movement that is has not been
+   worked out), remembers where it started, picks one of the step's variants at random, and tells the other consoles.
+   In: t, the character.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Reaction2B_EnterStepB9(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0xB9;
@@ -71,10 +83,11 @@ void Reaction2B_EnterStepB9(Thing *t) {
     Char_SendUpdate((DrawObjFull *)t, 1);
 }
 
-/* Scr_EndIfF2: room script command end if.
-   Script command 0xE5, end if: closes one level of the script's if nesting by lowering the depth counter. File 1
-   raises it instead, which its skip tests tolerate.
-   File 2 only. */
+/* Scr_EndIfF2: a level script's "end if" command (number 0xE5). Scripts can test a condition and skip the lines up
+   to the matching "end if"; tests can sit inside tests, and a counter keeps track of how deep. This lowers the
+   counter by one. Out: always 0.
+   Games: File 2 only.
+   Versions: Japanese. File 1's command raises the counter instead, which its skipping code puts up with. */
 s32 Scr_EndIfF2(void) {
     gScriptIfDepth[D_00491291[0]] -= 1;
     return 0;

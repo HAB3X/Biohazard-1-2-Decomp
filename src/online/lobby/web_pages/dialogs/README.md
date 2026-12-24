@@ -30,8 +30,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsHtmlMemcpy2` | Copies n bytes to \*cursor and moves \*cursor to the copy's last byte (a string's terminator, which the next piece overwrites) |
-| `BsMakeErrorHtml` | Builds the error page in buf: the head, the message, the code's label, the error code, and the end, with a link back to the portal's menu when `back` is set |
+| `BsHtmlMemcpy2` | Adds one piece of text to a web page being written in memory |
+| `BsMakeErrorHtml` | Writes the lobby's error page |
 
 ### [opening_and_running.c](opening_and_running.c)
 
@@ -47,6 +47,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Portal_ShowErrorPage` | Turns the sign-in error code into an error page and makes it the next page: returns 1 when it did, 0 when the page is a session or account data page (it leaves ... |
+| `Portal_ShowErrorPage` | Portal_ShowErrorPage: shows an error page when the game's online service turns the player's sign-in down |
 
 Made by `tools/signs.py`.

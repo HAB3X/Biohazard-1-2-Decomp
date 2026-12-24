@@ -1,14 +1,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > net_party.c */
 /* NETWK.BIN: the answer to the server's message and the users a search found.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_party.c. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_party.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
 #include "net_party_decls.h"
 #include "capcom/lobby_cmd.h"
 
-/* Answers the server's message to the players (0x6706).
-   File 1 JP/US + File 2 only. */
+/* cnLBS_AnswerAdminMessage: tells the lobby server that its notice to the players (server message 0x6706) has been
+   received.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH2 0x0070AAD0
 void cnLBS_AnswerAdminMessage(void) {
     SetSendCommand(&send_work, LOBBY_CMD_ADMIN_MESSAGE);
@@ -17,8 +21,12 @@ void cnLBS_AnswerAdminMessage(void) {
 }
 
 /* _cnet_RecvFromLbs_AnswerUserSearch: message from the lobby server, answer user search.
-   The answer to requests 0x6709 and 0x670A: the id, handle and mini data of each user found.
-   File 1 JP/US + File 2 only. */
+   Takes the lobby server's answer to "find a user" (requests 0x6709 and 0x670A).
+   If the search worked (result 0), it reads how many users were found and then, for each one, the id (8 bytes), the
+   name (16 bytes) and a small block of details, into the list at D_006878A8 (the count goes to D_006878A4). Then it
+   calls the function that was waiting for the answer.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void _cnet_RecvFromLbs_AnswerUserSearch(void) {
     if (CnetSys_w.rres == 0) {
         u8 count;

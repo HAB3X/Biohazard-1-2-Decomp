@@ -1,12 +1,21 @@
 /* BOTH GAMES | online > connection > ipstr.c */
-/* Dotted IPv4 address text to a number. */
+/* Dotted IPv4 address text to a number.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_lobby_screens.h"
 #include "ipstr_decls.h"
 
-/* "a.b.c.d" with one to three digits in each part: a | b << 8 | c << 16 | d << 24, or 0 for anything else.
+/* parse_ipv4_string: turns an internet address written as text, such as "192.168.0.1", into one four-byte number.
+
+   In: s, the text. First it checks the shape: only digits and dots, at most three digits in a row, at most three
+   dots; anything else gives 0. Then it reads the four numbers one after the other, skipping to just past each dot.
+   Out: the four numbers packed into one, the first in the lowest byte; 0 for a text that is not an address.
+
    match: the first octet is a u16 local (a u32 puts two of the octets in the other pair of temporaries).
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 u32 parse_ipv4_string(char *s) {
     s32 dots = 0;
     s32 digits = 0;

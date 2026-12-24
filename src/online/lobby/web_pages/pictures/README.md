@@ -20,9 +20,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `zcalloc` | zlib's allocation callback: the picture decoder takes its memory from the browser's own pool, not the system's |
-| `zcfree` | zlib's free callback: gives the memory back to that pool |
-| `Img_InitHeap` | Empties the image heap (the 64 KiB at NetBrowserWork.imgHeap) and sets it up as one free block: the cell list has a first cell that marks 16 bytes just before ... |
+| `zcalloc` | zcalloc: gets memory for unpacking a picture |
+| `zcfree` | zcfree: gives memory got with zcalloc back to that block |
+| `Img_InitHeap` | Img_InitHeap: empties the block of memory pictures are unpacked in (64 KB) and makes it one free piece again |
 
 ### [image_heap_f1.c](image_heap_f1.c)
 
@@ -30,16 +30,16 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `_png_free_all` | Frees everything on the image heap (sets it up again) |
+| `_png_free_all` | _png_free_all: throws away every picture the lobby's web pages have unpacked |
 
 ### [page_textures.c](page_textures.c)
 
 | Function | What it does |
 |---|---|
-| `release_page_textures` | Releases the cached textures the page holds |
-| `PageTex_Get` | Page texture i, or -1 when there is no such one |
-| `PageTex_Add` | Decodes the picture name into the work buffer and files it as the next page texture (up to 0x80), kind 0 or 1 |
-| `load_browser_static_graphics` | Loads the browser's own pictures: the pair every page needs (mode 1 or 2), or one of the two further sets |
+| `release_page_textures` | release_page_textures: throws away the pictures the lobby's web page was using, when the page is left, so their memory is free for the next page |
+| `PageTex_Get` | PageTex_Get: gives one of the page's loaded pictures by its place in the list |
+| `PageTex_Add` | PageTex_Add: loads a picture from the disc for the lobby's web page viewer and adds it to the page's list (128 at most; a full list ignores the request) |
+| `load_browser_static_graphics` | load_browser_static_graphics: loads the web page viewer's own pictures |
 
 ### [png_and_bmp.c](png_and_bmp.c)
 

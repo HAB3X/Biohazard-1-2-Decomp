@@ -123,8 +123,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `clamp_color` | Adds a value to a colour component and clamps the result to 0 to 255 |
-| `publish_secondary_scene_color` | As GAME's Lights_ApplySecondSet (mode 2), with all three lights always handed over unmoved |
+| `clamp_color` | clamp_color: adds an amount to one part of a colour (red, green, blue or see-through) and keeps the answer between 0 and 255, the range a colour part can hold |
+| `publish_secondary_scene_color` | publish_secondary_scene_color: hands the scene's second set of lighting to the drawing code, for the 3D models shown in the title screen's demo |
 
 ### [select_layout_f1.c](select_layout_f1.c)
 
@@ -140,17 +140,17 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Collection_BuffersReadyHook` | Empty function |
-| `CollectionScreen4_Leave` | Empty function |
-| `CollectionScreen4_Run` | Calls Collection_SwitchScreen and returns its result |
-| `CollectionScreen5_Leave` | Empty function |
-| `CollectionScreen5_Run` | Calls Collection_SwitchScreen and returns its result |
-| `CollectionScreen6_Leave` | Empty function |
-| `CollectionScreen6_Run` | Calls Collection_SwitchScreen and returns its result |
-| `Render_EmptyCallbackF2` | Empty function |
-| `ModeList_Leave` | Leaves the mode list: takes its drawing off, runs three system frames, resets the fades, leaves the select screen and sets unk70 |
-| `Unlocks_TestBit3` | Returns bit 3 of the first unlock byte |
-| `Choice_ShowElem84` | Shows the choice screen's element 0x54 |
+| `Collection_BuffersReadyHook` | Collection_BuffersReadyHook: does nothing |
+| `CollectionScreen4_Leave` | CollectionScreen4_Leave: does nothing |
+| `CollectionScreen4_Run` | CollectionScreen4_Run: runs the Collection's screen 4 for a frame; it only hands over to the function that switches between the Collection's screens |
+| `CollectionScreen5_Leave` | CollectionScreen5_Leave: does nothing |
+| `CollectionScreen5_Run` | CollectionScreen5_Run: the same as CollectionScreen4_Run, for screen 5 |
+| `CollectionScreen6_Leave` | CollectionScreen6_Leave: does nothing |
+| `CollectionScreen6_Run` | CollectionScreen6_Run: the same as CollectionScreen4_Run, for screen 6 |
+| `Render_EmptyCallbackF2` | Render_EmptyCallbackF2: does nothing |
+| `ModeList_Leave` | ModeList_Leave: closes the title screen's list of game modes: stops drawing it, lets three frames pass, resets the fades, leaves the select screen and marks ... |
+| `Unlocks_TestBit3` | Unlocks_TestBit3: says whether one particular extra is unlocked (bit 3 of the first byte of unlock marks; which extra it is has not been worked out) |
+| `Choice_ShowElem84` | Choice_ShowElem84: makes one piece of the choice screen visible (piece 84 of its second group) |
 
 ### [title.c](title.c)
 

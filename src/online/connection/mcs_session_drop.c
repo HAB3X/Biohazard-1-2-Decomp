@@ -1,16 +1,23 @@
 /* BOTH GAMES | online > connection > mcs_session_drop.c */
 /* mcs session: telling the others a player dropped, and the critical error.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t03.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t03.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
 #include "collection_f2.h"
 #include "online_connection_decls.h"
 
 
-/* Puts a player-drop message (a system message of 3 bytes) into the receive queue as if the system had sent it:
-   which player dropped and who is the host now.
-   Both games. */
+/* mcsls_syssend_command_drop2: tells this console's own game that a player has dropped out of the online game.
+
+   It writes a small system message into the list of messages received, as if it had come over the network: which
+   player dropped and which player is the host (the console in charge) from now on. In: dropped and master, the two
+   player numbers.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00232A90
 void mcsls_syssend_command_drop2(int dropped, int master) {
     CCnNetMsg_CnWriteU16(&app_recv_que, (MCSLS_TAG_SYSTEM << 12) | 3);
@@ -20,8 +27,10 @@ void mcsls_syssend_command_drop2(int dropped, int master) {
 }
 
 /* mcsls_get_error_code: keeping online players in step, get error code.
-   Returns the session's error code: the critical error's plus 100 when there is one, else the plain one.
-   File 1 only. */
+   Gives the number of the error that ended the online game, for the error screen. A serious
+   ("critical") error is given as its number plus 100; otherwise the ordinary error number.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: MH1 0x00232B00
 int mcsls_get_error_code(void) {
     if (mcsls_w.crit != 0) {
@@ -31,23 +40,29 @@ int mcsls_get_error_code(void) {
 }
 
 /* mcsls_critical_error: keeping online players in step, critical error.
-   Records a critical session error with the given code.
-   Both games. */
+   Records a serious error that ends the online game, such as a broken message. In: code, which
+   error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00232B50
 void mcsls_critical_error(int code) {
     mcsls_set_error(6, code, 0);
     mcsls_w.crit = code;
 }
 
-/* Copies a message queue's record (its 20-byte header, not the bytes it holds).
-   Both games. */
+/* CCnNetMsg_CnShareMSGDAT: copies a message list's 20-byte notes (where it is and how far it has been read), not the
+   messages themselves. In: dst, the copy; src, the original.
+   Games: Both games.
+   Versions: Japanese. */
 void CCnNetMsg_CnShareMSGDAT(void *dst, void *src) {
     memcpy(dst, src, 0x14);
 }
 
 /* CCnNetMsg_Construct: in-game network message, construct.
-   Copies a message queue's record, so that a reader can look ahead without moving the original.
-   Both games. */
+   Makes a second set of notes for a message list, so a reader can look ahead without moving the
+   original's place. In: dst, the copy; src, the original.
+   Games: Both games.
+   Versions: Japanese. */
 void CCnNetMsg_Construct(void *dst, void *src) {
     CCnNetMsg_CnShareMSGDAT(dst, src);
 }

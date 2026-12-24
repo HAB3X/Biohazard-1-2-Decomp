@@ -3,9 +3,15 @@
 #define CTRL_BITS_H
 
 /* The control bits the checks test (ctrl.cur: held, ctrl.pressed: newly pressed). They are the game's own bits; which
-   controller button each is depends on the button map. Left and right follow walk_step_sets.h (entry 1 turns left
-   and starts with bit 8, entry 2 turns right and starts with bit 4); the on-screen keyboard's SK_PAD_LEFT and
-   SK_PAD_RIGHT have them the other way round, so the direction of these two is a weak guess. */
+   controller button each is depends on the button map.
+   Left and right: 0x4 is LEFT and 0x8 is RIGHT. Proof: the table that turns the stick's angle into these bits
+   (gStickDirectionBits, read by lever_analog_to_digital in padread.c) gives 8 for a stick pushed right (angle 0),
+   1 for up, 4 for left and 2 for down, and the same four bits serve the direction buttons, the menus and the
+   characters (ctrl.c copies them unchanged). File 2's keyboard fallback agrees: it pairs 0x4 with the Left Arrow
+   key and 0x8 with the Right Arrow (test_requested_held_menu_input_mask).
+   CTRL_RIGHT and CTRL_LEFT below are still the wrong way round: their uses are all in src/game files that other
+   branches are changing (24 Dec 2026). To fix: swap the two values here and the two names at every use, in one
+   commit, once those branches have landed (api-run/rewrite/reports/rp-B2.md has the command). */
 #define CTRL_FORWARD 0x1
 #define CTRL_BACK 0x2
 #define CTRL_RIGHT 0x4
@@ -24,9 +30,7 @@
 #define CTRL_MENU_UP 0x1
 #define CTRL_MENU_DOWN 0x2
 #define CTRL_MENU_CANCEL 0x10
-/* Left and right in the menus. Evidence: the file reader turns back a page on 0x4 and on a page on 0x8, and the item
-   grid's cursor goes one cell back on 0x4 and one on on 0x8 (move_bounded_byte_cursor). This is the other way round
-   from CTRL_RIGHT and CTRL_LEFT above, whose direction is the weak guess. */
+/* Left and right in the menus: the same two bits as above, with the right names. */
 #define CTRL_MENU_LEFT 0x4
 #define CTRL_MENU_RIGHT 0x8
 /* In the in-game menu (gMenu.pressed): the two buttons that turn to the next and the previous page, and the button

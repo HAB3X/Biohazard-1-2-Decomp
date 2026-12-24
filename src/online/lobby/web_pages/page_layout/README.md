@@ -42,8 +42,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `set_MAX_Y_SIZE` | On the drawing pass, lowers the page's bottom to the pen's when that is further down |
-| `get_center_data` | The x offset that centres the line while &lt;CENTER> or a centred &lt;DIV> is open, else 0 |
+| `set_MAX_Y_SIZE` | set_MAX_Y_SIZE: keeps track of how tall a lobby web page is, so it can be scrolled |
+| `get_center_data` | get_center_data: works out how far to move a line of a web page to the right so it sits in the middle |
 
 ### [inputs_and_lists.c](inputs_and_lists.c)
 
@@ -83,10 +83,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `grow_page_size_to_u16` | Grows the page to reach x, y |
-| `grow_page_size` | Grows the page to reach x, y, and works out the scroll bars' scale; a page larger than the view gets the bar of that direction |
-| `Page_IsDataPage` | True for a page whose &lt;CSV> block holds the lobby's data, which draws no form fields |
-| `Page_SetMargins` | Sets the page's margins: wide ones at the top and bottom for a page with a front label, else by its style flags |
+| `grow_page_size_to_u16` | grow_page_size_to_u16: the same as grow_page_size, below, with the two numbers first cut to 16 bits |
+| `grow_page_size` | grow_page_size: makes a lobby web page big enough to hold something just laid out |
+| `Page_IsDataPage` | Page_IsDataPage: says whether the web page just read is one of the four kinds that carry data for the lobby (session, account, server list, result) and not a ... |
+| `Page_SetMargins` | Page_SetMargins: sets how much empty space a lobby web page keeps at its four edges |
 
 ### [tables_rows_and_cells.c](tables_rows_and_cells.c)
 
@@ -127,6 +127,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `tagoutprintf2` | Hands the text the tag parser has buffered (text, gHtml->textLen bytes) on to tagoutprintf3 to be laid out, as the parser reaches a tag |
+| `tagoutprintf2` | tagoutprintf2: passes on the plain text read so far when the web page reader comes to a tag |
 
 Made by `tools/signs.py`.

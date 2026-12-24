@@ -9026,7 +9026,7 @@ main	001B1D60	31	reload_motion_banks_on_room_change	C	1B0EC0 1D4CD0
 main	001B1DE0	19	clear_scene_resource_trackers	C	107D08
 main	001B1E30	13	clear_resource_selectors_reset_ids	C	107D08
 main	001B1E70	308	RoomEnemies_CollectKinds	C	
-main	001B2340	42	test_scene_record_in_active_group	C	
+main	001B2340	42	EnemySet_IsInPlayersArea	C	
 main	001B23F0	2	bind_render_resource_in_arrays	C	18C030
 main	001B2400	98	draw_unit_axes	C	1AE9C0 1919D0 194960
 main	001B2590	27	draw_actor_node_axes	C	1B2400

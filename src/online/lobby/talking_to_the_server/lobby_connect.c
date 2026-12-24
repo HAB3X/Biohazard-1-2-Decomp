@@ -2,7 +2,9 @@
 /* NETWK.BIN: opening the connection to the lobby server: connect_ps2 opens the socket; the caller then sends the
  * login.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_connect.c. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_connect.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 
 #include "capcom/lobby_globals.h"
 #include "capcom/common_9.h"
@@ -10,10 +12,17 @@
 
 void LobbyRecv_Reset(void);
 
-/* Opens a TCP connection to addr and port and clears the receive state. Its callers keep the result as the socket.
-   @bug: nothing is returned. The socket reaches the callers only because CpInetTcpOpen leaves it in v0 and
-   LobbyRecv_Reset does not touch v0; a port has to return CpInetTcpOpen's value.
-   File 1 JP/US + File 2 only. */
+/* connect_ps2: opens the connection to the lobby server. In: addr and port, the server's internet address and door
+   number; openArg, a setting passed on to the network layer. Out: the new connection's number (see the bug). It also
+   gets ready to receive the server's first message.
+
+   @bug: the function ends without giving an answer. The callers still get the connection's number, only because the
+   last network call happens to leave it where an answer would be and LobbyRecv_Reset does not disturb it. On the
+   PlayStation 2 this works every time, so the player sees nothing; a version for another machine must give
+   CpInetTcpOpen's answer back properly.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH2 0x007AF690
 // src: MH1 0x005B53F0
 s32 connect_ps2(u32 addr, u16 port, s32 openArg) {
@@ -26,8 +35,10 @@ s32 connect_ps2(u32 addr, u16 port, s32 openArg) {
     LobbyRecv_Reset();
 }
 
-/* Clears the receive state: the next message starts with its header.
-   File 1 JP/US + File 2 only. */
+/* LobbyRecv_Reset: gets ready to receive a new message from the lobby server. A message arrives in pieces, front
+   part ("header") first; this forgets any half-received message, so the next bytes are taken as a header.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: MH2 0x007AF660
 void LobbyRecv_Reset(void) {
     gLobbyRecvGot = 0;

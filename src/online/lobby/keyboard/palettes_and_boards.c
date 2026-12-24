@@ -491,28 +491,40 @@ s32 yn_mask_char_check(u8 *key) {
 #ifdef VERSION_F2
 s32 softkbd_stub_check_zero(KbdKey *key);
 
-/* File 2 only: whether a key may not be used in the current input mode: no key at all; a palette key whose palette
-   the mode bars (palette_ng_sub2); in a name, the convert key or a key yn_mask_char_check refuses; in input mode 15,
-   what softkbd_stub_check_zero refuses; in modes 1, 2 and 5, the percent-sign key. The keyboard's drawing
-   (DispSoftkeyboard)
-   asks it for each key it draws.
-   File 2 only. */
+/* SoftKeyboard_IsKeyRefused: says whether a key of the on-screen keyboard cannot be used right now.
+
+   What the player sees: the on-screen keyboard (for typing names, chat and passwords with the controller) greys
+   out the keys that the box being typed in will not take.
+   When the game runs it: for each key, every time the keyboard is drawn (DispSoftkeyboard).
+   In: key, one key of the board that is showing. The keyboard has several boards of keys (Capcom's code calls
+   them "palettes": letters, hiragana, katakana, symbols...) and keys that switch between them.
+   Out: 1 when the key is refused (drawn greyed out), 0 when it can be pressed.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 SoftKeyboard_IsKeyRefused(KbdKey *key) {
     s32 r = 0;
 
     if (key->ch.code == 0) {
+        /* An empty place on the board: no key. */
         r = 1;
     } else if (key->ch.b[0] == KBD_ACT_SWITCH) {
+        /* A key that switches to another board: refused when the box being typed in bars that board. */
         if (palette_ng_sub2(key->ch.b[1], 0, 0) != 0) {
             r = 1;
         }
     } else if (sk_yn_check() == 1) {
+        /* Typing a name for the network settings: the "convert" key (which turns typed sounds into kanji) is
+           refused, and so is every letter such a name may not hold (softkbd_char_refused). */
         if (key->ch.b[0] == KBD_ACT_COMMAND && key->ch.b[1] == KBD_CMD_CONVERT) {
             r = 1;
         } else if (softkbd_char_refused(key) != 0) {
             r = 1;
         }
     } else {
+        /* Any other box: it goes by the box's input mode. Mode 15 asks softkbd_stub_check_zero (which refuses
+           nothing in this game). Modes 1, 2 and 5 refuse the percent sign (letter picture 0xE3). What each mode
+           number is for is not known yet. */
         switch (lpSKey->inputMode) {
         case 15:
             if (softkbd_stub_check_zero(key) != 0) {

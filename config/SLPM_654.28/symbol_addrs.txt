@@ -11533,7 +11533,7 @@ clear_scene_resource_trackers = 0x001B1DE0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 clear_resource_selectors_reset_ids = 0x001B1E30; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
-test_scene_record_in_active_group = 0x001B2340; // type:func guess
+EnemySet_IsInPlayersArea = 0x001B2340; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 bind_render_resource_in_arrays = 0x001B23F0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)

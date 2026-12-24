@@ -220,10 +220,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `UserSearch_TakeAnswerF2` | File 2's answer to its player search: when the server reports success, reads where the searched player is (UserSearch_ReadPlace: the plaza, lobby and room ... |
-| `UserSearch_RequestByIdF2` | File 2's own request to search for a player by their 6-byte id (0x6707); returns the packet's sequence number |
-| `func_00557770` | File 2's own sender of message 0x61A1, which carries no data |
-| `Cnet_GetPlazaCountF2` | Copies out the number of plazas (File 2's own copy) |
+| `UserSearch_TakeAnswerF2` | UserSearch_TakeAnswerF2: takes the lobby server's answer to "where is this player?". If the search worked, it reads where the player is (which plaza, lobby and ... |
+| `UserSearch_RequestByIdF2` | UserSearch_RequestByIdF2: asks the lobby server to find a player by their id (server request 0x6707) |
+| `func_00557770` | func_00557770: sends server message 0x61A1, which carries nothing but its number |
+| `Cnet_GetPlazaCountF2` | Cnet_GetPlazaCountF2: gives the number of plazas (the lobby's top-level areas) the server reported |
 
 ### [cnlbsd.c](cnlbsd.c)
 
@@ -364,10 +364,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `async_request_begin` | Starts the job that gets the list of files and downloads them one after another to base, reporting to cb; -1 while it is already going on |
-| `cnLBS_Get_FileDownloadInfo` | The files of the download: how many and their list |
-| `Download_RequestFileList` | Asks for the list of files (request 0x6881); done gets the reply |
-| `read_file_sizes_answer` | The answer to request 0x6881: the size of each file |
+| `async_request_begin` | async_request_begin: starts downloading the lobby's files from the server |
+| `cnLBS_Get_FileDownloadInfo` | cnLBS_Get_FileDownloadInfo: gives the downloaded files: how many, and the list saying where each one is and its size |
+| `Download_RequestFileList` | Download_RequestFileList: asks the lobby server for the list of files to download (server request 0x6881) |
+| `read_file_sizes_answer` | read_file_sizes_answer: takes the server's answer to "which files are there?": how many, and each one's size |
 
 ### [front_end_menu_screen.c](front_end_menu_screen.c)
 
@@ -384,8 +384,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLbc_Set_NgServerId` | Notes the server of this connection as tried, so it is not chosen again; at most 10 are kept |
-| `Lobby_StartOver` | Starts the lobby over: clears the lobby's work and goes to lobby screen 3, the screen that connects to the lobby server again (LobbyServer_ConnectStep in File ... |
+| `cnLbc_Set_NgServerId` | cnLbc_Set_NgServerId: notes that the lobby server just tried did not work, so it is not picked again |
+| `Lobby_StartOver` | Lobby_StartOver: takes the player back to the start of the online lobby after the link to the lobby server is lost or dropped on purpose |
 
 ### [lb_cli.c](lb_cli.c)
 
@@ -403,13 +403,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `CallBack_Event_RoomStatus` | Stores the status byte of the room the server has just told about (cnLBS_Get_RoomStatus) in that room's PlazaInfo entry |
+| `CallBack_Event_RoomStatus` | CallBack_Event_RoomStatus: keeps a lobby room's status when the server reports it (open, full, playing...) |
 
 ### [lbs_send_rule.c](lbs_send_rule.c)
 
 | Function | What it does |
 |---|---|
-| `Lbs_AnswerMatchRecord` | Answers the server's 0x6138 with the match record, or with result 0xFF when there is none |
+| `Lbs_AnswerMatchRecord` | Sends the lobby server the record of the game just played, when the server asks for it (server message 0x6138) |
 
 ### [lobby_callbacks_f2.c](lobby_callbacks_f2.c)
 
@@ -417,9 +417,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyEnter_TakeAnswerF2` | The answer to entering a lobby: on success the lobby screen goes on to its next part, else it closes message 0x4C and returns to front-end screen 11 |
-| `RoomMembers_TakeList` | The answer to the room's member list: clears the four member slots, then fills each with a member's id, handle and details |
-| `RoomPlayers_TakeCount` | The answer to asking how many players are in a room: stores the count in that room's PlazaInfo entry, or 0 when it failed |
+| `LobbyEnter_TakeAnswerF2` | LobbyEnter_TakeAnswerF2: called when the lobby server answers "may I enter this lobby?". If the screen was waiting for that answer (request 5): on yes (0) the ... |
+| `RoomMembers_TakeList` | RoomMembers_TakeList: called when the server answers "who is in this room?" on the room screen (0xE) |
+| `RoomPlayers_TakeCount` | RoomPlayers_TakeCount: called when the server answers "how many players are in this room?" on the room screen |
 
 ### [lobby_client_cnet_short.c](lobby_client_cnet_short.c)
 
@@ -470,8 +470,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `connect_ps2` | Opens a TCP connection to addr and port and clears the receive state |
-| `LobbyRecv_Reset` | Clears the receive state: the next message starts with its header |
+| `connect_ps2` | connect_ps2: opens the connection to the lobby server |
+| `LobbyRecv_Reset` | LobbyRecv_Reset: gets ready to receive a new message from the lobby server |
 
 ### [lobby_events_f1.c](lobby_events_f1.c)
 
@@ -611,22 +611,22 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `__cnet_Recv_ByteByte` | Reads the message received as two bytes |
-| `cnLBS_Read_PlazaCount` | Asks for the number of plazas (request 0x6203); onReply gets the reply |
-| `LobbyReq_Level0Kind` | Asks for a plaza's name; onReply gets the answer |
+| `__cnet_Recv_ByteByte` | __cnet_Recv_ByteByte: reads two one-byte numbers from the message just received from the lobby server |
+| `cnLBS_Read_PlazaCount` | Asks the lobby server how many "plazas" (the lobby's top-level areas) there are (server request 0x6203) |
+| `LobbyReq_Level0Kind` | Asks the lobby server for the name of one plaza |
 
 ### [net_level1_list.c](net_level1_list.c)
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Read_LobbyCount` | Asks for the number of lobbies (0x6301); onReply gets the answer |
-| `cnLBS_Read_LobbyName` | Asks for the name of lobby id (request 0x6302); onReply gets the reply |
+| `cnLBS_Read_LobbyCount` | Asks the lobby server how many lobbies there are (server request 0x6301) |
+| `cnLBS_Read_LobbyName` | Asks the lobby server for the name of one lobby (server request 0x6302) |
 
 ### [net_level1_settings.c](net_level1_settings.c)
 
 | Function | What it does |
 |---|---|
-| `LobbyReq_Level1SetGroupInfo` | Asks whether one of a room's rules may be changed; onReply gets the answer |
+| `LobbyReq_Level1SetGroupInfo` | LobbyReq_Level1SetGroupInfo: asks the lobby server whether one of a room's rules may be changed |
 
 ### [net_level1_settings_f2.c](net_level1_settings_f2.c)
 
@@ -634,24 +634,24 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PersonalData_RequestSendF2` | File 2's own request that sends the player's details (0x6190); onReply gets the answer |
-| `Mail_RequestSendF2` | File 2's own request that sends a mail (0x6704); onReply gets the answer |
+| `PersonalData_RequestSendF2` | PersonalData_RequestSendF2: sends the player's own details to the lobby server (server request 0x6190) |
+| `Mail_RequestSendF2` | Mail_RequestSendF2: sends a mail to another player through the lobby server (server request 0x6704) |
 
 ### [net_level2_list.c](net_level2_list.c)
 
 | Function | What it does |
 |---|---|
-| `cnLBS_LobbyExit` | Leaves the lobby (request 0x6408); onReply gets the reply |
-| `cnLBS_Read_RoomCount` | Asks for the number of rooms (request 0x6401); onReply gets the reply |
-| `__cnet_SendReq_MatchEntryUser` | Asks who has entered a room's match; returns the packet's sequence number |
-| `LobbyReq_Level2Name` | Asks how many players are in a room; onReply gets the answer |
+| `cnLBS_LobbyExit` | Tells the lobby server the player is leaving the lobby they are in (server request 0x6408) |
+| `cnLBS_Read_RoomCount` | Asks the lobby server how many rooms the lobby has (server request 0x6401) |
+| `__cnet_SendReq_MatchEntryUser` | Asks the lobby server who has joined the game being set up in a room |
+| `LobbyReq_Level2Name` | Asks the lobby server how many players are in a room |
 
 ### [net_level2_records.c](net_level2_records.c)
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Read_RoomPasswordPermission` | Asks whether the room's password may be changed; onReply gets the answer |
-| `__cnet_Recv_RuleControl` | Reads the message received as a rule's number and one of its choices; \*rest is what follows |
+| `cnLBS_Read_RoomPasswordPermission` | Asks the lobby server whether a room's password may be changed |
+| `__cnet_Recv_RuleControl` | __cnet_Recv_RuleControl: reads the start of the server's answer about a room's rule: the rule's number and one of its choices, a byte each |
 
 ### [net_levels_enter.c](net_levels_enter.c)
 
@@ -678,15 +678,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLBS_AnswerAdminMessage` | Answers the server's message to the players (0x6706) |
-| `_cnet_RecvFromLbs_AnswerUserSearch` | The answer to requests 0x6709 and 0x670A: the id, handle and mini data of each user found |
+| `cnLBS_AnswerAdminMessage` | cnLBS_AnswerAdminMessage: tells the lobby server that its notice to the players (server message 0x6706) has been received |
+| `_cnet_RecvFromLbs_AnswerUserSearch` | Takes the lobby server's answer to "find a user" (requests 0x6709 and 0x670A) |
 
 ### [net_patch.c](net_patch.c)
 
 | Function | What it does |
 |---|---|
-| `_cnet_RecvFromLbs_ReqestPatchLineCheck` | The server's request 0x6124 during the login: sends the same halfword back |
-| `__cnet_CheckCheckSum` | 1 when the n bytes of buf add up to sum |
+| `_cnet_RecvFromLbs_ReqestPatchLineCheck` | _cnet_RecvFromLbs_ReqestPatchLineCheck: answers the lobby server's line test during log-in (server request 0x6124) |
+| `__cnet_CheckCheckSum` | __cnet_CheckCheckSum: checks that a block of data arrived undamaged |
 
 ### [net_patch_f1.c](net_patch_f1.c)
 
@@ -694,7 +694,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Answer_PatchFinish` | Tells the server (command 0x6125) that the patch download is finished |
+| `cnLBS_Answer_PatchFinish` | Tells the lobby server that an update to the game (a "patch") has finished downloading |
 
 ### [net_setup_patch_f1.c](net_setup_patch_f1.c)
 
@@ -728,13 +728,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyDialog_GetGrow` | Returns the first property byte of the room picked, which the return to the offline game uses |
+| `LobbyDialog_GetGrow` | LobbyDialog_GetGrow: gives the first setting of the lobby room the player picked |
 
 ### [received_message_header.c](received_message_header.c)
 
 | Function | What it does |
 |---|---|
-| `__cnetSub_RecvThreeData` | Takes the code, category, sequence number, size and result out of the header received and runs the code's handler |
+| `__cnetSub_RecvThreeData` | __cnetSub_RecvThreeData: reads the front part (the "header") of a message that has arrived from the lobby server, and runs the function that deals with that ... |
 
 ### [recv_times_f2.c](recv_times_f2.c)
 
@@ -742,6 +742,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `_cnet_RecvFromLbs_AnswerTimeLimits` | When two lobby flags allow it (meaning not known yet), reads two times in sixtieths of a second from the reply: how long the send window may stall before the ... |
+| `_cnet_RecvFromLbs_AnswerTimeLimits` | Takes two time limits the lobby server sends |
 
 Made by `tools/signs.py`.

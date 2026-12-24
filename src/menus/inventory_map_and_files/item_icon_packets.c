@@ -16,9 +16,10 @@
 #include "engine_sound_decls.h"
 #include "engine_text_decls.h"
 #include "menus_inventory_map_and_files_decls.h"
+#include "map_state.h"
 #include "shared_decls.h"
 
-extern MapDraw gMapScreen;
+extern MapState gMapScreen;
 s32 flPS2DmaAddQueue(u32 entry, void *q);
 
 /* An item icon: its texture size, GS addresses and the placement values of its sprite. */
@@ -64,54 +65,54 @@ typedef struct {
 /* Sends the buffered item icon map packet to the drawing hardware and swaps the packet buffers.
    Both games. */
 void send_item_icon_packets(void) {
-    MapDraw *d = &gMapScreen;
+    MapState *d = &gMapScreen;
     u32 *p;
 
     if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
-        gMapScreen.active = 0;
-    } else if (d->active != 0 && d->pendingA != 0) {
+        gMapScreen.shown = 0;
+    } else if (d->shown != 0 && d->npackets != 0) {
         flSetRenderState(0x63, 0x10000);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x6C, 0);
-        p = d->curA;
+        p = (u32 *)d->cursor;
         p[0] = 0xF0000000;
         p[1] = 0;
         p[2] = 0;
         p[3] = 0;
-        flPS2DmaAddQueue(d->tagA[d->sideA] & 0x0FFFFFFF, flPs2VIF1Control);
+        flPS2DmaAddQueue((u32)d->pkt[d->side] & 0x0FFFFFFF, flPs2VIF1Control);
         flSetRenderState(0x6C, 1);
     }
-    d->sideA ^= 1;
-    d->curA = d->bufA[d->sideA];
-    d->prevPendingA = d->pendingA;
-    d->pendingA = 0;
+    d->side ^= 1;
+    d->cursor = d->pktEnd[d->side];
+    d->prevNpackets = d->npackets;
+    d->npackets = 0;
 }
 
 /* Sends the buffered file icon packet to the drawing hardware and swaps the packet buffers.
    Both games. */
 void enqueue_file_icon_packet(void) {
-    MapDraw *d = &gMapScreen;
+    MapState *d = &gMapScreen;
     u32 *p;
 
     if (*(u8 *)VER(0x3065D5, 0x3137F5) != 1) {
-        gMapScreen.active = 0;
-    } else if (d->pendingB != 0) {
+        gMapScreen.shown = 0;
+    } else if (d->fileReady != 0) {
         flSetRenderState(0x63, 0x10000);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x6C, 0);
-        p = d->curB;
+        p = d->fileCursor;
         p[0] = 0xF0000000;
         p[1] = 0;
         p[2] = 0;
         p[3] = 0;
-        flPS2DmaAddQueue(d->tagB[d->sideB] & 0x0FFFFFFF, flPs2VIF1Control);
+        flPS2DmaAddQueue((u32)d->filePkt[d->fileSide] & 0x0FFFFFFF, flPs2VIF1Control);
         flSetRenderState(0x6C, 1);
     }
-    d->pendingB = 0;
-    d->sideB ^= 1;
-    d->curB = d->bufB[d->sideB];
+    d->fileReady = 0;
+    d->fileSide ^= 1;
+    d->fileCursor = (u32 *)d->filePktEnd[d->fileSide];
 }
 /* 194 vs 192 instructions: the height lives in t3 and the sprite x offset in a2 where the original has a2 and a3; the
    sprite and texture packet words are identical */

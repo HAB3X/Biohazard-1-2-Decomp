@@ -39,8 +39,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `save_motion_layer_pose` | Applies save_layer_pose to the first bone of a layer, if the layer exists |
-| `save_layer_pose` | Keeps the pose of every bone of layer id from n on: its scale and its local matrix's first two rows and translation are copied to its saved members (0x12C to ... |
+| `save_motion_layer_pose` | save_motion_layer_pose: remembers the pose of one layer of a skeleton |
+| `save_layer_pose` | save_layer_pose: remembers the pose of bone n, and of every bone after and under it, where the bone is in layer id |
 
 ### [anim_curve.c](anim_curve.c)
 
@@ -53,7 +53,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Anim_ChunkKeySize` | The bytes the keys of chunk's curve records take once converted |
+| `Anim_ChunkKeySize` | Anim_ChunkKeySize: works out how much memory one part of an animation file will need once it is unpacked |
 
 ### [chardata.c](chardata.c)
 
@@ -224,8 +224,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Model_BuildPartPackets` | Writes the DMA packets of the n parts mat[] of a clay from dst (flPS2SetMaterialData, a step of gModelPktSteps[prog] bytes each), closed by an END tag |
 | `flPS2SetMaterialData` | A material's part of the group's packet: a DMA call of its chain (chain) after the material's registers and colours for the VU program (by matKind), ending in ... |
 | `flPS2RetouchMaterialTexData` | Writes the registers of count textures into the material blocks at pkt, one texture to a block |
-| `flPS2SetMaterialData_sub` | Writes one texture's GS registers into a material block, or zeros when it has none |
-| `flPS2SetMaterialData_sub_mult` | Writes the GS registers of two textures into a material block: the first for drawing context 1, the second for context 2 |
+| `flPS2SetMaterialData_sub` | flPS2SetMaterialData_sub: fills in the picture settings of one surface of a 3D model |
+| `flPS2SetMaterialData_sub_mult` | flPS2SetMaterialData_sub_mult: the same as flPS2SetMaterialData_sub, above, for a surface with two pictures |
 | `Model_CollectTextures` | Collects a clay's textures: partTex[i] = the texture of part i's material, tex[] the distinct ones |
 | `flPS2ClayRetouchMaterialTag` | Repairs the DMA links of every clay after the engine has moved its memory |
 | `flPS2ClayRetouchMaterialTag_sub` | Moves a group's chains after its memory moved: each NEXT tag's address follows the new base |
@@ -330,7 +330,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `init_room_sound_records_and_cue` | Sets the room's up to four sounds up from the room data, and the reverb; hangs when a sound's kind has no function |
 | `service_active_room_sounds` | Once a frame: runs the function of each of the room's sounds |
 | `clear_one_room_sound_work_record` | Clears one 0x3C-byte room sound work record |
-| `RoomSounds_EndAndClear` | Leaving the room: the sounds that don't loop play their end, then all are cleared |
+| `RoomSounds_EndAndClear` | RoomSounds_EndAndClear: finishes the room's own sounds when the player leaves the room |
 | `copy_sound_source_position` | Where an object is, by its type: the position of types 0-3 and 9, type 5's at 0x70; 0 (and zeros) for the rest |
 
 ### [vu1_headers.c](vu1_headers.c)

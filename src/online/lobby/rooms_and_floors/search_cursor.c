@@ -1,12 +1,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > search_cursor.c */
-/* NETWK.BIN: the room search screen's cursor. */
+/* NETWK.BIN: the room search screen's cursor.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "netwk_arealist.h"
 #include "search_cursor_decls.h"
 
-/* Settles the search screen's cursor after it moved from prev to at (0 the name field, 1 the password field, 2 to 7
-   the areas), stepping on past the places that cannot be chosen: going back it may end on prev, going on it gives 8
-   when no area is left.
-   File 1 JP/US + File 2 only. */
+/* RoomSearch_SettleCursor: on the lobby's "search for a room" screen, moves the cursor past the lines that cannot be
+   chosen.
+
+   The screen's lines are: 0 the name box, 1 the password box, 2 to 7 the areas. Some may be switched off. In: at,
+   the line the cursor has just moved to; prev, the line it came from. Moving up, it steps further up until a line
+   that can be chosen; if there is none, it stays on prev. Moving down, it steps further down; 8 comes out when no
+   area below can be chosen. Out: the line the cursor ends on.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 s32 RoomSearch_SettleCursor(u8 at, u8 prev) {
     s32 i;
 

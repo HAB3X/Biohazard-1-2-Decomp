@@ -10,6 +10,7 @@
 #include "game.h"
 #include "item.h"
 #include "item_msg_bg.h"
+#include "map_state.h"
 #include "menus_inventory_map_and_files_types.h"
 #include "menus_inventory_map_and_files_decls.h"
 
@@ -27,7 +28,7 @@ FileBgSprite D_006FFB40 = {
     0, 0, 640, 512, 0, 0, 16, 16, 0xFFFFFF00, 0x80FFFFFF, 0, 12, 0, 0, 0, 0, 3, 0, NULL,
 };
 
-extern s32 gMapScreen[];
+extern MapState gMapScreen;
 
 /* The item message window's background (its picture scrolls by scroll, a 0x200 wide wrap). */
 
@@ -37,33 +38,52 @@ extern FileBgTint *gFilesBackground;
 
 extern u8 D_00723F9E[];
 
-/* Scrolls and draws the item-message or file-screen background packet, submits it to VIF1, and flips its buffer.
-   Both games. */
+/* queue_menu_background: draws the moving backdrop behind the in-game menu.
+
+   What the player sees: behind the item, file and map pages there is a dark, slowly drifting pattern in four
+   see-through layers. On the item page a small spark also runs round the frame.
+   When the game runs it: once a frame while the menu is open.
+   How it works: the game does not draw straight to the screen. It writes a list of drawing commands (a "packet")
+   and hands the list to the graphics hardware (through the channel called VIF1), which draws it a moment later.
+   Because the hardware may still be reading last frame's list, there are two lists, used in turn ("sides").
+   In: onlySpark, 1 to draw just the spark, anything else for the whole backdrop.
+   Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void queue_menu_background(s32 onlySpark) {
-    ItemMsgBgDraw *bg = (ItemMsgBgDraw *)gFilesBackground;
+    ItemMsgBgDraw *bg = (ItemMsgBgDraw *)gFilesBackground;  /* the backdrop's notes; NULL (nothing) if not loaded */
     s32 i;
     FileBgSprite *spr;
-    u64 *uv;
+    u64 *uv;        /* the place in the list where the scrolling layer's picture position is written */
     s32 v0;
     s32 v1;
     u32 *p;
 
     if (bg != NULL) {
+        /* The backdrop is drawn only when video memory is laid out for the menu (kind 1). Otherwise just note that
+           the menu's page is not being drawn (gMapScreen.shown). */
         if (gOptionsVramKind[0] != 1) {
-            gMapScreen[0] = 0;
+            gMapScreen.shown = 0;
         } else {
-            if (gMapScreen[0] != 0) {
+            /* While the menu's page is being drawn, a spark-only call draws nothing. */
+            if (gMapScreen.shown != 0) {
                 if (onlySpark == 1) {
                     return;
                 }
             }
             if (onlySpark == 1) {
+                /* Just the spark (the function has no name yet). */
                 func_006AAE20();
             } else {
+                /* Drift: move the pattern 2 steps a frame, wrapping round at 0x800. */
                 bg->scroll -= 2;
                 if (bg->scroll < 0) {
                     bg->scroll += 0x800;
                 }
+                /* Add the four layers to the list, then write the drift into the scrolling layer's picture
+                   position. When D_00281DB4 is 0 the drift is halved (what that switch is has not been worked
+                   out). */
                 for (i = 0, spr = D_006FF860; i < 4; i++, spr++) {
                     append_background_sprite(spr);
                 }
@@ -78,6 +98,8 @@ void queue_menu_background(s32 onlySpark) {
                     uv[0] = (s64)v0 << 16;
                     uv[2] = ((s64)v1 << 16) | 0x1800;
                 }
+                /* On the item pages (menu page 1; D_00723F9E is gMenu.page under its older name): the first page
+                   also gets its own extras and the spark, and every page gets the row of tabs along the top. */
                 if (gOpenMenuPage[0] == 1) {
                     switch (D_00723F9E[0]) {
                     case 0:
@@ -92,6 +114,8 @@ void queue_menu_background(s32 onlySpark) {
                     advance_background_scroll((ItemMsgBg *)bg);
                 }
             }
+            /* If anything was added to the list: add one last small sprite, write the list's end mark
+               (0xF0000000) and hand the list to the graphics hardware. */
             if (bg->count != 0) {
                 append_background_sprite(&D_006FFB40);
                 p = bg->cur;
@@ -102,6 +126,7 @@ void queue_menu_background(s32 onlySpark) {
                 flPS2DmaAddQueue(bg->tag[bg->side] & 0x0FFFFFFF, (DmaQueue *)flPs2VIF1Control);
             }
         }
+        /* Swap to the other list for next frame and start it empty. */
         bg->side ^= 1;
         bg->cur = bg->buf[bg->side];
         bg->count = 0;

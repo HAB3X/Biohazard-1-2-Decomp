@@ -1,7 +1,9 @@
 /* BOTH GAMES | online > connection > message_buffer_read_write.c */
 /* Message buffers: reading and writing bytes, halfwords and words.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cngmsg02.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/cngmsg02.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
 #include "netwk_lobby_screens.h"
@@ -11,8 +13,11 @@
 
 
 /* CngNet_MSG_Read: in-game network library, message read.
-   Reads n bytes from a message into dst, and raises a session error when fewer are left.
-   Both games. */
+   Reads the next bytes from a network message. In: m, the message; dst, where to put them; n, how
+   many. If fewer than n are left, the message is broken: it reports a serious error, which ends the online game (the
+   bytes are still copied).
+   Games: Both games.
+   Versions: Japanese. the error's number is 4 in File 1 and 3 in File 2. */
 // src: MH1 0x0022C7D0
 void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n) {
     if (m->wr < m->rd + n) {
@@ -27,15 +32,17 @@ void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n) {
 }
 
 /* CngNet_MSG_ReadTop: in-game network library, message read top.
-   Moves a message's read position back to the start.
-   Both games. */
+   Goes back to the start of a network message, so it can be read again from the beginning.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022C850
 void CngNet_MSG_ReadTop(CNGMSG *m) {
     m->rd = 0;
 }
 
-/* Appends one byte to a message.
-   Both games. */
+/* CngNet_MSG_WriteU8: adds a one-byte number to a network message being built. In: m, the message; v, the number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022C860
 void CngNet_MSG_WriteU8(CNGMSG *m, u8 v) {
     u8 b = v;
@@ -43,8 +50,9 @@ void CngNet_MSG_WriteU8(CNGMSG *m, u8 v) {
     CngNet_MSG_Write(m, &b, 1);
 }
 
-/* Reads one byte from a message.
-   Both games. */
+/* CngNet_MSG_ReadU8: reads the next one-byte number from a network message.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022C890
 u8 CngNet_MSG_ReadU8(CNGMSG *m) {
     u8 b;
@@ -53,8 +61,10 @@ u8 CngNet_MSG_ReadU8(CNGMSG *m) {
     return b;
 }
 
-/* Reads a 32-bit value from a message.
-   Both games. */
+/* CngNet_MSG_ReadU32: reads the next four-byte number from a network message, bytes in the PlayStation 2's own
+   order.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022C8C0
 u32 CngNet_MSG_ReadU32(CNGMSG *m) {
     u32 v;
@@ -63,8 +73,10 @@ u32 CngNet_MSG_ReadU32(CNGMSG *m) {
     return v;
 }
 
-/* Appends a 16-bit value to a message.
-   Both games. */
+/* CngNet_MSG_WriteU16: adds a two-byte number to a network message being built, bytes in the PlayStation 2's own
+   order.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022C8F0
 void CngNet_MSG_WriteU16(CNGMSG *m, u16 v) {
     u16 b = v;
@@ -72,8 +84,9 @@ void CngNet_MSG_WriteU16(CNGMSG *m, u16 v) {
     CngNet_MSG_Write(m, (u8 *)&b, 2);
 }
 
-/* Reads a 16-bit value from a message.
-   Both games. */
+/* CngNet_MSG_ReadU16: reads the next two-byte number from a network message, bytes in the PlayStation 2's own order.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022C920
 u16 CngNet_MSG_ReadU16(CNGMSG *m) {
     u16 v;

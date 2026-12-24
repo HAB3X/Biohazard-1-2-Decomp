@@ -54,7 +54,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FriendPicker_DrawRows` | Widget task: draws seven rows of the friend list from the first row shown: each friend's id, name, row number, a count (at most 9999) and state; a list with no ... |
+| `FriendPicker_DrawRows` | FriendPicker_DrawRows: draws the lobby's list of friends |
 
 ### [friend_timers_f2.c](friend_timers_f2.c)
 
@@ -62,11 +62,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FriendTimers_Fill` | Starts a re-check timer for each friend: the status of a friend is asked again when the timer runs out |
-| `FriendTimers_Find` | The first of 50 entries of 12 bytes named name (8 bytes), or -1 |
-| `FriendTimers_CountDown` | Counts the friends' status re-check timers down |
-| `FriendCheck_SetNext` | Marks the next friend whose timer ran out as the one whose status is asked |
-| `FriendCheck_Reset` | Puts the friend status check back to its first step |
+| `FriendTimers_Fill` | FriendTimers_Fill: starts the timers that keep the friend list up to date |
+| `FriendTimers_Find` | FriendTimers_Find: finds a friend in a list of 50 entries by id |
+| `FriendTimers_CountDown` | FriendTimers_CountDown: counts every running friend timer down by one frame |
+| `FriendCheck_SetNext` | FriendCheck_SetNext: notes which friend the server is to be asked about next, and raises the mark that a question is waiting |
+| `FriendCheck_Reset` | FriendCheck_Reset: puts the "ask about a friend" job back to its start |
 
 ### [lb_bz05.c](lb_bz05.c)
 
@@ -240,7 +240,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyReq_SearchUser` | Asks the server to search for the user with the given id (server request 0x6703); done gets the reply |
+| `LobbyReq_SearchUser` | Asks the lobby server where another player is (server request 0x6703), for the "find a user" screen |
 
 ### [write_mail_f2.c](write_mail_f2.c)
 

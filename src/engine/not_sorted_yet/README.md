@@ -14,7 +14,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `load_archive_pictures_to_memory` | Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst (the second one 0x40-aligned after the first); the ... |
+| `load_archive_pictures_to_memory` | load_archive_pictures_to_memory: loads two pieces of data from two packed files on the disc into memory the caller gives |
 
 ### [helpers_own1_f2.c](helpers_own1_f2.c)
 
@@ -55,10 +55,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Effect_ReleaseMovieF2` | Calls release_effect_movie and returns its value |
-| `func_0034A870` | Does nothing |
-| `func_0034E2F0` | Does nothing |
-| `func_0034E300` | Does nothing |
+| `Effect_ReleaseMovieF2` | Effect_ReleaseMovieF2: frees the memory of a movie that was shown as a special effect |
+| `func_0034A870` | func_0034A870: does nothing |
+| `func_0034E2F0` | func_0034E2F0: does nothing |
+| `func_0034E300` | func_0034E300: does nothing |
 
 ### [own1_f2.c](own1_f2.c)
 
@@ -203,7 +203,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `return_one_stub` | Returns 1; nothing in the asm tells which library it belongs to |
+| `return_one_stub` | return_one_stub: always answers 1 |
 
 ### [stubs_f2.c](stubs_f2.c)
 

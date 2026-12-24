@@ -42,7 +42,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `File_Write` | Creates or truncates cdrom0:NAME;1 (NAME upper-cased) and writes size bytes of buf to it |
+| `File_Write` | File_Write: writes a block of memory out as a file, for the developers |
 
 ### [disc_files.c](disc_files.c)
 
@@ -107,15 +107,15 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2IopModuleLoad` | Load an IOP module from disc, retrying `tries` times (0: once, report failure) |
-| `set_up_hdd_driver_stack` | HDD setup: load the HDD driver stack and check for the game's data on the HDD |
-| `load_and_start_iop_module` | Load and start an IOP module; -1 when the module ends right away (its device isn't there) |
+| `flPS2IopModuleLoad` | Loads one driver program from the disc, trying again if it fails |
+| `set_up_hdd_driver_stack` | set_up_hdd_driver_stack: gets the PlayStation 2's hard disk ready, if the console has one |
+| `load_and_start_iop_module` | Loads one driver program from the disc and starts it, for the hard disk set-up above |
 
 ### [log_file.c](log_file.c)
 
 | Function | What it does |
 |---|---|
-| `flLogOut` | Writes a printf-style line to the log file, ending it with a new line; the first call writes the log's header |
+| `flLogOut` | Writes one line to the developers' log file |
 
 ### [nbd_loading.c](nbd_loading.c)
 
@@ -133,13 +133,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `apply_overlay_patch` | Copies the patch data for overlay id into place once the patch set is loaded |
+| `apply_overlay_patch` | apply_overlay_patch: applies the game's downloaded update to a program part that has just been loaded |
 
 ### [overlay_startup.c](overlay_startup.c)
 
 | Function | What it does |
 |---|---|
-| `MWo3_Init` | Clears the bss after the `size` bytes of an overlay image and runs its static initialisers |
+| `MWo3_Init` | MWo3_Init: gets a program part that has just been loaded ready to run |
 
 ### [overlays.c](overlays.c)
 

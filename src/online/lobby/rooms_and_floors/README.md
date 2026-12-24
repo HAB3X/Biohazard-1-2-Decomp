@@ -35,7 +35,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `CharChoice_MoveCursor` | Moves the cursor one step (left goes back, any other direction goes on), passing over the choices another player holds |
+| `CharChoice_MoveCursor` | CharChoice_MoveCursor: moves the cursor on the lobby's "choose your character" list, skipping characters another player in the room has already taken |
 
 ### [character_choice_f2.c](character_choice_f2.c)
 
@@ -58,7 +58,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `CharSelect_Step` | Reads the pad, then runs the screen's steps: wait for the movie (or its timeout), then the input controller |
+| `CharSelect_Step` | CharSelect_Step: the "choose your character" screen of the online lobby, one frame at a time |
 
 ### [class_question_f2.c](class_question_f2.c)
 
@@ -93,8 +93,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FrontEnd_SetMode3` | Sets the front end's second byte to 3 and clears its four step bytes (File 1 only) |
-| `MemberRequest_GetResult` | Returns the result byte of the last member request (File 1 only) |
+| `FrontEnd_SetMode3` | FrontEnd_SetMode3: sends the lobby's screens to their mode 3 (the "connection ended" steps) and starts that mode from its first step |
+| `MemberRequest_GetResult` | MemberRequest_GetResult: gives the result of the last "who is in this room" request to the server, as the server sent it |
 
 ### [enter_levels_steps_f2.c](enter_levels_steps_f2.c)
 
@@ -102,7 +102,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_StepEnterLevels` | Shows the "entering" message for 46 frames, asks the server to enter the levels and waits; on the answer it either starts the front end's phase again or enters ... |
+| `Lobby_StepEnterLevels` | Lobby_StepEnterLevels: takes the player from the lobby's entrance into its areas |
 
 ### [game_start.c](game_start.c)
 
@@ -201,7 +201,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `RoomListMenu_Run` | The room list's menu (4 entries when the room list has a fourth, else 3): joining checks the room has a free place, "turn" swaps the member and detail views ... |
 | `init_joined_room_frontend_plain` | Starts front end screen 4: clears its steps, resets the member list and the cursors |
 | `dispatch_handoff_frontend` | Runs the hand-over screen the front end's second byte names: 0 its phases, 1 the member page, 2 the user search; then Room_SendMatchData when its timer is set |
-| `dispatch_handoff_phases` | Runs the hand-over phase the front end's step byte names: 0 Room_RequestTiming, 1 Annex_RequestLists, 2 Room_FillOwnRecord, 3 Handoff_RunMemberScreen, 4 ... |
+| `dispatch_handoff_phases` | dispatch_handoff_phases: the screen between the online lobby and the start of a game, one frame at a time |
 | `Annex_RequestLists` | Asks the server for two lists (Annex_RequestMemberList and Annex_RequestPlayerCount), waits for the answers and moves on |
 | `MemberView_Step` | Steps the shown member with the page buttons through the listed members; returns 1 when the member shown changed or is not the one picked |
 | `build_joined_room_summary` | The room menu (member view): its text, the 4 or 3 entry menu and the cursors |
@@ -217,7 +217,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `UserList_DrawLine` | @bug: when the list is hidden, the line's x position is set from a local that was never written |
+| `UserList_DrawLine` | UserList_DrawLine: draws one line of a numbered list of players on a lobby screen |
 
 ### [list_scroll_f1.c](list_scroll_f1.c)
 
@@ -225,7 +225,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PagedList_Scroll` | One frame of scrolling a list: up and down move it a row at a time, left and right two rows at a time, and the cancel button closes it |
+| `PagedList_Scroll` | PagedList_Scroll: scrolls a long list on a lobby screen, one frame at a time |
 
 ### [lobby_dialogs_f2.c](lobby_dialogs_f2.c)
 
@@ -255,8 +255,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Notice_StepCountdown` | Notice step: shows message 1, then counts down 300 frames (ten seconds) printing the seconds left, then moves on |
 | `Notice_StepConfirm` | Notice step: waits for the confirm button, then sends cnLBS_AnswerAdminMessage(1) and moves on |
 | `Download_StepFiles` | Download step: asks for the files (Download_KeepFiles unpacks them); goes on when the player may read them |
-| `Notice_StepMessage` | Notice step: shows message 0x14 and waits for the confirm button |
-| `Download_KeepFiles` | Copies the downloaded files into the first 8,448 bytes of the script buffer, each on a 64-byte boundary, and keeps where each one is |
+| `Notice_StepMessage` | Notice_StepMessage: shows a notice from the server and waits for the player to press the confirm button |
+| `Download_KeepFiles` | Download_KeepFiles: puts the files the lobby server sent somewhere they will last |
 
 ### [lobby_frame_f2.c](lobby_frame_f2.c)
 
@@ -264,7 +264,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_RunFrame` | The lobby's frame: takes the pad words, then runs the current lobby screen (0 to 10, or 23) |
+| `Lobby_RunFrame` | Lobby_RunFrame: one frame of the online lobby: reads the controls, then runs whichever lobby screen is up |
 
 ### [lobby_reload_f2.c](lobby_reload_f2.c)
 
@@ -290,8 +290,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MsgText_DrawLine` | Draws a message line; a "%s" in it is replaced by the text "1" (passed through the text converter unless an option turns that off), between two wrapper strings |
-| `MsgText_DrawCentred` | Draws the lines (a list ended by NULL) centred, 20 pixels apart, from y down |
+| `MsgText_DrawLine` | MsgText_DrawLine: writes one line of a lobby message at a place on screen |
+| `MsgText_DrawCentred` | MsgText_DrawCentred: writes several lines of a lobby message, each centred on the screen, 20 dots apart |
 
 ### [player_slot_details.c](player_slot_details.c)
 
@@ -372,7 +372,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaMenu_StepEnter` | Screen step: asks the server for the plaza and waits, then asks for its players and fills gLobbyRowScenarios with each lobby row's scenario: 0 for a lobby with ... |
+| `PlazaMenu_StepEnter` | PlazaMenu_StepEnter: the step that opens the lobby's list of areas |
 
 ### [plaza_table_f2.c](plaza_table_f2.c)
 
@@ -413,7 +413,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `draw_header_label` | The room header's task: takes its header number from the header table (0 ends it), then draws each frame what the number's top bits ask: 0x8000 the room's text ... |
+| `draw_header_label` | draw_header_label: draws the heading at the top of a lobby screen |
 
 ### [room_join_and_create_steps.c](room_join_and_create_steps.c)
 
@@ -451,7 +451,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FrontEnd_RestartSecondScreen` | Restarts the front end's second screen: resets the member list, clears the steps, the chosen area and floor and the lobby selection (File 1 only) |
+| `FrontEnd_RestartSecondScreen` | FrontEnd_RestartSecondScreen: sends the player back to the start of the lobby's area and room screens (screen 2 of the lobby), as if just arrived |
 
 ### [room_label_tables_f1.c](room_label_tables_f1.c)
 
@@ -587,12 +587,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `ScenarioPick_Fill` | Fills the pick list with the scenarios 1 to 11 the player's records and the lobby allow, and picks the first |
+| `ScenarioPick_Fill` | ScenarioPick_Fill: works out which scenarios (levels) the player may choose for an online game, and puts the cursor on the first |
 
 ### [search_cursor.c](search_cursor.c)
 
 | Function | What it does |
 |---|---|
-| `RoomSearch_SettleCursor` | Settles the search screen's cursor after it moved from prev to at (0 the name field, 1 the password field, 2 to 7 the areas), stepping on past the places that ... |
+| `RoomSearch_SettleCursor` | RoomSearch_SettleCursor: on the lobby's "search for a room" screen, moves the cursor past the lines that cannot be chosen |
 
 Made by `tools/signs.py`.

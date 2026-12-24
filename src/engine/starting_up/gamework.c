@@ -317,12 +317,24 @@ void RoomEnemies_CollectKinds(void) {
     gWorldState.prevArea[1] = cur;
 }
 
-/* Whether an enemy set of a group's type is in the same area (by the group's table) as us.
-   File 1 only. */
-s32 test_scene_record_in_active_group(EnemySet *e) {
+/* EnemySet_IsInPlayersArea: says whether a set of enemies belongs to the part of the level the player is in.
+
+   Why. A level's rooms are grouped into areas, and only the enemies of the area around the player are kept alive.
+   The level can have two kinds of enemy loaded at once ("group A" and "group B": say, zombies and crows), and each
+   kind has its own way of grouping the rooms into areas.
+   When the game runs it: as a room is entered, for each set of enemies that may appear anywhere (placement.c).
+   In: e, one set of enemies from the level's list: its kind (type) and the room it is placed in.
+   Out: 1 when the set is of group A's or group B's kind and its room is in the same area, by that group's grouping,
+   as the room the player is in. 0 otherwise: the set is left out.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 EnemySet_IsInPlayersArea(EnemySet *e) {
+    /* Group A: its kind is type[0], and its room-to-area table is area[2] (tables 0 and 1 are for other uses). */
     if (e->type == gWorldState.type[0] && gWorldState.area[2][gOptions.room] == gWorldState.area[2][e->room]) {
         return 1;
     }
+    /* Group B: kind type[1], table area[3]. */
     if (e->type == gWorldState.type[1] && gWorldState.area[3][gOptions.room] == gWorldState.area[3][e->room]) {
         return 1;
     }

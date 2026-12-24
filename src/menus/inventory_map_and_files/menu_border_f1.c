@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | menus > inventory map and files > menu_border_f1.c */
 /* File 1's menu border (four black rectangles around the screen) and the character name and help text of the item
-   screen. */
+   screen.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,8 +29,11 @@ u8 *strcpy(u8 *d, u8 *s);
 s32 strlen(u8 *s);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8 *f);
 
-/* Draws four opaque black 16-pixel border rectangles (top, bottom, left, right) around the 640x448 screen.
-   File 1 only. */
+/* draw_menu_border: draws the black frame round the in-game menu: four solid black bars 16 dots thick along the top,
+   bottom, left and right of the 640 by 448 screen. Writing to the depth buffer is switched off while they are drawn
+   and back on after.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_menu_border(void) {
     ScreenRect r;
 
@@ -61,9 +66,15 @@ void draw_menu_border(void) {
     flSetRenderState(0x6C, 1);
 }
 
-/* After an item was given or used on the confirm screens: shows the chosen player's character name followed by
-   inventory help text 0x13 (or 0x16 when mode is set) as a centred message.
-   File 1 only. */
+/* show_item_use_message: after an item has been given to or used on someone, shows a line such as "<name> ..."
+   centred near the bottom of the screen.
+
+   In: o, the player's character; mode, 0 for one wording (the menu's help text 0x13) and anything else for the other
+   (0x16). The name is the chosen character's: the character's own name when no other was picked (the value at 0xBB4
+   is 0), else the picked partner's name. The line is centred, 10 dots a letter, at 380 down.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void show_item_use_message(u8 *o, u8 mode) {
     u8 name[64];
     u16 sel = FIELD(o, u16, 0xBB4);

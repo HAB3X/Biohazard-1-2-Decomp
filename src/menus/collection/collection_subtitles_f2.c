@@ -55,26 +55,44 @@ void Scenario_LoadPicture(s32 *out) {
 
 #pragma push
 #pragma optimization_level 4
-/* Starts a movie's subtitles: loads its subtitle files (and the extra ones some movies add) and, unless the movie
-   is of the first kind, the text file for them.
-   File 2 only. */
-void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d) {
-    char path[256];
-    PackTable t;
-    PackTable pack;
-    u8 *file;
+/* MovieSubtitles_Start: gets a movie's subtitles ready before the movie plays.
+
+   What the player sees: in the Collection (the gallery of unlocked extras), the movies play with their lines of
+   speech written at the bottom of the screen, each at its moment.
+   When the game runs it: once, when the player picks a movie from the list, before the movie starts.
+   How it works: each movie has a small file on the disc, named "dm" + two numbers + a letter + ".bin", that lists
+   which line shows at which moment. Some movies use a second file as well (the table D_00568950). All their lists
+   are joined into one, and the text of the lines is loaded. MovieSubtitles_RunFrame then shows the lines.
+   In: the four numbers of the movie's row in the Collection's table.
+     scenario   the row's first number. 1: the movie times its text another way (start_timed_text), no file.
+                Otherwise it becomes the "chosen scenario", which picks the text to load.
+     nameFirst, nameSecond   the two numbers in the file's name
+     nameLetter the letter in the file's name: 0 is "a", 1 is "b", and so on
+   Out: nothing. gCollectionWork->unk22D4 is left at 1 (timed text), 0 (no subtitles) or the address of the first
+   subtitle record.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameLetter) {
+    char path[256];     /* the file name being built */
+    PackTable t;        /* the list read from one file */
+    PackTable pack;     /* all the lists joined */
+    u8 *file;           /* where a file is loaded to */
     u8 *copy;
-    s32 n;
+    s32 n;              /* how many extra files this movie uses */
     s32 i;
     char *p;
 
-    if (a == 1) {
-        if (b == 1) {
+    if (scenario == 1) {
+        /* The other way of timing text. Its second number 1: no text at all. */
+        if (nameFirst == 1) {
             return;
         }
-        start_timed_text(d);
+        start_timed_text(nameLetter);
         gCollectionWork->unk22D4 = 1;
     } else {
+        /* Start with no subtitles and an empty joined list, kept in the first 0x3000 bytes of the memory the
+           options menu lends us. */
         gCollectionWork->unk22D4 = 0;
         pack.base = 0;
         pack.n = 0;
@@ -82,40 +100,50 @@ void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d) {
         pack.unkC = 0;
         pack.rec = (u8 *)gOptionsWorkMemory[0];
         memset(pack.rec, 0, 0x3000);
-        gOptionsScenario[0] = a;
+        gOptionsScenario[0] = scenario;
         n = 0;
-        if (a == 6) {
-            if (b == 1) {
-                if (c == 0) {
+        /* Three movies of scenario 6 are special. File 01-00 sets the frame count unk22E0 to 0x28 (40; what it
+           times is not known). Files 09-02 and 10-01 use one extra file. */
+        if (scenario == 6) {
+            if (nameFirst == 1) {
+                if (nameSecond == 0) {
                     gCollectionWork->unk22E0 = 0x28;
                 }
             }
-            if ((b == 9 && c == 2) || (b == 10 && c == 1)) {
+            if ((nameFirst == 9 && nameSecond == 2) || (nameFirst == 10 && nameSecond == 1)) {
                 n = 1;
             }
         }
-        if (a == 2) {
-            if (b == 0) {
+        /* Two movies of scenario 2 take their text from elsewhere: file 00 from text set 0x28 (40), and file 01
+           from scenario 6's, as its file 01-03-a. */
+        if (scenario == 2) {
+            if (nameFirst == 0) {
                 gOptionsScenario[0] = 0x28;
             }
-            if (b == 1) {
-                b = 1;
+            if (nameFirst == 1) {
+                nameFirst = 1;  /* changes nothing; it is in the original */
                 gOptionsScenario[0] = 6;
-                c = 3;
-                d = 0;
+                nameSecond = 3;
+                nameLetter = 0;
             }
         }
+        /* Build the file's name (0x61 is the letter "a") and load the file 0x10000 bytes into the lent memory. The
+           loader is called "image" but loads any file from the disc. No file: no subtitles. */
         file = (u8 *)(gOptionsWorkMemory[0] + 0x10000);
-        sprintf(path, D_0056C050, b, c, d + 0x61);
+        sprintf(path, D_0056C050, nameFirst, nameSecond, nameLetter + 0x61);
         p = path;
         if (gfx_decode_image_dispatch(p, file, 0x10001, 0) == 0) {
             return;
         }
+        /* Read the file's list and add it to the joined list. */
         if (SubtitlePack_ReadHeader(file, &t) == 0) {
             SubtitlePack_Append(&t, &pack);
         }
+        /* The same for each extra file. Its name comes from the table; a letter of -1 there is "use the movie's
+           own letter". */
         for (i = 0; i < n; i++) {
-            /* match: the loop reads gOptionsWorkMemory by its address, and the entry's fields are read in order */
+            /* 0x3137FC is where gOptionsWorkMemory[0] is kept: the same value as above, read by its address.
+               match: the loop reads gOptionsWorkMemory by its address, and the entry's fields are read in order */
             file = (u8 *)(*(s32 *)0x3137FC + 0x10000);
             {
                 SubtitleAdd *f = &D_00568950[i];
@@ -124,7 +152,7 @@ void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d) {
                 s32 md = f->d;
 
                 if (md == -1) {
-                    md = d;
+                    md = nameLetter;
                 }
                 sprintf(path, D_0056C050, mb, mc, md + 0x61);
             }
@@ -135,6 +163,8 @@ void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d) {
                 SubtitlePack_Append(&t, &pack);
             }
         }
+        /* Copy the joined list (24 bytes a record) to its lasting place. If it has any records, point unk22D4 at
+           the first and load the text of the lines for the chosen scenario. */
         copy = gCollectionWork->subtitleRecords;
         memset(copy, 0, 0x8000);
         memcpy(copy, pack.rec, pack.n * 0x18);
@@ -143,6 +173,7 @@ void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d) {
             Scenario_LoadPicture(gCollectionWork->subtitleFile);
         }
     }
+    /* Load the letters' pictures (font 6) and empty the list of lines waiting to be shown. */
     load_font_and_start_text_list(6);
     start_message_queue();
 }

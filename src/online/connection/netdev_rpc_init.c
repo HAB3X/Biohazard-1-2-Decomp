@@ -1,16 +1,24 @@
 /* BOTH GAMES | online > connection > netdev_rpc_init.c */
 /* Network devices: initialises the CpInet RPC.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev09.c. */
+   contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev09.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "online_connection_decls.h"
 #include "net_devices_decls.h"
 
-/* Re-reads the USB device list when the count changed: asks the IOP's device searcher for the count, then for each
-   of the 32 USB places its answer (vendor id, product id, an unused word and the status), and counts the other
-   devices (places 32-34) into TotalDeviceNum. Returns 1 if the count changed.
-   Both games. */
+/* DeviceUpdateStatus: looks again at which USB network devices are plugged in, in case the player has plugged one in
+   or pulled one out.
+
+   It does nothing once a device has been chosen. It asks the device searcher how many USB devices there are; if the
+   number has changed, it asks about each of the 32 USB places in turn and files what is there (set_device_no), then
+   adds the built-in kinds (places 32 to 34) that are present to get the total. Out: 1 when the list changed; 0 when
+   not.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 DeviceUpdateStatus(void) {
     s32 count;
     s32 i;
@@ -49,10 +57,14 @@ s32 DeviceUpdateStatus(void) {
     return 0;
 }
 
-/* Binds client to the IOP's RPC server id, retrying until the server is there.
+/* bind_rpc_blocking: links the game to a helper program on the console's second processor, trying again and again
+   until that program is there. In: client, the link's notes; id, the helper's number.
+
    match: the original stores 0x10000 in a volatile on the stack, reads it back and stores 0: what is left of a wait
    between tries.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00233940
 void bind_rpc_blocking(SifClientData *client, int id) {
     volatile int i;
@@ -67,8 +79,9 @@ void bind_rpc_blocking(SifClientData *client, int id) {
 }
 
 /* rpc_initialize: remote call (RPC) initialize.
-   Starts the network library.
-   Both games. */
+   Gets the network layer ready (CpInetInitialize). Out: always 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x002339E0
 int rpc_initialize(void) {
     CpInetInitialize();

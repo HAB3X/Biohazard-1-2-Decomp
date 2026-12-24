@@ -1,7 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > draw_list.c */
 /* NETWK.BIN: the list of what is drawn this frame.
 
-   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c. */
+   Mostly from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_urls.c.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
 #include "capcom/lobby_globals.h"
@@ -11,8 +13,10 @@
 
 extern void (*gDrawCallbacks[])(void);
 
-/* Empties the list of draw callbacks.
-   File 1 JP/US + File 2 only. */
+/* TransReset: empties the list of things the lobby's web page viewer draws each frame (room for 128 drawing
+   functions).
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void TransReset(void) {
     s32 i;
 
@@ -23,8 +27,10 @@ void TransReset(void) {
     }
 }
 
-/* Adds a draw callback to the list (up to 0x80) unless it is there already.
-   File 1 JP/US + File 2 only. */
+/* TransSet: adds a drawing function to that list, unless it is already on it or the list is full (128). In: fn, the
+   function.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 void TransSet(void (*fn)(void)) {
     s32 i;
 

@@ -215,9 +215,21 @@ void set_other_data(ControlMsg *m, int flag) {
     }
 }
 
-/* Handles a control message by its channel: channels 1 to 4 and 7 set another player's data; the rest need nothing.
-   File 1 JP/US + File 2 only. */
+/* dispatch_received_control_channel: deals with one message that came from another player during an online game.
+
+   What the player sees: nothing directly; this keeps each console's picture of the other players up to date.
+   When the game runs it: for every "control" message that arrives while a game is being played online.
+   How it works: each message comes on a numbered channel. Channels 1 to 4 and 7 carry a player's data, which is
+   copied into that player's record (set_other_data). Channels 0, 5, 6 and 8 need nothing done here; what they
+   carry is not known yet.
+   In: id, the channel's number; d, the message. Out: nothing.
+
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. File 1's European disc has no online play. */
 void dispatch_received_control_channel(s32 id, ControlMsg *d) {
+    /* A leftover from development: it would write the channel's number on screen, in a grid four across, if two
+       developer switches (0 and 0x68) were on. disabled_feature_query_zero always answers 0 in the finished game, so
+       this never runs. D_00824748 is the text pattern it would use. */
     if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
         draw_debug_text_at_cursor((id % 4) * 6 + 0xD, id / 4 + 7, D_00824748, id);
     }

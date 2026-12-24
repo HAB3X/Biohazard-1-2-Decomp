@@ -14,7 +14,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `AccountPage_Draw` | Draws the account page of the account chosen in the menu: its text, the account's name centred at the top and its two amounts with their labels |
+| `AccountPage_Draw` | AccountPage_Draw: draws the page that shows one of the player's online accounts |
 
 ### [front_prefs.c](front_prefs.c)
 
@@ -45,10 +45,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_GetTimeLimit` | Stores the match time limit: 54,000 frames (15 minutes) in File 1; File 2 stores the value of a variable instead |
-| `Match_TakeRoomMembers` | Hands the room's member data to the match: clears netaq's entries and adds one for each member, then stores the room's three list settings and its rule for the ... |
-| `func_005BE100` | Returns the second lobby flag byte when the first is set, otherwise the third |
-| `func_005BE130` | Returns the fourth lobby flag byte (File 1 only) |
+| `Lobby_GetTimeLimit` | Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames |
+| `Match_TakeRoomMembers` | Match_TakeRoomMembers: hands the list of players in a lobby room over to the game about to start |
+| `func_005BE100` | func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not |
+| `func_005BE130` | func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address name |
 
 ### [mail_account_screens.c](mail_account_screens.c)
 
@@ -86,7 +86,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `switch_account_marker` | Picks the marker's picture by which of the two lists the chosen account is in (File 1 only) |
+| `switch_account_marker` | switch_account_marker: picks the picture for the marker beside the chosen account in the lobby's account lists |
 
 ### [name_entry_f2.c](name_entry_f2.c)
 
@@ -161,11 +161,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `advance_download_sub_step` | The file download's answer (Download_StepFiles in lobby_entry_f2.c): moves its sub-step on |
-| `func_005AA770` | Request 0xC's answer: moves the screen's step (gNetFrontStep3) on |
-| `func_005AA7C0` | Request 0xE's answer: moves the screen's step on |
-| `advance_lobby_sub_step` | Moves the screen's sub-step on |
-| `func_005D2EA0` | As func_005AA770, for another screen |
-| `func_005D2EF0` | As func_005AA7C0, for another screen |
+| `advance_download_sub_step` | advance_download_sub_step: called when the lobby server has answered a file download request: moves the download on to its next part |
+| `func_005AA770` | func_005AA770: called when the server answers request 0xC: if that is the answer the screen was waiting for, the screen moves on a step |
+| `func_005AA7C0` | func_005AA7C0: the same for request 0xE |
+| `advance_lobby_sub_step` | advance_lobby_sub_step: called when the server answers: moves the screen's inner step on |
+| `func_005D2EA0` | func_005D2EA0: the same as func_005AA770 (request 0xC), used by another screen |
+| `func_005D2EF0` | func_005D2EF0: the same as func_005AA7C0 (request 0xE), used by another screen |
 
 Made by `tools/signs.py`.

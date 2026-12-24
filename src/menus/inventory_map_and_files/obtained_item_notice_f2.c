@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | menus > inventory map and files > obtained_item_notice_f2.c */
 /* The "obtained item" notice (File 2): show_local_player_obtained_item_text, and get_open_file_page which a script
-   condition reads. */
+   condition reads.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "inventory_screens_f2.h"
@@ -24,9 +26,12 @@ u8 *strcpy(u8 *dst, u8 *src);
 void split_text_at_tag(u8 *label, u8 *fit, u8 *fmt);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 
-/* While a file is open on the item screen's page 2, returns the file's number (the screen state's byte 0x3077, in the
-   high half) and the page being read (low half); otherwise -1.
-   File 2 only. */
+/* get_open_file_page: says which file (document) the player is reading in the in-game menu, and which page of it. A
+   level's script asks this, so that reading a certain page can set something off. Out: the file's number times
+   65,536 plus the page number, while a file is open on the files page (menu page 1, sub-page 2, at its reading step
+   3); otherwise -1.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 get_open_file_page(void) {
     s32 r = -1;
 
@@ -40,8 +45,12 @@ s32 get_open_file_page(void) {
     return r;
 }
 
-/* Shows the "obtained <item>" line, centred, when the item went to the local player.
-   File 2 only. */
+/* show_local_player_obtained_item_text: puts the line "Obtained <item>" on screen when this console's player gets an
+   item. In: item, the item; slot, which player got it. Nothing is shown for another player's item, or when
+   D_00720BE5 is 0x10. The line is built from the menu's "obtained" text (help text 0x1B) and the item's name,
+   centred (10 dots a letter on the 640-dot screen) at 380 down.
+   Games: File 2 only.
+   Versions: Japanese. */
 void show_local_player_obtained_item_text(s32 item, u8 slot) {
     u8 labelBuf[64];
     u8 fitBuf[64];

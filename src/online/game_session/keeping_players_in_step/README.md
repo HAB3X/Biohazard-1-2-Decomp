@@ -14,8 +14,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_WriteStepHealthMsg72` | Message 72, write: puts the enemy's action, step and health in the message; its set keeps the health too |
-| `Enemy_ApplyStepHealthMsg72` | Message 72, apply: puts a set's enemy in the action and step of the message with its health, and the step starts anew |
+| `Enemy_WriteStepHealthMsg72` | Enemy_WriteStepHealthMsg72: writes network message 72, which tells the other consoles what an enemy is doing |
+| `Enemy_ApplyStepHealthMsg72` | Enemy_ApplyStepHealthMsg72: takes network message 72 from the console that runs an enemy and makes our copy of the enemy do the same: the same action and step, ... |
 
 ### [enemy_message_apply_f1.c](enemy_message_apply_f1.c)
 
@@ -31,7 +31,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_PublishNetMessage` | Sends the message at gNetMsg to the other players, when the enemy is ours to run: with its owner-check flag set (unknown, see unknowns.tsv) we must own the ... |
+| `Enemy_PublishNetMessage` | Enemy_PublishNetMessage: tells the other players' consoles what an enemy has just done |
 
 ### [enemy_message_write_f1.c](enemy_message_write_f1.c)
 
@@ -107,7 +107,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006E71D0` | Removes the item the job names from its player's inventory, raises the flag the job's first value names, then ends the job |
+| `func_006E71D0` | func_006E71D0: a small job that takes an item away from a player and marks an event as having happened (for example, a key used on a door: the key goes and the ... |
 
 ### [online.c](online.c)
 
@@ -125,8 +125,8 @@ Drafts that do not match the game yet: `Char_PickPlayerToHelp`.
 
 | Function | What it does |
 |---|---|
-| `Licker_CheckSavedPose` | Tells whether a licker can glide to the pose another player sent: it has one in action 1 with step 0 to 10 and is more than 10 and less than 500 units away |
-| `Reaction2B_EnterStepB9` | Reaction 0x2B: puts the character in step 0xB9 of action 1, saves where it starts, picks a random variant and sends its state to the other players |
-| `Scr_EndIfF2` | Scr_EndIfF2: room script command end if |
+| `Licker_CheckSavedPose` | Licker_CheckSavedPose: online, decides whether a Licker (the wall-crawling enemy) on this console should glide to where another console says it is |
+| `Reaction2B_EnterStepB9` | Reaction2B_EnterStepB9: puts a character into step 0xB9 of its "action 1" (which movement that is has not been worked out), remembers where it started, picks ... |
+| `Scr_EndIfF2` | Scr_EndIfF2: a level script's "end if" command (number 0xE5) |
 
 Made by `tools/signs.py`.

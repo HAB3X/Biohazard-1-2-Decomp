@@ -2,7 +2,9 @@
 /* BOTH GAMES | engine > pictures and textures > gs_tex_regs_p.c */
 /* Screen coordinates and depth to GS values: Gs_ScreenX (subtracts the scroll), Gs_ScreenXf and Gs_DepthToZ.
    (Not registers: the file's name is the donor's.)
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/gs_tex_regs.c. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/gs_tex_regs.c.
+   Games: Both games.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define Gs_DepthToZ flPS2ConvScreenFZ
 #define Gs_ScreenX flPS2ConvScreenX
@@ -21,8 +23,10 @@ extern f32 gSysZMax;
 
 extern s32 gSysScrollX;
 
-/* Screen x to GS x: subtracts the scroll (gSysScrollX).
-   Both games. */
+/* Gs_ScreenX: turns a place across the screen into the number the graphics chip uses, by taking off how far the
+   picture is scrolled sideways (gSysScrollX). In: x. Out: the chip's x.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00186B20
 // src: MH1 0x00179BC0
 s16 Gs_ScreenX(s16 x) {
@@ -30,8 +34,9 @@ s16 Gs_ScreenX(s16 x) {
     return x;
 }
 
-/* Gs_ScreenX for a float.
-   Both games. */
+/* Gs_ScreenXf: the same as Gs_ScreenX for a number with a decimal point.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00186B80
 // src: MH1 0x00179C20
 f32 Gs_ScreenXf(f32 x) {
@@ -39,11 +44,11 @@ f32 Gs_ScreenXf(f32 x) {
     return x;
 }
 
-/*
- * Depth z in -1..1 to a GS Z value: (1 - z) / 2 times gSysZMax, so 1 maps
- * to 0 and -1 to gSysZMax.
- * Both games.
- */
+/* Gs_DepthToZ: turns a depth (how far into the screen a point is, from -1 to 1) into the number the graphics chip's
+   depth memory uses: (1 - z) / 2 times the largest value it holds (gSysZMax). So 1 becomes 0 and -1 becomes the
+   largest value.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00186BE0
 // src: MH1 0x00179C80
 f32 Gs_DepthToZ(f32 z) {

@@ -2,13 +2,18 @@
 /* NETWK.BIN, File 2: sending chat data to the lobby server as a request. File 1 has no such request.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_chat.c, whose request functions have the same
- * shape. */
+ * shape.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "capcom/lbnet_proto.h"
 
 /* LobbyReq_ChatData: lobby request, chat data.
-   Sends n bytes of chat data to the user with the given id (server command 0xF7); done gets the reply. Returns the
-   request's slot, or -1 when none is free.
-   File 2 only. */
+   Sends a piece of chat data to another player through the lobby server (server command 0xF7).
+   The answer comes later, so the request takes one of the "waiting for the server" slots. In: to, the other player's
+   id; data and n, the bytes and how many; done, the function to call when the server answers. Out: the slot's
+   number, or -1 when every slot is taken and nothing was sent.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MH2 0x00700FE0
 int LobbyReq_ChatData(void *to, void *data, int n, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);

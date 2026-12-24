@@ -10,7 +10,9 @@
      ignore_tag_end         a closing tag the reader skips
      read_image_alt_attribute  <IMG ALT=...>
      tagAct_714   <AREA ALT=...>
-     tagAct_191 <FONT COLOR=...> */
+     tagAct_191 <FONT COLOR=...>
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "capcom/html.h"
@@ -18,14 +20,17 @@
 #include "netwk_f2.h"
 #include "online_lobby_web_pages_f2_decls.h"
 
-/* A tag that the page reader reads and ignores.
-   File 2 only. */
+/* ignore_tag: handles a tag of a lobby web page that the reader does nothing with. Out: always 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 ignore_tag(void) {
     return 0;
 }
 
-/* <IMG ALT=...>: keeps the image's alternative text, with its text tokens replaced.
-   File 2 only. */
+/* read_image_alt_attribute: handles ALT="..." in an <IMG> (picture) tag: the text to show in place of the picture is
+   kept, with codes such as &amp; turned into the characters they stand for. Out: always 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 read_image_alt_attribute(void *tag) {
     get_tag_in_parameter(tag, gHtml->imgAlt, sizeof(gHtml->imgAlt));
     text_token_expand((u8 *)gHtml->imgAlt);
@@ -33,22 +38,27 @@ s32 read_image_alt_attribute(void *tag) {
 }
 
 /* tagAct_714: web page, handle HTML tag 714.
-   <AREA ALT=...>: keeps the area's alternative text.
-   File 2 only. */
+   Handles ALT="..." in an <AREA> tag (a part of a picture that can be chosen): its text is kept. Out:
+   always 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 tagAct_714(void *tag) {
     get_tag_in_parameter(tag, gHtml->area.alt, sizeof(gHtml->area.alt));
     return 0;
 }
 
-/* A closing tag that the page reader reads and ignores.
-   File 2 only. */
+/* ignore_tag_end: handles a closing tag the reader does nothing with. Out: always 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 ignore_tag_end(void) {
     return 0;
 }
 
 /* tagAct_191: web page, handle HTML tag 191.
-   <FONT COLOR=...>: keeps the font colour as text.
-   File 2 only. */
+   Handles COLOR="..." in a <FONT> tag: the colour's name or number is kept as text for the layout to
+   read. Out: always 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 tagAct_191(void *tag) {
     get_tag_in_parameter(tag, gHtml->fontAttr.color, sizeof(gHtml->fontAttr.color));
     return 0;

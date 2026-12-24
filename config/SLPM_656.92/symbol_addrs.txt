@@ -956,3 +956,5 @@ gMcsPeakQueueSize = 0x0024AE1C;
 gMcsSendPeaks = 0x00325940;
 // src: BEHAVIOUR File 2's f32 2 pi (0x40C90FDB in the disc's data) the title's and lists' wheels use to turn a 16-bit phase into radians (read-names2)
 kWheelTwoPi = 0x002491B4;
+gBootNoticeScreen = 0x00313884; // guess
+gBootNoticeSprites = 0x0021CC10; // guess

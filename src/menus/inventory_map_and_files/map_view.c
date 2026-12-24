@@ -1,46 +1,39 @@
 /* BOTH GAMES | menus > inventory map and files > map_view.c */
-/* GAME.BIN: the map screen's view of one map: its scale and origin, and a player's place on it. */
+/* The in-game map: how big the map is drawn and which part of it is on screen. Part of GAME.BIN, the program that
+   holds the game proper.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
 #include "game.h"
 #include "map_view.h"
+#include "map_state.h"
 #include "caterpillar_init_f1.h"
 #include "menus_inventory_map_and_files_decls.h"
 
-/* A map's entry (0x5C bytes). Left and top are -1, with unk4C, for a map that is not placed in the world. */
-typedef struct {
-    u8 unk0[0x40];
-    u8 unk40;           /* 0x40 */
-    u8 unk41[2];
-    u8 unk43;           /* 0x43 */
-    u8 unk44[4];
-    s16 size;           /* 0x48 */
-    s16 left;           /* 0x4A */
-    s16 unk4C;
-    s16 top;            /* 0x4E */
-    u8 unk50[0xC];
-} MapViewDef;
+extern MapState gMapScreen;
 
-typedef struct {
-    u8 unk0[0x78];
-    MapViewDef *defs;       /* 0x78 */
-} MapViewData;
+/* center_map_view_on_player: opens the map with the player's own position in the middle of the screen.
 
-extern MapViewData gMapScreen;
+   In: view, the map view's notes (which floor is shown, the zoom, the scroll and the centre). It takes the floor's
+   record from the map file (gMapScreen.floors) and sets the zoom from it. A floor that is not placed in the level
+   (its left, height and top are all -1) is shown from its corner, centred on the screen's middle (320, 224).
+   Otherwise the centre is where the player stands: the player's distance from the floor's left and top edges,
+   divided by 100 and multiplied by the zoom and the floor's scale. Nothing happens while no map is loaded.
 
-/* Sets the view's scale from its map and centres it on our player.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. File 2 also copies the floor's byte 0x43 to the view. */
 void center_map_view_on_player(MapView *view) {
-    MapViewDef *def;
-    MapViewData *map = &gMapScreen;
+    MapFloor *def;
+    MapState *map = &gMapScreen;
 
-    if (gMapScreen.defs != NULL) {
-        def = map->defs;
+    if (gMapScreen.floors != NULL) {
+        def = map->floors;
         def += view->floor;
         view->floorScale = read_selected_map_view_float_scale(view->floor);
         view->zoom = def->size;
-        if (def->left == -1 && def->unk4C == -1 && def->top == -1) {
+        if (def->left == -1 && def->height == -1 && def->top == -1) {
             view->scroll[0] = 0;
             view->scroll[1] = 0;
             view->scroll[2] = 0;
@@ -57,31 +50,36 @@ void center_map_view_on_player(MapView *view) {
             view->centreY = view->floorScale * (view->zoom * ((gPlayers[gGame.playerNo].pos[2] - def->top) / 100.0f));
         }
 #ifdef VERSION_F2
-        view->shownGroup = def->unk40;
+        view->shownGroup = def->level;
         view->unk6A = def->unk43;
 #else
-        view->shownGroup = def->unk40;
+        view->shownGroup = def->level;
 #endif
     }
 }
 
 #ifdef VERSION_F2
-/* Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed. File 1's
-   MapView_ProjectPlayer.
-   File 2 only. */
+/* MapView_ProjectPlayer: works out where a player's marker goes on the map.
+
+   In: view, the map view's notes; player, which player; out, two numbers to fill in (across and down on the map).
+   The sum is the same as in center_map_view_on_player. Out: 1 when filled in; 0 when no map is loaded or the floor
+   is not placed in the level.
+
+   Games: File 2 only.
+   Versions: Japanese. this copy is File 2's; File 1's is in item_screen_icons_f1.c. */
 s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
-    MapViewData *map = &gMapScreen;
-    MapViewDef *def;
+    MapState *map = &gMapScreen;
+    MapFloor *def;
     s16 left;
 
-    if (gMapScreen.defs == NULL) {
+    if (gMapScreen.floors == NULL) {
         return 0;
     }
-    def = map->defs;
+    def = map->floors;
     def += view->floor;
     view->zoom = def->size;
     left = def->left;
-    if (left == -1 && def->unk4C == -1 && def->top == -1) {
+    if (left == -1 && def->height == -1 && def->top == -1) {
         return 0;
     }
     out[0] = view->floorScale * (view->zoom * ((gPlayers[player].pos[0] - left) / 100.0f));

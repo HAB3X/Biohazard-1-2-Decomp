@@ -1,6 +1,8 @@
 /* BOTH GAMES | engine > files and disc > overlay_patch.c */
 /* Patches for the overlays: a block of {overlay, address, bytes} records that is written over an
-   overlay's code or data right after it loads. The block is checked against this executable's key. */
+   overlay's code or data right after it loads. The block is checked against this executable's key.
+   Games: Both games.
+   Versions: Japanese. */
 #include "sce.h"
 #include "kernel.h"
 #include "ps2mem.h"
@@ -29,8 +31,18 @@ typedef struct {
     s32 size;
 } PatchRec;
 
-/* Copies the patch data for overlay id into place once the patch set is loaded.
-   Both games. */
+/* apply_overlay_patch: applies the game's downloaded update to a program part that has just been loaded.
+
+   Capcom could send small fixes to the game through the online service. An update is a list of records, each saying:
+   which program part ("overlay"), which address, and the new bytes to write there. In: id, the part just loaded.
+   Nothing is done unless an update is loaded and it carries this game's key (so an update for another game or
+   version is refused). Each record for this part has its bytes copied into place (a record whose size has its top
+   bit set holds the address of the bytes instead of the bytes). Records are padded to 4 bytes. Last, FlushCache
+   makes the processor forget its remembered copy of the changed code. The update's name is also kept (D_002F87F0) if
+   it is later in order than the one kept.
+
+   Games: Both games.
+   Versions: Japanese. */
 void apply_overlay_patch(s32 id) {
     u8 *p;
     s32 n;

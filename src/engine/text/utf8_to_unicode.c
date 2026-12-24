@@ -4,13 +4,24 @@
    its code, or -1 when the bytes are not valid (a first byte of 0x80 to 0xBF or 0xF0 and above, or a missing or
    wrong follow-on byte). font.c and the text width code call it for fonts that use UTF-8. From Street Fighter III
    3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/sf33rd/Source/PS2/mc/knjsub.c. It compiles to the same bytes as Outbreak's. */
+   src/anniversary/sf33rd/Source/PS2/mc/knjsub.c. It compiles to the same bytes as Outbreak's.
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/knjsub.h"
 #include "knjsub_work.h"
 
-/* Reads one UTF-8 character (one to three bytes) from the text, moves the pointer past it and returns its code, or -1
-   when the bytes are not valid.
-   Both games. */
+/* utf82unicode: reads the next letter from a text stored as UTF-8.
+
+   UTF-8 is a way of storing any language's letters: an English letter is one byte, and other letters are two or
+   three bytes, the first of which says how many follow. In: str, the place reached in the text, moved on past the
+   letter. Out: the letter's number (its Unicode number); -1 when the bytes do not make a proper letter (a follow-on
+   byte where a first byte should be, a missing or wrong follow-on byte, or a four-byte letter, which the game does
+   not handle). The steps: a byte under 0x80 is the letter itself. A first byte of 0xC0 to 0xDF has one follow-on
+   byte: 5 bits from the first and 6 from the second. A first byte of 0xE0 to 0xEF has two: 4 bits, 6 bits and 6
+   bits.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/sf33rd/Source/PS2/mc/knjsub.c utf82unicode
 s32 utf82unicode(const u8** str) {
     s32 code;

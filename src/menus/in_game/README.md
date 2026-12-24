@@ -46,8 +46,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `update_three_digit_menu_glyphs` | Writes the mark (selected or not) and the glyph of the digit into each of the three entries of the menu's table |
-| `update_code_menu_glyphs` | Writes the mark (selected or not) and the glyph of the digit into each of the four entries of the code menu's table |
+| `update_three_digit_menu_glyphs` | update_three_digit_menu_glyphs: fills in the three digits of the dial menu |
+| `update_code_menu_glyphs` | update_code_menu_glyphs: fills in the four places of the code lock menu |
 
 ### [hud_param_tables_f1.c](hud_param_tables_f1.c)
 
@@ -69,9 +69,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `prepare_message_demo_stream` | Starts the demo stream of the message that plays: builds its key from the message numbers and speaker, finds the stream's file name and prepares channel 1 to ... |
-| `find_demo_stream_name` | Returns the file name of the demo stream for a message key in the current scenario (NULL when there is none) |
-| `select_demo_streams_for_messages` | Selects the demo stream of every message in the game's message list on one stream channel (1 in File 1, 0 in File 2), then restarts the channel and pauses it ... |
+| `prepare_message_demo_stream` | prepare_message_demo_stream: gets the voice of the message on screen ready to play |
+| `find_demo_stream_name` | find_demo_stream_name: looks up the sound file for a message's key in the scenario being played |
+| `select_demo_streams_for_messages` | select_demo_streams_for_messages: lines up the voices for a whole list of messages |
 
 ### [npc_item_tables_f1.c](npc_item_tables_f1.c)
 

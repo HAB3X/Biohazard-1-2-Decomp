@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > msg_lines_f2.c */
-/* NETWK.BIN, File 2: a centred list of message lines in which a mark stands for the converted text D_005F1EE0. */
+/* NETWK.BIN, File 2: a centred list of message lines in which a mark stands for the converted text D_005F1EE0.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "options.h"
@@ -11,9 +13,11 @@
 void Font_SetHalfType(s32);
 s32 measure_text_width(char *);
 
-/* Draws a message line; a "%s" in it is replaced by the text "1" (passed through the text converter unless an
-   option turns that off), between two wrapper strings.
-   File 2 only. */
+/* MsgText_DrawLine: writes one line of a lobby message at a place on screen. If the line has the marker D_005F1ED0
+   in it, the marker is replaced by the fixed word D_005F1EE0 wrapped between two short texts (in Japanese the word
+   is first widened to full-width letters). In: x and y, the place; msg, the line.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgText_DrawLine(s16 x, s16 y, char *msg) {
     char name[16];
     char word[16];
@@ -43,8 +47,11 @@ void MsgText_DrawLine(s16 x, s16 y, char *msg) {
     draw_tagged_text_line(x, y, out, 0);
 }
 
-/* Draws the lines (a list ended by NULL) centred, 20 pixels apart, from y down.
-   File 2 only. */
+/* MsgText_DrawCentred: writes several lines of a lobby message, each centred on the screen, 20 dots apart. In:
+   lines, the list of lines (an empty entry ends it); y, how far down the first goes. Empty lines are skipped but
+   keep their space.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgText_DrawCentred(char **lines, s32 y) {
     s32 w;
     s32 x;
