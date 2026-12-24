@@ -5,7 +5,7 @@
 #include "common.h"
 #include "object.h"
 
-void start_motion_tracks_with_zero_blend(void *t, s32 motion);
+void Enemy_StartMotionAtOnce(void *t, s32 motion);
 
 void follow_linked_sequence_actor(DrawObjFull *o);
 extern s16 D_0023A7E8;

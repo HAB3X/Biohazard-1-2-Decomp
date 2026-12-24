@@ -20,7 +20,7 @@ void Actor_SetTrackRestartMarks(void *t);
 void Caterpillar_TellOthersOfAction(Thing *t);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Caterpillar_SetMotion(Thing *t, f32 start, f32 blend, s32 motion, s32 unused);
-void GMutant_MoveByMotionStep(Thing *t);
+void Enemy_MoveByMotion(Thing *t);
 s8 Actor_AdvanceMotionTracks(void *t, f32 speed);
 
 void Caterpillar_TellOthersOfAction(Thing *t);
@@ -50,7 +50,7 @@ void Caterpillar_Update(Thing *t) {
     }
     D_006D7470[t->act[0]](t);
     if (t->skipRootMotion == 0) {
-        GMutant_MoveByMotionStep(t);
+        Enemy_MoveByMotion(t);
     } else {
         memset((u8 *)t + 0xC0, 0, 0xC);
     }

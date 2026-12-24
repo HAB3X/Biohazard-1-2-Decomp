@@ -169,7 +169,7 @@ void GMutant_FollowStep2(Thing *t) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void GMutant_MoveByMotionStep(Thing *t) {
+void Enemy_MoveByMotion(Thing *t) {
     GMutant *g = (GMutant *)t;
     f32 m[16];
     f32 s[16];

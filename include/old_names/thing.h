@@ -99,7 +99,7 @@
    measured neighbour, so one of them may still be off. */
 #ifdef VERSION_F2
     u8 f2padB1D[0x18];
-    u8 padB1D; /* 0xB1D: (Enemy_TakeCandidateTarget) the candidate's number */
+    u8 padB1D; /* 0xB1D: (Enemy_TakeTouchedAsTarget) the candidate's number */
     u8 padB1E; /* 0xB1E */
     u8 f2padB37[0x5];
     void *padB24; /* 0xB24: a candidate target */
@@ -223,7 +223,7 @@
 #ifdef VERSION_F1_PAL
     u8 palpadB1D[0x18]; /* PAL File 1 moves the rest by 0x18 (as Enemy in enemy.h) */
 #endif
-    u8 padB1D; /* 0xB1D: (Enemy_TakeCandidateTarget) the candidate's number */
+    u8 padB1D; /* 0xB1D: (Enemy_TakeTouchedAsTarget) the candidate's number */
     u8 padB1E; /* 0xB1E */
     u8 unkB1F; /* 0xB1F: (bit 3: where the hit landed) */
     u8 padB20[0xB24 - 0xB20];

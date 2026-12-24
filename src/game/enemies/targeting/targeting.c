@@ -51,12 +51,12 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 void Enemy_PickBestPlayer();
 void Enemy_PickNpcTarget(Thing *t, s32 range);
 s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
-u16 Enemy_GetAngleToPlayerOrOverride(Thing *t, s8 n);
+u16 Enemy_GetNpcAngleOrKept(Thing *t, s8 n);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 s16 Enemy_GetTurnRate(f32 dist, f32 rate, s32 a);
 s32 Angle_TurnStepToward(s16 from, s16 to, s16 step);
 s8 Enemy_Notices(Thing *t, void *p, s32 a, s32 b, f32 c);
-u16 Enemy_GetRawPlayerAngle(Actor *t, s8 p);
+u16 Enemy_GetAngleFromPlayer(Actor *t, s8 p);
 f32 Angle_Sin16(s32 a);
 f32 Angle_Cos16(s32 a);
 
@@ -218,7 +218,7 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
         break;
     case 1:
         t->target = gNpcPool[gBestTargetIndex];
-        t->targetAngle = Enemy_GetAngleToPlayerOrOverride(t, gNpcPool[gBestTargetIndex][3]);
+        t->targetAngle = Enemy_GetNpcAngleOrKept(t, gNpcPool[gBestTargetIndex][3]);
         t->targetDist = Enemy_MeasureNpcDistance(t, gNpcPool[gBestTargetIndex][3]);
         break;
     case 2:
@@ -232,7 +232,7 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
         t->targetDist = Enemy_MeasurePlayerDistance(t, gPlayers[gBestTargetIndex][3]);
     } else {
         t->target = gNpcPool[gBestTargetIndex];
-        t->targetAngle = Enemy_GetAngleToPlayerOrOverride(t, gNpcPool[gBestTargetIndex][3]);
+        t->targetAngle = Enemy_GetNpcAngleOrKept(t, gNpcPool[gBestTargetIndex][3]);
         t->targetDist = Enemy_MeasureNpcDistance(t, gNpcPool[gBestTargetIndex][3]);
     }
 #endif
@@ -433,7 +433,7 @@ s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
    Games: Both games.
    Versions: Japanese. */
 s16 Enemy_BearingFromTarget(Thing *t, Thing *target) {
-    return (s16)Enemy_GetRawPlayerAngle(&t->actor, (s8)target->kind) ^ -0x8000;
+    return (s16)Enemy_GetAngleFromPlayer(&t->actor, (s8)target->kind) ^ -0x8000;
 }
 
 /* Returns a random long wait, 1 to 7 seconds, in frames of game time (at least 1).

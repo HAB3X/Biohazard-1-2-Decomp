@@ -155,7 +155,7 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        } else if (t->unkCCA[0] != 0) {
+        } else if (t->slideRun != 0) {
             GammaHunter_PlayMotion(t, 6, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
@@ -169,7 +169,7 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else if (t->motion == 5 && t->inWater == 0) {
-            if (t->unkCCA[0] != 0) {
+            if (t->slideRun != 0) {
                 GammaHunter_PlayMotion(t, 6, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             } else {

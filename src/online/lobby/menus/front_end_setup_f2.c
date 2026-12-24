@@ -96,7 +96,7 @@ void FrontEnd_Setup(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     Lobby_InitKeyboard();
-    func_0059A980();
+    reset_typing_engine();
     FriendBuffer_Clear();
     cpn_GetCNData();
     FriendTimers_Fill();
@@ -122,7 +122,7 @@ void FrontEnd_Restart(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     Lobby_InitKeyboard();
-    func_0059A980();
+    reset_typing_engine();
     AccountScreens_Restart();
 }
 

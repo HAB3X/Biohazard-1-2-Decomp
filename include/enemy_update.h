@@ -14,8 +14,8 @@
 s32 is_session_submode_1_or_2(void);
 
 /* from common.c */
-u16 Enemy_GetRawPlayerAngle(Actor *t, s8 p);
-s32 Enemy_TakeCandidateTarget(Thing *t);
+u16 Enemy_GetAngleFromPlayer(Actor *t, s8 p);
+s32 Enemy_TakeTouchedAsTarget(Thing *t);
 
 /* from enemy_damage_and_route_goal.c */
 void Enemy_StartSetTimerByDifficulty(Thing *t, u8 kind);

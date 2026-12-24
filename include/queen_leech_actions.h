@@ -34,7 +34,7 @@ s32 Char_ClassifyByteBCD(DrawObjFull *o);
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void Player_CountHit(DrawObjFull *o);
-void QueenLeech_ClearHitKind(Thing *t);
+void QueenLeech_ShrugOffHitInPoses(Thing *t);
 s32 Enemy_AddKnockDown(Thing *t);
 extern u8 D_0023AFE8[8];
 s8 Actor_AdvanceMotionTracks(DrawObjFull *t, f32 speed);

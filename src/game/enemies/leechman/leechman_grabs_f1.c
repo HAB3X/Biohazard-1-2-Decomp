@@ -13,7 +13,7 @@
 #include "leechman.h"
 #include "vu0.h"
 
-s32 test_actor_target_floor_bit_clear(Thing *t);
+s32 Enemy_BothOnUnmarkedFloor(Thing *t);
 
 /* The Leech Man's grab, shared by its two grab steps.
 
@@ -38,13 +38,13 @@ s32 test_actor_target_floor_bit_clear(Thing *t);
    Versions: Japanese. */
 static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
     Thing *target = t->target; /* the victim */
-    LeechmanGrab *grab = (LeechmanGrab *)t; /* the same Leech Man, seen as its own part of the record */
-    LeechmanGrab *held = (LeechmanGrab *)target; /* the victim, seen the same way, for its grab answer */
+    Leechman *grab = (Leechman *)t; /* the same Leech Man, seen as its own part of the record */
+    Leechman *held = (Leechman *)target; /* the victim, seen the same way, for its grab answer */
 
     if (target == NULL) {
         return;
     }
-    /* For this frame: nothing can hit it, it moves as far as its animation does, it is carried along. */
+    /* For this frame: nothing can hit it (4), it is not scaled to its size (8), it is carried along (0x20). */
     t->moveFlags |= 0x2C;
     switch (t->act[2]) {
     case 0: {
@@ -59,7 +59,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
         grab->delta.z = (target->pos[2] + p.z - t->pos[2]) / 5.0f;
         t->timer1 = 5;
         Leechman_PlayMotion(t, motion, 0.0f);
-        held->grabAnswer = 0x62; /* tell the victim: caught (0x62) */
+        held->grabAnswer = 0x62; /* tell the victim: caught (0x62); the victim's own code plays its side of the grab */
         break;
     }
     case 1:
@@ -86,14 +86,16 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
         t->timer3++;
         break;
     case 3:
-        /* Piece 3. Not both on ordinary floor any more: tell the victim it is free (0x63) and let go. */
-        if (!(s8)test_actor_target_floor_bit_clear(t)) {
+        /* Piece 3. The victim's floor is marked now (Enemy_BothOnUnmarkedFloor): tell the victim it is free
+           (0x63) and let go. */
+        if (!(s8)Enemy_BothOnUnmarkedFloor(t)) {
             t->act[2] = 5;
             held->grabAnswer = 0x63;
             Leechman_PlayMotion(t, motion + 3, 0.0f);
             break;
         }
-        /* The victim has broken free (answer 4), or is no longer in the "held" state (0xB0): let go. */
+        /* The victim has broken free (the victim answers 4), or is no longer in the "held" state (motionKind 0xB0):
+           let go. */
         if (grab->grabAnswer == 4 || target->motionKind != 0xB0) {
             t->act[2] = 5;
             Leechman_PlayMotion(t, motion + 3, 0.0f);
@@ -123,7 +125,8 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
     }
 }
 
-/* The grab step that uses the offset D_006D6FE8 and motions 15 to 18. See Leechman_Grab above.
+/* Action 2, step 2: the first of the Leech Man's two grabs, with motions 15 to 18, standing 90 units behind the victim
+   (D_006D6FE8). Leechman_GrabAttackStep picks it when hitWhere is 0. See Leechman_Grab above.
 
    In: t, the Leech Man. Out: nothing.
 
@@ -133,7 +136,8 @@ void Leechman_GrabMotion15(Thing *t) {
     Leechman_Grab(t, &D_006D6FE8, 15);
 }
 
-/* The grab step that uses the offset D_006D6FF8 and motions 19 to 22. See Leechman_Grab above.
+/* Action 2, step 3: the second grab, with motions 19 to 22, from the same place (D_006D6FF8). Leechman_GrabAttackStep
+   picks it when hitWhere is not 0. See Leechman_Grab above.
 
    In: t, the Leech Man. Out: nothing.
 
@@ -147,14 +151,15 @@ void Leechman_GrabMotion19(Thing *t) {
 
    What the player sees: the Leech Man reels in one of four ways, by where the hit landed, and ends up lying on the
    ground in the matching pose.
-   When the game runs it: once a frame while the Leech Man is in this step of its hurt action.
-   In: t, the Leech Man. Its hitWhere (bits 1 and 2) says where the hit landed.
+   When the game runs it: once a frame while the Leech Man is in action 3 (hurt), step 1.
+   In: t, the Leech Man. Its hitWhere (0 to 3, set by Leechman_TakeHit) says from which quarter the hit came; which
+   value is front, back, left or right is not known yet.
    Out: nothing; when the motion ends it is down (action 4), at step 0, 4, 2 or 6.
 
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_ReactToHit(Thing *t) {
-    LeechmanGrab *hit = (LeechmanGrab *)t; /* the same Leech Man, seen as its own part of the record */
+    Leechman *hit = (Leechman *)t; /* the same Leech Man, seen as its own part of the record */
 
     switch (t->act[2]) {
     case 0:

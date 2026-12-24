@@ -94,10 +94,10 @@ void Enemy_FallToFloorAction(ActorF2 *a) {
 
    The pieces, by the number in act[2]:
         0, 1  play animation 2 to its end
-        2     fade out: its colour level (unkCE4, 255 is full) drops by 8 a frame, about 32 frames; then not drawn, and
-        the level is set back to full for next time 3     back: drawn, at the place D_0074E9C8, with full health; the
-        room's record no longer says dead; its
-              next step is chosen
+        2     fade out: its colour level (unkCE4, 255 is full) drops by 8 a frame, about 32 frames; then it is
+              not drawn, and the level is set back to full for next time
+        3     back: drawn, at the place D_0074E9C8, with full health; the room's record no longer says dead;
+              its next step is chosen
         5     hidden at once, then piece 3
 
    Games: File 2 only.

@@ -1,8 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imey.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): a word class table and the dictionary's name.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imey.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imey.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.

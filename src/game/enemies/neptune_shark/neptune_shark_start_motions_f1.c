@@ -15,8 +15,9 @@ void start_motion_on_unmarked_tracks(Thing *t, s16 motion, u32 blend, f32 start)
 /* Starts one of the shark's animations at a chosen frame, on the animation layers not marked to start over; then marks
    every layer to start over.
 
-   In: t, the shark; motion, the animation's number; blend, over how many frames to blend into it; unused, never read;
-   start, the frame to start at. Out: nothing. The loop at the top is left over from the original and does nothing.
+   When the game runs it: whenever one of its steps changes animation.
+   In: t, the shark; motion, the animation's number; blend, over how many frames to fade into it; unused, never read;
+   start, the frame to start at. Out: nothing. The empty loop at the top is the original's and does nothing.
 
    Games: File 1 only.
    Versions: Japanese. */

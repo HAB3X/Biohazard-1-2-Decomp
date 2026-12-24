@@ -146,7 +146,7 @@ void TentacleTip_ClingAndBite(Thing *t) {
            0xB0, or has shaken it off (timer0 below 0). */
         if ((u8)Char_CannotBeDisturbed(
                 (DrawObjFull *)target) != 0 ||
-            test_actor_target_floor_bit_clear(t) == 0) {
+            Enemy_BothOnUnmarkedFloor(t) == 0) {
             t->act[2]++; /* on to the next piece */
         } else if (target->motionKind == 0xA0 || target->motionKind == 0xB0) {
             t->act[2]++; /* on to the next piece */
@@ -443,7 +443,7 @@ s8 TentacleTip_PickAttachNode(Thing *t) {
     }
 #endif
     /* Only a player on the floor (File 2: a player who can be disturbed). */
-    if (test_actor_target_floor_bit_clear(t) == 0) {
+    if (Enemy_BothOnUnmarkedFloor(t) == 0) {
         return 0;
     }
 #ifdef VERSION_F2

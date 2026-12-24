@@ -937,7 +937,7 @@ Enemy_MeasurePlayerDistance = 0x005794A0; // type:func
 // src: BEHAVIOUR distance to an NPC measured afresh at another height (descriptive name)
 Enemy_MeasureNpcDistance = 0x00579870; // type:func
 // src: BEHAVIOUR the table's own angle, which points from the player to the enemy; call sites: dog_8_f1.c, targeting.c, targeting_angles.c (review-16)
-Enemy_GetRawPlayerAngle = 0x005796E0; // type:func
+Enemy_GetAngleFromPlayer = 0x005796E0; // type:func
 // src: BEHAVIOUR relation angle plus half a circle is the world direction used for targetAngle (call sites: dog.c,dog_f2.c,gamma_hunter.c,leechman_5_f1.c,enemy30_actions.c) (review-16)
 Enemy_GetBearingToPlayer = 0x00579590; // type:func
 // src: BEHAVIOUR only stores the previous distance and returns the new one; call sites: enemy_frames_and_small_tasks_f2.c, tentacle_tip_f1.c, scissortail_f1.c, regis_licker_f1.c (review-16)
@@ -947,7 +947,7 @@ Enemy_GetTargetAngle = 0x00579B30; // type:func
 // src: BEHAVIOUR updates the distance and direction to a target (descriptive name)
 Enemy_UpdateTargetRelation = 0x00579A40; // type:func
 // src: BEHAVIOUR takes the candidate target when it is a player or NPC (descriptive name)
-Enemy_TakeCandidateTarget = 0x00579C10; // type:func
+Enemy_TakeTouchedAsTarget = 0x00579C10; // type:func
 // src: BEHAVIOUR reads definition byte unk5 equal to 1, then Init picks other bones
 Zombie_HasAltBody = 0x006798B0; // type:func guess
 // src: BEHAVIOUR applies t's two pushes; they last one frame unless the slope flag is set
@@ -1312,7 +1312,7 @@ Cocoon_OpenAfterDelay = 0x005571D0; // type:func
 // src: BEHAVIOUR lowers the cocoon's colour each call, then hides it (action 4)
 Cocoon_FadeOut = 0x00557300; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-start_motion_tracks_with_zero_blend = 0x00557390; // type:func
+Enemy_StartMotionAtOnce = 0x00557390; // type:func
 // src: BEHAVIOUR shows model parts 3 to 5 and hides the rest, as the cocoon's event opens it
 Cocoon_ShowOpenedParts = 0x005573B0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -1896,11 +1896,11 @@ Enemy_GetPlayerAngleOrOverride = 0x00579660; // type:func
 // src: BEHAVIOUR returns whether player k cannot see the object; 0 with flag 0x10 (call sites: player_interaction_checks_f2.c,targeting.c,targeting_notices_f2.c) (review-16)
 Enemy_IsHiddenFromPlayer = 0x005797A0; // type:func
 // src: BEHAVIOUR angle to player k relative to its heading, or its own target angle with flag 0x80 (call sites: targeting.c) (review-16)
-Enemy_GetAngleToPlayerOrOverride = 0x005799C0; // type:func
+Enemy_GetNpcAngleOrKept = 0x005799C0; // type:func
 // src: BEHAVIOUR starts motion 100 and plays it on (the community label was initialize_descriptor64_then_tick_animation_in_two_phases_candidate)
 Enemy_PlayLoopingMotion = 0x00579B90; // type:func
 // src: COMMUNITY unverified community label (probable)
-test_actor_target_floor_bit_clear = 0x00579C60; // type:func
+Enemy_BothOnUnmarkedFloor = 0x00579C60; // type:func
 // src: BEHAVIOUR D_006D70EC[0x17] gamma hunter (type 23) per-frame update handler
 GammaHunter_Update = 0x00579CB0; // type:func
 // src: BEHAVIOUR D_006D6230[0] gamma hunter (type 23) action 0 setup handler
@@ -2542,7 +2542,7 @@ EnemySet_RunRouteWork = 0x005A1410; // type:func
 // src: COMMUNITY unverified community label (probable)
 Motion_IsLayoutCompatible = 0x005A1550; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-Model_RestoreTrackIds = 0x005A1730; // type:func
+Model_RestoreBoneParts = 0x005A1730; // type:func
 // src: BEHAVIOUR starts an actor motion across single-layer layout-checked or multi-layer tracks and clamps loop start
 Motion_StartWithLayout = 0x005A17B0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -5902,11 +5902,11 @@ QueenLeech_RunAttackAction = 0x0068D240; // type:func
 // src: BEHAVIOUR When this console does not run the queen leech (another player's does), puts it in its waiting action with a random wait and returns 1; else returns 0.
 QueenLeech_YieldToRoomOwner = 0x0068E9D0; // type:func
 // src: BEHAVIOUR Clears how it was hit when it is in one of its four watching motions.
-QueenLeech_ClearHitKind = 0x0068EA60; // type:func
+QueenLeech_ShrugOffHitInPoses = 0x0068EA60; // type:func
 // src: BEHAVIOUR In an online session, tells the other players about the queen leech's new action.
 QueenLeech_SendActionOnline = 0x0068EAB0; // type:func
 // src: BEHAVIOUR Sets the sixteen joints' sway to its start: the speeds by the frame rate, and one phase for each pair of joints.
-QueenLeech_InitTailSwing = 0x0068EAF0; // type:func
+QueenLeech_InitJointSwings = 0x0068EAF0; // type:func
 // src: BEHAVIOUR When the saved action is 1, works out the way and the turn to the saved place and whether it is far. Returns 1 when it is less than 500 away.
 QueenLeech_CanGlideToSavedPlace = 0x0068EE40; // type:func
 // src: BEHAVIOUR Tells whether the queen leech has a saved place to glide back to.
@@ -7804,7 +7804,7 @@ GMutant_FollowTarget = 0x00657DC0; // type:func
 // src: BEHAVIOUR function: Picks the G-Mutant's next action and puts its speeds and drawing values back to normal. (C name func_00658520; called by GMutant_WalkAlongRoute, func_00656A00; src/both_games/game/enemies/g_mutant/g_
 GMutant_ChooseNext = 0x00658520; // type:func
 // src: BEHAVIOUR moves it by its motion's step (call sites: neptune_shark_f1.c,queen_leech.c) (review-17)
-GMutant_MoveByMotionStep = 0x00658630; // type:func
+Enemy_MoveByMotion = 0x00658630; // type:func
 // src: BEHAVIOUR function: Empties the table of crowd figures and its work areas. (C name func_006631B0; called by func_005BA390, hide_roster_and_teardown_room_resources_by_transition_flags_candidate; src/both_games/g
 Crowd_ClearFigures = 0x006631B0; // type:func
 // src: BEHAVIOUR function: Takes the next free crowd figure and gives it a type, or returns nothing when all are used. (C name func_00663240; called by tick_table_sway_actor; src/file1_only/game/enemies/crowd/crowd.c:
@@ -8535,7 +8535,7 @@ Leechman_ReachItem = 0x0059C3B0; // type:func guess
 // src: BEHAVIOUR D_006D6F40[11]: walks along route nodes to the nearest room point and enters step 12 within 10 units
 Leechman_WalkToPoint = 0x0059C620; // type:func guess
 // src: BEHAVIOUR D_006D6F40[13]: slides to standPos with doorAction 0x29 in scenario 0x1C room 0x20, then waits
-Leechman_UseDoorAction29 = 0x0059C970; // type:func guess
+Leechman_UseSpecialDoorStep = 0x0059C970; // type:func guess
 // src: BEHAVIOUR D_006D6F40[14]: aligns facing a door in probe state 2 and alternates motions 12 and 13 against it
 Leechman_StrikeDoor = 0x0059CBC0; // type:func guess
 // src: BEHAVIOUR Leechman grab that plays motions 15 to 18 (descriptive name)
@@ -9607,3 +9607,4 @@ Thanatos_ScriptedJumpAtTarget = 0x006D2C90; // type:func
 Scissortail_LeapDownAttack = 0x006263D0; // type:func
 // src: BEHAVIOUR scissortail attack step 3: grabs its target and holds on
 Scissortail_GrabTarget = 0x00626880; // type:func
+Model_ClearBonePartsForMotion = 0x005A1680; // type:func guess

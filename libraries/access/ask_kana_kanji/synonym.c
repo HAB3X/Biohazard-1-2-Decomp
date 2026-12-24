@@ -6,39 +6,9 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
-/* A synonym reference of the result. */
-typedef struct SYN {
-    u8 x00;
-    u8 x01;
-    u8 x02;
-    u8 x03;
-    u16 x04;
-} SYN;
+#include "access/ime_types.h"
 
-/* The result: the matching record's place and id, then its synonym references. */
-typedef struct SYNR {
-    s16 x00;                        /* how much of the reading it covers */
-    s16 x02;
-    s16 x04;
-    s16 x06;
-    s64 id;                         /* 0x08 */
-    s16 x10;
-    s16 x12;
-    s16 x14;                        /* 0x14 the number of references */
-    SYN syn[32];                    /* 0x16 */
-} SYNR;
-
-/* Where one dictionary's search ended. */
-typedef struct SRCH {
-    s16 page;                       /* 0x00 */
-    s16 off;                        /* 0x02 */
-    s16 x04;                        /* 0x04 how much of the reading it covers */
-    s16 x06;
-    s32 x08;
-    u8 *ent;                        /* 0x0C the record */
-} SRCH;
-
-extern s32 D_0023B798;              /* the dictionary file, -1 when closed */
+extern s32 dic_fd;              /* the dictionary file, -1 when closed */
 
 char *strncpy(char *, const char *, u32);
 int main_snssyn(u8 *key, int len, SRCH *r);
@@ -55,15 +25,15 @@ static inline int larger(int a, int b) {
 
 #pragma push
 #pragma optimization_level 4
-/* Asks the main dictionary and the short-term word list together whether any word starts with the typed kana, and
-   reports the longest. In: `key`, `len`, the kana; `result`, where to put what was found. Out: 1 when a word was
+/* Asks the main dictionary and the short-term word list (the words the player picked lately) together whether any
+   word starts with the typed kana, and reports the longest, with the grammar classes of its words. ch_check runs it
+   during a conversion. In: `key`, `len`, the kana; `result`, where to put what was found. Out: 1 when a word was
    found; 0 when none; 2 when more typing is needed to decide; -3 when no dictionary is open.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. built at optimization level 4 (the 16-bit length is worked out once and shared); the id is compared
-   as an unsigned 64-bit value.
+   match: a note for programmers on spelling that only rebuilds the game's code this way. The function is compiled
+   with the optimiser at level 4 (the #pragma lines), and the entry number is compared as an unsigned 64-bit value.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-int func_0059BD30(u8 *key, int len, SYNR *result) {
+int dic_snssyn(u8 *key, int len, SYNR *result) {
     char buf[0x50];
     SRCH found;
     SRCH temp;
@@ -72,7 +42,7 @@ int func_0059BD30(u8 *key, int len, SYNR *result) {
     int other;
     s32 count;
 
-    if (D_0023B798 == -1) {
+    if (dic_fd == -1) {
         return -3;
     }
     /* Step 1. Ask the main dictionary, then the short-term list. Either one needing more typing ends here. */
@@ -94,21 +64,22 @@ int func_0059BD30(u8 *key, int len, SYNR *result) {
        of the words kept. */
     result->x12 = 1;
     longest = 0;
-    result->x10 = larger(found.x06, temp.x06);
-    if (found.x04 > temp.x04) {
-        result->x00 = found.x04;
-        result->x14 = set_synref(found.ent, result->syn, 0, &longest);
+    result->partial = larger(found.partial, temp.partial);
+    if (found.len > temp.len) {
+        result->len = found.len;
+        result->count = set_synref(found.ent, result->syn, 0, &longest);
         temp.off = -1;
-    } else if (temp.x04 > found.x04) {
-        result->x00 = temp.x04;
-        result->x14 = set_synref(temp.ent, result->syn, 0, &longest);
+    } else if (temp.len > found.len) {
+        result->len = temp.len;
+        result->count = set_synref(temp.ent, result->syn, 0, &longest);
         found.off = -1;
     } else {
-        result->x00 = found.x04;
+        result->len = found.len;
         count = set_synref(found.ent, result->syn, 0, &longest);
-        result->x14 = set_synref(temp.ent, result->syn, count, &longest);
+        result->count = set_synref(temp.ent, result->syn, count, &longest);
     }
-    /* Step 3. Remember where the entries are, under one number. */
+    /* Step 3. Remember where the entries are, under one entry number (set_entid_tab); -1 when all 128 are in use
+       gives 0, "none found". */
     return (result->id = set_entid_tab(found.page, found.off, temp.off, longest)) != (u64)-1;
 }
 #pragma pop

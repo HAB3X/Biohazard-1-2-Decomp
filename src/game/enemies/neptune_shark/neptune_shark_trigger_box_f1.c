@@ -19,9 +19,11 @@ s32 Char_IsMotionKind21To24(DrawObjFull *o);
 
 /* Looks for a player standing in the shark's trigger box: the strip beside the pool (x 1000 to 1200, z 5700 to 7800).
 
+   When the game runs it: each frame while the hidden shark waits (Neptune_WaitForPlayerStep).
    In: t, the shark. Out: 1 when a player is there (the first found becomes the shark's target); if none, 1 when bit
-   0x20 of D_00306500 is set (not known yet what sets it) and 0 otherwise. Players in states 21 to 24 (probably: in the
-   water) are passed over.
+   0x20 of D_00306500 is set and 0 otherwise. What D_00306500 is and what sets its bit 0x20 is not known yet: with it
+   set the shark leaps with no player in the box. Players in motion kinds 21 to 24 (probably: in the water) are passed
+   over. The loop goes through the four players.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -43,6 +45,10 @@ s32 Neptune_FindPlayerInTriggerBox(Thing *t) {
 }
 
 /* Keeps the shark at the water's surface (height -1280) on every frame where no action took charge of its height.
+
+   When the game runs it: at the end of each frame, from Neptune_Update. In: t, the shark. Out: nothing. Neptune_Update
+   sets noFloor to 0x63 (99) at the start of each frame; an action that moves the shark up or down sets it to
+   something else, and then this leaves the height alone.
 
    Games: File 1 only.
    Versions: Japanese. */

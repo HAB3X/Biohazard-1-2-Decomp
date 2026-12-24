@@ -36,11 +36,11 @@ void follow_linked_sequence_actor(DrawObjFull *o) {
                     o->act[2] = 0;
                     o->timer1 = 0x88;
                     *(s16 *)o->unk10 = 0x41;
-                    start_motion_tracks_with_zero_blend(o, 2);
+                    Enemy_StartMotionAtOnce(o, 2);
                 }
                 break;
             case 0xD9:
-                start_motion_tracks_with_zero_blend(o, 1);
+                Enemy_StartMotionAtOnce(o, 1);
                 Cocoon_ShowOpenedParts(o);
                 EvFlag_PutAsOurs(0x1C, 1);
                 request_bank2_sound_remapped(o->pos, 0x67);

@@ -58,7 +58,7 @@ typedef struct {
     u8 effectCount;         /* 0xCF2: which of its spit effects comes next */
     s8 step3Phase;          /* 0xCF3 */
     u8 response;            /* 0xCF4: how it answers the hit it has taken */
-    u8 unkCF5;              /* 0xCF5 */
+    u8 randomAttack;        /* 0xCF5: 1 while an attack picked at random (QueenLeech_PickRandomAction) is under way */
 } LeechTail;
 
 /* The queen leech (type 0x13) */
@@ -91,10 +91,10 @@ void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 void set_push_wall(s8 kind, DrawObjFull **actor);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
 f32 Coll_GetFloorHeight(const f32 *pos, u8 *kind, s32 want);
-void QueenLeech_InitTailSwing(Enemy *t);
+void QueenLeech_InitJointSwings(Enemy *t);
 void Actor_StartFollowEffect(Thing *t, s8 n);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-void GMutant_MoveByMotionStep(Thing *t);
+void Enemy_MoveByMotion(Thing *t);
 void Model_SetBoneAngles(Actor *o, u8 node, s16 *ang);
 void QueenLeech_SendActionOnline(Thing *t);
 void QueenLeech_StepJointSwing(Enemy *t, u8 index);
@@ -109,7 +109,7 @@ s32 Char_ClassifyByteBCD(DrawObjFull *o);
 void *Enemy_FindAttacker(Thing *t);
 void Player_CountHit(DrawObjFull *o);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
-void QueenLeech_ClearHitKind(Thing *t);
+void QueenLeech_ShrugOffHitInPoses(Thing *t);
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit);
 void QueenLeech_ChooseStep(Thing *t);
 s32 QueenLeech_AnswerHit(Thing *t);
@@ -241,7 +241,7 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 /* The target */
 s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 mode, f32 distance);
-s8 test_actor_target_floor_bit_clear(Thing *t);
+s8 Enemy_BothOnUnmarkedFloor(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 #endif

@@ -53,12 +53,12 @@ void Dog_StartAction(Thing *t, s32 act, s32 step);
 void Dog_StartDown(Thing *t);
 void Dog_StartJumpTimer(Thing *t, f32 height, f32 speed);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 blend);
-s8 test_actor_target_floor_bit_clear(Thing *t);
+s8 Enemy_BothOnUnmarkedFloor(Thing *t);
 s32 Npc_MayInteractWith(
     Thing *t, DrawObjFull *target, u32 cone, s32 mode, f32 dist);
 void *Enemy_FindAttacker(Thing *t);
 u16 Enemy_GetBearingToPlayer(Thing *t, s8 player);
-u16 Enemy_GetRawPlayerAngle(Actor *t, s8 player);
+u16 Enemy_GetAngleFromPlayer(Actor *t, s8 player);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 void Dog_BiteHeldTarget(Thing *t);

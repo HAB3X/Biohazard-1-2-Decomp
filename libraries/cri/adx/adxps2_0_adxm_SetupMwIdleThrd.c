@@ -6,7 +6,6 @@
    Games: Both games. Versions: Japanese. */
 #define _StartThread StartThread
 /* likely: adxm_SetupUsrIdleThrd (high; adxm_SetupMwIdleThrd's code for adxm_usridle_proc) */
-#define adxm_SetupUsrIdleThrd create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate
 #define adxm_stack_usridle D_001F82F0
 #define adxm_main_init_prio adxm_main_prio_def
 #define adxm_mwidle_thid adxm_id_mwidle

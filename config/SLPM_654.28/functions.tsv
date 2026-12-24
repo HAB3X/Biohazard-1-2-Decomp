@@ -276,7 +276,7 @@ game	005571D0	23	Cocoon_OpenAfterDelay	C	557230 5573B0
 game	00557230	49	Cocoon_PlayAndFade	C	55C030
 game	00557300	29	Cocoon_FadeOut	C	
 game	00557380	2	Cocoon_Hide	C	
-game	00557390	5	start_motion_tracks_with_zero_blend	C	578150
+game	00557390	5	Enemy_StartMotionAtOnce	C	578150
 game	005573B0	12	Cocoon_ShowOpenedParts	C	
 game	005573E0	18	Player_StartAction1StepCFAndTell	C	635920 64C620
 game	00557430	18	Player_StartAction1StepCEAndTell	C	635920 64C620
@@ -658,19 +658,19 @@ game	005794A0	58	Enemy_MeasurePlayerDistance	C
 game	00579590	24	Enemy_GetBearingToPlayer	C	
 game	005795F0	25	Enemy_GetPlayerAngleFromFacing	C	
 game	00579660	31	Enemy_GetPlayerAngleOrOverride	C	
-game	005796E0	21	Enemy_GetRawPlayerAngle	C	
+game	005796E0	21	Enemy_GetAngleFromPlayer	C	
 game	00579740	21	Enemy_IsPlayerHidden	C	
 game	005797A0	27	Enemy_IsHiddenFromPlayer	C	
 game	00579810	21	Enemy_GetNpcDistance	C	
 game	00579870	57	Enemy_MeasureNpcDistance	C	
 game	00579960	24	Enemy_GetNpcAngleFromFacing	C	
-game	005799C0	30	Enemy_GetAngleToPlayerOrOverride	C	
+game	005799C0	30	Enemy_GetNpcAngleOrKept	C	
 game	00579A40	34	Enemy_UpdateTargetRelation	C	579440 5795F0 579810 579960
 game	00579AD0	21	Enemy_MeasureTargetDistance	C	5794A0 579870
 game	00579B30	23	Enemy_GetTargetAngle	C	5795F0 579960
 game	00579B90	29	Enemy_PlayLoopingMotion	C	55BC70 55C4E0 55C030
-game	00579C10	18	Enemy_TakeCandidateTarget	C	
-game	00579C60	20	test_actor_target_floor_bit_clear	C	
+game	00579C10	18	Enemy_TakeTouchedAsTarget	C	
+game	00579C60	20	Enemy_BothOnUnmarkedFloor	C	
 game	00579CB0	115	GammaHunter_Update	C	579AD0 579B30 60EB00 57D920 57D780 576690 57E1E0 57DC60 6031B0 577870
 game	00579E80	131	GammaHunter_Init	C	57D780 57E0C0 5AF010
 game	0057A090	21	GammaHunter_Move	C	604750
@@ -1044,7 +1044,7 @@ game	0059C3B0	108	Leechman_ReachItem	C	59F6D0 585620 6034E0 55C030 55C4E0 59F150
 game	0059C560	45	Leechman_TakeItemStep	C	59F6D0 585620 585880 6BC9D0 55C030 59EC50
 game	0059C620	138	Leechman_WalkToPoint	C	59F6D0 55C4E0 59FC60 602A20 576690 55C030 59F150 6034E0
 game	0059C850	70	Leechman_LeaveRoomStep	C	59F6D0 59FC60 55C030 576700 59F150 543460 545840
-game	0059C970	148	Leechman_UseDoorAction29	C	5A02E0 59F6D0 55C4E0 540260 59EE40 55C030
+game	0059C970	148	Leechman_UseSpecialDoorStep	C	5A02E0 59F6D0 55C4E0 540260 59EE40 55C030
 game	0059CBC0	188	Leechman_StrikeDoor	C	59F6D0 5A9960 579590 5E6200 59EE40 55C030
 game	0059CEB0	106	Leechman_GlideStep	C	59F6D0 55C4E0 55C030
 game	0059D060	14	Leechman_Attack	C	
@@ -1109,8 +1109,8 @@ game	005A12D0	37	EnemySet_WriteFixedSpawnPosition	C	577180
 game	005A1370	37	EnemySet_WriteFixedSpawnPositionOnce	C	577180
 game	005A1410	78	EnemySet_RunRouteWork	C	5A0720 5A1250 5A12D0 6A2330 5A07C0 5A1260 5A1370 6A23D0
 game	005A1550	74	Motion_IsLayoutCompatible	left	
-game	005A1680	44	func_005A1680	C	
-game	005A1730	30	Model_RestoreTrackIds	C	
+game	005A1680	44	Model_ClearBonePartsForMotion	C	
+game	005A1730	30	Model_RestoreBoneParts	C	
 game	005A17B0	200	Motion_StartWithLayout	left	5A1550 5A1680 55B6D0 5A1730 55C6A0
 game	005A1AD0	59	advance_motion_with_temp_track_ids	left	5A1550 5A1680 55BE60 5A1730 55C9B0
 game	005A1BC0	81	Caterpillar_Update	C	579440 604750 5A3550 658630 6031B0 5A37B0
@@ -2886,7 +2886,7 @@ game	00657DC0	72	GMutant_FollowTarget	C	579740 602A20
 game	00657EE0	334	GMutant_ChaseAlongRoute	C	604000 6035C0 55C030 658520 6055F0 658760 6567C0 659AE0 605690
 game	00658420	62	GMutant_FollowStep2	C	656B10 658760 659AE0 657EE0
 game	00658520	68	GMutant_ChooseNext	C	659AE0 6050D0 659930
-game	00658630	74	GMutant_MoveByMotionStep	C	
+game	00658630	74	Enemy_MoveByMotion	C	
 game	00658760	51	GMutant_SetMotion	C	6030A0 55C4E0
 game	00658830	515	GMutant_SwellJoint	C	
 game	00659040	243	func_00659040	left	55C450
@@ -3793,9 +3793,9 @@ game	0068E5C0	62	QueenLeech_FindPlayerWithin	C	60EF30 634640 636F60 579440
 game	0068E6C0	40	QueenLeech_PickRandomAction	C	68E9D0
 game	0068E760	154	QueenLeech_AnswerHit	C	605D80 636E20 60F0C0 6352F0 6352B0 68EA60 60EA80
 game	0068E9D0	34	QueenLeech_YieldToRoomOwner	C	60EF30
-game	0068EA60	17	QueenLeech_ClearHitKind	C	
+game	0068EA60	17	QueenLeech_ShrugOffHitInPoses	C	
 game	0068EAB0	15	QueenLeech_SendActionOnline	C	576690
-game	0068EAF0	63	QueenLeech_InitTailSwing	C	
+game	0068EAF0	63	QueenLeech_InitJointSwings	C	
 game	0068EBF0	148	QueenLeech_StepJointSwing	C	
 game	0068EE40	38	QueenLeech_CanGlideToSavedPlace	C	68EEE0
 game	0068EEE0	4	QueenLeech_HasSavedPlace	C	
@@ -5527,11 +5527,11 @@ main	0012AE18	5	adxm_SleepThread	C	114280
 main	0012AE30	25	adxm_ResumeThread	C	114260 1142F0
 main	0012AE98	24	adxm_SuspendThread	C	114260 1142D0
 main	0012AEF8	41	adxm_SetupSafeThrd	C	114160 114180 12AE98 1141F0
-main	0012AFA0	34	create_start_and_prioritize_cri_worker_12abf8_candidate	C	114160 114180 1141F0
+main	0012AFA0	34	adxm_SetupUsrVsyncThrd	C	114160 114180 1141F0
 main	0012B028	34	adxm_SetupVsyncThrd	C	114160 114180 1141F0
 main	0012B0B0	34	adxm_SetupFsThrd	C	114160 114180 1141F0
 main	0012B138	38	adxm_SetupMwIdleThrd	C	114160 114180 1141F0 12AE98
-main	0012B1D0	40	create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate	C	114160 114180 1141F0 12AE98
+main	0012B1D0	40	adxm_SetupUsrIdleThrd	C	114160 114180 1141F0 12AE98
 main	0012B270	3	adxm_IsSetupThrdEx	C	
 main	0012B280	5	ADXM_ExecSvrUsrVsync	C	141CE8
 main	0012B298	5	ADXM_ExecSvrVsync	C	141D00
@@ -5568,7 +5568,7 @@ main	0012BE60	5	ADXPS2_ShutdownThrd	C	12B540
 main	0012BE78	25	ADXPS2_ExecServerLocked	C	12BAB8 12BAD0 132948 129D60
 main	0012BEE0	5	ADXPS2_Lock	C	141410
 main	0012BEF8	5	ADXPS2_Unlock	C	141428
-main	0012BF10	109	initialize_extended_six_worker_cri_configuration_on_first_reference_candidate	C	141E38 141B30 141B48 114250 114260 12AEF8 12AFA0 12B028 12B0B0 12B138 12B1D0 1141F0 141A58
+main	0012BF10	109	ADXM_SetupThrdEx	C	141E38 141B30 141B48 114250 114260 12AEF8 12AFA0 12B028 12B0B0 12B138 12B1D0 1141F0 141A58
 main	0012C0C8	43	ADXM_ShutdownThrdEx	C	12B4F0 12B5D8 12B6A8 12B848 12B778 12B918 12B9E8 1141F0 141B30 141B48 141E78
 main	0012C178	9	ADXM_SetCbUsrVsync	C	141998
 main	0012C1A0	9	ADXM_SetCbUsrIdle	C	141998
@@ -11379,7 +11379,7 @@ netwk	0059A770	2	FAskRom_Close	C
 netwk	0059A780	30	FAskRom_Read	C	107B50
 netwk	0059A800	28	FAskRom_Write	C	107B50
 netwk	0059A870	67	FAskRom_Seek	C	
-netwk	0059A980	182	func_0059A980	C	107D08
+netwk	0059A980	182	reset_typing_engine	C	107D08
 netwk	0059AC60	52	disp_select	C	59AD30 5A24D0 59ADD0 5A08C0
 netwk	0059AD30	39	current_makedisp	C	5A1CD0 5A1F50
 netwk	0059ADD0	9	first_makedisp	C	5A1F50
@@ -11401,11 +11401,11 @@ netwk	0059B760	30	can_handaku	C	5A2350 5A2880 59B5E0
 netwk	0059B7E0	20	srch_ucode	C	
 netwk	0059B830	13	getbit	C	
 netwk	0059B870	11	g2jodo	C	
-netwk	0059B8A0	72	test_character_pair_class_against_owned_compressed_bitset	C	59B870 59B830
+netwk	0059B8A0	72	goku_connect	C	59B870 59B830
 netwk	0059B9C0	131	setu_end	C	59B870
 netwk	0059BBD0	57	dic_open	C	59DB20 59DB30 59DC70 59DB80 59DE90 59DC40 59E720
 netwk	0059BCC0	25	dic_close	C	59DD60 59E770 59E3C0 59DB80
-netwk	0059BD30	124	func_0059BD30	C	10B338 59BF20 59F0B0 59C160 59E440
+netwk	0059BD30	124	dic_snssyn	C	10B338 59BF20 59F0B0 59C160 59E440
 netwk	0059BF20	143	main_snssyn	C	59E010 59E0E0 59E2F0 59E130 59E1A0 59DA70
 netwk	0059C160	71	set_synref	C	59C280 59C2E0
 netwk	0059C280	24	exist_synref	C	
@@ -11503,17 +11503,17 @@ netwk	0059F6A0	13	clear_hchar	C
 netwk	0059F6E0	30	free_hchar	C	59F760
 netwk	0059F760	39	free_hchar_one	C	5A2BE0 5A2C70 5A2CB0
 netwk	0059F800	245	henkan	C	59FD00 59FDA0 5A0470 5A2D30 5A2FD0 5A0840 5A0EF0 59FBE0 5A2C70 5A2CB0 5A2AE0
-netwk	0059FBE0	43	func_0059FBE0	C	
-netwk	0059FC90	26	func_0059FC90	C	5A0D90
-netwk	0059FD00	40	func_0059FD00	C	5A0960
-netwk	0059FDA0	332	func_0059FDA0	C	5A39E0 5A3A00 5A39C0 5A3A20 5A26D0 5A03E0 5A2710 5A2720 59BD30 59D6F0 5A02D0 5A0390 59C320
-netwk	005A02D0	48	build_base_chain	C	5A2AB0
-netwk	005A0390	17	append_base_chain_to_slot_word4	C	
-netwk	005A03E0	35	append_literal_base_with_all_ones_key	C	5A2AB0 5A0390
+netwk	0059FBE0	43	concat_bslen	C	
+netwk	0059FC90	26	muhenkan	C	5A0D90
+netwk	0059FD00	40	fl_check	C	5A0960
+netwk	0059FDA0	332	ch_check	C	5A39E0 5A3A00 5A39C0 5A3A20 5A26D0 5A03E0 5A2710 5A2720 59BD30 59D6F0 5A02D0 5A0390 59C320
+netwk	005A02D0	48	make_chmem	C	5A2AB0
+netwk	005A0390	17	hchar_addchmem	C	
+netwk	005A03E0	35	add_dummy_chmem	C	5A2AB0 5A0390
 netwk	005A0470	91	bs_check	C	5A05E0 5A2C70 5A07E0 5A2AE0 59FC90
 netwk	005A05E0	100	make_bsmem	C	5A0A90 5A2AE0 5A2BA0 59B9C0 5A0D90
-netwk	005A0770	25	insert_extended_by_length	C	
-netwk	005A07E0	21	merge_extended_chain	C	5A0770
+netwk	005A0770	25	ins_bsmem	C	
+netwk	005A07E0	21	hchar_addbsmem	C	5A0770
 netwk	005A0840	30	unify_bsmem	C	5A2A90
 netwk	005A08C0	23	bunsetu_len	C	
 netwk	005A0920	16	save_fst_bslen	C	
@@ -11562,13 +11562,13 @@ netwk	005A2710	4	is_jisknj	C
 netwk	005A2720	17	is_jiskig	C	5A26D0
 netwk	005A2770	66	meantosjis	C	5A2290 5A2940
 netwk	005A2880	46	ask_sjis2jis	C	
-netwk	005A2940	56	row_cell_to_two_byte_code	C	
+netwk	005A2940	56	ask_jis2sjis	C	
 netwk	005A2A20	16	init_univmem	C	
 netwk	005A2A60	9	alloc_mem	C	
 netwk	005A2A90	7	free_mem	C	
-netwk	005A2AB0	12	alloc_base_from_comp_pool	C	5A2A60
+netwk	005A2AB0	12	alloc_chmem	C	5A2A60
 netwk	005A2AE0	12	alloc_bsmem	C	5A2A60
-netwk	005A2B10	12	alloc_temp_suffix_path	C	5A2A60
+netwk	005A2B10	12	alloc_pwmem	C	5A2A60
 netwk	005A2B40	12	alloc_khmem	C	5A2A60
 netwk	005A2B70	12	alloc_klmem	C	5A2A60
 netwk	005A2BA0	15	free_pwmemlist	C	5A2A90
@@ -11584,23 +11584,23 @@ netwk	005A3040	46	bs_ctd	C	5A3100 5A3140
 netwk	005A3100	15	ignore_syn	C	
 netwk	005A3140	134	setu_point	C	5A3360 5A37B0 5A34B0 5A35B0
 netwk	005A3360	83	ktu_match	C	
-netwk	005A34B0	64	adjust_rank_midrange_class_pairs	C	
-netwk	005A35B0	125	adjust_transition_rank_for_high_raw_code_classes_and_base_shape	C	
+netwk	005A34B0	64	syn_match	C	
+netwk	005A35B0	125	josi_match	C	
 netwk	005A37B0	118	setu_match	C	
 netwk	005A3990	9	kh_priority	C	
 netwk	005A39C0	7	is_alphanum	C	
 netwk	005A39E0	7	is_num	C	
 netwk	005A3A00	7	is_alpha	C	
 netwk	005A3A20	7	is_paren	C	
-netwk	005A3A40	212	func_005A3A40	C	59B4F0 59B540 59B5C0 5A3DC0 5A3EC0
+netwk	005A3A40	212	to_roman	C	59B4F0 59B540 59B5C0 5A3DC0 5A3EC0
 netwk	005A3D90	11	ToUpper	C	
 netwk	005A3DC0	61	getrda2	C	5A3D90
-netwk	005A3EC0	74	func_005A3EC0	C	5A3D90
+netwk	005A3EC0	74	getrda1	C	5A3D90
 netwk	005A3FF0	106	add_kana_buf	C	5A41A0 5A2880 5A2640 5A2300
 netwk	005A41A0	15	bytesin_kana_buf	C	
 netwk	005A41E0	15	count_byte_kana_buf	C	
 netwk	005A4220	18	api_funcent	C	
-netwk	005A4270	89	convert_command_text_to_external_two_byte_romanization	C	5A3A40 5A2940
+netwk	005A4270	89	api_Rstrconv	C	5A3A40 5A2940
 netwk	005A43E0	57	api_henkan	C	59A1C0 5A3FF0 59F800 5A08C0 5A1090 5A44D0 5A1C00
 netwk	005A44D0	27	get_kouhostr	C	59AF10 10AD00
 netwk	005A4540	77	api_movekh	C	5A21D0 5A1090 5A2130 5A44D0

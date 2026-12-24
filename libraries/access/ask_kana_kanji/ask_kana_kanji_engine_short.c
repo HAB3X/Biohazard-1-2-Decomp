@@ -8,12 +8,13 @@
 
 void *alloc_mem(void);
 
-/* Takes a block from the typing engine's own memory. (The typing engine, by the company ACCESS, turns typed Japanese
-   kana into kanji words; the game uses it where the player types text, such as chat and names.) Out: the block, or 0
-   when none is free.
+/* Takes one block (a small piece of memory) from the typing engine's own pool for a "character record": one
+   dictionary word found that starts at one typed kana. (The typing engine, by the company ACCESS, turns typed Japanese
+   kana into kanji words; the game uses it where the player types text, such as chat and names.) It runs during a
+   conversion, once for each word found. Out: the block, or 0 when the pool is full.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-void *alloc_base_from_comp_pool(void) {
+void *alloc_chmem(void) {
     void *p = alloc_mem();
 
     if (p != 0) {
@@ -22,11 +23,12 @@ void *alloc_base_from_comp_pool(void) {
     return 0;
 }
 
-/* Takes a block from the typing engine's own memory, exactly as alloc_base_from_comp_pool does. Out: the block, or 0
-   when none is free.
+/* Takes one block from the typing engine's own pool for a "word ending" record: one ending (a particle or a verb ending)
+   that can follow a word, found while converting (see pword_list). It does the same as alloc_chmem; the engine keeps
+   one function per kind of record. Out: the block, or 0 when the pool is full.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-void *alloc_temp_suffix_path(void) {
+void *alloc_pwmem(void) {
     void *p = alloc_mem();
 
     if (p != 0) {

@@ -7,61 +7,61 @@
 #include "common.h"
 
 extern s32 dic_fd;
-extern s32 D_0023B7C0;
+extern s32 lock_mode;
 extern s32 dic_rw;
-extern s32 D_0023B7A0;
-extern s32 D_0023B7B4;
-extern s32 D_0023B7BC;
-extern s32 D_0023C1B0;
+extern s32 entry2code;
+extern s32 roman_japan;
+extern s32 kana_buf_size;
+extern s32 func_mode;
 extern s32 D_0023C1B4;
 extern s32 D_0023C1B8;
-extern s32 D_0023C0F0;
+extern s32 im_state;
 extern s32 D_0023C0F4;
 extern s32 D_0023C0F8;
 extern s32 D_0023C0FC;
 extern s32 D_0023C100;
 extern s32 D_0023C104;
-extern s32 D_0023C114;
-extern s32 D_0023C128;
-extern s32 D_0023C12C;
-extern s32 D_0023C130;
-extern s32 D_0023C160;
-extern s32 D_0023C164;
-extern s32 D_0023C124;
-extern s32 D_0023C120;
+extern s32 learn_on;
+extern s32 gaku_mode;
+extern s32 suji_mode;
+extern s32 entry2upd;
+extern s32 henkan_mode;
+extern s32 ikkatsu_mode;
+extern s32 cur_pos;
+extern s32 cur_len;
 extern s32 D_0023C11C;
-extern s32 D_0023C118;
-extern s32 D_0023C148;
-extern s32 D_0023C144;
-extern s32 D_0023C140;
-extern s32 D_0023C15C;
-extern s32 D_0023C158;
-extern s32 D_0023C154;
-extern s32 D_0023C150;
-extern s8 D_0023C14C;
+extern s32 sel_job;
+extern s32 mainupper;
+extern s32 mainlower;
+extern s32 page_top;
+extern s32 freelist;
+extern s32 temp_page;
+extern s32 temp_top;
+extern s32 temp_end;
+extern s8 temp_updated;
 extern s32 D_0023C168;
-extern s32 D_0023C17C;
-extern s32 D_0023C178;
-extern s32 D_0023C174;
-extern s32 D_0023C170;
-extern s32 D_0023C180;
+extern s32 kwin_len;
+extern s32 top_kh;
+extern s32 gun_num;
+extern s32 gun_nkh;
+extern s32 free_univ;
 extern s32 pinpc_buf;
 extern s32 qinpc_buf;
 extern s32 cinpc_buf;
-extern s32 D_0023C1A0;
+extern s32 einpc_buf;
 extern s32 pkana_buf;
 extern s32 ekana_buf;
-extern s32 D_0023C194;
-extern s32 D_0023C190;
-extern s32 D_0023C18C;
+extern s32 kana_len;
+extern s32 p_ustr;
+extern s32 e_ustr;
 extern s32 D_0023C188;
 extern s32 D_0023C184;
-extern s32 D_0023C13C;
+extern s32 old_temp;
 extern s32 D_0023C138;
-extern s32 D_0023C134;
+extern s32 old_suji;
 extern u8 D_0023C108[2];
 extern u8 D_00693CC0[];
-extern u8 D_00694580[];
+extern u8 entbuf[];
 extern u8 D_006A6C60[];
 extern u8 D_006A6C90[];
 extern u8 D_006A6DD0[];
@@ -85,98 +85,93 @@ extern void *hash_tab[80];
 
 void *memset(void *, int, u32);
 
-/* Clears all of the typing engine's memory before it is set up: its settings, the dictionary's header, index and held
-   pages, the short-term word list, the typed text and every work area. No dictionary is open afterwards.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. two words that have no name of their own are set through the variable before them: the word after
-   entry2code (D_0023B7A0) and the 16-bit word after roman_japan (D_0023B7B4). The compiler keeps two stores in
-   source order only when they go through one name and reach past its declared size; the game keeps exactly these
-   stores in order (A0, A0 + 4; B4 + 4, B4) and moves the others. With a name for each word the compiler moves the
-   two stores of 1 up (6 instructions differ). Monster Hunter's copy of this library has no symbol at entry2code + 4
-   either, and nothing else in the program reads or writes the two words. A declared type that spans the words does
-   not keep the order: with entry2code as an array of two, a struct, a union, a bit-field or a wider object, and the
-   same for roman_japan (20 forms tried on a cut-down copy), the compiler knows the two stores cannot overlap and
-   moves the 1 up again. Only an access past the name's declared size is kept in place, so that is what the original
-   wrote: most likely a reset routine reaching another file's static variable through its neighbour.
+/* Clears all of the typing engine's memory before it is set up: its settings, the dictionary's header, index and
+   held pages, the short-term word list (the words the player picked lately), the typed text and every work area. The
+   lobby runs it before the typing screens open (front-end set-up, the web browser's start, the preferences screen).
+   No dictionary is open afterwards (func_mode FUNC_CLOSED).
+   match: a note for programmers on spelling that only rebuilds the game's code this way. Two words with no name of
+   their own (the one after entry2code, and the 16-bit one after roman_japan) are set through the name before them:
+   only a write that reaches past a name's size keeps the game's order of the stores. docs/KNOWN_FORMS.md has the
+   forms that were tried.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-void func_0059A980(void) {
+void reset_typing_engine(void) {
     s32 i;
 
-    /* The engine's settings and counters. */
+    /* The engine's settings and counters. Names are MH1's; a D_ word has no name in MH1's list either. */
     dic_fd = -1;
-    D_0023B7C0 = 1;
+    lock_mode = 1;
     dic_rw = 0x8002;
-    D_0023B7A0 = (s32)D_006907CE;
-    (&D_0023B7A0)[1] = 1;
-    *(s16 *)(&D_0023B7B4 + 1) = 0x4000;
-    D_0023B7B4 = 1;
-    D_0023B7BC = 0x24;
-    D_0023C1B0 = 0;
+    entry2code = (s32)D_006907CE;
+    (&entry2code)[1] = 1;
+    *(s16 *)(&roman_japan + 1) = 0x4000;
+    roman_japan = 1;
+    kana_buf_size = 0x24;
+    func_mode = 0;
     D_0023C1B4 = 0;
     D_0023C1B8 = 0;
-    D_0023C0F0 = 0;
+    im_state = 0;
     D_0023C0F4 = 0;
     D_0023C0F8 = 0;
     D_0023C0FC = 0;
     D_0023C100 = 0;
     D_0023C104 = 0;
-    D_0023C114 = 0;
-    D_0023C128 = 0;
-    D_0023C12C = 0;
-    D_0023C130 = 0;
-    D_0023C160 = 0;
-    D_0023C164 = 0;
-    /* The reading and word areas first, then the dictionary's areas: header, index, held pages, list nodes, hash
-       table and short-term pages. */
+    learn_on = 0;
+    gaku_mode = 0;
+    suji_mode = 0;
+    entry2upd = 0;
+    henkan_mode = 0;
+    ikkatsu_mode = 0;
+    /* The reading and word areas first, then the dictionary's areas: header, index, held pages, the links and index
+       of the short-term list, and its pages. */
     memset(yomi_buf, 0, 80);
     memset(D_0023C108, 0, 2);
     memset(tango_buf, 0, 80);
-    D_0023C124 = 0;
-    D_0023C120 = 0;
+    cur_pos = 0;
+    cur_len = 0;
     D_0023C11C = 0;
-    D_0023C118 = 0;
+    sel_job = 0;
     memset(header, 0, 0x400);
-    D_0023C148 = 0;
-    D_0023C144 = 0;
+    mainupper = 0;
+    mainlower = 0;
     memset(mainindex, 0, 0x1000);
     memset(page_tab, 0, 0x2878);
-    D_0023C140 = 0;
+    page_top = 0;
     memset(node_tab, 0, 0x1000);
-    D_0023C15C = 0;
+    freelist = 0;
     for (i = 79; i >= 0; i--) {
         hash_tab[i] = 0;
     }
-    D_0023C158 = 0;
-    D_0023C154 = 0;
-    D_0023C150 = 0;
-    D_0023C14C = 0;
+    temp_page = 0;
+    temp_top = 0;
+    temp_end = 0;
+    temp_updated = 0;
     memset(temp_pages, 0, 0x2000);
     /* The conversion's areas: the typed character places, the word work area and the engine's block memory. */
     memset(hchar, 0, 0x8C0);
-    memset(D_00694580, 0, 0xD8);
+    memset(entbuf, 0, 0xD8);
     memset(D_00693CC0, 0, 0x8C0);
     D_0023C168 = 0;
     memset(wdsbuf, 0, 0x400);
-    D_0023C17C = 0;
-    D_0023C178 = 0;
-    D_0023C174 = 0;
-    D_0023C170 = 0;
+    kwin_len = 0;
+    top_kh = 0;
+    gun_num = 0;
+    gun_nkh = 0;
     memset(mem, 0, 72000);
-    D_0023C180 = 0;
+    free_univ = 0;
     /* The typing areas: letters typed, kana formed, reading codes, display codes and output text. */
     memset(inpc_buf, 0, 200);
     pinpc_buf = 0;
     qinpc_buf = 0;
     cinpc_buf = 0;
-    D_0023C1A0 = 0;
+    einpc_buf = 0;
     memset(kana_buf, 0, 0x138);
     pkana_buf = 0;
     ekana_buf = 0;
-    D_0023C194 = 0;
+    kana_len = 0;
     memset(kana_ustr, 0, 0x27);
-    D_0023C190 = 0;
-    D_0023C18C = 0;
+    p_ustr = 0;
+    e_ustr = 0;
     memset(meanbuf, 0, 0x130);
     memset(outbuf, 0, 0x98);
     memset(D_006A6DD0, 0, 0x64);
@@ -184,7 +179,7 @@ void func_0059A980(void) {
     memset(D_006A6C90, 0, 0x138);
     memset(D_006A6C60, 0, 0x27);
     D_0023C184 = 0;
-    D_0023C13C = 0;
+    old_temp = 0;
     D_0023C138 = 0;
-    D_0023C134 = 0;
+    old_suji = 0;
 }

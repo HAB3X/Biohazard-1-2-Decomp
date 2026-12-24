@@ -10845,14 +10845,14 @@ admit_ADXB_predictor_block_count_against_input_output_and_sample_budgets_candida
 collect_ADX_predictor_result_and_copy_PCM_wrap_overflow_candidate = 0x00125258; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero = 0x00128400; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-create_start_and_prioritize_cri_worker_12abf8_candidate = 0x0012AFA0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate = 0x0012B1D0; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrVsyncThrd
+adxm_SetupUsrVsyncThrd = 0x0012AFA0; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrIdleThrd
+adxm_SetupUsrIdleThrd = 0x0012B1D0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BE00; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-initialize_extended_six_worker_cri_configuration_on_first_reference_candidate = 0x0012BF10; // type:func
+// src: DW4 src/cri/adxps2.c ADXM_SetupThrdEx
+ADXM_SetupThrdEx = 0x0012BF10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 set_htci_and_dvci_debug_level = 0x0012C1E0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -13652,3 +13652,97 @@ kLogFileHeading = 0x00223AD0; // guess
 gLogNeedsHeading = 0x00239F04; // guess
 gBadLobbyServerCount = 0x0023C1E0; // guess
 gUrlSchemeList = 0x0023B5F8; // guess
+// src: MH1
+power = 0x0023B790;
+// src: MH1
+dic_fd = 0x0023B798;
+// src: MH1
+dic_rw = 0x0023B79C;
+// src: MH1
+entry2code = 0x0023B7A0;
+// src: MH1
+kouho_head = 0x0023B7A8;
+// src: MH1
+first_init_5 = 0x0023B7B0;
+// src: MH1
+roman_japan = 0x0023B7B4;
+// src: MH1
+kana_buf_size = 0x0023B7BC;
+// src: MH1
+lock_mode = 0x0023B7C0;
+// src: MH1
+im_state = 0x0023C0F0;
+// src: MH1
+learn_on = 0x0023C114;
+// src: MH1
+sel_job = 0x0023C118;
+// src: MH1
+cur_len = 0x0023C120;
+// src: MH1
+cur_pos = 0x0023C124;
+// src: MH1
+gaku_mode = 0x0023C128;
+// src: MH1
+suji_mode = 0x0023C12C;
+// src: MH1
+entry2upd = 0x0023C130;
+// src: MH1
+old_suji = 0x0023C134;
+// src: MH1
+old_temp = 0x0023C13C;
+// src: MH1
+page_top = 0x0023C140;
+// src: MH1
+mainlower = 0x0023C144;
+// src: MH1
+mainupper = 0x0023C148;
+// src: MH1
+temp_updated = 0x0023C14C;
+// src: MH1
+temp_end = 0x0023C150;
+// src: MH1
+temp_top = 0x0023C154;
+// src: MH1
+temp_page = 0x0023C158;
+// src: MH1
+freelist = 0x0023C15C;
+// src: MH1
+henkan_mode = 0x0023C160;
+// src: MH1
+ikkatsu_mode = 0x0023C164;
+// src: MH1
+e_khstr = 0x0023C16C;
+// src: MH1
+gun_nkh = 0x0023C170;
+// src: MH1
+gun_num = 0x0023C174;
+// src: MH1
+top_kh = 0x0023C178;
+// src: MH1
+kwin_len = 0x0023C17C;
+// src: MH1
+free_univ = 0x0023C180;
+// src: MH1
+e_ustr = 0x0023C18C;
+// src: MH1
+p_ustr = 0x0023C190;
+// src: MH1
+kana_len = 0x0023C194;
+// src: MH1
+ekana_buf = 0x0023C198;
+// src: MH1
+pkana_buf = 0x0023C19C;
+// src: MH1
+einpc_buf = 0x0023C1A0;
+// src: MH1
+cinpc_buf = 0x0023C1A4;
+// src: MH1
+qinpc_buf = 0x0023C1A8;
+// src: MH1
+pinpc_buf = 0x0023C1AC;
+// src: MH1
+func_mode = 0x0023C1B0;
+// src: BEHAVIOUR AskRom_SetDictionary stores the dictionary's address here; FAskRom_Open starts reading from it
+gAskRomDictionaryAddress = 0x0023C110;
+// src: BEHAVIOUR AskRom_SetDictionary stores the dictionary's size here; FAskRom_Open starts the bytes-left count from it
+gAskRomDictionarySize = 0x0023C10C;

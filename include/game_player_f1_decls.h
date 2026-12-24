@@ -7,10 +7,10 @@
 #include "effect.h"
 #include "npc.h"
 
-void func_005A1680(Thing *o, s16 motion);
+void Model_ClearBonePartsForMotion(Thing *o, s16 motion);
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);
 s8 Actor_AdvanceMainMotion(DrawObjFull *o, f32 speed);
-void Model_RestoreTrackIds(Thing *o);
+void Model_RestoreBoneParts(Thing *o);
 extern s16 gRoomItemCount[][0x1E];
 extern f32 D_0023AE68[];
 extern f32 D_006E6BD0[];

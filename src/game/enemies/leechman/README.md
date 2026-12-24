@@ -38,7 +38,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_ChooseAction` | Chooses what the Leech Man does about its target |
 | `Leechman_StartAction` | Starts an action at a step, from its first piece |
 | `Leechman_IsRoomClosed` | May the Leech Man not come out in this room? When the game runs it: when the Leech Man looks for a room to go to |
-| `Leechman_CanAttackNearTarget` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Leechman_CanAttackNearTarget` | Can the Leech Man attack its target from where it stands? In: t, the Leech Man |
 
 ### [leechman_door_waits_and_damage_f1.c](leechman_door_waits_and_damage_f1.c)
 
@@ -46,7 +46,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Leechman_UseDoorAction29` | Action 1, step 13: the Leech Man goes to the special door and uses it |
+| `Leechman_UseSpecialDoorStep` | Action 1, step 13: the Leech Man goes to the special door and uses it |
 | `Leechman_StrikeDoor` | Action 1, step 14: the Leech Man beats on what stands between it and its target |
 | `Leechman_TakeHit` | The Leech Man has been hit: works out the damage and what it does about it |
 
@@ -74,8 +74,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_HideForAWhileStep` | Action 5, step 4: the Leech Man stays out of sight for a minute |
 | `Leechman_FindTargetOrItem` | Does the Leech Man have anything to go for? In: t, the Leech Man |
 | `Leechman_ChooseItemOrPlayer` | The Leech Man looks for an item to go for, and failing that for the player it remembers |
-| `Leechman_GetRememberedPlayer` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Room_RemoveLeechmanItem` | Removes one item of the kind the Leech Man goes for (item type 0x3200) from a room |
+| `Leechman_GetRememberedPlayer` | Is the last player who started bleeding in another room the Leech Man can follow them to? When the game runs it: when the Leech Man decides whether to leave ... |
+| `Room_RemoveLeechmanItem` | Removes one item of the kind the Leech Man goes for (item type 0x3200; which item that is in the game is not known yet) from a room |
 
 ### [leechman_grabs_f1.c](leechman_grabs_f1.c)
 
@@ -84,8 +84,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Leechman_Grab` | The Leech Man's grab, shared by its two grab steps |
-| `Leechman_GrabMotion15` | The grab step that uses the offset D_006D6FE8 and motions 15 to 18 |
-| `Leechman_GrabMotion19` | The grab step that uses the offset D_006D6FF8 and motions 19 to 22 |
+| `Leechman_GrabMotion15` | Action 2, step 2: the first of the Leech Man's two grabs, with motions 15 to 18, standing 90 units behind the victim (D_006D6FE8) |
+| `Leechman_GrabMotion19` | Action 2, step 3: the second grab, with motions 19 to 22, from the same place (D_006D6FF8) |
 | `Leechman_ReactToHit` | The Leech Man is knocked down by a hit |
 
 ### [leechman_leave_room_f1.c](leechman_leave_room_f1.c)
@@ -116,11 +116,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_ReachItem` | Action 1, step 9: the Leech Man stands over the item |
 | `Leechman_TakeItemStep` | Action 1, step 10: the Leech Man takes the item |
 | `Leechman_WalkToPoint` | Action 1, step 11: the Leech Man walks to the point where it leaves the room |
-| `Leechman_Attack` | Action 2, attacking: runs the step, the one for the step it is in (act[1]), from its list of steps |
+| `Leechman_Attack` | Action 2, attacking: runs the step it is in (act[1]) from its list of attack steps (jtbl_006D6F80 in step_tables_f1.c: the swipe, the reach and the two grabs) |
 | `Leechman_SwipeTarget` | Action 2, step 0: the Leech Man swipes at its target |
-| `Leechman_Hurt` | Action 3, hurt: runs the step, the one for the step it is in (act[1]), from its list of steps |
+| `Leechman_Hurt` | Action 3, hurt: runs the step it is in (act[1]) from its list of hurt steps (jtbl_23A890: the flinch and the knock-down) |
 | `Leechman_Flinch` | Action 3, step 0: the Leech Man flinches |
-| `Leechman_Down` | Action 4, down: runs the step, the one for the step it is in (act[1]), from its list of steps |
+| `Leechman_Down` | Action 4, down: runs the step it is in (act[1]) from its list of down steps (jtbl_006D6F90, step_tables_f1.c) |
 | `Leechman_LieDownStep` | Action 4, step 0: the Leech Man lies on the ground |
 | `Leechman_LieStillStep` | Action 4, step 2: the Leech Man lies still |
 | `Leechman_Hidden` | Action 5, hidden: the Leech Man is out of sight |
@@ -130,8 +130,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_RollTurnSide` | Picks at random which way the Leech Man turns in its "turn while idle" step (action 1, step 2): 0 or 1, kept in act[3] |
 | `Leechman_SetStartMotion` | Starts the motion that goes with the Leech Man's current action and step |
 | `Leechman_GetSpawnPoint` | Gives one of the points a room has for a Leech Man to come out at |
-| `Leechman_TrackFlaggedPlayers` | Keeps track of which players have status flag 2 (listed as "poisoned"), the state the Leech Man reacts to |
-| `Leechman_UpdatePulses` | Runs two repeating countdowns for the Leech Man and gives each as a share of its length (0 to 1) |
+| `Leechman_TrackFlaggedPlayers` | Keeps track of which players are bleeding (status 2), the state the Leech Man goes after |
+| `Leechman_UpdatePulses` | Runs two repeating countdowns for the Leech Man and gives each as a fraction from 1 down to 0 |
 
 ### [room_points_f1.c](room_points_f1.c)
 

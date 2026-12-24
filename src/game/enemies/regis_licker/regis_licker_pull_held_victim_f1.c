@@ -76,7 +76,7 @@ void RegisLicker_TongueSnare(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_ChooseNextAction(t);
-        } else if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(t) != 0) {
+        } else if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t) != 0) {
             RegisLicker_SetAction(t, 2, 2);
         }
         /* Turn the head bone to point at the aim point. */

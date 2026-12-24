@@ -786,11 +786,13 @@ adxm_SleepThread = 0x0012AD98; // type:func
 adxm_ResumeThread = 0x0012ADB0; // type:func
 adxm_SuspendThread = 0x0012AE18; // type:func
 adxm_SetupSafeThrd = 0x0012AE78; // type:func
-create_start_and_prioritize_cri_worker_12abf8_candidate = 0x0012AF20; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrVsyncThrd
+adxm_SetupUsrVsyncThrd = 0x0012AF20; // type:func
 adxm_SetupVsyncThrd = 0x0012AFA8; // type:func
 adxm_SetupFsThrd = 0x0012B030; // type:func
 adxm_SetupMwIdleThrd = 0x0012B0B8; // type:func
-create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate = 0x0012B150; // type:func
+// src: DW4 src/cri/adxps2.c adxm_SetupUsrIdleThrd
+adxm_SetupUsrIdleThrd = 0x0012B150; // type:func
 adxm_IsSetupThrdEx = 0x0012B1F0; // type:func
 ADXM_ExecSvrAll = 0x0012B290; // type:func
 ADXM_IsSetupThrd = 0x0012B2D0; // type:func
@@ -816,7 +818,8 @@ ADXM_WaitVsync = 0x0012BD00; // type:func
 ADXPS2_ExecServerEx = 0x0012BD38; // type:func
 expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BD80; // type:func
 ADXPS2_ExecServerLocked = 0x0012BDF8; // type:func
-initialize_extended_six_worker_cri_configuration_on_first_reference_candidate = 0x0012BE90; // type:func
+// src: DW4 src/cri/adxps2.c ADXM_SetupThrdEx
+ADXM_SetupThrdEx = 0x0012BE90; // type:func
 ADXM_ShutdownThrdEx = 0x0012C048; // type:func
 set_htci_and_dvci_debug_level = 0x0012C160; // type:func
 ADXPS2_SetupVoice = 0x0012C188; // type:func
@@ -7671,18 +7674,27 @@ D_0023B606 = 0x0024A846;
 gHeadingSizes = 0x0024A848;
 D_0023B620 = 0x0024A850;
 gCountdownDigits = 0x0024A858;
-D_0023B790 = 0x0024A9C0;
-D_0023B798 = 0x0024A9C8;
-D_0023B79C = 0x0024A9CC;
-D_0023B7A0 = 0x0024A9D0;
+// src: MH1
+power = 0x0024A9C0;
+// src: MH1
+dic_fd = 0x0024A9C8;
+// src: MH1
+dic_rw = 0x0024A9CC;
+// src: MH1
+entry2code = 0x0024A9D0;
 D_0023B7A4 = 0x0024A9D4;
-D_0023B7A8 = 0x0024A9D8;
+// src: MH1
+kouho_head = 0x0024A9D8;
 D_0023B7AA = 0x0024A9DA;
-D_0023B7B0 = 0x0024A9E0;
-D_0023B7B4 = 0x0024A9E4;
+// src: MH1
+first_init_5 = 0x0024A9E0;
+// src: MH1
+roman_japan = 0x0024A9E4;
 D_0023B7B8 = 0x0024A9E8;
-D_0023B7BC = 0x0024A9EC;
-D_0023B7C0 = 0x0024A9F0;
+// src: MH1
+kana_buf_size = 0x0024A9EC;
+// src: MH1
+lock_mode = 0x0024A9F0;
 D_0023B7C8 = 0x0024A9F8;
 D_0023B800 = 0x0024AA20;
 encrypt_str = 0x0024AA28;
@@ -8154,55 +8166,91 @@ gBrowserTopMode = 0x0024B394;
 D_0023C0CC = 0x0024B398;
 gNetFadeRunning = 0x0024B39C;
 D_0023C0D8 = 0x0024B3A0;
-D_0023C0F0 = 0x0024B3A8;
+// src: MH1
+im_state = 0x0024B3A8;
 D_0023C0F4 = 0x0024B3AC;
 D_0023C0F8 = 0x0024B3B0;
 D_0023C0FC = 0x0024B3B4;
 D_0023C100 = 0x0024B3B8;
 D_0023C104 = 0x0024B3BC;
 D_0023C108 = 0x0024B3C0;
-D_0023C10C = 0x0024B3C4;
-D_0023C110 = 0x0024B3C8;
-D_0023C114 = 0x0024B3CC;
-D_0023C118 = 0x0024B3D0;
+gAskRomDictionarySize = 0x0024B3C4;
+gAskRomDictionaryAddress = 0x0024B3C8;
+// src: MH1
+learn_on = 0x0024B3CC;
+// src: MH1
+sel_job = 0x0024B3D0;
 D_0023C11C = 0x0024B3D4;
-D_0023C120 = 0x0024B3D8;
-D_0023C124 = 0x0024B3DC;
-D_0023C128 = 0x0024B3E0;
-D_0023C12C = 0x0024B3E4;
-D_0023C130 = 0x0024B3E8;
-D_0023C134 = 0x0024B3EC;
+// src: MH1
+cur_len = 0x0024B3D8;
+// src: MH1
+cur_pos = 0x0024B3DC;
+// src: MH1
+gaku_mode = 0x0024B3E0;
+// src: MH1
+suji_mode = 0x0024B3E4;
+// src: MH1
+entry2upd = 0x0024B3E8;
+// src: MH1
+old_suji = 0x0024B3EC;
 D_0023C138 = 0x0024B3F0;
-D_0023C13C = 0x0024B3F4;
-D_0023C140 = 0x0024B3F8;
-D_0023C144 = 0x0024B3FC;
-D_0023C148 = 0x0024B400;
-D_0023C14C = 0x0024B404;
-D_0023C150 = 0x0024B408;
-D_0023C154 = 0x0024B40C;
-D_0023C158 = 0x0024B410;
-D_0023C15C = 0x0024B414;
-D_0023C160 = 0x0024B418;
-D_0023C164 = 0x0024B41C;
+// src: MH1
+old_temp = 0x0024B3F4;
+// src: MH1
+page_top = 0x0024B3F8;
+// src: MH1
+mainlower = 0x0024B3FC;
+// src: MH1
+mainupper = 0x0024B400;
+// src: MH1
+temp_updated = 0x0024B404;
+// src: MH1
+temp_end = 0x0024B408;
+// src: MH1
+temp_top = 0x0024B40C;
+// src: MH1
+temp_page = 0x0024B410;
+// src: MH1
+freelist = 0x0024B414;
+// src: MH1
+henkan_mode = 0x0024B418;
+// src: MH1
+ikkatsu_mode = 0x0024B41C;
 D_0023C168 = 0x0024B420;
-D_0023C16C = 0x0024B424;
-D_0023C170 = 0x0024B428;
-D_0023C174 = 0x0024B42C;
-D_0023C178 = 0x0024B430;
-D_0023C17C = 0x0024B434;
-D_0023C180 = 0x0024B438;
+// src: MH1
+e_khstr = 0x0024B424;
+// src: MH1
+gun_nkh = 0x0024B428;
+// src: MH1
+gun_num = 0x0024B42C;
+// src: MH1
+top_kh = 0x0024B430;
+// src: MH1
+kwin_len = 0x0024B434;
+// src: MH1
+free_univ = 0x0024B438;
 D_0023C184 = 0x0024B43C;
 D_0023C188 = 0x0024B440;
-D_0023C18C = 0x0024B444;
-D_0023C190 = 0x0024B448;
-D_0023C194 = 0x0024B44C;
-D_0023C198 = 0x0024B450;
-D_0023C19C = 0x0024B454;
-D_0023C1A0 = 0x0024B458;
-D_0023C1A4 = 0x0024B45C;
-D_0023C1A8 = 0x0024B460;
-D_0023C1AC = 0x0024B464;
-D_0023C1B0 = 0x0024B468;
+// src: MH1
+e_ustr = 0x0024B444;
+// src: MH1
+p_ustr = 0x0024B448;
+// src: MH1
+kana_len = 0x0024B44C;
+// src: MH1
+ekana_buf = 0x0024B450;
+// src: MH1
+pkana_buf = 0x0024B454;
+// src: MH1
+einpc_buf = 0x0024B458;
+// src: MH1
+cinpc_buf = 0x0024B45C;
+// src: MH1
+qinpc_buf = 0x0024B460;
+// src: MH1
+pinpc_buf = 0x0024B464;
+// src: MH1
+func_mode = 0x0024B468;
 D_0023C1B4 = 0x0024B46C;
 D_0023C1B8 = 0x0024B470;
 D_0023C1C4 = 0x0024B488;

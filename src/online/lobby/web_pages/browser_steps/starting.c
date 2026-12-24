@@ -99,7 +99,7 @@ void Browser_Start(u8 mode) {
     gBrowserWork->memPage[2] = NULL;
     Lobby_InitKeyboard();
     Frame_RunSystemFrames(3);
-    func_0059A980();
+    reset_typing_engine();
     size = gfx_decode_image_dispatch(gPathKanjiDictionary, gDictionaryBuffer[0], 0x10001, 0);
     if (size != 0) {
         AskRom_SetDictionary(gDictionaryBuffer[0], size);

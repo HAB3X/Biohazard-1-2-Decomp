@@ -51,7 +51,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GMutant_AttackStrike` | Action 2, step 1: the G mutant strikes at its target (animation 8, its body able to hurt), then takes the next move of its pattern or chooses its next action |
 | `GMutant_Hurt` | Action 3, hurt: its body does not hurt, its enemy set is marked as hurt (bit 0x10 of `dead`), the attacker is kept in gGMutantAttacker, and the step it is in ... |
 | `GMutant_FollowStep2` | Action 5, step 2: as GMutant_MoveStep5, while it follows its target: it chases along its route until it may change animation, then strikes (animation 8) |
-| `GMutant_MoveByMotionStep` | Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its size (unless move flag 8 says to keep the ... |
+| `Enemy_MoveByMotion` | Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its size (unless move flag 8 says to keep the ... |
 | `GMutant_SendAction` | Online, sends the change the G mutant noted this frame (tellOthers) to the other players' machines |
 | `GMutant_GlideTestReturnsZero` | The test that would let the G mutant glide to a place another machine sent |
 | `GMutant_StartGlide` | Starts action 6, the glide to the place another machine sent |
@@ -69,7 +69,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GMutant_Stagger` | Action 3, step 4: the G mutant is held back by hits |
 | `GMutant_FollowTarget` | Action 5, following: where it walks to, then the step it is in |
 | `GMutant_FollowStep2` | Action 5, step 2: as GMutant_MoveStep5, while it follows its target: it chases along its route until it may change animation, then strikes (animation 8) |
-| `GMutant_MoveByMotionStep` | Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its size (unless move flag 8 says to keep the ... |
+| `Enemy_MoveByMotion` | Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its size (unless move flag 8 says to keep the ... |
 | `GMutant_SendAction` | Online, sends the change the G mutant noted this frame (tellOthers) to the other players' machines |
 | `GMutant_CanGlideToSentPose` | Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 units away (the byte at 0xCCA notes whether it ... |
 | `GMutant_GlideTestReturnsZero` | The test that would let the G mutant glide to a place another machine sent |

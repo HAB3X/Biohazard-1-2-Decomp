@@ -371,7 +371,7 @@ extern unsigned int D_0023B590[];
 extern unsigned int D_0023B598[];
 extern unsigned int D_0023B5A8[];
 extern char gUrlSchemeList[];
-extern unsigned int D_0023B7C0[];
+extern unsigned int lock_mode[];
 extern unsigned int D_0023B7C8[];
 extern unsigned int D_0023B838[];
 extern unsigned int D_0023B8E0[];
@@ -3734,7 +3734,7 @@ unsigned int D_0024A7F8[16] = {
 
 char gUrlSchemeList[8] = "H%_";
 
-unsigned int D_0023B7C0[2] = {
+unsigned int lock_mode[2] = {
     0x00000001U, 0x005F85C0U,
 };
 

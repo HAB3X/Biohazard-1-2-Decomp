@@ -23,7 +23,7 @@ extern u8 gFrameStep;
 extern u8 D_006FB960[16];
 extern JointSwing gQueenLeechSwings[16];
 
-void QueenLeech_InitTailSwing(Enemy *t);
+void QueenLeech_InitJointSwings(Enemy *t);
 void QueenLeech_StepJointSwing(Enemy *t, u8 index);
 
 #endif

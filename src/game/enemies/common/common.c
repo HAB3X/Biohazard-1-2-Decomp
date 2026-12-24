@@ -39,6 +39,10 @@ extern CommonRelation gNpcRelations[10][50];     /* NPCs to things */
 
 /* Returns how far a player is from an enemy, from the table. 0 for no enemy.
 
+   The table (gPlayerRelations) holds, for each player and each thing in the room, how far apart they are, which way
+   one is from the other, and whether something hides one from the other. The game keeps it up to date, so these
+   functions only look it up. gNpcRelations is the same for the partners.
+
    In: t, the enemy; p, the player's number.
 
    Games: Both games.
@@ -52,9 +56,9 @@ f32 Enemy_GetPlayerDistance(Thing *t, s8 p) {
 
 /* Returns how far a player is from an enemy, on the flat.
 
-   In: t, the enemy; p, the player's number. Out: the distance; 0 for no enemy. Usually read from the table. An enemy
-   with flag 0x40 (it flies or climbs) that is not at the player's height gets a fresh measure, sideways and forward
-   only.
+   In: t, the enemy; p, the player's number. Out: the distance; 0 for no enemy. Usually read from the table
+   (gPlayerRelations). An enemy with enemy flag 0x40 (it flies or climbs) that is not at the player's height gets a
+   fresh measure, counting only left-right and front-back, not up-down.
 
    Games: Both games.
    Versions: Japanese. */
@@ -73,8 +77,8 @@ f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p) {
     return gPlayerRelations[p & 3][t->index].dist;
 }
 
-/* Returns the direction from an enemy to a player, as a direction in the room (the table's angle, turned half a turn).
-   0 for no enemy.
+/* Returns the direction from an enemy to a player, as a direction in the room. The table keeps the direction from the
+   player to the enemy, so this turns it half a turn (0x8000). 0 for no enemy.
 
    Games: Both games.
    Versions: Japanese. */
@@ -97,19 +101,20 @@ u16 Enemy_GetPlayerAngleFromFacing(Thing *t, s8 p) {
     return gPlayerRelations[p & 3][t->index].angle + 0x8000 - t->rot[1];
 }
 
-/* Returns the table's own angle for a player and an enemy: the direction from the player to the enemy, the opposite of
-   Enemy_GetBearingToPlayer. 0 for no enemy.
+/* Returns the direction from a player to an enemy, as the table keeps it: the opposite of Enemy_GetBearingToPlayer.
+   0 for no enemy.
 
    Games: Both games.
    Versions: Japanese. */
-u16 Enemy_GetRawPlayerAngle(Actor *t, s8 p) {
+u16 Enemy_GetAngleFromPlayer(Actor *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
     return gPlayerRelations[p & 3][t->index].angle;
 }
 
-/* Returns 1 when something hides a player from an enemy, 0 when not (from the table). 0 for no enemy.
+/* Returns 1 when something hides a player from an enemy (no line of sight, or too far), 0 when not, from the table.
+   0 for no enemy.
 
    Games: Both games.
    Versions: Japanese. */
@@ -120,7 +125,7 @@ u8 Enemy_IsPlayerHidden(Thing *t, s8 p) {
     return gPlayerRelations[p & 3][t->index].hidden;
 }
 
-/* Returns how far a partner (NPC) is from an enemy, from the table. 0 for no enemy.
+/* Returns how far a partner (NPC) is from an enemy, from the partners' table (gNpcRelations). 0 for no enemy.
 
    Games: Both games.
    Versions: Japanese. */
@@ -131,7 +136,9 @@ f32 Enemy_GetNpcDistance(Thing *t, s8 n) {
     return gNpcRelations[n][t->index].dist;
 }
 
-/* Returns how far a partner (NPC) is from an enemy, on the flat: as Enemy_MeasurePlayerDistance does for a player.
+/* Returns how far a partner (NPC) is from an enemy: from the partners' table, or, for an enemy that flies or climbs
+   (enemy flag 0x40) and is not at the partner's height, measured afresh counting only left-right and front-back. The
+   same as Enemy_MeasurePlayerDistance does for a player.
 
    Games: Both games.
    Versions: Japanese. */
@@ -161,15 +168,15 @@ u16 Enemy_GetNpcAngleFromFacing(Thing *t, s8 n) {
     return gNpcRelations[n][t->index].angle + 0x8000 - t->rot[1];
 }
 
-/* Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces; an enemy with flag 0x80
-   set gets its own kept target angle instead. 0 for no enemy.
+/* Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces; an enemy with enemy
+   flag 0x80 (what sets it is not known yet) gets the angle to its target it already has instead. 0 for no enemy.
 
-   In: o, the enemy; k, the partner's number. (The name says "player", but the table read here, D_3844F4, is the
-   partners' one.)
+   In: o, the enemy; k, the partner's number. D_3844F4 is the angle part of the partners' table (gNpcRelations), read
+   through a name of its own; each row has four numbers for each thing.
 
    Games: Both games.
    Versions: Japanese. */
-u16 Enemy_GetAngleToPlayerOrOverride(Thing *o, s8 k) {
+u16 Enemy_GetNpcAngleOrKept(Thing *o, s8 k) {
     if (o == NULL) {
         return 0;
     }
@@ -182,8 +189,8 @@ u16 Enemy_GetAngleToPlayerOrOverride(Thing *o, s8 k) {
 /* Brings an enemy's distance and direction to its target up to date, from the tables.
 
    When the game runs it: once a frame from an enemy's update function.
-   In: t, the enemy; target, a player (type 0) or partner (type 1); none: nothing happens. Out: nothing; last frame's
-   distance is kept in prevTargetDist.
+   In: t, the enemy; target, a player (actor type 0) or partner (actor type 1); with no target nothing happens.
+   Out: nothing; last frame's distance is kept in prevTargetDist (the distance one frame ago).
 
    Games: Both games.
    Versions: Japanese. */
@@ -202,8 +209,9 @@ void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target) {
 
 /* Returns an enemy's distance to its target, measured with Enemy_MeasurePlayerDistance or Enemy_MeasureNpcDistance.
 
-   In: t, the enemy; target; none: the distance it already has. Out: the distance. The old one is kept in
-   prevTargetDist; the caller stores the new one.
+   When the game runs it: once a frame from some enemies' update functions.
+   In: t, the enemy; target, a player or a partner. Out: the distance; with no target, the distance it already has.
+   The distance it had is copied to prevTargetDist; the caller stores the new one in targetDist.
 
    Games: Both games.
    Versions: Japanese. */
@@ -243,12 +251,13 @@ s16 Enemy_GetTargetAngle(Thing *t, ActorHead *target) {
 
 /* Makes whoever an enemy has just touched its target, if that is a player or a partner.
 
-   In: t, the enemy; t->found is who it touched. Out: 1 when the target was taken; 0 when not (the enemy's grab answer
-   is then cleared).
+   When the game runs it: when an enemy's grab or bite touches someone.
+   In: t, the enemy; t->found is who it touched this frame. Out: 1 when the target was taken; 0 when not (who it
+   touched is not a player or partner: then its grab answer goes back to 0, nobody caught).
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 Enemy_TakeCandidateTarget(Thing *t) {
+s32 Enemy_TakeTouchedAsTarget(Thing *t) {
     ActorHead *p = t->found;
     s32 ok = 0;
 
@@ -266,16 +275,20 @@ s32 Enemy_TakeCandidateTarget(Thing *t) {
     return ok;
 }
 
-/* Tells whether an enemy and its target both stand on floor whose number has bit 0 clear.
+/* Tells whether an enemy and its target both stand on unmarked floor: each floor of a room has a number (floorId), and
+   an odd number marks the floor (what such a floor is in the game is not known yet).
 
+   When the game runs it: before a grab or a close attack (the Leech Man, the gamma hunter and type 30 ask it).
    In: t, the enemy. Out: 1 when both do; 0 when not, or when there is no enemy or no target.
 
-   How the games differ: File 2 also wants the target's status flag 0x2000 clear.
+   How the games differ: File 2 also wants the target's status bit 0x2000 clear (not known yet).
 
    Games: Both games.
    Versions: Japanese. */
-s8 test_actor_target_floor_bit_clear(Thing *t) {
-    DrawObjFull *target = t->target; /* @bug: reads t->target before t is checked for NULL (never NULL in practice) */
+s8 Enemy_BothOnUnmarkedFloor(Thing *t) {
+    /* @bug (in the original game): this reads the enemy's target before the test below checks that there is an enemy
+       at all; every caller passes one, so nothing goes wrong. */
+    DrawObjFull *target = t->target;
 
     if (t == NULL || target == NULL) {
         return 0;
@@ -295,19 +308,11 @@ s8 test_actor_target_floor_bit_clear(Thing *t) {
 
 #ifdef VERSION_F1
 
-/* The gamma hunter's own part of its work area: its two "shake from a blow" slots and two bytes laid over them, then
-   the height it had two frames ago. */
+/* The gamma hunter's own part of its record: its two knock-back pushes ("shake from a blow"), then the height it had
+   two frames ago. */
 typedef struct {
     u8 pad0[0xCD8];
-    union {
-        Knock hitSlots[2]; /* 0xCD8 */
-        struct {
-            u8 padCD8[0x10];
-            u8 unkCE8;     /* 0xCE8 */
-            u8 padCE9[0x13];
-            u8 unkCFC;     /* 0xCFC */
-        };
-    };
+    Knock hitSlots[2];     /* 0xCD8 */
     f32 savedPrevY;        /* 0xD00 */
 } HunterView;
 
@@ -324,7 +329,8 @@ void GammaHunter_Update(Thing *t) {
     ActorHead *target;
     s32 result;
 
-    /* Keep last frame's place and turn, and start the frame's flags fresh. */
+    /* Keep last frame's place and turn, and start the frame's flags fresh: of the movement flags only 0x10 stays on,
+       and enemy flag 0x100 goes off (what both do is not known yet). */
     v->savedPrevY = t->prevPos[1];
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(HunterRot4 *)t->prevRot = *(HunterRot4 *)t->rot;
@@ -344,7 +350,9 @@ void GammaHunter_Update(Thing *t) {
     if (t->timer0 > 0) {
         t->timer0--;
     }
-    /* Hit this frame: answer it; (online) tell the other players. */
+    /* Hit this frame: answer it. GammaHunter_TakeHit answers 0 when nothing changed and 1 when the hit started a new
+       step (then set that step's timers). With any answer but 0, (online) tell the other players its place, health,
+       action and the hit that struck it (message 2). */
     if (t->hitPending != 0) {
         result = GammaHunter_TakeHit(t) & 0xFF;
         if (result != 0) {
@@ -354,26 +362,26 @@ void GammaHunter_Update(Thing *t) {
             Enemy_SendChangedMessage(t, 2);
         }
     }
-    /* A dead hunter: partners ignore it. */
+    /* A dead hunter: players' aim skips it and partners ignore it. */
     if (t->hp <= 0) {
         t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
-    t->unkC29 = t->posture;
+    t->unkC29 = t->posture; /* keep last frame's posture byte (what unkC29 is read for is not known yet) */
     GammaHunter_UpdateWaterFloor(t); /* is it in water? */
-    D_006D6230[t->act[0]](t); /* run the current action */
+    D_006D6230[t->act[0]](t); /* run the current action (D_006D6230 lists one function for each action) */
     /* Move by what the animation says, unless the action asked not to. */
     if (t->skipRootMotion == 0) {
         GammaHunter_ApplyRootMotion(t);
     } else {
         memset(t->vel, 0, sizeof(t->vel));
     }
-    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things players' attacks can hit */
     Enemy_RunKnockbacks(t, D_006D62D8, v->hitSlots); /* shake from blows */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the compare stays with
-       nothing left to skip. */
+    /* The original asks "is this an online game?" here and does nothing with the answer. Nothing happens in the
+       game. match: the empty test stays so that the compiler builds the same code. */
     if (is_session_submode_1_or_2() == 1) {
         return;
     }
@@ -394,9 +402,9 @@ void GammaHunter_Init(Thing *t) {
     t->visible = 1; /* drawn */
     t->castsShadow = 1;
     t->moveScale = 1.0f;
-    t->unkC80 = 0;
-    t->motion = -1;
-    /* Its shadow, hit shapes and body sphere. */
+    t->unkC80 = 0; /* (what it holds is not known yet) */
+    t->motion = -1; /* no motion yet */
+    /* Its shadow, the shapes attacks can hit, and its body sphere (copied into postureQuat and its two copies). */
     t->shadowDef = D_0023AB68[0];
     t->hitShape = D_0023AB6C[0];
     t->postureQuat = *D_0023AB70[0];
@@ -404,17 +412,20 @@ void GammaHunter_Init(Thing *t) {
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->enemyFlags |= 0x40; /* flag 0x40: distances to it are measured afresh when it is not at the other's height */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+    /* What it bumps into (collMask: one bit for each kind of wall or floor; which kinds 0x20FFFF picks is not known
+       yet); unk551 is 5 (not known yet); others look at bone 0x11. */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 5;
     t->lookBone = 0x11;
-    v->unkCE8 = 0;
-    v->unkCFC = 0;
-    memset(t->prevAct, 0, 4);
-    memset(&t->timer0, 0, 8);
-    t->turnSpeed = 0xB6; /* how fast it turns */
-    t->turnSpeed2 = 0x16C;
-    /* Dead already: the lying step it died in. A step other than 0, 3 or 6 becomes 0 in water and 6 on land. */
+    v->hitSlots[0].state = 0; /* both knock-backs off */
+    v->hitSlots[1].state = 0;
+    memset(t->prevAct, 0, 4); /* no last action (4 bytes) */
+    memset(&t->timer0, 0, 8); /* its four timers at 0 (8 bytes, timer0 to timer3) */
+    t->turnSpeed = 0xB6; /* how fast it turns: 0xB6 a tick (1 degree) */
+    t->turnSpeed2 = 0x16C; /* and its faster turn: 2 degrees */
+    /* Dead already: down (action 4) in the lying step its record kept (unkB9E). Steps 0, 3 and 6 are the lying steps
+       it can be loaded in; any other becomes 0 in water and 6 on land. */
     if (gEnemySets[t->set].dead & 3) {
         t->act[0] = 4;
         t->act[1] = t->unkB9E;

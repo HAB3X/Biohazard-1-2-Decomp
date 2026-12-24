@@ -46,7 +46,7 @@ One folder or file per enemy, and what they share.
 |---|---|---|---|---|
 | `Enemy_DecayInterest` | `game` 006054B0 | 34 | [draft](../../src/game/enemies/targeting/targeting_f1.c#L121) | Lets an enemy's interest in one player or partner fade |
 | `Angle_TurnStepToward` | `game` 00603530 | 36 | [draft](../../src/game/enemies/targeting/targeting_angles.c#L64) | Works out one frame's turn from one angle toward another |
-| `Neptune_PickStartPosition` | `game` 0069A6E0 | 52 | [draft](../../src/game/enemies/neptune_shark/neptune_shark_hit_f1.c#L42) | Puts the hidden shark where its leap starts |
+| `Neptune_PickStartPosition` | `game` 0069A6E0 | 52 | [draft](../../src/game/enemies/neptune_shark/neptune_shark_hit_f1.c#L45) | Puts the hidden shark where its leap starts |
 | `Zombie_ChooseStepByHomeDistance` | `game` 00676E30 | 53 | [draft](../../src/game/enemies/zombie/zombie_choose_by_home_f1.c#L32) | Picks its next step by how far it is from home: idling when it is within its circle, going back home when it is outside it |
 | `Enemy_RollWaitByDifficulty` | `game` 00603260 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L70) | Returns a random wait after a hit, in frames of game time (at least 1) |
 | `Thanatos_CompareFloorWithDoor` | `game` 006C0BE0 | 89 | [draft](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c#L143) | Compares where it stands with the door it is heading for, by Thanatos\_GetRoomFloorBand's number for a place in the room |

@@ -152,7 +152,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
             Sound_StartFromBank(t, VER(0x4E, 0x4F), 1);
             break;
         }
-        if (v->canGrab == 1 && Enemy_TakeCandidateTarget(t)) {
+        if (v->canGrab == 1 && Enemy_TakeTouchedAsTarget(t)) {
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
 #endif

@@ -7,31 +7,10 @@
 #include "item.h"
 #include "object.h"
 #include "thing.h"
+#include "game_enemies_leechman_types.h"
 
 typedef struct SndOwner SndOwner;
 
-typedef struct {
-#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
-    u8 pad0[0xB36];
-#else
-    u8 pad0[0xB1E];
-#endif
-    u8 grabAnswer;      /* 0xB1E / PAL 0xB36: the two actors pass the grab state here */
-    u8 hitWhere;        /* 0xB1F / PAL 0xB37: hit half or quadrant from the attacker's angle */
-    u8 padB20[0xCD8 - 0xB20];
-    u8 hitSlots[0x28];  /* 0xCD8 / 0xCF0: two 20-byte knockback slots */
-    Vec3 itemPos;       /* 0xD00 / 0xD18: position of the floor item it goes for */
-    Vec3 pointPos;      /* 0xD0C / 0xD24: room point it walks to */
-    Vec3 delta;         /* 0xD18 / PAL 0xD30: how far it moves per frame to reach the target */
-    f32 phaseA;         /* 0xD24 / 0xD3C */
-    f32 phaseB;         /* 0xD28 / 0xD40 */
-    s16 wait;           /* 0xD2C / 0xD44: frames before it leaves its room */
-    s16 chaseTime;      /* 0xD2E / 0xD46: frames spent waiting or chasing in this room */
-    u8 timedItem;       /* 0xD30 / 0xD48: floor item slot whose minute timer is running */
-    u8 status2Mask;     /* 0xD31 / 0xD49: bit mask of active players with status 2 */
-    s8 rememberedSlot;  /* 0xD32 / 0xD4A: last player to get status 2 (-1: none) */
-    u8 unkD33;          /* 0xD33 / 0xD4B */
-} LeechmanGrab;
 
 typedef struct {
     f32 speed;
@@ -78,7 +57,7 @@ void Leechman_ChaseTarget(Thing *t);
 void Leechman_ChaseItem(Thing *t);
 void Leechman_ReachItem(Thing *t);
 void Leechman_WalkToPoint(Thing *t);
-void Leechman_UseDoorAction29(DrawObjFull *o);
+void Leechman_UseSpecialDoorStep(DrawObjFull *o);
 void Leechman_StrikeDoor(DrawObjFull *o);
 void Leechman_SwipeTarget(Thing *t);
 void Leechman_EnterAtPlace(Thing *t);

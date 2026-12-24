@@ -20,6 +20,8 @@
 
 void *mflRetrieve(s32 handle);
 void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
+/* The distance an enemy has left to walk: the same place in its record, named wayLeft in File 2's struct and still
+   unkC40 in File 1's. */
 #ifdef VERSION_F2
 #define DISTANCE_LEFT wayLeft
 #else
@@ -28,8 +30,10 @@ void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
 
 /* Counts down the distance an enemy has left to move, by how far its animation moved it this frame.
 
-   In: t, the enemy; step, the piece to go to when the distance is used up. Out: nothing; at 0, act[2] becomes "step"
-   and the animation does not move the enemy this frame.
+   What the player sees: an enemy walks a set distance and then stops (or does what comes next).
+   When the game runs it: once a frame from steps that walk a set distance.
+   In: t, the enemy; step, the piece of the step (act[2], how far through the step it is) to go to when the distance
+   is used up. Out: nothing; at 0, act[2] becomes "step" and the animation does not move the enemy this frame.
 
    Games: Both games.
    Versions: Japanese. */
@@ -44,11 +48,17 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
     }
 }
 
-/* Gives each part of an enemy's model its number back from the table D_006D7330 (36 parts, or 73 for form 1).
+/* Gives each bone of an enemy's model back the number of the model part it belongs to, from the table D_006D7330 (36
+   bones, or 73 when the enemy's form is 1). Model_ClearBonePartsForMotion below clears those numbers for one animation;
+   this puts them back.
+
+   When the game runs it: from player_25_f1.c, right after Model_ClearBonePartsForMotion.
+   In: t, the enemy. Out: nothing. The bones are the list at 0x820 in its model (blockTable); each bone keeps its
+   part's number at 0xC6 (EmBone.id).
 
    Games: Both games.
    Versions: Japanese. */
-void Model_RestoreTrackIds(Thing *t) {
+void Model_RestoreBoneParts(Thing *t) {
     u32 i;
     u32 n = 0x24;
     void **parts;
@@ -66,13 +76,17 @@ void Model_RestoreTrackIds(Thing *t) {
     }
 }
 
-/* Clears the number (at 0xC6) of each model part that one animation uses.
+/* Clears the part number (EmBone.id, at 0xC6) of each bone of the model that one animation moves, so those bones are
+   no longer tied to their model part (Model_RestoreBoneParts above puts the numbers back). What the player sees is not
+   known yet.
 
-   In: t, the enemy; n, the animation: set n / 100, number n % 100 of the enemy's animation file. Out: nothing.
+   In: t, the enemy; n, the animation, as a number from 100 up: n / 100 is the set and n % 100 the animation in it.
+   Out: nothing. The sum finds the animation's entry in the enemy's animation file; mflRetrieve gives the animation's
+   data, whose count of bones (at 2) is how many bones to clear.
 
    Games: Both games.
    Versions: Japanese. */
-void func_005A1680(Thing *t, s16 n) {
+void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
     u8 *m = t->motions[0];
     s32 k = ((n / 100) * 200 + (n % 100) * m[1] - m[0]) * 2;
     void *r = mflRetrieve(FIELD(k + (s32)m, u16, 4));
@@ -84,8 +98,11 @@ void func_005A1680(Thing *t, s16 n) {
     }
 }
 
-/* Keeps an enemy playing one animation: starts it (blending over 10 frames) if another is playing, otherwise moves it
-   on by one frame.
+/* Keeps an enemy playing one animation: starts it (fading over 10 frames from the old one) if another is playing,
+   otherwise moves it on by one frame.
+
+   How the games differ: File 2 starts the animation with start_motion_on_all_tracks_set_two, File 1 with
+   Enemy_StartMotionOnAllTracks.
 
    In: t, the enemy; motion, the animation's number. Out: nothing; when it starts the animation, the one that was
    playing is noted in t->motion.
@@ -96,9 +113,9 @@ void Actor_KeepMotion(Thing *t, s32 motion) {
     if (motion != (u16)t->layers[0].motion) {
         t->motion = (u16)t->layers[0].motion;
 #ifdef VERSION_F2
-        start_motion_on_all_tracks_set_two(t, motion, 0.0f, 10.0f);
+        start_motion_on_all_tracks_set_two(t, motion, 0.0f, 10.0f); /* from frame 0, fading over 10 frames */
 #else
-        Enemy_StartMotionOnAllTracks(t, motion, 0.0f, 10.0f);
+        Enemy_StartMotionOnAllTracks(t, motion, 0.0f, 10.0f); /* from frame 0, fading over 10 frames */
 #endif
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
@@ -106,7 +123,12 @@ void Actor_KeepMotion(Thing *t, s32 motion) {
 }
 
 /* Returns a code for the animation the Queen Leech is playing, for the rusted rods to copy: 3 for 0xD2, 4 for 0xD3, 2
-   for 0xD4, 5 for 0xCA, 0 for any other.
+   for 0xD4, 5 for 0xCA, 0 for any other. The rusted rods are the metal rods the Queen Leech brings down in its fight
+   (src/game/enemies/rusted_rods); they move with what it does. Which animations 0xD2, 0xD3, 0xD4 and 0xCA are is not
+   known yet.
+
+   When the game runs it: once a frame from the rusted rods. In: nothing (gRustedRodsOwner is the Queen Leech). Out:
+   the code.
 
    Games: Both games.
    Versions: Japanese. */

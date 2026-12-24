@@ -2,41 +2,32 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the buffer of typed characters, and the call of a
    request.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imew.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imew.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define e_ustr D_0023C18C
-#define ekana_buf D_0023C198
-#define kana_len D_0023C194
-#define p_ustr D_0023C190
-#define pkana_buf D_0023C19C
-
+#include "access/ime_types.h"
 /* a typed character */
-typedef struct KANA {
-    u16 ch;         /* 0x00: JIS code, or one byte */
-    u16 pad;
-    s32 n;          /* 0x04: its length in the typed text */
-} KANA;
 
 extern KANA kana_buf[39];
 extern KANA *ekana_buf, *pkana_buf;     /* end of the typed characters, and where the next goes */
 extern u8 *e_ustr, *p_ustr;             /* the same in their reading codes */
 extern int kana_len;
-extern int (*D_0034ABEC[])();           /* the requests' functions */
+extern int (*api_func[])();         /* the requests' functions, one for each request number */
 
 int ask_sjis2jis();
 int to_ucode();
 int is_kanji();
 int bytesin_kana_buf();
 
-/* Adds text to what has been typed, as if the player had typed it. Each character goes into the list of typed
-   characters with the engine's one-byte reading code beside it. In: `s`, the text in Shift-JIS. Out: how many
-   characters are typed now; -1 when the typing line is full (36 characters or 78 columns).
+/* Adds text to what has been typed, as if the player had typed it (api_henkan runs it). Each character goes into the
+   list of typed characters, with the engine's one-byte reading code beside it (kana_ustr: the engine keeps typed kana
+   one byte each). In: `s`, the text in the game's Shift-JIS code (a Latin letter or half-width kana is one byte, a
+   kanji or full-width kana two). Out: how many characters are typed now; -1 when the typing line is full: 36
+   characters (0x24) or 78 columns (0x4E, 0x4F for a one-byte character).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249120
@@ -54,8 +45,9 @@ int add_kana_buf(u8 *s) {
     us = p_ustr;
     len = kana_len;
     bytes = bytesin_kana_buf(kana_buf, kb);
-    /* For each byte: the second byte of a two-byte character completes it; the first byte of one is held; a one-byte
-       character is added as it is, with no reading code. */
+    /* For each byte: the second byte of a two-byte character completes it; the first byte of one is held until the
+       second comes; a one-byte character is added as it is, with no reading code. One-byte characters that cannot be
+       shown (outside 0x20 to 0x7E and 0xA0 to 0xDF) are dropped. */
     while ((c = *s) != 0) {
         if (lead != 0) {
             code = ask_sjis2jis((((lead & 0xFFFF) << 8) | (c & 0xFF)) & 0xFFFF) & 0xFFFF;
@@ -100,8 +92,9 @@ int add_kana_buf(u8 *s) {
     return len;
 }
 
-/* Counts the columns a stretch of typed characters takes on the typing line: 2 for a full-width character, 1 for a
-   half-width one. In: `a`, `b`, the first character and the place after the last.
+/* Counts the columns a stretch of typed characters takes on the typing line: 2 for a full-width character (the square
+   forms), 1 for a half-width one (the narrow forms); one column is one byte of text, hence MH1's name. In: `a`, the
+   first character; `b`, the place just after the last. Out: the count.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002492C0
@@ -118,7 +111,8 @@ int bytesin_kana_buf(KANA *a, KANA *b) {
     return bytes;
 }
 
-/* Adds up the recorded widths of `n` typed characters, starting from character number `a`.
+/* Adds up the widths (1 or 2 columns, noted with each typed character) of `n` typed characters, starting from
+   character number `a`. Out: the total, in columns.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249310
@@ -134,9 +128,10 @@ int count_byte_kana_buf(int a, int n) {
     return bytes;
 }
 
-/* The typing engine's one entry point. Every request from the game comes through here as a list of numbers: the first
-   picks the function (1 to 63), the rest are its values. In: `req`, the list. Out: the function's result, or -1 for a
-   number out of range.
+/* The one function every request to the typing engine goes through. A request is a list of numbers: the first says
+   which request it is (1 to 63; the apiask_ functions send them), the rest are its values. The request number picks
+   the function to run from a table (api_func, MH1's name). In: `req`, the list. Out: the function's answer, or -1 for
+   a number out of range.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249350
@@ -147,5 +142,5 @@ int api_funcent(int *req) {
     if (cmd <= 0 || (u32)cmd > 0x3F) {
         return -1;
     }
-    return D_0034ABEC[cmd](req + 1);
+    return api_func[cmd](req + 1);
 }

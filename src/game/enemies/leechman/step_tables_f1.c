@@ -31,7 +31,7 @@ EnemyStep D_006D6F40[16] = {
     Leechman_TakeItemStep,
     Leechman_WalkToPoint,
     (EnemyStep)Leechman_LeaveRoomStep,
-    (EnemyStep)Leechman_UseDoorAction29,
+    (EnemyStep)Leechman_UseSpecialDoorStep,
     (EnemyStep)Leechman_StrikeDoor,
     Leechman_GlideStep,
 };

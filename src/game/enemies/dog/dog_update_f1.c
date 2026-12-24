@@ -119,7 +119,7 @@ s8 Dog_IsDropAheadTowardTarget(Thing *t) {
     u8 kind;
     s32 angle;
 
-    angle = (s16)Enemy_GetRawPlayerAngle(&t->actor, ((Thing *)t->target)->kind);
+    angle = (s16)Enemy_GetAngleFromPlayer(&t->actor, ((Thing *)t->target)->kind);
     if (t->prevAct[0] == 3 && t->prevAct[1] == 4) {
         angle = (s16)(angle + 0x4000);
     } else if (t->act[0] == DOG_ACT_ATTACK && t->act[1] == 2) {

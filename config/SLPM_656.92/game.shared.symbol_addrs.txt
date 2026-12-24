@@ -496,7 +496,7 @@ Enemy_GetPlayerAngleFromFacing = 0x0057DFE0; // type:func
 // src: BEHAVIOUR same for the relation table (call sites: targeting.c) (review-16)
 Enemy_GetPlayerAngleOrOverride = 0x0057E050; // type:func
 // src: BEHAVIOUR the table's own angle, which points from the player to the enemy; call sites: dog_8_f1.c, targeting.c, targeting_angles.c (review-16)
-Enemy_GetRawPlayerAngle = 0x0057E0D0; // type:func
+Enemy_GetAngleFromPlayer = 0x0057E0D0; // type:func
 Enemy_IsPlayerHidden = 0x0057E130; // type:func
 // src: BEHAVIOUR returns whether player k cannot see the object; 0 with flag 0x10 (call sites: player_interaction_checks_f2.c,targeting.c,targeting_notices_f2.c) (review-16)
 Enemy_IsHiddenFromPlayer = 0x0057E190; // type:func
@@ -505,14 +505,14 @@ Enemy_MeasureNpcDistance = 0x0057E260; // type:func
 // src: BEHAVIOUR as the player version for NPC relations
 Enemy_GetNpcAngleFromFacing = 0x0057E350; // type:func
 // src: BEHAVIOUR angle to player k relative to its heading, or its own target angle with flag 0x80 (call sites: targeting.c) (review-16)
-Enemy_GetAngleToPlayerOrOverride = 0x0057E3B0; // type:func
+Enemy_GetNpcAngleOrKept = 0x0057E3B0; // type:func
 Enemy_UpdateTargetRelation = 0x0057E430; // type:func
 // src: BEHAVIOUR only stores the previous distance and returns the new one; call sites: enemy_frames_and_small_tasks_f2.c, tentacle_tip_f1.c, scissortail_f1.c, regis_licker_f1.c (review-16)
 Enemy_MeasureTargetDistance = 0x0057E4C0; // type:func
 Enemy_GetTargetAngle = 0x0057E520; // type:func
 // src: BEHAVIOUR starts motion 100 and plays it on
 Enemy_PlayLoopingMotion = 0x0057E580; // type:func
-test_actor_target_floor_bit_clear = 0x0057E660; // type:func
+Enemy_BothOnUnmarkedFloor = 0x0057E660; // type:func
 // src: BEHAVIOUR alternates base and paired idle motions until loop count or target
 GammaHunter_IdleCycle = 0x0057EC00; // type:func
 // src: BEHAVIOUR action 1 step 2: turns on the spot with a side-step motion until the wait ends or a target is found
@@ -781,8 +781,8 @@ Char_StepDead = 0x005A2F00; // type:func
 // src: BEHAVIOUR the same body as Char_RemoveFromPlayA
 Char_RemoveFromPlayC = 0x005A32B0; // type:func
 Motion_IsLayoutCompatible = 0x005A3B10; // type:func
-func_005A1680 = 0x005A3C40; // type:func
-Model_RestoreTrackIds = 0x005A3CF0; // type:func
+Model_ClearBonePartsForMotion = 0x005A3C40; // type:func
+Model_RestoreBoneParts = 0x005A3CF0; // type:func
 // src: BEHAVIOUR starts an actor motion across single-layer layout-checked or multi-layer tracks and clamps loop start
 Motion_StartWithLayout = 0x005A3D70; // type:func
 advance_motion_with_temp_track_ids = 0x005A4090; // type:func
@@ -1997,7 +1997,7 @@ GMutant_FollowStep2 = 0x00669820; // type:func
 // src: BEHAVIOUR function: Picks the G-Mutant's next action and puts its speeds and drawing values back to normal. (C name func_00658520; called by GMutant_WalkAlongRoute, func_00656A00; src/both_games/game/enemies/g_mutant/g_
 GMutant_ChooseNext = 0x00669920; // type:func
 // src: BEHAVIOUR moves it by its motion's step (call sites: neptune_shark_f1.c,queen_leech.c) (review-17)
-GMutant_MoveByMotionStep = 0x00669A30; // type:func
+Enemy_MoveByMotion = 0x00669A30; // type:func
 // src: BEHAVIOUR body: starts a motion with one variation's motion banks
 GMutant_SetMotion = 0x00669B60; // type:func
 // src: BEHAVIOUR runs one joint's scale tracks (D_006DF170) by a frame and scales its bone; run for each of the 22 joints
@@ -2641,7 +2641,7 @@ QueenLeech_AnswerHit = 0x006A3070; // type:func
 // src: BEHAVIOUR When this console does not run the queen leech (another player's does), puts it in its waiting action with a random wait and returns 1; else returns 0.
 QueenLeech_YieldToRoomOwner = 0x006A32E0; // type:func
 // src: BEHAVIOUR Clears how it was hit when it is in one of its four watching motions.
-QueenLeech_ClearHitKind = 0x006A3370; // type:func
+QueenLeech_ShrugOffHitInPoses = 0x006A3370; // type:func
 QueenLeech_StepJointSwing = 0x006A3500; // type:func guess
 // src: BEHAVIOUR Tells whether the queen leech has a saved place to glide back to.
 QueenLeech_HasSavedPlace = 0x006A37F0; // type:func guess
@@ -4743,7 +4743,7 @@ Task_ShowTimedSpeechText = 0x00692370; // type:func
 remove_text_bank_messages = 0x00695560; // type:func guess
 draw_text_bank_entries = 0x00695630; // type:func guess
 // src: BEHAVIOUR Sets the sixteen joints' sway to its start: the speeds by the frame rate, and one phase for each pair of joints.
-QueenLeech_InitTailSwing = 0x006A3400; // type:func
+QueenLeech_InitJointSwings = 0x006A3400; // type:func
 // src: BEHAVIOUR hidden until released then appears on the nearest wall
 GiantBee_AppearOnWallNowStep = 0x006A9970; // type:func
 // src: BEHAVIOUR starts action 3 at a step by what it clings to and the hit strength

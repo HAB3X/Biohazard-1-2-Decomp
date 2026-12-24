@@ -654,7 +654,7 @@ void Zombie_LungeGrab(Thing *t) {
         Enemy_StartAction1ByOnline(t);
         return;
     }
-    if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(t) != 0) {
+    if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t) != 0) {
         request_spatial_actor_sound_bank12(t, 0xE, 0);
         if (t->hitWhere == 0) {
             Enemy_EnterAction(t, 2, 0);
@@ -672,7 +672,7 @@ void Zombie_ReachGrabCatch(Thing *t) {
         Enemy_EndAction(t);
         return;
     }
-    if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(t) != 0) {
+    if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t) != 0) {
         Enemy_EnterAction(t, 2, 2);
         request_spatial_actor_sound_bank12(t, 0xE, 0);
     }
@@ -708,7 +708,7 @@ void Zombie_HalfTurnGrabCatch(Thing *t) {
         Enemy_StartAction1ByOnline(t);
         return;
     }
-    if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(t) != 0) {
+    if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t) != 0) {
         request_spatial_actor_sound_bank12(t, 0xE, 0);
         if (t->hitWhere == 0) {
             Enemy_EnterAction(t, 2, 0);

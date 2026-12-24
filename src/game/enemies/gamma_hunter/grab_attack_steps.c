@@ -26,7 +26,7 @@
 #ifdef VERSION_F2
 /* File 2 takes the target with its own routine. */
 s32 Enemy_TakeCachedTarget(Thing *t);
-#define Enemy_TakeCandidateTarget Enemy_TakeCachedTarget
+#define Enemy_TakeTouchedAsTarget Enemy_TakeCachedTarget
 #endif
 
 /* Action 2, step 3: reaches for its target with one attack motion and its sound; when the motion ends it goes back
@@ -48,7 +48,7 @@ void GammaHunter_GrabAttackStep(Thing *o) {
             if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 GammaHunter_StartAction(o, 1, 3);
             } else if (o->grabAnswer == 1) {
-                if (Enemy_TakeCandidateTarget(o)) {
+                if (Enemy_TakeTouchedAsTarget(o)) {
 #ifdef VERSION_F2
                     o->enemyFlags |= 0x2000;
 #endif
@@ -142,7 +142,7 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
             if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 GammaHunter_StartAction(o, 1, 3);
             } else if (o->grabAnswer == 1) {
-                if (Enemy_TakeCandidateTarget(o)) {
+                if (Enemy_TakeTouchedAsTarget(o)) {
 #ifdef VERSION_F2
                     o->enemyFlags |= 0x2000;
 #endif

@@ -18,7 +18,7 @@
 #include "vu0.h"
 #ifdef VERSION_F2
 /* File 2 takes the touched character with its own function. */
-#define Enemy_TakeCandidateTarget Enemy_TakeCachedTarget
+#define Enemy_TakeTouchedAsTarget Enemy_TakeCachedTarget
 #endif
 #include "scissortail_leap_and_grab_decls.h"
 
@@ -103,7 +103,7 @@ void Scissortail_LeapDownAttack(Thing *t) {
         } else if (!(t->layers[0].frame <= 16.0f) && t->pos[1] - floor < D_00239E20) {
             v->bits |= 1;
         }
-        if (v->canGrab == 1 && Enemy_TakeCandidateTarget(t)) {
+        if (v->canGrab == 1 && Enemy_TakeTouchedAsTarget(t)) {
             v->inFront = Char_IsInFrontOf((DrawObjFull *)t, t->target, 0);
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000; /* File 2 marks the grab */
@@ -196,7 +196,7 @@ void Scissortail_GrabTarget(Thing *t) {
         }
         break;
     case 2:
-        if (test_actor_target_floor_bit_clear(t) == 0) {
+        if (Enemy_BothOnUnmarkedFloor(t) == 0) {
             t->act[2]++; /* on to the next piece */
             ((ScissortailLeapView *)target)->canGrab = 0x63;
             t->timer0 = 60 / gFrameStep;

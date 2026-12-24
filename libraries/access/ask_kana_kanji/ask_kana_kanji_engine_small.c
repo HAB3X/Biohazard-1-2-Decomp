@@ -6,39 +6,42 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
+#include "access/ime_types.h"
 /* what the engine still has to read of the dictionary */
-typedef struct ASKROM {
-    s64 rest;       /* 0x0: bytes left */
-    u8 *cur;        /* 0x8 */
-} ASKROM;
 
-extern s32 D_0023C110;      /* the dictionary's address */
-extern s32 D_0023C10C;      /* and its size */
+extern s32 gAskRomDictionaryAddress; /* where the loaded dictionary sits in memory */
+extern s32 gAskRomDictionarySize;    /* its size in bytes */
 extern ASKROM gAskRom;
 
-/* Gives a fixed size, 72 (0x48). From its name, likely: the size of the typing engine's window record.
+/* Gives the width of the word-choice window, 72 half-width characters (0x48), when no special mode is on. The
+   window is the strip under the typed text that lists the kanji words to pick from; init_kouho stores the answer in
+   kwin_len and fills the strip up to it. In: `offset`, `pos`: not used (init_kouho passes the clause's place). Out:
+   72.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-s32 kwin_length(void) {
+s32 kwin_length(s32 offset, s32 pos) {
     return 0x48;
 }
 
-/* Remembers where the typing engine's dictionary sits in memory and how big it is, for FAskRom_Open. Both are 0 when
-   the dictionary did not load. In: `adrs`, `size`. Out: 1.
+/* Remembers where the typing engine's dictionary sits in memory and how big it is. The lobby calls it after it loads
+   the dictionary file from the disc, and with 0 and 0 when it did not load. FAskRom_Open reads from here later.
+   In: `adrs`, the dictionary's address; `size`, its size in bytes. Out: always 1 (done).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 AskRom_SetDictionary(s32 adrs, s32 size) {
-    D_0023C110 = adrs;
-    D_0023C10C = size;
+    gAskRomDictionaryAddress = adrs;
+    gAskRomDictionarySize = size;
     return 1;
 }
 
-/* "Opens" the typing engine's dictionary, which is already in memory: sets the read position to its start and the
-   amount left to its size. Out: 1.
+/* "Opens" the typing engine's dictionary, which is already in memory: sets the read position (the next byte the
+   engine reads) to its start and the bytes left to its size. The engine runs it when the typing screen opens the
+   dictionary. In: `name`, `mode`: not used, as the dictionary is already in memory (d_open passes them on). Out:
+   always 1 (opened).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-s32 FAskRom_Open(void) {
-    gAskRom.rest = D_0023C10C;
-    gAskRom.cur = (u8 *)D_0023C110;
+s32 FAskRom_Open(u8 *name, s32 mode) {
+    gAskRom.rest = gAskRomDictionarySize;
+    gAskRom.cur = (u8 *)gAskRomDictionaryAddress;
     return 1;
 }

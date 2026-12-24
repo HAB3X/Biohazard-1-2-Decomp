@@ -4,10 +4,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-/* likely: these names (high; DW4's code and its adxm_* names) */
-#define ADXM_SetupThrdEx initialize_extended_six_worker_cri_configuration_on_first_reference_candidate
-#define adxm_SetupUsrVsyncThrd create_start_and_prioritize_cri_worker_12abf8_candidate
-#define adxm_SetupUsrIdleThrd create_start_prioritize_cri_worker_12af60_return_other_worker_id_candidate
 #include "sdk/libkernl/eekernel.h"
 #include "cri/adx_ps2.h"
 
