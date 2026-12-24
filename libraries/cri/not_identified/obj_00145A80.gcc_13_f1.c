@@ -7,7 +7,8 @@
 
 int _sceMcCoreCheckNewCard(int dev);
 
-/* Passes its value straight on to _sceMcCoreCheckNewCard and returns the answer: in this copy, a square root.
+/* Asks the card library's core whether a new memory card has been put in. In: `dev`, the card's connection. Out: the
+   core's answer.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)

@@ -2,42 +2,22 @@
 /* BOTH GAMES | libraries > sony > libmc2 > func_002B6258_1.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's
    permission): src/lib/func_002B6258.c, its sceMc2Chmod, once for each of libmc2's other synchronous calls: each
-   starts its ...Async call and waits for it. Outbreak's ...Async calls take a plain int third argument (the
-   donor's takes an unsigned short, which would add a 16-bit mask); everything else is the donor's.
+   starts its ...Async call (declared in include/mcjob.h) and waits for it. Each takes the same inputs as its ...Async
+   call and hands them on unchanged.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
+#include "mcjob.h"
+
 extern void sceMc2Sync2(int a, int b, int *result);
-
-extern int sceMc2WriteFileAsync(int a, int b, int c, int d);
-
-extern int sceMc2CreateFileAsync(int a, int b, int c, int d);
-
-extern int sceMc2DeleteAsync(int a, int b, int c, int d);
-
-extern int sceMc2RenameAsync(int a, int b, int c, int d);
-
-extern int sceMc2MkdirAsync(int a, int b, int c, int d);
-
-extern int sceMc2ChdirAsync(int a, int b, int c, int d);
-
-extern int sceMc2FormatAsync(int a, int b, int c, int d);
-
-extern int sceMc2GetDirAsync(int a, int b, int c, int d);
-
-extern int sceMc2GetInfoAsync(int a, int b, int c, int d);
-
-extern int sceMc2ReadFileAsync(int a, int b, int c, int d);
-
-extern int sceMc2UnformatAsync(int a, int b, int c, int d);
 
 /* Writes data to a file on the memory card and waits until it is done. Out: 0 when written, or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2WriteFile(int a, int b, int c, int d)  {
+s32 sceMc2WriteFile(s32 socket, const char *name, const void *buf, s32 offset, s32 size) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2WriteFileAsync(a, b, c, d);
+    s32 r = sceMc2WriteFileAsync(socket, name, buf, offset, size);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -48,9 +28,9 @@ int sceMc2WriteFile(int a, int b, int c, int d)  {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2CreateFile(int a, int b, int c, int d)  {
+s32 sceMc2CreateFile(s32 socket, const char *name) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2CreateFileAsync(a, b, c, d);
+    s32 r = sceMc2CreateFileAsync(socket, name);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -61,9 +41,9 @@ int sceMc2CreateFile(int a, int b, int c, int d)  {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2Delete(int a, int b, int c, int d)  {
+s32 sceMc2Delete(s32 socket, const char *name) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2DeleteAsync(a, b, c, d);
+    s32 r = sceMc2DeleteAsync(socket, name);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -74,9 +54,9 @@ int sceMc2Delete(int a, int b, int c, int d)  {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2Rename(int a, int b, int c, int d)  {
+s32 sceMc2Rename(s32 socket, const char *from, const char *to) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2RenameAsync(a, b, c, d);
+    s32 r = sceMc2RenameAsync(socket, from, to);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -87,9 +67,9 @@ int sceMc2Rename(int a, int b, int c, int d)  {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2Mkdir(int a, int b, int c, int d)  {
+s32 sceMc2Mkdir(s32 socket, const char *name) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2MkdirAsync(a, b, c, d);
+    s32 r = sceMc2MkdirAsync(socket, name);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -100,9 +80,9 @@ int sceMc2Mkdir(int a, int b, int c, int d)  {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2Chdir(int a, int b, int c, int d)  {
+s32 sceMc2Chdir(s32 socket, const char *name, char *cur) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2ChdirAsync(a, b, c, d);
+    s32 r = sceMc2ChdirAsync(socket, name, cur);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -120,9 +100,9 @@ int sceMc2Chdir(int a, int b, int c, int d)  {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2Format(int a, int b, int c, int d)  {
+s32 sceMc2Format(s32 socket) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2FormatAsync(a, b, c, d);
+    s32 r = sceMc2FormatAsync(socket);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -133,9 +113,9 @@ int sceMc2Format(int a, int b, int c, int d)  {
    Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2GetDir(int a, int b, int c, int d)  {
+s32 sceMc2GetDir(s32 socket, const char *name, s32 offset, s32 max, McDirEntry *ents, s32 *count) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2GetDirAsync(a, b, c, d);
+    s32 r = sceMc2GetDirAsync(socket, name, offset, max, ents, count);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -147,9 +127,9 @@ int sceMc2GetDir(int a, int b, int c, int d)  {
    Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2GetInfo(int a, int b, int c, int d)  {
+s32 sceMc2GetInfo(s32 socket, McInfo *info) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2GetInfoAsync(a, b, c, d);
+    s32 r = sceMc2GetInfoAsync(socket, info);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -160,9 +140,9 @@ int sceMc2GetInfo(int a, int b, int c, int d)  {
    Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2ReadFile(int a, int b, int c, int d)  {
+s32 sceMc2ReadFile(s32 socket, const char *name, void *buf, s32 offset, s32 size) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2ReadFileAsync(a, b, c, d);
+    s32 r = sceMc2ReadFileAsync(socket, name, buf, offset, size);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);
@@ -173,9 +153,9 @@ int sceMc2ReadFile(int a, int b, int c, int d)  {
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
-int sceMc2Unformat(int a, int b, int c, int d)  {
+s32 sceMc2Unformat(s32 socket) {
     /* Start the job; if it started, wait for its result. */
-    int r = sceMc2UnformatAsync(a, b, c, d);
+    s32 r = sceMc2UnformatAsync(socket);
     if (r != 0)
         return r;
     sceMc2Sync2(0, 0, &r);

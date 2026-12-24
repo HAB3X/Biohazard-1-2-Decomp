@@ -4,10 +4,11 @@
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
+   libdbc.c's top comment says what the driver and its requests are.
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libdbc/sif_rpc_types.h"
-#define DBC_RPC_SIZE     0x280
+#include "sdk/libdbc/libdbc_rpc.h"
 
 extern SifRpcClientData cd_base;
 
@@ -15,19 +16,20 @@ extern int sif_buffer[];
 
 extern int sceSifCallRpc(void *cd, unsigned int fno, int mode, void *send, int ssize, void *recv, int rsize, void *endf, void *endp);
 
-/* Debug printf, compiled out in the released game. */
+/* Would print a message for the game's makers; empty in the finished library (libdbc.c). */
 void DPRINT(const char *fmt, ...);
 
 extern char D_0022A148[];
 
-/* Asks the controller driver to set a connection up from scratch. In: `a`, the connection. Out: the driver's answer,
+/* Asks the driver to start a connection's device afresh. In: `socket`, the connection. Out: the driver's answer,
    or 0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
-int sceDbcInitSocket(int a)  {
-    sif_buffer[0] = a;
-    if (sceSifCallRpc(&cd_base, 0x80001315, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcInitSocket(int socket)  {
+    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    sif_buffer[0] = socket;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_INIT_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A148 /* "sceDbcInitSocket: rpc error\n" */);
         return 0;
     }
@@ -36,14 +38,15 @@ int sceDbcInitSocket(int a)  {
 
 extern char D_0022A168[];
 
-/* Asks the controller driver to reset a connection, as after a controller is pulled out and put back. In: `a`, the
+/* Asks the driver to reset a connection, as after a device is pulled out and put back. In: `socket`, the
    connection. Out: the driver's answer, or 0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
-int sceDbcResetSocket(int a)  {
-    sif_buffer[0] = a;
-    if (sceSifCallRpc(&cd_base, 0x80001316, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcResetSocket(int socket)  {
+    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    sif_buffer[0] = socket;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_RESET_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A168 /* "sceDbcResetSocket: rpc error\n" */);
         return 0;
     }
@@ -52,14 +55,15 @@ int sceDbcResetSocket(int a)  {
 
 extern char D_0022A188[];
 
-/* Asks the controller driver for the state of the device on a connection. In: `a`, the connection. Out: the state, or
+/* Asks the driver for the state of the device on a connection (the driver's own number for it). In: `socket`, the connection. Out: the state, or
    0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
-int sceDbcGetDeviceStatus(int a)  {
-    sif_buffer[0] = a;
-    if (sceSifCallRpc(&cd_base, 0x80001317, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
+int sceDbcGetDeviceStatus(int socket)  {
+    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    sif_buffer[0] = socket;
+    if (sceSifCallRpc(&cd_base, DBC_RPC_GET_DEV_STATUS, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A188 /* "sceDbcGetDeviceStatus: rpc error\n" */);
         return 0;
     }

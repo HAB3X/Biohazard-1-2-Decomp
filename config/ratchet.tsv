@@ -1,6 +1,6 @@
 # How much of each problem a folder may have. tools/ratchet.py writes this; do not raise a number by hand.
 folder	names	undescribed	stale	offsets	fields	addresses	decompiler	tricks	hex	disagree	numbered	tiny	unopened	style	externs	types	unused	halves	old words	unsourced
-include	0	0	0	4	6	1	0	0	0	213	0	0	0	0	0	59	0	0	0	0
+include	0	0	0	4	6	1	0	0	0	212	0	0	0	0	0	59	0	0	0	0
 include:f1	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0
 include:f2	0	0	0	0	4	0	0	0	0	10	0	0	0	0	0	0	0	0	0	0
 src/engine/controllers_and_keyboard	0	0	0	0	9	35	0	0	0	8	0	1	0	0	30	2	0	0	0	0
@@ -171,7 +171,7 @@ src/game/player/struggle	0	0	0	0	4	40	0	0	0	2	0	0	0	0	3	0	0	0	0	0
 src/game/player/struggle:f2	0	0	0	0	2	56	0	0	0	5	0	0	0	0	6	0	0	0	0	0
 src/game/player:f1	0	0	0	22	49	38	0	0	0	24	2	0	0	0	29	5	0	0	0	0
 src/game/player:f2	0	0	0	47	1005	487	0	0	0	221	16	0	0	0	325	7	0	0	1	0
-src/game/rooms	0	0	0	13	109	61	0	2	0	20	1	0	0	0	45	8	0	1	2	0
+src/game/rooms	0	0	0	13	99	61	0	2	0	20	1	0	0	0	45	8	0	1	2	0
 src/game/rooms/collision	0	0	0	4	25	19	0	0	0	0	0	0	0	0	5	3	0	0	1	0
 src/game/rooms/collision:f1	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 src/game/rooms/collision:f2	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0	0	0	0	0	0

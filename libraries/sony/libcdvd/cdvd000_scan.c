@@ -131,7 +131,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
     if (_sf_bind < 0) {
         while (1) {
             if (sceSifBindRpc(&cdrdsf, CD_SEARCH_SERVER, 0) < 0) {
-                /* Step 3. The name has been copied into the request (cut to 255 characters). */
+                /* The connection failed: say so when debugging, pause, and try again. */
                 if (SCE_CD_debug > 0) {
                     scePrintf(D_00219128 /* "Libcdvd bind err CdSearchFile\n" */);
                 }
@@ -147,6 +147,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
             while (spin--);
         }
     }
+    /* Step 3. Copy the name into the request, cut to 255 characters. */
     for (i = 0; i < 256 && (_sf_data.name[i] = name[i]) != 0; i++);
     if (i == 256) {
         _sf_data.name[255] = 0;
@@ -295,7 +296,8 @@ extern char D_002192A0[];
 /* The older way of asking whether a disc is in and ready, for consoles whose drive software lacks the newer service
    (see sceCdDiskReady).
    In: `mode`, 0 to wait for the answer, 1 to return at once, 8 the library's own no-wait form. Out: 2 when the disc is
-   ready, 6 when it is not, -1 in mode 8 when the drive is busy.
+   ready, 6 when it is not; when the last short command has not finished, 6, or -1 in mode 8. When the lock is taken
+   by another command it returns 6 in every mode.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady_old

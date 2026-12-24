@@ -7,7 +7,9 @@
 
 int read_libmc2_cluster_from_bulk_cache_or_scaled_backend(int dev, void *dst, int cluster);
 
-/* Passes its value straight on to read_libmc2_cluster_from_bulk_cache_or_scaled_backend and returns the answer: in this copy, a square root.
+/* Reads one cluster (a fixed-size piece) of a memory card, through the card library's store of recently used
+   clusters. In: `dev`, the card's connection; `dst`, where to put the bytes; `cluster`, which one; `count` is not
+   handed on. Out: the answer of the read.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)

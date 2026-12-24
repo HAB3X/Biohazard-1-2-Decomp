@@ -217,7 +217,7 @@ done:
    request is set up. It either runs the request on a job of its own and returns at once, or runs it here and returns
    when the reply is in.
    In: `conn`, the connection. Out: 0 when started (or done), -1 on failure; sceHTTPGetClientError says why.
-   @bug: with a null conn, the error is stored through it.
+   @bug: when it is given no connection (conn is 0), it still writes the error into that missing record.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPRequest(struct sceHTTPClient *conn) {
@@ -300,7 +300,7 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
 /* Receives one line of the server's reply, a byte at a time, up to the line end. The memory for the line doubles
    whenever it fills. In: `conn`, the connection; `len`, where to put the line's length. Out: the line without its
    line-end characters (the caller frees it), or 0 on failure.
-   @bug: after the buffer grows, p still points into the old one.
+   @bug: when the memory for the line is made bigger (moved), p still marks a place in the old, freed memory.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 char *readline(struct sceHTTPClient *conn, int *len) {
@@ -331,7 +331,8 @@ char *readline(struct sceHTTPClient *conn, int *len) {
             }
             goto fail;
         }
-        /* Step 3. A line feed ends the line; a carriage return before it is dropped too. */
+        /* Step 3. A line feed (the end-of-line mark, character 10) ends the line; a carriage return (character 13)
+           before it is dropped too. */
         if (*p == '\n') {
             *p = 0;
             if (n > 0 && *(p - 1) == '\r') {

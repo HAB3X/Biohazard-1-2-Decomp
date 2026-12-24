@@ -8,7 +8,7 @@
 
 /* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through ADXB_GetBlkSmpl: in this
    copy, the sound values in one block.
-   Games: Both games; File 1 also has its own copy in obj_0014FAE0.gcc_o1_1_f1.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30 (the same bytes as this function, under the donor's name)
 int ADXSJD_GetBlkSmpl(AdxSjdObj *sjd) {

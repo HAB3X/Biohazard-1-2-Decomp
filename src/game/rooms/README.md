@@ -211,12 +211,12 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 
 | Function | What it does |
 |---|---|
-| `Room_NextRoomOnRoute` | The next room on the way from room `from` to `to` (scenario table D_006D8EB0): a direct link (3-byte entries, -1 ends) gives its door in \*next; else a search ... |
-| `search_room_route` | Depth-first search of the scenario's route graph from room `from` to `to`: D_0070E650 holds the rooms on the way, so a room already on it is not entered again |
-| `Route_FindNodeList` | The byte after the first byte of the first string in list (NULL ends it) that starts with v; NULL when none does |
-| `Room_NodeNamesNeighbour` | Whether the node list of from (in the scenario's route table) names the neighbour id |
-| `Coll_CellQuarter` | Which quarter of its grid-0 cell p is in: +1 in the far half along x, +2 along z |
-| `Coll_IsOverGrid0` | Whether p is over grid 0 |
+| `Room_NextRoomOnRoute` | Finds which room to go to next on the way from one room to another, and by which door: used to send an enemy or a person on towards a room that is not next door |
+| `search_room_route` | Searches the scenario's route table for a way from one room to another, trying each neighbour in turn and going deeper from it (up to 128 rooms deep) |
+| `Route_FindNodeList` | Finds a room's entry in a route table |
+| `Room_NodeNamesNeighbour` | Tells whether a room's route entry has a neighbour with a given door number (the second of its three bytes) |
+| `Coll_CellQuarter` | Tells which quarter of its square of the room's floor grid a place is in |
+| `Coll_IsOverGrid0` | Tells whether a place lies over the room's first floor grid |
 
 ### [scenario_callbacks_f1.c](scenario_callbacks_f1.c)
 

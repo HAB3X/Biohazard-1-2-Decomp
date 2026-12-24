@@ -20,7 +20,7 @@ s32 func_00188138(s32 i, char *buf, s32 sec, s32 n) {
     u32 size;
 
     /* Step 1. Nothing plugged in: give up. One request carries at most 8,192 bytes. */
-    if (sceDbcGetConnection(D_0027D048[i].unk4) == 3) {
+    if (sceDbcGetConnection(D_0027D048[i].socket) == 3) {
         return 0;
     }
     size = D_0027D048[i].unk8.w[0] * n;
@@ -45,7 +45,7 @@ s32 func_00188138(s32 i, char *buf, s32 sec, s32 n) {
     memset(&D_0027F140, 0, 0x100);
     SyncDCache(&D_0027F140, (char *)&D_0027F140 + 0xFF);
     D_00216324 = 2;
-    while (sceDbcSendData3(D_0027D048[i].unk4, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
+    while (sceDbcSendData3(D_0027D048[i].socket, D_00216324, &req, &D_0027D0C0, sceMc2SifCallback) != 1) {
     }
     if (func_001875D8()->unk8 == 0) {
         return 0;

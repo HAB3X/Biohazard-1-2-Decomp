@@ -7,7 +7,8 @@
 
 float __ieee754_atan2f(float y, float x);
 
-/* Passes its value straight on to __ieee754_atan2f and returns the answer: in this copy, a square root.
+/* Works out the angle of the direction (x, y), as atan2f does. In: `y`, `x`. Out: the angle in radians, from -pi to
+   pi (__ieee754_atan2f does the work).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)

@@ -7,6 +7,7 @@
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"
+#include "sdk/libdbc/libdbc_rpc.h"
 
 /* Error codes the calls return. */
 #define MC2_ERR_NOT_INITIALISED 0x81018001
@@ -17,14 +18,6 @@
 #define MC2_ERR_BAD_PARAMETER 0x81010016
 #define MC2_ERR_NO_FREE_SOCKET 0x81010017
 #define MC2_ERR_NAME_TOO_LONG 0x8101005B
-
-/* The first 0x10 bytes of what sceMc2CreateSocket is given; only the two words it checks are known. */
-typedef struct Mc2SocketParam {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} Mc2SocketParam;
 
 /* The kernel's semaphore and thread parameters (include/kernel.h, which ee-gcc 2.9 cannot compile). */
 typedef struct Mc2Sema {
@@ -48,15 +41,6 @@ typedef struct Mc2Thread {
     char *option;
     s32 unk24[15];
 } Mc2Thread;
-
-/* What sceDbcSearchPortSpecific is given; only the port and slot are set. */
-typedef struct DbcPortQuery {
-    s32 unk0;
-    s32 unk4;
-    s32 port;
-    s32 slot;
-    s32 unk10[8];
-} DbcPortQuery;
 
 extern s32 D_00216010;     /* the library is initialised */
 extern s32 D_0026B1A0[];   /* the worker thread, then its wake and done semaphores */
@@ -85,7 +69,6 @@ s32 DeleteThread(s32 id);
 void scePrintf(const char *format, ...);
 u32 strlen(const char *s);
 char *strcpy(char *to, const char *from);
-s32 sceDbcSearchPortSpecific(DbcPortQuery *query);
 s32 func_00181E00(s32 a, s32 b);
 s32 func_00182858(s32 socket);
 s32 func_001877C0(void);
@@ -209,7 +192,7 @@ s32 sceMc2CreateSocket(Mc2SocketParam *param, void *work) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
     }
-    if ((u32)(param->unk4 - 2) >= 2 || param->unk8 != 0) {
+    if ((u32)(param->port - 2) >= 2 || param->slot != 0) {
         return MC2_ERR_BAD_PARAMETER;
     }
     socket = func_001885A0(param, work);
@@ -245,7 +228,7 @@ s32 sceMc2DeleteSocket(s32 port) {
    Games: File 2 only.
    Versions: Japanese. */
 s32 sceMc2SearchSocket(s32 port, s32 slot) {
-    DbcPortQuery query;
+    DbcSocketParam query; /* only the port and slot are set */
     s32 found;
 
     if (D_00216010 == 0) {

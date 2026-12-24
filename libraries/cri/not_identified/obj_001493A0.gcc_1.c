@@ -7,14 +7,17 @@
 
 void set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate(void *rna, int ch, int pan);
 
-/* Does nothing: this version of the sound output has no left-right balance to set.
+/* Does nothing: the start-up of CRI's MPS data reader (the reader of a movie's mixed sound and picture data), which
+   has nothing to set up in this version.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0 (the same bytes as this function, under the donor's name)
 void MPSGET_Init() {
 }
 
-/* Sets the sound output's volume, by passing straight on to set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate. In: `rna`, the output; `vol`.
+/* Sets how far left or right one channel of the sound output plays (its pan), by passing straight on to
+   set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate. In: `rna`, the output; `ch`, the channel; `pan`,
+   -15 (left) to 15 (right).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A8 (the same bytes as this function, under the donor's name)

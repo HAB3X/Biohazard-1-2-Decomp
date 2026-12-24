@@ -7,10 +7,13 @@
 
 /* Memory cards: Sony's libmc2, and the game's save code on top of it. */
 
+/* What sceMc2CreateSocket is given: which memory card slot to open. libmc2 copies the first four words into the
+   controller-port layer's record (DbcSocketParam, include/sdk/libdbc/libdbc_rpc.h); the library's own files describe
+   the same record as Mc2SocketParam (include/sdk/libmc2.h). */
 typedef struct {
-    s32 type;           /* 2: memory card */
-    s32 port;
-    s32 slot;
+    s32 flag;           /* 0x00: the caller's options; the game sets 2 (what each option does is not known yet) */
+    s32 port;           /* 0x04: the memory card port, 2 or 3 in libmc2's numbering */
+    s32 slot;           /* 0x08: the multitap place; libmc2 allows only 0 */
     u8 unkC[0x14];      /* not set here; the caller's frame shows the struct is over 0x10 bytes */
 } sceMc2SocketParam;
 

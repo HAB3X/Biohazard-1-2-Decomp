@@ -14,10 +14,14 @@ typedef float f32;
 
 /* 128-bit quadwords (GIF tags, DMA tags with VIF codes, VU vectors). The PS2 compiler has a
    128-bit integer; 32-bit x86 doesn't, so on PC a quadword is a 16-byte struct and code that
-   clears one writes U128_ZERO. */
+   clears one writes U128_ZERO. Sony's libraries are built with older GCCs that lack the __int128 name; they reach
+   the same 128-bit integer through its machine mode (TI). */
 #ifdef PLATFORM_PC
 typedef struct { u64 lo, hi; } __attribute__((aligned(16))) u128;
 #define U128_ZERO ((u128){0, 0})
+#elif defined(__GNUC__) && __GNUC__ < 3 && !defined(__MWERKS__)
+typedef unsigned int u128 __attribute__((mode(TI)));
+#define U128_ZERO 0
 #else
 typedef unsigned __int128 u128;
 #define U128_ZERO 0

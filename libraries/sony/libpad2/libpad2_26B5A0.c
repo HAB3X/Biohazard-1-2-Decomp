@@ -7,24 +7,11 @@
    Games: Both games. Versions: Japanese. */
 
 
-typedef struct {
-    int h0;
-    int active;
-    char rest[0x334 - 8];
-} Dev_b5a0;
-
-typedef struct {
-    unsigned char b0;
-    int active;
-} Ent_b5a0;
-
-extern Dev_b5a0 pad2_info[];
+#include "sdk/libpad2_port.h"
 
 extern int scePad2LinkDriver(int dev);
 
 extern int scePad2CheckDma(int dev);
-
-extern Ent_b5a0 *scePad2GetSide2(int dev);
 
 extern void scePad2InitDmaDBuff(int dev);
 
@@ -39,19 +26,19 @@ int scePad2GetState(int dev)  {
     unsigned char data;
     int len;
     long c;
-    Ent_b5a0 *p;
+    Pad2Reading *p;
 
     /* Step 1. On first use, find out which kind of controller it is. */
-    if (pad2_info[dev].active == 0) {
+    if (pad2_info[dev].linked == 0) {
         if (scePad2LinkDriver(dev) < 0) return 0;
     }
     /* Step 2. If a new reading has arrived, take the state from it. */
     if (scePad2CheckDma(dev) != 0) {
         p = scePad2GetSide2(dev);
-        if (p->active == 0) {
+        if (p->good == 0) {
             if (scePad2LinkDriver(dev) < 0) goto fail;
         }
-        data = p->b0;
+        data = p->state;
     } else {
         /* Step 3. Otherwise ask the controller for its state directly. If that fails, mark the connection as needing
            set-up again and clear its readings. */
@@ -65,7 +52,7 @@ int scePad2GetState(int dev)  {
         c |= 0x1000000;
         if (sceDbcReceiveData(dev, c, &len, &data) < 0) {
         fail:
-            pad2_info[dev].active = 0;
+            pad2_info[dev].linked = 0;
             scePad2InitDmaDBuff(dev);
             return 0;
         }

@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-s32 sceUsbKbSetArrangement(s32 no, s32 a);
+s32 sceUsbKbSetArrangement(s32 no, s32 value);
 extern s8 gUsbKbLibStarted; /* library started */
 extern s8 gUsbKbSetUp; /* a keyboard is ready */
 extern s32 gUsbKbLastResult;

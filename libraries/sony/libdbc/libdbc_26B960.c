@@ -7,30 +7,26 @@
    Games: Both games. Versions: Japanese. */
 
 
-typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B960;
+#include "sdk/libpad2_port.h"
 
-extern E26B960 pad2_info[];
 
-typedef struct { char pad[0x7C]; int f7c; } R26B960;
-
-extern R26B960* scePad2GetSide(int port);
-
-/* Says whether a new reading has arrived from a controller since the last time this was asked. In: `port`, the
+/* Says whether a new reading has arrived from a controller since the last time this was asked. (Sony's name speaks
+   of DMA, the hardware copy that brings each reading over from the second processor.) In: `port`, the
    connection. Out: 1 when there is a new one, 0 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2CheckDma
 int scePad2CheckDma(int port)  {
-    /* Compare the newest reading's running count with the one remembered from last time. */
-    R26B960* r = scePad2GetSide(port);
-    int v = r->f7c;
+    /* Compare the newest reading's running count with the one remembered from last time. A count of 0 is a cleared
+       reading: nothing has arrived yet. */
+    Pad2Reading* r = scePad2GetSide(port);
+    int v = r->count;
     if (v == 0) return 0;
-    if (v == pad2_info[port].f8) return 0;
-    pad2_info[port].f8 = v;
+    if (v == pad2_info[port].lastCount) return 0;
+    pad2_info[port].lastCount = v;
     return 1;
 }
 
-typedef struct { int on; int w; int a; int b; } DbcBit;
 
 /* Works out where each button's value sits in the data a controller sends. A controller reports which of 40 possible
    buttons it has. The ones it has are packed one after another: a whole byte each for pressure-sensitive buttons and
@@ -40,23 +36,25 @@ typedef struct { int on; int w; int a; int b; } DbcBit;
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2SetButtonOrder
-int scePad2SetButtonOrder(unsigned char *bits, DbcBit *o)  {
+int scePad2SetButtonOrder(unsigned char *bits, Pad2Button *o)  {
+    /* `bit` steps through the controller's list; `a` and `b` are the byte and bit where the next button's value
+       sits in the data. */
     int i, bit = 0, a = 0, b = 0;
     /* Go through the 40 possible buttons. */
-    for (i = 0; i < 40; i++, o++) {
+    for (i = 0; i < PAD2_BUTTONS; i++, o++) {
         /* The controller has this one: record where it sits. */
         if ((*bits >> bit) & 1) {
-            o->on = 1;
-            o->a = a;
-            o->b = b;
+            o->present = 1;
+            o->byte = a;
+            o->bit = b;
             /* Buttons 16 to 31 and 35 to 38 are the kind that take a whole byte. The rest take one bit; after eight of
                those the next byte starts. */
             if ((unsigned int)(i - 16) < 16 || (unsigned int)(i - 35) < 4) {
-                o->w = 8;
+                o->size = 8;
                 a++;
             } else {
                 b++;
-                o->w = 1;
+                o->size = 1;
                 if ((b & 7) == 0) {
                     a++;
                     b = 0;
@@ -64,9 +62,9 @@ int scePad2SetButtonOrder(unsigned char *bits, DbcBit *o)  {
             }
         /* The controller lacks this one. */
         } else {
-            o->on = 0;
-            o->a = 0;
-            o->b = 0;
+            o->present = 0;
+            o->byte = 0;
+            o->bit = 0;
         }
         /* Move to the next bit of the "which buttons" list. */
         bit++;

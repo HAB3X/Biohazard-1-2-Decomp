@@ -8,13 +8,9 @@
 
 #include "sdk/libdbc/ee_kernel_types.h"
 #include "sdk/libdbc/sif_rpc_types.h"
-#define DBC_SERVER       0x80001300
-#define DBC_SERVER_SEND2 0x8000131B
-#define DBC_SERVER_SEND3 0x8000131C
+#include "sdk/libdbc/libdbc_rpc.h"
 
-typedef struct { unsigned char b[64]; } Blk64;
-
-extern int D_002122B8;
+extern int dbc_started;
 
 extern SifRpcClientData cd_base;
 
@@ -22,9 +18,9 @@ extern SifRpcClientData cd_send_data2;
 
 extern SifRpcClientData cd_send_data3;
 
-extern Blk64 sif_dma_buf;
+extern DbcLinkState sif_dma_buf;
 
-extern Blk64 link_state_table;
+extern DbcLinkState link_state_table;
 
 extern int sema_id;
 
@@ -50,8 +46,8 @@ const char D_00223538[] = "[libdbc.a = %d.%d, dbcman.irx = %d.%d]\n";
 
 const char D_00223560[] = "libdbc: SifDmaAddr %08x\n";
 
-/* Starts the layer under the controller library. The game calls it once at start-up. Out: 1 when started (or already
-   started), 0 on failure.
+/* Starts libdbc, the layer under the controller, rumble and memory card libraries. The game calls it once at start-up.
+   Out: 1 when started (or already started), 0 on failure.
    Games: Both games; File 2 also has its own copy in libdbc_2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
@@ -61,10 +57,11 @@ int sceDbcInit(void)  {
     int ver;
 
     /* Step 1. Already started: nothing to do. */
-    if (D_002122B8 == 1) return 1;
+    if (dbc_started == 1) return 1;
     sema_id = 0;
-    /* Step 2. Connect to the controller driver's three services on the second processor, asking again after a short
-       pause until each is up. */
+    /* Step 2. Connect to the driver's three services on the second processor (dbcman.irx; libdbc.c's top comment says
+       more). A refused connection gives up at once; a service not up yet is asked again after a short pause (counting
+       down from 65,536). */
     sceSifInitRpc(0);
     for (;;) {
         if (sceSifBindRpc(&cd_base, DBC_SERVER, 0) < 0) {
@@ -100,16 +97,16 @@ int sceDbcInit(void)  {
         scePrintf(D_00223538 /* "[libdbc.a = %d.%d, dbcman.irx = %d.%d]\n" */, 3, 0, ver >> 8, ver & 0xFF);
         return 0;
     }
-    /* Step 4. Make the lock that keeps sends one at a time. */
+    /* Step 4. Make the lock that keeps sends one at a time (a semaphore: free at the start, counting up to 127). */
     sp.initCount = 1;
     sp.maxCount = 0x7F;
     sema_id = CreateSema(&sp);
     if (sema_id < 0) return 0;
     /* Step 5. Clear the "what is plugged in" state and tell the driver where it is kept. */
-    for (i = 15; i >= 0; i--) ((int *)&link_state_table)[i] = 0;
+    for (i = 15; i >= 0; i--) link_state_table.linked[i] = 0;
     DPRINT(D_00223560 /* "libdbc: SifDmaAddr %08x\n" */, &sif_dma_buf);
     sceDbcSetWorkAddr((int)&sif_dma_buf);
-    D_002122B8 = 1;
+    dbc_started = 1;
     return 1;
 }
 

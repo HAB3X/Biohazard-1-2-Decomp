@@ -7,7 +7,8 @@
 
 int _sceMcCoreGetCardSpec(int dev, void *spec);
 
-/* Passes its value straight on to _sceMcCoreGetCardSpec and returns the answer: in this copy, a square root.
+/* Reads a memory card's layout (its page and block sizes) through the card library's core. In: `dev`, the card's
+   connection; `spec`, where to put the layout. Out: the core's answer.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_001865E0
