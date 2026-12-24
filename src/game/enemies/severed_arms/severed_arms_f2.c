@@ -36,15 +36,17 @@ s16 Enemy_RandomWaitFrames();
 void SeveredArms_HoldStep(ActorF2 *a) {
     ActorF2 *target = a->target;
 
-    a->moveFlags = 0x2C; /* movement flags 0x2C: nothing can hit it (4), with 8 and 0x20 */
-    a->enemyFlags |= 0x2000;
+    /* For this frame: nothing can hit it (4), its animation moves it by the animation's own distance (8), and it is
+       carried along with its victim (0x20). */
+    a->moveFlags = MOVE_NO_HITS | MOVE_UNSCALED | MOVE_CARRIED;
+    a->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone (what it does is not known yet) */
     /* In pieces 2 to 4 the victim must be in its "being held" state (0xB0). If it has left it, the arms draw back
        (action 3). */
     if (target->motionKind != 0xB0 && a->act[2] > 1 && a->act[2] < 5) {
         SeveredArms_StartAction(a, 3, 0);
         a->enemyFlags &= ~0x2000;
     }
-    D_00740DD0[a->act[2]](a);
+    gSeveredArmsGrabPiecesF2[a->act[2]](a); /* run the current piece (step_tables_f2.c) */
 }
 
 /* Piece 1 of the grab: wait for the victim to go into its "being held" state.
@@ -63,13 +65,13 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
     if (target->motionKind == 0xB0) {
         a->act[2] += 2;
         a->timer1 = 3;
-        if (a->unkC57 != 0) {
+        if (a->unkC57 != 0) { /* the side grabbed from (File 1 keeps it in hasGoal, at the same place) */
             SeveredArms_SetMotion(a, 4);
         } else {
             SeveredArms_SetMotion(a, 7);
         }
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
-        target->unkB36 = 0x62;
+        target->unkB36 = 0x62; /* tell the victim the hold has begun (its grab byte) */
         return;
     }
     /* Not held within the second allowed: the arms draw back (action 3). */
@@ -79,14 +81,14 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
     }
 }
 
-/* Does nothing in the game: it only reads the arms' piece number.
+/* Does nothing in the game: it only reads the arms' piece number. It is left over from code the game no longer has.
 
    Games: File 2 only.
    Versions: Japanese. */
 static void SeveredArms_UnusedStepRead(ActorF2 *a) {
     if (a->target != NULL) {
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the step
-           whose one case returns: only the step's load is left */
+        /* An empty choice on the piece number: the game only reads the number. Written this way so it rebuilds the
+           original exactly; the game plays the same. */
         switch (a->act[2]) {
         case 0:
             return;
@@ -114,7 +116,7 @@ void SeveredArms_SetStepTimers(Thing *t) {
             a->timer1 = Enemy_RandomWaitFrames(1, a->act[0]);
             break;
         case 1:
-            a->timer1 = 0x5A;
+            a->timer1 = 0x5A; /* 90 frames */
             break;
         }
         break;
@@ -129,11 +131,11 @@ void SeveredArms_SetStepTimers(Thing *t) {
 
 /* After a hit: puts the arms in action 3 (hurt), step 0. Returns 1 always.
 
-   How the games differ: File 1's (severed_arms_start_action.c) looks at how strong the hit was.
+   How the games differ: File 1's (severed_arms_start_action.c) looks at how strong the hit was; this one does not.
 
    Games: File 2 only.
    Versions: Japanese. */
-s32 enter_action_3_and_test_part(Thing *t) {
+s32 SeveredArms_StartHurtAction(Thing *t) {
     t->act[0] = SEVERED_ARMS_ACT_HURT;
     t->act[1] = 0;
     t->act[2] = 0;

@@ -978,3 +978,5 @@ gStallLimitSeconds = 0x00249558; // guess
 SaveScreen_SavingF2 = 0x001C4810; // type:func
 gMenuBgScrollX = 0x0024B098; // guess
 gMenuBgScrollY = 0x0024B09C; // guess
+gRustedRodsFollowStepsF2 = 0x00249730; // guess
+gRustedRodsFallStepsF2 = 0x00249734; // guess

@@ -9,31 +9,31 @@
    row, so a better function name gives a better action name. Rows whose function has no proper name yet are not
    listed. */
 enum RustedRodsAction {
-    /* step_tables_f1.c: entry 5 of the action table D_006D5B70 is RustedRods_Hide; File 2: step_tables_f2.c: entry
-       5 of the action table D_006D5B70 is RustedRods_Hide */
+    /* step_tables_f1.c: entry 5 of the action table gRustedRodsActions is RustedRods_Hide; File 2: step_tables_f2.c: entry
+       5 of the action table gRustedRodsActions is RustedRods_Hide */
     RUSTED_RODS_ACT_HIDE = 5
 };
 
 /* Not named yet: leads, to be proven before anyone uses them.
-   0 RUSTED_RODS_ACT_SET_UP_FROM_PARENT? step_tables_f1.c: entry 0 of the action table D_006D5B70 is
-     RustedRods_SetUpFromParent (a name marked guess)
-   0 RUSTED_RODS_ACT_SET_UP_FROM_PARENT? step_tables_f2.c: entry 0 of the action table D_006D5B70 is
-     RustedRods_SetUpFromParent (a name marked guess)
-   1 RUSTED_RODS_ACT_RUN_FIRST_STEP_TABLE? step_tables_f1.c: entry 1 of the action table D_006D5B70 is
-     RustedRods_RunFirstStepTable (a name marked guess)
-   1 RUSTED_RODS_ACT_RUN_FIRST_STEP_TABLE? step_tables_f2.c: entry 1 of the action table D_006D5B70 is
-     RustedRods_RunFirstStepTable (a name marked guess)
-   2 RUSTED_RODS_ACT_RUN_SECOND_STEP_TABLE? step_tables_f1.c: entry 2 of the action table D_006D5B70 is
-     RustedRods_RunSecondStepTable (a name marked guess)
-   2 RUSTED_RODS_ACT_RUN_SECOND_STEP_TABLE? step_tables_f2.c: entry 2 of the action table D_006D5B70 is
-     RustedRods_RunSecondStepTable (a name marked guess)
-   3 RUSTED_RODS_ACT_START_DROP_AHEAD? step_tables_f1.c: entry 3 of the action table D_006D5B70 is
+   0 RUSTED_RODS_ACT_SET_UP_FROM_PARENT? step_tables_f1.c: entry 0 of the action table gRustedRodsActions is
+     RustedRods_SetUp (a name marked guess)
+   0 RUSTED_RODS_ACT_SET_UP_FROM_PARENT? step_tables_f2.c: entry 0 of the action table gRustedRodsActions is
+     RustedRods_SetUp (a name marked guess)
+   1 RUSTED_RODS_ACT_RUN_FIRST_STEP_TABLE? step_tables_f1.c: entry 1 of the action table gRustedRodsActions is
+     RustedRods_FollowQueenLeech (a name marked guess)
+   1 RUSTED_RODS_ACT_RUN_FIRST_STEP_TABLE? step_tables_f2.c: entry 1 of the action table gRustedRodsActions is
+     RustedRods_FollowQueenLeech (a name marked guess)
+   2 RUSTED_RODS_ACT_RUN_SECOND_STEP_TABLE? step_tables_f1.c: entry 2 of the action table gRustedRodsActions is
+     RustedRods_RunFallAction (a name marked guess)
+   2 RUSTED_RODS_ACT_RUN_SECOND_STEP_TABLE? step_tables_f2.c: entry 2 of the action table gRustedRodsActions is
+     RustedRods_RunFallAction (a name marked guess)
+   3 RUSTED_RODS_ACT_START_DROP_AHEAD? step_tables_f1.c: entry 3 of the action table gRustedRodsActions is
      RustedRods_StartDropAhead (a name marked guess)
-   3 RUSTED_RODS_ACT_START_DROP_AHEAD? step_tables_f2.c: entry 3 of the action table D_006D5B70 is
+   3 RUSTED_RODS_ACT_START_DROP_AHEAD? step_tables_f2.c: entry 3 of the action table gRustedRodsActions is
      RustedRods_StartDropAhead (a name marked guess)
-   4 RUSTED_RODS_ACT_PLAY_HOLD_MOTION_STEP? step_tables_f1.c: entry 4 of the action table D_006D5B70 is
-     RustedRods_PlayHoldMotionStep (a name marked guess)
-   4 RUSTED_RODS_ACT_PLAY_HOLD_MOTION_STEP? step_tables_f2.c: entry 4 of the action table D_006D5B70 is
-     RustedRods_PlayHoldMotionStep (a name marked guess) */
+   4 RUSTED_RODS_ACT_PLAY_HOLD_MOTION_STEP? step_tables_f1.c: entry 4 of the action table gRustedRodsActions is
+     RustedRods_HoldMotion (a name marked guess)
+   4 RUSTED_RODS_ACT_PLAY_HOLD_MOTION_STEP? step_tables_f2.c: entry 4 of the action table gRustedRodsActions is
+     RustedRods_HoldMotion (a name marked guess) */
 
 #endif

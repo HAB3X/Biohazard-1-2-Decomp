@@ -656,7 +656,7 @@ Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereO
 | `PoseJob_ResumeOrCancel` | Moves a pose job on to its saved step while the character is still valid; otherwise clears the job's two flags and ends it |
 | `CameraJob_Finish` | Ends a job that forced a room camera: releases the camera when it is the job's own, clears the reaction of this machine's player and the job's player flag |
 | `str_play_sub` | Shows the first n (one or two) lines of tbl as text, for msg frames |
-| `start_sliding` | Starts the sliding action when bit 0 of D_0048ADDC is set: stops the slide's speed, starts three looping sounds and plays sound 0x7A |
+| `start_sliding` | Action 1 of the sliding model (sliding_model_f1.c): waits until the room's switch starts it, then starts a slide |
 | `Enemy_StartKind34Action` | Sends the first enemy of type 52 into action 2, step 3 for 45 frames when this machine runs it, and tells the other players |
 | `EnemySet_MoveAndTell` | Stores a new position in an enemy set; in an online game it also tells the other players (event 0x35), unless the enemy set is scripted |
 | `write_record_position_flag` | The same for the position and the enemy set's hidden step, with event 0x4C |

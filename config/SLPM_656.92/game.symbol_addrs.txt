@@ -209,7 +209,7 @@ snap_actor_to_nearest_point = 0x005DA060; // type:func guess
 Enemy_PickNpcTarget = 0x00612700; // type:func
 // src: BEHAVIOUR File 2 copy of Enemy_FollowPendingTarget (call sites: enemy30_actions_f2.c) (review-17)
 Enemy_FollowPendingTargetF2 = 0x00614320; // type:func guess
-Enemy_StepHiddenReturn = 0x005E3650; // type:func guess
+Enemy30_ComeBackF2 = 0x005E3650; // type:func guess
 choose_response_action = 0x0062E010; // type:func guess
 // src: BEHAVIOUR type 30's entry in File 2's update table
 Enemy30_UpdateF2 = 0x005E1020; // type:func
@@ -364,11 +364,11 @@ Enemies_DrawAll = 0x00695990; // type:func
 // src: BEHAVIOUR File 2 twin
 QueenLeech_WatchPlayersInvulnerable = 0x006A1BA0; // type:func
 // src: BEHAVIOUR File 2 twin
-RustedRods_RunFirstStepTable = 0x00562B40; // type:func guess
+RustedRods_FollowQueenLeech = 0x00562B40; // type:func guess
 // src: BEHAVIOUR what the code does
 RustedRods_Hide = 0x00562DE0; // type:func
 // src: BEHAVIOUR File 2 twin
-RustedRods_RunSecondStepTable = 0x00562DF0; // type:func guess
+RustedRods_RunFallAction = 0x00562DF0; // type:func guess
 // src: BEHAVIOUR per-frame step of an enemy family: sets noHitTimer, size, shadow def and weight, then runs the handler for its step from D_007201D0
 Enemy_RunAction = 0x00658000; // type:func guess
 // src: BEHAVIOUR chooses action 1 step 3, 4 or 6 or action 2 from the target's angle and distance and the interaction test
@@ -889,9 +889,9 @@ D_006DF540 = 0x007206D0;
 D_006DF5D0 = 0x00720760;
 
 // Actor shapes from MAIN. Type 30 reads its three pointers from 0x249C28.
-D_006DBDB0 = 0x0071DA20;
-D_006DBDF0 = 0x0071DA60;
-D_006DBE20 = 0x0071DA90;
+gEnemy30Shadow = 0x0071DA20; // guess
+gEnemy30HitSpheres = 0x0071DA60; // guess
+gEnemy30Sphere = 0x0071DA90; // guess
 
 // Giant bee, 0x24A068 through 0x24A074, including both drawing vectors.
 D_006FC2A0 = 0x0073CD70;
@@ -2355,3 +2355,5 @@ Char_SendPushRequestAndStandF2 = 0x0060A960; // type:func guess
 Char_EndPushF2 = 0x0060B070; // type:func guess
 Char_SwapWadingWalkF2 = 0x00639F40; // type:func guess
 ItemJob_TakeItemAndSetFlag = 0x006E71D0; // type:func guess
+gEnemy30ActionsF2 = 0x0071CAF0; // guess
+gSeveredArmsGrabPiecesF2 = 0x00740DD0; // guess

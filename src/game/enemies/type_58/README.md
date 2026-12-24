@@ -27,7 +27,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy58_RestoreStep` | Variant 0 once destroyed: waits, then comes back whole |
 | `Enemy58_ShowBrokenModel` | Variant 1 once destroyed: shows the room's "broken" model and hides the "whole" one |
 | `Enemy58_HideDestroyed` | Variant 2 once destroyed: not drawn, with no health |
-| `actor_6d75d0_variant_callback_original` | Does nothing: for the variants that have nothing to do in an action |
+| `Enemy58_DoNothing` | Does nothing: for the variants that have nothing to do in an action |
 
 ### [hit_shapes_f1.c](hit_shapes_f1.c)
 

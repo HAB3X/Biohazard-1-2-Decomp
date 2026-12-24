@@ -325,29 +325,36 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `ItemId` | Returns the id of entry i of a list |
-| `Collection_LoadPictures` | Loads the screen's pictures (rescache 0x2600 on) from its packed file |
-| `Collection_FreeModels` | Frees the screen's models (those it made when keep is 0) and its textures |
-| `Collection_ResetView` | The view's start: the eye 550 back, looking at 105 up |
-| `Shop_CountPoints` | Starts the count from the points (at most 999999999), then runs it |
-| `Shop_RunState` | The shop screen's frame: opens (its drawing turned on), waits, then runs its state |
-| `Shop_DrawScreen` | The shop screen's drawing callback: its frame, then by state the lists, the picked entry's text and cost, or the windows over them |
-| `Shop_ChangeList` | Moves to the next or previous list (five of them), keeping the picked row and its page in range |
-| `Shop_BrowseStep` | The browsing state: the left stick's directions move the pick (4, 8 by one, 1, 2 by a row of eight), 0x800 and 0x400 the list, 0x20 opens the picked entry, ... |
-| `Shop_BuyStep` | The buying screen: opens its window, asks, counts the points down, closes |
-| `Shop_ConfirmPurchase` | The yes/no prompt: buys when the points cover the cost (the count down's speed from it), else says no |
-| `Shop_CountPointsDown` | One step of the points counting down to unk34; button 0x20 jumps there |
-| `Shop_AnimateWindow` | The window's opening (closing 0) or closing animation; 1 when done |
-| `Shop_DrawScrollBar` | A scroll bar: a knob of rows - steps blocks (at least one) at x, placed pos of the way down h from y |
-| `Shop_DrawTabs` | The list tabs: all five dim, then the picked one's two pictures lit |
-| `func_0054B2A0` | The shop's list drawn: the window, the tabs, the list's title, the scroll bar, the cursor, and the page's sixteen entries in two rows of eight, each with its ... |
-| `Shop_DrawBuyWindow` | @bug: y is set only when the first line shows (the original's delay slot sets it either way) |
-| `func_0054BC60` | One of the yes/no window's boxes (D_00568890[k]) growing open: across over unk70, down over unk74, faded by alpha |
-| `Shop_PicturesStep` | The items' screen: opens, picks a group, then one of its rows, shows it, closes |
-| `At16` | Returns halfword i of a table |
-| `Shop_SoundPlayerStep` | The unlocked items' screen: picks one and its setting, and applies it (those below 6 after a fade) |
-| `Shop_LeaveStep` | The leaving prompt: yes fades out and leaves the shop, no goes back |
-| `Shop_ApplyAndLeave` | Leaving the shop: applies the bought items (rows 1 and 4), saves if anything changed, then fades out |
+| `ItemId` | The id of entry i of a list |
+| `Collection_LoadPictures` | Loads the shop's pictures from PRIZE.TEX: each packed picture is unpacked and kept from picture slot 0x2600 on |
+| `Collection_FreeModels` | Frees the COLLECTION's 3D models and their textures (and the models' motions when keep is 0), so a movie has room |
+| `Collection_ResetView` | Puts the COLLECTION's camera back where it starts: 550 units back, at the height of 105, looking just ahead |
+| `Shop_CountPoints` | The shop's first steps, once a frame: starts on list 0 with the player's points (at most 999,999,999), then runs the screen (Shop_RunState) |
+| `Shop_RunState` | Runs the shop screen once a frame, by its state (next): 0 open it (its drawing turned on, the fade started); 1 wait 10 frames; 2 browse the lists; 3 buy; 4 the ... |
+| `Shop_DrawScreen` | Draws the shop screen each frame: its title, the list and the points, then what the state shows |
+| `Shop_ChangeList` | Turns to the next list (next 1) or the previous one, round the five, with the change sound |
+| `Shop_ReadPickedEntry` | While browsing, reads the picked extra: its two lines of text, its cost, its id, and whether it is on sale (row A) and obtained (row B) |
+| `Shop_BrowseStep` | Browsing the lists, once a frame |
+| `Shop_BuyStep` | Buying an extra, a step a frame (sub): 0-1 wait; 2 the window grows open; 3 the "get it?" question; 4 the points count down; 5 after "not enough points", ask ... |
+| `Shop_ConfirmPurchase` | The "get it?" question: left and right move between Yes and No |
+| `Shop_CountPointsDown` | Counts the points down, one step a frame, with a ticking sound; confirm jumps to the end |
+| `Shop_AnimateWindow` | Opens a window (closing 0) or closes it (closing 1), a step a frame: it fades and grows across, then down, or shrinks and fades back |
+| `Shop_DrawPrompts` | Draws the three prompts along the bottom of the screen: "change list", "OK", "back". match: with constant propagation the original's pointer to the prompts ... |
+| `Shop_DrawScrollBar` | Draws a scroll bar: a knob of (rows - steps) blocks of 8 pixels (at least one) at x, moved down h pixels from y in steps as pos goes from 0 to steps |
+| `Shop_DrawLeavePrompt` | Draws the "return to the title screen?" window and, once it is open (unk80 2), the cursor and Yes / No |
+| `Shop_DrawTabs` | Draws the five list tabs dim, then the picked list's tab lit |
+| `Shop_DrawList` | Draws the list: the window, the tabs, the list's title, the scroll bar and the cursor, then the page's 16 squares in two rows of eight |
+| `Shop_DrawBuyWindow` | Draws the buying window: once open (unk80 2), "get it?", Yes / No, the extra's two lines of text and its cost |
+| `Shop_DrawGrowingBox` | Draws one window's box (D_00568890[k]) as it grows: unk70 (0-4) widens it, unk74 (0-3) heightens it, and alpha fades it |
+| `Shop_GroupMovies` | Sorts the obtained movies (list 2) into their scenario groups (up to seven), in the order they come, keeping the picked movie picked |
+| `Shop_MoviesStep` | The movies' window, a step a frame (sub): 0-2 open it with the movies grouped by scenario, on the picked movie's group; 8 pick a movie; 9 play it; 3 (cancel ... |
+| `Shop_PlayMovie` | Plays the picked movie with its subtitles, a step a frame (subStep), until it ends or the player presses confirm or cancel |
+| `At16` | Number i of a list of 16-bit numbers |
+| `Shop_SoundPlayerStep` | The music window, a step a frame (sub): 0-2 open it with its tracks listed (UnlockList_Build); 3 pick a track and its version, and play it; 4-5 close the ... |
+| `Shop_DrawSoundPlayer` | Draws the music window: once open, the cursor's bar, four tracks from the first shown with their version numbers, the scroll bar, and the prompts ("play", ... |
+| `Shop_LeaveStep` | The "return to the title screen?" question, a step a frame (sub): 0-2 open it; 3 Yes or No (left and right move); Yes fades the music and the screen out and ... |
+| `Shop_ApplyAndLeave` | Leaves the shop |
+| `Shop_DrawMovieList` | Draws the movies' window: once open, at step 3 (or 10) four scenario groups from the first shown, at step 8 four movies of the picked group; each with the ... |
 
 ### [record_tables_f1.c](record_tables_f1.c)
 

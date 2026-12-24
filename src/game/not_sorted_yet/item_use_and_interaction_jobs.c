@@ -54,6 +54,7 @@
 #include "game_items_decls.h"
 #include "game_player_push_and_scripted_decls.h"
 #include "shared_decls.h"
+#include "sliding_model.h"
 #include "menus_inventory_map_and_files_decls.h"
 #include "motionm.h"
 #include "room_model_turn.h"
@@ -78,22 +79,6 @@ typedef struct {
     s32 unk18;
 } RenderWorkView;
 
-/* What a sliding actor moves with (its 0xC40). */
-typedef struct ActorSlideRoot {
-    u8 pad0[0x4C];
-    s32 unk4C;
-    s32 unk50;
-    s32 unk54;
-    Vec3 unk58;
-} ActorSlideRoot;
-
-/* The members of a sliding actor that object.h does not name yet. */
-typedef struct {
-    u8 pad0[0x115];
-    u8 unk115;
-    u8 pad116[0xC40 - 0x116];
-    ActorSlideRoot *unkC40;
-} SlideView;
 
 typedef struct {
     u8 pad0[2];
@@ -1105,24 +1090,30 @@ void str_play_sub(s32 *tbl, u16 msg, u8 n, s32 a) {
     }
 }
 
-/* Starts the sliding action when bit 0 of D_0048ADDC is set: stops the slide's speed, starts three looping sounds
-   and plays sound 0x7A.
-   File 1 only. */
+/* Action 1 of the sliding model (sliding_model_f1.c): waits until the room's switch starts it, then starts a slide.
+
+   What the player sees: once bit 0 of D_0048ADDC is set (by the room's script; which switch that is is not known
+   yet), the sliding piece of the room starts to move, with three looping sounds and sound 0x7A.
+   When the game runs it: once a frame while the sliding model is in action 1.
+   In: o, the sliding model. Out: nothing; when it starts, the model is in action 2 (slide).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void start_sliding(DrawObjFull *o) {
-    SlideView *v = (SlideView *)o;
+    SlidingModel *s = (SlidingModel *)o; /* the same object, as the sliding model's own type */
 
     if (D_0048ADDC[0] & 1) {
-        o->act[0] = 2;
+        o->act[0] = 2; /* action 2: slide */
         o->act[1] = 0;
         o->act[3] = 0;
-        v->unk115 &= 0xFE;
-        Sound_StartFromBank(o, 0x20, 1);
+        s->contactFlags &= 0xFE; /* contact flag 1 off: it takes part in hits and collision again */
+        Sound_StartFromBank(o, 0x20, 1); /* three sounds from its sound bank */
         Sound_StartFromBank(o, 0x21, 1);
         Sound_StartFromBank(o, 0x22, 1);
-        v->unkC40->unk54 = 0;
-        v->unkC40->unk50 = 0;
-        v->unkC40->unk4C = 0;
-        v->unkC40->unk58 = D_006D5F38;
+        s->bound->unk54 = 0;
+        s->bound->unk50 = 0;
+        s->bound->unk4C = 0;
+        s->bound->unk58 = D_006D5F38;
         request_bank2_sound_remapped(o->pos, 0x7A);
     }
 }

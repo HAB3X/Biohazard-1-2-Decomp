@@ -19,9 +19,9 @@
 
 /* Functions from other files. */
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-void pick_random_step(Thing *t);
+void Enemy30_PickRandomStep(Thing *t);
 void switch_motion_with_action_blend(Thing *t, s32 motion);
-void update_swinging_turn(Thing *t, s16 yaw, s32 limit);
+void Enemy30_SwingTurn(Thing *t, s16 yaw, s32 limit);
 
 /* Action 1, step 6: the enemy runs at its target (animation 4), weaving from side to side as it goes, until its wait
    runs out or it is within 150 units. Then it chooses again.
@@ -30,7 +30,7 @@ void update_swinging_turn(Thing *t, s16 yaw, s32 limit);
 
    Games: Both games.
    Versions: Japanese. */
-void tick_chase_turn(Thing *t) {
+void Enemy30_ChaseTurn(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -52,7 +52,7 @@ void tick_chase_turn(Thing *t) {
                 choose_approach_or_contact_step(t);
             } else {
                 /* weave towards the target; 0x638E is the most it may turn */
-                update_swinging_turn(t, t->targetAngle, 0x638E);
+                Enemy30_SwingTurn(t, t->targetAngle, 0x638E);
             }
         }
         /* at 1.2 times normal speed */
@@ -77,9 +77,9 @@ void Enemy30_StandAndWait(Thing *t) {
         switch_motion_with_action_blend(t, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->prevAct[0] == 4 && t->prevAct[1] == 1) {
-            /* The offset (D_006DAD60) turned to its heading; angles run 0 to 65535 for a full turn and kTwoPi turns
-               that into radians. Last frame's position moves too, so it does not look like a step. */
-            offset = D_006DAD60;
+            /* The offset (gEnemy30ChaseOffset) turned to its heading; angles run 0 to 65535 for a full turn and kTwoPi
+               turns that into radians. Last frame's position moves too, so it does not look like a step. */
+            offset = gEnemy30ChaseOffset;
             flvecRotY((f32 *)&offset, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
             Vec3_Add(t->pos, t->pos, (f32 *)&offset);
             *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -101,7 +101,7 @@ void Enemy30_StandAndWait(Thing *t) {
 
    Games: Both games.
    Versions: Japanese. */
-void tick_roam(Thing *t) {
+void Enemy30_Roam(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -117,9 +117,9 @@ void tick_roam(Thing *t) {
         break;
     case 1:
         if (--t->timer1 < 0) {
-            pick_random_step(t);
+            Enemy30_PickRandomStep(t);
         } else {
-            update_swinging_turn(t, t->act[3], 0x2AAB); /* weave; 0x2AAB is the most it may turn */
+            Enemy30_SwingTurn(t, t->act[3], 0x2AAB); /* weave; 0x2AAB is the most it may turn */
             if (Enemy_PickTarget(t, 0xFA)) {
                 choose_approach_or_contact_step(t);
             }

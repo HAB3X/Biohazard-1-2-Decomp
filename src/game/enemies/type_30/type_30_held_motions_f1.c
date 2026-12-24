@@ -21,7 +21,7 @@ void switch_motion_with_action_blend(Thing *t, s32 motion);
 
    Games: File 1 only.
    Versions: Japanese. */
-void tick_actor_60bd20_primary_four_effect(Thing *o) {
+void Enemy30_FallWithEffectsStep(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (o->act[2]) {
@@ -38,14 +38,14 @@ void tick_actor_60bd20_primary_four_effect(Thing *o) {
     }
 }
 
-/* Action 4, step 6: as tick_actor_60bd20_primary_four_effect, but it falls the other way (animation 0x13) and then
+/* Action 4, step 6: as Enemy30_FallWithEffectsStep, but it falls the other way (animation 0x13) and then
    fades (step 7).
 
    When the game runs it: once a frame in that step. In: o, the enemy. Out: nothing.
 
    Games: File 1 only.
    Versions: Japanese. */
-void tick_actor_60bd20_primary_effect(Thing *o) {
+void Enemy30_FallOtherWayStep(Thing *o) {
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (o->act[2]) {

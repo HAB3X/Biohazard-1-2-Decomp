@@ -42,10 +42,10 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     } else {
         t->hitWhere = 0;
     }
-    gHitEffects[t->hitKind](t, 0x3B); /* the effect for this kind of hit */
+    gHitEffects[t->hitKind](t, 0x3B); /* the effect for this kind of hit (0x3B is this enemy type, 59) */
     /* Take the damage off their health. "death" is 1 when this hit killed them. */
     if (t->damage > 0) {
-        Player_ClearFrameCounterD2C(attacker);
+        Player_ClearFrameCounterD2C(attacker); /* clear a frame count of the attacker's (unkD2C, not named yet) */
     }
     death = Enemy_ApplyHitDamage(t, attacker, 1000);
     if (death == 2) {
@@ -55,7 +55,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     t->prevAct[1] = t->act[1];
     /* the arms' hit sound: 48 or 49, at random */
     request_spatial_actor_sound_bank12(t, (s32)random_number(1) % 2 + 48, 0);
-    /* While attacking: stop touching anyone (contact flag 1). */
+    /* While attacking: stop touching anyone (contact off). */
     if (t->act[0] == SEVERED_ARMS_ACT_RUN_ATTACK_ACTION) {
         t->contactFlags |= 1;
         switch (t->act[1]) {
@@ -69,37 +69,38 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
                 }
                 Net_ReportHit((DrawObjFull *)t);
                 if (death) {
-                    enter_action_four(t);
+                    SeveredArms_StartDeadAction(t);
                 } else {
-                    enter_action_3_and_test_part(t);
+                    SeveredArms_StartHurtAction(t);
                 }
             /* Already letting go: die, or just shake from the blow. */
             } else if (death) {
-                enter_action_four(t);
+                SeveredArms_StartDeadAction(t);
             } else {
+                /* gSeveredArmsShakes: the arms' list of shakes; one pair is picked at random. */
                 Knockback_StartRandomPair(
-                    D_0023B260, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
+                    gSeveredArmsShakes, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
             }
             break;
         default:
             if (death) {
-                enter_action_four(t);
+                SeveredArms_StartDeadAction(t);
             } else {
-                enter_action_3_and_test_part(t);
+                SeveredArms_StartHurtAction(t);
             }
             break;
         }
     /* Already hurt or dead: just shake from the blow. Waiting: die or flinch. */
     } else if (t->act[0] == SEVERED_ARMS_ACT_HURT) {
         Knockback_StartRandomPair(
-            D_0023B260, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
+            gSeveredArmsShakes, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
     } else if (t->act[0] == 4) {
         Knockback_StartRandomPair(
-            D_0023B260, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
+            gSeveredArmsShakes, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
     } else if (death) {
-        enter_action_four(t);
+        SeveredArms_StartDeadAction(t);
     } else {
-        enter_action_3_and_test_part(t);
+        SeveredArms_StartHurtAction(t);
     }
     /* Killed: start the timer for what follows a death, and write "dead" in the room's record of this enemy. */
     if (death == 1) {

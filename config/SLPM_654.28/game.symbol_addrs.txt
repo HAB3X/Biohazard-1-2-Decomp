@@ -3349,19 +3349,19 @@ Char_StartStepFByTable = 0x005DA3A0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
-dispatch_actor_60bd20_primary_one_target = 0x005DAE10; // type:func guess
+Enemy30_RunMoveAction = 0x005DAE10; // type:func guess
 // src: COMMUNITY unverified community label (high)
-Type30_BallisticEntry = 0x005DAEA0; // type:func
+Enemy30_JumpIn = 0x005DAEA0; // type:func
 // src: BEHAVIOUR idles in motion 0, then a random step or a reaction to a target
 Enemy30_Idle = 0x005DB110; // type:func
 // src: BEHAVIOUR idles in motion 1, then motion 2 and a random step
 Enemy30_IdleTwoPart = 0x005DB1E0; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_roam = 0x005DB2F0; // type:func guess
+Enemy30_Roam = 0x005DB2F0; // type:func guess
 // src: COMMUNITY unverified community label (high)
-Type30_LatchAndRelease = 0x005DBDE0; // type:func
+Enemy30_HoldOn = 0x005DBDE0; // type:func
 // src: COMMUNITY unverified community label (high)
-Type30_JumpAndAttach = 0x005DC2A0; // type:func
+Enemy30_JumpAndLatch = 0x005DC2A0; // type:func
 // src: BEHAVIOUR action 3: shows it and runs its hurt step
 Enemy30_RunHurtAction = 0x005DC580; // type:func
 // src: BEHAVIOUR action 3 step: the hurt motion its step picks, then its next move
@@ -3371,19 +3371,19 @@ Enemy30_Recoil = 0x005DC680; // type:func
 // src: BEHAVIOUR action 4 step: motion 0xF, counters cleared, back to action 1
 Enemy30_GetUp = 0x005DCC30; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_60bd20_primary_four_effect = 0x005DCD00; // type:func guess
+Enemy30_FallWithEffectsStep = 0x005DCD00; // type:func guess
 // src: BEHAVIOUR action 4 step: motion 0x11, then its exit by health
 Enemy30_FallDown = 0x005DCE70; // type:func
 // src: BEHAVIOUR action 4 step: motion 0x12, counters cleared, then its approach
 Enemy30_Recover = 0x005DCEF0; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_60bd20_primary_effect = 0x005DCFB0; // type:func guess
+Enemy30_FallOtherWayStep = 0x005DCFB0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 choose_approach_or_contact_step = 0x005DD320; // type:func
 // src: COMMUNITY unverified community label (high)
 select_action_4_by_hp_or_knockdown = 0x005DD4B0; // type:func
 // src: COMMUNITY unverified community label (high)
-select_action_4_step_by_hp = 0x005DD530; // type:func
+Enemy30_GetUpOrDie = 0x005DD530; // type:func
 // src: COMMUNITY unverified community label (high)
 set_action_and_step_keeping_previous = 0x005DD5C0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3395,7 +3395,7 @@ derive_ballistic_duration_and_step = 0x005DDC20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 init_vertical_flight_frames = 0x005DDCD0; // type:func
 // src: COMMUNITY unverified community label (high)
-Type30_PickFreeSlot = 0x005DDD80; // type:func
+Enemy30_PickFreeSlot = 0x005DDD80; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 GMutant_IsOneWaiting = 0x005DE250; // type:func guess
 // src: BEHAVIOUR finds one in action 5 and sets its hidden step, position, heading and timer (the community label was activate_first_type1e_primary_five_pool_record_at_position_yaw_countdown_candidate)
@@ -6358,8 +6358,8 @@ Enemy58_RunDestroyedAction = 0x006A5810; // type:func
 Enemy58_ShowBrokenModel = 0x006A5920; // type:func
 // src: BEHAVIOUR variant 2 once destroyed: hidden without health
 Enemy58_HideDestroyed = 0x006A59C0; // type:func
-// src: COMMUNITY unverified community label (high)
-actor_6d75d0_variant_callback_original = 0x006A59F0; // type:func guess
+// src: BEHAVIOUR does nothing: for the type 58 variants that have nothing to do in an action
+Enemy58_DoNothing = 0x006A59F0; // type:func
 // src: BEHAVIOUR empty hook that func_006ABBA0 (clears the text window) and the message subtitle code call when a window ends
 on_text_window_ended = 0x006A5A00; // type:func guess
 // src: BEHAVIOUR writes gMapScreen[0]: 1 when the menu page's draw hook is registered, 0 when the menu closes (blind reading round 3)
@@ -6556,21 +6556,21 @@ SeveredArms_PlayMotionEvents = 0x006BAC70; // type:func
 // src: COMMUNITY unverified community label (probable)
 // src: BEHAVIOUR runs the enemy for one frame: remembers where it was, answers a hit, runs its action and moves it
 SeveredArms_Update = 0x006BADD0; // type:func
-// src: BEHAVIOUR action 1 (D_006FFED0[1]): keeps track of players and runs its waiting steps
+// src: BEHAVIOUR action 1 (gSeveredArmsActions[1]): keeps track of players and runs its waiting steps
 SeveredArms_RunWaitAction = 0x006BB110; // type:func
-// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the idle phases (D_0023B270)
+// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the idle phases (gSeveredArmsIdlePieces)
 SeveredArms_HiddenIdleStep = 0x006BB180; // type:func
 // src: BEHAVIOUR plays a random sound now and then until a target is within 500, then action 2
 SeveredArms_IdleUntilNear = 0x006BB230; // type:func
-// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the waiting phases (D_0023B278)
+// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the waiting phases (gSeveredArmsWaitPieces)
 SeveredArms_HiddenWaitStep = 0x006BB2F0; // type:func
 // src: BEHAVIOUR after its wait, starts action 2 once a target is within 500
 SeveredArms_WaitUntilNear = 0x006BB340; // type:func
-// src: BEHAVIOUR action 2 (D_006FFED0[2]): runs its reach or grab step while it has a target
+// src: BEHAVIOUR action 2 (gSeveredArmsActions[2]): runs its reach or grab step while it has a target
 SeveredArms_RunAttackAction = 0x006BB3C0; // type:func
 // src: BEHAVIOUR plays its reaching motion until it touches someone, whom it grabs; gives up when the target stays away
 SeveredArms_ReachUntilTouch = 0x006BB4E0; // type:func
-// src: BEHAVIOUR action 2 step 1, the grab: runs the hold's sub-steps (D_006FFFD0)
+// src: BEHAVIOUR action 2 step 1, the grab: runs the hold's sub-steps (gSeveredArmsGrabPieces)
 SeveredArms_GrabStep = 0x006BB5E0; // type:func
 // src: BEHAVIOUR holding step 0: a one-second wait before the grab
 SeveredArms_StartGrabWait = 0x006BB660; // type:func
@@ -6582,10 +6582,10 @@ SeveredArms_PlayHoldEntry = 0x006BB750; // type:func
 SeveredArms_HoldVictim = 0x006BB820; // type:func
 // src: BEHAVIOUR holding steps 4 and 5: plays out the hold, then action 3
 SeveredArms_FinishGrab = 0x006BB920; // type:func
-// src: COMMUNITY unverified community label (high)
-enter_action_3_and_test_part = 0x006BBFC0; // type:func
-// src: COMMUNITY unverified community label (high)
-enter_action_four = 0x006BC010; // type:func
+// src: BEHAVIOUR puts the arms in action 3 (hurt) after a hit
+SeveredArms_StartHurtAction = 0x006BBFC0; // type:func
+// src: BEHAVIOUR puts the arms in action 4 (dead), step 0
+SeveredArms_StartDeadAction = 0x006BC010; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name, in the house style
 Actors_UpdatePushing = 0x006BC030; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -7016,8 +7016,8 @@ SeveredArms_StartIdlePhase = 0x006BB1C0; // type:func
 SeveredArms_StartWaitPhase = 0x006BB330; // type:func
 // src: BEHAVIOUR function: Hides the severed arms. (C name func_006BBAC0; table 23B240[5]; src/both_games/game/enemies/severed_arms/severed_arms.c:221)
 SeveredArms_HideStep = 0x006BBAC0; // type:func
-// src: BEHAVIOUR function: Hides the severed arms and puts them back into their waiting action. (C name func_006BBAF0; table 23B240[6] 23B240[7]; src/both_games/game/enemies/severed_arms/severed_arms.c:232)
-SeveredArms_ResetStep = 0x006BBAF0; // type:func
+// src: BEHAVIOUR action 5, step 0: hides the arms, then sends them to waiting
+SeveredArms_PutAwayStep = 0x006BBAF0; // type:func
 // src: BEHAVIOUR thanatos action 0 step 0: sets it up when it appears
 Thanatos_Init = 0x006BEE80; // type:func
 // src: BEHAVIOUR function: The Thanatos walks to the door of the next room, attacking a player who comes within reach on the way. (C name func_006C2B40; table 23B288[6]; src/file1_only/game/enemies/thanatos/thanatos.c
@@ -7125,7 +7125,7 @@ Moth_LeaveWall = 0x005C99C0; // type:func guess
 tick_position_sounds = 0x005D3EA0; // type:func guess
 // src: BEHAVIOUR step 2 of action 4: gets up with motion 0x28 and goes back to action 1
 Dog_GetUpStep = 0x005D6F30; // type:func
-tick_shrink_timer = 0x005DCDA0; // type:func guess
+Enemy30_ShrinkAway = 0x005DCDA0; // type:func guess
 // src: BEHAVIOUR step 2 of the move table: stands and aims at the target
 AlphaHunter_StandAndAim = 0x005DECE0; // type:func
 // src: BEHAVIOUR Starts a fall: stores the fall speed and the gravity for one frame, and sets timer1 to the number of frames the fall of the given height takes.
@@ -7169,11 +7169,11 @@ Scissortail_LandAfterFall = 0x00627530; // type:func
 Effect_InitScaledAndTinted = 0x005487F0; // type:func
 // src: BEHAVIOUR sets the speed, gravity and frames of a jump
 Dog_StartJumpTimer = 0x005DA160; // type:func
-tick_fade_timer = 0x005DD050; // type:func guess
-pick_random_step = 0x005DD260; // type:func guess
+Enemy30_ShrinkAwayKeepHealth = 0x005DD050; // type:func guess
+Enemy30_PickRandomStep = 0x005DD260; // type:func guess
 // src: BEHAVIOUR movement step 4: walks to its target in motion 1
 TentacleTip_WalkToTarget = 0x005B5420; // type:func
-tick_chase_turn = 0x005DB610; // type:func guess
+Enemy30_ChaseTurn = 0x005DB610; // type:func guess
 // src: BEHAVIOUR runs the standard update, then fades out when the event flag in timer3 is set (effects_3.c) (call sites: floor_effects_and_bone_points.c) (review-15)
 Effect_UpdateThenFadeOnEventFlag = 0x00623C20; // type:func guess
 // src: BEHAVIOUR movement step 5: walks to its target in motion 2
@@ -7295,7 +7295,7 @@ Leechman_LeaveRoomStep = 0x0059C850; // type:func
 Leechman_GrabAttackStep = 0x0059D260; // type:func guess
 create_three_model_works = 0x00554600; // type:func guess
 // src: BEHAVIOUR Sets up a rod spawned from another thing: it is shown with the shared motion setup, or hidden, turned to its own angles, given random variant numbers and the parent's flags.
-RustedRods_SetUpFromParent = 0x0055EB70; // type:func guess
+RustedRods_SetUp = 0x0055EB70; // type:func guess
 tick_upward_falling_pose_work = 0x00553390; // type:func guess
 // src: BEHAVIOUR movement step 2: turns on the spot until its wait ends
 TentacleTip_TurnInPlace = 0x005B5260; // type:func
@@ -7308,7 +7308,7 @@ init_model_bound_effect = 0x00554860; // type:func guess
 // src: BEHAVIOUR steps a model work: puts out helpers, then fades and rescales the model
 Effect_UpdateModelWork = 0x005549B0; // type:func
 remove_bank_item = 0x005C5C00; // type:func guess
-seed_actor_variant = 0x005DD610; // type:func guess
+Enemy30_PickActionDetail = 0x005DD610; // type:func guess
 // src: BEHAVIOUR step 11 of the move table: glides to the pose another machine sent
 AlphaHunter_GlideToSentPose = 0x005DFA70; // type:func
 // src: BEHAVIOUR Action 4, step 8. Fades the dead licker out over one second, then marks its enemy set as hidden, tells the others and goes to action 5, step 1.
@@ -7379,7 +7379,7 @@ AlphaHunter_PlayMotionEvents = 0x005DA3C0; // type:func
 Enemy30_Update = 0x005DAAE0; // type:func
 // src: BEHAVIOUR sets type 30 up: hidden in action 5 unless its record has a saved action
 Enemy30_Init = 0x005DAC40; // type:func
-update_swinging_turn = 0x005DDB10; // type:func guess
+Enemy30_SwingTurn = 0x005DDB10; // type:func guess
 // src: BEHAVIOUR File 2 twin
 AlphaHunter_Roam = 0x005DEB60; // type:func
 // src: BEHAVIOUR step 3 of the move table: closes in on the target
@@ -7487,7 +7487,7 @@ Scissortail_WakeUp = 0x00628770; // type:func
 Moth_GlideToSentPose = 0x005CA710; // type:func
 // src: BEHAVIOUR Action 1, step 13 (File 2: step 10). Crouches (motion 4, or 5 on the ceiling; blended in after motion 0x21) until its wait ends, then picks the next action.
 Licker_CrouchWaitStep = 0x005EC8B0; // type:func
-tick_offset_start = 0x005DCA80; // type:func guess
+Enemy30_LieDown = 0x005DCA80; // type:func guess
 // src: BEHAVIOUR Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt.
 Licker_GetFacingAngle = 0x005F36F0; // type:func
 // src: BEHAVIOUR Action 3, step 4. Falls from the surface it was knocked off (motion 0x26, then 0x27 while it falls) until its timer ends or it reaches the floor, then goes down (action 4).
@@ -7609,7 +7609,7 @@ Log_EventRecordWithValues = 0x0034B7D0; // type:func
 // src: BEHAVIOUR function: Hides the cocoon. (C name func_00557380; table 6D57B0[4]; src/both_games/game/enemies/cocoon/cocoon.c:124)
 Cocoon_Hide = 0x00557380; // type:func
 // src: BEHAVIOUR While the thing that spawned the rods is shown, plays motion 2 at its speed; otherwise hides the rods and starts action 5.
-RustedRods_PlayHoldMotionStep = 0x0055EE70; // type:func guess
+RustedRods_HoldMotion = 0x0055EE70; // type:func guess
 // src: BEHAVIOUR function: Starts a caterpillar motion at a chosen frame with a chosen blend. (C name func_005A3160; called by Caterpillar_Init, service_category_nine_idle_motion; src/both_games/game/enemies/caterpillar/
 Caterpillar_SetMotion = 0x005A3160; // type:func
 // src: BEHAVIOUR empty step 13
@@ -7944,8 +7944,8 @@ SeveredArms_ReachOutStep = 0x006BB400; // type:func
 SeveredArms_SettlePhase = 0x006BB450; // type:func
 // src: BEHAVIOUR function: The severed arms' hurt action: marks them as hit and runs the current step. (C name func_006BB970; table 6FFED0[3]; src/both_games/game/enemies/severed_arms/severed_arms.c:188)
 SeveredArms_Hurt = 0x006BB970; // type:func
-// src: BEHAVIOUR function: The severed arms' reset action: runs the current step. (C name func_006BBAD0; table 6FFED0[5]; src/both_games/game/enemies/severed_arms/severed_arms.c:227)
-SeveredArms_Reset = 0x006BBAD0; // type:func
+// src: BEHAVIOUR action 5 (put away): runs its current step
+SeveredArms_RunPutAwayAction = 0x006BBAD0; // type:func
 // src: BEHAVIOUR function: Starts a severed arms motion, or moves it on when it is already playing. (C name func_006BBF30; called by func_006BAF40, func_006BB1C0; src/both_games/game/enemies/severed_arms/severed_arms_
 SeveredArms_SetMotion = 0x006BBF30; // type:func
 // src: BEHAVIOUR function: The Thanatos's roaming action: runs the current step. (C name func_006BF7B0; table 707AB0[1]; src/file1_only/game/enemies/thanatos/thanatos.c:100)
@@ -7986,8 +7986,8 @@ Thanatos_PickSpottedAction = 0x006C4640; // type:func
 Thanatos_PickAttack = 0x006C4730; // type:func
 // src: BEHAVIOUR function: In two rooms, counts how long the Thanatos and its target have been in different parts of the room. (C name func_006C4DB0; called by Thanatos_Update; src/file1_only/game/enemies/thanatos/thana
 Thanatos_CountTargetApartFrames = 0x006C4DB0; // type:func
-// src: BEHAVIOUR function: Unidentified enemy type 60's first action: runs the current step. (C name func_006CC9C0; table 708460[1]; src/both_games/game/enemies/type_60/enemy60.c:94)
-Enemy60_Move = 0x006CC9C0; // type:func
+// src: BEHAVIOUR action 1 (wait) of enemy type 60: runs its current step
+Enemy60_RunWaitAction = 0x006CC9C0; // type:func
 // src: BEHAVIOUR function: Starts an action and step of unidentified enemy type 60, sets its wait and tells the other players. (C name func_006CCC10; called by func_006CC9E0, func_006CCA40; src/both_games/game/enemies
 Enemy60_StartAction = 0x006CCC10; // type:func
 // src: BEHAVIOUR function: Sets how long the first step of unidentified enemy type 60 waits. (C name func_006CCC80; called by Enemy60_Init, func_006CCC10; src/file1_only/game/enemies/enemy60.c:78)
@@ -8106,8 +8106,8 @@ Neptune_TargetPlayerInAction21 = 0x0069ABF0; // type:func guess
 Neptune_RunChaseAction = 0x0069B3E0; // type:func guess
 // src: BEHAVIOUR what the code does
 QueenLeech_StartMotion = 0x0068DF20; // type:func
-// src: BEHAVIOUR step table D_0023A808 while the parent is shown
-RustedRods_RunFirstStepTable = 0x0055EC70; // type:func guess
+// src: BEHAVIOUR step table gRustedRodsFollowSteps while the parent is shown
+RustedRods_FollowQueenLeech = 0x0055EC70; // type:func guess
 // src: BEHAVIOUR visible = 0
 RustedRods_Hide = 0x0055EF10; // type:func
 // src: BEHAVIOUR loads voices, sound banks, enemy and route files, script, messages and door records for the scenario
@@ -8288,8 +8288,8 @@ close_status_menu = 0x006AE930; // type:func
 fill_item_cell_text = 0x006ADE30; // type:func
 // src: BEHAVIOUR when a map definition is set, points the loader at the file buffer and runs it again
 reload_map_if_loaded = 0x006AB4B0; // type:func
-// src: BEHAVIOUR calls the function of act[1] (enemy60_steps_f1.c)
-Enemy60_RunStep = 0x006CCA20; // type:func
+// src: BEHAVIOUR action 2 (appear) of enemy type 60: runs its current step
+Enemy60_RunAppearAction = 0x006CCA20; // type:func
 // src: BEHAVIOUR step 2 of the entrance table; empty
 AlphaHunter_EntranceStep2 = 0x005E29D0; // type:func
 // src: BEHAVIOUR index 6, 8 and 9 of the action table; empty
@@ -8523,11 +8523,11 @@ load_item_message_files = 0x006AB4E0; // type:func
 RoomChange_DrawSprites = 0x005D1D50; // type:func
 // src: BEHAVIOUR script op 0x153: tests a room's player count (descriptive name)
 Scr_IfPlayerCountInRoom = 0x006616D0; // type:func guess
-// src: BEHAVIOUR D_0023A808[0]: enters action 4 with Queen Leech or switches to and advances the rod motion
+// src: BEHAVIOUR gRustedRodsFollowSteps[0]: enters action 4 with Queen Leech or switches to and advances the rod motion
 RustedRods_SyncMotion = 0x0055ECC0; // type:func guess
-// src: BEHAVIOUR D_0023A80C[0]: counts down and drops a rod cluster with hit collision 0x48 and landing sound
+// src: BEHAVIOUR gRustedRodsFallSteps[0]: counts down and drops a rod cluster with hit collision 0x48 and landing sound
 RustedRods_FallAndStrike = 0x0055EF70; // type:func guess
-// src: BEHAVIOUR D_006D5B70[3]: places the rod cluster ahead of Queen Leech in phase 2 and starts action 2
+// src: BEHAVIOUR gRustedRodsActions[3]: places the rod cluster ahead of Queen Leech in phase 2 and starts action 2
 RustedRods_StartDropAhead = 0x0055F220; // type:func guess
 // src: BEHAVIOUR D_006D6F20[1]: updates target awareness, checks room departure, and runs D_006D6F40[act[1]]
 Leechman_RunAction1 = 0x0059B5A0; // type:func guess
@@ -8551,10 +8551,10 @@ Leechman_TakeHit = 0x0059F390; // type:func guess
 TentacleTip_ClimbOutAndDrop = 0x005B6D10; // type:func
 // src: BEHAVIOUR type 55 room drop: restores maxHp, drops in motion 0xF, lands in 0x10, enters random idle
 TentacleTip_DropAndEnterRoom = 0x005B7730; // type:func
-// src: BEHAVIOUR D_006DACF8[0]: leaps toward the target, attaches in mid-air when a slot opens, or lands
-Type30_LeapAtTarget = 0x005DB9E0; // type:func guess
-// src: BEHAVIOUR D_006DAD08[2]: falls backward from the held partner to the floor with motion 13 into action 4
-Type30_FallFromTarget = 0x005DC750; // type:func guess
+// src: BEHAVIOUR gEnemy30AttackSteps[0]: leaps toward the target, attaches in mid-air when a slot opens, or lands
+Enemy30_LeapAtTarget = 0x005DB9E0; // type:func guess
+// src: BEHAVIOUR gEnemy30HurtSteps[2]: falls backward from the held partner to the floor with motion 13 into action 4
+Enemy30_FallOffTarget = 0x005DC750; // type:func guess
 // src: BEHAVIOUR Eff_StepFacingParts (samples an effect's child parts and turns each part's yaw by the camera-to-effect angle)
 Eff_StepFacingParts = 0x00623A10; // type:func
 // src: BEHAVIOUR type 36 knockback: offsets by D_006DE710, arcs 150 units away in motion 0x24 onto floorY
@@ -8808,7 +8808,8 @@ SeveredArms_StartAction = 0x006BBB60; // type:func guess
 Thanatos_SetMotion = 0x006C4300; // type:func guess
 Thanatos_ChooseNext = 0x006C4410; // type:func guess
 Enemy_CanTargetPlayer = 0x00604690; // type:func guess
-SeveredArms_RunStep = 0x006BBAA0; // type:func guess
+// src: BEHAVIOUR action 4 (dead): runs its current step
+SeveredArms_RunDeadAction = 0x006BBAA0; // type:func
 SeveredArms_SetStepTimers = 0x006BBBD0; // type:func guess
 Effect_SpawnCharacterSplashes = 0x005B99B0; // type:func guess
 Thanatos_BurstIntoRoom = 0x006C3940; // type:func guess
@@ -8877,16 +8878,16 @@ Thanatos_AdvanceRoute = 0x006C31B0; // type:func
 Thanatos_CompareFloorWithDoor = 0x006C0BE0; // type:func
 // src: BEHAVIOUR action 7: runs its step while it has a target, else picks another action
 Thanatos_RunTargetAction = 0x006C23B0; // type:func
-// src: BEHAVIOUR File 1's twin of File 2's RustedRods_RunSecondStepTable (same code and comment)
-RustedRods_RunSecondStepTable = 0x0055EF20; // type:func
+// src: BEHAVIOUR File 1's twin of File 2's RustedRods_RunFallAction (same code and comment)
+RustedRods_RunFallAction = 0x0055EF20; // type:func
 // src: BEHAVIOUR a number for the motion gRustedRodsOwner's first layer holds
 RustedRods_GetOwnerMotionCode = 0x0055F500; // type:func
 // src: BEHAVIOUR puts its slots on bones, the last four midway between two bones
 Enemy30_PlaceSlotsOnBones = 0x005DDFB0; // type:func
 // src: BEHAVIOUR whether entry i of D_0023AC78 has any of mask's bits
 Enemy_TableRowHasBits = 0x00605490; // type:func
-// src: BEHAVIOUR runs the step of type 60's main action
-Enemy60_RunMainAction = 0x006CCBC0; // type:func
+// src: BEHAVIOUR action 5 (hidden) of enemy type 60: runs its current step
+Enemy60_RunHiddenAction = 0x006CCBC0; // type:func
 // src: BEHAVIOUR which of the room's object models is id (blind reading round 3)
 RoomModel_FindRoot = 0x00342450; // type:func
 // src: BEHAVIOUR empty; called where a character's data block was loaded without archives (blind reading round 3)
@@ -9610,3 +9611,33 @@ Scissortail_LeapDownAttack = 0x006263D0; // type:func
 Scissortail_GrabTarget = 0x00626880; // type:func
 Model_ClearBonePartsForMotion = 0x005A1680; // type:func guess
 TentacleTip_PlayMotionEvents = 0x005EA8B0; // type:func guess
+gRustedRodsActions = 0x006D5B70; // guess
+gRustedRodsDropDistances = 0x006D5B90; // guess
+Enemy_RaiseInterest = 0x00605140; // type:func guess
+gInterestBonusByMotion = 0x006DC770; // guess
+gZombieWaitTimes = 0x006E5650; // guess
+gEnemy30Actions = 0x006DACB0; // guess
+gEnemy30MoveSteps = 0x006DACD0; // guess
+gEnemy30DownSteps = 0x006DAD20; // guess
+gEnemy30AttackSteps = 0x006DACF8; // guess
+gEnemy30HurtSteps = 0x006DAD08; // guess
+gEnemy30JumpInStep = 0x006DAD50; // guess
+gEnemy30ChaseOffset = 0x006DAD60; // guess
+gEnemy30LeapDistances = 0x006DAD70; // guess
+gEnemy30LeapHeights = 0x006DAD80; // guess
+gEnemy30LeapStartOffset = 0x006DAD90; // guess
+gEnemy30LetGoStep = 0x006DADA0; // guess
+gEnemy30LetGoOffset = 0x006DADB0; // guess
+gEnemy30JumpStep = 0x006DADC0; // guess
+gEnemy30FallBackStep = 0x006DADD0; // guess
+gEnemy30LieOffsetFar = 0x006DADE0; // guess
+gEnemy30LieOffsetNear = 0x006DADF0; // guess
+gEnemy30Shadow = 0x006DBDB0; // guess
+gEnemy30HitSpheres = 0x006DBDF0; // guess
+gEnemy30Sphere = 0x006DBE20; // guess
+gSeveredArmsActions = 0x006FFED0; // guess
+gSeveredArmsGrabPieces = 0x006FFFD0; // guess
+gSeveredArmsReachPieces = 0x006FFFB8; // guess
+gSeveredArmsKnockbacks = 0x006FFEE8; // guess
+gEnemy60Actions = 0x00708460; // guess
+gEnemy60HitShape = 0x006FB560; // guess

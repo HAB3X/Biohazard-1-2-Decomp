@@ -179,39 +179,40 @@ void Enemy_PickEnemyTarget(ActorD *a, s16 limit) {
     }
 }
 
-/* Tells whether an enemy may pick a player as its target.
+/* Tells whether an enemy may go for a player.
 
-   In: a, the enemy; slot, the player's number. Out: 1 when it may; -1 when not. Not when the player is in another room,
-   out of the game, has status flag 8 or flag 0x10000, is in state 0x41 or state 10, has byte 0xBE8 set, or is fully
-   see-through.
+   What the player sees: an enemy leaves alone a player who is not in its room, is out of the game, is dying, or
+   cannot be seen.
+   In: a, the enemy; slot, the player's number (0 to 3). Out: 1 when it may; -1 when not. Each test below says what
+   it rules out; where what a number does in the game is not known yet, the comment says so.
 
    Games: File 2 only.
    Versions: Japanese. */
 s32 Enemy_CanTargetPlayerF2(ActorD *a, s16 slot) {
     ActorD *e = &gPlayers[slot];
 
-    if (e->room != a->room) {
+    if (e->room != a->room) { /* in another room */
         return -1;
     }
-    if (Char_IsOutOfGame(e, 0) != 0) {
+    if (Char_IsOutOfGame(e, 0) != 0) { /* out of the game */
         return -1;
     }
-    if (e->unkBB8.word & 8) {
+    if (e->unkBB8.word & 8) { /* status flag 8: one of the two "dying" flags */
         return -1;
     }
-    if (Char2_IsInMotion41(e) != 0) {
+    if (Char2_IsInMotion41(e) != 0) { /* playing animation 0x41 (which one that is is not known yet) */
         return -1;
     }
-    if (e->unkBBC.word & 0x10000) {
+    if (e->unkBBC.word & 0x10000) { /* flag 0x10000 of the second status word (not known yet) */
         return -1;
     }
-    if (e->motionKind == 0xA) {
+    if (e->motionKind == 0xA) { /* motion kind 10 (not known yet) */
         return -1;
     }
-    if (e->unkBE8 != 0) {
+    if (e->unkBE8 != 0) { /* the byte at 0xBE8 is set (not known yet) */
         return -1;
     }
-    if ((e->unkCF0 & 0xFF000000) == 0) {
+    if ((e->unkCF0 & 0xFF000000) == 0) { /* fully see-through: the top byte of its colour, its opacity, is 0 */
         return -1;
     }
     return 1;

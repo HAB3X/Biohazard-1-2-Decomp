@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | game > enemies > caterpillar > hit_shapes_f2.c */
-/* The selector at 0xBD2 indexes the lists at 0x249FA0 and 0x249FA8. The two variants
-   use identical shadows but different hit spheres. */
+/* The giant caterpillar's shadows and hit lists, File 2. Its variant (def, at 0xBD2) picks one of each from the lists
+   at 0x249FA0 and 0x249FA8. The two variants have the same shadow but different hit spheres; a hit list is a run of
+   spheres, each on a bone, ended by one of radius -1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 

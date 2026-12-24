@@ -24,9 +24,9 @@ ActorHitSphere *D_0023AC24[] = { D_006DBA50 };
 Vec4f *D_0023AC28[] = { &D_006DBA90 };
 
 /* Type 30 */
-ShadowDef *D_0023AC38[] = { &D_006DBDB0 };
-ActorHitSphere *D_0023AC3C[] = { D_006DBDF0 };
-Vec4f *D_0023AC40[] = { &D_006DBE20 };
+ShadowDef *D_0023AC38[] = { &gEnemy30Shadow };
+ActorHitSphere *D_0023AC3C[] = { gEnemy30HitSpheres };
+Vec4f *D_0023AC40[] = { &gEnemy30Sphere };
 
 /* Drawing values for type 16. */
 Vec4f *D_0023AC44[] = { &D_006DBF20 };

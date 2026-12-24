@@ -36,13 +36,13 @@ typedef struct {
 } RodsSpeed;
 
 extern s32 gSharedHitShapes[];
-extern void (*D_0023A808[1])(DrawObjFull *o);
-extern void (*D_0023A80C[1])(DrawObjFull *o);
+extern void (*gRustedRodsFollowSteps[1])(DrawObjFull *o);
+extern void (*gRustedRodsFallSteps[1])(DrawObjFull *o);
 extern DrawObjFull *gRustedRodsOwner;
 extern u8 gFrameStep;
 extern DrawObjFull *gQueenLeech;
-extern void (*D_006D5B70[])(Thing *t);
-extern u8 D_006D5B90[][8];
+extern void (*gRustedRodsActions[])(Thing *t);
+extern u8 gRustedRodsDropDistances[][8];
 extern RodsSpeed gEnemySpeeds[];
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);

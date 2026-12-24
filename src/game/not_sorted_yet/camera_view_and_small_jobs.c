@@ -8,7 +8,7 @@
 #include "options.h"
 #include "relation.h"
 #include "room.h"
-#include "sliding_model_f1.h"
+#include "sliding_model.h"
 #include "thing.h"
 #include "game.h"
 #include "talkcond.h"

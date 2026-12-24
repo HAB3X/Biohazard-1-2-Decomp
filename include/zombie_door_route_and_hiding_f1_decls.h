@@ -27,6 +27,6 @@ typedef struct {
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 extern Row60 D_0071A054[];
-extern s16 D_006E5650[];
+extern s16 gZombieWaitTimes[]; /* frames a zombie waits or walks in, by its room record's row */
 extern Row60S D_0071A06E[];
 #endif

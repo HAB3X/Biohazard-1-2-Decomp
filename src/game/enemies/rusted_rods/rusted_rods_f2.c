@@ -20,7 +20,7 @@
 #include "game_enemies_rusted_rods_decls.h"
 
 
-/* Action 1: sort 0 copies the Queen Leech.
+/* Action 1: the standing rods (sort 0) move in time with the Queen Leech.
 
    What the player sees: the standing rods move with the Queen Leech; when it is no longer drawn, the rods vanish too.
    When the game runs it: once a frame while the rods are in action 1.
@@ -30,16 +30,18 @@
 
    Games: File 2 only.
    Versions: Japanese. */
-void RustedRods_RunFirstStepTable(DrawObjFull *o) {
+void RustedRods_FollowQueenLeech(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
         o->visible = 0; /* not drawn */
     } else {
-        D_00249730[o->act[1]](o); /* run the step in act[1] */
+        gRustedRodsFollowStepsF2[o->act[1]](o); /* its only step: RustedRods_SyncMotion */
     }
 }
 
 /* Action 5: the rods are not drawn.
+
+   When the game runs it: once a frame while the rods are in action 5. In: a, the rods. Out: nothing.
 
    How the games differ: File 1's copy is in rusted_rods.c.
 
@@ -59,11 +61,11 @@ void RustedRods_Hide(ActorF2 *a) {
 
    Games: File 2 only.
    Versions: Japanese. */
-void RustedRods_RunSecondStepTable(DrawObjFull *o) {
+void RustedRods_RunFallAction(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
         o->visible = 0; /* not drawn */
     } else {
-        D_00249734[o->act[1]](o); /* run the step in act[1] */
+        gRustedRodsFallStepsF2[o->act[1]](o); /* its only step: RustedRods_FallAndStrike */
     }
 }

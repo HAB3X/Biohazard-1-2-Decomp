@@ -333,9 +333,9 @@ Shop_DrawTabs = 0x0054B150; // type:func
 // src: BEHAVIOUR body: yes/no question over the picked entry, its two lines and the cost, and the not-enough-points notice
 Shop_DrawBuyWindow = 0x0054B990; // type:func
 // src: BEHAVIOUR body: opens, picks a group, then a row, shows it, closes
-Shop_PicturesStep = 0x0054C590; // type:func
+Shop_MoviesStep = 0x0054C590; // type:func
 // src: BEHAVIOUR body: shows the picked row's picture or movie until a button or its end, then returns to the list
-Shop_ShowItem = 0x0054C930; // type:func
+Shop_PlayMovie = 0x0054C930; // type:func
 // src: BEHAVIOUR body: lists the unlocked sounds, left and right pick a version, confirm plays it (play_sound_table_entry); nothing is applied
 Shop_SoundPlayerStep = 0x0054CCB0; // type:func
 // src: BEHAVIOUR body: draws that sound list and the picked sound
@@ -345,7 +345,7 @@ Shop_LeaveStep = 0x0054D550; // type:func
 // src: BEHAVIOUR body: applies the bought items of rows 1 and 4, saves if anything changed and fades out
 Shop_ApplyAndLeave = 0x0054DA50; // type:func
 // src: BEHAVIOUR body: draws the groups or the picked group's rows with cursor, scroll bar and prompts
-Shop_DrawPictures = 0x0054DCE0; // type:func
+Shop_DrawMovieList = 0x0054DCE0; // type:func
 // src: BEHAVIOUR body: sets bit n of a row of the flag table when on is 1, else clears it; sibling of Collection_IsFlagSet
 Collection_SetFlag = 0x00549B70; // type:func
 // src: BEHAVIOUR body: filled rectangle packet at depth z, as the textured rectangle function without a texture

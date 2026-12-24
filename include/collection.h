@@ -199,7 +199,7 @@ typedef struct {
 typedef struct {
     s16 id;                 /* 0x000: (-1: unused) */
     s16 n;                  /* 0x002: its rows */
-    s16 rows[0x92];         /* 0x004: their D_00567F00 entries */
+    s16 rows[0x92];         /* 0x004: their gShopMovieScenes entries */
 } ShopGroup;                /* 0x128 */
 
 /* An unlocked item listed (RoomScreen_DrawCaption). */

@@ -383,12 +383,12 @@ game	0055E400	95	Effect_StartLocalFlight	C	620B70 55EA60
 game	0055E580	309	integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound	left	5494C0 54D420 620530
 game	0055EA60	19	Mat_GetHeading	C	
 game	0055EAB0	47	RustedRods_Update	C	55F430
-game	0055EB70	63	RustedRods_SetUpFromParent	C	6030A0 55C4E0
-game	0055EC70	19	RustedRods_RunFirstStepTable	C	
+game	0055EB70	63	RustedRods_SetUp	C	6030A0 55C4E0
+game	0055EC70	19	RustedRods_FollowQueenLeech	C	
 game	0055ECC0	106	RustedRods_SyncMotion	C	55F500 6030A0 55C4E0 55C030
-game	0055EE70	38	RustedRods_PlayHoldMotionStep	C	6030A0 55C4E0 55C030
+game	0055EE70	38	RustedRods_HoldMotion	C	6030A0 55C4E0 55C030
 game	0055EF10	2	RustedRods_Hide	C	
-game	0055EF20	19	RustedRods_RunSecondStepTable	C	
+game	0055EF20	19	RustedRods_RunFallAction	C	
 game	0055EF70	112	RustedRods_FallAndStrike	C	6030A0 55C030 579240 578E40 55F130
 game	0055F130	60	RustedRods_SpawnLandingEffect	C	6037B0 5B95C0
 game	0055F220	130	RustedRods_StartDropAhead	C	6037B0 5AEE40
@@ -1768,47 +1768,47 @@ game	005DA3A0	7	Char_StartStepFByTable	C
 game	005DA3C0	454	AlphaHunter_PlayMotionEvents	C	578DB0 579240 5792F0
 game	005DAAE0	86	Enemy30_Update	C	579A40 60EB00 5DD8A0 5DD730 576690 62CA30 577870
 game	005DAC40	113	Enemy30_Init	C	578820 578150 6050D0 5DD730
-game	005DAE10	36	dispatch_actor_60bd20_primary_one_target	C	604750 604000 578820
-game	005DAEA0	153	Type30_BallisticEntry	C	5DDA70 5DDCD0 578820 576690 55C030 5DD5C0
+game	005DAE10	36	Enemy30_RunMoveAction	C	604750 604000 578820
+game	005DAEA0	153	Enemy30_JumpIn	C	5DDA70 5DDCD0 578820 576690 55C030 5DD5C0
 game	005DB110	49	Enemy30_Idle	C	5DDA70 55C4E0 55C030 5DD260 604000 5DD320
 game	005DB1E0	66	Enemy30_IdleTwoPart	C	5DDA70 55C4E0 55C030 604000 5DD320 5DD260
-game	005DB2F0	70	tick_roam	C	5DDA70 55C4E0 5DD260 5DDB10 604000 5DD320 55C030
+game	005DB2F0	70	Enemy30_Roam	C	5DDA70 55C4E0 5DD260 5DDB10 604000 5DD320 55C030
 game	005DB410	72	Enemy30_StandAndWait	C	5DDA70 55C4E0 5DD320 55C030
 game	005DB530	54	Enemy30_ApproachStep	C	5DDA70 55C4E0 5DD320 6034E0 55C030
-game	005DB610	64	tick_chase_turn	C	5DDA70 55C4E0 5DD320 5DDB10 55C030
+game	005DB610	64	Enemy30_ChaseTurn	C	5DDA70 55C4E0 5DD320 5DDB10 55C030
 game	005DB710	49	Enemy30_TurnToTargetStep	C	5DDA70 55C4E0 5DD320 6034E0 55C030
 game	005DB7E0	104	Enemy30_GlideToSentPose	C	5DDA70 55C4E0 55C030
 game	005DB980	22	Enemy30_Attack	C	578820
-game	005DB9E0	256	Type30_LeapAtTarget	C	5DDA70 55C030 5DDC20 5A9960 5780F0 5DDD80 5DD5C0
-game	005DBDE0	301	Type30_LatchAndRelease	C	5DDA70 55C4E0 5DDFB0 636E80 5DD5C0 55C030 5A9960 630FC0 5DDCD0
-game	005DC2A0	181	Type30_JumpAndAttach	C	5DDA70 5A9960 5DDCD0 578820 576690 5780F0 5DDD80 5DD5C0 55C030
+game	005DB9E0	256	Enemy30_LeapAtTarget	C	5DDA70 55C030 5DDC20 5A9960 5780F0 5DDD80 5DD5C0
+game	005DBDE0	301	Enemy30_HoldOn	C	5DDA70 55C4E0 5DDFB0 636E80 5DD5C0 55C030 5A9960 630FC0 5DDCD0
+game	005DC2A0	181	Enemy30_JumpAndLatch	C	5DDA70 5A9960 5DDCD0 578820 576690 5780F0 5DDD80 5DD5C0 55C030
 game	005DC580	32	Enemy30_RunHurtAction	C	578820
 game	005DC600	32	Enemy30_PlayHurtMotion	C	5DDA70 55C030 5DD4B0
 game	005DC680	49	Enemy30_Recoil	C	5DDA70 579590 55C030 5DD5C0
-game	005DC750	180	Type30_FallFromTarget	C	579590 5DDCD0 5DDA70 55C030 5DD5C0
+game	005DC750	180	Enemy30_FallOffTarget	C	579590 5DDCD0 5DDA70 55C030 5DD5C0
 game	005DCA20	22	Enemy30_Die	C	578820
-game	005DCA80	107	tick_offset_start	C	5DDA70 55C4E0 55C030 5DD530
+game	005DCA80	107	Enemy30_LieDown	C	5DDA70 55C4E0 55C030 5DD530
 game	005DCC30	49	Enemy30_GetUp	C	5DDA70 55C030 5DD5C0
-game	005DCD00	39	tick_actor_60bd20_primary_four_effect	C	5DDA70 5AE7A0 55C030 5DD5C0
-game	005DCDA0	49	tick_shrink_timer	C	5DD5C0
+game	005DCD00	39	Enemy30_FallWithEffectsStep	C	5DDA70 5AE7A0 55C030 5DD5C0
+game	005DCDA0	49	Enemy30_ShrinkAway	C	5DD5C0
 game	005DCE70	31	Enemy30_FallDown	C	5DDA70 55C030 5DD530
 game	005DCEF0	45	Enemy30_Recover	C	5DDA70 55C030 5DD320
-game	005DCFB0	39	tick_actor_60bd20_primary_effect	C	5DDA70 5AE7A0 55C030 5DD5C0
-game	005DD050	48	tick_fade_timer	C	5DD5C0
+game	005DCFB0	39	Enemy30_FallOtherWayStep	C	5DDA70 5AE7A0 55C030 5DD5C0
+game	005DD050	48	Enemy30_ShrinkAwayKeepHealth	C	5DD5C0
 game	005DD110	81	Enemy30_ComeBack	C	6050D0 576690 604000 5DD5C0
-game	005DD260	47	pick_random_step	C	5DD730
+game	005DD260	47	Enemy30_PickRandomStep	C	5DD730
 game	005DD320	99	choose_approach_or_contact_step	C	5DD260 5765B0 5DD730
 game	005DD4B0	29	select_action_4_by_hp_or_knockdown	C	5DD5C0 5DD320
-game	005DD530	34	select_action_4_step_by_hp	C	5DD5C0
+game	005DD530	34	Enemy30_GetUpOrDie	C	5DD5C0
 game	005DD5C0	19	set_action_and_step_keeping_previous	C	5DD730
-game	005DD610	70	seed_actor_variant	C	
+game	005DD610	70	Enemy30_PickActionDetail	C	
 game	005DD730	92	Enemy30_SetStepTimers	C	603480 5DD610
 game	005DD8A0	116	Enemy30_OnHit	C	605D80 6352F0 60F0C0 5777B0
 game	005DDA70	39	switch_motion_with_action_blend	C	578150 55C030
-game	005DDB10	66	update_swinging_turn	C	6034E0
+game	005DDB10	66	Enemy30_SwingTurn	C	6034E0
 game	005DDC20	43	derive_ballistic_duration_and_step	C	
 game	005DDCD0	41	init_vertical_flight_frames	C	
-game	005DDD80	138	Type30_PickFreeSlot	C	
+game	005DDD80	138	Enemy30_PickFreeSlot	C	
 game	005DDFB0	167	Enemy30_PlaceSlotsOnBones	C	579590
 game	005DE250	25	GMutant_IsOneWaiting	C	
 game	005DE2C0	34	GMutant_MoveWaitingOne	C	
@@ -2230,7 +2230,7 @@ game	00604750	69	Enemy_UpdatePlayerInterest	C	688C10 604870
 game	00604870	305	func_00604870	left	634640 5794A0 6054B0 604D40 579870
 game	00604D40	228	Enemy_ScoreTargetInView	C	5794A0 5797A0 636F60 602F10 605140 6054B0
 game	006050D0	26	Enemy_ForgetTargets	C	
-game	00605140	211	func_00605140	left	605490
+game	00605140	211	Enemy_RaiseInterest	left	605490
 game	00605490	8	Enemy_TableRowHasBits	C	
 game	006054B0	34	Enemy_DecayInterest	left	
 game	00605540	44	Enemy_GetTurnRate	C	
@@ -4096,7 +4096,7 @@ game	006A5810	10	Enemy58_RunDestroyedAction	C
 game	006A5840	53	Enemy58_RestoreStep	C	576690
 game	006A5920	37	Enemy58_ShowBrokenModel	C	551690
 game	006A59C0	11	Enemy58_HideDestroyed	C	
-game	006A59F0	2	actor_6d75d0_variant_callback_original	C	
+game	006A59F0	2	Enemy58_DoNothing	C	
 game	006A5A00	2	on_text_window_ended	C	
 game	006A5A10	7	MenuPage_SetShown	C	
 game	006A5A30	92	load_files_screen_data	left	6A6140
@@ -4309,17 +4309,17 @@ game	006BB820	64	SeveredArms_HoldVictim	C	6BBF30 55C030
 game	006BB920	20	SeveredArms_FinishGrab	C	55C030 6BBB60
 game	006BB970	17	SeveredArms_Hurt	C	
 game	006BB9C0	53	SeveredArms_HurtStep	C	6BBF30 55C030 6BBB60
-game	006BBAA0	7	SeveredArms_RunStep	C	
+game	006BBAA0	7	SeveredArms_RunDeadAction	C	
 game	006BBAC0	4	SeveredArms_HideStep	C	
-game	006BBAD0	7	SeveredArms_Reset	C	
-game	006BBAF0	27	SeveredArms_ResetStep	C	6BBF30
+game	006BBAD0	7	SeveredArms_RunPutAwayAction	C	
+game	006BBAF0	27	SeveredArms_PutAwayStep	C	6BBF30
 game	006BBB60	19	SeveredArms_StartAction	C	6BBBD0
 game	006BBBB0	6	SeveredArms_UnusedStepRead	C	
 game	006BBBD0	41	SeveredArms_SetStepTimers	C	603480 6BBBB0
 game	006BBC80	172	SeveredArms_TakeHit	C	605D80 6352F0 60F0C0 635610 6BC010 6BBFC0 5777B0 577CA0
 game	006BBF30	36	SeveredArms_SetMotion	C	578150 55C030
-game	006BBFC0	18	enter_action_3_and_test_part	C	
-game	006BC010	5	enter_action_four	C	
+game	006BBFC0	18	SeveredArms_StartHurtAction	C	
+game	006BC010	5	SeveredArms_StartDeadAction	C	
 game	006BC030	69	Actors_UpdatePushing	C	6BCCC0 6BE2F0 6BC150 6BE5C0 5A9CA0
 game	006BC150	297	resolve_body_overlap	left	6BCAA0 6BCCC0 6BCEF0 6BCFB0 6BD1F0 6BC600
 game	006BC600	244	push_actor_pair_apart	C	
@@ -4452,13 +4452,13 @@ game	006CC560	26	Job_PlaySoundWhenFlagSet	C	588E30
 game	006CC5D0	122	Job_WalkPlayerOutOfRoom	C	551950 540CC0 5AC010 637BD0 588E30
 game	006CC7C0	51	Enemy60_Update	C	579A40 576690
 game	006CC890	75	Enemy60_Init	C	6CCC80
-game	006CC9C0	7	Enemy60_Move	C	
+game	006CC9C0	7	Enemy60_RunWaitAction	C	
 game	006CC9E0	14	Enemy60_CountDownStep	C	6CCC10
-game	006CCA20	7	Enemy60_RunStep	C	
+game	006CCA20	7	Enemy60_RunAppearAction	C	
 game	006CCA40	87	Enemy60_AppearStep	C	5AF680 680410 5A9960 6CCC10
 game	006CCBA0	2	Enemy60_UnusedActionThree	C	
 game	006CCBB0	2	Enemy60_UnusedActionFour	C	
-game	006CCBC0	7	Enemy60_RunMainAction	C	
+game	006CCBC0	7	Enemy60_RunHiddenAction	C	
 game	006CCBE0	11	Enemy60_HideStep	C	
 game	006CCC10	19	Enemy60_StartAction	C	6CCC80
 game	006CCC60	6	Enemy60_UnusedStepRead	C	
@@ -12990,7 +12990,7 @@ submain	0034D610	53	Stats_GetItemsFoundPercent	C
 submain	0034D6F0	40	are_all_items_found	C	
 submain	0034D790	72	Score_GetTimeFactor	C	
 submain	0034D8B0	66	Records_CopyLog	C	107D08
-submain	0034D9C0	385	func_0034D9C0	C	107D08 34D6F0 34DFD0
+submain	0034D9C0	385	Results_BuildGotList	C	107D08 34D6F0 34DFD0
 submain	0034DFD0	122	add_found_documents_to_save	C	107D08
 submain	0034E1C0	518	capture_game_state	C	107D08 107B50
 submain	0034E9E0	119	restore_saved_players	C	107B50

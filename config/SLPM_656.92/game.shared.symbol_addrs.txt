@@ -317,7 +317,7 @@ Enemy_StepHitReact1 = 0x00561F90; // type:func
 RustedRods_Update = 0x00562980; // type:func
 RustedRods_SyncMotion = 0x00562B90; // type:func guess
 // src: BEHAVIOUR While the thing that spawned the rods is shown, plays motion 2 at its speed; otherwise hides the rods and starts action 5.
-RustedRods_PlayHoldMotionStep = 0x00562D40; // type:func guess
+RustedRods_HoldMotion = 0x00562D40; // type:func guess
 RustedRods_FallAndStrike = 0x00562E40; // type:func guess
 // src: BEHAVIOUR after its timer spawns the floor effect 120 units ahead (rusted_rods_f1.c) (call sites: landing_effects_f2.c) (review-15)
 RustedRods_SpawnLandingEffect = 0x00563000; // type:func
@@ -1246,40 +1246,40 @@ Dog_StartJumpTimer = 0x005DFAD0; // type:func
 Dog_StartTurnToTargetSide = 0x005DFB90; // type:func
 // src: BEHAVIOUR starts to turn round to its target
 Dog_StartTurnToTarget = 0x005DFC00; // type:func
-dispatch_actor_60bd20_primary_one_target = 0x005E1350; // type:func guess
-Type30_BallisticEntry = 0x005E13E0; // type:func
+Enemy30_RunMoveAction = 0x005E1350; // type:func guess
+Enemy30_JumpIn = 0x005E13E0; // type:func
 // src: BEHAVIOUR idles in motion 0, then a random step or a reaction to a target
 Enemy30_Idle = 0x005E1650; // type:func
 // src: BEHAVIOUR idles in motion 1, then motion 2 and a random step
 Enemy30_IdleTwoPart = 0x005E1720; // type:func
-tick_roam = 0x005E1830; // type:func guess
+Enemy30_Roam = 0x005E1830; // type:func guess
 // src: BEHAVIOUR stands in motion 0 until its wait ends, then chooses its approach
 Enemy30_StandAndWait = 0x005E1950; // type:func
 // src: BEHAVIOUR function: Unidentified enemy type 30 moves toward its target for a while and then picks what to do. (C name func_005DB530; table 6DACD0[5]; src/both_games/game/enemies/type_30/enemy30_actions.c:109)
 Enemy30_ApproachStep = 0x005E1A70; // type:func
-tick_chase_turn = 0x005E1B50; // type:func guess
+Enemy30_ChaseTurn = 0x005E1B50; // type:func guess
 // src: BEHAVIOUR function: Unidentified enemy type 30 turns to face its target and then picks what to do. (C name func_005DB710; table 6DACD0[7]; src/both_games/game/enemies/type_30/enemy30_actions.c:135)
 Enemy30_TurnToTargetStep = 0x005E1C50; // type:func
-Type30_LeapAtTarget = 0x005E1F20; // type:func guess
-Type30_LatchAndRelease = 0x005E2320; // type:func
-Type30_JumpAndAttach = 0x005E27E0; // type:func
+Enemy30_LeapAtTarget = 0x005E1F20; // type:func guess
+Enemy30_HoldOn = 0x005E2320; // type:func
+Enemy30_JumpAndLatch = 0x005E27E0; // type:func
 // src: BEHAVIOUR action 3: shows it and runs its hurt step
 Enemy30_RunHurtAction = 0x005E2AC0; // type:func
 // src: BEHAVIOUR action 3 step: the hurt motion its step picks, then its next move
 Enemy30_PlayHurtMotion = 0x005E2B40; // type:func
 // src: BEHAVIOUR action 3 step: recoil motion, turned away from who hit it
 Enemy30_Recoil = 0x005E2BC0; // type:func
-Type30_FallFromTarget = 0x005E2C90; // type:func guess
+Enemy30_FallOffTarget = 0x005E2C90; // type:func guess
 // src: BEHAVIOUR action 4 step: motion 0xF, counters cleared, back to action 1
 Enemy30_GetUp = 0x005E3170; // type:func
-tick_shrink_timer = 0x005E32E0; // type:func guess
+Enemy30_ShrinkAway = 0x005E32E0; // type:func guess
 // src: BEHAVIOUR action 4 step: motion 0x12, counters cleared, then its approach
 Enemy30_Recover = 0x005E3430; // type:func
-tick_fade_timer = 0x005E3590; // type:func guess
-pick_random_step = 0x005E37B0; // type:func guess
+Enemy30_ShrinkAwayKeepHealth = 0x005E3590; // type:func guess
+Enemy30_PickRandomStep = 0x005E37B0; // type:func guess
 choose_approach_or_contact_step = 0x005E3870; // type:func
 select_action_4_by_hp_or_knockdown = 0x005E3A00; // type:func
-select_action_4_step_by_hp = 0x005E3A80; // type:func
+Enemy30_GetUpOrDie = 0x005E3A80; // type:func
 set_action_and_step_keeping_previous = 0x005E3B10; // type:func
 // src: BEHAVIOUR function: Sets how long the new step of unidentified enemy type 30 lasts. (C name func_005DD730; called by Enemy30_Update, Enemy30_Init; src/both_games/game/enemies/type_30/ty
 Enemy30_SetStepTimers = 0x005E3C80; // type:func
@@ -1288,7 +1288,7 @@ Enemy30_OnHit = 0x005E3DF0; // type:func
 switch_motion_with_action_blend = 0x005E3FC0; // type:func
 derive_ballistic_duration_and_step = 0x005E4170; // type:func
 init_vertical_flight_frames = 0x005E4220; // type:func
-Type30_PickFreeSlot = 0x005E42D0; // type:func
+Enemy30_PickFreeSlot = 0x005E42D0; // type:func
 // src: BEHAVIOUR puts its slots on bones, the last four midway between two bones
 Enemy30_PlaceSlotsOnBones = 0x005E4550; // type:func
 GMutant_IsOneWaiting = 0x005E4960; // type:func guess
@@ -1530,7 +1530,7 @@ Enemy_UpdatePlayerInterest = 0x006129C0; // type:func
 func_00604870 = 0x00612AE0; // type:func
 // src: BEHAVIOUR body: clears the enemy's interest in every player and NPC
 Enemy_ForgetTargets = 0x00613780; // type:func
-func_00605140 = 0x006137F0; // type:func
+Enemy_RaiseInterest = 0x006137F0; // type:func
 // src: BEHAVIOUR whether entry i of D_0023AC78 has any of mask's bits
 Enemy_TableRowHasBits = 0x00613B40; // type:func
 Enemy_IsInView = 0x00613CF0; // type:func
@@ -3066,15 +3066,15 @@ SeveredArms_PlayMotionEvents = 0x006CAA70; // type:func
 SeveredArms_Update = 0x006CABD0; // type:func
 // src: BEHAVIOUR function: Sets up the severed arms when their room is entered. (C name func_006BAF40; table 6FFED0[0]; src/both_games/game/enemies/severed_arms/severed_arms_update.c:34)
 SeveredArms_Init = 0x006CAD40; // type:func
-// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the idle phases (D_0023B270)
+// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the idle phases (gSeveredArmsIdlePieces)
 SeveredArms_HiddenIdleStep = 0x006CAF70; // type:func
 // src: BEHAVIOUR plays a random sound now and then until a target is within 500, then action 2
 SeveredArms_IdleUntilNear = 0x006CB020; // type:func
-// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the waiting phases (D_0023B278)
+// src: BEHAVIOUR action 1 step: hidden and unhittable, runs the waiting phases (gSeveredArmsWaitPieces)
 SeveredArms_HiddenWaitStep = 0x006CB0E0; // type:func
 // src: BEHAVIOUR after its wait, starts action 2 once a target is within 500
 SeveredArms_WaitUntilNear = 0x006CB130; // type:func
-// src: BEHAVIOUR action 2 (D_006FFED0[2]): runs its reach or grab step while it has a target
+// src: BEHAVIOUR action 2 (gSeveredArmsActions[2]): runs its reach or grab step while it has a target
 SeveredArms_RunAttackAction = 0x006CB1B0; // type:func
 // src: BEHAVIOUR function: The severed arms' step of reaching out: runs the current phase. (C name func_006BB400; table 23B240[2]; src/both_games/game/enemies/severed_arms/severed_arms.c:97)
 SeveredArms_ReachOutStep = 0x006CB1F0; // type:func
@@ -3088,13 +3088,16 @@ SeveredArms_PlayHoldEntry = 0x006CB580; // type:func
 SeveredArms_HoldVictim = 0x006CB650; // type:func
 // src: BEHAVIOUR function: The severed arms' hurt action: marks them as hit and runs the current step. (C name func_006BB970; table 6FFED0[3]; src/both_games/game/enemies/severed_arms/severed_arms.c:188)
 SeveredArms_Hurt = 0x006CB7B0; // type:func
-SeveredArms_RunStep = 0x006CB8E0; // type:func guess
-// src: BEHAVIOUR function: The severed arms' reset action: runs the current step. (C name func_006BBAD0; table 6FFED0[5]; src/both_games/game/enemies/severed_arms/severed_arms.c:227)
-SeveredArms_Reset = 0x006CB910; // type:func
+// src: BEHAVIOUR action 4 (dead): runs its current step
+SeveredArms_RunDeadAction = 0x006CB8E0; // type:func
+// src: BEHAVIOUR action 5 (put away): runs its current step
+SeveredArms_RunPutAwayAction = 0x006CB910; // type:func
 SeveredArms_StartAction = 0x006CB9A0; // type:func guess
 SeveredArms_TakeHit = 0x006CBAC0; // type:func guess
-enter_action_3_and_test_part = 0x006CBE00; // type:func
-enter_action_four = 0x006CBE20; // type:func
+// src: BEHAVIOUR puts the arms in action 3 (hurt) after a hit
+SeveredArms_StartHurtAction = 0x006CBE00; // type:func
+// src: BEHAVIOUR puts the arms in action 4 (dead), step 0
+SeveredArms_StartDeadAction = 0x006CBE20; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name, in the house style
 Actors_UpdatePushing = 0x006CBE40; // type:func
 resolve_body_overlap = 0x006CBFB0; // type:func
@@ -3154,10 +3157,10 @@ Zone_PlaceActorAtSide = 0x006D65E0; // type:func
 Actor_PlaceFromRoomData = 0x006D67A0; // type:func
 // src: BEHAVIOUR type 60's entry in the update table: keeps its old pose and runs its action
 Enemy60_Update = 0x006D6870; // type:func
-// src: BEHAVIOUR function: Unidentified enemy type 60's first action: runs the current step. (C name func_006CC9C0; table 708460[1]; src/both_games/game/enemies/type_60/enemy60.c:94)
-Enemy60_Move = 0x006D6A70; // type:func
-// src: BEHAVIOUR runs the step of type 60's main action
-Enemy60_RunMainAction = 0x006D6CD0; // type:func
+// src: BEHAVIOUR action 1 (wait) of enemy type 60: runs its current step
+Enemy60_RunWaitAction = 0x006D6A70; // type:func
+// src: BEHAVIOUR action 5 (hidden) of enemy type 60: runs its current step
+Enemy60_RunHiddenAction = 0x006D6CD0; // type:func
 // src: BEHAVIOUR function: Starts an action and step of unidentified enemy type 60, sets its wait and tells the other players. (C name func_006CCC10; called by func_006CC9E0, func_006CCA40; src/both_games/game/enemies
 Enemy60_StartAction = 0x006D6D20; // type:func
 // src: BEHAVIOUR function: Reads the step number of unidentified enemy type 60 and does nothing with it. (C name func_006CCC60; called by func_006CCC80; src/file1_only/game/enemies/enemy60.c:71)
@@ -3285,8 +3288,8 @@ D_006D5A30 = 0x00717A50;
 D_006D5A50 = 0x00717A70;
 D_006D5A60 = 0x00717A80;
 D_006D5A80 = 0x00717AA0;
-D_006D5B70 = 0x00717C70;
-D_006D5B90 = 0x00717C90;
+gRustedRodsActions = 0x00717C70;
+gRustedRodsDropDistances = 0x00717C90;
 D_006D5C00 = 0x00717D00;
 D_006D5F20 = 0x00717E20;
 gHitDefsThird = 0x00717F20;
@@ -3360,19 +3363,19 @@ D_006D9A60 = 0x0071BA30;
 D_006D9A78 = 0x0071BA48;
 D_006DA8A0 = 0x0071C570;
 D_006DA968 = 0x0071C628;
-D_006DACD0 = 0x0071CB10;
-D_006DAD08 = 0x0071CB48;
-D_006DAD50 = 0x0071CB90;
-D_006DAD60 = 0x0071CBA0;
-D_006DAD70 = 0x0071CBB0;
-D_006DAD80 = 0x0071CBC0;
-D_006DAD90 = 0x0071CBD0;
-D_006DADA0 = 0x0071CBE0;
-D_006DADB0 = 0x0071CBF0;
-D_006DADC0 = 0x0071CC00;
-D_006DADD0 = 0x0071CC10;
-D_006DADE0 = 0x0071CC20;
-D_006DADF0 = 0x0071CC30;
+gEnemy30MoveSteps = 0x0071CB10;
+gEnemy30HurtSteps = 0x0071CB48;
+gEnemy30JumpInStep = 0x0071CB90;
+gEnemy30ChaseOffset = 0x0071CBA0;
+gEnemy30LeapDistances = 0x0071CBB0;
+gEnemy30LeapHeights = 0x0071CBC0;
+gEnemy30LeapStartOffset = 0x0071CBD0;
+gEnemy30LetGoStep = 0x0071CBE0;
+gEnemy30LetGoOffset = 0x0071CBF0;
+gEnemy30JumpStep = 0x0071CC00;
+gEnemy30FallBackStep = 0x0071CC10;
+gEnemy30LieOffsetFar = 0x0071CC20;
+gEnemy30LieOffsetNear = 0x0071CC30;
 D_006DB1C0 = 0x0071CFE0;
 D_006DB4FF = 0x0071D24F;
 D_006DB500 = 0x0071D250;
@@ -3563,7 +3566,7 @@ D_006F7740 = 0x007376B0;
 D_006F7840 = 0x007377B0;
 D_006F79E0 = 0x00737950;
 D_006FB4A0 = 0x0073C1E0;
-D_006FB560 = 0x0073C2A0;
+gEnemy60HitShape = 0x0073C2A0;
 D_006FB870 = 0x0073C950;
 jtbl_006FB890 = 0x0073C970;
 jtbl_006FB8B0 = 0x0073C990;
@@ -3616,9 +3619,9 @@ D_006FFB40 = 0x00740950;
 gFilesBackgroundTints = 0x00740A10;
 D_006FFC30 = 0x00740A40;
 D_006FFEB0 = 0x00740CA0;
-D_006FFED0 = 0x00740CD0;
-D_006FFEE8 = 0x00740CE8;
-jtbl_006FFFB8 = 0x00740DB8;
+gSeveredArmsActions = 0x00740CD0;
+gSeveredArmsKnockbacks = 0x00740CE8;
+gSeveredArmsReachPieces = 0x00740DB8;
 // src: BEHAVIOUR indexed by enemy kind in the online branch of the weight function
 gEnemyWeightsOnline = 0x00740DF0;
 // src: BEHAVIOUR indexed by enemy kind in the offline branch of the weight function
@@ -3630,7 +3633,7 @@ D_00707D74 = 0x0074CAF4;
 D_00707D78 = 0x0074CAF8;
 D_00707E90 = 0x0074CC10;
 D_00707EBE = 0x0074CC3E;
-D_00708460 = 0x0074CCB0;
+gEnemy60Actions = 0x0074CCB0;
 // src: BEHAVIOUR by character kind, the room-script thread that player runs (Script_StartPlayerThreads, Script_RunForAllPlayers) (read-names)
 gPlayerScriptThreads = 0x0074CCC8;
 gScriptOpHandlersPerPlayer = 0x0074CCE0;
@@ -4404,8 +4407,8 @@ SeveredArms_StartIdlePhase = 0x006CAFB0; // type:func
 SeveredArms_StartWaitPhase = 0x006CB120; // type:func
 // src: BEHAVIOUR function: Hides the severed arms. (C name func_006BBAC0; table 23B240[5]; src/both_games/game/enemies/severed_arms/severed_arms.c:221)
 SeveredArms_HideStep = 0x006CB900; // type:func
-// src: BEHAVIOUR function: Hides the severed arms and puts them back into their waiting action. (C name func_006BBAF0; table 23B240[6] 23B240[7]; src/both_games/game/enemies/severed_arms/severed_arms.c:232)
-SeveredArms_ResetStep = 0x006CB930; // type:func
+// src: BEHAVIOUR action 5, step 0: hides the arms, then sends them to waiting
+SeveredArms_PutAwayStep = 0x006CB930; // type:func
 // src: BEHAVIOUR function: Unidentified enemy type 60 waits and then goes on to its next action. (C name func_006CC9E0; table 23B390[0]; src/both_games/game/enemies/type_60/enemy60.c:99)
 Enemy60_CountDownStep = 0x006D6A90; // type:func
 // src: BEHAVIOUR function: Hides unidentified enemy type 60 and takes it out of play. (C name func_006CCBE0; table 23B390[2] 23B390[3]; src/both_games/game/enemies/type_60/enemy60.c:111)
@@ -4429,12 +4432,12 @@ D_0023AE20 = 0x00249DE0;
 D_0023B020 = 0x0024A018;
 D_0023B050 = 0x0024A028;
 D_0023B068 = 0x0024A040;
-D_0023B270 = 0x0024A270;
-D_0023B278 = 0x0024A278;
-D_0023B254 = 0x0024A254;
-D_0023B258 = 0x0024A258;
-D_0023B390 = 0x0024A328;
-D_0023B398 = 0x0024A330;
+gSeveredArmsIdlePieces = 0x0024A270;
+gSeveredArmsWaitPieces = 0x0024A278;
+gSeveredArmsDeadSteps = 0x0024A254;
+gSeveredArmsPutAwaySteps = 0x0024A258;
+gEnemy60WaitSteps = 0x0024A328;
+gEnemy60HiddenSteps = 0x0024A330;
 // Added by hand: File 2 functions with the same code as these File 1 functions, which twins.py did not match
 // (found by compiling the shared C for File 2 and comparing it with the original words). Keep this block if the list is generated again.
 Job_DigitsMatchCode = 0x006DFCE0; // type:func
@@ -4535,8 +4538,8 @@ Enemy30_Die = 0x005E2F60; // type:func
 Crow_StartHurt = 0x005B9EF0; // type:func
 // src: BEHAVIOUR Starts the motion of a licker that has just been set up: lying down in action 4 (0x2C in step 3, else 0x30), else motion 0.
 Licker_StartFirstMotion = 0x005FEF60; // type:func
-D_006DACF8 = 0x0071CB38;
-D_006DAD20 = 0x0071CB60;
+gEnemy30AttackSteps = 0x0071CB38;
+gEnemy30DownSteps = 0x0071CB60;
 D_006F78C0 = 0x00737830;
 // src: BEHAVIOUR function: The zombie binds its attacker as target and plays its flinch motion. (C name func_0066D890; table 6E4AF0[0]; src/both_games/game/enemies/zombie/zombie_2.c:496)
 Zombie_Flinch = 0x0067C440; // type:func
@@ -4589,7 +4592,7 @@ D_004747C0 = 0x00479720;
 D_0023ACCC = 0x00249D00;
 D_0023ACD0 = 0x00249D04;
 D_003065A8 = 0x003137B8;
-D_0023B250 = 0x0024A250;
+gSeveredArmsHurtSteps = 0x0024A250;
 D_0023B070 = 0x0024A048;
 D_006FC280 = 0x0073CD50;
 D_006FC290 = 0x0073CD60;
@@ -4676,7 +4679,7 @@ create_three_model_works = 0x00554330; // type:func guess
 init_model_bound_effect = 0x00554590; // type:func guess
 scroll_room_work_effect = 0x00559500; // type:func guess
 // src: BEHAVIOUR Sets up a rod spawned from another thing: it is shown with the shared motion setup, or hidden, turned to its own angles, given random variant numbers and the parent's flags.
-RustedRods_SetUpFromParent = 0x00562A40; // type:func guess
+RustedRods_SetUp = 0x00562A40; // type:func guess
 // src: BEHAVIOUR a thrown fragment that spins, shrinks and ends on a hit (effect_scattered_fragment_and_owner_joint.c)
 Effect_UpdateScatteredFragment = 0x005635C0; // type:func
 // src: BEHAVIOUR position, health and two bytes with event 0x4D; also clears byte 0x39 for type 1 with byte 0x46 == 1
@@ -4773,7 +4776,7 @@ Msg_MarkPlayerAcknowledged = 0x005C54F0; // type:func guess
 remove_bank_item = 0x005CA3C0; // type:func guess
 // src: BEHAVIOUR File 2 copy of Dog_RunDownAction
 Dog_RunDownActionF2 = 0x005DCFB0; // type:func
-seed_actor_variant = 0x005E3B60; // type:func guess
+Enemy30_PickActionDetail = 0x005E3B60; // type:func guess
 // src: BEHAVIOUR step 11 of the move table: glides to the pose another machine sent
 AlphaHunter_GlideToSentPose = 0x005EB7E0; // type:func
 // src: BEHAVIOUR Action 4, step 8. Fades the dead licker out over one second, then marks its enemy set as hidden, tells the others and goes to action 5, step 1.
@@ -4805,8 +4808,8 @@ Dog_Update = 0x005DABA0; // type:func
 Dog_MoveByMotionStep = 0x005DEAF0; // type:func
 // src: BEHAVIOUR sets type 30 up: hidden in action 5 unless its record has a saved action
 Enemy30_Init = 0x005E1180; // type:func
-tick_offset_start = 0x005E2FC0; // type:func guess
-update_swinging_turn = 0x005E4060; // type:func guess
+Enemy30_LieDown = 0x005E2FC0; // type:func guess
+Enemy30_SwingTurn = 0x005E4060; // type:func guess
 // src: BEHAVIOUR step 3 of the hidden table: waits for the event flag in params[5]
 AlphaHunter_WaitForEventFlag = 0x005EE180; // type:func
 // src: BEHAVIOUR casts a segment ahead at a yaw offset and reports a wall hit
@@ -5861,9 +5864,9 @@ Npc_NewFromModel = 0x006626F0; // type:func
 D_006E2480 = 0x00724130;
 GammaHunter_GrabAttackStep = 0x00580360; // type:func
 GammaHunter_GrabAttackOtherStep = 0x00580710; // type:func
-// src: BEHAVIOUR action 1 (D_006FFED0[1]): keeps track of players and runs its waiting steps
+// src: BEHAVIOUR action 1 (gSeveredArmsActions[1]): keeps track of players and runs its waiting steps
 SeveredArms_RunWaitAction = 0x006CAF10; // type:func
-D_0023B240 = 0x0024A240;
+gSeveredArmsWaitSteps = 0x0024A240;
 // src: BEHAVIOUR plays its reaching motion until it touches someone, whom it grabs; gives up when the target stays away
 SeveredArms_ReachUntilTouch = 0x006CB2D0; // type:func
 MsgPlay_End = 0x005C14D0; // type:func
@@ -5965,7 +5968,7 @@ D_0023BEFC = 0x0024B154;
 D_0023BF00 = 0x0024B158;
 D_0023BF04 = 0x0024B15C;
 D_0023BF08 = 0x0024B160;
-D_006DC770 = 0x0071E300;
+gInterestBonusByMotion = 0x0071E300;
 D_0071A060 = 0x00760660;
 GMutant_Init = 0x00667560; // type:func
 Zombie_WalkRouteTurnTimer = 0x00675A60; // type:func

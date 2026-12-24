@@ -38,7 +38,6 @@ acquire_or_replace_single_inventory_item
 activate_delayed_item_at_zero
 activate_lobby_avatar_slot
 activate_single_local_peer_zero
-actor_6d75d0_variant_callback_original
 actor_action_one_ce2_f80_transition
 actor_action_one_states21_22_motion
 actor_action_one_states45_5c_consume
@@ -630,7 +629,6 @@ disabled_positioned_debug_text_sink
 discard_text_read
 disconnect_from_network
 disp_keybase2
-dispatch_actor_60bd20_primary_one_target
 dispatch_actor_action_unless_paused
 dispatch_alt_task_with_status
 dispatch_auto_room_flow
@@ -889,8 +887,6 @@ enqueue_file_icon_packet
 enqueue_outgoing_net_message
 enqueue_single_local_actor_transform
 enqueue_sound_bank_load
-enter_action_3_and_test_part
-enter_action_four
 enter_actor_action_one_step_e1
 enter_auto_frontend_mode13
 enter_lobby_levels
@@ -1622,7 +1618,6 @@ pick_lowest_priority_room_item
 pick_motion_file_kind
 pick_partner_item_for_request
 pick_random_available_motion
-pick_random_step
 pick_related_actor
 pick_related_actor_in_slots
 plAMOCreateClayFromImage
@@ -2378,11 +2373,9 @@ scroll_room_work_effect
 search_neighbor_room_costs
 search_room_route
 seed_actor_cdd_and_edge_timer
-seed_actor_variant
 seed_random_numbers
 seed_record_route_work_timer
 select_action_4_by_hp_or_knockdown
-select_action_4_step_by_hp
 select_actor_room_route
 select_actor_texture_list
 select_avatar_half_turn
@@ -2869,14 +2862,10 @@ texset_deref_with_flags
 texset_find_by_key
 texset_find_free_slot
 texset_free_contained_handles
-tick_actor_60bd20_primary_effect
-tick_actor_60bd20_primary_four_effect
-tick_chase_turn
 tick_collection_cursor_blink_countdown
 tick_delayed_effect_spawner
 tick_effect_fade_after_delay
 tick_enemy_wait_step
-tick_fade_timer
 tick_falling_pose_work
 tick_follow_effect
 tick_four_alphanumeric_code_menu
@@ -2884,14 +2873,11 @@ tick_four_decimal_digit_code_menu
 tick_item_action_nine_task
 tick_message64_then_flag60
 tick_minute_flag
-tick_offset_start
 tick_position_sounds
 tick_prompt_with_flag64_completion
 tick_record_selected_transition_channel
 tick_rising_pose_work
-tick_roam
 tick_selected_player_request8_message
-tick_shrink_timer
 tick_spin_in_place
 tick_surface_mark
 tick_sync_counter
@@ -2961,7 +2947,6 @@ update_ramp_follow_effect
 update_room_scenario_icon
 update_saved_target_band
 update_special_item_list_page
-update_swinging_turn
 update_three_digit_menu_glyphs
 update_unread_marker
 update_viewer_character

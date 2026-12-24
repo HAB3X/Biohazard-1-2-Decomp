@@ -61,7 +61,7 @@ void Enemy30_Update(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     t->unkC29 = t->posture; /* remember its posture (not known yet what for) */
-    D_006DACB0[t->act[0]](t); /* run its current action (the table is in step_tables_f1.c) */
+    gEnemy30Actions[t->act[0]](t); /* run its current action (the table is in step_tables_f1.c) */
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t); /* let the animation move it */
     }
@@ -79,7 +79,7 @@ void Enemy30_Update(Thing *t) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void seed_actor_variant(Thing *t) {
+void Enemy30_PickActionDetail(Thing *t) {
     if (t->act[0] == 1) {
         switch (t->act[1]) {
         case 6:

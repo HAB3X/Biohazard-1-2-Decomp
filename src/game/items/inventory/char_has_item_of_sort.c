@@ -1,4 +1,4 @@
-/* BOTH GAMES | game > items > inventory > char_has_item_matching_selector.c */
+/* BOTH GAMES | game > items > inventory > char_has_item_of_sort.c */
 /* Items: does a character carry an item of a given sort?
 
    Games: Both games.
@@ -13,7 +13,7 @@
 #include "effect.h"
 #include "options.h"
 #include "thing.h"
-#include "char_has_item_matching_selector_decls.h"
+#include "char_has_item_of_sort_decls.h"
 #include "enums/character.h"
 
 

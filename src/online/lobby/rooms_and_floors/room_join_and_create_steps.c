@@ -1,6 +1,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > room_join_and_create_steps.c */
-/* NETWK.BIN: the steps for joining and making a room: the area choice, the room status checks and the leave
-   question. */
+/* The online lobby's steps for going into a plaza, searching for a room, making one and joining one: the plaza menu,
+   the room search screen, the character choice, typing the room's password, and the checks that the chosen room is
+   still open and fits this disc. Each is a step function run once a frame by the front end (NetFrontWork,
+   netwk_front.h: the screen in byte 1, then the step counters step, step2, step3 and step4). When something goes wrong,
+   the leave steps at the end show the error and leave.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -12,6 +17,7 @@
 #include "room_join_and_create_steps_decls.h"
 #include "netwk_arealist.h"
 #include "arealist_decls.h"
+#include "ctrl_bits.h"
 
 static void RoomSearch_UpdateRanges(void);
 
@@ -89,6 +95,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
     w->unk456 = 1;
     switch (w->step) {
     case 0:
+        /* Step 0: open the menu and wait for it to be ready. */
         w->unk456 = 0;
         switch (w->step2) {
         case 0:
@@ -103,6 +110,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
             w->unkFA6 = 0;
             break;
         case 1:
+            /* Step 1: with the chat line open, confirm takes the menu choice. */
             if (--w->countdown < 0) {
                 w->step++;
                 w->step2 = 0;
@@ -114,7 +122,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         if (run_chat_line() == 0) {
             w->unk962 = 1;
             if (open_chat_line_on_key() == 0 && cursor_nav_byte(&((NetListedView *)w)->choice, 2, 3) == 0
-                && input_pressed(0x20) != 0) {
+                && input_pressed(CTRL_CONFIRM) != 0) {
                 w->step = 2;
                 w->step2 = 0;
                 w->unk962 = 0;
@@ -123,6 +131,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: the choice: the lobby list (asked for from the server), the second screen, or screen 10. */
         switch (((NetListedView *)w)->choice) {
         case 0:
             w->step++;
@@ -143,15 +152,18 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 4:
+        /* Step 4: show the lobby list. */
         w->step++;
         clear_overlay_callback_pool();
         LobbyList_Show(w);
         w->unkFA6 = 1;
         /* fallthrough */
     case 5:
+        /* Step 5: move over the lobbies; confirm enters the one picked, cancel asks for the plaza list again (step
+           9). */
         w->unk962 = 1;
         if (Menu_MoveListCursor(&w->unk446[0], &w->unk446[1], (u8)gLobbyCount[0], 7, 0) == 0) {
-            if (input_pressed(0x20) != 0) {
+            if (input_pressed(CTRL_CONFIRM) != 0) {
                 w->unk962 = 0;
                 w->step++;
                 w->step2 = 0;
@@ -161,7 +173,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
                 cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), handle_lobby_enter_answer);
                 request_bank12_sound_by_event(1);
                 w->unkFA6 = 0;
-            } else if (input_pressed(0x10) != 0) {
+            } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
                 w->step = 9;
                 w->step2 = 0;
                 w->unk962 = 0;
@@ -171,6 +183,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         }
         break;
     case 7:
+        /* Step 7: ask for the lobby list again. */
         w->step++;
         start_request_timeout();
         w->awaitedRequest = 7;
@@ -263,22 +276,24 @@ void select_room_status_route(NetFrontWork *w) {
 
     switch (w->step2) {
     case 0:
+        /* Step 0: pick a plaza; confirm takes it, cancel goes back. */
         w->unk962 = 1;
         if (Menu_MoveListCursor(&w->unk444, &w->unk445, D_0062DCC2[0], 5, BY_GAME(0, 2)) != 0) {
             break;
         }
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(CTRL_CONFIRM) != 0) {
             w->step2++;
             request_bank12_sound_by_event(1);
 #ifdef VERSION_F2
             w->unk962 = 0;
 #endif
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
             request_bank12_sound_by_event(2);
             switch_front_subscreen((s8 *)w, 0);
         }
         break;
     case 1:
+        /* Step 1: by the plaza's state: 3 to the joining steps, 1 to the room search, any other a message. */
         row = (s8)(w->unk444 + w->unk445);
         switch (PlazaInfo[row].status) {
         case 3:
@@ -323,6 +338,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: the room name starts as the plaza's when none is typed; put the cursor on a field it can stand on. */
         w->step3++;
         if (*(u8 *)gNetAreaList == 0) {
             strcpy((char *)D_005FFF52, (char *)PlazaInfo[gLobbyFloor[0] - 1].name);
@@ -335,7 +351,9 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
         w->unk8D0[BY_GAME(7, 8)] = RoomSearch_SettleCursor(w->unk8D0[BY_GAME(7, 8)], 0);
         break;
     case 1:
-        if (input_pressed(0x20) != 0) {
+        /* Step 1: confirm on the name, the password or the search button goes on; cancel goes back; the directions move
+           over the fields and the area lists. */
+        if (input_pressed(CTRL_CONFIRM) != 0) {
             switch ((s8)w->unk8D0[BY_GAME(7, 8)]) {
             case 0:
             case 1:
@@ -345,7 +363,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
                 request_bank12_sound_by_event(1);
                 break;
             }
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
             request_bank12_sound_by_event(2);
             switch_front_subscreen((s8 *)w, 3);
         } else {
@@ -373,6 +391,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: wait for the button to go back to the fields. */
         if (input_pressed(0x210) != 0) {
             w->step3 = 1;
             w->step4 = 0;
@@ -390,12 +409,14 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
 void RoomSearch_EditText(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
+        /* Step 0: wait, then open the keyboard. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
         }
         break;
     case 1:
+        /* Step 1: the field under the cursor: the name, the password, or the search button. */
         switch (*(s8 *)&w->unk8D0[BY_GAME(7, 8)]) {
         case 0:
             w->step3++;
@@ -458,6 +479,7 @@ void Room_Make(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: send our short record (NetMiniData) to the server. */
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xD;
@@ -472,6 +494,8 @@ void Room_Make(NetFrontWork *w) {
         PersonalData_RequestSendF2(d, sizeof(NetMiniData), handle_short_record_send_answer);
         break;
     case 2:
+        /* Step 2: set the room's settings: played from the hard disk (0x20000) or the disc (0x10000), and the
+           scenario. */
         start_request_timeout();
         w->awaitedRequest = 0xE;
         attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
@@ -480,6 +504,7 @@ void Room_Make(NetFrontWork *w) {
         w->step3 = 3;
         break;
     case 4:
+        /* Step 4: make the room from the entry screen's name, password and choices. */
         w->step3 = 5;
         start_request_timeout();
         w->awaitedRequest = 0xC;
@@ -491,9 +516,11 @@ void Room_Make(NetFrontWork *w) {
         create_slot_sm_arm(&make, RoomMake_OnRoomMadeAnswer);
         break;
     case 6:
+        /* Step 6: enter the room screen. */
         Room_EnterScreen();
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
     case 5:
         wait_request_or_leave();
@@ -514,6 +541,7 @@ void Room_Make(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: send our short record (NetMiniData) to the server. */
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xC;
@@ -528,6 +556,7 @@ void Room_Make(NetFrontWork *w) {
         cnLBS_Send_UserMiniData(d, sizeof(NetMiniData), handle_short_record_send_answer);
         break;
     case 2:
+        /* Step 2: make the room from the entry screen's name, password and choices. */
         w->step3 = 3;
         start_request_timeout();
         w->awaitedRequest = 0xB;
@@ -539,6 +568,8 @@ void Room_Make(NetFrontWork *w) {
         create_slot_sm_arm(&make, RoomSettings_OnResult);
         break;
     case 4:
+        /* Step 4: set the room's settings: played from the hard disk (0x20000) or the disc (0x10000), and the
+           scenario. */
         start_request_timeout();
         w->awaitedRequest = 0xD;
         attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
@@ -547,9 +578,11 @@ void Room_Make(NetFrontWork *w) {
         w->step3 = 5;
         break;
     case 6:
+        /* Step 6: enter the room screen. */
         Room_EnterScreen();
         break;
     case 1:
+        /* Odd steps: wait for the server's answer. */
     case 3:
     case 5:
         wait_request_or_leave();
@@ -669,6 +702,7 @@ void dispatch_room_join_frontend_seven_phases(s8 *w) {
         Room_Enter();
         break;
     case 4:
+        /* Step 4: a message (0x89). */
         w[BY_GAME(0x94C, 0x974)] = 4;
         show_lobby_message(0x89);
         break;
@@ -680,6 +714,7 @@ void dispatch_room_join_frontend_seven_phases(s8 *w) {
         break;
 #ifdef VERSION_F2
     case 7:
+        /* Steps 7 and 8 (File 2): two more messages. */
         w[0x974] = 4;
         show_lobby_message(0xB8);
         break;
@@ -708,6 +743,7 @@ void ChosenRoom_Open(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: build the character choices; keep the plaza's name and rule. */
         CharChoice_Build((u8 *)w);
         w->step3++;
         w->unk94E = 0;
@@ -719,6 +755,7 @@ void ChosenRoom_Open(NetFrontWork *w) {
         create_predefined_modal_text_callback(0x76);
         break;
     case 1:
+        /* Step 1: ask the server for the room's rules. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -731,6 +768,7 @@ void ChosenRoom_Open(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 3:
+        /* Step 3: ask for the room's members. */
         w->step3++;
         snapshot_area_data_block(cnLbc_CheckInFloorOrder(2), &list);
         *(u8 *)gNetAreaList = list.data[0];
@@ -755,6 +793,7 @@ void ChosenRoom_Open(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 5:
+        /* Step 5: read each of the four members' names and records. */
         w->step2++;
         w->step3 = 0;
         memset(((NetListedView *)w)->rec, 0, sizeof(((NetListedView *)w)->rec));
@@ -782,6 +821,7 @@ s32 guard_selected_room_status(void);
 void CharChoice_Run(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
+        /* Step 0: build the page (File 2 skips it when every character is taken). */
         w->step3++;
         w->step4 = 1;
         w->unk428 = 0;
@@ -795,11 +835,13 @@ void CharChoice_Run(NetFrontWork *w) {
         }
         break;
     case 1:
+        /* Step 1: cancel goes back to the room list; the page buttons switch the tab; the side button opens the
+           details; confirm takes the character. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
         } else if (cursor_nav_byte((s8 *)&w->unk8D0[9], 1, 2) == 0) {
-            if (input_pressed(0x10) != 0) {
+            if (input_pressed(CTRL_MENU_CANCEL) != 0) {
                 w->step = 1;
                 w->step2 = 0;
                 w->step3 = 0;
@@ -808,7 +850,7 @@ void CharChoice_Run(NetFrontWork *w) {
                 w->unk445 = 0;
                 w->unk94C = 1;
                 alloc_room_browser_rows();
-            } else if (input_pressed(0x800) != 0 || input_pressed(0x400) != 0) {
+            } else if (input_pressed(CTRL_MENU_PREV_PAGE) != 0 || input_pressed(CTRL_MENU_NEXT_PAGE) != 0) {
                 w->step4 ^= 1;
                 spawn_room_entry_widgets(w->step4);
             } else if (input_pressed(0x200) != 0) {
@@ -825,7 +867,7 @@ void CharChoice_Run(NetFrontWork *w) {
                 } else {
                     CharChoice_MoveCursorF2(w);
                 }
-            } else if (input_pressed(0x20) != 0) {
+            } else if (input_pressed(CTRL_CONFIRM) != 0) {
                 w->step2++;
                 w->step3 = 0;
                 w->step4 = 0;
@@ -834,6 +876,7 @@ void CharChoice_Run(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: the details page, until cancel or the side button. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -855,6 +898,7 @@ void CharChoice_Run(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: build the page. */
         w->step3++;
         w->step4 = 1;
         w->unk428 = 0;
@@ -863,11 +907,13 @@ void CharChoice_Run(NetFrontWork *w) {
         CharChoice_MoveCursor(w, w->unk4);
         break;
     case 1:
+        /* Step 1: cancel goes back to the room list; the page buttons switch the tab; the side button opens the
+           details; confirm takes the character. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
         } else if (cursor_nav_byte((s8 *)&w->unk8D0[BY_GAME(8, 9)], 1, 2) == 0) {
-            if (input_pressed(0x10) != 0) {
+            if (input_pressed(CTRL_MENU_CANCEL) != 0) {
                 w->step = 1;
                 w->step2 = 0;
                 w->step3 = 0;
@@ -876,7 +922,7 @@ void CharChoice_Run(NetFrontWork *w) {
                 w->unk445 = 0;
                 w->unk94C = 1;
                 alloc_room_browser_rows();
-            } else if (input_pressed(0xC00) != 0) {
+            } else if (input_pressed(CTRL_MENU_NEXT_PAGE | CTRL_MENU_PREV_PAGE) != 0) {
                 w->step4 ^= 1;
                 spawn_room_entry_widgets(w->step4);
             } else if (input_pressed(0x200) != 0) {
@@ -894,7 +940,7 @@ void CharChoice_Run(NetFrontWork *w) {
                 } else {
                     CharChoice_MoveCursor(w, prev);
                 }
-            } else if (input_pressed(0x20) != 0) {
+            } else if (input_pressed(CTRL_CONFIRM) != 0) {
                 w->step2++;
                 w->step3 = 0;
                 w->step4 = 0;
@@ -903,6 +949,7 @@ void CharChoice_Run(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: the details page, until cancel or the side button. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -915,7 +962,8 @@ void CharChoice_Run(NetFrontWork *w) {
 }
 #endif
 
-/* the id table gNpcIdRecords ends with id 999; ids there are stored minus 1
+/* Finds an NPC's id in gNpcIdRecords (the table ends with id 999) and answers its entry's byte (the ids there are kept
+   one less).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 lookup_id_to_byte(s32 id) {
@@ -953,6 +1001,7 @@ s32 wrap_index_mod(u8 *o, s32 i) {
 void RoomJoin_EnterText(NetFrontWork *w) {
     s32 row;
 
+    /* The room closed meanwhile: the leave steps. */
     if (guard_selected_room_status() != 0) {
         w->step2 = 4;
         w->step3 = 0;
@@ -960,6 +1009,7 @@ void RoomJoin_EnterText(NetFrontWork *w) {
     }
     switch (w->step3) {
     case 0:
+        /* Step 0: a room without a password goes straight on (step 9); else show the password page. */
         row = cnLbc_CheckInFloorOrder(2) - 1;
         if (D_0062960F[row].unk0 == 0) {
             w->step3 = 9;
@@ -970,6 +1020,7 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         create_overlay_layout_lists(5);
         return;
     case 1:
+        /* Step 1: open the keyboard for up to 8 letters. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -979,6 +1030,7 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         }
         break;
     case 2:
+        /* Step 2: type; the keyboard's answer closes it. */
         switch ((s8)SoftKeyboard_move(D_005FFF42, gNetPad.unk0, gNetPad.unk8 | gNetPad.unk10)) {
         case 0:
             break;
@@ -1005,6 +1057,7 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         }
         break;
     case 4:
+        /* Steps 3-5: build the two-choice question and wait. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -1019,18 +1072,20 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         }
         break;
     case 6:
+        /* Step 6: pick one; confirm takes it, cancel moves to the second. */
         if (cursor_nav_byte(&w->unk43C, 1, 3) == 0) {
-            if (input_pressed(0x20) != 0) {
+            if (input_pressed(CTRL_CONFIRM) != 0) {
                 w->step3++;
                 request_bank12_sound_by_event(1);
                 w->countdown = 8;
-            } else if (input_pressed(0x10) != 0 && w->unk43C == 0) {
+            } else if (input_pressed(CTRL_MENU_CANCEL) != 0 && w->unk43C == 0) {
                 request_bank12_sound_by_event(2);
                 w->unk43C = 1;
             }
         }
         break;
     case 7:
+        /* Step 7: the first choice enters the room (step 9), the second goes back to the scenario list (step 8). */
         w->countdown--;
         if (w->countdown < 0) {
             w->unk443 = 1;
@@ -1073,6 +1128,7 @@ void Room_Enter(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: send our short record. */
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xD;
@@ -1090,6 +1146,7 @@ void Room_Enter(u8 *b) {
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: ask to enter the room, with the password typed. */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x11;
@@ -1103,6 +1160,7 @@ void Room_Enter(u8 *b) {
         wait_request_or_leave();
         break;
     case 4:
+        /* Step 4: the answer: in, or refused (then ask to leave). */
         if (guard_selected_room_status() != 0) {
             w->step2 = 3;
             w->step3 = 8;
@@ -1159,6 +1217,7 @@ void Room_Enter(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: send our short record. */
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xC;
@@ -1175,6 +1234,7 @@ void Room_Enter(u8 *b) {
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: ask to enter the room, with the password typed. */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x10;
@@ -1187,6 +1247,7 @@ void Room_Enter(u8 *b) {
         wait_request_or_leave();
         break;
     case 4:
+        /* Step 4: the answer: in, or refused (then ask to leave). */
         w->unk974--;
         if (w->unk979 == 0) {
             Room_EnterScreen();
@@ -1207,9 +1268,8 @@ void Room_Enter(u8 *b) {
 #endif
 
 #ifdef VERSION_F2
-/* Checks that the chosen room is still open and, in File 1, that its scenario file is the one this disc uses;
-   otherwise it shows a message and goes back to the list. File 2 only checks that the room is open. */
-/* File 2 goes straight on: its rooms are not tied to a scenario file.
+/* File 2's check of the chosen room before it is entered: when the room is no longer open, the leave steps (step2 4);
+   else the next step. File 2's rooms are not tied to a scenario file.
    Games: File 2 only.
    Versions: Japanese. */
 void check_room_scenario_matches(NetFrontWork *w) {
@@ -1258,7 +1318,7 @@ void check_room_scenario_matches(NetFrontWork *w) {
         }
         break;
     case 3:
-        if (input_pressed(0x30) != 0) {
+        if (input_pressed(CTRL_CONFIRM | CTRL_MENU_CANCEL) != 0) {
             w->step = 1;
             w->step2 = 0;
             w->step3 = 0;
@@ -1282,6 +1342,8 @@ void check_room_mode_compat(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: a room played from the disc (0x10000) or the hard disk (0x20000), against how this console plays
+           (D_003065A1 2: from the hard disk): carry on, ask to switch, or refuse. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -1320,9 +1382,11 @@ void check_room_mode_compat(NetFrontWork *w) {
         }
         break;
     case 1:
+        /* Step 1: ask to switch. */
         confirm_resident_mode_switch(w, 1);
         break;
     case 2:
+        /* Step 2: refuse, with a message. */
         switch (w->step4) {
         case 0:
             create_predefined_modal_text_callback(-0x5F);
@@ -1336,7 +1400,7 @@ void check_room_mode_compat(NetFrontWork *w) {
             }
             break;
         case 2:
-            if (input_pressed(0x30) != 0) {
+            if (input_pressed(CTRL_CONFIRM | CTRL_MENU_CANCEL) != 0) {
                 w->step = 1;
                 w->step2 = 0;
                 w->step3 = 0;
@@ -1466,7 +1530,7 @@ void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
         break;
     case 6:
         w->countdown--;
-        if (input_pressed(0x30) != 0 || w->countdown < 0) {
+        if (input_pressed(CTRL_CONFIRM | CTRL_MENU_CANCEL) != 0 || w->countdown < 0) {
             w->step = 1;
             w->step2 = 0;
             w->step3 = 0;
@@ -1578,7 +1642,7 @@ void acknowledge_room_error(NetFrontWork *w) {
         }
         break;
     case 1:
-        if (input_pressed(0x30) != 0) {
+        if (input_pressed(CTRL_CONFIRM | CTRL_MENU_CANCEL) != 0) {
             switch (w->unk94C) {
             case 0:
                 w->step = 1;

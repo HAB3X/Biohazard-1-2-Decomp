@@ -80,8 +80,11 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
    not read; far, how far it can notice. Out: 1 when noticed; 0 when not.
 
    Noticed when it is within "far" and inside the view, and either is not hidden from the enemy, or is within 300 units
-   with status flag 0x20000000 set (what that flag marks is not known yet; it is not the "cannot be noticed" flag, which
-   lives in another field, unkBA0). Never noticed: someone out of the game, with status flag 8, or in state 0x41.
+   (and still within "far") with status flag 0x20000000 on: then it is noticed hidden or not. What that flag marks is
+   not known yet; File 2 tests status flag 0x800 here. It is not the "cannot be noticed" flag that
+   Enemy_ScoreTargetInView reads: that one lives in another field, unkBA0. Never noticed: someone out of the game,
+   with status flag 8 on (one of the two "dying" flags), or playing animation 0x41 (Char2_IsInMotion41; which animation
+   that is is not known yet).
 
    How the games differ: File 2's copy is in targeting_notices_f2.c.
 
@@ -242,44 +245,55 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
 
 /* Raises or lowers an enemy's interest in one possible target.
 
+   An enemy keeps an interest number for each player and partner: how much it wants to go for them. The one with the
+   most interest becomes its target (Enemy_PickTarget).
+
    When the game runs it: for each player or partner the enemy might go for, when it looks around.
-   In: t, the enemy; target; c, how far the enemy sees; a, how wide its view is; d, how near the target must be to be
-   sensed outside the view; bonePos is not read; group and slot, which interest number this is. Out: nothing.
+   In: t, the enemy; target; sightRange, how far the enemy sees; viewWidth, how wide its view is; senseRange, how near
+   the target must be to be sensed outside the view; bonePos is not read; group and slot, which interest number this
+   is. Out: nothing.
 
    How it scores:
-        within 800 units: a bonus by what the target is doing (D_006DC770, read with the target's startingMotion), times
-        a number from the room's record of this enemy; interest tops out at 0x1FFF in the open, within c and inside the
-        view: interest grows (func_00605140, weight 1) outside the view but within d: interest grows at weight 2
-        otherwise: interest fades
-   For enemies that ask for it (unkC23), it also notes which target in view has the most and the least health.
+        within 800 units: a bonus by what the target is doing (gInterestBonusByMotion, by the target's startingMotion),
+            times a number from the room's record of this enemy; interest stops at 0x1FFF (8191)
+        in the open (not hidden), within sightRange and inside the view: interest grows (Enemy_RaiseInterest, weight 1)
+        in the open, outside the view but within senseRange: interest grows at weight 2
+        otherwise: interest fades (Enemy_DecayInterest)
+   A target playing animation 0x41, or with its "cannot be noticed" flag on, counts as not in the open. For enemies
+   that ask for it (the byte unkC23, one bit per group), it also notes which target in view has the most and the least
+   health.
 
    How the games differ: the target's "cannot be noticed" flag (in unkBA0, not in the status flags) is 0x20000000 in
    File 1 and 0x800 in File 2.
 
    Games: Both games.
    Versions: Japanese. */
-void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 c, u32 a, f32 d, f32 *bonePos, u8 group, u8 slot) {
+void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 sightRange, u32 viewWidth, f32 senseRange, f32 *bonePos,
+                             u8 group, u8 slot) {
     f32 dist;
     s16 bonus;
     s16 ang;
 
     dist = Enemy_MeasurePlayerDistance(t, target->kind);
+    /* Near: a bonus by what the target is doing. */
     if (dist <= 800.0f) {
-        if ((bonus = D_006DC770[((DrawObjFull *)target)->startingMotion]) != 0) {
+        if ((bonus = gInterestBonusByMotion[((DrawObjFull *)target)->startingMotion]) != 0) {
             t->interest[group][slot] += bonus * gEnemySets[t->set].unk5B[1];
             if (t->interest[group][slot] > 0x1FFF) {
                 t->interest[group][slot] = 0x1FFF;
             }
         }
     }
+    /* In the open and within sight range: by whether it is inside the view. */
     if (Enemy_IsHiddenFromPlayer(&t->actor, target->kind) == 0 &&
-        !(c < dist) &&
+        !(sightRange < dist) &&
         (u8)Char2_IsInMotion41((DrawObjFull *)target) == 0 &&
         !(((DrawObjFull *)target)->unkBA0 & VER(0x20000000, 0x800))) {
         ang = Enemy_GetAngleToPoint(
             &t->actor, target->pos[0], target->pos[2]);
-        if ((u16)((u16)ang + (u16)(a >> 1)) <= a) {
-            func_00605140(t, (DrawObjFull *)target, (u32)dist, t->unkC89, group, slot, 1.0f);
+        /* inside the view: the angle is within half the view's width either side of straight ahead */
+        if ((u16)((u16)ang + (u16)(viewWidth >> 1)) <= viewWidth) {
+            Enemy_RaiseInterest(t, (DrawObjFull *)target, (u32)dist, t->unkC89, group, slot, 1.0f);
             if ((u8)t->unkC23 & (group + 1)) {
                 if (D_0023BF08 < target->hp) {
                     D_0023BF00 = group;
@@ -292,8 +306,8 @@ void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 c, u32 a, f32 d, f32 *
                     D_0023BF04 = target->hp;
                 }
             }
-        } else if (!(d < dist)) {
-            func_00605140(t, (DrawObjFull *)target, (u32)dist, t->unkC89, group, slot, 2.0f);
+        } else if (!(senseRange < dist)) {
+            Enemy_RaiseInterest(t, (DrawObjFull *)target, (u32)dist, t->unkC89, group, slot, 2.0f);
         } else {
             Enemy_DecayInterest(t, (u32)dist, t->unkC8A, group, slot);
         }

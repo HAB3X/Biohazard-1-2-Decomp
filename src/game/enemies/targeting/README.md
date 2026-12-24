@@ -98,7 +98,7 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 | `notice_if_run_by_this_machine` | The same as Enemy_Notices (here under its address name, func_00611900), but answers 0 on a machine that does not run this enemy |
 | `Enemy_PickNpcTarget` | Looks for a partner (NPC) for an enemy to go for |
 | `Enemy_PickEnemyTarget` | Takes another enemy as the target, when this enemy's interest in it (unkC28) is over the limit |
-| `Enemy_CanTargetPlayerF2` | Tells whether an enemy may pick a player as its target |
+| `Enemy_CanTargetPlayerF2` | Tells whether an enemy may go for a player |
 | `Enemy_ListActive` | Lists the enemies in use |
 | `Enemy_IsPointInHeadingRange` | Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the room (the actor's own heading is not used) |
 | `Enemy_GetViewSide` | Tells where a point lies in an actor's view |

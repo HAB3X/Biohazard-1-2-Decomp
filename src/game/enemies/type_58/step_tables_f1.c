@@ -23,10 +23,10 @@ EnemyStep D_006FE380[4] = {
 
 /* While whole, by variant. */
 EnemyStep D_006FE390[4] = {
-    actor_6d75d0_variant_callback_original,
+    Enemy58_DoNothing,
     Enemy58_ShowIntactModel,
-    actor_6d75d0_variant_callback_original,
-    actor_6d75d0_variant_callback_original,
+    Enemy58_DoNothing,
+    Enemy58_DoNothing,
 };
 
 /* Answering a hit, by variant. */
@@ -34,7 +34,7 @@ EnemyStep D_006FE3A0[4] = {
     Enemy58_TakeHit,
     Enemy58_TakeHit,
     Enemy58_TakeHit,
-    actor_6d75d0_variant_callback_original,
+    Enemy58_DoNothing,
 };
 
 /* Being destroyed, by variant. */
@@ -42,7 +42,7 @@ EnemyStep jtbl_006FE3B0[4] = {
     Enemy58_DestroyStep,
     Enemy58_BreakWithLight,
     Enemy58_BreakWithLightB,
-    actor_6d75d0_variant_callback_original,
+    Enemy58_DoNothing,
 };
 
 /* Once destroyed, by variant. */
@@ -50,5 +50,5 @@ EnemyStep jtbl_006FE3C0[4] = {
     Enemy58_RestoreStep,
     Enemy58_ShowBrokenModel,
     Enemy58_HideDestroyed,
-    actor_6d75d0_variant_callback_original,
+    Enemy58_DoNothing,
 };
