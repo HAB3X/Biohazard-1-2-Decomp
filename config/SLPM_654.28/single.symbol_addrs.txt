@@ -827,3 +827,5 @@ gNpcIdRecords = 0x00358F00;
 gEnemiesNearPlayer = 0x003840E0;
 // src: BEHAVIOUR uses up one of an item slot whose type has flag 1
 Item_UseOne = 0x00581A00;
+// src: BEHAVIOUR the weapon number of what lies in an item slot (its type, byte 0xF)
+ItemSlot_GetWeapon = 0x00584800;

@@ -822,7 +822,7 @@ game	00589360	89	func_00589360	C	588C60 5B1700 589570 585E20 589750
 game	005894D0	38	ItemSlot_ChangeItem	C	589570 589750
 game	00589570	20	ItemSlot_SetItem	C	588BF0 565350
 game	005895C0	27	func_00584790	C	
-game	00589630	27	func_00584800	C	
+game	00589630	27	ItemSlot_GetWeapon	C	
 game	005896A0	43	get_resource_template_signed_byte	C	588D30
 game	00589750	27	ItemSlot_GetFullCount	C	
 game	005897C0	50	ItemType_GetScale	C	
@@ -1976,7 +1976,7 @@ game	005F3210	88	probe_rotated_offset_against_grid	C	549660
 game	005F3370	24	get_collision_header_two_bits	C	
 game	005F33D0	427	Coll_SweepSphereContacts	left	5F2210 5F2060 5F24B0 5F3070 5F3A80 5F4270
 game	005F3A80	507	Coll_SphereVsTriangle	C	5F25F0 5F2810
-game	005F4270	954	Coll_ResolveHits	left	5F5160 5F53F0
+game	005F4270	954	Coll_ResolveHits	C	5F5160 5F53F0
 game	005F5160	163	Coll_PushOutVector	left	
 game	005F53F0	53	Coll_GrowPushBox	C	
 game	005F54D0	110	f2_func_005F54D0	left	

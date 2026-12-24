@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,112 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,111 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -944,7 +944,6 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 | `Grid_AddCollision` | `game` 0068A430 | 387 | [the other game's C](../../src/game/rooms/objects/objects.c#L231) | Slot s's box (its cells, at least 300 units high unless it has side areas) as collision walls; a side with something within 90 units in front of it is pushed out by that much |
 | `Coll_SweepSphereContacts` | `game` 005F33D0 | 427 | [draft](../../src/game/rooms/collision/collision.c#L401) | A sphere of radius r moving from from to to against the walls (the triangles of the four cells round to, then the objects' own) that filter\_collision\_record\_by\_type\_masks says count for want, skip ... |
 | `func_0068F4A0` | `game` 0068F4A0 | 451 | [lights_drafts_f2.c](../../src/game/rooms/lights/lights_drafts_f2.c) | Called by func\_005C1F60. Calls find\_floor\_with\_local\_scratch |
-| `Coll_ResolveHits` | `game` 005F4270 | 954 | [draft](../../src/game/rooms/collision/collision.c#L921) | Turns this frame's wall touches (D\_0070EE50 on) into one push for sweep s, added to push (no longer than D\_00239E70 of the move): faces each push; edges only when no face already covers them (the ... |
 
 ## Game: scripts
 

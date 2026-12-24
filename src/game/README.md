@@ -15,12 +15,12 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 | [effects/](effects) | Smoke, sparks, blood and other effects | 114 |
 | [enemies/](enemies) | One folder or file per enemy, and what they share | 2,255 |
 | [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 217 |
-| [items/](items) | Items in the room and in the inventory | 235 |
+| [items/](items) | Items in the room and in the inventory | 236 |
 | [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 752 |
 | [other_characters/](other_characters) | Characters the computer plays | 233 |
 | [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 285 |
 | [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,402 |
-| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 275 |
+| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 276 |
 | [scripts/](scripts) | The scripts that run a room's events | 508 |
 | [sound/](sound) | Sound effects | 41 |
 | [talk/](talk) | Spoken lines and when they are said | 140 |

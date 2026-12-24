@@ -1932,7 +1932,8 @@ Char_StepShoved4 = 0x0059FBD0; // type:func
 GamePhase_PlayMessage = 0x005CF640; // type:func
 // src: COMMUNITY unverified community label (high)
 Licker_PitchToSlopeF2 = 0x005FE700; // type:func
-D_0070EF90 = 0x00756A40;
+// src: BEHAVIOUR the walls a sweep touched this time (three corners and a normal each), read by Coll_ResolveHits
+gTouchedWalls = 0x00756A40;
 Vec3_ZeroTinyParts = 0x00343810; // type:func
 // src: TWIN File 1's Scissortail_FollowSurfaceEdge (0x00629F70): only the first test and the turning step differ
 Scissortail_FollowSurfaceEdge = 0x0062F100; // type:func
@@ -2248,3 +2249,5 @@ Char_ThrowHeldItem = 0x005C9740; // type:func
 classify_actor_action_A2 = 0x00661080; // type:func
 // src: TWIN f1 Item_UseOne
 Item_UseOne = 0x00586500; // type:func
+// src: BEHAVIOUR the numbers of the walls that pushed this time
+gPushingWalls = 0x0024B120;

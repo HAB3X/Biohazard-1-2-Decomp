@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-137 bugs are marked so far.
+139 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -80,6 +80,8 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/player/player_start_action_steps.c:897`](../src/game/player/player_start_action_steps.c#L897) | `Virus_PointsForLevel` | both | never set for a level above 3 |
 | [`game/player/recovery_prompt_f1.c:74`](../src/game/player/recovery_prompt_f1.c#L74) | `Room_StartPairCurveOnce` | File 1 | when no task can be made the sound call still reads the task's pose through a NULL pointer. File 1 only. |
 | [`game/player/reload_steps.c:335`](../src/game/player/reload_steps.c#L335) | `Char_StepReload` | both | with nothing to load, the parts from 0x32 on mean to end the step (0xFF) but go on into the next part, whose count turns 0xFF into 0, so the step starts again. Both games. |
+| [`game/rooms/collision/collision.c:1041`](../src/game/rooms/collision/collision.c#L1041) | `Coll_ResolveHits` | both | an edge that is dropped already is looked for, but not skipped. |
+| [`game/rooms/collision/collision.c:1095`](../src/game/rooms/collision/collision.c#L1095) | `Coll_ResolveHits` | both | tries the corner against face[i], though i counts res here. |
 | [`game/rooms/door_init_slot_program.c:45`](../src/game/rooms/door_init_slot_program.c#L45) | `start_door_slot_program_from_zone` | both | leaves model and var uninitialized unless z->kind is 0 or 2, and s->prog unchanged for var 2. |
 | [`game/rooms/door_slot_motion_f1.c:30`](../src/game/rooms/door_slot_motion_f1.c#L30) | `start_door_slot_program_for_character` | File 1 | a door action that no case lists leaves the slot's program as it was and the script then runs from it; the draft's switch has no default, as the original's seems not to (not checked in the assembly). File 1 only. |
 | [`game/rooms/door_slot_motion_f2.c:89`](../src/game/rooms/door_slot_motion_f2.c#L89) | `start_door_slot_program_from_zone` | File 2 | for any other kind of zone the original does not stop; it goes on with whatever the model and set registers held (this draft returns instead). File 2 only. |

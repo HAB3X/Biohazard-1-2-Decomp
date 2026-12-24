@@ -1853,20 +1853,20 @@ f1	game	Enemy_HasActionTwoFlag	231	twin	1	f1:game:Char_IsActionFree	0.15	shape 0
 f1	game	Enemy_HasActionTwoFlag	231	twin	2	f2:game:Char_CannotBeDisturbed	0.15	shape 0.30 (64 instructions)
 f1	game	Enemy_HasActionTwoFlag	231	twin	3	f1:game:Char_CannotBeDisturbed	0.14	shape 0.28 (56 instructions)
 f1	game	Enemy_HasActionTwoFlag	231	other game	1	f2:game:func_00638F60 (not C)	0.16	shape 0.31 (245 instructions)
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	MH	1	MH1 mh1-xbox/src/main/menu/menu05.c:Menu_item_mv	0.10	shape 0.09 (469/500 instructions); consts 0.58
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	MH	2	MH2 mh2-decomp/src/select/select_chara.c:Chara_CreateTask	0.10	shape 0.08 (1252/1305 instructions); consts 0.58
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	MH	3	MH1 mh1-xbox/src/main/fl/flsys04_nm.c:flPS2InitRenderBuff	0.09	shape 0.05 (720/736 instructions); consts 0.72
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	MH	4	MH2 mh2-decomp/src/game/em_trader.c:EmTrader_RunTalk	0.09	shape 0.07 (980/1018 instructions); consts 0.58
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	MH	5	MH2 mh2-decomp/src/game/em_kushala_states.c:EmKushala_ChangeState	0.09	shape 0.18 (212/217 instructions)
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE490.c:func_001AE770	0.08	shape 0.11 (74/85 instructions); consts 0.30
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.07	shape 0.14 (194/227 instructions)
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_001BE300_2.c:func_001BFA00	0.07	shape 0.14 (82/84 instructions)
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_002D85F0.c:func_002D8670	0.06	shape 0.13 (85/86 instructions)
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	Capcom	5	DMC3 dmc3-decomp/src/game/eflSifRpc_3.c:func_002F99F0	0.06	shape 0.07 (152/156 instructions); consts 0.30
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	twin	1	f2:single:plan_single_inventory_keep_or_replace	0.17	shape 0.09 (407 instructions); calls 0.62
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	twin	2	f1:single:plan_single_inventory_keep_or_replace	0.17	shape 0.09 (340 instructions); calls 0.62
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	twin	3	f1:single:classify_item_capacity_or_combine	0.16	shape 0.07 (130 instructions); calls 0.62
-f1	game	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	513	other game	1	f2:game:func_005C72C0 (not C)	0.72	shape 0.83 (444 instructions); calls 1.00; consts 1.00
+f1	game	Item_FindPairAction	513	MH	1	MH1 mh1-xbox/src/main/menu/menu05.c:Menu_item_mv	0.10	shape 0.09 (469/500 instructions); consts 0.58
+f1	game	Item_FindPairAction	513	MH	2	MH2 mh2-decomp/src/select/select_chara.c:Chara_CreateTask	0.10	shape 0.08 (1252/1305 instructions); consts 0.58
+f1	game	Item_FindPairAction	513	MH	3	MH1 mh1-xbox/src/main/fl/flsys04_nm.c:flPS2InitRenderBuff	0.09	shape 0.05 (720/736 instructions); consts 0.72
+f1	game	Item_FindPairAction	513	MH	4	MH2 mh2-decomp/src/game/em_trader.c:EmTrader_RunTalk	0.09	shape 0.07 (980/1018 instructions); consts 0.58
+f1	game	Item_FindPairAction	513	MH	5	MH2 mh2-decomp/src/game/em_kushala_states.c:EmKushala_ChangeState	0.09	shape 0.18 (212/217 instructions)
+f1	game	Item_FindPairAction	513	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE490.c:func_001AE770	0.08	shape 0.11 (74/85 instructions); consts 0.30
+f1	game	Item_FindPairAction	513	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.07	shape 0.14 (194/227 instructions)
+f1	game	Item_FindPairAction	513	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_001BE300_2.c:func_001BFA00	0.07	shape 0.14 (82/84 instructions)
+f1	game	Item_FindPairAction	513	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_002D85F0.c:func_002D8670	0.06	shape 0.13 (85/86 instructions)
+f1	game	Item_FindPairAction	513	Capcom	5	DMC3 dmc3-decomp/src/game/eflSifRpc_3.c:func_002F99F0	0.06	shape 0.07 (152/156 instructions); consts 0.30
+f1	game	Item_FindPairAction	513	twin	1	f2:single:plan_single_inventory_keep_or_replace	0.17	shape 0.09 (407 instructions); calls 0.62
+f1	game	Item_FindPairAction	513	twin	2	f1:single:plan_single_inventory_keep_or_replace	0.17	shape 0.09 (340 instructions); calls 0.62
+f1	game	Item_FindPairAction	513	twin	3	f1:single:classify_item_capacity_or_combine	0.16	shape 0.07 (130 instructions); calls 0.62
+f1	game	Item_FindPairAction	513	other game	1	f2:game:func_005C72C0 (not C)	0.72	shape 0.83 (444 instructions); calls 1.00; consts 1.00
 f1	game	classify_rotated_side_offset_forward_probe_surface_bits_candidate	118	MH	1	MH1 mh1-xbox/src/main/eft/eft20_nm.c:eft20_m	0.12	shape 0.03 (1005/1102 instructions); calls 0.38; consts 0.33
 f1	game	classify_rotated_side_offset_forward_probe_surface_bits_candidate	118	MH	2	MH1 mh1-xbox/src/lobby/f/lb_e25.c:eft25_m	0.11	shape 0.05 (775/810 instructions); calls 0.38; consts 0.15
 f1	game	classify_rotated_side_offset_forward_probe_surface_bits_candidate	118	MH	3	MH1 mh1-xbox/src/game/eft/eft22.c:eft22_m	0.11	shape 0.04 (1/697/739 instructions); calls 0.38; consts 0.18
@@ -2199,7 +2199,7 @@ f1	game	filter_collision_record_by_type_masks	97	Capcom	4	DMC3 dmc3-decomp/src/g
 f1	game	filter_collision_record_by_type_masks	97	Capcom	5	GH god-hand-decomp/src/cod/00252070.c:func_00252070	0.10	shape 0.01 (1011 instructions); consts 1.00
 f1	game	filter_collision_record_by_type_masks	97	twin	1	f1:netwk:__cnetSub_Run_BgProcess	0.07	shape 0.13 (47 instructions)
 f1	game	filter_collision_record_by_type_masks	97	twin	2	f2:netwk:__cnetSub_Run_BgProcess	0.07	shape 0.13 (47 instructions)
-f1	game	filter_collision_record_by_type_masks	97	twin	3	f1:game:func_00584800	0.05	shape 0.10 (27 instructions)
+f1	game	filter_collision_record_by_type_masks	97	twin	3	f1:game:ItemSlot_GetWeapon	0.05	shape 0.10 (27 instructions)
 f1	game	filter_collision_record_by_type_masks	97	other game	1	f2:game:filter_collision_record_by_type_masks (not C)	0.88	shape 0.96 (96 instructions); consts 1.00; same name
 f1	game	find_floor_of_room	66	MH	1	MH1 mh1-xbox/src/lobby/f/lb_dr2.c:check_upTD_rowspan	0.14	shape 0.08 (54/60 instructions); consts 1.00
 f1	game	find_floor_of_room	66	MH	2	MH1 mh1-xbox/src/lobby/f/lb_gdr23.c:check_upTD_rowspan	0.14	shape 0.08 (54/60 instructions); consts 1.00

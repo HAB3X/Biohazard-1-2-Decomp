@@ -819,7 +819,7 @@ game	00584580	72	replace_depleted_owned_resource	C	583DD0 5AE8E0 584740 584910
 game	005846A0	38	ItemSlot_ChangeItem	C	584740 584910
 game	00584740	20	ItemSlot_SetItem	C	583D60 561160
 game	00584790	27	func_00584790	C	
-game	00584800	27	func_00584800	C	
+game	00584800	27	ItemSlot_GetWeapon	C	
 game	00584870	39	get_resource_template_signed_byte	C	583EA0
 game	00584910	38	ItemSlot_GetFullCount	C	
 game	005849B0	50	ItemType_GetScale	C	
@@ -1503,7 +1503,7 @@ game	005C2370	2	func_005C2370	C
 game	005C2380	59	Char_StartItemStep2F	C	5C0F30 5C11E0 635920 64C620
 game	005C2470	196	handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate	left	583EA0 5C0F30 635920 64C620 634F10 5C1270 5C15E0 582220 5C0E20 619760 5C4260
 game	005C2780	111	Char_DrawItemForUse	C	5C0F30 5561A0 635920 64C620
-game	005C2940	513	classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate	left	583E30 583EA0 5C0F30 584800
+game	005C2940	513	Item_FindPairAction	C	583E30 583EA0 5C0F30 584800
 game	005C3150	281	handle_selected_resource_pair_immediate_recipe_or_deferred_action_and_cleanup_candidate	left	583880 5C2940 635920 64C620 581560 5823A0 6B99B0 5C15E0
 game	005C35C0	19	ItemAction_ShowText	C	6AEF10 6B98C0
 game	005C3610	187	Item_UseAtSpotWithServer	C	5C0F30 581560 635920 64C620 64E360 5810E0 61AE30 5C4EE0
@@ -1912,7 +1912,7 @@ game	005E6200	90	probe_rotated_offset_against_grid	C	5494C0
 game	005E6370	26	get_collision_header_two_bits	C	
 game	005E63E0	427	Coll_SweepSphereContacts	left	5E51F0 5E5040 5E5490 5E6050 5E6A90 5E7280
 game	005E6A90	507	Coll_SphereVsTriangle	C	5E55D0 5E57F0
-game	005E7280	959	Coll_ResolveHits	left	5E8180 5E8410
+game	005E7280	959	Coll_ResolveHits	C	5E8180 5E8410
 game	005E8180	163	Coll_PushOutVector	left	
 game	005E8410	53	Coll_GrowPushBox	C	
 game	005E84F0	65	Coll_AddObjectTriangle	C	

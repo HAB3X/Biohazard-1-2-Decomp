@@ -13,7 +13,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Item_CopyRejectionText` | Copies the message that tells why an item cannot be used into a shared buffer (a different one for item 0x3201) and returns it |
-| `Item_GetWeaponKind` | The weapon kind of item slot i (func_00584800's answer as a signed byte) |
+| `Item_GetWeaponKind` | The weapon kind of item slot i (ItemSlot_GetWeapon's answer as a signed byte) |
 | `Char_GetHeldWeaponKind` | The weapon kind of the item in o's hand (0 none) |
 | `Char_TakeOutItem` | Takes item slot out of o's slots (Char_GetItemPlace: its place, bit 0x80 the extra ones); 1 if it wasn't there |
 | `Char_LetGoOfItem` | o lets go of item slot (out of its hand too); 1 if it didn't have it |

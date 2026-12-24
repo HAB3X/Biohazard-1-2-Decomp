@@ -34,7 +34,7 @@ extern u8 gFrameStep;
 extern EnemySet gEnemySets[];
 extern ActorSpeed gEnemySpeeds[];
 extern f32 gEnemySpeedsColumn1[];
-extern f32 D_00239E70;
+extern f32 gPushLimitShare;
 
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, u8 b);
 s32 Enemy_PickTarget(Thing *t, s32 range);
@@ -386,7 +386,7 @@ void Zombie_ChaseAroundTurn(Thing *t) {
 
     t->skipRootMotion = 1;
     if (t->unkC37 != 0) {
-        Actor_AdvanceMotionTracks(t, D_00239E70);
+        Actor_AdvanceMotionTracks(t, gPushLimitShare);
         step = t->turnSpeed * 3;
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);

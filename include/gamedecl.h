@@ -141,7 +141,7 @@ void func_00566D90(void);
 void ItemSlot_ClearAllReservations(void);
 void ItemSlot_PutAway(u8 slot);
 void ItemSlot_UseUp(u8 slot);
-s8 func_00584800(u8 item);
+s8 ItemSlot_GetWeapon(u8 item);
 void Job_Unhook(s32 i);
 void RoomCamera_UpdateOverride(void);
 void RoomCam_ChooseAndUpdate(void);

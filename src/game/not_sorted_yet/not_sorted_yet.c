@@ -1092,7 +1092,7 @@ void update_camera_adjusted_effect(Obj250L *p) {
    Both games. */
 /* match: the byte store at +0x116 goes through an integer address (a repeated FIELD() makes an address register). */
 void Weapon_StepShowAndHit(DrawObjFull *o) {
-    s8 w = func_00584800(o->kind);
+    s8 w = ItemSlot_GetWeapon(o->kind);
 
     switch (o->act[0]) {
     case 0:

@@ -65,10 +65,10 @@ char *Item_CopyRejectionText(u8 slot) {
     return D_0070E550;
 }
 
-/* The weapon kind of item slot i (func_00584800's answer as a signed byte).
+/* The weapon kind of item slot i (ItemSlot_GetWeapon's answer as a signed byte).
    Both games. */
 s16 Item_GetWeaponKind(u8 i) {
-    return func_00584800(i);
+    return ItemSlot_GetWeapon(i);
 }
 
 /* The weapon kind of the item in o's hand (0 none).
@@ -77,7 +77,7 @@ s16 Char_GetHeldWeaponKind(DrawObjFull *o) {
     s16 r = 0;
 
     if (o->handItem != 0) {
-        r = func_00584800(o->handItem);
+        r = ItemSlot_GetWeapon(o->handItem);
     }
     return r;
 }

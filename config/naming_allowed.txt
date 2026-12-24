@@ -547,7 +547,6 @@ copy_temp_friends_to_cnfile
 copy_three_digit_glyphs
 copy_track_node_transforms
 copy_up_to_sixteen_map_view_identifier
-corner_hidden
 count_active_type3200_instances
 count_button_hold_frames
 count_distinct_signed_neighbor_indices

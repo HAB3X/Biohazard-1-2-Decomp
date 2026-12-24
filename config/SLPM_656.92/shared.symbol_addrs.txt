@@ -7503,7 +7503,7 @@ D_00239E44 = 0x002492E8;
 D_00239E58 = 0x002492EC;
 D_00239E60 = 0x002492FC;
 D_00239E64 = 0x00249300;
-D_00239E70 = 0x00249308;
+gPushLimitShare = 0x00249308;
 D_00239E74 = 0x0024930C;
 D_00239E80 = 0x00249318;
 D_00239E84 = 0x0024931C;
@@ -8018,8 +8018,8 @@ gResultWork = 0x0024B0F0;
 gHunterWork = 0x0024B10C;
 // src: BEHAVIOUR gamedecl.h: the objects' triangles in use; Coll_AddObjectTriangle adds one (up to 0x1F), Coll_SweepSphereContacts walks them, func_005E8600 empties them (read-names)
 gObjectTriCount = 0x0024B110;
-D_0023BEC8 = 0x0024B114;
-D_0023BECC = 0x0024B118;
+gPushingWallCount = 0x0024B114;
+gTouchedWallCount = 0x0024B118;
 // src: BEHAVIOUR Nav_SetUp assigns it from Nav_ReadNodes; File 2 comment 'how many route points the room has'; tested > 0 before walking the route
 gNavNodeCount = 0x0024B128;
 D_0023BF18 = 0x0024B170;

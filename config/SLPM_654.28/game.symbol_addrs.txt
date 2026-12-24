@@ -3031,8 +3031,6 @@ handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate = 0x
 // src: COMMUNITY unverified community label (high)
 Char_DrawItemForUse = 0x005C2780; // type:func guess
 // src: COMMUNITY unverified community label (high)
-classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate = 0x005C2940; // type:func
-// src: COMMUNITY unverified community label (high)
 handle_selected_resource_pair_immediate_recipe_or_deferred_action_and_cleanup_candidate = 0x005C3150; // type:func
 // src: COMMUNITY unverified community label (high)
 Item_UseAtSpotWithServer = 0x005C3610; // type:func
@@ -9460,3 +9458,27 @@ Char_ReceiveUpdate = 0x0064D140; // type:func
 Char_ThrowHeldItem = 0x005C4FB0; // type:func
 // src: BEHAVIOUR uses up one of an item slot whose type has flag 1 (ItemSlot_TakeUseCost says how), the slot too when its last one is gone
 Item_UseOne = 0x00581A00; // type:func
+// src: BEHAVIOUR what action combining two items takes (loading, filling, moving a count), trading the two slots so that the filled one is first
+Item_FindPairAction = 0x005C2940; // type:func
+// src: BEHAVIOUR the walls a sweep touched this time (three corners and a normal each), read by Coll_ResolveHits
+gTouchedWalls = 0x0070EF90;
+// src: BEHAVIOUR by touched wall: 1 touched at an edge or corner, 0 on its face (Coll_ResolveHits sorts them by it)
+gWallTouchIsEdge = 0x0070EE50;
+// src: BEHAVIOUR by touched wall: the side it was touched from (1 behind the plane) and 2 past it
+gWallTouchSide = 0x0070EE60;
+// src: BEHAVIOUR by touched wall: the point on its plane, for edge touches
+gWallTouchOnPlane = 0x0070EE70;
+// src: BEHAVIOUR by touched wall: the point touched
+gWallTouchPoint = 0x0070EED0;
+// src: BEHAVIOUR by touched wall: where the sphere was
+gWallTouchFrom = 0x0070EF30;
+// src: BEHAVIOUR how many walls the sweep touched (the length of gTouchedWalls)
+gTouchedWallCount = 0x0023BECC;
+// src: BEHAVIOUR how many walls pushed this time (the length of gPushingWalls)
+gPushingWallCount = 0x0023BEC8;
+// src: BEHAVIOUR the numbers of the walls that pushed this time
+gPushingWalls = 0x0023BED0;
+// src: BEHAVIOUR the longest push out of walls, as a share of the move
+gPushLimitShare = 0x00239E70;
+// src: BEHAVIOUR the weapon number of what lies in an item slot (its type, byte 0xF), the index into gWeapons; 0 for none
+ItemSlot_GetWeapon = 0x00584800; // type:func

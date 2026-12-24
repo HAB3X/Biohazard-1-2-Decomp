@@ -2076,7 +2076,7 @@ f2	game	filter_collision_record_by_type_masks	96	Capcom	4	DMC3 dmc3-decomp/src/g
 f2	game	filter_collision_record_by_type_masks	96	Capcom	5	GH god-hand-decomp/src/cod/00252070.c:func_00252070	0.10	shape 0.01 (1011 instructions); consts 1.00
 f2	game	filter_collision_record_by_type_masks	96	twin	1	f1:netwk:__cnetSub_Run_BgProcess	0.07	shape 0.13 (47 instructions)
 f2	game	filter_collision_record_by_type_masks	96	twin	2	f2:netwk:__cnetSub_Run_BgProcess	0.07	shape 0.13 (47 instructions)
-f2	game	filter_collision_record_by_type_masks	96	twin	3	f1:game:func_00584800	0.05	shape 0.10 (27 instructions)
+f2	game	filter_collision_record_by_type_masks	96	twin	3	f1:game:ItemSlot_GetWeapon	0.05	shape 0.10 (27 instructions)
 f2	game	filter_collision_record_by_type_masks	96	other game	1	f1:game:filter_collision_record_by_type_masks (not C)	0.88	shape 0.96 (97 instructions); consts 1.00; same name
 f2	game	find_floor_of_room	78	MH	1	MH1 mh1-xbox/src/lobby/b/nm/lm_member_list_mv.c:lm_member_list_mv	0.13	shape 0.07 (212/222 instructions); consts 1.00
 f2	game	find_floor_of_room	78	MH	2	MH2 mh2-decomp/src/gm_sub/qnet.c:QuestNet_EverySecond	0.13	shape 0.07 (111/116 instructions); consts 1.00

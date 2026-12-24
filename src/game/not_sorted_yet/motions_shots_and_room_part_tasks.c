@@ -367,7 +367,7 @@ u8 Room_FindModelIndex(u8 v) {
    model for weapons that need it), with the weapon's sound. Only for characters in the room on screen.
    Both games. */
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
-    s8 w = func_00584800(item);
+    s8 w = ItemSlot_GetWeapon(item);
     Shot *s;
     ItemActorRef *h;
     u32 f;

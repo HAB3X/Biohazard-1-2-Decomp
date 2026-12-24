@@ -190,6 +190,14 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 |---|---|
 | `Item_FindCombine` | Finds how items a and b combine: returns the kind, with its argument in arg, or 0 |
 
+### [item_pair_action_f1.c](item_pair_action_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_FindPairAction` | What comes of combining the items in two slots, when it takes an action of the character's: 0 nothing, 0xFF it can't be done now (the item to fill is full, ... |
+
 ### [item_recipes.c](item_recipes.c)
 
 | Function | What it does |
@@ -225,7 +233,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 | `ItemSlot_ChangeItem` | Turns the carried item in slot i into item id (with its count, ItemSlot_GetFullCount); 1 if done |
 | `ItemSlot_SetItem` | Slot e now holds item id: its type, and its thing in the room's look |
 | `func_00584790` | The weapon kind of item slot i's type; -1 for an empty slot |
-| `func_00584800` | Byte 0xF of item slot i's type; 0 for an empty slot |
+| `ItemSlot_GetWeapon` | Byte 0xF of item slot i's type; 0 for an empty slot |
 | `get_resource_template_signed_byte` | The byte at 0xA of item slot i's type when the type has flag 0x10; -1 otherwise |
 | `ItemSlot_GetFullCount` | A full stack of the item in slot i (item 0x3717: 1200, or 600 with option unkC) |
 | `ItemSlot_GetClass` | The class of item slot i by its type's flags: 1 (flag 4), 2 (flag 1), 3 (flag 2), else 4; 0 for an empty slot |

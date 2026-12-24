@@ -471,7 +471,7 @@ s8 func_00584790(u8 i) {
 
 /* Byte 0xF of item slot i's type; 0 for an empty slot.
    Both games. */
-s8 func_00584800(u8 i) {
+s8 ItemSlot_GetWeapon(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
     if (e->active == 0) {

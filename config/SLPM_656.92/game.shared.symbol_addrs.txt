@@ -621,7 +621,7 @@ ItemSlot_FindOwned = 0x005892E0; // type:func
 ItemSlot_ChangeItem = 0x005894D0; // type:func
 ItemSlot_SetItem = 0x00589570; // type:func
 func_00584790 = 0x005895C0; // type:func
-func_00584800 = 0x00589630; // type:func
+ItemSlot_GetWeapon = 0x00589630; // type:func
 get_resource_template_signed_byte = 0x005896A0; // type:func guess
 ItemSlot_GetFullCount = 0x00589750; // type:func
 // src: BEHAVIOUR blind reading round 4: reader name says what the code returns; ours spells offsets
@@ -3733,11 +3733,11 @@ D_0070E538 = 0x00755C28;
 gObjectTriList = 0x00755DC0;
 // src: BEHAVIOUR the objects' triangles themselves: Coll_AddObjectTriangle writes entry gObjectTriCount, Coll_SweepSphereContacts reads them (read-names)
 gObjectTris = 0x00755E80;
-D_0070EE50 = 0x00756900;
-D_0070EE60 = 0x00756910;
-D_0070EE70 = 0x00756920;
-D_0070EED0 = 0x00756980;
-D_0070EF30 = 0x007569E0;
+gWallTouchIsEdge = 0x00756900;
+gWallTouchSide = 0x00756910;
+gWallTouchOnPlane = 0x00756920;
+gWallTouchPoint = 0x00756980;
+gWallTouchFrom = 0x007569E0;
 D_0070EF34 = 0x007569E4;
 D_0070EF38 = 0x007569E8;
 D_0070EFB8 = 0x00756A68;

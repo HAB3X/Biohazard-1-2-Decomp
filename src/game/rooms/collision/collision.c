@@ -426,8 +426,8 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
     push[0] = 0.0f;
     push[1] = 0.0f;
     push[2] = 0.0f;
-    D_0023BECC = 0;
-    D_0023BEC8 = 0;
+    gTouchedWallCount = 0;
+    gPushingWallCount = 0;
     *(CollVec *)sw.pos = *(CollVec *)to;
     *(CollVec *)sw.from = *(CollVec *)from;
     sw.r = r;
@@ -623,7 +623,7 @@ s32 NormalClipFace(const f32 *p, const f32 *v, const f32 *n) {
 #define IS_FACE_HIT_TOLD(distance) (10000.0f < (distance))
 #endif
 
-/* Whether sweep s touches triangle t (from its front): noted in D_0070EE50 on (the plane at the
+/* Whether sweep s touches triangle t (from its front): noted in gWallTouchIsEdge on (the plane at the
    sphere, or where the move crosses it; then the nearest point of an edge when that isn't in
    the triangle). hit and n get the point and the wall's normal: a face's by IS_FACE_HIT_TOLD, an edge's
    within 10000.
@@ -667,25 +667,25 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
         return 0;
     }
     if (NormalClipFace(&c.x, t->v[0], t->n)) {
-        if (D_0023BECC >= 6) {
+        if (gTouchedWallCount >= 6) {
             return 0;
         }
-        D_0070EF90[D_0023BECC] = *t;
-        Vec3_ZeroTinyParts((Vec3 *)D_0070EF90[D_0023BECC].n, (Vec3 *)D_0070EF90[D_0023BECC].n);
-        k = D_0023BECC;
-        *(Vec3f *)D_0070EF30[k] = *(Vec3f *)v;
-        D_0070EE60[k] = how;
-        *(Vec3f *)D_0070EED0[k] = c;
-        D_0070EE50[k] = 0;
+        gTouchedWalls[gTouchedWallCount] = *t;
+        Vec3_ZeroTinyParts((Vec3 *)gTouchedWalls[gTouchedWallCount].n, (Vec3 *)gTouchedWalls[gTouchedWallCount].n);
+        k = gTouchedWallCount;
+        *(Vec3f *)gWallTouchFrom[k] = *(Vec3f *)v;
+        gWallTouchSide[k] = how;
+        *(Vec3f *)gWallTouchPoint[k] = c;
+        gWallTouchIsEdge[k] = 0;
         if (IS_FACE_HIT_TOLD(flvecCalcDistance(s->pos, &c.x))) {
             *(Vec3f *)hit = c;
             *(Vec3f *)n = *(Vec3f *)t->n;
         }
-        D_0023BECC++;
+        gTouchedWallCount++;
         return 1;
     }
     most = 8000.0f;
-    D_0070EE50[D_0023BECC] = 1;
+    gWallTouchIsEdge[gTouchedWallCount] = 1;
     *(Vec3f *)e[0] = *(Vec3f *)t->v[0];
     *(Vec3f *)e[1] = *(Vec3f *)t->v[1];
     *(Vec3f *)e[2] = *(Vec3f *)t->v[2];
@@ -763,22 +763,22 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
         }
     }
     if (most < s->r) {
-        if (D_0023BECC >= 6) {
+        if (gTouchedWallCount >= 6) {
             return 0;
         }
-        D_0070EF90[D_0023BECC] = *t;
-        Vec3_ZeroTinyParts((Vec3 *)D_0070EF90[D_0023BECC].n, (Vec3 *)D_0070EF90[D_0023BECC].n);
-        k = D_0023BECC;
-        *(Vec3f *)D_0070EF30[k] = *(Vec3f *)s->pos;
-        D_0070EE60[k] = how;
-        *(Vec3f *)D_0070EED0[k] = best;
+        gTouchedWalls[gTouchedWallCount] = *t;
+        Vec3_ZeroTinyParts((Vec3 *)gTouchedWalls[gTouchedWallCount].n, (Vec3 *)gTouchedWalls[gTouchedWallCount].n);
+        k = gTouchedWallCount;
+        *(Vec3f *)gWallTouchFrom[k] = *(Vec3f *)s->pos;
+        gWallTouchSide[k] = how;
+        *(Vec3f *)gWallTouchPoint[k] = best;
         near = pc;
-        *(Vec3f *)D_0070EE70[k] = near;
+        *(Vec3f *)gWallTouchOnPlane[k] = near;
         if (!(10000.0f <= most)) {
             *(Vec3f *)hit = near;
             *(Vec3f *)n = *(Vec3f *)t->n;
         }
-        D_0023BECC++;
+        gTouchedWallCount++;
         return 1;
     }
     return 0;
@@ -799,34 +799,34 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
     f32 *p;
     s32 i = k;
 
-    if (D_0070EE50[i] != 1) {
-        n[0] = D_0070EF90[i].n[0];
-        n[1] = D_0070EF90[i].n[1];
-        n[2] = D_0070EF90[i].n[2];
+    if (gWallTouchIsEdge[i] != 1) {
+        n[0] = gTouchedWalls[i].n[0];
+        n[1] = gTouchedWalls[i].n[1];
+        n[2] = gTouchedWalls[i].n[2];
         Vec3_Scale(b, n, s->r);
-        Vec3_Add(a, D_0070EED0[i], b);
-        PointToPoint(b, a, D_0070EF30[i]);
+        Vec3_Add(a, gWallTouchPoint[i], b);
+        PointToPoint(b, a, gWallTouchFrom[i]);
         l = flvecCalcLength(b);
         flvecNormalize(b);
         Vec3_Scale(a, b, l);
     } else {
-        switch (D_0070EE60[i]) {
+        switch (gWallTouchSide[i]) {
         case 0:
-            p = D_0070EED0[i];
-            PointToPoint(a, D_0070EF30[i], p);
+            p = gWallTouchPoint[i];
+            PointToPoint(a, gWallTouchFrom[i], p);
             break;
         case 1:
         default:
-            p = D_0070EED0[i];
-            PointToPoint(a, D_0070EE70[i], p);
+            p = gWallTouchPoint[i];
+            PointToPoint(a, gWallTouchOnPlane[i], p);
             break;
         }
         flvecNormalize(a);
         Vec3_Scale(b, a, s->r);
         Vec3_Add(a, p, b);
-        c[0] = D_0070EF30[i][0];
-        c[1] = D_0070EF30[i][1];
-        c[2] = D_0070EF30[i][2];
+        c[0] = gWallTouchFrom[i][0];
+        c[1] = gWallTouchFrom[i][1];
+        c[2] = gWallTouchFrom[i][2];
         PointToPoint(b, a, c);
         l = flvecCalcLength(b);
         if (l == 0.0f) {
@@ -867,88 +867,152 @@ void Coll_GrowPushBox(const f32 *v, f32 *acc) {
         acc[5] = v[2];
     }
 }
-/* not matching: File 1: 1033 instructions differ (original: 959), File 2: 1071 instructions differ (original: 954) */
-#ifdef NON_MATCHING
-
-/* Whether wall b's vertex that isn't shared with wall a (when they share an edge and neither
-   is level) lies on or behind face f: the corner between them is convex.
+/* Whether two walls lie in the same plane, and whether a wall is level.
    Both games. */
-static s32 corner_hidden(CollTri *a, CollTri *b, CollTri *f) {
-    f32 p[3];
-    f32 w[4];
-    s8 sv[4];
-    s8 n;
-    s8 i;
-    s8 j;
-    s32 other;
+#define SAME_PLANE(a, b)                                                                                    \
+    (gTouchedWalls[a].n[0] == gTouchedWalls[b].n[0] && gTouchedWalls[a].n[1] == gTouchedWalls[b].n[1] &&    \
+     gTouchedWalls[a].n[2] == gTouchedWalls[b].n[2])
+#define IS_LEVEL(a) (1.0f == gTouchedWalls[a].n[1] || -1.0f == gTouchedWalls[a].n[1])
 
-    if (a->n[1] == 1.0f || a->n[1] == -1.0f || b->n[1] == 1.0f || b->n[1] == -1.0f) {
-        return 0;
-    }
-    n = 0;
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < 3; j++) {
-            if (a->v[i][0] == b->v[j][0] && a->v[i][1] == b->v[j][1] && a->v[i][2] == b->v[j][2]) {
-                sv[n++] = j;
-                break;
-            }
-        }
-    }
-    if (n < 2) {
-        return 0;
-    }
-    other = 0xFF;
-    for (i = 0; i < 3; i++) {
-        if (!(((1 << sv[0]) | (1 << sv[1])) & 0xFF & (1 << i))) {
-            other = i & 0xFF;
-            break;
-        }
-    }
-    if (other == 0xFF) {
-        return 0;
-    }
-    p[0] = b->v[other][0];
-    p[1] = b->v[other][1];
-    p[2] = b->v[other][2];
-    PointToPoint(w, p, f->v[0]);
-    return !(flvecInnerProduct(w, f->n) > 0.0f);
-}
+/* Notes that the wall touched at edge k gives no push, and why: 1 the same plane as a face, 2 a corner that a face
+   covers, 3 the same point as another edge.
+   Both games. */
+#define DROP_EDGE(why)      \
+    kind[nres] = why;       \
+    res[nres] = edge[k];    \
+    nres++
 
-/* Turns this frame's wall touches (D_0070EE50 on) into one push for sweep s, added to push
-   (no longer than D_00239E70 of the move): faces each push; edges only when no face already
+/* Takes the coordinates of the corner of the wall touched at edge k that it doesn't share.
+   Both games. */
+#define TAKE_CORNER(at, c)                              \
+    ((f32 *)&at)[0] = gTouchedWalls[edge[k]].v[c][0];   \
+    ((f32 *)&at)[1] = gTouchedWalls[edge[k]].v[c][1];   \
+    ((f32 *)&at)[2] = gTouchedWalls[edge[k]].v[c][2]
+
+/* When wall a and the wall touched at edge k share an edge and neither is level, drops the second if its own corner
+   lies on or behind face i.
+   Both games. */
+#define DROP_AT_CORNER(a)                                                           \
+    {                                                                               \
+        u8 shared[2];                                                               \
+        f32 w[3];                                                                   \
+        Vec3 p;                                                                     \
+        f32 *va;                                                                    \
+        s8 x;                                                                       \
+        s8 y;                                                                       \
+        s8 n;                                                                       \
+        f32 *vb;                                                                    \
+        u8 mask;                                                                    \
+        u8 other;                                                                   \
+                                                                                    \
+        if (IS_LEVEL(a) || IS_LEVEL(edge[k])) {                                     \
+            continue;                                                               \
+        }                                                                           \
+        va = gTouchedWalls[a].v[0];                                                 \
+        for (x = 0, n = 0; x < 3; x++, va += 3) {                                   \
+            for (y = 0, vb = gTouchedWalls[edge[k]].v[0]; y < 3; y++, vb += 3) {    \
+                if (va[0] == vb[0] && va[1] == vb[1] && va[2] == vb[2]) {           \
+                    shared[n++] = y;                                                \
+                    break;                                                          \
+                }                                                                   \
+            }                                                                       \
+        }                                                                           \
+        if (n < 2) {                                                                \
+            continue;                                                               \
+        }                                                                           \
+        other = 0xFF;                                                               \
+        mask = (1 << shared[0]) | (1 << shared[1]);                                 \
+        for (x = 0; x < 3; x++) {                                                   \
+            if (!(mask & (1 << x))) {                                               \
+                other = x;                                                          \
+                break;                                                              \
+            }                                                                       \
+        }                                                                           \
+        if (other == 0xFF) {                                                        \
+            continue;                                                               \
+        }                                                                           \
+        switch (other) {                                                            \
+        case 0:                                                                     \
+            TAKE_CORNER(p, 0);                                                      \
+            break;                                                                  \
+        case 1:                                                                     \
+            TAKE_CORNER(p, 1);                                                      \
+            break;                                                                  \
+        case 2:                                                                     \
+            TAKE_CORNER(p, 2);                                                      \
+            break;                                                                  \
+        }                                                                           \
+        PointToPoint(w, &p.x, gTouchedWalls[face[i]].v[0]);                         \
+        if ((u8)((flvecInnerProduct(w, gTouchedWalls[face[i]].n) > 0.0f) ^ 1)) {    \
+            DROP_EDGE(2);                                                           \
+        }                                                                           \
+    }
+
+/* Joins the longest pushes both ways along an axis: File 1 takes the middle of the two, File 2 the longer.
+   Both games. */
+#ifdef VERSION_F2
+#define JOIN_PUSHES(k)                  \
+    if (acc[k] == 0.0f) {               \
+        out[k] = acc[k + 3];            \
+    } else if (acc[k + 3] == 0.0f) {    \
+        out[k] = acc[k];                \
+    } else if (acc[k] == -acc[k + 3]) { \
+        out[k] = 0.0f;                  \
+    } else if (acc[k] > -acc[k + 3]) {  \
+        out[k] = acc[k];                \
+    } else {                            \
+        out[k] = acc[k + 3];            \
+    }
+#else
+#define JOIN_PUSHES(k)                          \
+    if (acc[k] != 0.0f && acc[k + 3] != 0.0f) { \
+        out[k] = (acc[k] + acc[k + 3]) / 2.0f;  \
+    } else if (acc[k + 3] == 0.0f) {            \
+        out[k] = acc[k];                        \
+    } else {                                    \
+        out[k] = acc[k + 3];                    \
+    }
+#endif
+
+/* The most walls touched in one move. */
+#define MOST_HITS VER(8, 64)
+
+/* Turns this frame's wall touches (gWallTouchIsEdge on) into one push for sweep s, added to push
+   (no longer than gPushLimitShare of the move): faces each push; edges only when no face already
    covers them (the same plane, a convex corner, or the same point). Returns how many touched.
    Both games. */
 s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
-    f32 v[3];
     f32 out[3];
+    f32 v[3];
     f32 acc[6];
-    s8 face[8];
-    s8 edge[8];
-    s8 res[8];
-    s8 kind[8];
+    s8 face[MOST_HITS];
+    s8 edge[MOST_HITS];
+    s8 kind[MOST_HITS];
+    s8 res[MOST_HITS];
     s8 nface;
     s8 nedge;
     s8 nres;
     s32 i;
     s32 k;
     s32 a;
+    s32 b;
+    s8 dup = 0;     /* match: set here though both loops set it first */
     s32 found;
     f32 len;
     f32 most;
-    CollTri *tf;
-    CollTri *te;
+    s8 no;
 
-    switch (D_0023BECC) {
+    switch (gTouchedWallCount) {
     case 0:
         break;
     case 1:
-        if (Coll_PushOutVector(s, out, 0)) {
+        if (Coll_PushOutVector(s, out, 0) != 0) {
             v[0] = out[0];
             v[1] = out[1];
             v[2] = out[2];
             len = flvecCalcLength(v);
-            if (s->len != 0.0f) {
-                most = D_00239E70 * s->len;
+            if (s->len) {
+                most = gPushLimitShare * s->len;
                 if (!(len <= most)) {
                     len = most;
                 }
@@ -958,72 +1022,63 @@ s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
             push[0] += out[0];
             push[1] += out[1];
             push[2] += out[2];
-            D_0023BED0[D_0023BEC8] = 0;
-            D_0023BEC8++;
+            gPushingWalls[gPushingWallCount] = 0;
+            gPushingWallCount++;
         }
         break;
     default:
         nres = 0;
-        nface = 0;
-        nedge = 0;
-        for (i = 0; i < D_0023BECC; i++) {
-            if (D_0070EE50[i] == 0) {
+        for (i = 0, nface = 0, nedge = 0; i < gTouchedWallCount; i++) {
+            if (gWallTouchIsEdge[i] == 0) {
                 face[nface++] = i;
             } else {
                 edge[nedge++] = i;
             }
         }
-        if (nface != 0 && nedge != 0) {
+        if (nface && nedge) {
             for (i = 0; i < nface; i++) {
                 for (k = 0; k < nedge; k++) {
+                    /* @bug: an edge that is dropped already is looked for, but not skipped. */
                     for (a = 0; a < nres; a++) {
                         if (edge[k] == res[a]) {
                             break;
                         }
                     }
-                    te = &D_0070EF90[edge[k]];
-                    tf = &D_0070EF90[face[i]];
-                    if (tf->n[0] == te->n[0] && tf->n[1] == te->n[1] && tf->n[2] == te->n[2]) {
-                        kind[nres] = 1;
-                        res[nres] = edge[k];
-                        nres++;
-                    } else if (corner_hidden(tf, te, tf)) {
-                        kind[nres] = 2;
-                        res[nres] = edge[k];
-                        nres++;
+                    if (SAME_PLANE(face[i], edge[k])) {
+                        DROP_EDGE(1);
+                        continue;
                     }
+                    DROP_AT_CORNER(face[i]);
                 }
             }
         }
         if (nedge >= 2) {
             for (i = 0; i < nedge - 1; i++) {
-                found = 0;
+                dup = 0;
                 for (a = 0; a < nres; a++) {
                     if (edge[i] == res[a]) {
-                        found = 1;
+                        dup = 1;
                         break;
                     }
                 }
-                if ((s8)found == 1) {
+                if (dup == 1) {
                     continue;
                 }
                 for (k = 1; k < nedge; k++) {
-                    found = 0;
+                    dup = 0;
                     for (a = 0; a < nres; a++) {
                         if (edge[k] == res[a]) {
-                            found = 1;
+                            dup = 1;
                             break;
                         }
                     }
-                    if ((s8)found == 1 || edge[i] == edge[k]) {
+                    if (dup == 1 || edge[i] == edge[k]) {
                         continue;
                     }
-                    if (D_0070EED0[edge[i]][0] == D_0070EED0[edge[k]][0] &&
-                        D_0070EED0[edge[i]][1] == D_0070EED0[edge[k]][1] &&
-                        D_0070EED0[edge[i]][2] == D_0070EED0[edge[k]][2]) {
-                        kind[nres] = 3;
-                        res[nres] = edge[k];
-                        nres++;
+                    if (gWallTouchPoint[edge[i]][0] == gWallTouchPoint[edge[k]][0] &&
+                        gWallTouchPoint[edge[i]][1] == gWallTouchPoint[edge[k]][1] &&
+                        gWallTouchPoint[edge[i]][2] == gWallTouchPoint[edge[k]][2]) {
+                        DROP_EDGE(3);
                     }
                 }
             }
@@ -1037,53 +1092,46 @@ s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
                     if (edge[k] == res[i]) {
                         continue;
                     }
-                    if (corner_hidden(&D_0070EF90[res[i]], &D_0070EF90[edge[k]], &D_0070EF90[face[i]])) {
-                        kind[nres] = 2;
-                        res[nres] = edge[k];
-                        nres++;
-                    }
+                    /* @bug: tries the corner against face[i], though i counts res here. */
+                    DROP_AT_CORNER(res[i]);
                 }
             }
         }
-        for (i = 0; i < 6; i++) {
-            acc[i] = 0.0f;
-        }
+        acc[0] = acc[3] = 0.0f;
+        acc[1] = acc[4] = 0.0f;
+        acc[2] = acc[5] = 0.0f;
         for (i = 0; i < nface; i++) {
-            if (Coll_PushOutVector(s, out, face[i])) {
+            no = face[i];
+            if (Coll_PushOutVector(s, out, no) != 0) {
                 Coll_GrowPushBox(out, acc);
-                D_0023BED0[D_0023BEC8] = face[i];
-                D_0023BEC8++;
+                gPushingWalls[gPushingWallCount] = no;
+                gPushingWallCount++;
             }
         }
         for (i = 0; i < nedge; i++) {
             found = 0;
-            for (a = 0; a < nres; a++) {
-                if (res[a] == edge[i]) {
+            no = edge[i];
+            for (b = 0; b < nres; b++) {
+                if (res[b] == no) {
                     found = 1;
                     break;
                 }
             }
-            if (found == 0 && Coll_PushOutVector(s, out, edge[i])) {
+            if (found == 0 && Coll_PushOutVector(s, out, no) != 0) {
                 Coll_GrowPushBox(out, acc);
-                D_0023BED0[D_0023BEC8] = edge[i];
-                D_0023BEC8++;
+                gPushingWalls[gPushingWallCount] = no;
+                gPushingWallCount++;
             }
         }
-        for (i = 0; i < 3; i++) {
-            if (acc[i] != 0.0f && acc[3 + i] != 0.0f) {
-                out[i] = (acc[i] + acc[3 + i]) / 2.0f;
-            } else if (acc[3 + i] == 0.0f) {
-                out[i] = acc[i];
-            } else {
-                out[i] = acc[3 + i];
-            }
-        }
-        acc[0] = out[0];
-        acc[1] = out[1];
-        acc[2] = out[2];
+        JOIN_PUSHES(0);
+        JOIN_PUSHES(1);
+        JOIN_PUSHES(2);
+        ((Vec3 *)acc)->x = out[0];
+        ((Vec3 *)acc)->y = out[1];
+        ((Vec3 *)acc)->z = out[2];
         len = flvecCalcLength(acc);
-        if (s->len != 0.0f) {
-            most = D_00239E70 * s->len;
+        if (s->len) {
+            most = gPushLimitShare * s->len;
             if (!(len <= most)) {
                 len = most;
             }
@@ -1095,9 +1143,8 @@ s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
         push[2] += out[2];
         break;
     }
-    return D_0023BECC;
+    return gTouchedWallCount;
 }
-#endif
 
 /* Coll_PutOnFloor: collision, put on floor.
    Puts out's position (0x30) on the floor under p: p's x and z, the floor's height; out's start
