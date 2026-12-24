@@ -473,8 +473,14 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the sounds of the 61c3e0 actor's secondary motions as their listed frames pass.
-   File 1 only. */
+/* Plays enemy type 30's sounds as its animations pass set frames: for each of eleven motions (0x6E to 0x136), the
+   sound and the frame to play it on (Enemy_PlaySoundAtFrame: frame, enemy, sound, how many to pick from).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents for an enemy of type 30. In: t, the enemy; speed,
+   its animation's speed. Out: nothing. File 2's copy is in sound_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy30_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x6E:

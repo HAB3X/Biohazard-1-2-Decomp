@@ -163,7 +163,7 @@ void GMutant_ChooseNext(Thing *t);
 void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void GMutant_RunHitEffect(Thing *t);
 /* match: declared s32 so G-Mutant checks v0 without an 8-bit sign-extension. */
-s32 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
+s32 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 void Knockback_StartRandomPair(u8 *tbl, Knock *slots);
 s16 Enemy_HoldTargetForRandomFrames(Thing *t);
 void *memset(void *p, s32 c, u32 n);

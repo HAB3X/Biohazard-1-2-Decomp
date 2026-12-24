@@ -125,7 +125,7 @@ void flmatInit33();
 
 extern s16 D_24B2A4;
 
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
@@ -847,7 +847,7 @@ s8 func_006D4F90(Thing *t) {
 
     t->rot[1] ^= -0x8000;
     for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0x14, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0x14, 500.0f)) {
             t->rot[1] ^= -0x8000;
             return gSharedLoopCounter;
         }
@@ -1138,7 +1138,7 @@ s8 func_006DE4B0(Thing *t) {
 
     t->rot[1] ^= -0x8000;
     for (D_24B2A4 = 0; D_24B2A4 < 4; D_24B2A4++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0xD, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0xD, 500.0f)) {
             t->rot[1] ^= -0x8000;
             return D_24B2A4;
         }

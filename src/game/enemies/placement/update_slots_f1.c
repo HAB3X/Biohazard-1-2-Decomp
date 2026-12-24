@@ -43,7 +43,7 @@ s16 D_006D7040[62] = {
 
 EnemyStep D_006D7110[30] = {
     /* Default */               start_motion_0x64_then_advance,
-    /* Licker */                dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate,
+    /* Licker */                Licker_Update,
     /* Zombie */                Zombie_Update,
     /* Dog */                   Dog_Update,
     /* Rat */                   Rat_Update,

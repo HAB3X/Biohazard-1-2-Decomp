@@ -1929,8 +1929,8 @@ game	005E9EE0	353	Coll_SphereCapsule	left	5E9E80
 game	005EA470	269	Char_UpdateHangingBones	left	5E9DA0 5E9EE0
 game	005EA8B0	233	TentacleTip_PlayMotionEvents	left	578DB0
 game	005EAC60	170	RegisLicker_PlayMotionEvents	C	578DB0
-game	005EAF10	252	dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate	left	579AD0 5F3570 60EB00 5F0B50 5F0900 576690 5F0EF0 5F23E0 6031B0 577870 5F11F0 5F15A0 5F10B0
-game	005EB300	221	initialize_actor_61c3e0_channels_surface_basis_and_saved_activation_candidate	left	5F2050 577E00 5F3060 5E5B40 5F0900 5F2D30
+game	005EAF10	252	Licker_Update	left	579AD0 5F3570 60EB00 5F0B50 5F0900 576690 5F0EF0 5F23E0 6031B0 577870 5F11F0 5F15A0 5F10B0
+game	005EB300	221	Licker_Init	left	5F2050 577E00 5F3060 5E5B40 5F0900 5F2D30
 game	005EB680	59	Licker_RunMovingAction	C	604750 604000 5AD890
 game	005EB770	79	Licker_IdleStep	C	5F2810 55C4E0 55C030 5EFCC0 604000 5F02B0 5F2F30
 game	005EB8B0	101	Licker_WalkRouteStep	C	5F2810 55C4E0 60E190 5EFCC0 604000 5F02B0 5F1D90 6034E0 55C030 5F2F30
@@ -2211,7 +2211,7 @@ game	00603420	24	Enemy_GetRandomLongWait	C
 game	00603480	24	Enemy_RandomWaitFrames	C	
 game	006034E0	20	S16_ClampAbs	C	
 game	00603530	36	Angle_TurnStepToward	left	
-game	006035C0	31	notice_if_run_by_this_machine	C	60EF30 603640
+game	006035C0	31	Enemy_NoticesIfRunHere	C	60EF30 603640
 game	00603640	90	Enemy_Notices	C	634640 636F60 5794A0 579870 6055F0 5797A0
 game	006037B0	32	Actor_RotateVector	C	
 game	00603830	32	Vec_RotateByAngles	C	
@@ -4091,7 +4091,7 @@ game	006A52D0	24	Enemy58_TakeHit	C	576690
 game	006A5330	10	Enemy58_RunDestroyAction	C	
 game	006A5360	78	Enemy58_DestroyStep	C	5ADA40 5A9960
 game	006A54A0	118	Enemy58_BreakWithLight	C	5ADA40 680260 5A9960 5403E0 551690
-game	006A5680	98	Enemy58_BreakWithLightB	C	5ADA40 680260 5A9960 5403E0
+game	006A5680	98	Enemy58_BreakWithLightAndVanish	C	5ADA40 680260 5A9960 5403E0
 game	006A5810	10	Enemy58_RunDestroyedAction	C	
 game	006A5840	53	Enemy58_RestoreStep	C	576690
 game	006A5920	37	Enemy58_ShowBrokenModel	C	551690

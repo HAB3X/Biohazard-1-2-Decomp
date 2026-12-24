@@ -3524,11 +3524,10 @@ probe_rotated_offset_against_grid = 0x005E6200; // type:func
 get_collision_header_two_bits = 0x005E6370; // type:func
 // src: COMMUNITY unverified community label (probable)
 Coll_SweepSphereContacts = 0x005E63E0; // type:func
-// src: COMMUNITY unverified community label (high)
-// src: COMMUNITY unverified community label (high)
-dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate = 0x005EAF10; // type:func
-// src: COMMUNITY unverified community label (high)
-initialize_actor_61c3e0_channels_surface_basis_and_saved_activation_candidate = 0x005EB300; // type:func
+// src: BEHAVIOUR runs the Licker for one frame: row 1 of the update-slot table, which D_006D7040[ENEMY_LICKER] picks (rp-C6)
+Licker_Update = 0x005EAF10; // type:func
+// src: BEHAVIOUR sets a Licker up: step 0 of the Licker's step table (rp-C6)
+Licker_Init = 0x005EB300; // type:func
 // src: BEHAVIOUR Action 1 (moving): looks for players and enemies (all round when it is on the ceiling), picks a target in steps 4 to 11, shows the licker on a step's first frame and runs the step.
 Licker_RunMovingAction = 0x005EB680; // type:func
 // src: BEHAVIOUR Action 1, step 0. Idles until the wait, counted in loops of the motion, ends, then picks an idle step; goes for a target that comes within 250.
@@ -3905,8 +3904,8 @@ Enemy_RollWaitByDifficulty = 0x00603260; // type:func
 Enemy_RollWaitFrames = 0x006033A0; // type:func
 // src: COMMUNITY unverified community label (high)
 Angle_TurnStepToward = 0x00603530; // type:func
-// src: COMMUNITY unverified community label (high)
-notice_if_run_by_this_machine = 0x006035C0; // type:func
+// src: BEHAVIOUR Enemy_Notices's answer, but 0 on a machine that does not run this enemy
+Enemy_NoticesIfRunHere = 0x006035C0; // type:func
 // src: COMMUNITY unverified community label (high)
 Vec_RotateByAngles = 0x00603830; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -6350,8 +6349,8 @@ Enemy58_TakeHit = 0x006A52D0; // type:func
 Enemy58_RunDestroyAction = 0x006A5330; // type:func
 // src: BEHAVIOUR variant 1 being destroyed: effect, light, sound and event flag
 Enemy58_BreakWithLight = 0x006A54A0; // type:func
-// src: BEHAVIOUR variant 2 being destroyed: effect, light, timer and event flag
-Enemy58_BreakWithLightB = 0x006A5680; // type:func
+// src: BEHAVIOUR variant 2 of type 58 being destroyed: a burst, a white light and a sound, and it is not drawn again
+Enemy58_BreakWithLightAndVanish = 0x006A5680; // type:func
 // src: BEHAVIOUR action 3, destroyed: runs its variant's function
 Enemy58_RunDestroyedAction = 0x006A5810; // type:func
 // src: BEHAVIOUR variant 1 destroyed: hidden, room model 0 off and model 1 on
@@ -7768,7 +7767,7 @@ AlphaHunter_ClearAim = 0x005E3A90; // type:func
 AlphaHunter_AimBodyAtTarget = 0x005E3AF0; // type:func
 // src: BEHAVIOUR function: The licker backs away from its target, keeping clear of edges and walls, until its wait ends. (C name func_005EC6A0; table 6DBBC0[11]; src/both_games/game/enemies/licker/licker.c:135)
 Licker_BackAwayStep = 0x005EC6A0; // type:func
-// src: BEHAVIOUR function: Sets how long the licker's new step lasts and picks its variant. (C name func_005F0900; called by dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate, initialize_
+// src: BEHAVIOUR function: Sets how long the licker's new step lasts and picks its variant. (C name func_005F0900; called by Licker_Update, initialize_
 Licker_SetStepTimers = 0x005F0900; // type:func
 // src: BEHAVIOUR commands_npc_conversation.c description: finds what the NPC looks for (a numbered player, a character, an NPC of that model, a thing) into its target field
 Npc_FindWantedTarget = 0x005F3C90; // type:func
@@ -7902,7 +7901,7 @@ QueenLeech_PickRandomAction = 0x0068E6C0; // type:func
 QueenLeech_AnswerHit = 0x0068E760; // type:func
 // src: BEHAVIOUR function: The giant bee lets itself down until it sees a player, then goes after them or picks a new move. (C name func_00694B70; table 6FC130[12]; src/file1_only/game/enemies/giant_bee/giant_bee.c:53
 GiantBee_DescendAndWatchStep = 0x00694B70; // type:func
-// src: BEHAVIOUR action 1 step 13: flies to 150 units above the height of the point D_006FC1E8 that type 1 bees hover near
+// src: BEHAVIOUR action 1 step 13: flies to 150 units above the height of the point gGiantBeeHoverPoint that type 1 bees hover near
 GiantBee_FlyToPointHeightStep = 0x00694C90; // type:func
 // src: BEHAVIOUR function: The giant bee hovers around a fixed point of the room for a while. (C name func_00694E10; table 6FC130[14]; src/both_games/game/enemies/giant_bee/giant_bee.c:329)
 GiantBee_HoverNearPointStep = 0x00694E10; // type:func
@@ -9641,3 +9640,23 @@ gSeveredArmsReachPieces = 0x006FFFB8; // guess
 gSeveredArmsKnockbacks = 0x006FFEE8; // guess
 gEnemy60Actions = 0x00708460; // guess
 gEnemy60HitShape = 0x006FB560; // guess
+gEnemy58Actions = 0x006FE370; // guess
+gEnemy58VariantInits = 0x006FE380; // guess
+gEnemy58IntactSteps = 0x006FE390; // guess
+gEnemy58HitAnswers = 0x006FE3A0; // guess
+gEnemy58DestroySteps = 0x006FE3B0; // guess
+gEnemy58DestroyedSteps = 0x006FE3C0; // guess
+gEnemy58BurstOffset = 0x006FE4A8; // guess
+gEnemy58BurstOffsetV1 = 0x006FE4B8; // guess
+gEnemy58BurstOffsetV2 = 0x006FE4C8; // guess
+gEnemy58HitShapes = 0x006FE498; // guess
+gRoomModelFlags = 0x00470930; // guess
+gGiantBeeActions = 0x006FC210; // guess
+gGiantBeeMoveSteps = 0x006FC130; // guess
+gGiantBeeHiddenSteps = 0x006FC1C0; // guess
+gGiantBeeHoverPoint = 0x006FC1E8; // guess
+gGiantBeeHoverHeight = 0x006FC1EC; // guess
+gGiantBeeForwardStep = 0x006FC1F8; // guess
+gGiantBeeTopSpeed = 0x006FC200; // guess
+gGiantBeeDartMove = 0x006FC240; // guess
+gGiantBeeWallProbes = 0x006FC250; // guess

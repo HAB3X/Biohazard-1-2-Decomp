@@ -1,18 +1,22 @@
 /* BOTH GAMES | game > enemies > giant bee > surface_vectors.c */
-/* Steering rotates the forward offset by the bee's yaw. The separate label
-   D_006FC200 used by the glide and sting steps names the z component. */
+/* The giant bee's fixed moves and directions. Its flying steps turn gGiantBeeForwardStep by the bee's heading to
+   move it forward 20 units a frame; gGiantBeeTopSpeed is a separate name for that step's forward part (20), read by
+   the glide and the sting dive.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "enemy_ai.h"
 
-Vec3 D_006FC1F8 __attribute__((aligned(8))) = { 0.0f, 0.0f, 20.0f };
-Vec3 D_006FC240 = { 0.0f, -25.0f, 25.0f };
+Vec3 gGiantBeeForwardStep __attribute__((aligned(8))) = { 0.0f, 0.0f, 20.0f };
+Vec3 gGiantBeeDartMove = { 0.0f, -25.0f, 25.0f }; /* the dart: down 25 and forward 25 a frame */
 
-/* GiantBee_FindWall probes along both horizontal axes. */
-WallProbes D_006FC250 = { {
+/* GiantBee_FindWall's four test lines: 1000 units left, right, ahead and behind. */
+WallProbes gGiantBeeWallProbes = { {
     { 1000.0f, 0.0f, 0.0f },
     { -1000.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1000.0f },
     { 0.0f, 0.0f, -1000.0f },
 } };
 
-Vec3 D_006FC280 = { 0.0f, 1.0f, 0.0f };
-Vec3 D_006FC290 = { 0.0f, -1.0f, 0.0f };
+Vec3 D_006FC280 = { 0.0f, 1.0f, 0.0f };  /* straight up (GiantBee_GetYawToPoint) */
+Vec3 D_006FC290 = { 0.0f, -1.0f, 0.0f }; /* straight down (GiantBee_GetYawToPoint) */

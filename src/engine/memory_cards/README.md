@@ -18,39 +18,39 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `mc_read_file` | Reads the save's file into mc->buf: 0 done, 1 error |
 | `mc_mkdir` | Makes the save directory (an existing one is fine), then sets its attributes when the save's layout asks for it (McJob.setAttributes) |
 | `mc_create_file` | Creates the file mc->path: 0 done, 1 failed, -1 while busy |
-| `mc_write_file` | Writes mc->size bytes at mc->buf to the file mc->path |
+| `mc_write_file` | Writes mc->size bytes from mc->buf into the file mc->path |
 | `mc_delete_file` | Deletes the file mc->path |
 | `mc_format` | Formats the card: 0 done, 1 failed, -1 while busy |
-| `mc_unformat` | Unformats the card |
-| `mc_delete_dir` | Deletes the save directory: its files one at a time (while deleteFiles is set), then the directory |
-| `mc_get_dir` | Lists the directory mc->path into mc->buf: 0 done, 1 the call or the command failed, -1 while busy |
+| `mc_unformat` | Unformats the card (wipes it back to blank) |
+| `mc_delete_dir` | Deletes the save's folder: first its files one at a time (when deleteFiles is set), then the folder itself |
+| `mc_get_dir` | Lists the folder mc->path into mc->buf (up to 256 entries; the count goes in mc->count) |
 | `McActInit` | File 2 also keeps the layout's fifth file's name (the directory it works in) |
 | `McActMain` | Runs one step of the current memory card job |
 | `McActStopSet` | Ends the current memory card job (the result is not used) |
-| `mc_act_stop` | Job 0: idle |
+| `mc_act_stop` | Job 0: no job |
 | `mc_act_return` | Ends the memory card job once its result is set (a result of -1: still running) |
 | `McActCheckSet` | Starts job 1 (check the card in port 0) |
-| `mc_act_check` | Job 1: checks the card in each port in turn |
+| `mc_act_check` | Job 1: checks the card in each port in turn, one port per finished check, so the game always knows whether a card is there |
 | `McActLoadSet` | Starts job 2: load the save from the card in port into buf |
-| `mc_act_load` | Job: checks that the save file is there with the right size and reads it |
+| `mc_act_load` | Job 2: loads the save |
 | `McActSave0Set` | Starts job 3: check for the save and read it into buf |
-| `mc_act_read_or_check_room` | Job (File 2): reads the save file if there is one, and if not, checks that the card has room to make it |
-| `mc_act_save0` | Job 3: load the save (with flags 0 only check it's there) |
+| `mc_act_read_or_check_room` | Job 3 in File 2: reads the save when there is one (with flags 0 it only checks it is there); when there is none, it checks the card has room to make one |
+| `mc_act_save0` | Job 3 in File 1: reads the save when there is one (with flags 0 it only checks it is there); when there is none, it answers whether the card has room to make ... |
 | `McActSaveSet` | Starts job 4, which writes each used file of the save layout to the card (mc_act_save) |
-| `mc_act_save` | Job 4: writes the save: the directory, then each of the layout's files (replacing one of the wrong size) |
+| `mc_act_save` | Job 4: writes the save |
 | `McActFormatSet` | Starts job 5: format the card in port |
-| `mc_act_format` | Job 5: formats the card; the result is 0 when done, MC_BROKEN when it failed |
-| `mc_act_unformat` | Job 6: unformats the card; the result is 0 when done, MC_BROKEN when it failed |
-| `mc_act_delete` | Job 7: deletes a save: checks the card, finds the save's file and deletes its directory |
-| `mc_act_remove` | Memory card job that deletes the save directory and reports success or failure |
+| `mc_act_format` | Job 5: formats the card |
+| `mc_act_unformat` | Job 6: unformats the card |
+| `mc_act_delete` | Job 7: deletes a save: checks the card, finds the save's file and deletes its folder |
+| `mc_act_remove` | Job 8: deletes the save's folder |
 | `McActListSet` | Starts job 9: list the directory dir of the card in port into buf |
-| `mc_act_list` | Job step: lists the directory once the card is there; the result is the number of entries |
+| `mc_act_list` | Job 9: lists a folder once the card is there |
 | `McActResult` | Returns the result code of the current memory card job |
 | `McActConChk` | The state of the card in a port: 0 none, 1 ok, 2 just put in, 3 unformatted |
 | `McActNewClr` | Forgets which ports had a card put in |
-| `McActNewChk` | Nonzero when the card in a port was changed since McActNewClr |
-| `compute_card_clusters_needed` | Takes the file offsets and sizes from a packed file (a count, then {offset, size} pairs) into the current layout's files 1-4 (File 2: 0-3) and returns the ... |
-| `fill_card_icon_sys` | When the layout uses file 4, fills in the save's icon.sys (file 4 in File 1, file 0 in File 2): title, icon file names, background and lights |
+| `McActNewChk` | Answers non-zero when a card was put into port since McActNewClr, else 0 |
+| `compute_card_clusters_needed` | Works out how much card room the save needs and keeps it in the layout |
+| `fill_card_icon_sys` | Fills in the save's icon file (icon.sys: what the PS2's own card screen shows for the save): its title, the icon models' file names, and the icon's background ... |
 | `close_card_sockets` | Deletes each port's sceMc2 socket and ends the library |
 
 ### [card_sockets_f1.c](card_sockets_f1.c)

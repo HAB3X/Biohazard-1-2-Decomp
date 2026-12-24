@@ -22,7 +22,7 @@ void Enemy_StartSetTimerByDifficulty(Thing *t, u8 kind);
 
 /* from targeting.c */
 void Actor_RotateVector(Thing *t, f32 *v, f32 *out);
-s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
+s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 
 /* from targeting_interest_and_waits.c */
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 kind);

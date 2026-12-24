@@ -1,5 +1,10 @@
 /* FILE 2 ONLY | game > sound > enemy_motion_sounds_f2.c */
-/* File 2's motion events of enemy kinds 13, 35 and 48: the sounds each motion plays as its listed frames pass. */
+/* File 2's motion sounds of enemy types 13, 35 (probably the ivy) and 48 (probably the flying bug): the sound each
+   motion plays as its animation passes set frames (Enemy_PlaySoundAtFrame: frame, enemy, sound, how many to pick
+   from).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -10,8 +15,14 @@
 #include "motionm.h"
 
 
-/* Plays the sounds of motions 0x15E, 0x15F and 0x161 at their frames.
-   File 2 only. */
+/* Plays enemy type 35's sounds: motion 0x15E sound 8 on frame 16, 0x15F sound 3 on frame 36, 0x161 sound 5 on frame
+   4 (0x160 has none).
+
+   When the game runs it: every frame, from the enemies' motion events. In: t, the enemy; speed, the animation's
+   speed. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy35_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x15E:
@@ -28,8 +39,13 @@ void Enemy35_PlayMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* Plays the sounds of motions 0x65, 0xF0 and 0x132 at their frames.
-   File 2 only. */
+/* Plays enemy type 13's sounds for motions 0x65, 0xF0 and 0x132, each on its own frames.
+
+   When the game runs it: every frame, from the enemies' motion events. In: t, the enemy; speed, the animation's
+   speed. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy13_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x65:
@@ -48,8 +64,13 @@ void Enemy13_PlayMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* Plays the sounds of motions 0x64 and 0x6E at their frames.
-   File 2 only. */
+/* Plays enemy type 48's sounds: motion 0x64 sound 0 on frames 4, 12 and 20; motion 0x6E sound 4 on frame 2.
+
+   When the game runs it: every frame, from the enemies' motion events. In: t, the enemy; speed, the animation's
+   speed. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy48_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:

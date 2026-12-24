@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 97 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 72 |
 | [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 61 |
-| [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
+| [giant_bee/](giant_bee) | Giant bee (type 6) | 107 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 90 |
 | [leechman/](leechman) | Leechman (type 27) | 65 |
@@ -36,7 +36,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 43 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
 | [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 64 |
-| [type_30/](type_30) | Enemy type 30, not identified | 64 |
+| [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
 | [zombie/](zombie) | Zombie (type 1) | 644 |

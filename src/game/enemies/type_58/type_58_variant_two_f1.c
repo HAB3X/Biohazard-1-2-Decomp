@@ -25,7 +25,7 @@ void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
 
    Games: File 1 only.
    Versions: Japanese. */
-void Enemy58_BreakWithLightB(Thing *t) {
+void Enemy58_BreakWithLightAndVanish(Thing *t) {
     Vec3 pos;
     u8 id;
     u32 *word;
@@ -33,18 +33,19 @@ void Enemy58_BreakWithLightB(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        /* Piece 0: the burst (twice the usual size) and the light, at the object's place plus the offset D_006FE4C8. */
+        /* Piece 0: the burst (twice the usual size) and the light, at its place plus gEnemy58BurstOffsetV2. */
         t->act[2]++; /* on to the next piece */
         t->hp = 0; /* no health left */
         t->visible = 0; /* not drawn */
-        pos = D_006FE4C8;
+        pos = gEnemy58BurstOffsetV2;
         Vec3_Add(&pos.x, &pos.x, t->pos);
         spawn_scaled_effect_by_table(2.0f, &pos.x, 1);
         Light_SpawnWhiteAt(&pos.x);
-        /* With a sound: start it and wait as many frames as the sound table gives (half as many at 30 frames a second).
-           */
+        /* With a sound: start it from sound table 1 and wait the frames that table gives for it (D_006E0751 is byte 1
+           of each 32-byte row of gHitDefsSecond); half as many at 30 frames a second. Its body counts in hits and
+           collision while it waits. */
         if (t->params[1] > 0) {
-            t->parts[33] &= 0xFE;
+            t->contactFlags &= 0xFE; /* its body counts in hits and collision */
             Sound_StartFromBank(t, t->params[1], 1);
             t->timer1 = D_006E0751[t->params[1] << 5];
             if (gOptionsHalfRate[0] != 0) {
@@ -53,7 +54,8 @@ void Enemy58_BreakWithLightB(Thing *t) {
         } else {
             t->timer1 = 0;
         }
-        /* Set the object's event flag, unless it is set already, so the room's script knows it is destroyed. */
+        /* Set the object's event flag, unless it is set already, so the room's script knows it is destroyed.
+           gEventFlags keeps 32 flags in each number: id / 32 picks the number, id % 32 the flag in it. */
         id = t->params[9];
         if (id != 0) {
             word = &gEventFlags[id >> 5];
@@ -70,7 +72,7 @@ void Enemy58_BreakWithLightB(Thing *t) {
             t->act[3] = 0;
             t->act[2] = 0;
             t->act[1] = 0;
-            t->parts[33] |= 1;
+            t->contactFlags |= 1; /* left out of hits and collision again */
         }
         break;
     }

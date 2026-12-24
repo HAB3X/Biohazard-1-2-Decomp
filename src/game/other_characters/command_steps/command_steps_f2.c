@@ -183,7 +183,7 @@ void Npc_HoldCommandPhaseMove(Npc *n) {
    File 2 sets no ceiling here and starts a bee whose unk5 is set in posture 3.
    File 2 only. */
 void GiantBee_Init(Thing *t) {
-    GiantBeeWork *bee = (GiantBeeWork *)t;
+    BeeTail *bee = (BeeTail *)t;
     Vec3 drop;
     Vec3 zero = { 0.0f };
     u8 floorKind;
@@ -209,20 +209,20 @@ void GiantBee_Init(Thing *t) {
 #ifndef VERSION_F2
     /* File 2 sets no ceiling here */
     if (gOptionsScenario[0] == 0) {
-        bee->ceilingY = 400.0f;
+        bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x46) {
-        bee->ceilingY = 400.0f;
+        bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x3F) {
-        bee->ceilingY = 600.0f;
+        bee->upperHeight = 600.0f;
     } else {
-        bee->ceilingY = D_0047092C[0];
+        bee->upperHeight = D_0047092C[0];
     }
 #endif
     Char_FindFloor(&t->actor, t->pos, 0xFF);
     if (t->floorKind == 1) {
         t->floorY = Coll_GetFloorHeight(t->pos, &floorKind, 1);
     }
-    bee->floorY = t->floorY;
+    bee->lowerHeight = t->floorY;
     t->lookBone = 0x18;
     t->unk551 = 0x1D;
     memset(t->prevAct, 0, 4);
@@ -241,7 +241,7 @@ void GiantBee_Init(Thing *t) {
         t->act[3] = 0;
         t->posture = 3;
         t->hp = gEnemySets[t->set].hp = t->maxHp;
-        t->pos[1] = 400.0f + D_006FC1EC[0];
+        t->pos[1] = 400.0f + gGiantBeeHoverHeight[0];
     } else if (t->hp <= 0) {
         t->act[0] = 4;
         t->act[1] = 0;
@@ -268,11 +268,11 @@ void GiantBee_Init(Thing *t) {
         return;
     } else {
         if (t->posture == 1 || t->posture == 2) {
-            if (GiantBee_FindWall(&t->actor, (Vec3 *)bee->normal, (Vec3 *)bee->point) != 0) {
-                Quat_AlignToAxis(bee->tilt, bee->normal, (s8)t->posture);
+            if (GiantBee_FindWall(&t->actor, &bee->refVec.x, &bee->contact.x) != 0) {
+                Quat_AlignToAxis(bee->alignQuat, &bee->refVec.x, (s8)t->posture);
                 if (t->posture == 1) {
-                    Vec3_Add(t->pos, bee->point, bee->normal);
-                    t->rot[1] = Geom_HeadingTo(bee->normal, &zero.x);
+                    Vec3_Add(t->pos, &bee->contact.x, &bee->refVec.x);
+                    t->rot[1] = Geom_HeadingTo(&bee->refVec.x, &zero.x);
                 }
                 t->act[0] = 1;
                 t->act[1] = 0;
@@ -285,9 +285,9 @@ void GiantBee_Init(Thing *t) {
                 t->posture = 0;
             }
         } else {
-            bee->normal[0] = 0.0f;
-            bee->normal[1] = 1.0f;
-            bee->normal[2] = 0.0f;
+            bee->refVec.x = 0.0f;
+            bee->refVec.y = 1.0f;
+            bee->refVec.z = 0.0f;
         }
         if (t->posture == 0) {
             t->act[0] = 1;

@@ -70,7 +70,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ForgetTargets` | Makes an enemy forget everyone: every interest number goes to 0 |
 | `Enemy_IsInView` | Tells whether a point is inside an actor's view |
 | `Enemy_TurnTowardPos` | Works out how far an enemy should turn this frame to face a place |
-| `notice_if_run_by_this_machine` | The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does) |
+| `Enemy_NoticesIfRunHere` | The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does) |
 | `Enemy_BearingFromTarget` | Returns the direction from a player to an enemy: the direction to the player, turned half a turn |
 | `Enemy_GetRandomLongWait` | Returns a random long wait, 1 to 7 seconds, in frames of game time (at least 1) |
 | `Enemy_TableRowHasBits` | Tells whether mark number i is on in a set of eight on-off marks |
@@ -95,12 +95,12 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 |---|---|
 | `Enemy_GetAngleToPoint` | Returns the angle, seen from above, between the way an actor faces and the direction of a point |
 | `Enemy_GetTurnStep` | Works out one frame's turn from one angle toward another |
-| `notice_if_run_by_this_machine` | The same as Enemy_Notices (here under its address name, func_00611900), but answers 0 on a machine that does not run this enemy |
+| `Enemy_NoticesIfRunHere` | Tells whether an enemy notices someone, but only on the machine that runs the enemy: on any other player's machine it answers 0 |
 | `Enemy_PickNpcTarget` | Looks for a partner (NPC) for an enemy to go for |
 | `Enemy_PickEnemyTarget` | Takes another enemy as the target, when this enemy's interest in it (unkC28) is over the limit |
 | `Enemy_CanTargetPlayerF2` | Tells whether an enemy may go for a player |
 | `Enemy_ListActive` | Lists the enemies in use |
-| `Enemy_IsPointInHeadingRange` | Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the room (the actor's own heading is not used) |
+| `Enemy_IsPointInHeadingRange` | Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the room |
 | `Enemy_GetViewSide` | Tells where a point lies in an actor's view |
 
 Drafts that do not match the game yet: `Enemy_DecayInterest`.

@@ -27,7 +27,7 @@ void Enemy58_TakeHit(Thing *t);
 /* Destruction. */
 void Enemy58_DestroyStep(Thing *t);
 void Enemy58_BreakWithLight(Thing *t);
-void Enemy58_BreakWithLightB(Thing *t);
+void Enemy58_BreakWithLightAndVanish(Thing *t);
 
 /* Recovery. */
 void Enemy58_RestoreStep(Thing *t);

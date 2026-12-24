@@ -62,14 +62,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy30_PickRandomStep` | Picks the enemy's next step of action 1 (moving about) and starts it, keeping the old action and step (prevAct) |
 | `Enemy30_SwingTurn` | Turns the enemy towards a direction, swinging from side to side as it goes (a weaving walk) |
 
-### [enemy30_init_f1.c](enemy30_init_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `Enemy30_Init` | Action 0 (File 1): sets enemy type 30 up on its first frame |
-
 ### [enemy30_lie_down.c](enemy30_lie_down.c)
 
 | Function | What it does |

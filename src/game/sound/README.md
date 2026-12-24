@@ -14,8 +14,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `emit_random_sound_below_height` | Follows an actor of the effect's kind and, every 30 frames while the actor is below height -199, plays one of two sounds at its position; ends when no such ... |
-| `Eff_PlaySoundCrossHeight` | Tracks a target from gRoomModelList and plays sound 0x2E or 0x2F when its y crosses down past D_007081F8[group] |
+| `emit_random_sound_below_height` | Follows a room model (the one whose id is D_23AAE8[e->unk4]) and, while it is below height -199, plays sound 0x2E or 0x2F (even odds) at it every 30 frames |
+| `Eff_PlaySoundCrossHeight` | Follows one room model (number idx of its group's list) and plays sound 0x2E or 0x2F (even odds) at it each time it drops past its group's height (D_007081F8: ... |
 
 ### [enemy_motion_sounds_f2.c](enemy_motion_sounds_f2.c)
 
@@ -23,9 +23,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy35_PlayMotionEvents` | Plays the sounds of motions 0x15E, 0x15F and 0x161 at their frames |
-| `Enemy13_PlayMotionEvents` | Plays the sounds of motions 0x65, 0xF0 and 0x132 at their frames |
-| `Enemy48_PlayMotionEvents` | Plays the sounds of motions 0x64 and 0x6E at their frames |
+| `Enemy35_PlayMotionEvents` | Plays enemy type 35's sounds: motion 0x15E sound 8 on frame 16, 0x15F sound 3 on frame 36, 0x161 sound 5 on frame 4 (0x160 has none) |
+| `Enemy13_PlayMotionEvents` | Plays enemy type 13's sounds for motions 0x65, 0xF0 and 0x132, each on its own frames |
+| `Enemy48_PlayMotionEvents` | Plays enemy type 48's sounds: motion 0x64 sound 0 on frames 4, 12 and 20; motion 0x6E sound 4 on frame 2 |
 
 ### [severed_arms_motion_events_f1.c](severed_arms_motion_events_f1.c)
 
@@ -33,7 +33,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_PlayMotionEvents` | For motions 0x64-0x66, 0x6F/0x72 and 0x70/0x73 requests the frame-crossing sounds and collision events with the given playback speed |
+| `SeveredArms_PlayMotionEvents` | Plays the severed arms' sounds and switches their attack on and off as their animations pass set frames |
 
 ### [severed_arms_motion_events_f2.c](severed_arms_motion_events_f2.c)
 
@@ -41,7 +41,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `SeveredArms_PlayMotionEvents` | For motions 0x64-0x66, 0x6F/0x72 and 0x70/0x73 requests the frame-crossing sounds and collision events with the given playback speed |
+| `SeveredArms_PlayMotionEvents` | Plays the severed arms' sounds and switches their attack on and off as their animations pass set frames |
 
 ### [sound.c](sound.c)
 
@@ -54,7 +54,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `ModelSlot_TurnXByCurve` | Turns a bound room model slot around X along keyframe curve D_0023AAF8[t->curve] while awake, clearing both signal halfwords when the curve finishes |
 | `ModelSlot_TurnYByFixedCurve` | Turns a bound room model slot around Y along the one keyframe curve whose values are in D_0023AB00 and times in D_0023AB04 while awake, then restores its ... |
 | `AlphaHunter_PlayMotionEvents` | Requests the sounds and effects of the actor's motions as their listed frames pass |
-| `Enemy30_PlayMotionEvents` | Plays the sounds of the 61c3e0 actor's secondary motions as their listed frames pass |
+| `Enemy30_PlayMotionEvents` | Plays enemy type 30's sounds as its animations pass set frames: for each of eleven motions (0x6E to 0x136), the sound and the frame to play it on ... |
 | `Crow_PlayMotionEvents` | Plays the sounds of fourteen primary motions as their listed frames pass |
 | `StaticProp_InitZoneAndQueue` | Sets up a static room prop on its first frame with a 100x100x100 type-0x86 trigger zone around its position, then queues the prop for frame work each tick |
 | `Leechman_PlayMotionEvents` | Plays the sounds of thirty-seven motions of the actor as their listed frames pass, and spatial sound 0x11 every 30 frames |
@@ -100,7 +100,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Sound_PlayFootstep` | A footstep on frame: its sound effect by kind (unless def 9), then step sound 9 (kind 4), 4 (kind 2) or 2-3 at random |
+| `Sound_PlayFootstep` | Plays an enemy's footstep when its animation passes a frame: first the floor's own footstep effect for the kind of step (none for an enemy of def 9; kind 4 ... |
 
 ### [sound_position_ticks_f1.c](sound_position_ticks_f1.c)
 
@@ -108,7 +108,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `tick_position_sounds` | Plays sound 0x73 while the flag is clear, then sound 0x74 once bit 1 of the event flags is set |
+| `tick_position_sounds` | A room's sound task: at the place D_006DA790 it plays sound 0x73 once, if flag 2 of event flag bank 6 is not up yet; when that flag goes up it plays sound 0x74 ... |
 
 ### [sound_tables.c](sound_tables.c)
 
@@ -118,6 +118,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `task_announce_when_flag_22F_up` | Once event flag 0x22F is up, plays sound 0x29, shows text 0x21 if it was not shown before, and ends the task with Task_Free |
+| `task_announce_when_flag_22F_up` | Waits for event flag 0x22F (word 17 of flag bank 6, bit 0x8000) |
 
 Made by `tools/signs.py`.

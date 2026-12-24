@@ -1,9 +1,14 @@
 /* FILE 1 ONLY | game > enemies > giant bee > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The giant bee's tables of steps, File 1: the first picks the function for its action (act[0]); the others pick
+   the function for the step (act[1]) within an action. Each function runs once a frame.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "giant_bee_steps.h"
 
-/* Actions. */
-EnemyStep D_006FC210[11] = {
+/* Its actions: 0 set up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden, 6 to 9 a looping motion (not used by the
+   bee's own steps), 10 respawned. */
+EnemyStep gGiantBeeActions[11] = {
     GiantBee_Init,
     GiantBee_Move,
     GiantBee_Attack,
@@ -17,8 +22,10 @@ EnemyStep D_006FC210[11] = {
     GiantBee_Respawned,
 };
 
-/* Moving. */
-EnemyStep D_006FC130[17] = {
+/* Action 1, moving: 0 idle, 1 walk about, 2 take off, 3 push off a wall, 4 chase, 5 sink, 6 land on a wall,
+   7 move onto another surface, 8 turn on the spot, 9 hang still, 10 stand, 11 wander in the air, 12 let itself
+   down, 13 fly to its point's height, 14 hover near its point, 15 swoop past, 16 glide to a stop. */
+EnemyStep gGiantBeeMoveSteps[17] = {
     GiantBee_IdleStep,
     GiantBee_WalkAboutStep,
     GiantBee_TakeOffStep,
@@ -38,7 +45,8 @@ EnemyStep D_006FC130[17] = {
     GiantBee_GlideStopAndGo,
 };
 
-/* After a hit. */
+/* Action 3, hurt: 0 to 2 fall and land, 3 flinch in the air, 4 and 5 drop, 6 stagger, 7 fall from a wall, 8 fall
+   from the ceiling, 9 die on the floor, 10 die in the air. */
 EnemyStep jtbl_006FC180[11] = {
     GiantBee_FallAndLandStep,
     GiantBee_FallAndLandStepCopy,
@@ -53,8 +61,9 @@ EnemyStep jtbl_006FC180[11] = {
     GiantBee_DieInAir,
 };
 
-/* Hidden. */
-EnemyStep D_006FC1C0[5] = {
+/* Action 5, hidden: 0 and 1 stay hidden, 2 wait to appear in the air, 3 appear on a wall at once, 4 appear on a
+   wall after a delay. */
+EnemyStep gGiantBeeHiddenSteps[5] = {
     GiantBee_StayHidden,
     GiantBee_StayHidden,
     GiantBee_WaitToAppearStep,
@@ -62,7 +71,7 @@ EnemyStep D_006FC1C0[5] = {
     GiantBee_AppearOnWallStep,
 };
 
-/* Down. */
+/* Action 4, down: 0 fade away, 1 get up, 2 fade away and respawn. */
 EnemyStep jtbl_006FC1B0[3] = {
     GiantBee_FadeAwayStep,
     GiantBee_GetUpStep,

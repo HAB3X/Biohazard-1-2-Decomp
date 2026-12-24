@@ -217,22 +217,23 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flCreateClayHandle` | Makes a clay from a mesh and returns its handle (its number, from 1), or 0 when its packets couldn't be built |
-| `flPS2CreateClay` | Sets a clay up from its mesh: picks the VU1 program, sizes and allocates its data, builds the VIF and part packets and collects the textures |
-| `flPS2GetMLCLAY` | flPS2GetMLCLAY: Capcom's PS2 hardware code, get the clay's mesh |
-| `flPS2GetClaySize` | The mesh's primitives batched for the group's VU1 program: the counts, the materials used and the packet memory (its size and layout) for them |
-| `flPS2ConvClayData` | Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU ... |
-| `flPS2HalfColorSub` | Converts one colour component to the range a lit program wants: a half-intensity value in units of 1 (0xFF gives 128), or a fraction of 255 clamped to 0..1 |
-| `Model_BuildPartPackets` | Writes the DMA packets of the n parts mat[] of a clay from dst (flPS2SetMaterialData, a step of gModelPktSteps[prog] bytes each), closed by an END tag |
-| `flPS2SetMaterialData` | A material's part of the group's packet: a DMA call of its chain (chain) after the material's registers and colours for the VU program (by matKind), ending in ... |
-| `flPS2RetouchMaterialTexData` | Writes the registers of count textures into the material blocks at pkt, one texture to a block |
+| `U32Val` | Hands back the number it is given |
+| `flCreateClayHandle` | Makes a clay from a mesh and returns its number (from 1), or 0 when its packets could not be built |
+| `flPS2CreateClay` | Sets a clay up from its mesh: picks its VU1 program, works out and takes its memory, builds its packets and collects its textures |
+| `flPS2GetMLCLAY` | Rebuilds a mesh's description from the clay's kept copy: its 36-byte header, with the strips (0x30 bytes in) and the points (after the strips, on a 16-byte ... |
+| `flPS2GetClaySize` | Works out how much packet memory a clay needs, and takes it |
+| `flPS2ConvClayData` | Builds a clay's packets from its mesh: for each material, a chain of batches that DMA sends to VU1 |
+| `flPS2HalfColorSub` | Turns one colour byte (0 to 255) into the number the VU1 programs want |
+| `Model_BuildPartPackets` | Writes the material blocks of a clay's n materials (mat lists them) one after another from dst, each gModelPktSteps[prog] bytes, and closes the list with an ... |
+| `flPS2SetMaterialData` | Writes one material's block: a DMA call of its chain of batches (chain), after the material's texture settings and colours as the VU1 program kind needs them, ... |
+| `flPS2RetouchMaterialTexData` | Writes the texture settings of count textures into the material blocks at pkt, one texture to a block, after the textures have moved in graphics memory |
 | `flPS2SetMaterialData_sub` | flPS2SetMaterialData_sub: fills in the picture settings of one surface of a 3D model |
 | `flPS2SetMaterialData_sub_mult` | flPS2SetMaterialData_sub_mult: the same as flPS2SetMaterialData_sub, above, for a surface with two pictures |
-| `Model_CollectTextures` | Collects a clay's textures: partTex[i] = the texture of part i's material, tex[] the distinct ones |
-| `flPS2ClayRetouchMaterialTag` | Repairs the DMA links of every clay after the engine has moved its memory |
-| `flPS2ClayRetouchMaterialTag_sub` | Moves a group's chains after its memory moved: each NEXT tag's address follows the new base |
-| `flExecuteClay` | Ported from Monster Hunter 2's decomp (mh2-decomp, CC0): Model_Draw |
-| `flReleaseClayHandle` | Frees a clay and its memory, once the packets being sent are finished |
+| `Model_CollectTextures` | Collects a clay's textures: material_tex_list gets each material's texture (0: none), texture_list each texture once |
+| `flPS2ClayRetouchMaterialTag` | Repairs the packet links of every clay after the engine has moved their memory |
+| `flPS2ClayRetouchMaterialTag_sub` | Repairs one clay's packet links after its memory moved: each material block's call and each link (NEXT tag) inside its chain are moved by the same distance as ... |
+| `flExecuteClay` | Draws clay n (from 1) this frame: queues its packets for DMA, with its textures loaded first and its VU1 program sent first when it is not the one loaded |
+| `flReleaseClayHandle` | Frees a clay and its memory, after the packets being sent are finished |
 | `set_clay_texture` | Gives one of a clay's materials another texture |
 
 ### [model_file.c](model_file.c)

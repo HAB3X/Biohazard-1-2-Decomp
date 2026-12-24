@@ -36,19 +36,23 @@ void Enemy58_Init(Thing *t) {
     flmatSetTrans(t->mtx, t->pos[0], t->pos[1], t->pos[2]);
     /* Nothing can hit it yet; its "last frame" place and turn start as the current ones. */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* Players' aim skips it (1), partners ignore it (0x200), it makes no sound (0x400); 2, 4 and 0x100 are not
+       known yet. */
     t->enemyFlags |= 0x1707;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
+    /* No bone to look with; last action and all four timers cleared. unk551 is not known yet. */
     t->unk551 = 0;
     t->lookBone = 0;
     memset(t->prevAct, 0, 4);
-    memset(t->unkC, 0, 8);
+    memset(&t->timer0, 0, 8);
     if (t->unk4 >= 3) { /* a variant over 3 counts as 3 (does nothing) */
         t->unk4 = 3;
     }
-    D_006FE380[t->unk4](t); /* the variant's own set-up */
-    t->shadowDef = D_0023B1A0[t->params[3]];
-    t->hitShape = D_006FE498[t->params[2]];
+    gEnemy58VariantInits[t->unk4](t); /* the variant's own set-up */
+    /* Its shadow and hit shape, by the set's params[3] and params[2]; then whole or destroyed by its health. */
+    t->shadowDef = gEnemy58Shadows[t->params[3]];
+    t->hitShape = gEnemy58HitShapes[t->params[2]];
     if (t->hp <= 0) {
         t->act[0] = TYPE_58_ACT_RUN_DESTROYED_ACTION;
         t->act[3] = 0;
@@ -80,18 +84,19 @@ void Enemy58_BreakWithLight(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        /* Piece 0: the burst (twice the usual size) and the light, at the object's place plus the offset D_006FE4B8. */
+        /* Piece 0: the burst (twice the usual size) and the light, at its place plus gEnemy58BurstOffsetV1. */
         t->act[2]++; /* on to the next piece */
         t->hp = 0; /* no health left */
         t->visible = 0; /* not drawn */
-        pos = D_006FE4B8;
+        pos = gEnemy58BurstOffsetV1;
         Vec3_Add((f32 *)&pos, (f32 *)&pos, t->pos);
         spawn_scaled_effect_by_table(2.0f, (f32 *)&pos, 1);
         Light_SpawnWhiteAt((f32 *)&pos);
-        /* With a sound: start it and wait as many frames as the sound table gives (half as many at 30 frames a second).
-           */
+        /* With a sound: start it from sound table 1 and wait the frames that table gives for it (D_006E0751 is byte 1
+           of each 32-byte row of gHitDefsSecond); half as many at 30 frames a second. Its body counts in hits and
+           collision while it waits. */
         if (t->params[1] > 0) {
-            t->parts[33] &= 0xFE;
+            t->contactFlags &= 0xFE; /* its body counts in hits and collision */
             Sound_StartFromBank(t, t->params[1], 1);
             t->timer1 = D_006E0751[t->params[1] << 5];
             if (gOptionsHalfRate[0] != 0) {
@@ -101,7 +106,8 @@ void Enemy58_BreakWithLight(Thing *t) {
         } else {
             t->timer1 = 0;
         }
-        /* Set the object's event flag, unless it is set already, so the room's script knows it is destroyed. */
+        /* Set the object's event flag, unless it is set already, so the room's script knows it is destroyed.
+           gEventFlags keeps 32 flags in each number: id / 32 picks the number, id % 32 the flag in it. */
         id = t->params[9];
         if (id != 0) {
             word = &gEventFlags[id >> 5];
@@ -110,6 +116,7 @@ void Enemy58_BreakWithLight(Thing *t) {
                 EvFlag_PutAsOurs(id, 1);
             }
         }
+        /* the room's whole and broken models (0xFF: not in this room) */
         t->params[4] = resolve_resource_byte_id_table32(0);
         t->params[5] = resolve_resource_byte_id_table32(1);
         break;
@@ -120,15 +127,15 @@ void Enemy58_BreakWithLight(Thing *t) {
             t->act[3] = 0;
             t->act[2] = 0;
             t->act[1] = 0;
-            t->parts[33] |= 1;
+            t->contactFlags |= 1; /* left out of hits and collision again */
         }
         break;
     }
     /* Every frame: the whole model is hidden and the broken one shown. */
     if (t->params[4] != 0xFF) {
-        D_00470930[t->params[4]] = 0;
+        gRoomModelFlags[t->params[4]] = 0;
     }
     if (t->params[5] != 0xFF) {
-        D_00470930[t->params[5]] = 1;
+        gRoomModelFlags[t->params[5]] = 1;
     }
 }

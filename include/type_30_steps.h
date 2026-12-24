@@ -34,10 +34,12 @@ void Enemy30_FallDown(Thing *t);
 void Enemy30_Recover(Thing *t);
 void Enemy30_ShrinkAwayKeepHealth(Thing *t);
 
+/* Sets type 30 up when the room places it (action 0). Both games link the one in flight.c. */
+void Enemy30_Init(Enemy *t);
+
 #ifdef VERSION_F1
 
 /* Actions. */
-void Enemy30_Init(DrawObjFull *o);
 void Enemy30_ComeBack(Thing *t);
 
 /* Movement. */
@@ -49,7 +51,6 @@ void Enemy30_FallOtherWayStep(Thing *o);
 #else
 
 /* Actions. */
-void Enemy30_Init(Enemy *t);
 void Enemy30_ComeBackF2(ActorD *a);
 
 /* Movement. */

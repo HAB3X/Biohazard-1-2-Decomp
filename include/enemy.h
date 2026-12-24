@@ -258,7 +258,7 @@ typedef struct Enemy {
     u8 sceneFlag;                    /* 0xBA9 / 0xBC1: the scene flag it raises */
     u8 unkBAA;                       /* 0xBAA / 0xBC2 */
     u8 unkBAB;
-    u8 params[10];                   /* 0xBAC / 0xBC4: from its set (unk2F): each type reads its own meaning */
+    u8 params[10];                   /* 0xBAC / 0xBC4: from its set (unk2F): each type uses them its own way */
     u8 unkBB6[4];                    /* 0xBB6 / 0xBCE */
     u16 def;                         /* 0xBBA / 0xBD2: its gThingKinds[kind].defs entry */
     f32 chaseRange;                  /* 0xBBC / 0xBD4: the distance at which it stops chasing */

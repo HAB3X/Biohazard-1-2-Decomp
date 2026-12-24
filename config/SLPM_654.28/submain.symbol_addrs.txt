@@ -395,3 +395,4 @@ gFixedCameraTarget = 0x00358B9C; // guess
 gFixedCameraUp = 0x00358BA8; // guess
 gIdentityTextureMatrix = 0x0035C7D0; // guess
 Results_BuildGotList = 0x0034D9C0; // type:func guess
+gRoomModelFlags = 0x00470930; // guess

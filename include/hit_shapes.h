@@ -10,7 +10,7 @@
 #include "enums/hit_kind.h"
 #include "enums/hit_shape_kind.h"
 
-/* A byte that names a bone of the actor's model: this value means no bone. */
+/* A byte that names a bone of the actor's model: 0xFF is no bone. */
 #define NO_BONE 0xFF
 
 /* The definition of an actor's hit shape and blob shadow, as the actor's shadowDef points at it. Each end point of the

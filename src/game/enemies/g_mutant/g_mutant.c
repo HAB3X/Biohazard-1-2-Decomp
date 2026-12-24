@@ -422,7 +422,7 @@ s8 GMutant_LookBehind(Thing *t) {
     p = gPlayers;
     t->rot[1] ^= -0x8000;
     for (gLoopIndex = 0; gLoopIndex < 4; gLoopIndex++) {
-        if (notice_if_run_by_this_machine(t, p, 0x5550, 0x35, 500.0f)) {
+        if (Enemy_NoticesIfRunHere(t, p, 0x5550, 0x35, 500.0f)) {
             v->found = 1;
             v->cooldown = 180;
             v->slot = gLoopIndex;

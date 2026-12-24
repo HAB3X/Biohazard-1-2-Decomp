@@ -76,7 +76,7 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Enemy_StartMotionBlended(ActorF2 *a, s32 motion);
 void func_00708430(ActorF2 *a);
 s32 Player_OwnsActorRoom(ActorF2 *a);
-s32 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
+s32 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
 void Job_Clear(void *j);
 void func_005B29C0(ActorF2 *a, s32 b);
 void Zone_FindKind1ById(s32 id, s32 player);
@@ -808,7 +808,7 @@ void Npc_UpdateBrainB(ActorF2 *a) {
         return;
     }
     if (Player_OwnsActorRoom(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]
-        && notice_if_run_by_this_machine(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
+        && Enemy_NoticesIfRunHere(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
         Thanatos_PickAttackSecondCopy(a);
         return;
     }

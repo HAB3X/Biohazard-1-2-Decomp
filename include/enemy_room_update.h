@@ -13,7 +13,7 @@ void AlphaHunter_Update(Thing *t);
 #include "room_variant_step.h"
 
 void start_motion_0x64_then_advance(Thing *t);
-void dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate(Thing *t);
+void Licker_Update(Thing *t);
 void Zombie_Update(Thing *t);
 void Dog_Update(Thing *t);
 void Rat_Update(Thing *t);

@@ -226,7 +226,7 @@ s32 func_00708950(Thing *t) {
     *(Vec3 *)t->goalPos = *(Vec3 *)((Thing *)D_24B2EC)->pos; /* the route goal becomes where the target stands */
     /* The notice test, with a view 0x1554 wide (30 degrees in all, 15 to each side) and out to 500 units. Whatever the
        answer, the enemy is turned back. */
-    if (notice_if_run_by_this_machine(t, D_24B2EC, 0x1554, 0xE, 500.0f) != 0) {
+    if (Enemy_NoticesIfRunHere(t, D_24B2EC, 0x1554, 0xE, 500.0f) != 0) {
         t->rot[1] ^= 0x8000;
         return 1;
     }

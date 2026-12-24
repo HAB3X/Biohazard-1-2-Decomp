@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_006DBBA0[6] = {
-    initialize_actor_61c3e0_channels_surface_basis_and_saved_activation_candidate,
+    Licker_Init,
     Licker_RunMovingAction,
     Licker_RunAttackAction,
     Licker_RunHurtAction,

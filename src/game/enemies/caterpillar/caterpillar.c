@@ -260,7 +260,7 @@ void Caterpillar_CrawlToTarget(Thing *t) {
         /* Crawl. When this machine runs the caterpillar and it notices the target within 200 in a 60-degree view
            ahead, pick a near move. */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if (notice_if_run_by_this_machine(t, D_0023BE64, 0x2AA8, 0, 200.0f)) {
+        if (Enemy_NoticesIfRunHere(t, D_0023BE64, 0x2AA8, 0, 200.0f)) {
             Caterpillar_ChooseNearAction(t);
             return;
         }

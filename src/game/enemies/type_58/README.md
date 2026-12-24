@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy58_InitShown` | Sets up variant 2: drawn, with no shadow |
 | `Enemy58_RunIntactAction` | Action 1: the object is whole |
 | `Enemy58_ShowIntactModel` | Variant 1 while whole: shows the room's "whole" model and hides the "broken" one |
-| `Enemy58_TakeHit` | Answers a hit: only a weapon with flag 0x10 in the weapon table destroys the object |
+| `Enemy58_TakeHit` | Answers a hit: only a weapon with flag 0x10 in its row of the weapon table (gWeapons; 63 rows) destroys the object |
 | `Enemy58_RunDestroyAction` | Action 2: the object is being destroyed |
 | `Enemy58_DestroyStep` | Variant 0 being destroyed: an effect and a sound, then on to action 3 (destroyed) |
 | `Enemy58_RunDestroyedAction` | Action 3: the object is destroyed |
@@ -52,6 +52,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy58_BreakWithLightB` | Variant 2 being destroyed: a burst, a flash of light and a sound; then it is gone |
+| `Enemy58_BreakWithLightAndVanish` | Variant 2 being destroyed: a burst, a flash of light and a sound; then it is gone |
 
 Made by `tools/signs.py`.
