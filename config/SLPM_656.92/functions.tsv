@@ -620,7 +620,7 @@ game	0057B7B0	45	Enemy_SendScenarioMessageOnce	C	660E80 57B730
 game	0057B870	94	EnemySet_MoveToRoomOnline	C	5CE480 6F01D0 57D4E0
 game	0057B9F0	55	EnemySet_MoveAndTell	C	6F01D0
 game	0057BAD0	35	EnemySet_SetByte40AndSend	C	
-game	0057BB60	100	Npc_SendRouteArrivePacket	C	5CE480 6F01D0 57D4E0
+game	0057BB60	100	EnemySet_ArriveInRoomAndTell	C	5CE480 6F01D0 57D4E0
 game	0057BCF0	33	EnemySet_SendEvent49	C	
 game	0057BD80	80	EnemySet_SetPoseResetAndTell	C	6F01D0
 game	0057BEC0	72	write_record_pose	C	6F01D0
@@ -1549,9 +1549,9 @@ game	005CDEB0	95	func_005CDEB0	left	5CE170 5CE030
 game	005CE030	80	search_room_route	C	5CE170
 game	005CE170	18	Route_FindNodeList	C	
 game	005CE1C0	29	Room_NodeNamesNeighbour	C	5CE170
-game	005CE240	143	sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate	left	
+game	005CE240	143	Route_PickPointNearby	left	
 game	005CE480	4	Enemy_PickRoutePoint	C	5CE240
-game	005CE490	128	find_nearest_route_point_index_for_neighbor_filters_candidate	left	
+game	005CE490	128	Route_FindNearestPoint	left	
 game	005CE690	24	GameTask_Run	C	5CE6F0 5CE780
 game	005CE6F0	33	GameTask_Init	C	5BE900 5CFA60
 game	005CE780	80	GameTask_RunPhase	C	5CE9B0 5CEB00 5CEED0 5CF3D0 5CF640 5CFA90 5CFB30 5CFC50 5CEB70 5CFFF0 5D3A00 5D3D80 5CE900
@@ -2252,7 +2252,7 @@ game	0060FFA0	36	func_0060FFA0	C	55E740 55EFB0 55EB00
 game	00610030	30	Route_ResetPointRecords	C	
 game	006100B0	21	Nav_SetUp	C	610030 610110
 game	00610110	71	Nav_ReadNodes	C	
-game	00610230	2	func_00602160	C	
+game	00610230	2	Play_DoNothingEachFrame	C	
 game	00610240	38	count_distinct_signed_neighbor_indices	C	
 game	006102E0	2	Nav_GetCount	C	
 game	006102F0	3	Nav_GetNodes	C	
@@ -3757,8 +3757,8 @@ game	00691420	100	Switch_SetUpFromZone	C	550920 5A8E50
 game	006915B0	107	start_switch_motion_c	C	550920 5A8E50
 game	00691760	107	start_switch_motion_1d	C	550920 5A8E50
 game	00691910	131	Switch_StartFromZone	left	550920 5A8E50 690B30
-game	00691B20	21	restart_switch_curve_at_cursor	C	
-game	00691B80	17	restart_switch_curve_from_selector	C	
+game	00691B20	21	Switch_RestartCurve	C	
+game	00691B80	17	Switch_StartCurveNumber	C	
 game	00691BD0	13	Scenario_PlaySoundAtPosition	C	
 game	00691C10	257	task_swing_door_slot	C	545800 5A8ED0
 game	00692020	210	task_slide_door_slot_along_z	left	5A8ED0 545800
@@ -4116,23 +4116,23 @@ game	006B17E0	49	GiantSpider_CheckSavedPose	C
 game	006B18B0	7	GiantSpider_EnterStep8	C	
 game	006B18D0	420	GiantSpider_PlayMotionEvents	C	57D7B0
 game	006B1F60	43	EnemySet_FindRouteList	C	57C230
-game	006B2010	21	find_signed_byte	C	
+game	006B2010	21	Route_FindRoom	C	
 game	006B2070	11	EnemySet_AdvanceRouteCursor	C	
-game	006B20A0	12	seed_record_route_work_timer	C	
+game	006B20A0	12	EnemySet_StartRouteWait	C	
 game	006B20D0	7	EnemySet_RouteWaitValue	C	
 game	006B20F0	7	get_enemy_type_route_value	C	
-game	006B2110	8	test_record_byte44_equals_one	C	
-game	006B2130	20	test_record_route_flag	C	
+game	006B2110	8	EnemySet_Respawns	C	
+game	006B2130	20	EnemySet_DeadRespawnsNoTimer	C	
 game	006B2180	82	start_enemy_set_route	C	6B1F60 6B2010 6B2DC0 610F90 5CE490 5CE240 57BD80
-game	006B22D0	60	initialize_record_route_work	C	5CE490 5CE240 6B20A0 57BEC0
+game	006B22D0	60	EnemySet_StartRouteWork	C	5CE490 5CE240 6B20A0 57BEC0
 game	006B23C0	40	EnemySet_InitRouteWorkPhase	C	6B2110 6B2920
 game	006B2460	297	func_006B2460	left	6B1F60 6B2110 6B2DC0 6B20A0 5CE240 57B9F0 6B2A80 6B2C70 6B2B60 6B2920 6B2130 6B2180 6B2010 6B22D0
 game	006B2910	4	EnemySet_TakeOffRoute	C	57BAD0
-game	006B2920	86	initialize_record_route_from_integer_xyz	C	6B1F60 6B2910 6B2010 6B2DC0 5CE490 5CE240 6B20A0 57BFE0
+game	006B2920	86	EnemySet_PlaceOnRoute	C	6B1F60 6B2910 6B2010 6B2DC0 5CE490 5CE240 6B20A0 57BFE0
 game	006B2A80	53	poll_enemy_set_door_gate	C	5CDDC0 550C00 550C40 6B20D0
 game	006B2B60	67	func_006B2B60	C	5CDEB0 6B20F0 6B20D0 6600E0 550C00 550C40
 game	006B2C70	83	advance_enemy_set_route	C	5CDDC0 6B2070 5CE480 5CE490 5CE240 6B20A0 57BB60 57BAD0
-game	006B2DC0	46	build_previous_current_next_route_node	C	
+game	006B2DC0	46	Route_RoomsEitherSide	C	
 game	006B2E80	31	Enemy_RunFrameByActionWithMessage	C	57B350
 game	006B2F00	9	Enemy_StartHiddenWithOneHealth	C	
 game	006B2F30	7	Enemy_RunStepA	C	

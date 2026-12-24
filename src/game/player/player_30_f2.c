@@ -560,7 +560,7 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start) {
 void func_005DA620(ActorD *a) {
     if (Room_ActorIsOurs(2, a->set)) {
         if (a->unkBB8.byte[3] == 0 && a->room == 4) {
-            gEnemySets[a->set].unk3B[5] = find_signed_byte(D_007530B1[a->unkBC4.byte[1]][0], D_00753180);
+            gEnemySets[a->set].unk3B[5] = Route_FindRoom(D_007530B1[a->unkBC4.byte[1]][0], D_00753180);
         } else {
             EnemySet_AdvanceRouteCursor(&gEnemySets[a->set], D_00753180);
         }

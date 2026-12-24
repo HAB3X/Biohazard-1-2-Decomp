@@ -31,8 +31,10 @@ typedef union {
 
 s32 test_VU0_status_nibble_is_one(void);
 
-/* Says whether the first vector unit (VU0, a maths co-processor) is in the middle of a program. Out: non-zero when it
-   is running.
+/* Says whether the first vector unit (VU0, a maths co-processor) is in the middle of a program. Its control slot vi29
+   (the status word) has four bits for VU0 at the bottom: 1 running, 2 stopped at a "D" mark, 4 stopped at a "T" mark,
+   8 forced to stop. The answer is yes only when the running bit is on and none of the stop bits are (low four bits
+   = 1). Out: 1 when it is running, 0 otherwise.
    Games: Both games.
    Versions: Japanese. */
 s32 test_VU0_status_nibble_is_one(void) {
@@ -42,7 +44,8 @@ s32 test_VU0_status_nibble_is_one(void) {
     return (status & 0xF) == 1;
 }
 
-/* Resets the first vector unit (VU0, a maths co-processor), stopping whatever it was doing.
+/* Resets the first vector unit (VU0, a maths co-processor), stopping whatever it was doing. It sets bit 0x2 (VU0's
+   reset switch) in control slot vi28, the switch word for both vector units.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVu0Reset(void) {
@@ -54,7 +57,7 @@ void sceDevVu0Reset(void) {
 }
 
 /* Resets the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing), stopping whatever it was
-   doing.
+   doing. It sets bit 0x200 (VU1's reset switch) in control slot vi28.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVu1Reset(void) {
@@ -65,7 +68,9 @@ void sceDevVu1Reset(void) {
     CTC2(fbrst, vi28);
 }
 
-/* Says whether the first vector unit's "D" debugging stop is switched on. Out: non-zero when on.
+/* Says whether the first vector unit's "D" debugging stop is switched on. A VU program can carry "D" and "T" marks on
+   its instructions; with the matching stop switched on, VU0 halts there so a debugger can look. The D switch is bit 2
+   of control slot vi28. Out: 1 when on, 0 when off.
    Games: Both games.
    Versions: Japanese. */
 u32 read_VU_control_vi28_bit_two(void) {
@@ -75,7 +80,8 @@ u32 read_VU_control_vi28_bit_two(void) {
     return (fbrst >> 2) & 1;
 }
 
-/* Says whether the first vector unit's "T" debugging stop is switched on. Out: non-zero when on.
+/* Says whether the first vector unit's "T" debugging stop is switched on (see the D stop above). The T switch is bit 3
+   of control slot vi28. Out: 1 when on, 0 when off.
    Games: Both games.
    Versions: Japanese. */
 u32 read_VU_control_vi28_bit_three(void) {
@@ -85,7 +91,8 @@ u32 read_VU_control_vi28_bit_three(void) {
     return (fbrst >> 3) & 1;
 }
 
-/* Says whether the second vector unit's "D" debugging stop is switched on. Out: non-zero when on.
+/* Says whether the second vector unit's "D" debugging stop is switched on (see VU0's above). VU1's D switch is bit 10
+   of control slot vi28, so the word is shifted down 10 places. Out: 1 when on, 0 when off.
    Games: Both games.
    Versions: Japanese. */
 u32 sceDevVu1GetDBit(void) {
@@ -95,7 +102,8 @@ u32 sceDevVu1GetDBit(void) {
     return (fbrst >> 10) & 1;
 }
 
-/* Says whether the second vector unit's "T" debugging stop is switched on. Out: non-zero when on.
+/* Says whether the second vector unit's "T" debugging stop is switched on. VU1's T switch is bit 11 of control slot
+   vi28. Out: 1 when on, 0 when off.
    Games: Both games.
    Versions: Japanese. */
 u32 sceDevVu1GetTBit(void) {
@@ -105,7 +113,9 @@ u32 sceDevVu1GetTBit(void) {
     return (fbrst >> 11) & 1;
 }
 
-/* Starts the first vector unit running its program from a given place. In: `address`, the place.
+/* Starts the first vector unit running its program from a given place. The place goes in control slot vi27 (only its
+   low 16 bits count, hence & 0xFFFF), then the vcallmsr instruction starts VU0 from the place held there.
+   In: `address`, the place.
    Games: Both games.
    Versions: Japanese. */
 void vcallmsr_at_address(u32 address) {
@@ -114,7 +124,7 @@ void vcallmsr_at_address(u32 address) {
     __asm__ __volatile__("vcallmsr $vi27");
 }
 
-/* Gives the place in its program the first vector unit will run next.
+/* Gives the place in its program the first vector unit will run next: control slot vi26, the low 16 bits only.
    Games: Both games.
    Versions: Japanese. */
 u32 read_low16_VU_control_vi26(void) {
@@ -124,7 +134,8 @@ u32 read_low16_VU_control_vi26(void) {
     return tpc & 0xFFFF;
 }
 
-/* Starts the second vector unit running its program from a given place. In: `address`, the place.
+/* Starts the second vector unit running its program from a given place. Writing the place (low 16 bits) into control
+   slot vi31 starts VU1 there. In: `address`, the place.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVu1Exec(u32 address) {
@@ -132,22 +143,27 @@ void sceDevVu1Exec(u32 address) {
     CTC2(address, vi31);
 }
 
-/* Reads the fault settings of VIF0, the unit that unpacks data for the first vector unit.
+/* Reads the fault settings of VIF0, the unit that unpacks data for the first vector unit. 0x10003820 is VIF0's
+   fault-settings word in the console's hardware addresses.
    Games: Both games.
    Versions: Japanese. */
 u32 read_VIF0_ERR(void) {
     return HWREG(0x10003820);
 }
 
-/* Reads the fault settings of VIF1, the unit that unpacks drawing data for the second vector unit.
+/* Reads the fault settings of VIF1, the unit that unpacks drawing data for the second vector unit. 0x10003C20 is
+   VIF1's fault-settings word.
    Games: Both games.
    Versions: Japanese. */
 u32 read_VIF1_ERR(void) {
     return HWREG(0x10003C20);
 }
 
-/* Saves everything the first vector unit (VU0) is holding: its 32 number registers, its counters and its status
-   values. A debugger uses it. In: `context`, where to save it. Out: 1 when saved, 0 when VU0 is running a program.
+/* Saves what the first vector unit (VU0) is holding: its 32 number slots (registers vf0 to vf31, four numbers each),
+   its 16 small whole-number slots (vi0 to vi15, used as counters) and six control values: vi16 status, vi17 the
+   sign-and-zero flags (mac), vi18 the off-screen flags (clip), vi20 R, vi21 I and vi22 Q (three single-number
+   slots). A debugger uses it. In: `context`, where to save it. Out: 1 when saved, 0 when VU0 is running a
+   program.
    Games: Both games.
    Versions: Japanese. */
 s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate(Vu0Context *context) {
@@ -158,7 +174,7 @@ s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candid
     if (test_VU0_status_nibble_is_one()) {
         return 0;
     }
-    /* Step 2. The 32 number registers, 16 bytes each. */
+    /* Step 2. The 32 number slots, 16 bytes each: sqc2 stores one slot at 0x10 bytes further on each time. */
     __asm__ __volatile__(
         "sqc2 vf0,0x0(%0)\n\t"
         "sqc2 vf1,0x10(%0)\n\t"
@@ -193,7 +209,7 @@ s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candid
         "sqc2 vf30,0x1E0(%0)\n\t"
         "sqc2 vf31,0x1F0(%0)\n\t"
         : : "r"(vf));
-    /* Step 3. The status values and the counter registers, one at a time. */
+    /* Step 3. The control values and the 16 counters, one at a time (cfc2 reads one control slot). */
     CFC2(value, vi16);
     context->status = value;
     CFC2(value, vi17);
@@ -241,13 +257,20 @@ s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candid
     return 1;
 }
 
-/* Puts back what the save function above stored, so the first vector unit (VU0) is exactly as it was. In: `context`,
-   the saved values. Out: 1 when done, 0 when VU0 is running a program.
+/* Puts back what the save function above stored. All of it goes back except vi17 (mac, the sign-and-zero flags),
+   which the save stores but this never writes, so VU0 keeps its present flags there.
+   In: `context`, the saved values. Out: 1 when done, 0 when VU0 is running a program.
+   What each group of instructions does:
+   - the 32 lqc2 lines: load the number slots vf0 to vf31 back, 16 bytes each.
+   - lw/ctc2 pairs: put back vi16 (0x200 bytes in), vi18 (0x208), vi20 (0x20C), vi21 (0x210) and vi22 (0x214); 0x204,
+     the saved vi17, is skipped.
+   - lhu/ctc2 pairs: put back the 16 counters vi0 to vi15 from 0x218 on, 2 bytes each.
    Games: Both games.
    Versions: Japanese. */
 s32 restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate(Vu0Context *context) {
     u128 *vf = context->vf;
 
+    /* Not while it is running. */
     if (test_VU0_status_nibble_is_one()) {
         return 0;
     }
@@ -330,8 +353,11 @@ s32 restore_VU0_vector_and_selected_control_context_unless_running_predicate_can
     return 1;
 }
 
-/* Writes 16 bytes into the memory of a vector unit, through the co-processor's own registers. In: `address`, which
-   16-byte slot; `value`, the bytes.
+/* Writes 16 bytes into the memory of the first vector unit. Only VU0's own instructions reach that memory, so the
+   write goes through two of its slots, vi1 and vf1, which are saved first and put back after.
+   In: `address`, which 16-byte slot; `value`, the bytes.
+   What each instruction does, in order: save vi1 (in $5) and vf1 (in $3); put the bytes in vf1 and the place in vi1;
+   vsqi stores vf1 at that place; put vi1 and vf1 back.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0MemWriteQ(u16 address, QuadPair *value) {
@@ -349,14 +375,18 @@ void sceVu0MemWriteQ(u16 address, QuadPair *value) {
         : : "r"(quad.q), "r"(address) : "$3", "$5");
 }
 
-/* Reads 16 bytes from the memory of a vector unit (one of the console's two maths co-processors). Only the
-   co-processor's own instructions can reach that memory, so the read goes through two of its registers, which are
-   saved first and put back after. In: `addr`, which 16-byte slot. Out: the 16 bytes.
+/* Reads 16 bytes from the memory of the first vector unit. Only VU0's own instructions reach that memory, so the read
+   goes through two of its slots, vi1 and vf1, which are saved first and put back after.
+   In: `address`, which 16-byte slot. Out: the 16 bytes.
+   What each instruction does, in order: save vi1 (in $6) and vf1 (in $3); put the place in vi1; vlqi loads that slot
+   into vf1; copy vf1 into the answer; put vi1 and vf1 back.
    Games: Both games.
    Versions: Japanese. */
 QuadPair sceVu0MemReadQ(u16 address) {
     Quad quad;
-    register u128 value __asm__("$2"); /* match: the quadword is read into $2 */
+    /* The answer is kept in the processor's slot $2. match: only this spelling rebuilds the original; the 16 bytes
+       are read into $2. */
+    register u128 value __asm__("$2");
 
     __asm__ __volatile__(
         "cfc2.ni $6,$vi1\n\t"
@@ -373,12 +403,25 @@ QuadPair sceVu0MemReadQ(u16 address) {
 
 /* Tests whether a whole group of points is off the screen, so that a model nobody can see is not drawn. Each point is
    moved by the matrix and tested against the screen's limits.
-   In: `minimum`, `maximum`, the limits; `matrix`; `points`, `count`, the points. Out: non-zero when every point is
-   outside, 0 as soon as one is inside.
+   In: `minimum`, `maximum`, the limits; `matrix`; `points`, `count`, the points. Out: 1 when every point is outside,
+   0 as soon as one is inside.
+   What each group of instructions does:
+   - the lqc2 lines: load the first point (vf8), the matrix's four rows (vf4 to vf7), the limits (vf9, vf10) and
+     working copies of them (vf11, vf12).
+   - vmulax to vmaddw: move the point by the matrix (x times row 1, plus y times row 2, and so on) into vf8.
+   - vmulw.xyz: scale both limits by the moved point's w (its depth part), as the screen test needs.
+   - ctc2 $0,$vi16 then the two vsub lines: clear the co-processor's flags, then work out point minus lower limit
+     and upper limit minus point for x, y and w. A result at zero or below sets a flag.
+   - addi/lqc2/addi: step on to the next point and count one off.
+   - cfc2/andi 0xc0: read the flags; 0xc0 picks the two "some result was zero" and "some result was below zero"
+     marks. None set: this point is inside, so the answer is 0 at once. Otherwise go round for the next point;
+     after the last one the answer is 1.
    Games: Both games.
    Versions: Japanese. */
 s32 sceVu0ClipAll(f32 *minimum, f32 *maximum, f32 (*matrix)[4], f32 (*points)[4], s32 count) {
-    register s32 outside __asm__("$3"); /* match: the clip flags are read into $3 and copied out after */
+    /* The flags are read into the processor's slot $3 and copied out after. match: only this spelling rebuilds the
+       original. */
+    register s32 outside __asm__("$3");
     s32 result;
     /* Interruptions are off while the co-processor's registers are in use. */
     s32 ie = DIntr();

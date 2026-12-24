@@ -28,7 +28,8 @@ void Licker_ChooseNextAction(Thing *t);
 
 /* Action 4, step 1. Gets up (motion 0x2A), refilling its health when it had none left, clears its knock-down and
    its enemy set's dead mark, then picks the next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ReviveStep(Thing *t) {
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
@@ -52,7 +53,8 @@ void Licker_ReviveStep(Thing *t) {
 
 /* Action 4, step 5. Gets up (motion 0x2E), refilling its health when it had none left, clears its knock-down and
    its enemy set's dead mark, then picks the next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ReviveOtherSideStep(Thing *t) {
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
@@ -76,7 +78,8 @@ void Licker_ReviveOtherSideStep(Thing *t) {
 
 /* Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells
    the others.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_StartActionSavingOld(Thing *t, u8 act, u8 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -90,7 +93,8 @@ void Licker_StartActionSavingOld(Thing *t, u8 act, u8 step) {
 
 /* Builds its tilt from the surface it holds on to and moves it for this frame. While it changes surface (action 1, step
    12) its matrix takes its new place first.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ApplyTiltAndMove(Thing *t) {
     Licker *licker = (Licker *)t;
 

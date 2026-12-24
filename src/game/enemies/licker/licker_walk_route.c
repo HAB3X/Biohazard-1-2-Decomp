@@ -31,7 +31,8 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 
 /* Action 1, step 1. Walks along the route points (motion 6), steering clear of edges and walls, until its wait is
    over or it sees a target. File 2 steers with its own routine, and not in the frame it reacts to a target.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_WalkRouteStep(Thing *t) {
     s32 frames;
 

@@ -95,7 +95,7 @@ void Game_UpdateFrame(void) {
     Talk_Update();
     if (D_0023BB94 == 0) {
         Grid_BuildBlockedGrid();
-        func_00602160();
+        Play_DoNothingEachFrame();
         Attacks_UpdateInProgress();
         Claim_SendChanges();
         Player_SendItemChanges();

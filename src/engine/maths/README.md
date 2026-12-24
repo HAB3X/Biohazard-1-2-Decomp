@@ -72,46 +72,53 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Geom_HeadingTo` | The heading (0x10000 a turn) from a to b, in the x-z plane |
-| `Angle_SinEighthTurns` | sin of an angle in eighths of a turn (a \* pi / 4 radians) |
-| `get_angles_between_characters` | The angles from one character to another |
-| `get_angles_between_bones` | The angles from one character's bone to another's (their positions while they have no bones) |
-| `get_shorter_turn_direction` | Which way is shorter from heading a to heading b: 1 or -1 |
-| `Angle_TurnToward` | Turns \*cur by step towards to: 1 once it is there |
-| `get_yaw_between_points` | The heading from a to b, atan2(dx, dz), as Geom_HeadingTo gives it |
-| `get_pitch_between_points` | The pitch from a to b: atan2(dy, the flat distance) |
-| `Effect_FindModelIndex` | Which loaded effect model id is (-1: none) |
-| `RoomModel_FindRoot` | Which of the room's object models is id (-1: none) |
-| `EffectMovie_Request` | Asks for effect movie id (0x80 instead in scenario 0, room 1) and lets go of the one playing; it starts on the next frame |
-| `EffectMovie_StartRequested` | Starts the movie asked for, once |
-| `draw_message_screen` | The per-frame work while a message is up (installed by MessageScreen_Start/MessageScreen_StartForMessage) |
-| `MessageScreen_Start` | Starts the message screen: clears the effects and installs draw_message_screen as its per-frame render callback |
-| `MessageScreen_StartForMessage` | The same, when a message comes up (compiles to the same code as MessageScreen_Start) |
-| `Vec3_AddScaledDirection` | out = p + s \* the direction of dir |
-| `Angle_Sin16` | The sine of a game angle (0x10000 a turn) |
-| `Angle_Cos16` | The cosine of a 16-bit angle |
-| `find_nearest_point_on_line_3d` | The point on the line through a and b nearest p |
-| `find_nearest_point_on_line` | The point on the line through a and b nearest p (x, z pairs) |
-| `Segment_IsNearPoint` | Whether the segment a-b passes within r of p |
-| `pull_point_into_positive_xz` | Moves b towards a until neither its x nor its z is below 0 (then clamps them) |
-| `Mtx_MakeFacing` | A matrix whose y axis is up and z axis points from to towards from (x = z across y) |
-| `Math_EaseBetween` | Eases from a to b: y at t along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2 |
-| `bezier_point_xyz` | The point at t on the quadratic Bezier curve a b c (out) |
-| `bezier_point_xz` | The same in two dimensions |
-| `get_triangle_area_x2` | Twice the signed area of the triangle a, b, c |
-| `NormalClipCheckF3` | Whether p is in the triangle a, b, c: 1 when it is and the triangle turns clockwise, 2 when it is and it turns the other way, 0 when not (or it is flat) |
-| `Polygon_ContainsPoint` | Whether p is inside the n-sided polygon poly: fans it into triangles from the first point and counts the ones p is in, by their winding against the polygon's |
-| `get_turn_side` | The cross product of b - a and c - a: > 0 when c is to the left of a to b |
-| `test_point_in_triangle` | Whether p is in the triangle a b c: 1 inside a clockwise one, 2 an anticlockwise one, 0 not (or a degenerate one) |
-| `Polygon_ContainsPointInt` | Whether p is in the polygon of n points pts (x, z pairs): fans it into triangles from the first point and counts the ones p is in, by their winding against the ... |
-| `Polygon_IsPointInsideOrNear` | Whether p is in the 4-point polygon pts or within r of one of its edges |
-| `Angle_GetTurnStep` | The per-frame turn from heading from to heading to over n frames (the short way round) |
-| `UnitNormalVectorCCW` | The unit normal of triangle b a p (p - b across a - b) into out; 0 when it is flat |
-| `get_triangle_normal` | The unit normal of triangle a b c ((b - c) across (a - c)) into out; 0 when it is flat |
-| `truncate_float` | x with its fraction dropped (towards 0) |
-| `get_matrix_yaw` | The angle between the x axis and where the matrix m turns it |
-| `Geom_UseMovieTexture` | Passes on to Movie_UseTexture, which sets render state 4 from D_00320A34 |
-| `Camera_IsPointOnScreen` | Whether pos is on the screen (640 x 448, depth 0-1) |
+| `Geom_HeadingTo` | Answers the heading from a to b across the floor (a game angle) |
+| `Angle_SinEighthTurns` | Answers the sine of an angle given in eighths of a turn (a times pi / 4 radians; pi radians is half a turn) |
+| `Geom_PitchAndHeadingTo` | Gives the pitch (ang[0]) and heading (ang[1]) from one point to another, with ang[2] 0; ang[3] is left alone |
+| `get_angles_between_characters` | Gives the pitch and heading from one character to another |
+| `get_angles_between_bones` | Gives the pitch and heading from a bone of one character to a bone of another (their own places while they have no bones) |
+| `get_shorter_turn_direction` | Answers which way is the shorter turn from heading a to heading b: 1 or -1 |
+| `Angle_TurnToward` | Turns the angle \*cur by step towards to, the short way round, as a character turns to face something a little each frame |
+| `get_yaw_between_points` | Answers the heading from a to b, as Geom_HeadingTo does |
+| `get_pitch_between_points` | Answers the pitch from a to b: how far up or down b is, against the distance across the floor |
+| `Effect_FindModelIndex` | Answers which of the loaded effect models has number id (-1: none) |
+| `RoomModel_FindRoot` | Answers which of the room's object models has number id (-1: none) |
+| `EffectMovie_Request` | Asks for effect film id (0x80 instead in scenario 0, room 1) and lets go of the one playing; the new one starts on the next frame |
+| `EffectMovie_StartRequested` | Starts the film asked for, once |
+| `draw_message_screen` | The work each frame while a message is up (MessageScreen_Start sets it to run) |
+| `MessageScreen_Start` | Starts the message screen: clears the effects and sets draw_message_screen to run each frame |
+| `MessageScreen_StartForMessage` | The same as MessageScreen_Start, when a message comes up (it compiles to the same code) |
+| `Vec3_AddScaledDirection` | Gives out: the point p moved s along the direction dir |
+| `Angle_Sin16` | Answers the sine of a game angle |
+| `Angle_Cos16` | Answers the cosine of a game angle |
+| `find_nearest_point_on_line_3d` | Gives the point on the straight line through a and b nearest to p |
+| `find_nearest_point_on_line` | Gives the point on the straight line through a and b nearest to p, across the floor only (x, z pairs) |
+| `Segment_IsNearPoint` | Answers 1 when the stretch of line from a to b passes within r of p, 0 when not |
+| `pull_point_into_positive_xz` | Moves b along the line towards a until neither its x nor its z is below 0, then sets any still below 0 to 0 |
+| `Mtx_MakeFacing` | Makes a matrix that turns a model to face from `to` towards `from`: its y axis is `up`, its z axis points from to towards from, and its x axis is square to both |
+| `Math_EaseBetween` | Eases from a to b: answers the value at t (0 to 1) along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2 |
+| `bezier_point_xyz` | Gives the point at t (0 to 1) on the smooth curve from a to c that bends towards b (a quadratic Bezier curve) |
+| `bezier_point_xz` | The same as bezier_point_xyz, across the floor only (x, z) |
+| `PointToPoint` | Gives out = a - b (all three parts) |
+| `sub_xz` | Gives out = a - b (x and z only) |
+| `Vec3_Add` | Gives out = a + b |
+| `Vec3_Sub` | Gives out = a - b |
+| `Vec3_Scale` | Gives out = v times s |
+| `get_triangle_area_x2` | Answers twice the area of the triangle a, b, c, with a sign for which way round its points go |
+| `NormalClipCheckF3` | Answers whether p is in the triangle a, b, c: 1 when it is and the triangle's points go clockwise, 2 when it is and they go the other way, 0 when not (or the ... |
+| `Polygon_ContainsPoint` | Answers 1 when p is inside the n-sided polygon poly, 0 when not |
+| `get_turn_side` | Answers which side of the line a to b the point c is on: above 0 when it is to the left (its cross product) |
+| `test_point_in_triangle` | Answers whether p is in the triangle a, b, c: 1 inside a clockwise one, 2 inside an anticlockwise one, 0 not (or the triangle is flat) |
+| `Polygon_ContainsPointInt` | Answers 1 when p is inside the polygon of n points pts (whole x, z numbers: a zone's corners), 0 when not |
+| `coord_minus` | Answers p[i] - v |
+| `Polygon_IsPointInsideOrNear` | Answers 1 when p is inside the polygon pts or within r of one of its four sides, 0 when not |
+| `Angle_GetTurnStep` | Answers how far to turn each frame to go from heading from to heading to in n frames, the short way round |
+| `UnitNormalVectorCCW` | Gives the direction straight out of the triangle b, a, p, 1 long, into out; answers 0 when the triangle is flat |
+| `get_triangle_normal` | Gives the direction straight out of the triangle a, b, c, 1 long, into out; answers 0 when the triangle is flat |
+| `truncate_float` | Answers x with its fraction dropped (towards 0) |
+| `get_matrix_yaw` | Answers the heading a matrix turns things to: the angle between the x axis and where the matrix turns it |
+| `Geom_UseMovieTexture` | Passes on to Movie_UseTexture, which draws with the film's picture (render state 4 from D_00320A34) |
+| `Camera_IsPointOnScreen` | Answers 1 when the point pos shows on the screen (640 by 448, and not behind the camera or too far), 0 when not |
 
 ### [geom_f2.c](geom_f2.c)
 

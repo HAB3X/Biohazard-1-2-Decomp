@@ -1,20 +1,28 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > cnlbse.c */
-/* NETWK.BIN: the lobby client's requests about plazas, lobbies, rooms and their annexes, and the server's answers.
- * - Plazas, lobbies and rooms: asking for their counts, names, user numbers, status and explanations
- *   (__cnet_SendReq_PieceCount on), entering and leaving them, and the answers with their member lists.
- * - A new room: creating it, then burst job 6 (__cnet_bgProg_RoomSetRule), which sends its name, password and rules.
- * - Matches: the match entry lists and their answers and notices.
- * - The login: cnLBS_LoginLobbyServer starts it; the answers with the user id, the first data and the patch data,
- *   and the echo the server sends back.
- * - Downloads: asking for a part of a file (__cnet_SendReq_DlData).
- * Each sender starts a message with its command index (SetSendCommand), adds the data and writes it to the socket.
- * Start at cnLBS_LoginLobbyServer for the login, or __cnet_SendReq_PieceCount for the plaza, lobby and room requests.
- *
- * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
- * contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbse.c. __cnet_SendReq_PieceCount,
- * __cnet_SendReq_PieceName,
- * __cnet_SendReq_PieceJoinUser and __cnet_SendReq_PieceStatus are from its Monster Hunter G files
- * src/mhg/lobby/cnet/cnlbse_p15.c, cnlbse_p16.c, cnlbse_p34.c and cnlbse_p35.c. */
+/* NETWK.BIN: what the game says to the lobby server, and how it reads the answers, about plazas, lobbies, rooms and
+   annexes (the online world is plazas, each with lobbies, each with rooms; an annex is a side area). Words used here:
+     - a packet is one message sent over the network; each request the game sends starts with its command number
+       (SetSendCommand), then its data, and gets a sequence number (its place in the order sent).
+     - a request slot holds a request waiting for its answer, with its callback: the function the asker gave, which
+       is run with the answer.
+     - a burst job is a job of several messages, run a step at a time over the frames (the login is job 0, setting
+       up a new room job 6).
+   What is here:
+     - plazas, lobbies and rooms: asking for their counts, names, numbers of players, status and descriptions
+       (__cnet_SendReq_PieceCount on), going in and out of them, and the answers with their member lists.
+     - a new room: making it, then job 6 (__cnet_bgProg_RoomSetRule) sends its name, password and rules.
+     - the match entry lists (the players waiting to start a game in a room), and their answers and notices.
+     - the login: cnLBS_LoginLobbyServer starts it; the answers with the user id, the first data and the patch data,
+       and the echoes the server sends back to time the line.
+     - downloads: asking for a part of a file (__cnet_SendReq_DlData).
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbse.c. __cnet_SendReq_PieceCount, __cnet_SendReq_PieceName,
+   __cnet_SendReq_PieceJoinUser and __cnet_SendReq_PieceStatus are from its Monster Hunter G files
+   src/mhg/lobby/cnet/cnlbse_p15.c, cnlbse_p16.c, cnlbse_p34.c and cnlbse_p35.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
@@ -22,15 +30,17 @@
 #include "cnlbse_decls.h"
 #include "capcom/lobby_cmd.h"
 
-/* The server's answer to registering the player's details (mini data): gives the result to the request's callback.
-   File 1 JP/US + File 2 only. */
+/* The server's answer to saving the player's short details (mini data): passes the result to the request's callback.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerMiniDataRegist(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_CallBack_Result_RoomSetFinish: lobby client, call back result room set finish.
-   The answer to burst job 6's last room setting: marks the step done (1) or failed (2).
-   File 1 JP/US + File 2 only. */
+/* _cnet_CallBack_Result_RoomSetFinish: _cnet_ stands for lobby client.
+   The server's answer to the last setting of a new room (job 6): marks the step done (1) or failed (2).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A83A0
 void _cnet_CallBack_Result_RoomSetFinish(CNET_RES res) {
     if (res.val == 0) {
@@ -40,29 +50,33 @@ void _cnet_CallBack_Result_RoomSetFinish(CNET_RES res) {
     CnetSys_w.burst[6].res = 2;
 }
 
-/* Reads the game being joined; there is nothing to read.
-   File 1 JP/US + File 2 only. */
+/* Reads the answer about the game being joined; there is nothing in it to read.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8FC0
 void __cnet_Recv_GameJoin(void) {
 }
 
-/* Reads a count of plazas, lobbies or rooms from the packet.
-   File 1 JP/US + File 2 only. */
+/* Reads a count of plazas, lobbies or rooms from the answer.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8FD0
 void __cnet_Recv_NumOfPiece(u16 *d) {
     GetRecvData16(d, recv_work);
 }
 
-/* _cnet_RecvFromLbs_AnswerAnnexEntry: message from the lobby server, answer annex entry.
-   The server's answer to entering the annex: gives the result to the request's callback.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerAnnexEntry: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to going into the annex: passes the result to the request's callback.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerAnnexEntry(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerAnnexMember: message from the lobby server, answer annex member.
-   The server's answer with the annex's members: reads them and reports to the request's callback.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerAnnexMember: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer with the annex's members: reads them and tells the request's callback.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A94A0 (same shape as MH1's _cnet_RecvFromLbs_AnswerAnnexMember; calls __cnet_Recv_AnnexMember)
 void _cnet_RecvFromLbs_AnswerAnnexMember(void) {
     if (CnetSys_w.rres == 0) {
@@ -72,15 +86,16 @@ void _cnet_RecvFromLbs_AnswerAnnexMember(void) {
 }
 
 /* Someone came into the annex: reads who it was.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9530
 void _cnet_RecvFromLbs_NoticeAnnexCommer(void) {
     _sub_InOutRoomMember(4);
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyMember: message from the lobby server, answer lobby member.
-   The server's answer with the lobby's members: reads them and reports to the request's callback.
-   File 1 JP/US + File 2 only. */
+/* The server's answer with the lobby's members: reads them and tells the request's callback.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A96C0 (same shape as MH1's _cnet_RecvFromLbs_AnswerLobbyMember; calls __cnet_Recv_LobbyMember)
 void _cnet_RecvFromLbs_AnswerLobbyMember(void) {
     if (CnetSys_w.rres == 0) {
@@ -89,24 +104,27 @@ void _cnet_RecvFromLbs_AnswerLobbyMember(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_NoticeLobbyLeaver: message from the lobby server, notice lobby leaver.
+/* _cnet_RecvFromLbs_NoticeLobbyLeaver: _cnet_RecvFromLbs_ stands for message from the lobby server.
    Someone left the lobby: reads who it was.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9860
 void _cnet_RecvFromLbs_NoticeLobbyLeaver(void) {
     _sub_InOutRoomMember(1);
 }
 
 /* Someone came into the lobby: reads who it was.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9870
 void _cnet_RecvFromLbs_NoticeLobbyCommer(void) {
     _sub_InOutRoomMember(0);
 }
 
-/* Asks to enter the annex (LOBBY_CMD_ANNEX_ENTRY, 0x6210); the callback gets the server's answer. Returns the
-   request's slot, -1 when none is free. MH1's cnLBS_Read_TimingValue has the same shape but asks something else.
-   File 1 JP/US + File 2 only. */
+/* Asks to go into the annex (LOBBY_CMD_ANNEX_ENTRY, 0x6210); the callback gets the server's answer. Returns the
+   request's slot, or -1 when no slot is free. MH1's cnLBS_Read_TimingValue has the same shape but asks something else.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9E70 (cnLBS_Read_TimingValue) has the same shape (it sends 0x6890)
 int Annex_RequestEntry(int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
@@ -118,9 +136,10 @@ int Annex_RequestEntry(int cb) {
     return -1;
 }
 
-/* __cnet_SendReq_AnnexEntry: request to the lobby server, annex entry.
-   Sends the request to enter the annex (0x6210); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* __cnet_SendReq_AnnexEntry: __cnet_SendReq_ stands for request to the lobby server.
+   Sends the request to go into the annex (0x6210). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern; MH1 0x005A9F50 has the same shape (it sends 0x6890)
 int __cnet_SendReq_AnnexEntry(void) {
     int cmd = SetSendCommand(&send_work, LOBBY_CMD_ANNEX_ENTRY) & 0xFFFF;
@@ -129,18 +148,20 @@ int __cnet_SendReq_AnnexEntry(void) {
     return cmd;
 }
 
-/* _cnet_RecvFromLbs_RequestConnectionPair: message from the lobby server, request connection pair.
-   The server asks for the login key: keeps its number and answers with the encoded key and password.
-   File 1 JP/US only. */
+/* _cnet_RecvFromLbs_RequestConnectionPair: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server asks for the login key: keeps its number and answers with the coded key and password.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005AA590
 void _cnet_RecvFromLbs_RequestConnectionPair(void) {
     GetRecvData16(CNWP(0xFEE), &recv_work);
     __cnet_SendSet_ConnectionPair();
 }
 
-/* _cnet_RecvFromLbs_RequestFirstData: message from the lobby server, request first data.
+/* _cnet_RecvFromLbs_RequestFirstData: _cnet_RecvFromLbs_ stands for message from the lobby server.
    The server asks for the login's first data: sends echoes first when the line is to be timed, else the data.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA5C0
 void _cnet_RecvFromLbs_RequestFirstData(void) {
     if (CNW(u8, 0x1034) != 0) {
@@ -150,9 +171,10 @@ void _cnet_RecvFromLbs_RequestFirstData(void) {
     __cnet_SendSet_FirstData();
 }
 
-/* cnLBS_Send_UserMiniData: lobby server request, send user mini data.
-   Registers the player's mini data with the server. Returns the request's slot, -1 when none is free.
-   File 1 JP/US only. */
+/* cnLBS_Send_UserMiniData: cnLBS_ stands for lobby server request.
+   Saves the player's short details (mini data) on the server. Returns the request's slot, or -1 when no slot is free.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005AA790
 int cnLBS_Send_UserMiniData(int data, int len, int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
@@ -164,10 +186,11 @@ int cnLBS_Send_UserMiniData(int data, int len, int cb) {
     return -1;
 }
 
-/* cnLBS_Read_MatchEntryJoinUser: lobby server request, read match entry join user.
-   Asks the server which users wait to enter a room's match; the callback gets the answer. Returns the request's slot,
-   -1 when none is free.
-   File 1 JP/US + File 2 only. */
+/* cnLBS_Read_MatchEntryJoinUser: cnLBS_ stands for lobby server request.
+   Asks the server which players wait to start a game in a room (the match entry); the callback gets the answer. Returns
+   the request's slot, or -1 when no slot is free.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5070 (same shape as cnLBS_Read_RoomJoinInfo)
 int cnLBS_Read_MatchEntryJoinUser(int room, int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
@@ -183,11 +206,17 @@ int __cnet_SendReq_RoomSetName();
 int __cnet_SendReq_RoomSetPassword();
 int __cnet_SendReq_RoomSetRule();
 
-/* Burst job 6's steps: sends the new room's name, its password (when there is one and the server allows it) and each
-   rule the server allows to be set, then says it is finished and reports how it went. Outbreak keeps the room's
-   settings (rule) where MH1 keeps CNET_RULE, without the explanation: the name, the password and the chosen value of
-   each rule. The rule count is ruletbl.unk_0x2, which bounds the loop here.
-   File 1 JP/US + File 2 only. */
+/* Job 6's steps, run once a frame while a new room is set up: sends the room's name, its password (when there is one
+   and the server allows it) and each rule the server allows to be set, then says it is finished and reports how it went
+   to the job's callback (0 done, -1 failed). Outbreak keeps the room's settings (rule) where MH1 keeps CNET_RULE,
+   without the description: the name, the password and the chosen value of each rule. The number of rules is
+   ruletbl.unk_0x2, which ends the loop here.
+
+   Steps (b->x21): 0 name and password; 2 the rules; 4 says it is finished; 5 waits for the answer and reports. Steps 1
+   and 3 are not used.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void __cnet_bgProg_RoomSetRule(void) {
     CNET_RES res;
     s32 i;
@@ -196,6 +225,7 @@ void __cnet_bgProg_RoomSetRule(void) {
 
     if (b->state != 0) switch (b->x21) {
     case 0:
+        /* 0: send the name, and the password when there is one and it is allowed. */
         b->x21 = 2;
         b->res = 0;
         __cnet_SendReq_RoomSetName(CnetSys_w.rule.name);
@@ -204,6 +234,7 @@ void __cnet_bgProg_RoomSetRule(void) {
         }
         break;
     case 2:
+        /* 2: send each rule the server allows to be set. */
         b->x21 = 4;
         for (i = 0; i < CnetSys_w.ruletbl.unk_0x2; i++) {
             if (CnetSys_w.ruletbl.e[i].perm == 1) {
@@ -215,10 +246,12 @@ void __cnet_bgProg_RoomSetRule(void) {
     case 3:
         break;
     case 4:
+        /* 4: say the settings are finished (the answer comes to _cnet_CallBack_Result_RoomSetFinish). */
         b->x21++;
         cnLBS_Set_RoomRuleFinish(_cnet_CallBack_Result_RoomSetFinish);
         break;
     case 5:
+        /* 5: once the answer is in, end the job and report 0 (done) or -1 (failed). */
         if (b->res == 1) {
             res.val = 0;
             b->state = 0;
@@ -236,9 +269,10 @@ void __cnet_bgProg_RoomSetRule(void) {
     }
 }
 
-/* Sends the request for the name of one of a rule's choices (LOBBY_CMD_RULE_CHOICE_NAME, 0x6608); returns the
-   packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* Asks for the name of one of a rule's choices (LOBBY_CMD_RULE_CHOICE_NAME, 0x6608). Returns the packet's sequence
+   number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8F20 (same shape as MH1's __cnet_SendReq_RuleControl; sends 0x6608 ATTRDESCRIPT (query))
 int RoomRule_AskChoiceName(int room, int rule, int choice) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_RULE_CHOICE_NAME) & 0xFFFF;
@@ -250,9 +284,10 @@ int RoomRule_AskChoiceName(int room, int rule, int choice) {
     return seq;
 }
 
-/* __cnet_SendReq_RoomSetPassword: request to the lobby server, room set password.
-   Sends the new room's password (request 0x660A); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* __cnet_SendReq_RoomSetPassword: __cnet_SendReq_ stands for request to the lobby server.
+   Sends the new room's password (request 0x660A). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A91F0 (same shape as MH1's __cnet_SendReq_RoomSetName)
 int __cnet_SendReq_RoomSetPassword(int password) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_SET_PASSWORD) & 0xFFFF;
@@ -262,9 +297,10 @@ int __cnet_SendReq_RoomSetPassword(int password) {
     return seq;
 }
 
-/* __cnet_SendReq_RoomSetRule: request to the lobby server, room set rule.
-   Sends the choice for one rule of the new room (request 0x660B); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* __cnet_SendReq_RoomSetRule: __cnet_SendReq_ stands for request to the lobby server.
+   Sends the choice for one rule of the new room (request 0x660B). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int __cnet_SendReq_RoomSetRule(int rule, int choice) {
     int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_ROOM_SET_RULE);
 
@@ -275,9 +311,9 @@ int __cnet_SendReq_RoomSetRule(int rule, int choice) {
     return seq;
 }
 
-/* __cnet_SendReq_AppointJump: request to the lobby server, appoint jump.
-   Jumps to a chosen plaza, lobby and room (request 0x6209); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* Jumps straight to a chosen plaza, lobby and room (request 0x6209). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern: sends 0x6209; MH1 has no such function (same shape as MH1 0x005A8F20)
 int __cnet_SendReq_AppointJump(int plaza, int lobby, int room) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_APPOINT_JUMP) & 0xFFFF;
@@ -289,9 +325,10 @@ int __cnet_SendReq_AppointJump(int plaza, int lobby, int room) {
     return seq;
 }
 
-/* __cnet_SendReq_RoomSetName: request to the lobby server, room set name.
-   Sends the new room's name (request 0x6609); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* __cnet_SendReq_RoomSetName: __cnet_SendReq_ stands for request to the lobby server.
+   Sends the new room's name (request 0x6609). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A91F0 (same shape as MH1's __cnet_SendReq_RoomSetName)
 int __cnet_SendReq_RoomSetName(int name) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_SET_NAME) & 0xFFFF;
@@ -301,9 +338,10 @@ int __cnet_SendReq_RoomSetName(int name) {
     return seq;
 }
 
-/* __cnet_SendReq_RuleControl: request to the lobby server, rule control.
-   Asks for the values of one choice of a room's rule (request 0x660E); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* __cnet_SendReq_RuleControl: __cnet_SendReq_ stands for request to the lobby server.
+   Asks for the values of one choice of a room's rule (request 0x660E). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8F20 (same shape as MH1's __cnet_SendReq_RuleControl; sends 0x660E ATTRATTRIB (query))
 int __cnet_SendReq_RuleControl(int room, int rule, int choice) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_RULE_CONTROL) & 0xFFFF;
@@ -315,9 +353,10 @@ int __cnet_SendReq_RuleControl(int room, int rule, int choice) {
     return seq;
 }
 
-/* Asks for one part of a downloaded file (request 0x6882): the file's number, where the part starts in the file and
-   how many bytes it holds. Returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* Asks for one part of a file being downloaded (request 0x6882): the file's number, where the part starts and how many
+   bytes it holds. Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern: sends 0x6882; MH1 has no such function (same shape as MH1 0x005A8F20)
 int __cnet_SendReq_DlData(int file, int offset, int length) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_DL_DATA) & 0xFFFF;
@@ -329,14 +368,19 @@ int __cnet_SendReq_DlData(int file, int offset, int length) {
     return seq;
 }
 
-/* Asks for the number of plazas (kind 0, request 0x6203), lobbies (1, 0x6301) or rooms (2, 0x6401); returns the
+/* Asks how many plazas (kind 0, request 0x6203), lobbies (1, 0x6301) or rooms (2, 0x6401) there are. Returns the
    packet's sequence number.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MHG 0x005ACED0 (sends 0x6203, 0x6301 or 0x6401: the counts;
-// __cnet_SendReq_PieceCount: request to the lobby server, piece count.
+// __cnet_SendReq_PieceCount: __cnet_SendReq_ stands for request to the lobby server.
 // MH1 puts __cnet_SendReq_PieceCount first in this run)
-// File 1 JP/US + File 2 only.
+// Games: Both games.
+// Versions: Japanese; not in File 1's PAL release.
 int __cnet_SendReq_PieceCount(kind)
 int kind; {
     int seq;
@@ -357,12 +401,14 @@ int kind; {
     return seq;
 }
 
-/* __cnet_SendReq_PieceName: request to the lobby server, piece name.
-   Asks for the name of a plaza (kind 0, request 0x6204), lobby (1, 0x6302) or room (2, 0x6402); returns the packet's
+/* Asks for the name of a plaza (kind 0, request 0x6204), lobby (1, 0x6302) or room (2, 0x6402). Returns the packet's
    sequence number.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MHG 0x005ACF80
 int __cnet_SendReq_PieceName(kind, id)
 int kind;
@@ -386,12 +432,14 @@ int id; {
     return seq;
 }
 
-/* __cnet_SendReq_PieceJoinUser: request to the lobby server, piece join user.
-   Asks for the number of users in a plaza (kind 0, request 0x6205), lobby (1, 0x6303) or room (2, 0x6403); returns
-   the packet's sequence number.
+/* Asks how many players are in a plaza (kind 0, request 0x6205), lobby (1, 0x6303) or room (2, 0x6403). Returns the
+   packet's sequence number.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MHG 0x005AD050
 int __cnet_SendReq_PieceJoinUser(kind, id)
 int kind;
@@ -415,12 +463,14 @@ int id; {
     return seq;
 }
 
-/* __cnet_SendReq_PieceStatus: request to the lobby server, piece status.
-   Asks for the status of a plaza (kind 0, request 0x6206), lobby (1, 0x6304) or room (2, 0x6404); returns the
-   packet's sequence number.
+/* Asks for the status of a plaza (kind 0, request 0x6206), lobby (1, 0x6304) or room (2, 0x6404). Returns the packet's
+   sequence number.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MHG 0x005AD120
 int __cnet_SendReq_PieceStatus(kind, id)
 int kind;
@@ -444,12 +494,14 @@ int id; {
     return seq;
 }
 
-/* __cnet_SendReq_PieceExit: request to the lobby server, piece exit.
-   Leaves the plaza (kind 0, request 0x6306), lobby (1, 0x6408) or room (2, 0x6501) the player is in; returns the
+/* Leaves the plaza (kind 0, request 0x6306), lobby (1, 0x6408) or room (2, 0x6501) the player is in. Returns the
    packet's sequence number.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8B20
 int __cnet_SendReq_PieceExit(kind)
 int kind; {
@@ -471,12 +523,14 @@ int kind; {
     return seq;
 }
 
-/* __cnet_SendReq_PieceExplain: request to the lobby server, piece explain.
-   Asks for the explanation of a plaza (kind 0, request 0x620A), lobby (1, 0x6308) or room (2, 0x640D); returns the
+/* Asks for the description of a plaza (kind 0, request 0x620A), lobby (1, 0x6308) or room (2, 0x640D). Returns the
    packet's sequence number.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A88F0
 int __cnet_SendReq_PieceExplain(kind, id)
 int kind;
@@ -500,12 +554,14 @@ int id; {
     return seq;
 }
 
-/* __cnet_SendReq_PieceEntry: request to the lobby server, piece entry.
-   Enters a plaza (kind 0, request 0x6207), lobby (1, 0x6305) or room (2, 0x6406); returns the packet's sequence
+/* Goes into a plaza (kind 0, request 0x6207), lobby (1, 0x6305) or room (2, 0x6406). Returns the packet's sequence
    number.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A89C0
 int __cnet_SendReq_PieceEntry(kind, id)
 int kind;
@@ -529,16 +585,18 @@ int id; {
     return seq;
 }
 
-/* Reads a byte and a string from the received packet.
-   File 1 JP/US + File 2 only. */
+/* Reads a byte and a text from the answer.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ADD50 (same shape as __cnet_Recv_PieceName)
 void __cnet_Recv_ByteString(void *a, void *b) {
     GetRecvDataString(b, GetRecvData8(a, recv_work));
 }
 
-/* __cnet_SendReq_RoomEntry: request to the lobby server, room entry.
-   Enters a room with a password (request 0x6406); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* __cnet_SendReq_RoomEntry: __cnet_SendReq_ stands for request to the lobby server.
+   Goes into a room with its password (request 0x6406). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8A90
 int __cnet_SendReq_RoomEntry(int room, int password) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_ENTRY) & 0xFFFF;
@@ -549,18 +607,21 @@ int __cnet_SendReq_RoomEntry(int room, int password) {
     return seq;
 }
 
-/* Reads a plaza's, lobby's or room's number (16 bits) and then its name (a string, its length first) from the
-   received packet.
-   File 1 JP/US + File 2 only. */
+/* Reads a plaza's, lobby's or room's number (16 bits) and then its name (a text, its length first) from the answer.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8FE0
 void __cnet_Recv_PieceName(void *a, void *b) {
     GetRecvDataString(b, GetRecvData16(a, recv_work));
 }
 
-/* Reads two halfwords from the received packet.
+/* Reads two halfwords (2-byte numbers) from the answer.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US only. */
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005A9020 (same shape as __cnet_Recv_WordWord)
 void __cnet_Recv_PieceJoinUser(a0, a1)
 void *a0;
@@ -568,24 +629,27 @@ void *a1; {
     GetRecvData16(a1, GetRecvData16(a0, recv_work));
 }
 
-/* Reads an id and a status byte from the received packet.
-   File 1 JP/US + File 2 only. */
+/* Reads a number and a status byte from the answer.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A90B0
 void __cnet_Recv_PieceStatus(void *a, void *b) {
     GetRecvData8(b, GetRecvData16(a, recv_work));
 }
 
-/* Reads a plaza's, lobby's or room's number (16 bits) and then its explanation (a string, its length first) from the
-   received packet.
-   File 1 JP/US + File 2 only. */
+/* Reads a plaza's, lobby's or room's number (16 bits) and then its description (a text, its length first) from the
+   answer.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A90F0
 void __cnet_Recv_PieceExplain(void *a, void *b) {
     GetRecvDataString(b, GetRecvData16(a, recv_work));
 }
 
-/* __cnet_SendReq_RoomCreate: request to the lobby server, room create.
-   Creates a room (request 0x6407); returns the packet's sequence number.
-   File 1 JP/US + File 2 only. */
+/* __cnet_SendReq_RoomCreate: __cnet_SendReq_ stands for request to the lobby server.
+   Makes a new room (request 0x6407). Returns the packet's sequence number.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9180
 int __cnet_SendReq_RoomCreate(int room) {
     int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_CREATE) & 0xFFFF;
@@ -595,9 +659,10 @@ int __cnet_SendReq_RoomCreate(int room) {
     return seq;
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser: message from the lobby server, answer lobby match entry user.
-   The answer to or notice of 0x640F: keeps its three halfwords.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The answer to, or notice of, 0x640F: keeps its three halfwords.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A93E0
 void _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser(void) {
     if (CnetSys_w.rres == 0) {
@@ -606,9 +671,10 @@ void _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser(void) {
     _cnet_Return_CallBack(0x22);
 }
 
-/* _cnet_RecvFromLbs_BothAnnexJoinUser: message from the lobby server, both annex join user.
-   The number of users in the annex: keeps it.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_BothAnnexJoinUser: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The number of players in the annex: keeps it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9460
 void _cnet_RecvFromLbs_BothAnnexJoinUser(void) {
     if (CnetSys_w.rres == 0) {
@@ -617,11 +683,14 @@ void _cnet_RecvFromLbs_BothAnnexJoinUser(void) {
     _cnet_Return_CallBack(0x23);
 }
 
-/* cnLBS_Get_MatchEntryJoinUser: lobby server request, get match entry join user.
-   Gives a room's two counts of users entered for the match.
+/* cnLBS_Get_MatchEntryJoinUser: cnLBS_ stands for lobby server request.
+   Gives a room's two counts of players waiting to start a game.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9900
 int cnLBS_Get_MatchEntryJoinUser(idx, a, b)
 int idx;
@@ -635,9 +704,10 @@ u16 *b; {
 }
 
 
-/* Clears the annex's member list and asks for it; cb is the callback. Returns the request's slot, -1 when none is
-   free.
-   File 1 JP/US + File 2 only. */
+/* Empties the annex's member list and asks for it; cb is the callback. Returns the request's slot, or -1 when no slot
+   is free.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int Annex_RequestMemberList(int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
 
@@ -649,9 +719,13 @@ int Annex_RequestMemberList(int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerMatchEntryUser: message from the lobby server, answer match entry user.
-   A room's two counts of users entered for the match: stores them in the room table.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerMatchEntryUser: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A room's two counts of players waiting to start a game: stores them in the room table.
+
+   match: stores them in the room table.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9940
 void _cnet_RecvFromLbs_AnswerMatchEntryUser(void) {
     u16 id;
@@ -665,9 +739,10 @@ void _cnet_RecvFromLbs_AnswerMatchEntryUser(void) {
     _cnet_Return_CallBack(0x21);
 }
 
-/* _cnet_RecvFromLbs_NoticeMatchEntryUser: message from the lobby server, notice match entry user.
-   The counts of users entered for the match changed in the player's room: stores them in the room table.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_NoticeMatchEntryUser: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The counts of players waiting to start a game changed in the player's room: stores them in the room table.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9A00
 void _cnet_RecvFromLbs_NoticeMatchEntryUser(void) {
     int id;
@@ -680,8 +755,13 @@ void _cnet_RecvFromLbs_NoticeMatchEntryUser(void) {
     _cnet_Return_CallBack(0x21);
 }
 
-/* A user of the player's room entered for the match: keeps the user's id and type as the room's one member.
-   File 1 JP/US + File 2 only. */
+/* A player of the player's room is waiting to start a game: keeps the player's id and type as the room's one member.
+   Only a notice with id 0x4060 counts.
+
+   match: keeps the user's id and type as the room's one member.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9C00
 void _cnet_RecvFromLbs_NoticeRoomMatchEntryTypeList(void) {
     u16 id;
@@ -701,9 +781,10 @@ void _cnet_RecvFromLbs_NoticeRoomMatchEntryTypeList(void) {
     _cnet_Return_CallBack(0x28);
 }
 
-/* cnLBS_Init_LoginLobbyServer: lobby server request, set up login lobby server.
-   Clears the request and burst slots, the place the player is in and the battle result.
-   File 1 JP/US + File 2 only. */
+/* cnLBS_Init_LoginLobbyServer: cnLBS_ stands for lobby server request.
+   Empties the request and job slots, the place the player is in and the battle result, before a login.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA0F0
 void cnLBS_Init_LoginLobbyServer(void) {
     CNW(s32, 8) = 0;
@@ -714,9 +795,10 @@ void cnLBS_Init_LoginLobbyServer(void) {
     memset(&CnetSys_w.batres, 0, 0x84);
 }
 
-/* cnLBS_LoginLobbyServer: lobby server request, login lobby server.
-   Starts a login to the lobby server in burst slot 0; -1 when one is already running.
-   File 1 JP/US + File 2 only. */
+/* Starts a login to the lobby server as job 0: keeps the login settings, clears the login's notes, echo timings and
+   buffers, and gives the job its callback. Returns 0 when started, -1 when a login is already running.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA170
 int cnLBS_LoginLobbyServer(CNET_LOGIN cfg, int cb) {
     if (CnetSys_w.burst[0].state == 0) {
@@ -741,20 +823,24 @@ int cnLBS_LoginLobbyServer(CNET_LOGIN cfg, int cb) {
     return -1;
 }
 
-/* cnLBS_Set_LoginFirstData: lobby server request, set login first data.
-   Sets the first data sent after the login.
-   File 1 JP/US + File 2 only. */
+/* cnLBS_Set_LoginFirstData: cnLBS_ stands for lobby server request.
+   Sets the first data the game sends after the login.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA2D0
 int cnLBS_Set_LoginFirstData(CNET_FIRSTDATA *src) {
     CnetSys_w.firstdata = *src;
     return 0;
 }
 
-/* cnLBS_Send_LoginUserAccount: lobby server request, send login user account.
-   Logs in as the user id with a handle and mini data; id 0 asks the server for a new user.
+/* cnLBS_Send_LoginUserAccount: cnLBS_ stands for lobby server request.
+   Logs in as the user id, with a handle (the name others see) and mini data; id 0 asks the server for a new user.
+
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
    callers' arguments arrive promoted to int.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA310
 int cnLBS_Send_LoginUserAccount(id, handle, mini)
 char *id;
@@ -779,59 +865,70 @@ void *mini; {
     return 0;
 }
 
-/* cnetGet_Login_NoOfUserAccount: lobby client, get login no of user account.
-   The number of users the login server returned.
-   File 1 JP/US + File 2 only. */
+/* cnetGet_Login_NoOfUserAccount: cnetGet_ stands for lobby client, get.
+   Answers the number of users the login server sent back.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA430
 u8 cnetGet_Login_NoOfUserAccount(void) {
     return CnetSys_w.n_login_user;
 }
 
-/* cnetGet_Login_DecideUserID: lobby client, get login decide user ID.
+/* cnetGet_Login_DecideUserID: cnetGet_ stands for lobby client, get.
    Copies out the id of the user who logs in (the fourth entry of the user list).
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA530
 int cnetGet_Login_DecideUserID(char *d) {
     strcpy(d, CnetSys_w.login_users[3].id);
     return 0;
 }
 
-/* cnetGet_Login_DecideUserHandle: lobby client, get login decide user handle.
-   Copies out the handle of the user who logs in.
-   File 1 JP/US + File 2 only. */
+/* cnetGet_Login_DecideUserHandle: cnetGet_ stands for lobby client, get.
+   Copies out the handle (the name others see) of the user who logs in.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA560
 int cnetGet_Login_DecideUserHandle(char *d) {
     strcpy(d, CnetSys_w.login_users[3].handle);
     return 0;
 }
 
-/* _cnet_RecvFromLbs_AnswerEchoPacket: message from the lobby server, answer echo packet.
-   An echo came back: sends the next one, and after the fourth sends the first data with the average time.
+/* An echo came back from the server (the game sends four to time the line): adds its time, sends the next echo, and
+   after the fourth sends the first data with the average time.
+
    match: both senders take nothing, but the original loads t into the first argument register before each call;
    lbnet_proto.h declares them without a prototype, so passing t compiles.
-   File 1 JP/US only. */
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005AA600
 void _cnet_RecvFromLbs_AnswerEchoPacket(void) {
     int t = (CnetSys_w.rcnt * 0x10) & 0xFFFF;
 
+    /* Add this echo's time (CnetSys_w.rcnt times 16). */
     CnetSys_w.echo_sum += t;
     CnetSys_w.echo_n++;
+    /* Fewer than four back: send another. */
     if (CnetSys_w.echo_n < 4) {
         __cnet_SendReq_EchoPacket(t);
         return;
     }
+    /* Four back: send the first data with the average. */
     CnetSys_w.firstdata.state[4] = (u32)CnetSys_w.echo_sum >> 2;
     __cnet_SendSet_FirstData(t);
 }
 
-/* _cnet_RecvFromLbs_AnswerUserId: message from the lobby server, answer user ID.
-   The answer to the user id: gives the decided id and handle to the login's callback (result 2, or 7 on an error).
-   File 1 JP/US + File 2 only. */
+/* The server's answer to the login's user id: gives the chosen id and handle to the login's callback (result 2), or
+   reads the server's message and reports an error (7).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AA6E0
 void _cnet_RecvFromLbs_AnswerUserId(void) {
     CNET_RES res;
 
     if (CnetSys_w.burst[0].state != 0) {
+        /* A good answer: keep the id and handle and tell the callback. */
         if (CnetSys_w.rres == 0) {
             __cnet_Recv_UserID();
             cnetGet_Login_DecideUserID(CnetSys_w.decide_id);
@@ -841,6 +938,7 @@ void _cnet_RecvFromLbs_AnswerUserId(void) {
             CnetSys_w.burst[0].cb(res, &res);
             return;
         }
+        /* An error: read the server's message and tell the callback. */
         __cnet_Recv_ServerMessage();
         res.val = -1;
         res.id = 7;
@@ -848,9 +946,10 @@ void _cnet_RecvFromLbs_AnswerUserId(void) {
     }
 }
 
-/* _cnet_RecvFromLbs_NoticePatchData: message from the lobby server, notice patch data.
-   A part of a patch: appends it to the download while a login is running.
-   File 1 JP/US only. */
+/* _cnet_RecvFromLbs_NoticePatchData: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A part of a patch sent by the server: adds it to the download while a login is running.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005ACD60
 void _cnet_RecvFromLbs_NoticePatchData(void) {
     if (CnetSys_w.burst[0].state != 0) {
@@ -859,7 +958,8 @@ void _cnet_RecvFromLbs_NoticePatchData(void) {
 }
 
 /* The entry types of the room's members (the answer to 0x6413): sets the type of each member listed, found by id.
-   File 1 JP/US + File 2 only. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerRoomMatchEntryTypeList(void) {
     u8 id[8];
     u16 length;
@@ -873,6 +973,7 @@ void _cnet_RecvFromLbs_AnswerRoomMatchEntryTypeList(void) {
         next = GetRecvData16(&length, recv_work);
         next = GetRecvData8(&count, next);
         if (count != 0) {
+            /* For each member listed: its id and type; find the member with that id and set its type. */
             for (i = 0; i < count; i++) {
                 memset(id, 0, 8);
                 next = GetRecvDataOption3(id, 8, next);

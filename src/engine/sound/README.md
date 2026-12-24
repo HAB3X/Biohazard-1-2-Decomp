@@ -50,41 +50,41 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `sdr_initQue` | Empties the command queue: clears the read, write and send positions and marks all 32 slots free |
-| `wake_thread_on_alarm` | The alarm handler of SdrDelayThread: wakes the thread that is waiting there |
-| `SdrDelayThread` | Sleep for `hsync` horizontal blanks |
-| `sdr_initDev` | Binds the RPC channel `id` to the client data cd, trying again until the IOP side of the sound driver is up |
-| `SdrInit` | Starts the sound driver: binds the command and state RPC channels and sets the connected flag |
-| `cb_sifRpc` | end of a state request: release the channel (the semaphore id comes as the parameter) |
-| `SdrGetStateSend` | Ask the driver for its state (answer arrives in D_00292FC0) |
-| `init_sdr_audio_control` | Starts the sound driver, queries its state and clears the sound bank queue |
-| `init_engine_audio_and_banks` | Starts the audio engine and the sound bank queue |
-| `clear_sound_bank_queue` | Clears the sound bank load queue and points its buffer into the load area |
-| `query_sound_bank_request_state` | Bank i's load state: 0 when no load was ever queued for it (its sounds play at once), 1 when its load has finished (slotState 2), else -1 (still loading) |
-| `close_sound_bank_loader` | Closes the sound bank file that is being read (the queue's adxf) and clears the queue |
-| `SdrSeReq` | Queues a request to play sound key (bank &lt;&lt; 16 \| sound &lt;&lt; 8 \| ...); a negative volume, pan or pitch: the bank's own |
-| `SdrSeCancel` | Drop queued requests for the sound and queue a stop (opcode 8), once |
-| `SdrSeChg` | Queues a change of a playing sound's volume, pan or pitch (negative: leave it); returns 1 when none is given |
-| `SdrSeMasterVol` | Queues a change of the sound effects' master volume |
-| `SdrMasterVol` | Queues a change of channel ch's master volume |
+| `sdr_initQue` | Empties the command queue: clears the read, write and send places and marks all 32 slots free |
+| `wake_thread_on_alarm` | SdrDelayThread's alarm: wakes the thread that is waiting there |
+| `SdrDelayThread` | Waits `hsync` lines of the TV picture (horizontal blanks: about 15,700 a second) by sleeping until an alarm wakes it |
+| `sdr_initDev` | Connects the remote call channel id to cd, trying again (a line's wait at a time) until the IOP's side of the sound driver is up |
+| `SdrInit` | Starts the sound driver: empties the queue, connects both channels and makes their two locks |
+| `cb_sifRpc` | Runs when a remote call has finished: opens its lock again (the lock's number comes as the parameter) |
+| `SdrGetStateSend` | Asks the driver for one of its state values (cmd); the answer arrives in D_00292FC0 |
+| `init_sdr_audio_control` | Starts the sound driver at boot, asks for its state, turns the sound on and empties the sound bank load queue |
+| `init_engine_audio_and_banks` | Starts the sound driver and the sound bank load queue (init_sdr_audio_control) |
+| `clear_sound_bank_queue` | Empties the sound bank load queue and points its buffer at the load area in the work memory |
+| `query_sound_bank_request_state` | Answers whether sound bank i has loaded: 0 when no load was ever queued for it (its sounds play at once), 1 when its load has finished, -1 while it is still ... |
+| `close_sound_bank_loader` | Closes the sound bank file being read (if one is open) and empties the load queue |
+| `SdrSeReq` | Queues a sound effect to play: key is bank &lt;&lt; 16 \| sound &lt;&lt; 8 \| a third byte |
+| `SdrSeCancel` | Stops a sound effect: drops its requests still in the queue and queues a stop (command 8), unless a stop for it is already queued |
+| `SdrSeChg` | Queues a change to a playing sound's volume, pan or pitch (below 0: leave it as it is) |
+| `SdrSeMasterVol` | Queues a change of the loudness of all sound effects |
+| `SdrMasterVol` | Queues a change of the loudness of channel ch |
 | `SdrAllStop` | Queues a command that stops every sound |
-| `SdrAllMute` | Queues a command that mutes every sound (mute non-zero) or lets them play again (0) |
-| `SdrSetOutputMode` | stereo (1) / mono (0) output |
-| `pack_sdr_se_command_with_optional_fields` | A command with optional bytes: flags in the opcode's low bits say which follow |
-| `pack_sdr_word_and_payload` | Opcode 0x35: the command word and three more bytes |
-| `makebuff8` | makebuff8: up to 4 bytes of the command word, then up to 4 more bytes |
-| `makebuff` | makebuff: the first len bytes of the command word |
-| `makebuff_ext` | makebuff_ext: the first len bytes of a command that goes on for total bytes (no end mark yet) |
-| `sending_req` | Pack one queued command; its opcode says how many bytes it takes |
-| `SdrSendReq` | Pack the queued commands and send them (nowait: give up if the last send is still going) |
-| `flSndControll` | Sends the queued sound commands to the driver |
+| `SdrAllMute` | Queues a command that silences every sound (mute not 0) or lets them play again (0) |
+| `SdrSetOutputMode` | Queues the sound output: stereo (1) or mono (0) |
+| `pack_sdr_se_command_with_optional_fields` | Packs a sound effect command into the send bytes: its 4-byte word, then only the parts its command number says are given (volume, pan, a 2-byte pitch), then ... |
+| `pack_sdr_word_and_payload` | Packs command 0x35 into the send bytes: its 4-byte word and three more bytes, then the end mark |
+| `makebuff8` | Packs a command of up to 8 bytes into the send bytes: up to 4 bytes of its word, then up to 4 more, then the end mark |
+| `makebuff` | Packs the first len bytes (up to 4) of a command word into the send bytes, then the end mark |
+| `makebuff_ext` | Packs the first len bytes of a command that goes on for total bytes, with no end mark yet (the caller adds the rest) |
+| `sending_req` | Packs one queued command into the send bytes; its command number says how many bytes it takes |
+| `SdrSendReq` | Sends the queued commands to the driver, once a frame: packs every queued command, then sends the bytes in one remote call; the call's end opens the lock again |
+| `flSndControll` | Sends the queued sound commands to the driver (SdrSendReq) |
 | `SdrPortClr` | Queues a command that clears sound port `port` |
-| `sdr_dmaadr_set` | Queues the three blocks of a sound bank (command 0x4F); the driver reads each from EE memory |
-| `SdrDmaLoadReq` | Queue the load of sound bank `bank` (header, wave table, waves; each 16-byte aligned) |
-| `SdrChkSendReq` | Has the last send finished? (nowait: 1 if it hasn't) |
-| `SdrGetStateReceive` | The driver state asked for with SdrGetStateSend |
-| `SdrGetState` | Ask for a state value and read it |
-| `SdrSetRev` | SdrSetRev: reverb of an SPU2 core |
+| `sdr_dmaadr_set` | Queues the three blocks of a sound bank (command 0x4F each: its place in main memory and its size), which the driver then copies across itself |
+| `SdrDmaLoadReq` | Queues the load of sound bank `bank` from main memory: its header, its sound table and its sounds (each on a 16-byte boundary, under 2 MB) |
+| `SdrChkSendReq` | Answers whether the last send has finished: 0 when it has; with nowait, 1 when it has not (else it waits) |
+| `SdrGetStateReceive` | Answers the state value SdrGetStateSend asked for, once it has come (with nowait, -1 when it has not yet) |
+| `SdrGetState` | Asks the driver for state value cmd and waits for the answer |
+| `SdrSetRev` | Queues the echo (reverb) settings of core 0 to 2 of the sound chip (the SPU2): the echo's kind (0 to 9), depth, delay and feedback |
 
 ### [sebank.c](sebank.c)
 

@@ -20,7 +20,8 @@ void Licker_SetMotionF2(Thing *o, s32 motion, f32 start);
 
 /* Action 5, step 4. Stays hidden until its enemy set is released, then shows (motion 6) for a number of seconds set
    by the room, tells the others and hides again.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_HiddenSignalStep(Thing *t) {
     s32 left;
 
@@ -60,7 +61,8 @@ void Licker_HiddenSignalStep(Thing *t) {
 
 /* Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), then
    sets the step's timers and tells the others.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_PickIdleStep(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -97,7 +99,8 @@ void Licker_PickIdleStep(Thing *t) {
 
 /* The licker picks its next action toward its target, idling when the target interests it too little and turning to
    face it first when it is well to the side.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ReactToTarget(Thing *t) {
     s8 pick;
 

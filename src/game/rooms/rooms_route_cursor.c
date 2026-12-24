@@ -1,5 +1,20 @@
 /* BOTH GAMES | game > rooms > rooms_route_cursor.c */
-/* Rooms. */
+/* Two things of the room.
+
+   1. Enemies that walk from room to room on their own (File 1's copies of the route steps): placing an enemy set on
+      its route in a room, waiting at a closed door, going through it into the next room, and telling the other
+      players where it went. An "enemy set" is one row of gEnemySets (see rooms_route_lists.c); its "route work" is the
+      small record of where it is going and how long it still waits (EnemySetRouteWork).
+   2. The room's switches: up to 16 moving parts of the room (doors that swing or slide, lifts, levers), each worked by
+      a door zone. A switch plays a "curve": a list of key values at set frames that turn, slide or lift its model,
+      with timed sounds.
+
+   How the games differ: the route steps (EnemySet_PlaceInRoom to EnemySet_RunRouteWork) are File 1's; File 2 has its
+   own copies in enemy_set_routes_f2.c. File 2 keeps the switches further into the room's work area (0x4F40, not
+   0x4730).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -26,40 +41,23 @@
 #include "game_rooms_decls.h"
 #include "game_types.h"
 #include "sliding_model.h"
+#include "enemy_set_route_work.h"
 
-/* Where an actor is going along a route. */
-typedef struct RouteCursor {
-    u8 unk0[0x10];
-    s16 unk10;          /* 0x10: the route point nearest to its position */
-    s16 unk12;          /* 0x12: frames to wait */
-    u8 unk14[2];
-    s16 unk16;          /* 0x16 */
-    u8 unk18;           /* 0x18 */
-} RouteCursor;
-s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
-s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
+s8 Route_PickPointNearby(f32 *pos, s8 to, s8 a, s8 b, s32 c);
 
-/* An enemy set's work on its way between rooms. */
-typedef struct {
-    u8 unk0[0x10];
-    s16 unk10;          /* 0x10: the route point it starts from */
-    s16 unk12;          /* 0x12: frames to the next try */
-    u8 unk14[2];
-    s16 unk16;          /* 0x16: the route point it goes to */
-    u8 unk18;           /* 0x18 */
-} RouteEdgeWork;
 s16 EnemySet_RouteWaitValue(void *e);
 s8 Enemy_PickRoutePoint(f32 *pos, s8 to, s8 from);
 s32 Room_ChooseRecordStep(EnemySet *a, u8 *b);
 s32 EnemySet_WriteFixedSpawnPosition(void *a, void *b);
 s32 EnemySet_InitRouteWorkPhase(void *a, void *b);
 s32 EnemySet_WriteFixedSpawnPositionOnce(void *a, void *b);
-extern u8 *D_006D71F0[];
+extern u8 *D_006D71F0[];             /* by route node: a count, then one byte per point */
 
-/* The room's switches (16 of 0x60 bytes at D_00470090 + 0x4730), each worked by a zone of
-   kind 0 or 2 with its number. */
+/* The room's switches: 16 records of 0x60 bytes in the room's work area (D_00470090), each worked by the door zone
+   of the same number (zone kind 0 or 2). */
 
-/* The zones' fields for switches (kinds 0 and 2). */
+/* The door zone's fields a switch reads. Kinds 0 and 2 keep the same things at different places. */
 typedef struct {
     u8 unk0[0x30];
     u8 kind;            /* 0x30 */
@@ -78,48 +76,50 @@ typedef struct {
     u8 dir;             /* 0x71: (script op Scr_SetZoneSwitchValue) */
 } SwitchZone;
 
-#ifdef VERSION_F2
-#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4F40))
-#else
-#ifdef VERSION_F2
-#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4F40))
-#else
-#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4730))
-#endif
-#endif
+/* Switch i's record. */
+#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + VER(0x4730, 0x4F40)))
 
-/* The switches' keyframes (a value at a frame) and timed events. */
+/* A curve's key: the value (an angle or a distance) the switch reaches at frame t. A list ends at t = -1. */
 typedef struct {
     f32 v;
     s32 t;
 } SwitchKey;
 
+/* A curve's timed sound: sound a plays once the curve passes frame t. A list ends at t = -1. */
 typedef struct {
     u16 a;
     s32 t;
 } SwitchEv;
 
+/* Room model k's resting place and turn (a 4x4 matrix: a grid of 16 numbers that places a model). */
 #define RPART(k) ((Mat44 *)(r + (k) * 0x40 + 0xB20))
 
-/* The room's animated textures and such (D_00470090). */
+/* The room's work area: its models' places, switches, door slots and more. */
 extern u8 D_00470090[0x6D40];
-extern u8 *D_006ED840[];        /* the switch animations */
-extern u8 D_006ED780[][2];
-extern SwitchKey *D_006ED8D0[];
-extern SwitchEv *D_006EDD70[];
+extern u8 *D_006ED840[];        /* the switch programs: a move kind, then curve numbers */
+extern u8 D_006ED780[][2];      /* per curve number: two bytes a switch keeps (RoomSwitch.unk1) */
+extern SwitchKey *D_006ED8D0[]; /* per curve: its keys */
+extern SwitchEv *D_006EDD70[];  /* per curve: its timed sounds (NULL: none) */
 void *Zone_FindDoor(u8 id);
 void set_door_slot_pose_from_first_key(RoomSwitch *e, u8 *anim);
 void Switch_RunAnimation(u8 i);
 
-/* Sets an entry's route cursor: the route point of its room nearest to its position, an end point sampled near it,
-   and the wait (the halfword at 0x3C, in seconds). The position is then written with byte 0x2A cleared, or only that
-   byte when publish is 0.
-   File 1 only. */
-void prepare_route_cursor(EnemySet *rec, RouteCursor *w, s32 publish) {
+/* Puts a wandering enemy on the route points of the room it is in, when that room has any.
+
+   When the game runs it: when File 1 starts an enemy set's route work (Room_ChooseRecordStep, rooms_2.c).
+   In: rec, the enemy set; w, its route work; publish, 1 to record its new position too (0: only clear its hidden
+   step, byte 0x2A). Out: nothing. It picks the route point nearest to where it stands and the point it walks to, and
+   starts its wait: 30 frames for each unit of its wait number (the two bytes at 0x3C).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void EnemySet_PlaceInRoom(EnemySet *rec, EnemySetRouteWork *w, s32 publish) {
     f32 pos[3];
     s8 count;
     s8 from;
 
+    /* Two numbers per room that the route-point search takes (D_006D71B0, D_006D71C0); a room with no route
+       points has 0 or less in the first. */
     count = D_006D71B0[rec->room];
     if (count > 0) {
         from = D_006D71C0[rec->room];
@@ -129,21 +129,27 @@ void prepare_route_cursor(EnemySet *rec, RouteCursor *w, s32 publish) {
         pos[0] = rec->pos[0];
         pos[1] = rec->pos[1];
         pos[2] = rec->pos[2];
-        w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, rec->room, count, from);
-        w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, rec->room, count, from,
-                                                                                          (s8)w->unk10);
-        w->unk12 = FIELD(rec, s16, 0x3C) * 30;
+        /* The nearest route point, then the point it walks to (pos is moved there). */
+        w->nearestPoint = Route_FindNearestPoint(pos, rec->room, count, from);
+        w->endPoint = Route_PickPointNearby(pos, rec->room, count,
+                                                                                             from, (s8)w->nearestPoint);
+        w->wait = FIELD(rec, s16, 0x3C) * 30;
+        /* Record where it is now (and tell the other players), or only clear its hidden step. */
         if (publish) {
             write_record_position_flag(rec, pos, 0);
         } else {
             write_record2a_and_optionally_send(rec, 0);
         }
     }
-    w->unk18 = 0;
+    w->step = 0;
 }
 
-/* Whether an enemy's way past node n is open: node 2 always, nodes 1, 5, 0xB and 0xD by an event flag each.
-   File 1 only. */
+/* Answers 1 when an enemy may walk on past route node n, else 0. Node 2 is always open; nodes 1, 5, 0xB and 0xD
+   open once one scenario event flag each is set (bits 0x4000, 0x8000, 0x10000 and 0x400000 of D_0048AD94); every
+   other node is closed.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 EnemySet_CanPassNode(s8 n) {
     s8 r = 0;
 
@@ -175,12 +181,19 @@ s8 EnemySet_CanPassNode(s8 n) {
     return r;
 }
 
-/* Returns the byte a route table gives for the actor's current point (0 past its end), and in one case sets three
-   event flags.
+/* Reads route node node's byte for the point a character has reached (its timer2 counts the points), from
+   D_006D71F0 (per node: how many points, then one byte each). Out: that byte, or 0 past the last point or for a node
+   with no table.
+
+   On node 5's fourth point (number 3) it also sets scenario event flags 4, 0x10 and 0x11 for this player, when flag
+   bank 6 has bit 8 set and bits 0x10, 0x10000 and 0x20000 clear (what these flags stand for is not known yet).
+
    Written this way so it rebuilds the original exactly; the game plays the same. match: `goto done` for the
    out-of-range return: the original returns the register that holds r (a plain `return r` folds to the constant 0).
-   File 1 only. */
-u8 lookup_route_point_progress_byte(DrawObjFull *o, s8 node) {
+
+   Games: File 1 only.
+   Versions: Japanese. */
+u8 RouteNode_PointByte(DrawObjFull *o, s8 node) {
     u8 *tbl;
     u16 idx;
     u8 r;
@@ -209,10 +222,15 @@ done:
     return r;
 }
 
-/* Sends an enemy set into room to: finds the door, picks the points to enter by and tells the others. Returns 0 when
-   there is no way.
-   File 1 only. */
-s32 EnemySet_SendIntoRoom(EnemySet *e, RouteEdgeWork *w, s8 to) {
+/* Sends a wandering enemy through the door into the next room on its way to room to.
+
+   In: e, the enemy set; w, its route work; to, the room it is heading for. Out: 1 when it went, 0 when there is no
+   way there. It picks the route points it enters the next room by, then moves the set there and tells the other
+   players (EnemySet_ArriveInRoomAndTell, with a random number 0 to 7).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 EnemySet_SendIntoRoom(EnemySet *e, EnemySetRouteWork *w, s8 to) {
     f32 pos[3];
     s8 edge;
     s8 from;
@@ -221,24 +239,31 @@ s32 EnemySet_SendIntoRoom(EnemySet *e, RouteEdgeWork *w, s8 to) {
     if (Room_NextRoomOnRoute(e->room, to, &edge) < 0) {
         return 0;
     }
-    w->unk18 = 0;
+    w->step = 0;
     Enemy_SetScenarioEventFlag(e->index, 1);
     from = e->room;
     a = D_006D71B0[to];
-    w->unk16 = Enemy_PickRoutePoint(pos, to, from);
-    if (a >= 0 && w->unk16 >= 0) {
-        w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, a, from);
-        w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
-            pos, to, a, from, (s8)w->unk10);
+    /* Where it comes in, then (when the room has route points) the nearest point and the point it walks to. */
+    w->endPoint = Enemy_PickRoutePoint(pos, to, from);
+    if (a >= 0 && w->endPoint >= 0) {
+        w->nearestPoint = Route_FindNearestPoint(pos, to, a, from);
+        w->endPoint = Route_PickPointNearby(
+            pos, to, a, from, (s8)w->nearestPoint);
     }
-    Npc_SendRouteArrivePacket(e, (u8)to, (u8)edge, (s16)(random_number(1) & 7));
+    EnemySet_ArriveInRoomAndTell(e, (u8)to, (u8)edge, (s16)(random_number(1) & 7));
     return 1;
 }
 
-/* When its wait is over, sends an enemy set into room to and returns 1, or waits again and returns -1 while the
-   door's bit in word 0 or 3 of the room's flags is set.
-   File 1 only. */
-s32 EnemySet_WaitThenSendIntoRoom(EnemySet *e, RouteEdgeWork *w, s8 to) {
+/* A wandering enemy waits by the door, then goes through it on its way to room to.
+
+   When the game runs it: each frame while the enemy set waits.
+   In: e, the enemy set; w, its route work; to, the room it is heading for. Out: 0 while it waits (or when there is
+   no way), 1 once it went through, -1 when its wait ended but the door is held (its bit is set in the room's word 3
+   or word 0): it then waits again, for its type's wait.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 EnemySet_WaitThenSendIntoRoom(EnemySet *e, EnemySetRouteWork *w, s8 to) {
     s8 from = e->room;
     s32 r = 0;
     u8 edge;
@@ -246,10 +271,10 @@ s32 EnemySet_WaitThenSendIntoRoom(EnemySet *e, RouteEdgeWork *w, s8 to) {
     if (Room_NextRoomOnRoute(from, to, (s8 *)&edge) < 0) {
         return 0;
     }
-    if (--w->unk12 <= 0) {
+    if (--w->wait <= 0) {
         if (Route_Word3BitSet((u16)from, edge) != 0 ||
             Route_Word0BitSet((u16)from, edge) != 0) {
-            w->unk12 = EnemySet_RouteWaitValue(e);
+            w->wait = EnemySet_RouteWaitValue(e);
             r = -1;
         } else if (EnemySet_SendIntoRoom(e, w, to) != 0) {
             r = 1;
@@ -258,10 +283,17 @@ s32 EnemySet_WaitThenSendIntoRoom(EnemySet *e, RouteEdgeWork *w, s8 to) {
     return r;
 }
 
-/* An enemy set held up by a door: each time its wait is over it applies its type's value to both sides of the door,
-   and it goes through once the door's bits in words 0 and 3 are clear.
-   File 1 only. */
-s32 EnemySet_WaitAtDoor(EnemySet *e, RouteEdgeWork *w, s8 to) {
+/* A wandering enemy held up at a door on its way to room to: it pushes at the door and goes through once it is free.
+
+   When the game runs it: each frame while the enemy set waits at the door.
+   In: e, the enemy set; w, its route work; to, the next room. Out: 1 once it went through, else 0. Each time its
+   wait ends it starts the wait again and holds the door's counter on both sides with its type's route value
+   (get_enemy_type_route_value: 60 for most types). It goes through once the door's bits in the next room's words 3
+   and 0 are both clear.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 EnemySet_WaitAtDoor(EnemySet *e, EnemySetRouteWork *w, s8 to) {
     s8 from = e->room;
     s32 r = 0;
     u8 edgeA;
@@ -274,9 +306,9 @@ s32 EnemySet_WaitAtDoor(EnemySet *e, RouteEdgeWork *w, s8 to) {
     if (Room_NextRoomOnRoute(to, from, (s8 *)&edgeB) < 0) {
         return 0;
     }
-    if (--w->unk12 <= 0) {
+    if (--w->wait <= 0) {
         aux = (s16)get_enemy_type_route_value(e);
-        w->unk12 = EnemySet_RouteWaitValue(e);
+        w->wait = EnemySet_RouteWaitValue(e);
         Switch_HoldCounter(from, edgeA, aux);
         Switch_HoldCounter(to, edgeB, aux);
     }
@@ -289,8 +321,16 @@ s32 EnemySet_WaitAtDoor(EnemySet *e, RouteEdgeWork *w, s8 to) {
     return r;
 }
 
-/* Runs the route work of an enemy set by its kind: mode 0 starts it, mode 1 moves it on.
-   File 1 only. */
+/* Runs an enemy set's route work, by its route kind (0 to 3).
+
+   In: a, the enemy set; b, its route work; kind; mode, 0 to start the work, 1 to move it on one frame. Out: what the
+   kind's function answers (0 for an unknown kind or mode).
+   Kinds: 0 a wandering enemy (Room_ChooseRecordStep, then the long route step function); 1 (func_005A1250 answers 0,
+   then Record_AdvanceWorkTimer); 2 a fixed place (EnemySet_WriteFixedSpawnPosition, then ...Once); 3 the other
+   route work (EnemySet_InitRouteWorkPhase, then advance_record_route_work_phase_and_select_next_segment_candidate).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
     s32 r = 0;
 
@@ -329,18 +369,35 @@ s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
     return r;
 }
 
-/* Does nothing: an empty function in both games.
-   Both games. */
-void func_00602160(void) {
+/* Does nothing. The game calls it every frame of play, between building the blocked-squares grid and the attacks
+   (game_phase_playing.c); it is empty in both games.
+
+   Games: Both games.
+   Versions: Japanese. */
+void Play_DoNothingEachFrame(void) {
 }
 
-/* Runs switch i's animation: its matrix is its model's, turned or moved by the keyframed
-   value as its kind (unkA) says, once or twice a frame (gOptions.unkC).
-   Both games. */
+/* Moves one of the room's switches (a door, a lift) a frame along its curve.
+
+   When the game runs it: every frame, for each switch.
+   In: i, the switch. Out: nothing. Its model's place is the room model's resting place, turned or moved by the
+   curve's value for this frame. The curve's value goes in a straight line between two keys. Timed sounds play as the
+   curve passes them. At the last key the switch stops (runStep 0) and is marked done (state 2).
+
+   Pieces (runStep): 0 still, nothing to do; 1 starting: go back to the first key and frame, then on as 2;
+   2 running. How the value moves it (moveKind): 0 turns it about the up-down line; 1 slides it sideways (its own
+   left-right); 2 lifts it; 3 slides it forwards. On half-rate play (gOptions.halfRate) it moves twice a frame.
+
+   Written this way to show what the original does; it does not rebuild it yet (NON_MATCHING: the original numbers
+   its saved registers differently and orders one add's two numbers the other way), so the game uses the original's
+   own code.
+
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* s-register numbering and add.s operand order */
 void Switch_RunAnimation(u8 i) {
     u8 *r = D_00470090;
-    RoomSwitch *e = (RoomSwitch *)(r + i * 0x60 + 0x4730);
+    RoomSwitch *e = SWITCH(i);
     SwitchKey *k;
     SwitchEv *ev;
     SwitchEv *evs;
@@ -354,15 +411,16 @@ void Switch_RunAnimation(u8 i) {
     f32 out[4];
     Mat44 m;
 
-    switch (e->unk4) {
+    switch (e->runStep) {
     case 0:
         return;
     case 1:
         e->frame = 0;
         e->key = 0;
         e->ev = 0;
-        e->unk4++;
+        e->runStep++;
         e->mtx = *RPART(e->model);
+        /* fall through: it starts running this same frame */
     case 2:
         break;
     }
@@ -371,11 +429,12 @@ void Switch_RunAnimation(u8 i) {
     vy = &v[1];
     oz = &out[2];
     for (j = 0; j < n; j++) {
-        k = D_006ED8D0[e->unk9] + e->key;
+        /* This frame's value: part way from this key to the next, by how far the frame is between them. */
+        k = D_006ED8D0[e->curve] + e->key;
         f = (k[1].v - k[0].v) * (f32)(e->frame - k[0].t) / (f32)(k[1].t - k[0].t);
         f += k[0].v;
-        switch (e->unkA) {
-        case 0:
+        switch (e->moveKind) {
+        case 0: /* turn about the up-down line by the angle f (radians, turned into the game's angle units) */
             Mtx_SetAngles(0, flConvertRtoS(f) & 0xFFFF, 0, &m);
             flmatInit((f32 *)&e->mtx);
             flmatMul33((f32 *)&e->mtx, (f32 *)&m, (f32 *)RPART(e->model));
@@ -384,7 +443,7 @@ void Switch_RunAnimation(u8 i) {
             e->mtx.m[3][2] = RPART(e->model)->m[3][2];
             e->mtx.m[3][3] = RPART(e->model)->m[3][3];
             break;
-        case 1:
+        case 1: /* slide sideways by f along its own left-right line */
             e->mtx = *RPART(e->model);
             v[0] = f;
             *vz = 0.0f;
@@ -393,11 +452,11 @@ void Switch_RunAnimation(u8 i) {
             e->mtx.m[3][0] = out[0] + RPART(e->model)->m[3][0];
             e->mtx.m[3][2] = *oz + RPART(e->model)->m[3][2];
             break;
-        case 2:
+        case 2: /* lift by f */
             e->mtx = *RPART(e->model);
             e->mtx.m[3][1] = f + RPART(e->model)->m[3][1];
             break;
-        case 3:
+        case 3: /* slide forwards by f along its own front-back line */
             e->mtx = *RPART(e->model);
             *vz = f;
             *vy = 0.0f;
@@ -408,7 +467,8 @@ void Switch_RunAnimation(u8 i) {
             break;
         }
         e->frame++;
-        evs = D_006EDD70[e->unk9];
+        /* The next timed sound, once the curve passes its frame (sound slot of the room model, at the switch). */
+        evs = D_006EDD70[e->curve];
         if (evs != NULL && e->ev != -1) {
             ev = &evs[e->ev];
             if (ev->t < e->frame) {
@@ -420,10 +480,11 @@ void Switch_RunAnimation(u8 i) {
                 }
             }
         }
+        /* Past the next key: on to it; past the last key, stop. */
         if (k[1].t < e->frame) {
             e->key++;
             if (k[2].t == -1) {
-                e->unk4 = 0;
+                e->runStep = 0;
                 e->state = 2;
                 return;
             }
@@ -432,9 +493,16 @@ void Switch_RunAnimation(u8 i) {
 }
 #endif
 
-/* Sets switch n up as its zone (kind 0 or 2) says, in state 1: its animation by type, its model
-   and first key.
-   Both games. */
+/* Gets switch n ready to move, as its door zone says: which program it plays (by the zone's type), its model, and the
+   first move kind and curve. It is left at runStep 1, so it starts moving on the next frame.
+
+   When the game runs it: when an enemy opens a door (a zombie or File 2's alpha hunter at a door).
+   In: unused, the enemy (not read); n, the switch. Out: nothing; nothing happens when the room has no door zone n.
+   Programs: type 0 the zone's base number + 7; type 1 program 9; type 3 program 0x17 (type 2: the program is left
+   as it was).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Switch_SetUpFromZone(s32 unused, u8 n) {
     RoomSwitch *e;
     SwitchZone *z;
@@ -474,17 +542,30 @@ void Switch_SetUpFromZone(s32 unused, u8 n) {
     bind_model_slot_to_pose(model, &e->mtx);
     e->model = model;
     e->state = 1;
-    e->unk4 = 1;
+    e->runStep = 1;
+    /* The program's first byte is the move kind, the next its first curve (times 4 gives the curve number). */
     a = D_006ED840[e->anim];
     e->step = 0;
-    e->unkA = a[e->step];
+    e->moveKind = a[e->step];
     e->step++;
-    e->unk1 = D_006ED780[a[e->step]][0];
-    e->unk9 = a[e->step] << 2;
+    e->part = D_006ED780[a[e->step]][0];
+    e->curve = a[e->step] << 2;
 }
 
-/* Starts switch n (when the room has it) as its zone says.
-   Both games. */
+/* Sets switch n at rest at the start of the program its door zone's direction picks, when bit n of the room's word 2
+   is set.
+
+   When the game runs it: when a room script sets a door zone's switch value (script command 0xB5,
+   Scr_SetZoneSwitchValue).
+   In: n, the switch. Out: nothing. Programs: type 0 the zone's base number + 0x12 + twice its direction; type 1
+   0x1A; type 2 0x11; type 3 0x1B; any other type: nothing. It is marked done (state 2, runStep 0) and its model put at
+   the curve's first key (set_door_slot_pose_from_first_key).
+
+   Written this way to show what the original does; it does not rebuild it yet (NON_MATCHING: registers in the flag
+   test and the order of kind 0's reads differ), so the game uses the original's own code.
+
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* regalloc in the flag test; kind 0's loads scheduled differently */
 void Switch_StartFromZone(u8 n) {
     RoomSwitch *e;
@@ -498,7 +579,7 @@ void Switch_StartFromZone(u8 n) {
     if (!(gWorldState.rooms[gOptions.room][2] & (1 << n))) {
         return;
     }
-    e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
+    e = SWITCH(n);
     z = Zone_FindDoor(n);
     if (z == NULL) {
         return;
@@ -536,40 +617,51 @@ void Switch_StartFromZone(u8 n) {
     bind_model_slot_to_pose(model, &e->mtx);
     e->model = model;
     e->state = 2;
-    e->unk4 = 0;
+    e->runStep = 0;
     a = D_006ED840[e->anim];
     e->step = 0;
-    e->unkA = a[e->step];
+    e->moveKind = a[e->step];
     e->step++;
-    e->unk1 = D_006ED780[a[e->step]][0];
-    e->unk9 = a[e->step] << 2;
+    e->part = D_006ED780[a[e->step]][0];
+    e->curve = a[e->step] << 2;
     set_door_slot_pose_from_first_key(e, a);
 }
 #endif
 
-/* Restarts the room switch's curve at the cursor it already has: marks it running and loads its value from the
-   scene program table at its current motion and step.
-   Both games. */
-void restart_switch_curve_at_cursor(u8 i) {
+/* Starts switch i moving again on the curve its program has reached (its program and step stay as they are).
+
+   Games: Both games.
+   Versions: Japanese. */
+void Switch_RestartCurve(u8 i) {
     RoomSwitch *e = SWITCH(i);
 
-    e->unk4 = 1;
-    e->unk9 = D_006ED840[e->anim][e->step] << 2;
+    e->runStep = 1;
+    e->curve = D_006ED840[e->anim][e->step] << 2;
 }
 
-/* Restarts the room switch's curve from a direct selector: marks it running and loads its value from the remap
-   table entry v.
-   Both games. */
-void restart_switch_curve_from_selector(u8 v, u8 i) {
+/* Starts switch i moving on curve number v of the curve table D_006ED800, whatever its program says.
+
+   Games: Both games.
+   Versions: Japanese. */
+void Switch_StartCurveNumber(u8 v, u8 i) {
     RoomSwitch *e = SWITCH(i);
 
-    e->unk4 = 1;
-    e->unk9 = D_006ED800[v] << 2;
+    e->runStep = 1;
+    e->curve = D_006ED800[v] << 2;
 }
 
-/* Samples an enemy set's arrival point, sends packet 0x3A to other players, and refreshes its active enemy.
-   Both games. */
-void Npc_SendRouteArrivePacket(EnemySet *rec, s32 node, s32 place, s16 aux) {
+/* Moves a wandering enemy into room node and tells the other players.
+
+   When the game runs it: when an enemy set goes through a door on its route.
+   In: rec, the enemy set; node, the room it goes into; place, which of that room's places it comes in at; aux, a
+   number sent with it (a random 0 to 7 from EnemySet_SendIntoRoom). Out: nothing.
+   Only in session modes 1 and 2 (is_session_submode_1_or_2), and not for a set a script moves (scripted 1). It picks
+   the point it comes in at (its old position when there is none), sends message 0x3A with the set, room, place, aux
+   and position, then writes them into the set; when the enemy is in play its record is brought up to date too.
+
+   Games: Both games.
+   Versions: Japanese. */
+void EnemySet_ArriveInRoomAndTell(EnemySet *rec, s32 node, s32 place, s16 aux) {
     f32 pos[3];
     s8 spare;
 
@@ -596,60 +688,7 @@ void Npc_SendRouteArrivePacket(EnemySet *rec, s32 node, s32 place, s16 aux) {
         ((RouteSetAux *)rec)->msgAux = aux;
         rec->unk39 = 0;
         if (rec->obj != 0xFF) {
-#ifdef VERSION_F2
             EnemySet_ApplyToEnemy((Enemy *)gEnemyPool[rec->obj], rec);
-#else
-            EnemySet_ApplyToEnemy((Enemy *)gEnemyPool[rec->obj], rec);
-#endif
-        }
-    }
-}
-
-/* Chooses a room door slot's program sequence from its door zone, binds its pose, and primes step 1.
-   Both games. */
-void Door_ChooseSlotProgram(u8 slot) {
-    DoorSlotEntry *s = &((DoorSlotWork *)D_00470090)->entries[slot];
-    DoorRec *z = (DoorRec *)Zone_FindDoor(slot);
-    u8 model;
-    u8 var;
-    u8 *seq;
-    u16 f;
-
-    if (z != NULL) {
-        /* @bug: leaves model and var uninitialized unless z->kind is 0 or 2, and s->prog unchanged for var 2. */
-        switch (z->kind) {
-        case 0:
-            model = z->model0;
-            var = z->var0;
-            break;
-        case 2:
-            model = z->model2;
-            var = z->var2;
-            break;
-        }
-        switch (var) {
-        case 0:
-            s->prog = 0x10;
-            break;
-        case 1:
-        case 3:
-            s->prog = 0x1C;
-            break;
-        }
-        bind_model_slot_to_pose(model, &s->pose);
-        s->doorModel = model;
-        s->active = 1;
-        s->visible = 1; /* drawn */
-        seq = D_006ED840[s->prog];
-        s->step = 0;
-        s->motion = seq[s->step];
-        s->step++;
-        s->model = D_006ED780[seq[s->step]][0];
-        f = gWorldState.rooms[gOptionsScenario[1]][3];
-        if (f & (1 << slot)) {
-            s->flags9 = (seq[s->step] << 2) + 2;
-        } else {
-            s->flags9 = seq[s->step] << 2;
         }
     }
 }

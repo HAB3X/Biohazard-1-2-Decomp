@@ -225,7 +225,7 @@ typedef struct {
     s8 next;
 } RouteTriple;
 
-void build_previous_current_next_route_node(EnemySet *rec, s8 *ring, s8 at, s8 *out);
+void Route_RoomsEitherSide(EnemySet *rec, s8 *ring, s8 at, s8 *out);
 s8 *EnemySet_FindRouteList(EnemySet *rec);
 s32 Char_FindPosePlace(u8 id, DrawObjFull *o, Vec3 *out, s32 *frame, s32 flag);
 
@@ -254,7 +254,7 @@ s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos)
     if (((RouteView *)rec)->routeIndex == 0xFF) {
         return 0;
     }
-    build_previous_current_next_route_node(rec, ring, ((RouteView *)rec)->routeIndex, (s8 *)&nodes);
+    Route_RoomsEitherSide(rec, ring, ((RouteView *)rec)->routeIndex, (s8 *)&nodes);
     if (nodes.cur != o->room) {
         return 0;
     }

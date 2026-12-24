@@ -14,7 +14,11 @@ typedef unsigned int u_int;
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 #define VU_FBRST "$vi28"
 
-/* Switches the second vector unit's "D" debugging stop on or off. In: `bit`, 1 for on.
+/* Switches the second vector unit's "D" debugging stop on or off. A program for the vector unit (VU1, the maths
+   co-processor that prepares 3D shapes for drawing) can carry "D" and "T" marks on its instructions; with the
+   matching stop on, VU1 halts there so a debugger can look. The switch is bit 10 (0x400) of the control slot vi28
+   (VU_FBRST, the switch word of both vector units): CFC2 reads a control slot, CTC2 writes one.
+   In: `bit`, 1 for on, anything else for off.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libvu0/sceDevVu1PutDBit.c sceDevVu1PutDBit

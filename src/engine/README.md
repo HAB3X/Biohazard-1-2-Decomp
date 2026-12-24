@@ -13,7 +13,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | [controllers_and_keyboard/](controllers_and_keyboard) | Controllers, vibration and USB keyboards | 51 |
 | [drawing/](drawing) | Setting up the screen and sending things to be drawn, the in-game scene among them | 175 |
 | [files_and_disc/](files_and_disc) | Reading files from the disc and the hard drive | 83 |
-| [maths/](maths) | Angles, vectors and matrices | 109 |
+| [maths/](maths) | Angles, vectors and matrices | 116 |
 | [memory/](memory) | Handing out memory | 44 |
 | [memory_cards/](memory_cards) | Saving to and loading from memory cards | 83 |
 | [models_and_animation/](models_and_animation) | 3D models and how they move | 284 |

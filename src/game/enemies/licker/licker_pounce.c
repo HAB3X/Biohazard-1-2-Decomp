@@ -50,7 +50,8 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 /* Action 2, step 2. Pounces on its target with motion 0x1C, stretched or shortened to reach the target's height.
    When it gets hold of a player or partner it goes to step 3, otherwise it crouches (action 1, step 13; step 10 in
    File 2). File 2 also sets enemy flag 0x2000 when it takes the target.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_PounceStep(Thing *t) {
     PounceLicker *licker = (PounceLicker *)t;
     DrawObjFull *target = t->target;

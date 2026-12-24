@@ -30,9 +30,12 @@ extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, uns
 /* Finishes a "which keys are pressed" request: turns the driver's report into the keys the game sees, and works the
    key repeat (a held key being reported again and again).
    Out: 0, or -1 when the driver reports the keyboard gone.
-   Step map: (1) keyboard gone? (2) raw mode: pass the keys through; (3) move the repeat timer on; (4) no new report:
-   hand out a repeated key if one is due; (5) a new report: find the newly pressed keys, start or stop the repeat, and
-   remember the report.
+   The driver's report (RDATA): byte 0 the keyboard's lights, byte 1 how many key slots follow, byte 2 the held
+   modifier keys (Shift, Ctrl and so on), and from byte 4 one code for each pressed key (0 for an empty slot).
+   Step map: (1) keyboard gone? (2) raw mode: copy the keys without key repeat (they are still turned into characters
+   by cnv_keycode); (3) check the repeat timer, which vblank_e_handler counts up each TV picture, and queue a
+   repeated key when it is due; (4) no new report: hand out a queued key if there is one; (5) a new report: find the
+   newly pressed keys, start or stop the repeat, and remember the report.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
@@ -50,8 +53,8 @@ int SetResult_Read(void)  {
 
     /* Step 1. A length of 0xFF says the keyboard is gone. */
     if (raw[1] == 0xFF) return -1;
-    /* Step 2. Raw mode: copy the lights, the held modifier keys and the pressed keys (leaving out empty slots) and
-       finish. */
+    /* Step 2. Raw mode (no key repeat): copy the lights, the held modifier keys and the pressed keys (leaving out empty
+       slots), turn the keys into characters, and finish. An empty report becomes one 0 key. */
     if (e->raw == 1) {
         out->led = raw[0];
         out->len = raw[1];
@@ -70,8 +73,10 @@ int SetResult_Read(void)  {
         }
         return 0;
     }
-    /* Step 3. Key repeat. Waiting for the first repeat: when the delay is up, queue the key and move to "repeating".
-       Repeating: each time the interval is up, queue the key again. */
+    /* Step 3. Key repeat. The timer (cnt) is counted up elsewhere, by vblank_e_handler. State 1, waiting for the first
+       repeat: when the delay is up, queue the key and move to state 2, "repeating". State 2: each time the interval is
+       up, queue the key again. When the wait is 2 ticks or more, a 0 (an empty report) is queued beside the key, so
+       one report of the key is kept apart from the next. */
     switch (q->state) {
     case 0:
         break;

@@ -33,7 +33,8 @@ void Licker_StepRandomHeadTrack(Person *o, s32 mode);
 
 /* Action 1, step 2. Idles for a number of motion cycles, starting a random look around every one to two seconds;
    goes for a target when one comes near, else picks another idle when the cycles are over.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_LookAroundStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

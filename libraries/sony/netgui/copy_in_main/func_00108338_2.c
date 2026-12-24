@@ -11,8 +11,11 @@ M2C_UNK scePrintf(M2C_UNK *);
 extern char D_0021F660[];
 
 
-/* Prints one fixed message for developers and returns 0.
-   Games: Both games; File 1 also has its own copy in func_00108338_f1.c.
+/* A stand-in that does nothing. PS2RNA is the PlayStation 2 sound output part of CRI's sound library (the one that
+   plays the game's ADX sound files); in this build its PS2RNA_SetStmHdInfo (by its name, meant to pass on a sound
+   stream's header details) was never written. It prints "PS2RNA_SetStmHdInfo: not implemented" for developers
+   (D_0021F660 holds that text) and answers 0.
+   Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/softkb/PS2RNA_SetStmHdInfo.c PS2RNA_SetStmHdInfo
 s32 PS2RNA_SetStmHdInfo(void) {

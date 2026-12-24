@@ -15,6 +15,7 @@
 extern unsigned int _fieldCounts[16];
 
 
+/* The error text "Too small buffer size for %dx%d picture" that _checkImageBuffer fills in. */
 extern char D_0021FC40[];
 
 /* Checks that the game's picture memory is big enough for the picture about to be handed out, and reports an error
@@ -48,13 +49,16 @@ int _checkImageBuffer(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
 // src: DW4 src/sony/libmpeg/output.c _cpr8
 void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
     int fields;
+    /* The copy hardware takes plain memory addresses: & 0x0FFFFFFF drops the top bits (the uncached marker). */
     unsigned int src = (unsigned int)picture->base & 0x0FFFFFFF;
     unsigned int dst = dec->image_buff & 0x0FFFFFFF;
     unsigned int out;
     int srcstep, dststep, qwc;
     int f, i, intr;
 
-    /* Step 1. Work out the size of one column of blocks and how far apart the columns go in the game's memory. A pair
+    /* Step 1. Work out the size of one column of blocks and how far apart the columns go in the game's memory. A block
+       takes 384 bytes; half a block (one interlaced half's share of its lines) 192. image_height counts dots, so >> 4
+       (divide by 16) gives blocks; a byte count >> 4 gives 16-byte units, which the copy hardware counts in. A pair
        of interlaced halves is copied in two passes. */
     if (dec->picture_structure == MPEG_FRAME_PICTURE || dec->image_height == 0) {
         srcstep = picture->mb_height * 384;
@@ -72,7 +76,11 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
         qwc = srcstep >> 4;
     }
     /* Step 2. For each pass and each column: copy the column into the scratch memory and wait; copy it out to the
-       game's memory and wait. */
+       game's memory and wait. Copy channel 9 (into the scratch memory) has its scratch address at 0x1000D480, its
+       memory address at 0x1000D410, its count at 0x1000D420 and its control word at 0x1000D400; writing 0x101 starts
+       it (bit 0x100 is "running"). Channel 8 (out of the scratch memory) has the same words at 0x1000D080, 0x1000D010,
+       0x1000D020 and 0x1000D000; 0x100 starts it. Each pass's output starts image_size half-blocks (192 bytes each)
+       further on. */
     for (f = 0; f < fields; f++) {
         out = dst;
         for (i = 0; i < picture->mb_width; i++) {
@@ -103,8 +111,9 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
 }
 
 
-/* Marks the picture as handed out. On the movie's first picture it also remembers the frame number, so later frames
-   can be counted from it. In: `dec`, the decoder.
+/* Marks the picture as handed out (Sony's field for that mark is called `stopped`). On the movie's first picture
+   handed out (seq_state not yet 2, "a picture has been shown") it also remembers the frame number, so later frames can
+   be counted from it. In: `dec`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _endPicture
@@ -119,14 +128,17 @@ void _endPicture(_sceMpegDecoder *dec) {
 void _pictureTimeStamp(_sceMpegDecoder *dec, _sceMpegPicture *picture, long *pts, long *dts, long *flags);
 
 
-/* Hands a finished whole-frame picture to the game. In: `dec`, the decoder; `picture`; `frameNo`, its number.
+/* Hands a finished whole-frame picture to the game. In: `dec`, the decoder; `picture`; `frameNo`, its number (not
+   used).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _outputFrame
 void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
     sceMpeg *mp;
 
-    /* Step 1. Work out the picture's time stamps and details, and how many TV fields it lasts. */
+    /* Step 1. Work out the picture's time stamps and details, and how many TV fields it lasts (a TV draws each frame as
+       two half-pictures, fields): the four flag bits from bit 5 up, which _pictureTimeStamp sets from the picture's
+       header, pick the count from the table _fieldCounts. */
     mp = dec->mp;
     _pictureTimeStamp(dec, picture, &mp->pts, &mp->dts, (long *)&mp->flags);
     mp = dec->mp;
@@ -155,7 +167,7 @@ void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
 
 
 /* Hands a finished frame made of two interlaced halves to the game, as one picture. In: `dec`, the decoder; `top`,
-   `bottom`, the two halves; `frameNo`, its number.
+   `bottom`, the two halves; `frameNo`, its number (not used).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _outputFieldPair
@@ -164,7 +176,8 @@ void _outputFieldPair(_sceMpegDecoder *dec, _sceMpegPicture *top, _sceMpegPictur
     _sceMpegPicture *second;
     int topFirst = 0;
 
-    /* Step 1. Which half comes first in time. */
+    /* Step 1. Which half comes first in time. When the half just decoded is the bottom one, the top came first: flag
+       64 ("top half first") goes into both halves' flags in step 3. */
     if (dec->picture_structure == MPEG_BOTTOM_FIELD) {
         first = top;
         second = bottom;
@@ -173,14 +186,15 @@ void _outputFieldPair(_sceMpegDecoder *dec, _sceMpegPicture *top, _sceMpegPictur
         first = bottom;
         second = top;
     }
-    /* Step 2. Time stamps for each half. */
+    /* Step 2. Time stamps for each half; each half lasts one TV field. */
     _pictureTimeStamp(dec, first, &dec->mp->pts, &dec->mp->dts, (long *)&dec->mp->flags);
     dec->last_pts = dec->mp->pts;
     dec->field_count = 1;
     _pictureTimeStamp(dec, second, &dec->mp->pts2nd, &dec->mp->dts2nd, (long *)&dec->mp->flags2nd);
     dec->last_pts = dec->mp->pts2nd;
     dec->field_count = 1;
-    /* Step 3. Report the size and screen shifts at which it should be shown. */
+    /* Step 3. Report the size and screen shifts at which it should be shown, and add the "top half first" flag. Only
+       four of the six shifts are copied: 0 and 3 from the first half, 1 and 4 from the second. */
     dec->disp_width = first->disp_width;
     dec->mp->flags |= topFirst;
     dec->mp->flags2nd |= topFirst;

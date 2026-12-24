@@ -46,8 +46,10 @@ void _extensionAndUserData(_sceMpegDecoder *dec)  {
 
     /* Step 1. Find the next marker. */
     _nextStartCode(dec);
-    /* Step 2. While it is an extension or user data: for an extension, read its kind and call its reader; then move to
-       the next marker. */
+    /* Step 2. While the marker is an extension's (EXTENSION_START_CODE, 0x000001B5) or user data's
+       (USER_DATA_START_CODE, 0x000001B2): for an extension, read its kind (4 bits) and call its reader from the list
+       above, where any kind above 10 goes to entry 0, the reader for unknown kinds; user data is passed over. Then
+       move to the next marker. */
     while ((code = _ipuShowBits(dec, 32)) == EXTENSION_START_CODE || code == USER_DATA_START_CODE) {
         if (code == EXTENSION_START_CODE) {
             _ipuFlushBits(dec, 32);

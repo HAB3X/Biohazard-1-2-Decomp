@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-s8 find_signed_byte(s8 room, s8 *list);
+s8 Route_FindRoom(s8 room, s8 *list);
 extern u8 D_006D7190[];
 
 #endif

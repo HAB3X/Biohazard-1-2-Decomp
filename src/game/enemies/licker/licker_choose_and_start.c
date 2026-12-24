@@ -27,7 +27,8 @@ void Licker_ChooseNextAction(Thing *t);
 /* Picks the next action toward its target when a step has finished, unless (File 1 only) scenario 2 wants it
    elsewhere. It idles when the target interests it too little, leaves or takes up its resting motions first, and
    turns first (step 4) when a target within 130 is behind it.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_ChooseNextAction(Thing *t) {
 #ifndef VERSION_F2
     if (Licker_StartEventAction(t)) {
@@ -61,7 +62,8 @@ void Licker_ChooseNextAction(Thing *t) {
 
 /* Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells
    the others.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_ChangeAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -75,7 +77,8 @@ void Licker_ChangeAction(Thing *t, s32 act, s32 step) {
 
 /* Starts a motion from a frame, blending -6 into motions 0x15 to 0x17 and 10 frames in action 1 (not from a few
    motions); a motion that is playing already plays on.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_SetMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -103,7 +106,8 @@ void Licker_SetMotionF2(Thing *t, s32 motion,
 
 /* Stages 10 to 13 of act[2] that several steps share: motion 0x15 leaves the resting crouch, and motion 0x16 (0x17
    on the ceiling) takes it up again, then the step itself starts.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_LeaveRestingPoseStep(Thing *t) {
     switch (t->act[2]) {
     case 10:
@@ -141,7 +145,8 @@ void Licker_LeaveRestingPoseStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_hidden_and_react_f2.c. */
 /* Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), leaving
    its resting crouch first, then sets the step's timers and tells the others.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_PickIdleStep(Thing *t) {
     if (Licker_StartEventAction(t)) {
         return;
@@ -181,7 +186,8 @@ void Licker_PickIdleStep(Thing *t) {
 }
 
 /* Clears the numbers the look-around step keeps between frames.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_ClearLookHistory(Actor *t) {
     FIELD(t, s16, VER(0xD3A, 0xD52)) = FIELD(t, s16, VER(0xD3C, 0xD54)) = FIELD(t, s16, VER(0xD3E, 0xD56)) =
         FIELD(t, s16, VER(0xD40, 0xD58)) = FIELD(t, s16, VER(0xD36, 0xD4E)) = FIELD(t, s16, VER(0xD38, 0xD50)) =
@@ -191,7 +197,8 @@ void Licker_ClearLookHistory(Actor *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_start_and_recoil_f2.c. */
 /* Goes on after a hit. Without health, or when the knock-down is 1000, it goes down (action 4, step 4); after
    motion 0x21 it crouches (action 1, step 13); else it picks its next action.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Licker_AfterHitStep(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {

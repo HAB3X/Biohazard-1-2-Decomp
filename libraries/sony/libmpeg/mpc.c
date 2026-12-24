@@ -14,6 +14,19 @@
 #endif
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
+/* Words used below. The movie chip (IPU) unpacks the packed movie data. A picture is cut into blocks of 16 by 16 dots
+   ("macroblocks"); a block is stored whole, or as "like this area of an earlier or later picture, plus these changes"
+   (building it that way is "motion compensation"; how far the area moved is the "motion vector"). Brightness
+   ("luma") is kept for every dot, colour ("chroma") at half the detail each way. In memory one block takes 384 bytes:
+   256 of brightness, then 128 of colour. The copy channels and the chip's own words have fixed hardware addresses:
+   0x10002000 the chip's command, 0x10002010 its control word, 0x10002020 its read place in the data, 0x10002030
+   the next bits of data; 0x1000B000/0x1000B400/0x1000D400 the control words of copy channels 3 (out of the chip),
+   4 (into the chip) and 9 (into the scratch memory), with their counts 0x20 bytes on; 0x1000F520/0x1000F590 the
+   switch that pauses every channel at once. A channel's bit 8 (0x100) is on while it is copying.
+   The movie data is read a few bits (binary digits, each 0 or 1) at a time. The chip keeps the next 32 bits ready
+   (the "look-ahead"); the decoder keeps a copy in dec->bits, which goes out of date ("stale") after any command that
+   moves on in the data. The chip is asked over and over whether it is done; after 5,000 asks (POLLS_PER_NODATA) the
+   game is told the decoder is short of data, in case that is why. */
 #define IPU_CMD (*(volatile unsigned int *)0x10002000)
 #define IPU_CMD64 (*(volatile long long *)0x10002000)
 #define IPU_CTRL (*(volatile unsigned int *)0x10002010)
@@ -136,8 +149,7 @@ int _invalidatesBits[10] = { 1, 1, 0, 0, 0, 1, 1, 1, 1, 1 };
         }                                                                                \
     }
 
-/* Places the decoded macroblock: starts motion compensation for a predicted one and points its buffer at
-   its spot in the picture being decoded. */
+/* The error text _motionCompensation reports for a bad motion type. */
 const char D_0021F9A8[] = "Invalid modion type -- ignored(%d)";
 
 /* Gets one 16-by-16 block of a movie picture ready to be built. A block stored whole needs nothing fetched. A block
@@ -158,13 +170,14 @@ int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macrobloc
     int y = by * 16;
     _sceMpegPicture *picture;
 
-    /* Stored whole: wait for the fetch before, and note that nothing is predicted. */
+    /* Stored whole: wait until channel 9 has finished the previous block's copy into the scratch memory (D9_CHCR >> 8
+       & 1 is its "copying" bit), and note that nothing is built from other pictures. */
     if (intra) {
         while ((D9_CHCR >> 8) & 1)
             ;
         dec->spr[dec->mb_buffer].predicted = 0;
-    /* Stored as a change: check the motion type, work out which areas to fetch, wait for the fetch before, and start
-       this one. */
+    /* Stored as a change: check the motion type (1 field, 2 frame or 16x8, 3 dual prime; anything else is an error),
+       work out which areas to fetch, wait for channel 9 to finish the previous copy, and start this one. */
     } else {
         if ((unsigned int)(motion_type - 1) >= 3) {
             _sceMpegError1(dec, D_0021F9A8 /* "Invalid modion type -- ignored(%d)" */, motion_type);
@@ -177,13 +190,15 @@ int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macrobloc
         dmaRefImage(dec);
         dec->spr[dec->mb_buffer].predicted = 1;
     }
-    /* Note whether the block has stored changes to add. */
+    /* `skipped` is set (to 1) only when the block follows straight on from the last one (MBAinc 1) and has stored
+       changes (MB_PATTERN); the code does not use it further here. */
     if (MBAinc == 1 && (macroblock_type & MB_PATTERN)) {
         dec->spr[dec->mb_buffer].skipped = MBAinc;
     } else {
         dec->spr[dec->mb_buffer].skipped = 0;
     }
-    /* Note where in the new picture the block goes: in the frame, or in the top or bottom half. */
+    /* Note where in the new picture the block goes: in the frame, or in the top or bottom half. Blocks are stored
+       column by column, 384 bytes each, so block (bx, by) is number bx * mb_height + by. */
     dec->spr[dec->mb_buffer].intra = intra;
     if (dec->picture_structure == MPEG_FRAME_PICTURE) {
         dec->spr[dec->mb_buffer].dest =
@@ -195,7 +210,7 @@ int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macrobloc
     return 1;
 }
 
-/* Fetches the reference blocks a predicted macroblock is built from: forward, then backward averaged with it. */
+/* The three error texts _getAllRefs reports for a bad motion type. */
 const char D_0021F9D0[] = "(a) invalid motion_type(%d)-0";
 
 const char D_0021F9F0[] = "(b) invalid motion_type(%d)-1";
@@ -206,6 +221,11 @@ const char D_0021FA10[] = "(c) invalid motion_type(%d)-2";
    choice depends on the picture's kind, on whether it is a whole frame or one interlaced half, and on the block's
    motion type.
    In: `dec`, the decoder; `x`, `y`, the block's place; its kind, motion type and motion vectors.
+   Each fetch is one _getRef0 call (its twelve inputs are listed there): the picture, which lines, which rows of the
+   block, the place, the vector and how to read and blend. In a frame read as two interlaced halves the up-down part
+   of the vector is halved (>> 1), because each half has half the rows. "Dual prime" is an MPEG-2 form that builds
+   each half from both halves of the earlier frame and averages them, with a small correction worked out by
+   _dualPrimeVector.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getAllRefs
@@ -247,6 +267,8 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
             refs[0][1] = dec->slots[2].ref_image;
             refs[1][0] = dec->slots[1].prev_image;
             refs[1][1] = dec->slots[2].prev_image;
+            /* Read from this frame's own first half (dstParity 1) only when this is a P picture's second half and the
+               vector points at the other half's lines; otherwise read the earlier frame (dstParity 0). */
             bottom = dec->picture_structure == MPEG_BOTTOM_FIELD;
             if (dec->picture_coding_type == P_TYPE && dec->second_field && bottom != mv_field_sel[0][0]) {
                 dstParity = 1;
@@ -285,6 +307,7 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
     /* From the later picture ("backward"), in the same forms. */
     if (macroblock_type & MB_MOTION_BACKWARD) {
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
+            /* In a frame, dstParity here is passed as the read mode: 1 reads every other line. */
             dstParity = 1;
             if (motion_type == MC_FRAME) {
                 _getRef0(dec, dec->slots[0].prev_image, 0, 0, 0, 16, x, y, PMV[0][1][0], PMV[0][1][1], 0, average);
@@ -312,7 +335,10 @@ void _getAllRefs(_sceMpegDecoder *dec, int x, int y, int macroblock_type, int mo
    colour. It also picks the small routine that will blend the fetched dots into place.
    In: `dec`, the decoder; `ref`, the picture to fetch from; `refParity`, `dstParity`, which interlaced lines;
    `dstRow`, `rows`, which rows of the block; `x`, `y`, the block's place; `mvx`, `mvy`, the motion vector in half
-   dots; `fieldMode`, `average`, how to read and blend.
+   dots; `fieldMode`, 1 to read every other line; `average`, 1 to average with what is already there.
+   Sizes used: a fetch reads a square of four blocks (this one, the one below, the one to the right and the one
+   below that), 4 x 384 = 1536 bytes; the right-hand pair starts 768 bytes in, and colour starts 256 bytes into each
+   block. In the work area the brightness rows are 32 bytes apart and colour starts 512 bytes in.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getRef0
@@ -345,8 +371,9 @@ void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dst
     n = dec->spr[dec->mb_buffer].pred_count;
     luma = &dec->spr[dec->mb_buffer].luma[n];
     chroma = &dec->spr[dec->mb_buffer].chroma[n];
-    /* Step 2. Brightness. Add the whole-dot part of the vector to the block's place. The odd half-dot parts are kept:
-       they say the area lies between dots and must be averaged. */
+    /* Step 2. Brightness. The vector counts half dots, so >> 1 (halve) gives whole dots, which are added to the
+       block's place; reading every other line keeps the line parity (>> 1 << 1). The odd half-dot parts (& 1) are
+       kept: they say the area lies between dots and must be averaged. */
     lx = (mvx >> 1) + x;
     if (fieldMode) {
         ly = ((mvy >> 1) << 1) + (dstRow + refParity) + y;
@@ -355,7 +382,8 @@ void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dst
     }
     hy = mvy & 1;
     hx = mvx & 1;
-    /* Which 16-by-16 block of the picture that lands in, and where inside it. */
+    /* Which 16-by-16 block of the picture that lands in (>> 4 divides by 16), and where inside it. Blocks are stored
+       column by column, so the block's number is its column times the picture's height in blocks plus its row. */
     lbx = lx >> 4;
     lby = ly >> 4;
     block = lbx * ref->mb_height + lby;
@@ -388,9 +416,9 @@ void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dst
     luma->pitch = 16 << fieldMode;
     /* Pick the blend routine by: averaged or not, half dot sideways, half dot down. */
     mode = (average << 2) | (hx << 1) | hy;
-    /* The chroma fetch reuses the luma coordinates, half-sample flags and (for the row) ly. */
-    /* matching construct: gen.py statement-order search — order of the chroma setup statements */
-    /* Step 3. Colour. The same sums at half size, since colour is stored at half the detail. */
+    /* Step 3. Colour. The same sums at half size, since colour is stored at half the detail: 8-by-8 blocks, so >> 3
+       divides by 8. It reuses the variables lx, ly, hx and hy. match: only this order of the colour set-up lines
+       rebuilds the original. */
     cmvy = mvy / 2;
     crows = rows >> 1;
     cmvx = mvx / 2;
@@ -438,12 +466,13 @@ void _getRef0(_sceMpegDecoder *dec, _sceMpegPicture *ref, int refParity, int dst
     dec->spr[dec->mb_buffer].pred_count++;
 }
 
-/* Runs the prediction kernels of a decoded macroblock and adds the coefficients into its picture. */
+/* The error text _doMC reports for a block marked both "stored whole" and "passed over". */
 const char D_0021FA30[] = "intra && skip MB";
 
 /* Finishes one 16-by-16 block of a movie picture. A movie stores most blocks as "like this part of an earlier picture,
    plus these changes"; this builds the block from those parts and writes it into the new picture.
-   In: `dec`, the decoder; `buffer`, which of the two work slots.
+   In: `dec`, the decoder; `buffer`, which of the two work slots in the scratch memory (one block is built in one
+   while the next arrives in the other).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _doMC
@@ -451,7 +480,7 @@ void _doMC(_sceMpegDecoder *dec, int buffer)  {
     int n;
 
     /* Step 1. Blend the fetched parts of the earlier or later pictures into the work area, brightness and colour
-       separately. */
+       separately, each with the small routine _getRef0 picked for it. */
     if (dec->spr[buffer].predicted) {
         for (n = 0; n < dec->spr[buffer].pred_count; n++) {
             dec->spr[buffer].luma_kernel[n](&dec->spr[buffer].luma[n]);
@@ -478,7 +507,9 @@ void _copyAddRefImage(unsigned char *dst, short *src, short *pred);
 
 void _copyRefImage(unsigned char *dst, short *src);
 
-/* Tells the movie chip whether the movie is in the older MPEG-1 format or in MPEG-2. In: `mpeg1`, 1 for MPEG-1.
+/* Tells the movie chip whether the movie is in the older MPEG-1 format or in MPEG-2 (two versions of the standard
+   movie format; MPEG-2 adds interlaced halves and more settings). The setting is bit 23 of the chip's control word.
+   In: `mpeg1`, 1 for MPEG-1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuSetMpeg1
@@ -486,8 +517,7 @@ void _ipuSetMpeg1(int mpeg1)  {
     IPU_CTRL = (IPU_CTRL & ~(1 << IPU_CTRL_MP1_SHIFT)) | (mpeg1 << IPU_CTRL_MP1_SHIFT);
 }
 
-/* Waits for the IPU to finish BDEC on the macroblock, feeding it when its input runs dry, and resets it when
-   it reports an error. Returns 0 when the stream is aborted or the macroblock is in error. */
+/* The error text _waitBdec reports when the movie chip met bad data. */
 const char D_0021FA48[] = "Error code detected(BDEC)";
 
 /* Waits for the movie chip to finish unpacking one block's picture data. While it waits it asks the game for more
@@ -505,8 +535,9 @@ int _waitBdec(_sceMpegDecoder *dec)  {
 
     /* Step 1. Wait for the chip's command to finish. */
     _sceMpegWaitIpuIdle(dec);
-    /* Step 2. While the block is still coming out: if the input has run dry, ask the game for more data; if the game
-       stopped the movie, stop the chip and give up. */
+    /* Step 2. While the block is still coming out (channel 3's count of units left, D3_QWC, is not 0) and the chip
+       has met no bad data: if channel 4, which feeds the chip, has nothing left and is not running, ask the game for
+       more data; if the game stopped the movie, stop the chip and give up. */
     while (D3_QWC != 0 && !(IPU_CTRL & IPU_CTRL_ECD)) {
         if (D4_QWC == 0 && !(D4_CHCR & D_CHCR_STR)) {
             cbdata.type = sceMpegCbNodata;
@@ -517,7 +548,10 @@ int _waitBdec(_sceMpegDecoder *dec)  {
             return 0;
         }
     }
-    /* Step 3. Pick up the bits the chip has looked ahead at, so the next header can be read. */
+    /* Step 3. The chip reads ahead of where the decoder is: copy its next 32 bits of data (IPU_TOP64) into the
+       decoder's own store, so the next header can be read from there. How many of them are good: all 32 when the
+       top bit of the 64-bit read is clear; otherwise 32 minus the chip's read place within its 32 bits (IPU_BP & 0x1f,
+       0 to 31), or 0. */
     bp = IPU_BP;
     top = IPU_TOP64;
     dec->bits = top;
@@ -531,6 +565,8 @@ int _waitBdec(_sceMpegDecoder *dec)  {
         IPU_CTRL = IPU_CTRL_RST;
         cbdma.type = sceMpegCbRestartDMA;
         _sceMpegDispatchMpegCallback(dec->mp, &cbdma);
+        /* Stop channel 3, the copy out of the chip: interruptions off, every channel paused, the channel's control
+           word cleared, then the pause and interruptions back as they were. */
         {
             int intr = DIntr();
             D_ENABLEW = D_ENABLER | D_ENABLE_CPND;
@@ -546,8 +582,9 @@ int _waitBdec(_sceMpegDecoder *dec)  {
     return ok;
 }
 
-/* Reads one small correction to a motion vector, used by MPEG-2's "dual prime" way of coding interlaced movement. Out:
-   the correction.
+/* Reads one small correction to a motion vector, used by MPEG-2's "dual prime" way of coding interlaced movement (each
+   half-picture is built from both halves of the earlier frame, averaged, so one vector plus a correction serves
+   both). The movie chip reads the code from the data. Out: the correction (-1, 0 or 1).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getDmvector
@@ -566,7 +603,9 @@ int _getDmvector(_sceMpegDecoder *dec)  {
 // src: DW4 src/sony/libmpeg/mpc.c _dualPrimeVector
 void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx, int mvy)  {
     /* A whole-frame picture needs two extra vectors, scaled by a half and by one and a half depending on which half
-       comes first in time. */
+       comes first in time. (v + (v > 0)) >> 1 halves a number and rounds it away from zero (3 becomes 2, -3
+       becomes -2), as MPEG-2 sets out. The -1 and +1 on the up-down part move from one half's lines to the other's,
+       which sit half a line apart. */
     if (dec->picture_structure == MPEG_FRAME_PICTURE) {
         if (dec->top_field_first) {
             DMV[0][0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
@@ -590,11 +629,12 @@ void _dualPrimeVector(_sceMpegDecoder *dec, int DMV[][2], int *dmvector, int mvx
     }
 }
 
+/* The error text _getMacroblockAddressIncrement reports for a code not in the table. */
 const char D_0021FA68[] = "Invalid macroblock_address_increment code(0x%08x)";
 
 /* Reads how many blocks to move on before the next stored block. Blocks in between are "passed over": the same as in
-   the earlier picture. In: `dec`, the decoder. Out: the number of blocks; an error is marked in the decoder for a bad
-   code.
+   the earlier picture. In: `dec`, the decoder. Out: the number of blocks; for a bad code, 1, with an error marked in
+   the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _getMacroblockAddressIncrement
@@ -617,7 +657,9 @@ int _getMacroblockAddressIncrement(_sceMpegDecoder *dec)  {
             more = 1;
             increment += 33;
             break;
-        /* A code that is not in the table: padding in the older format is accepted; anything else is an error. */
+        /* A code the chip's table does not know (0). The next 11 bits are looked at: MPEG-1's padding code
+           (00000001111) is passed over and reading goes on, though only when the decoder is set to MPEG-2, as the
+           code is written. Anything else is an error. */
         case 0:
             bits = _ipuShowBits(dec, 11);
             if (dec->mpeg2 && bits == MPEG1_STUFFING_CODE) {
@@ -640,13 +682,14 @@ int _getMacroblockAddressIncrement(_sceMpegDecoder *dec)  {
 
 int _slice0(_sceMpegDecoder *dec, int MBAmax);
 
-/* Decodes the picture's slices. 1: decoded; 0 with the reason in the log otherwise; 4: aborted. */
+/* The note _pictureData prints for developers when it gives up on a picture. */
 const char D_0021FAA0[] = "= Skip to the next picture =";
 
 /* Decodes the whole body of one movie picture. A picture is stored as strips ("slices") of 16-by-16 blocks; this
    decodes strip after strip, then finishes the last block.
-   In: `dec`, the movie decoder. Out: 1 when the picture was decoded, 0 when it was given up (a damaged picture is
-   skipped), 4 when the game stopped the movie.
+   In: `dec`, the movie decoder. Out: 1 when the picture was decoded; 0 when it was given up (a damaged picture is
+   skipped) and also when the game stopped the movie inside a strip; 4 when the game stopped the movie during the
+   last wait for the chip.
    Games: Both games; File 2 also has its own copy in _pictureData_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _pictureData
@@ -675,9 +718,10 @@ int _pictureData(_sceMpegDecoder *dec)  {
         }
         ret = 2;
     }
+    /* Wait for channel 9 to finish copying into the scratch memory. */
     while ((D9_CHCR >> 8) & 1)
         ;
-    /* Step 4. Build the last block. */
+    /* Step 4. Build the last block, in the work slot the loop did not use last (mb_buffer == 0 picks the other one). */
     if (ret == 0) {
         _doMC(dec, dec->mb_buffer == 0);
     }
@@ -688,7 +732,7 @@ int _pictureData(_sceMpegDecoder *dec)  {
     return ret == 0;
 }
 
-/* The slice header up to the first macroblock: its address and a cleared set of motion predictors. */
+/* The two error texts _sliceA0 reports. */
 const char D_0021FAC0[] = "slice_start_code(0x%08x) out of range";
 
 const char D_0021FAE8[] = "_sliceA0(): error happens";
@@ -723,7 +767,9 @@ int _sliceA0(_sceMpegDecoder *dec, int MBAmax, int *MBA, int *MBAinc, int PMV[2]
         _sceMpegError(dec, D_0021FAE8 /* "_sliceA0(): error happens" */);
         return 1;
     }
-    /* Step 3. The first block's number: the row times the picture's width, plus the blocks along. */
+    /* Step 3. The first block's number: the row times the picture's width, plus the blocks along. The row is the
+       marker's low byte (counted from 1, hence - 1) plus 128 (<< 7) times the header's extra row bits, which tall
+       pictures need. The blocks along count from 1, hence the last - 1. */
     *MBA = (((slice_vertical_position_extension << 7) + (code & 0xff) - 1) * dec->mb_width + increment) - 1;
     *MBAinc = 1;
     /* Step 4. A new strip starts its predictions afresh: brightness levels and all motion vectors back to zero. */
@@ -744,14 +790,13 @@ int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_fi
 int _decMB0(_sceMpegDecoder *dec, int *macroblock_type, int *motion_type, int *dct_type, int PMV[2][2][2],
             int mv_field_sel[2][2], int dmvector[2]);
 
-/* One slice. 0: picture complete; 1: resynchronise at the next slice; 2: give up on the picture;
-   3: the slice ended early; 4: aborted. */
+/* The error text _slice0 reports for a block number past the picture's end. */
 const char D_0021FB08[] = "Too many macroblocks in picture";
 
 /* Decodes one strip ("slice") of a movie picture, block by block.
    In: `dec`, the decoder; `MBAmax`, how many blocks the picture has. Out: 0 when the picture's last block is done. 1
-   after an error the next strip can recover from. 3 when the strip ended normally. 2 when the picture is spoiled. 4
-   when the game stopped the movie.
+   after an error: go on from the next strip's marker. 3 when the strip ended normally. 2 when the picture is spoiled.
+   4 when the game stopped the movie.
    Games: Both games; File 2 also has its own copy in _slice0_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _slice0
@@ -775,11 +820,13 @@ int _slice0(_sceMpegDecoder *dec, int MBAmax)  {
         if (MBA >= MBAmax)
             return 0;
 
+        /* The new block is not "passed over" until _skipMB0 says so. */
         dec->spr[dec->mb_buffer].empty = 0;
         if (!_waitBdec(dec))
             return dec->abort == 0 ? 2 : 4;
 
-        /* Step 3. Read how many blocks to move on. A run of zero bits where that should be marks the strip's end. */
+        /* Step 3. Read how many blocks to move on. 23 zero bits where that should be mark the strip's end (the start
+           of the next marker). */
         if (MBAinc == 0) {
             if (!_ipuShowBits(dec, 23) || dec->error) {
                 dec->error = 0;
@@ -819,6 +866,8 @@ fail:
             return 2;
         }
 
+        /* Step 6. Build the block before this one (there is none before the first) in the other work slot, swap the
+           slots, and count this block off. */
         if (MBA)
             _doMC(dec, dec->mb_buffer ^ 1);
         MBA++;
@@ -827,7 +876,7 @@ fail:
     }
 }
 
-/* A skipped macroblock: no coefficients, and the prediction carries over (reset in P pictures). */
+/* The error text _skipMB0 reports for a passed-over block in a whole (I) picture. */
 const char D_0021FB28[] = "skiped macroblock in I picure is not allowed";
 
 /* Handles a block that is passed over: nothing is stored for it, and it is copied from the earlier picture. In: `dec`,
@@ -861,6 +910,7 @@ int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_fi
         _sceMpegError(dec, D_0021FB28 /* "skiped macroblock in I picure is not allowed" */);
         ok = 0;
     }
+    /* A passed-over block is never "stored whole": clear that mark from its kind. */
     *macroblock_type &= ~MB_INTRA;
     return ok;
 }
@@ -868,7 +918,7 @@ int _skipMB0(_sceMpegDecoder *dec, int PMV[2][2][2], int *motion_type, int mv_fi
 void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
                     int motion_vector_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale);
 
-/* The macroblock modes and motion vectors, then the IPU's BDEC of its coefficients. */
+/* The error text _decMB0 reports for a block kind of 0. */
 const char D_0021FB58[] = "Invalid macroblock_type code: 0";
 
 /* Reads one stored block's header and starts the movie chip on its picture data.
@@ -882,8 +932,8 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
     int macroblock_type;
     int motion_vector_count, mv_format, dmv, mvscale, dct_type;
 
-    /* Step 1. Tell the chip the picture's kind and read the block's kind: stored whole, changed from the earlier
-       picture, from the later one, or both. */
+    /* Step 1. Tell the chip the picture's kind (I, P or B: bits 24 to 26 of its control word) and read the block's
+       kind: stored whole, changed from the earlier picture, from the later one, or both. */
     IPU_CTRL = (IPU_CTRL & ~(7 << IPU_CTRL_PCT_SHIFT)) | (dec->picture_coding_type << IPU_CTRL_PCT_SHIFT);
     macroblock_type = *pmacroblock_type = _ipuVdec(dec, VDEC_MB_TYPE);
     if (macroblock_type == 0) {
@@ -912,7 +962,8 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
     }
     dmv = (*pmotion_type == MC_DMV);
     mvscale = (mv_format == 0 && dec->picture_structure == MPEG_FRAME_PICTURE);
-    /* Step 4. Whether the block's detail was stored by frame lines or by interlaced lines. */
+    /* Step 4. Whether the block's detail was stored line by line in order (frame lines) or as the odd lines then the
+       even lines (interlaced lines): one bit, read only when the picture allows both. */
     dct_type = (dec->picture_structure == MPEG_FRAME_PICTURE) && (!dec->frame_pred_frame_dct)
                        && (*pmacroblock_type & (MB_INTRA | MB_PATTERN))
                    ? _ipuGetBits(dec, 1)
@@ -951,8 +1002,11 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
     if ((*pmacroblock_type & MB_INTRA) && dec->concealment_motion_vectors)
         _ipuFlushBits(dec, 1); /* marker bit */
 
-    /* Step 9. If the block has picture data, point the chip's output at this block's work area and start it unpacking.
-       Otherwise mark the block as having no stored changes. */
+    /* Step 9. If the block has picture data, point the chip's output at this block's work area (0x300, 768 bytes: the
+       block's 384 values, 2 bytes each) and start it unpacking. The command word packs the settings into bits: the
+       command at the top (BDEC, "decode a block"), bit 27 stored whole, bit 26 start the brightness levels afresh,
+       bit 25 the line order of step 4, and from bit 16 the coarseness setting. Otherwise mark the block as having no
+       stored changes. */
     if (*pmacroblock_type & (MB_INTRA | MB_PATTERN)) {
         receiveDataFromIPU(dec->spr[dec->mb_buffer].dst, 0x300);
         _sceMpegWaitIpuIdle(dec);
@@ -999,6 +1053,8 @@ void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_resi
 
     /* The range is 16 times 2 to the power `r_size`, in half dots. */
     lim = 16 << r_size;
+    /* Vectors count half dots. A movie set to whole dots (full_pel_vector) stores whole dots, so the prediction is
+       halved first and doubled again at the end. */
     vec = full_pel_vector ? (*pred >> 1) : (*pred);
 
     /* A positive difference adds; past the top of the range it wraps to the bottom. */
@@ -1017,8 +1073,11 @@ void _decodeMotionVector(int *pred, int r_size, int motion_code, int motion_resi
 
 /* Reads the motion vectors for one direction (from the earlier or the later picture) of one block: one vector, or two
    when the two interlaced halves move separately.
-   In: `dec`, the decoder; `PMV`, the vectors; `s`, the direction; `motion_vector_count`, one or two; the rest say how
-   they are coded.
+   In: `dec`, the decoder; `PMV`, the vectors; `dmvector`, where the dual-prime corrections go; `mv_field_sel`, which
+   interlaced half each vector takes from; `s`, the direction (0 earlier, 1 later); `motion_vector_count`, one or
+   two; `mv_format`, 1 when the vector is for the whole frame, 0 for interlaced halves; `h_r_size`, `v_r_size`, how
+   many extra bits the sideways and up-down parts carry; `dmv`, 1 when dual-prime corrections follow; `mvscale`, 1
+   when the up-down part counts in half lines.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionVectors
@@ -1044,9 +1103,10 @@ void _motionVectors(_sceMpegDecoder *dec, int PMV[2][2][2], int *dmvector, int m
 
 /* Reads one motion vector: its sideways part, then its up-and-down part. A vector says where in the earlier or later
    picture this block's contents came from.
-   In: `dec`, the decoder; `PMV`, the vector, updated; `dmvector`, where the dual-prime corrections go; `h_r_size`,
-   `v_r_size`, the ranges; `dmv`, whether corrections follow; `mvscale`, whether the up-and-down part counts in half
-   lines.
+   In: `dec`, the decoder; `PMV`, the vector, updated; `dmvector`, where the dual-prime corrections go (see
+   _getDmvector); `h_r_size`, `v_r_size`, the ranges; `dmv`, whether corrections follow; `mvscale`, whether the
+   up-and-down part counts in half lines (true for interlaced halves inside a frame, which have half the rows);
+   `full_pel_vector`, 1 when the movie counts whole dots.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _motionVector
@@ -1081,8 +1141,9 @@ void _motionVector(_sceMpegDecoder *dec, int *PMV, int *dmvector, int h_r_size, 
         dmvector[1] = _getDmvector(dec);
 }
 
-/* Gives the movie chip a command, and notes whether that command uses up the bits of movie data the library had looked
-   ahead at. In: `dec`, the decoder; `cmd`, the command.
+/* Gives the movie chip a command, and notes whether that command makes the decoder's copy of the look-ahead bits out of
+   date. The command's number is its top four bits (cmd >> 28); the table _invalidatesBits has a 1 for each command
+   that moves on in the data. In: `dec`, the decoder; `cmd`, the command.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuCommand
@@ -1091,8 +1152,9 @@ void _ipuCommand(_sceMpegDecoder *dec, unsigned int cmd)  {
     dec->ipu_cmd_pending = _invalidatesBits[cmd >> 28];
 }
 
-/* Waits for the movie chip to finish its command. While it waits it now and then tells the game the decoder is short
-   of data, so the game can supply more. If the game stops the movie, the chip is stopped. In: `dec`, the decoder.
+/* Waits for the movie chip to finish its command: until its busy bit is off, or it reports bad data (the error bit,
+   0x4000). Every 5,000 asks it tells the game the decoder is short of data, so the game can supply more. If the game
+   stops the movie, the chip is stopped and the wait ends. In: `dec`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _sceMpegWaitIpuIdle
@@ -1111,8 +1173,10 @@ void _sceMpegWaitIpuIdle(_sceMpegDecoder *dec)  {
     }
 }
 
-/* Waits for the movie chip's answer to a command and returns it. While it waits it now and then tells the game the
-   decoder is short of data. In: `dec`, the decoder. Out: the answer.
+/* Waits for the movie chip's answer to a command and returns it. The answer is ready when its top bit is clear (the
+   64-bit read is not below zero). The wait also ends when the chip reports bad data, or when the game stops the
+   movie (the chip is then stopped). Every 5,000 asks it tells the game the decoder is short of data.
+   In: `dec`, the decoder. Out: the answer, or whatever was read last when the wait ended early.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuWaitResult
@@ -1146,7 +1210,8 @@ int _ipuVdec(_sceMpegDecoder *dec, int table)  {
     int cmd;
     int polls = 0;
 
-    /* Step 1. Wait for the chip, then give it the "decode with this table" command. */
+    /* Step 1. Wait for the chip, then give it the "decode with this table" command (the table number goes in from bit
+       26). */
     IPU_WAIT(dec);
     cmd = (table << 26) | IPU_VDEC;
     IPU_CMD = cmd;
@@ -1163,7 +1228,8 @@ int _ipuVdec(_sceMpegDecoder *dec, int table)  {
             _sceMpegDispatchMpegCbNodata(dec->mp);
         }
     }
-    /* Step 3. Pick up the bits the chip has looked ahead at. */
+    /* Step 3. Copy the chip's look-ahead bits. When the top bit of the read is set, only 32 minus the read place
+       within its 32 bits are good (-(bp & 0x1f) & 0x1f is that, from 0 to 31). */
     bp = IPU_BP;
     top = IPU_TOP64;
     dec->bits = top;
@@ -1172,7 +1238,8 @@ int _ipuVdec(_sceMpegDecoder *dec, int table)  {
     } else {
         dec->bit_count = 32;
     }
-    /* Step 4. An answer of zero says the code was not in the table. */
+    /* Step 4. An answer of zero says the code was not in the table. The value is the answer's low 16 bits, read as a
+       number that can be below zero ((short)). */
     dec->error = (int)result == 0;
     return (short)result;
 }
@@ -1182,7 +1249,8 @@ int _ipuVdec(_sceMpegDecoder *dec, int table)  {
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _ipuShowBits
 unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
-    /* Ask the chip for a fresh look-ahead only when the stored one is stale or too short. */
+    /* Ask the chip for a fresh look-ahead (an FDEC command of 0 bits: move on by nothing) only when the stored one is
+       out of date or too short. */
     if (dec->ipu_cmd_pending || dec->bit_count < n) {
         IPU_WAIT(dec);
         IPU_CMD = IPU_FDEC;
@@ -1190,6 +1258,7 @@ unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
         dec->bits = _ipuWaitResult(dec);
         dec->bit_count = 32;
     }
+    /* The wanted bits are the top `n` of the 32: shift the rest out. */
     return dec->bits >> (32 - n);
 }
 
@@ -1200,6 +1269,8 @@ unsigned int _ipuShowBits(_sceMpegDecoder *dec, int n)  {
 void _ipuFlushBits(_sceMpegDecoder *dec, int n)  {
     unsigned int cmd;
 
+    /* Wait for the chip, tell it to move on `n` bits (FDEC with the count in its low bits), and store the 32 bits
+       that follow as the new look-ahead. */
     IPU_WAIT(dec);
     cmd = n | IPU_FDEC;
     IPU_CMD = cmd;
@@ -1224,7 +1295,7 @@ unsigned int _ipuGetBits(_sceMpegDecoder *dec, int n)  {
         dec->ipu_cmd_pending = _invalidatesBits[IPU_FDEC >> 28];
         dec->bits = _ipuWaitResult(dec);
     }
-    /* Step 2. Take the bits from it. */
+    /* Step 2. Take the top `n` bits. The count goes back to 32, because step 3 reads a whole fresh look-ahead. */
     val = dec->bits >> (32 - n);
     dec->bit_count = 32;
     /* Step 3. Tell the chip to move past them, and store the new look-ahead. */

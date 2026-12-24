@@ -8,16 +8,8 @@
 #include "common.h"
 #include "enemy.h"
 #include "reloc_record.h"
+#include "enemy_set_route_work.h"
 
-/* The work record of an enemy set that follows a route: the route points it was given, and how long it waits at the
-   next door. It is the second argument of the route functions. */
-typedef struct {
-    u8 pad0[0x10];
-    s16 nearestPoint;   /* 0x10: the room's route point nearest to where it starts */
-    s16 wait;           /* 0x12: frames to wait before it may go on */
-    u8 pad14[2];
-    s16 endPoint;       /* 0x16: the route point it walks to (-1: none) */
-} EnemySetRouteWork;
 
 /* Route functions defined in the other route files (src/game/rooms/rooms_2.c to rooms_route_search.c). */
 /* match: the two scenario_room_tasks files, where the original compiled advance_enemy_set_route, call the door lookup
@@ -33,22 +25,22 @@ s32 Route_Word3BitSet(u16 row, u8 bit);
 s32 Route_Word0BitSet(u16 row, u8 bit);
 s16 EnemySet_RouteWaitValue(EnemySet *set);
 s8 *EnemySet_FindRouteList(EnemySet *set);
-s8 find_signed_byte(s8 room, s8 *list);
-void build_previous_current_next_route_node(u8 *set, s8 *ring, s8 at, s8 *out);
+s8 Route_FindRoom(s8 room, s8 *list);
+void Route_RoomsEitherSide(u8 *set, s8 *ring, s8 at, s8 *out);
 u8 *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
 /* Two views of one function: files that define ROUTE_TARGET_WIDE pass the target room as s32, the others as s8 (the
    original's callers differ), so the prototype is chosen at compile time and is not a duplicate. */
 #ifdef ROUTE_TARGET_WIDE
-s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s32 to, s8 a, s8 b);
+s8 Route_FindNearestPoint(f32 *pos, s32 to, s8 a, s8 b);
 #else
-s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
+s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
 #endif
-s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, ROUTE_TARGET_TYPE to, s8 a, s8 b,
+s8 Route_PickPointNearby(f32 *pos, ROUTE_TARGET_TYPE to, s8 a, s8 b,
                                                                           s32 c);
 s8 Enemy_PickRoutePoint(f32 *pos, ROUTE_TARGET_TYPE to, s8 from);
 void EnemySet_SetPoseResetAndTell(EnemySet *set, f32 *pos, s16 hp, u8 b, u8 c);
-void seed_record_route_work_timer(EnemySet *set, EnemySetRouteWork *work);
-void Npc_SendRouteArrivePacket(EnemySet *set, s32 to, s32 edge, s16 r);
+void EnemySet_StartRouteWait(EnemySet *set, EnemySetRouteWork *work);
+void EnemySet_ArriveInRoomAndTell(EnemySet *set, s32 to, s32 edge, s16 r);
 void EnemySet_SetByte40AndSend(EnemySet *set, u8 value);
 void EnemySet_AdvanceRouteCursor(EnemySet *set, s8 *list);
 void Switch_HoldCounter(u8 node, u8 edge, s32 value);

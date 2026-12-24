@@ -18,7 +18,8 @@ extern CardinalPts D_006DBD20;
 /* Looks for a wall to hold on to: casts four lines out from the licker, one on each side along x and z, keeps the
    nearest wall hit, writes its normal and point when asked, and returns how far the licker must turn to face it. The
    scissortail's wall probe is the same code.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s16 Licker_ProbeSurfaces(Thing *t, Vec3 *outNormal, Vec3 *outHit) {
     Vec3 normal;
     Vec3 bestNormal;

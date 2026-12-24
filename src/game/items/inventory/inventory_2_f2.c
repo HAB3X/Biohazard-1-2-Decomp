@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > items > inventory > inventory_2_f2.c */
-/* Carried items: picking up, swapping, using up, sending to other players. */
+/* File 2's own item checks and small item actions: whether an item can be used or placed, changing an item, placing
+   it above its holder, a script taking an item, and setting off a placed time bomb.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -27,22 +31,32 @@ void Item_SendOperation(u16 a, u8 b, u8 c);
 void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot);
 void f2_func_0058A9A0(u8 slot);
 
-/* Returns 1.
-   File 2 only. */
+/* Says a healing item can be used: always 1 (Item_CanUse's test for flag 4).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005870D0(void) {
     return 1;
 }
 
-/* Returns 1.
-   File 2 only. */
+/* Says a weapon can be used: always 1 (Item_CanUse's test for flag 1).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005870E0(void) {
     return 1;
 }
 
-/* Whether the character can use an item, for the three that are limited by what lies in its room: 0xA0 while there
-   are under ten 0xA1, 0x2B02 under ten 0x2B01 and 0x2CF4 no 0x2CF7; none of them with status 0x1000000. Any other
-   item can.
-   File 2 only. */
+/* Says whether a character can place one of the placed items (Item_CanUse's test for flag 8).
+
+   What the player sees: an item that cannot be placed now is refused.
+   In: item, the item slot; who, the character. Out: 1 yes, 0 no.
+   The time bomb (0xA0) not while ten placed bombs (0xA1) lie in the room; item 0x2B02 not while ten 0x2B01 do; item
+   0x2CF4 not while one 0x2CF7 does; and none of the three while the character's status has bit 0x1000000. Any other
+   item always can.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Item_CanUseInRoom(ItemSlot *item, DrawObjFull *who) {
     switch (item->itemId) {
     case 0x2CF4:
@@ -66,15 +80,20 @@ s8 Item_CanUseInRoom(ItemSlot *item, DrawObjFull *who) {
     return !(who->status & 0x1000000);
 }
 
-/* Returns 1.
-   File 2 only. */
+/* Says an item with flag 0x40 can be used: always 1 (Item_CanUse's last test).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005871D0(void) {
     return 1;
 }
 
-/* Changes an item slot into the given item (setting its count to 5 for item 0x72); returns 1 when the item is
-   valid.
-   File 2 only. */
+/* Turns a carried item into another item (ItemSlot_ChangeItem); item 0x72 (the firebomb) gets a count of 5.
+
+   In: it, the item slot; unused, not read; id, the new item (below 0: no change). Out: 1 when it changed, 0 when not.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
     s16 v = id;
     s32 r = 0;
@@ -89,8 +108,14 @@ s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
     return r;
 }
 
-/* Places a room item on its owner (a player, or the one Npc_FindByModel finds), 90 above it, and makes it an area.
-   File 2 only. */
+/* Puts a carried item where its holder stands, 90 units up, marks it with 9 (byte 0x2C) and makes its pick-up area
+   (File 2's copy of File 1's function in inventory.c).
+
+   In: slot, the item slot. Out: nothing.
+   The holder is a player (owner 1-4) or a computer-run character (from 5).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomItem_PlaceOnOwner(u8 slot) {
     ItemSlot *rec = &gRoomItems[slot];
     DrawObjFull *owner;
@@ -110,8 +135,13 @@ void RoomItem_PlaceOnOwner(u8 slot) {
     }
 }
 
-/* Takes the first copy of an item out of an actor's inventory, tells the others and frees its slot.
-   File 2 only. */
+/* Takes the first copy of an item out of a character's items, when a script takes it (File 2's copy of File 1's
+   Char_ConsumeItemById). The other players' machines are told (operation 2) and the gap is closed up.
+
+   In: o, the character; item, the item number. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     u8 slot;
 
@@ -124,8 +154,12 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     }
 }
 
-/* Returns a byte of an in-use item slot's type, or -1 when the slot is not usable.
-   File 2 only. */
+/* Gives byte 0xA of the item's row (for an item with flag 0x10; item 0x2D1E always gives 0x12); -1 for an empty
+   slot or an item without the flag (File 2's copy of File 1's get_resource_template_signed_byte). What the byte stands
+   for is not known yet.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 get_resource_template_signed_byte(u8 i) {
     ItemSlot *e = &gRoomItems[i];
     s8 r;
@@ -146,8 +180,13 @@ s8 get_resource_template_signed_byte(u8 i) {
     return r;
 }
 
-/* When the slot holds item 0xA1, tells the others (operation 6) and runs f2_func_0058A9A0 on it.
-   File 2 only. */
+/* Sets off a placed time bomb (item 0xA1) now: tells the other players' machines (operation 6) and makes it go off
+   (f2_func_0058A9A0).
+
+   In: slot, the item slot. Out: nothing. Any other item is left alone.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0058A920(u32 slot) {
     if (gRoomItems[(u8)slot].active != 0 && gRoomItems[(u8)slot].itemId == 0xA1) {
         Item_SendOperation((u8)slot, 0, 6);

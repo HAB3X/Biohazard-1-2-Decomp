@@ -60,7 +60,8 @@ static inline f32 Identity_F32(f32 v) {
 }
 
 /* Is event flag n set? (The word is read into a local first: that is the original's operand order.)
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 FlagTest(u32 *flags, s32 n) {
     u32 w = flags[n >> 5];
 
@@ -69,7 +70,8 @@ static inline s32 FlagTest(u32 *flags, s32 n) {
 
 /* Action 1 (moving): looks for players and enemies (all round when it is on the ceiling), picks a target in steps 4
    to 11, shows the licker on a step's first frame and runs the step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_RunMovingAction(Thing *t) {
     f32 x;
     f32 y;
@@ -103,7 +105,8 @@ void Licker_RunMovingAction(Thing *t) {
 
 /* Action 1, step 5. Chases its target (motion 6) along the route points, steering clear of edges and walls, until its
    wait is over or the target is within 130. Then picks the next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ChaseWalkStep(Thing *t) {
     s16 left;
 
@@ -142,7 +145,8 @@ void Licker_ChaseWalkStep(Thing *t) {
 
 /* Action 1, step 6. Chases its target (motion 7) along the route points, steering clear of edges and walls, until its
    wait is over or the target is within 130. Then picks the next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ChaseRunStep(Thing *t) {
     s16 left;
 
@@ -180,7 +184,8 @@ void Licker_ChaseRunStep(Thing *t) {
 }
 
 /* Action 3, step 1. Plays the recoil (motion 0x22), then gets over the hit or goes down.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_RecoilStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -197,7 +202,8 @@ void Licker_RecoilStep(Thing *t) {
 
 /* Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the
    wall or ceiling it holds on to.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_ApplyMotionMovement(Thing *t) {
     Licker *licker = (Licker *)t;
     f32 rot[16];
@@ -236,7 +242,8 @@ void Licker_ApplyMotionMovement(Thing *t) {
 
 /* Keeps the licker on its surface: looks 50 units out from it and 100 into it and moves the licker onto the point
    hit, when that is a floor, wall or ceiling that it may hold on to.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_SnapToSurface(Thing *t) {
     Licker *licker = (Licker *)t;
     s32 kind;
@@ -260,7 +267,8 @@ void Licker_SnapToSurface(Thing *t) {
 
 /* Pitches rot[0] to match the floor slope ahead while walking on the ground.
    File 2 does it only in scenario 0xF.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (ground slope pitch)
 void Licker_PitchToSlopeF2(Thing *t) {
     Vec3 base;
@@ -323,7 +331,8 @@ void Licker_PitchToSlopeF2(Thing *t) {
 }
 
 /* Hides the licker in scenarios 0x15 to 0x17 while the event flag with the number of the room we see is set.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_HideInFlaggedRooms(Thing *t) {
     u16 room = gOptions.scenario;
 
@@ -336,7 +345,8 @@ void Licker_HideInFlaggedRooms(Thing *t) {
 }
 
 /* Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 Licker_GetFacingAngle(Thing *t) {
     Vec3 dir = D_006DBDA0;
     Vec3 target = {0.0f, 0.0f, 0.0f};

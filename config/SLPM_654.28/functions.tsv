@@ -617,7 +617,7 @@ game	00576B30	97	EnemySet_MoveToRoomOnline	C	5CD370 60E940 578910
 game	00576CC0	55	EnemySet_MoveAndTell	C	60E940
 game	00576DA0	35	EnemySet_SetByte40AndSend	C	
 game	00576E30	35	write_record39_and_optionally_send	C	
-game	00576EC0	103	Npc_SendRouteArrivePacket	C	5CD370 60E940 578910
+game	00576EC0	103	EnemySet_ArriveInRoomAndTell	C	5CD370 60E940 578910
 game	00577060	33	EnemySet_SendEvent49	C	
 game	005770F0	35	write_record2a_and_optionally_send	C	
 game	00577180	60	write_record_position_flag	C	60E940
@@ -1097,9 +1097,9 @@ game	005A0640	48	Target_UpdateSavedOffset	C
 game	005A0700	7	Char_StartStepF	C	
 game	005A0720	40	Room_ChooseRecordStep	C	6A2080 5A0BD0
 game	005A07C0	257	service_record_route_substates_waits_point_progress_and_pose_transitions	left	6A1ED0 6A1F80 6A2D30 6A2080 5A0D00 5CD130 576CC0 5A0DD0 576E30 5A1000 5403E0 5A1100 5A0BD0 6A20A0 6A20F0 6A2240
-game	005A0BD0	74	prepare_route_cursor	C	5CD380 5CD130 577180 5770F0
+game	005A0BD0	74	EnemySet_PlaceInRoom	C	5CD380 5CD130 577180 5770F0
 game	005A0D00	49	EnemySet_CanPassNode	C	
-game	005A0DD0	55	lookup_route_point_progress_byte	C	5403E0
+game	005A0DD0	55	RouteNode_PointByte	C	5403E0
 game	005A0EB0	81	EnemySet_SendIntoRoom	C	5CCE40 67A2F0 5CD370 5CD380 5CD130 576EC0
 game	005A1000	63	EnemySet_WaitThenSendIntoRoom	C	5CCE40 551BA0 551BE0 6A2040 5A0EB0
 game	005A1100	83	EnemySet_WaitAtDoor	C	5CCE40 6A2060 6A2040 64F1D0 551BA0 551BE0 5A0EB0
@@ -1625,9 +1625,9 @@ game	005CCE40	60	Room_NextRoomOnRoute	C	5CD060 5CCF30
 game	005CCF30	76	search_room_route	C	5CD060
 game	005CD060	18	Route_FindNodeList	C	
 game	005CD0B0	29	Room_NodeNamesNeighbour	C	5CD060
-game	005CD130	143	sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate	left	
+game	005CD130	143	Route_PickPointNearby	left	
 game	005CD370	4	Enemy_PickRoutePoint	C	5CD130
-game	005CD380	128	find_nearest_route_point_index_for_neighbor_filters_candidate	left	
+game	005CD380	128	Route_FindNearestPoint	left	
 game	005CD580	24	GameTask_Run	C	5CD5E0 5CD660
 game	005CD5E0	30	GameTask_Init	C	5BA2B0 5CE710
 game	005CD660	74	GameTask_RunPhase	C	5CD890 5CD9E0 5CDB90 5CE080 5CE2F0 5CE740 5CE7E0 5CE900 5CDA50 5CECA0 5D25D0 5D2A90 5CD7F0
@@ -2185,7 +2185,7 @@ game	00601ED0	35	start_motion_0x64_then_advance	C	55BC70 55C4E0 55C030
 game	00601F60	30	Route_ResetPointRecords	C	
 game	00601FE0	21	Nav_SetUp	C	601F60 602040
 game	00602040	69	Nav_ReadNodes	C	
-game	00602160	2	func_00602160	C	
+game	00602160	2	Play_DoNothingEachFrame	C	
 game	00602170	38	count_distinct_signed_neighbor_indices	C	
 game	00602210	2	Nav_GetCount	C	
 game	00602220	3	Nav_GetNodes	C	
@@ -3652,8 +3652,8 @@ game	00683590	100	Switch_SetUpFromZone	C	551820 5A79E0
 game	00683720	107	start_switch_motion_c	C	551820 5A79E0
 game	006838D0	107	start_switch_motion_1d	C	551820 5A79E0
 game	00683A80	131	Switch_StartFromZone	left	551820 5A79E0 682CC0
-game	00683C90	21	restart_switch_curve_at_cursor	C	
-game	00683CF0	17	restart_switch_curve_from_selector	C	
+game	00683C90	21	Switch_RestartCurve	C	
+game	00683CF0	17	Switch_StartCurveNumber	C	
 game	00683D40	2	func_00683D40	C	
 game	00683D50	13	Scenario_PlaySoundAtPosition	C	
 game	00683D90	257	task_swing_door_slot	C	5436F0 5A7A60
@@ -4031,23 +4031,23 @@ game	006A1790	7	GiantSpider_StartAction1Step8	C
 game	006A17B0	420	GiantSpider_PlayMotionEvents	C	578DB0
 game	006A1E40	35	run_hellfire_enemy_set_operation	C	5A0720 5A07C0
 game	006A1ED0	43	EnemySet_FindRouteList	C	577730
-game	006A1F80	21	find_signed_byte	C	
+game	006A1F80	21	Route_FindRoom	C	
 game	006A1FE0	11	EnemySet_AdvanceRouteCursor	C	
-game	006A2010	12	seed_record_route_work_timer	C	
+game	006A2010	12	EnemySet_StartRouteWait	C	
 game	006A2040	7	EnemySet_RouteWaitValue	C	
 game	006A2060	7	get_enemy_type_route_value	C	
-game	006A2080	8	test_record_byte44_equals_one	C	
-game	006A20A0	20	test_record_route_flag	C	
+game	006A2080	8	EnemySet_Respawns	C	
+game	006A20A0	20	EnemySet_DeadRespawnsNoTimer	C	
 game	006A20F0	82	start_enemy_set_route	C	6A1ED0 6A1F80 6A2D30 602EA0 5CD380 5CD130 577270
-game	006A2240	60	initialize_record_route_work	C	5CD380 5CD130 6A2010 5773B0
+game	006A2240	60	EnemySet_StartRouteWork	C	5CD380 5CD130 6A2010 5773B0
 game	006A2330	40	EnemySet_InitRouteWorkPhase	C	6A2080 6A2870
 game	006A23D0	289	advance_record_route_work_phase_and_select_next_segment_candidate	left	6A1ED0 6A2080 6A2D30 6A2010 5CD130 576CC0 6A29D0 6A2BE0 6A2AB0 6A2870 6A20A0 6A20F0 6A1F80 6A2240
 game	006A2860	4	EnemySet_TakeOffRoute	C	576DA0
-game	006A2870	86	initialize_record_route_from_integer_xyz	C	6A1ED0 6A2860 6A1F80 6A2D30 5CD380 5CD130 6A2010 5774D0
+game	006A2870	86	EnemySet_PlaceOnRoute	C	6A1ED0 6A2860 6A1F80 6A2D30 5CD380 5CD130 6A2010 5774D0
 game	006A29D0	53	poll_enemy_set_door_gate	C	5CCE40 551BA0 551BE0 6A2040
 game	006A2AB0	76	poll_enemy_set_two_way_door	C	5CCE40 6A2060 6A2040 64F1D0 551BA0 551BE0
 game	006A2BE0	83	advance_enemy_set_route	C	5CCE40 6A1FE0 5CD370 5CD380 5CD130 6A2010 576EC0 576DA0
-game	006A2D30	46	build_previous_current_next_route_node	C	
+game	006A2D30	46	Route_RoomsEitherSide	C	
 game	006A2DF0	115	below_freezing_play_yaw_limit_sound	C	5436F0
 game	006A2FC0	53	below_freezing_play_ambient_sound	C	5436F0
 game	006A30A0	77	below_freezing_play_kind16_sound	C	5436F0

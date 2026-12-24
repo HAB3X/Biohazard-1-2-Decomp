@@ -57,7 +57,6 @@ u8 *encode_float_xyz(f32 *pos, u8 *out, s8 unused, s8 *flag);
 void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec);
 void EnemySet_ApplyToEnemy();
-void Npc_SendRouteArrivePacket(EnemySet *rec, s32 node, s32 place, s16 aux);
-void Door_ChooseSlotProgram(u8 slot);
+void EnemySet_ArriveInRoomAndTell(EnemySet *rec, s32 node, s32 place, s16 aux);
 
 #endif

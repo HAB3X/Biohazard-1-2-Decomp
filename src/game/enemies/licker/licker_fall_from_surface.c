@@ -42,7 +42,8 @@ void Char_BounceHeadingOffWall(Actor *o, f32 *v);
 void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 /* Action 3, step 4. Falls from the surface it was knocked off (motion 0x26, then 0x27 while it falls) until its
    timer ends or it reaches the floor, then goes down (action 4).
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_FallFromSurfaceStep(DrawObjFull *o) {
     HopView *v = (HopView *)o;
     f32 height;

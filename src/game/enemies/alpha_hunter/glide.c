@@ -12,7 +12,8 @@
 
 /* Glides the actor to its stored position and yaw over 20 frames with motion 1 or 3, then restores its saved action and
    timers.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_GlideToSentPose(GlideActor *a) {
     a->moveKind = 5;
     a->gliding = 1;

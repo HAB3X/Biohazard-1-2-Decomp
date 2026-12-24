@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > items > inventory > item_combine_lookup_f2.c */
-/* Finds what an item combines into with another item, by the other item's id (File 2). */
+/* Finding how two items combine (File 2's copy of the lookup).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "game.h"
@@ -16,9 +19,15 @@ extern u8 gItemCombos[0x300];
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 s16 func_00588960(ItemSlot *a, ItemSlot *b, s16 *arg);
 
-/* Finds how items a and b combine: returns the kind, with its argument in arg, or 0. When both belong to character 4,
-   func_00588960 is asked first for eight of its items.
-   File 2 only. */
+/* Says whether two items can be combined, and how (File 2's copy of File 1's Item_FindCombine).
+
+   What the player sees: when David (character 4) carries both items, some pairs combine his own way, with his tape
+   (func_00588960). Every other pair is looked up in a's rows of the combination list.
+   In: a and b, the two item slots; arg, where the answer's extra number goes (usually the item the result becomes).
+   Out: the combination kind, or 0 when they do not combine.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s16 kind = 0;
     s32 first;
@@ -32,6 +41,7 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     if (a == b) {
         return 0;
     }
+    /* Both carried by David: some items have his own combinations. */
     if ((u16)a->owner < 5 && (u16)b->owner < 5 && gPlayers[(u16)a->owner - 1].character == 4 &&
         gPlayers[(u16)b->owner - 1].character == 4) {
         switch (a->itemId) {
@@ -50,6 +60,7 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
             break;
         }
     }
+    /* Otherwise look through a's rows of the combination list for a row naming b. */
     first = ItemSlot_TypeInfo(a)->combo;
     n = ItemSlot_TypeInfo(a)->combos;
     if (first < 0 || n <= 0) {

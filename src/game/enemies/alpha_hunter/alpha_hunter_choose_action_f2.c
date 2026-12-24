@@ -19,7 +19,8 @@ s32 AlphaHunter_TryStartAttackF2(Thing *t);
 
 /* Picks the next action when the character has a target: an idle or roaming step while its score for the target is
    below 250, else a new target step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ChooseNextAction(Thing *t) {
     if (t->target == NULL) {
         return;

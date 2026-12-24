@@ -118,7 +118,7 @@ extern s8 D_00720030[0x80];         /* each room's number of slots */
 
 void Enemy_FindRouteIndex(EnemySlot *s);
 s8 *EnemySet_FindRouteList(EnemySlot *s);
-s8 find_signed_byte(s8 room, s8 *list);
+s8 Route_FindRoom(s8 room, s8 *list);
 
 #ifdef NON_MATCHING /* 363 instructions against 369, 204 differ: the record pointer is in s0 (s5 in the original), the
                        other locals are in shifted registers and the stores are in another order */
@@ -301,7 +301,7 @@ void Enemy_FindRouteIndex(EnemySlot *s) {
     s8 r = -1;
 
     if ((list = EnemySet_FindRouteList(s)) != NULL) {
-        r = find_signed_byte(s->room, list);
+        r = Route_FindRoom(s->room, list);
         if (r < 0) {
             r = -1;
         }

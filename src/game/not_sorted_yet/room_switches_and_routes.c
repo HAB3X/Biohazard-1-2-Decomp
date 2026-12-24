@@ -287,7 +287,7 @@ void Switch_UpdateAll(void) {
             if ((a + ROOMSW->sw[i].step)[1] != 0xFF) {
                 if (D_006ED780[c[1]][0] != 2) {
                     ROOMSW->sw[i].state = 1;
-                    restart_switch_curve_from_selector(a[ROOMSW->sw[i].step], i);
+                    Switch_StartCurveNumber(a[ROOMSW->sw[i].step], i);
                 }
             } else {
                 ROOMSW->sw[i].unk1 = D_006ED780[c[-1]][1];
@@ -299,7 +299,7 @@ void Switch_UpdateAll(void) {
             if (*c != 0xFF) {
                 ROOMSW->sw[i].unk1 = D_006ED780[*c][0];
                 ROOMSW->sw[i].state = 1;
-                restart_switch_curve_at_cursor(i);
+                Switch_RestartCurve(i);
             } else {
                 ROOMSW->sw[i].unk1 = D_006ED780[c[-1]][1];
                 ROOMSW->sw[i].state = 0;

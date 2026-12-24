@@ -22,8 +22,8 @@
 #include "game_rooms_decls.h"
 #include "rooms_2_decls.h"
 
-s8 test_record_byte44_equals_one(void *e);
-void prepare_route_cursor(EnemySet *rec, u8 *o, s32 a);
+s8 EnemySet_Respawns(void *e);
+void EnemySet_PlaceInRoom(EnemySet *rec, u8 *o, s32 a);
 
 typedef struct SpawnRow {
     s32 x, y, z;
@@ -138,10 +138,10 @@ typedef struct {
 
 s8 *EnemySet_FindRouteList(EnemySet *rec);
 void EnemySet_TakeOffRoute(EnemySet *rec);
-void build_previous_current_next_route_node(EnemySet *o, s8 *ring, s8 at, s8 *out);
-s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
-s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
-void seed_record_route_work_timer(EnemySet *rec, u8 *place);
+void Route_RoomsEitherSide(EnemySet *o, s8 *ring, s8 at, s8 *out);
+s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
+s8 Route_PickPointNearby(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+void EnemySet_StartRouteWait(EnemySet *rec, u8 *place);
 
 /* Picks the next step (o's byte 0x18) for an enemy set entry that is not enabled (8), marked by bits 1 and 2 of 0x45
    (0x14 to 0x16) or free to walk (its route is set, and step 0xA when D_0048BF88 is set); returns 0.
@@ -150,7 +150,7 @@ s32 Room_ChooseRecordStep(EnemySet *rec, u8 *o) {
     if (rec->released == 0) {
         o[0x18] = 8;
     } else if (rec->dead & 1) {
-        if (test_record_byte44_equals_one(rec)) {
+        if (EnemySet_Respawns(rec)) {
             o[0x18] = 0x14;
         } else {
             o[0x18] = 0x15;
@@ -158,7 +158,7 @@ s32 Room_ChooseRecordStep(EnemySet *rec, u8 *o) {
     } else if (rec->dead & 2) {
         o[0x18] = 0x16;
     } else {
-        prepare_route_cursor(rec, o, 0);
+        EnemySet_PlaceInRoom(rec, o, 0);
         if (D_0048BF88[0] != 0) {
             o[0x18] = 0xA;
         }
@@ -474,7 +474,7 @@ void EnemySet_TakeOffRoute(EnemySet *rec) {
 
 /* Starts an enemy set on its route: finds its room in the route, picks its first point and publishes its position.
    Both games. */
-void initialize_record_route_from_integer_xyz(EnemySet *rec, RouteEdgeWork *w) {
+void EnemySet_PlaceOnRoute(EnemySet *rec, RouteEdgeWork *w) {
     f32 pos[3];
     s8 tri[3];
     s8 *seq;
@@ -486,25 +486,25 @@ void initialize_record_route_from_integer_xyz(EnemySet *rec, RouteEdgeWork *w) {
         EnemySet_TakeOffRoute(rec);
         return;
     }
-    at = find_signed_byte((s8)rec->room, seq);
+    at = Route_FindRoom((s8)rec->room, seq);
     if (at < 0) {
         EnemySet_TakeOffRoute(rec);
         return;
     }
-    build_previous_current_next_route_node(rec, seq, (s8)rec->unk3B[5], tri);
+    Route_RoomsEitherSide(rec, seq, (s8)rec->unk3B[5], tri);
     p1 = &tri[1];
     if (rec->room == *p1) {
         at = (s8)rec->unk3B[5];
     }
-    build_previous_current_next_route_node(rec, seq, at, tri);
+    Route_RoomsEitherSide(rec, seq, at, tri);
     p2 = &tri[2];
     pos[0] = rec->pos[0];
     pos[1] = rec->pos[1];
     pos[2] = rec->pos[2];
-    w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, tri[0]);
-    w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, *p1, *p2, tri[0],
+    w->unk10 = Route_FindNearestPoint(pos, *p1, *p2, tri[0]);
+    w->unk16 = Route_PickPointNearby(pos, *p1, *p2, tri[0],
                                                                                       (s8)w->unk10);
-    seed_record_route_work_timer(rec, (u8 *)w);
+    EnemySet_StartRouteWait(rec, (u8 *)w);
     write_record_position_flags(rec, pos, 0, (u8)at);
     w->unk18 = 0;
 }

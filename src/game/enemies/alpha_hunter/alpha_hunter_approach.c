@@ -33,7 +33,8 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 /* Action 1, step 4. Closes in on its target with motion 3, with a half turn first when the target is within 200 and
    almost behind it. Goes to step 0 when it loses the target and to step 3 when the timer runs out.
    File 2 also clears its byte at 0xBBD each frame and uses its own motion and attack routines.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_ApproachTarget(Thing *t) {
     s32 frames;
 
@@ -94,7 +95,8 @@ void AlphaHunter_ApproachTarget(Thing *t) {
 /* Action 10, step 2. Waits until its set starts and then as many seconds as the set says, plays motion 0x19 and then
    0x18 while its alpha runs down from 0xFF, and chooses to idle or roam.
    File 2 keeps the fade in other bytes (0xCBA and 0xCBB) and does not call Effect_SpawnCeilingDebris.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void AlphaHunter_AppearAfterDelay(Thing *t) {
     s32 frames;
 

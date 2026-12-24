@@ -46,24 +46,28 @@ void _clearEach(_sceMpegDecoder *dec);
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegInit
 int sceMpegInit(void)  {
-    /* Step 1. With interruptions off and all fast copying held, stop the two data channels to and from the movie chip. */
+    /* Step 1. Stop the two copy channels that carry data out of and into the movie chip (IPU, the PlayStation 2's
+       picture decoding chip). Interruptions are turned off first. 0x1000F520 and 0x1000F590 are the console's read
+       and write copies of the switch that pauses every channel at once (bit 0x10000): it is set, the channels are
+       stopped, and it is cleared again. 0x1000B000 is the control word of channel 3 (out of the chip) and 0x1000B400
+       that of channel 4 (into the chip); clearing their bit 0x100 stops each one. */
     int intr = DIntr();
 
     *(volatile unsigned int *)0x1000F590 = *(volatile unsigned int *)0x1000F520 | D_ENABLE_SUSPEND;
-    *(volatile unsigned int *)0x1000B000 &= ~CHCR_STR;    /* D3_CHCR: IPU_FROM */
-    *(volatile unsigned int *)0x1000B400 &= ~CHCR_STR;    /* D4_CHCR: IPU_TO */
+    *(volatile unsigned int *)0x1000B000 &= ~CHCR_STR;    /* channel 3: out of the chip */
+    *(volatile unsigned int *)0x1000B400 &= ~CHCR_STR;    /* channel 4: into the chip */
     *(volatile unsigned int *)0x1000F590 = *(volatile unsigned int *)0x1000F520 & ~D_ENABLE_SUSPEND;
     if (intr) {
         EIntr();
     }
-    /* Step 2. Clear what was left to copy on both, and start the movie chip. */
-    *(volatile unsigned int *)0x1000B020 = 0;             /* D3_QWC */
-    *(volatile unsigned int *)0x1000B420 = 0;             /* D4_QWC */
+    /* Step 2. Set each channel's count of 16-byte units still to copy to 0, and start the movie chip. */
+    *(volatile unsigned int *)0x1000B020 = 0;             /* channel 3's count */
+    *(volatile unsigned int *)0x1000B420 = 0;             /* channel 4's count */
     sceIpuInit();
     return 1;
 }
 
-/* Lays the decoder out at the start of the work area and gives the rest to its allocator. */
+/* The error text sceMpegCreate reports when the game's memory is too small. */
 extern char D_0021FC90[];
 
 /* Sets up a movie decoder in memory the game provides. The game calls it once before playing a movie.
@@ -76,7 +80,8 @@ int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     _sceMpegDecoder *dec;
     int size;
 
-    /* Step 1. Clear the memory, round its start up to a 4-byte boundary, and check the decoder's own record fits. */
+    /* Step 1. Clear the memory, move its start on to the next address that is a multiple of 4 (the processor reads
+       4-byte numbers only from such addresses), and check the decoder's own record fits. */
     memset(work_area, 0, work_area_size);
     dec = (_sceMpegDecoder *)(((unsigned int)work_area + 3) / 4 * 4);
     size = work_area_size - ((unsigned char *)dec - work_area);
@@ -126,8 +131,9 @@ int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     dec->callbacks[sceMpegCbTimeStamp].func = 0;
     dec->callbacks[sceMpegCbStr].func = 0;
 
-    /* Step 6. Get a small spare area, and set the picture counts and skip settings to their defaults. Pictures come
-       out in screen colours unless the game asks otherwise. */
+    /* Step 6. Take 2,048 bytes for a spare area, starting on a multiple of 8 (nothing reads it). Set the picture
+       counts to their defaults; -1 in ni, np and nb decodes every picture of each kind (see sceMpegSetDecodeMode).
+       Pictures come out in screen colours unless the game asks otherwise. */
     dec->spare_buffer = _sceMpegAlalcAlloc(dec, &dec->alalc, 2048, 8);
     dec->spare = 0;
     dec->frame_buffers[0] = 0;
@@ -162,6 +168,9 @@ int sceMpegCreate(sceMpeg *mp, unsigned char *work_area, int work_area_size)  {
     /* Step 9. Everything handed out from here on belongs to one movie and is taken back when it ends. */
     _sceMpegAlalcSetDynamic(&dec->alalc);
 
+    /* Step 10. No group of pictures seen yet, so the picture order count starts at 0. The work area of the routines
+       that build pictures from earlier ones is the scratch memory from 0x3600 bytes in (after the two slots of
+       _initSpr). */
     dec->temporal_max = -1;
     dec->gop_started = 0;
     dec->temporal_base = 0;
@@ -177,13 +186,14 @@ int sceMpegDelete(sceMpeg *mp)  {
     return 1;
 }
 
-/* Feeds a stretch of packed movie data to the decoder. The game calls it each time the decoder says it is short of
-   data. In: `mp`, the movie; `bs`, `size`, the data. Out: 1.
+/* Feeds a stretch of movie data, as read from the disc, to the decoder. The game calls it each time the decoder says
+   it is short of data. In: `mp`, the movie; `bs`, `size`, the data. Out: 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddBs
 int sceMpegAddBs(sceMpeg *mp, unsigned char *bs, int size)  {
-    /* The movie chip takes whole 16-byte units, so the size is rounded up. */
+    /* The movie chip takes whole 16-byte units. The size is made 4 bytes longer and then rounded up to a whole number
+       of units, so 12 bytes send 16 and 16 bytes send 32. The code does not say why the 4 bytes are added. */
     _sendDataToIPU(mp->sys, bs, (size + 19) / 16 * 16);
     return 1;
 }
@@ -197,6 +207,8 @@ int sceMpegAddBs(sceMpeg *mp, unsigned char *bs, int size)  {
 int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
 
+    /* Turn the address into its uncached form (top bits 0x2): the picture then goes straight into memory, not into
+       the processor's cache. */
     image = (image & 0x0FFFFFFF) | 0x20000000;
     dec->rgb32 = 1;
     dec->image_buff = image;
@@ -215,6 +227,8 @@ int sceMpegGetPicture(sceMpeg *mp, unsigned int image, int image_size)  {
 int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size)  {
     _sceMpegDecoder *dec = mp->sys;
 
+    /* Turn the address into its uncached form (top bits 0x2): the picture then goes straight into memory, not into
+       the processor's cache. */
     image = (image & 0x0FFFFFFF) | 0x20000000;
     dec->image_size = image_size;
     dec->image_buff = image;
@@ -232,8 +246,11 @@ int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int image, int image_size)  {
 int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int image, int mb_width, int mb_height)  {
     _sceMpegDecoder *dec = mp->sys;
 
+    /* Turn the address into its uncached form (top bits 0x2): the picture then goes straight into memory, not into
+       the processor's cache. */
     image = (image & 0x0FFFFFFF) | 0x20000000;
     dec->image_buff = image;
+    /* A block is 16 dots wide and 16 high, so << 4 (times 16) turns blocks into dots. */
     dec->image_height = mb_height << 4;
     dec->image_size = mb_width * mb_height;
     dec->image_width = mb_width << 4;
@@ -299,8 +316,8 @@ int sceMpegIsRefBuffEmpty(sceMpeg *mp)  {
 int sceMpegReset(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
 
-    /* Clear the stop mark, the end mark and the counts; forget the last time stamp; and go back to assuming the older
-       MPEG-1 format until a header says otherwise. */
+    /* Clear the stop mark, the end mark and the counts. seq_state goes back to 0, "no picture decoded yet", so the
+       next picture starts the frame count again. Forget the last time stamp. */
     dec->abort = 0;
     dec->is_end = 0;
     dec->ref_count = 0;
@@ -308,6 +325,8 @@ int sceMpegReset(sceMpeg *mp)  {
     mp->frameCount = 0;
     dec->first_frame_no = 0;
     dec->last_pts = -1;
+    /* Stop every copy channel of the movie chip and reset the chip, then go back to the older MPEG-1 format until a
+       header says otherwise. */
     _clearEach(dec);
     dec->frame_no = 0;
     _setMpeg1(dec);
@@ -343,9 +362,9 @@ int sceMpegClearRefBuff(sceMpeg *mp)  {
     return 1;
 }
 
-/* Registers the game's function for one kind of movie event: out of data, a picture is ready, an error and so on. In:
-   `mp`; `type`, the event; `callback`, the function; `anyData`, a value handed to it. Out: the function that was
-   registered before.
+/* Sets which of the game's functions the decoder calls for one kind of movie event: out of data, a picture is ready,
+   an error and so on. In:
+   `mp`; `type`, the event; `callback`, the function; `anyData`, a value handed to it. Out: the function set before.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c sceMpegAddCallback
@@ -353,7 +372,8 @@ sceMpegCallback sceMpegAddCallback(sceMpeg *mp, sceMpegCbType type, sceMpegCallb
     _sceMpegDecoder *dec = mp->sys;
     sceMpegCallback old = dec->callbacks[type].func;
 
-    /* The caller's data base register is saved with it, so the function can find its data when it is called. */
+    /* The caller's data base register ($gp, the value code uses to find its own data; see libraries/README.md) is
+       saved with it, so the function can find its data when it is called. */
     dec->callbacks[type].func = callback;
     dec->callbacks[type].data = anyData;
     dec->callbacks[type].gp = GetGp();
@@ -465,8 +485,8 @@ int _sceMpegSetPtm(sceMpeg *mp, long ptm)  {
     return 1;
 }
 
-/* Sets up the decoder's simple memory hand-out over a block of memory: nothing handed out yet. In: `alalc`, its
-   record; `start`, `size`, the block.
+/* Sets up the decoder's simple memory hand-out (Sony's "alalc") over a block of memory: nothing handed out yet. In:
+   `alalc`, the hand-out's record; `start`, `size`, the block.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcInit
@@ -494,6 +514,7 @@ void _sceMpegAlalcFree(_sceMpegAlalc *alalc)  {
     alalc->cur = alalc->dynamic;
 }
 
+/* The error text _sceMpegAlalcAlloc reports when the memory runs out. */
 extern char D_0021FCB8[];
 
 /* Hands out the next `size` bytes of the decoder's memory, starting on a multiple of `align`. Out: the memory, or 0
@@ -502,6 +523,7 @@ extern char D_0021FCB8[];
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcAlloc
 char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, unsigned int align)  {
+    /* Move on from the first free byte to the next multiple of `align`: add align - 1, then drop the remainder. */
     char *p = (char *)(((unsigned int)alalc->cur + align - 1) / align * align);
     char *end = p + size;
 
@@ -513,7 +535,8 @@ char *_sceMpegAlalcAlloc(_sceMpegDecoder *dec, _sceMpegAlalc *alalc, int size, u
     return 0;
 }
 
-/* Says how many bytes of the decoder's memory are still not handed out.
+/* Says how many bytes of the decoder's memory are still not handed out. Despite Sony's name it resets nothing: it
+   only reports.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _sceMpegAlalcReset
@@ -526,7 +549,8 @@ int _getpic(sceMpeg *mp);
 /* Deals with the next picture of a movie stored as whole frames: decodes it, or passes it over when the game asked for
    fewer pictures of its kind.
    In: `mp`, the movie; `count`, how many of this kind have been decoded in this run; `limit`, how many to decode (-1
-   for all). Out: non-zero when a picture was decoded.
+   for all). Out: 0 when the game stopped the movie. Otherwise, when decoding: non-zero when the picture was decoded.
+   When passing over: _updateRefImage's answer, which can be non-zero though nothing was decoded.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkipFrame
@@ -535,7 +559,8 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
     int skipped = 0;
     int result;
 
-    /* Decode: on the movie's first picture start the frame count; rotate the kept pictures; decode. */
+    /* Decode. seq_state 0 is "no picture decoded yet": on the movie's first picture, start the frame count. Then move
+       the kept pictures on one place (the newest becomes the one later pictures build on) and decode. */
     if (limit == -1 || count < limit) {
         if (dec->seq_state == 0) {
             mp->frameCount = 0;
@@ -543,7 +568,7 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
         }
         result = _updateRefImage(dec, 0);
         result = result && _decPicture(dec);
-    /* Pass over: rotate the kept pictures only, and tell the game data is wanted. */
+    /* Pass over: move the kept pictures on only, and tell the game data is wanted. */
     } else {
         result = _updateRefImage(dec, 0);
         skipped = 1;
@@ -569,8 +594,9 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)  {
 }
 
 /* Deals with the next movie picture: decodes it, or passes it over when the game asked for fewer pictures of its kind.
-   It picks the routine for a movie stored as whole frames or one stored as interlaced halves. In: `mp`, the movie;
-   `count`, `limit`, how many of this kind have been and may be decoded.
+   It picks the routine for a movie stored as whole frames or one stored as interlaced halves (each frame sent as two
+   half-pictures, one of the odd lines and one of the even lines). In: `mp`, the movie; `count`, `limit`, how many of
+   this kind have been and may be decoded. Out: the answer of the routine it picked.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _decodeOrSkip
@@ -581,8 +607,9 @@ int _decodeOrSkip(sceMpeg *mp, int count, int limit)  {
     return _decodeOrSkipFrame(mp, count, limit);
 }
 
-/* Deals with the next picture of a movie stored as interlaced halves. The two halves of a frame always come as a pair,
-   so this handles the first half, reads the second half's header, and handles that too.
+/* Deals with the next picture of a movie stored as interlaced halves (one of odd lines, one of even). The two halves
+   of a frame always come as a pair, so this handles the first half, reads the second half's header, and handles that
+   too.
    In: `mp`, the movie; `count`, how many of this kind have been decoded in this run; `limit`, how many to decode (-1
    for all). Out: 1 when the frame was decoded, 0 when not, -1 when the second half is the wrong one.
    Games: Both games.
@@ -595,7 +622,8 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
     int updated;
     int second;
 
-    /* Step 1. Decide whether to decode or pass over. On the movie's first picture start the frame count. */
+    /* Step 1. Decide whether to decode or pass over. seq_state 0 is "no picture decoded yet": on the movie's first
+       picture, start the frame count. */
     dec->second_field = 0;
     if (limit == -1 || count < limit) {
         decode = 1;
@@ -604,7 +632,8 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
         mp->frameCount = 0;
         dec->seq_state = 1;
     }
-    /* Step 2. The first half: rotate the kept pictures and, if decoding, decode it. */
+    /* Step 2. The first half: move the kept pictures on one place (the newest becomes the one later pictures build
+       on) and, if decoding, decode it. */
     if (_updateRefImage(dec, 0) && decode) {
         _decPicture(dec);
     }
@@ -626,7 +655,7 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit)  {
     if (dec->picture_structure != second) {
         return -1;
     }
-    /* Step 5. The second half: rotate and decode in the same way. */
+    /* Step 5. The second half: move on and decode in the same way. */
     updated = 0;
     if (_updateRefImage(dec, 1)) {
         updated = 1;
@@ -660,6 +689,7 @@ int _sceMpegFlush(sceMpeg *mp)  {
     _sceMpegDecoder *dec = mp->sys;
     int flushed = 0;
 
+    /* Only when a picture is held and at least one was decoded (seq_state not 0). */
     if (dec->ref_count != 0 && dec->seq_state != 0) {
         _flushLastPicture(dec);
         flushed = 1;
@@ -670,7 +700,8 @@ int _sceMpegFlush(sceMpeg *mp)  {
 }
 
 /* Sets the decoder and the movie chip to the older MPEG-1 format: the starting assumption until an MPEG-2 header is
-   seen.
+   seen. MPEG-1 and MPEG-2 are two versions of the standard movie format; MPEG-2 adds interlaced halves and more
+   settings.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpeg.c _setMpeg1
@@ -679,6 +710,7 @@ void _setMpeg1(_sceMpegDecoder *dec)  {
     _ipuSetMpeg1(1);
 }
 
+/* The error text _flushLastPicture reports when a frame's second half never came. */
 extern char D_0021FD98[];
 
 /* At the end of the movie, hands out the last picture. The decoder always holds one picture back, because a later
@@ -692,7 +724,8 @@ void _flushLastPicture(_sceMpegDecoder *dec)  {
     /* A frame with only one of its two halves cannot be shown: report it. */
     if (dec->second_field) {
         _sceMpegError(dec, D_0021FD98 /* "the second field is missing" */);
-    /* A whole frame, or a pair of halves: hand it out. */
+    /* A whole frame, or a pair of halves: hand it out. frame_no is the number the next frame would get, so the held
+       frame is frame_no - 1. */
     } else if (dec->picture_structure == MPEG_FRAME_PICTURE) {
         _outputFrame(dec, dec->slots[0].prev_image, frame_no - 1);
     } else {
@@ -709,7 +742,11 @@ void _flushLastPicture(_sceMpegDecoder *dec)  {
 void _initSpr(_sceMpegDecoder *dec)  {
     unsigned int spr = SPR;
 
+    /* Set the movie chip to the MPEG-1 format, as _setMpeg1 does. */
     _ipuSetMpeg1(1);
+    /* The scratch memory starts at 0x70000000. Each slot has two areas: `src`, where pieces of earlier pictures are
+       fetched in, and `dst`, where the chip's decoded block lands. Slot 0 uses 0 and 0x1800, slot 1 0x1B00 and
+       0x3300 (bytes from the start). */
     dec->spr[0].src = spr;
     dec->spr[0].dst = spr + 0x1800;
     dec->spr[1].src = spr + 0x1B00;
@@ -725,25 +762,27 @@ void _initSpr(_sceMpegDecoder *dec)  {
 void _clearEach(_sceMpegDecoder *dec)  {
     int intr;
 
-    /* Step 1. Any stored look-ahead is now stale. */
+    /* Step 1. Any stored look-ahead is now stale. dc_reset (set when the next block must start its colour sums from
+       nothing) is cleared. */
     dec->ipu_cmd_pending = 1;
     dec->dc_reset = 0;
-    /* Step 2. With interruptions off and all fast copying held, stop the three data channels: out of the chip, into
-       the chip, and into the scratch memory. */
+    /* Step 2. Stop the three copy channels: 3 (out of the chip), 4 (into the chip) and 9 (into the scratch memory),
+       with interruptions off and every channel paused (0x1000F520/0x1000F590, as in sceMpegInit). Writing 0 to a
+       channel's control word (0x1000B000, 0x1000B400, 0x1000D400) stops it. */
     intr = DIntr();
     *(volatile unsigned int *)0x1000F590 = *(volatile unsigned int *)0x1000F520 | D_ENABLE_SUSPEND;
-    *(volatile unsigned int *)0x1000B000 = 0;             /* D3_CHCR: IPU_FROM */
-    *(volatile unsigned int *)0x1000B400 = 0;             /* D4_CHCR: IPU_TO */
-    *(volatile unsigned int *)0x1000D400 = 0;             /* D9_CHCR: toSPR */
+    *(volatile unsigned int *)0x1000B000 = 0;             /* channel 3: out of the chip */
+    *(volatile unsigned int *)0x1000B400 = 0;             /* channel 4: into the chip */
+    *(volatile unsigned int *)0x1000D400 = 0;             /* channel 9: into the scratch memory */
     *(volatile unsigned int *)0x1000F590 = *(volatile unsigned int *)0x1000F520 & ~D_ENABLE_SUSPEND;
     if (intr) {
         EIntr();
     }
-    /* Step 3. Clear what was left to copy on each. */
-    *(volatile unsigned int *)0x1000B020 = 0;             /* D3_QWC */
-    *(volatile unsigned int *)0x1000B420 = 0;             /* D4_QWC */
-    *(volatile unsigned int *)0x1000D420 = 0;             /* D9_QWC */
-    /* Step 4. Reset the chip and wait for it. */
-    *(volatile unsigned int *)0x10002010 = IPU_CTRL_RST;  /* IPU_CTRL */
+    /* Step 3. Set each channel's count of 16-byte units still to copy to 0. */
+    *(volatile unsigned int *)0x1000B020 = 0;             /* channel 3's count */
+    *(volatile unsigned int *)0x1000B420 = 0;             /* channel 4's count */
+    *(volatile unsigned int *)0x1000D420 = 0;             /* channel 9's count */
+    /* Step 4. Reset the chip (bit 0x40000000 of its control word, 0x10002010) and wait for it. */
+    *(volatile unsigned int *)0x10002010 = IPU_CTRL_RST;  /* the chip's control word */
     sceIpuSync(0, 0);
 }

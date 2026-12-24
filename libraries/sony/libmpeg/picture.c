@@ -14,12 +14,14 @@
 #define B_TYPE 3
 
 
-/* Decodes the picture into its frame or field slot and marks the slot's picture decoded. */
+/* The two error texts _decPicture reports: "odd number of field pictures" and "unknown picture sutructure" (Sony's
+   spelling). */
 extern char D_0021FC00[];
 extern char D_0021FC20[];
 
-/* Decodes one movie picture into the right picture slot. In: `dec`, the decoder. Out: 1 when decoded, 0 when the
-   picture was given up.
+/* Decodes one movie picture into the right picture slot: the whole-frame slot, or the slot for the top or the bottom
+   half of an interlaced frame (each frame sent as two half-pictures). In: `dec`, the decoder. Out: 1 when decoded, 0
+   when the picture was given up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _decPicture
@@ -59,7 +61,8 @@ int _decPicture(_sceMpegDecoder *dec) {
 
 /* Hands out whichever picture is now due to be shown. A B picture is shown at once. I and P pictures are held one
    step, so that B pictures that belong before them can go first; when a new one arrives, the one before it is shown.
-   In: `dec`, the decoder; `count`, the frame number; `output`, 0 when there is nothing to show yet.
+   In: `dec`, the decoder; `count`, the number of the frame now being decoded (the one shown is the frame before it,
+   so count - 1 is passed on); `output`, 0 when there is nothing to show yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _sceMpegOutputFrame
@@ -81,6 +84,8 @@ void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
             _outputFieldPair(dec, top, bottom, count - 1);
         }
     }
+    /* A time stamp the game gave with _sceMpegSetPtm (state 1, "given") has now been used for a shown picture
+       (state 2). */
     if (dec->ptm_state == 1) {
         dec->ptm_state = 2;
     }
@@ -99,14 +104,18 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
     _sceMpegPicture *selected;
     _sceMpegPicture *picture = 0;
     int ready = 0;
+    /* How many I and P pictures must have come since a jump before the jump stops mattering: 2 frames, or 4 halves
+       of interlaced frames. */
     int refs_needed = dec->picture_structure == MPEG_FRAME_PICTURE ? 2 : 4;
 
-    /* A B picture goes into the spare slot. After a jump in the movie (a "broken link") the picture before is not to
-       be trusted: mark it empty. It can be decoded when both the picture before and the picture after are there. */
+    /* Step 1. A B picture goes into the spare slot. After a jump in the movie (a "broken link") the picture before is
+       not to be trusted: mark it empty. It can be decoded when both the picture before and the picture after are
+       there. */
     if (dec->picture_coding_type == B_TYPE) {
         dec->slots[0].decode = dec->slots[0].image;
         dec->slots[1].decode = dec->slots[1].image;
         dec->slots[2].decode = dec->slots[2].image;
+        /* Enough I and P pictures have come since the jump: forget it. */
         if (dec->count_i + dec->count_p >= refs_needed) {
             dec->set_broken_link = 0;
             dec->broken_link = 0;
@@ -119,6 +128,8 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
         }
         dec->set_broken_link = 0;
         dec->broken_link = 0;
+        /* Ready when the picture after (prev_image) is there and so is the picture before (ref_image). A "closed"
+           group (closed_gop: its B pictures use nothing from the group before) needs no picture before. */
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
             if (dec->slots[0].ref_image->decoded == 1 || dec->closed_gop) {
                 if (dec->slots[0].prev_image->decoded == 1) {
@@ -132,8 +143,8 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
                 }
             }
         }
-    /* An I or P picture: the newest kept picture becomes "the one before", and the new picture takes the freed slot.
-       An I picture needs nothing; a P picture needs the one before. */
+    /* Step 1, for an I or P picture: the newest kept picture becomes "the one before", and the new picture takes the
+       freed slot. An I picture needs nothing; a P picture needs the one before. */
     } else {
         if (!second) {
             _sceMpegPicture *tmp;

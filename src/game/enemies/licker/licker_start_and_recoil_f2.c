@@ -26,7 +26,8 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChooseNextAction(Thing *t);
 
 /* Action 1, step 14. Walks on (motion 7) until it has reached the ceiling, then idles.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_WalkOntoCeilingStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -48,7 +49,8 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
 }
 
 /* Action 3, step 2. Plays the falling recoil (motion 0x23), then goes down (action 4).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_RecoilFallStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -65,7 +67,8 @@ void Licker_RecoilFallStep(Thing *t) {
 
 /* Action 4, step 4. Plays motion 0x2D (settling on the floor), then lies there (step 7) or is dead (step 6), by its
    health.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_LieDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -86,7 +89,8 @@ void Licker_LieDownStep(Thing *t) {
 
 /* Goes on after a hit. Without health, or when the knock-down is 1000, it goes down (action 4, step 4); after
    motion 0x21 it crouches (action 1, step 10); else it picks its next action.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_AfterHitStep(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {
@@ -102,7 +106,8 @@ void Licker_AfterHitStep(Thing *t) {
 
 /* Starts the motion of a licker that has just been set up: lying down in action 4 (0x2C in step 3, else 0x30), else
    motion 0.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_StartFirstMotion(Thing *t) {
     f32 z = 0.0f;
 
@@ -120,7 +125,8 @@ void Licker_StartFirstMotion(Thing *t) {
 
 /* Goes back to the motion of the given step after the licker has changed to another surface (File 2's step numbers:
    File 1's 11 and 17 are 14 here, and 12 is gone).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_RestoreStepMotion(Thing *t, s8 kind) {
     switch (kind) {
     case 1:

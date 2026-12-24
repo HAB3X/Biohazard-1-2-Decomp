@@ -25,7 +25,8 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
 
 /* Action 10, step 3. Waits until its set starts, then until the scene flag in its parameters is set (0: none), then as
    many seconds as the set says, and chooses to idle or roam.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_WaitForEventFlag(ActorM *a) {
     u8 bit;
     s32 sbit;
@@ -73,7 +74,8 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
 /* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
    motion 4, leaps forward along its facing direction, and lands with motion 5.
    File 2 also hides it while it waits out the delay, and lands with no blend (straight into the new pose).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_RiseAndDropIn(Thing *t) {
     Vec3 step = D_006DAF18;
     f32 probe[3];
