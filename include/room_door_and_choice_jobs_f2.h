@@ -28,11 +28,6 @@ typedef struct {
     u8 *models;
 } ScreenMem8;
 
-/* A bank of flags: one a player when offline. */
-typedef struct {
-    u32 flags[16];
-} FlagBank;
-
 extern DrawObjFull gPlayers[];
 extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];

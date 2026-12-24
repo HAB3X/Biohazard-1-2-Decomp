@@ -59,7 +59,7 @@ extern s8 D_00753181[];
 extern s16 D_24B164;
 extern u8 D_396E1C[][0x40];
 void EnemySet_SendToRoom();
-void func_0062DDA0(ActorD *a);
+void Scissortail_ChooseAction();
 void TimedText_ShowMode0(s32 text, s32 frames);
 void Npc_Reset(Npc *n);
 void func_007036D0(void *n);
@@ -101,7 +101,7 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 extern s16 D_00249E28[];
 void func_00710D60(s32 frame, void *t, s32 a, s32 idx, f32 speed);
 extern s32 D_0072094C[];
-void func_0054D2E0(void);
+void Task_SwellActorByKeys();
 /* match: no prototype, the callers pass two to four of its arguments. */
 extern s8 D_24B2CC;
 extern s8 D_24B2F4;

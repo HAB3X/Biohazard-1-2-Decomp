@@ -183,7 +183,7 @@ void Enemy44_StepGrabMotion(ActorF2 *o) {
             o->enemyFlags |= 0x2000;
             func_0070DE40(o, 2, 2);
         } else if (who != NULL && o->motionTracks >= 140.0f && o->motionTracks <= 170.0f) {
-            o->rot[1] += S16_ClampAbs((s16)func_00710070(o, who), o->unkBF8);
+            o->rot[1] += S16_ClampAbs((s16)Enemy44_GetTurnTo(o, who), o->unkBF8);
         }
         break;
     }

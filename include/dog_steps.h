@@ -98,7 +98,7 @@ void Dog_FadeAwayStepF2(ActorD *a);
 
 /* Hidden. */
 void Dog_WaitForSignalStepF2(ActorD *a);
-void func_005DDB90(ActorD *a);
+void Dog_StepJumpBackIn();
 void Dog_HiddenReturnStepF2(ActorD *a);
 #endif
 

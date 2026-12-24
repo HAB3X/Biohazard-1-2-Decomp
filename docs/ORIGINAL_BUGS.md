@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-144 bugs are marked so far.
+146 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -30,6 +30,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/combat/hit_sweeps_f1.c:110`](../src/game/combat/hit_sweeps_f1.c#L110) | `Hit_SweepBall` | File 1 | the damage of the nearest target is added, but the last target's is the one kept in range. File 1 only. |
 | [`game/combat/hit_sweeps_f1.c:208`](../src/game/combat/hit_sweeps_f1.c#L208) | `Hit_SweepAngle` | File 1 | as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's. File 1 only. |
 | [`game/combat/hit_sweeps_f1.c:302`](../src/game/combat/hit_sweeps_f1.c#L302) | `Hit_SweepLine` | File 1 | as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's; and `nearest` is not set before the first hit. File 1 only. |
+| [`game/effects/actor_swell_by_keys_f2.c:13`](../src/game/effects/actor_swell_by_keys_f2.c#L13) | `Task_SwellActorByKeys` | File 2 | has no value yet when a curve is at its end in the first frame |
 | [`game/effects/effect_on_floor_81_and_heights.c:29`](../src/game/effects/effect_on_floor_81_and_heights.c#L29) | `Effect_SpawnSurfaceEffectOnFloor` | both | the spawn returns NULL when the effect pool is full; the write below has no test. |
 | [`game/effects/effect_spark_start_f1.c:53`](../src/game/effects/effect_spark_start_f1.c#L53) | `Effect_InitSpark` | File 1 | the random drift along z is overwritten at once. |
 | [`game/effects/effect_texture_offsets_and_spinners.c:122`](../src/game/effects/effect_texture_offsets_and_spinners.c#L122) | `Effect_SpawnSurfaceEffectAtBone` | both | the spawn returns NULL when the effect pool is full; the write below has no test. |
@@ -42,6 +43,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/enemies/common_update/enemy_place_messages_f2.c:246`](../src/game/enemies/common_update/enemy_place_messages_f2.c#L246) | `Enemy_WriteTargetActionMsg87` | File 2 | overwritten at once by the next line. |
 | [`game/enemies/crow/crow.c:276`](../src/game/enemies/crow/crow.c#L276) | `Crow_ClimbAwayStep` | both | the limit is tested against 0 and not against the height, so it never levels out before the end. |
 | [`game/enemies/crow/crow_idle_and_take_off_f2.c:274`](../src/game/enemies/crow/crow_idle_and_take_off_f2.c#L274) | `Crow_ClimbAwayStepF2` | File 2 | the sum of the limit 0x6A4 and the height offset is tested for non-zero, so it is always true and the else branch never runs; a comparison of the crow's height with that sum was probably meant. match: the implicit test gives the compare operand order of the original. |
+| [`game/enemies/enemy_type_44_spot_and_turn_f2.c:160`](../src/game/enemies/enemy_type_44_spot_and_turn_f2.c#L160) | `Enemy44_GetTurnTo` | File 2 | reads o before it looks whether there is one |
 | [`game/enemies/g_mutant/g_mutant.c:330`](../src/game/enemies/g_mutant/g_mutant.c#L330) | `GMutant_StepPatternCursor` | both | the test is the wrong way round: a cursor below 5 goes back to 0, so it never reaches 5. |
 | [`game/enemies/g_mutant/g_mutant_hurt_and_glide_f1.c:117`](../src/game/enemies/g_mutant/g_mutant_hurt_and_glide_f1.c#L117) | `GMutant_StartFollowPattern` | File 1 | the test is the wrong way round: a step below 6 goes back to 0, so a pattern is not played through. |
 | [`game/enemies/g_mutant/g_mutant_hurt_and_glide_f2.c:197`](../src/game/enemies/g_mutant/g_mutant_hurt_and_glide_f2.c#L197) | `GMutant_StartFollowPattern` | File 2 | the test is the wrong way round: a step below 6 goes back to 0, so a pattern is not played through. |

@@ -49,6 +49,6 @@ ActorDStep jtbl_0071C610[5] = {
     Dog_WaitForSignalStepF2,
     (ActorDStep)Dog_WakeUpStep,
     (ActorDStep)Dog_WaitOutDelayStep,
-    func_005DDB90,
+    Dog_StepJumpBackIn,
     Dog_HiddenReturnStepF2,
 };

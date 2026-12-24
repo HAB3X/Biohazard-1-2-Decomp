@@ -39,7 +39,7 @@ void GammaHunter_GrabAttackOtherStep(Thing *o);
 #else
 
 /* Actions. */
-void func_0057E910(Thing *t);
+void GammaHunter_StartF2();
 
 /* Movement. */
 void GammaHunter_WalkRoute(Thing *t);

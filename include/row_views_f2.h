@@ -106,4 +106,45 @@ typedef struct {
     BonePlace *parts[1];
 } ModelPartsNext;
 
+typedef struct {
+    u8 kind;
+    u8 unk1[0x43];
+} WeaponRowKind;
+
+typedef struct {
+    u8 v;
+    u8 unk1[0x5F];
+} DoorByte;
+
+/* The matrices of the room's models. */
+typedef struct {
+    u8 unk0[0xB20];
+    Mat44 at[64];
+} RoomModelMats;
+
+/* A bank of flags: one a player when offline. */
+typedef struct {
+    u32 flags[16];
+} FlagBank;
+
+/* A key: how high at which frame. */
+typedef struct {
+    f32 y;
+    s32 frame;
+} SwayKey;
+
+/* A task that moves a model of the room by keys. */
+typedef struct {
+    u8 unk0[4];
+    u8 unk4;
+    u8 unk5;
+    u8 slot;            /* 0x06 */
+    u8 unk7;
+    u8 act[4];          /* 0x08 */
+    s16 timer0;         /* 0x0C */
+    s16 timer1;         /* 0x0E */
+    u8 unk10[0x20];
+    Mat44 mtx;          /* 0x30 */
+} SwayTask;
+
 #endif

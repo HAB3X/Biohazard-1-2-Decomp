@@ -29,7 +29,7 @@ void func_0055F9D0(DrawObjFull *o, void *table, s32 id);
 void func_00590380(DrawObjFull *o); /* File 2's InteractionJob_FinishForPlayer */
 #endif
 #ifdef VERSION_F2
-u8 func_00559050(DrawObjFull *o, s16 angle); /* File 2's side probe, with a fifth answer */
+u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 angle); /* File 2's side probe, with a fifth answer */
 #endif
 #ifdef VERSION_F2
 void func_00566DA0(void);

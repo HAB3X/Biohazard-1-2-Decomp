@@ -30,12 +30,12 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Zombie_StartWander(Thing *t);
 
 /* Character action phases. */
-s32 Char_DoZoneAction(ActorD *a, u8 b);
-void Char_SaveStart(ActorD *a);
-void Char_StartMotion(ActorD *a, s16 id, f32 x, f32 y);
-void Char_TouchZones(ActorD *a, u8 what, s32 kind);
+s32 Char_DoZoneAction(DrawObjFull *a, u8 b);
+void Char_SaveStart(DrawObjFull *a);
+void Char_StartMotion(DrawObjFull *a, s16 id, f32 x, f32 y);
+void Char_TouchZones(DrawObjFull *a, u8 what, s32 kind);
 void Actor_SetTrackRestartMarks(ActorD *a);
-void Char_SendUpdate(ActorD *a, s32 x);
+void Char_SendUpdate(DrawObjFull *a, u8 x);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 
 /* The action steps (enemy_action_dispatch_f2.c, player_zone_actions_f2.c, bone_tree_setup_f2.c). */
@@ -63,7 +63,7 @@ extern u8 D_00750F50[];
 void Prompt_DrawBox(s16 x, s16 y, s16 w, s16 h, u32 color);
 void PlayerFlag_Put(u32 id, s32 on, u8 player);
 void Job_Clear(Job *j);
-void func_005AAE20(u8 *p);
+void Sound_StartEffectTasks();
 
 /* The room hooks (scenario_room_tasks_f2.c, script_job_hooks_f2.c). */
 void set_room_offset_from_camera(void);

@@ -16,11 +16,6 @@ typedef struct {
     f32 to3;            /* 0x14 */
 } ComboTimes;
 
-typedef struct {
-    u8 kind;
-    u8 unk1[0x43];
-} WeaponRowKind;
-
 extern ComboTimes *D_007293F8[];    /* by weapon stance */
 extern WeaponFlags gWeapons[];
 extern s16 gRoomItemCount[][0x1E];

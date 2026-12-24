@@ -86,7 +86,7 @@ s32 func_00601D80(ActorD *a) {
             a->act[1] = 0x6E;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a);
+            Char_SaveStart((DrawObjFull *)a);
             return 1;
         }
         return 0;
@@ -102,7 +102,7 @@ s32 func_00601D80(ActorD *a) {
         a->act[1] = 0x6E;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart((DrawObjFull *)a);
         return 1;
     }
     return 0;

@@ -101,7 +101,7 @@ void Char_StartCollapseB(DrawObjFull *o) {
 void Task_StartRoomSoundA(void *task) {
     switch (gOptionsRoom[0]) {
     case 6:
-        func_005AAE20(D_0074ED10);
+        Sound_StartEffectTasks(D_0074ED10);
         break;
     }
     Task_Free(task);
@@ -113,7 +113,7 @@ void Task_StartRoomSoundA(void *task) {
 void Task_StartRoomSoundB(void *task) {
     switch (gOptionsRoom[0]) {
     case 0xE:
-        func_005AAE20(D_0074FF10);
+        Sound_StartEffectTasks(D_0074FF10);
         break;
     }
     Task_Free(task);

@@ -1,0 +1,47 @@
+/* FILE 2 ONLY | include > sound_with_effect_tasks_f2.h */
+#ifndef SOUND_WITH_EFFECT_TASKS_F2_H
+#define SOUND_WITH_EFFECT_TASKS_F2_H
+
+#include "common.h"
+
+/* A sound that waits for an effect: which one, and until when. */
+typedef struct {
+    u8 kind;
+    u8 a;
+    u8 b;
+    u8 c;
+    union {
+        f32 f;
+        u32 n;
+    } at;
+} SoundRow;
+
+/* A task that starts a sound with an effect. */
+typedef struct {
+    u8 active;
+    u8 unk1;
+    u8 type;
+    u8 kind;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6[5];
+    u8 unkB;
+    u8 unkC[8];
+    void (*update)();
+    void *draw;
+    u8 unk1C[0xC];
+    void *owner;
+    u8 unk2C[0x44];
+    f32 at;
+} SoundTask;
+
+void *Task_Alloc(s32 last);
+void Task_SoundWhenEffectDrops();
+void func_005AB190();
+void func_005AB380();
+void Task_SoundAtEffectStage();
+void func_005AB730();
+
+void Sound_StartEffectTasks(SoundRow *row);
+
+#endif

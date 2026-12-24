@@ -243,7 +243,6 @@ initialize_numeric_action27_contact = 0x00558350; // type:func guess
 f2_func_00558440 = 0x00558440; // type:func
 Actor_CountDownMoveDistance = 0x005586E0; // type:func
 play_d4_d5_two_motions = 0x00558BF0; // type:func
-func_00558440 = 0x00559240; // type:func
 Effect_SpawnRoom17Scrollers = 0x00559440; // type:func
 choose_step_3_or_4_by_chance_or_frames = 0x0055B8B0; // type:func
 f2_func_0055C520 = 0x0055C520; // type:func
@@ -273,7 +272,6 @@ bind_primary_whole_model_motion_with_frame_blend_flags_and_initial_root_delta = 
 Actor_AdvanceMainMotion = 0x0055F480; // type:func
 Actor_BlendTracks = 0x0055F600; // type:func
 Char_StartMotionOnTrack = 0x0055F640; // type:func guess
-initialize_actor_animation_channel_in_selected_node_bank_candidate = 0x0055F660; // type:func
 Actor_AdvanceTrackAndEvaluate = 0x0055F8F0; // type:func
 Char_LookUpMotionVariant = 0x0055FB30; // type:func
 Char_LookUpMotionVariantEntry = 0x0055FB40; // type:func
@@ -1847,7 +1845,6 @@ Char_StepScriptedMotion = 0x00652A60; // type:func
 // src: BEHAVIOUR Finishes a head-look request: when the flag at 0xB3C bit 2 is set it clears it and re-runs Char_UpdateHeadLook (blind reading round 4)
 Char_UpdateHeadAim = 0x00652B70; // type:func
 func_0064A670 = 0x00652CB0; // type:func
-func_0064A6F0 = 0x00652D30; // type:func
 // src: BEHAVIOUR claims a free face-motion slot and binds its target and five tracks
 Char_BindFaceMotionSlot = 0x00652FC0; // type:func
 advance_face_motion_weights_and_apply_node_matrices_candidate = 0x00653100; // type:func
@@ -2894,7 +2891,6 @@ load_item_message_files = 0x006BB0F0; // type:func
 // src: BEHAVIOUR zeroes the text window state D_007209B0, clears the two pointers and calls the window-ended hook
 clear_text_window = 0x006BB2D0; // type:func
 set_window_text_jp = 0x006BB400; // type:func
-func_006ABD70 = 0x006BB550; // type:func
 draw_message_subtitle = 0x006BB7E0; // type:func guess
 // src: BEHAVIOUR clears the menu state gMenu and points gUiScreen and gMapDefinition at their areas; callers are game setup and message data
 init_in_game_menu = 0x006BBAC0; // type:func

@@ -8,32 +8,6 @@
 #include "row_views_f2.h"
 #include "effect.h"
 
-/* The matrices of the room's models. */
-typedef struct {
-    u8 unk0[0xB20];
-    Mat44 at[64];
-} RoomModelMats;
-
-/* A key: how high at which frame. */
-typedef struct {
-    f32 y;
-    s32 frame;
-} SwayKey;
-
-/* A task that moves a model of the room by keys. */
-typedef struct {
-    u8 unk0[4];
-    u8 unk4;
-    u8 unk5;
-    u8 slot;            /* 0x06 */
-    u8 unk7;
-    u8 act[4];          /* 0x08 */
-    s16 timer0;         /* 0x0C */
-    s16 timer1;         /* 0x0E */
-    u8 unk10[0x20];
-    Mat44 mtx;          /* 0x30 */
-} SwayTask;
-
 /* The model of a thing of the room. */
 typedef struct {
     u8 unk0;

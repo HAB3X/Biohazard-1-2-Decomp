@@ -211,6 +211,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Shot_DrawAll` | Draws each active, visible shot |
 | `Char_StepComputerRun` | Runs a computer-run character each frame: starts its down action when its health is 0, takes any pending hit, then runs its current action or, while it is ... |
 | `Npc_StepWay` | Runs the movement step of a character's current way of moving: standing, walking to a point and the other ways, one function for each |
+| `Npc_WayStand` | Way 0 (standing about): after two frames, a character not busy with something (actions 3-5, 7) goes back to standing |
 | `Char_TurnToward` | Turns the character toward its walking goal (kind 2 turns away from it), eased, by at most 1024 angle units a frame |
 | `Npc_WayWalkTo` | Way 1: walks to the goal (Char_GetStepToward picks the step: 3 when facing it, 1 or 2 turning, 21 turning round), then stands once within 20 units |
 | `Char_GetStepToward` | The step that turns the character toward `to`: 3 already facing it (within tol), 1 turning left (0xA000 and over), 2 right (under 0x6000), 0x15 turning round |
@@ -231,7 +232,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Coll_FindNearestTriHit` | Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind |
 | `Char_StepDirectionalPose` | Evaluates all four directional pose track combinations and blends primary and secondary nodes |
 
-Drafts that do not match the game yet: `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
+Drafts that do not match the game yet: `Char_GetStrideFrame`, `Zone_Trigger`.
 
 ### [collision_proxies_f2.c](collision_proxies_f2.c)
 

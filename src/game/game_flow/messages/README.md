@@ -80,6 +80,15 @@ Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 | `Msg_ClaimActorSlot` | Takes the first free one of the message's 16 things: sets its type to 10 and marks it taken |
 | `Msg_ReadEventFile` | Reads a message's dm event file p: the room it plays in, then each table, as a count and the entries, pointing the message's table pointers at them |
 
+### [message_pictures_and_loading_f2.c](message_pictures_and_loading_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Msg_LoadCharacterPictures` | Loads the pictures a character needs for a message: its own ones once for a scene, and those of the scenario each time |
+| `LoadingText_Show` | Shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other |
+
 ### [message_play.c](message_play.c)
 
 | Function | What it does |

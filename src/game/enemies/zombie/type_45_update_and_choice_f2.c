@@ -82,7 +82,7 @@ void Enemy45_ChooseNextStep(ActorF2 *o) {
         Enemy45_SetStep(o, 1, 0);
         return;
     }
-    if ((who->unkBB8 & 0x800) && o->unkBEC <= 150.0f) {
+    if ((who->unkBB8 & 0x800) && o->targetDist <= 150.0f) {
         off.x = 0.0f;
         off.y = 110.0f;
         off.z = 120.0f;
@@ -92,7 +92,7 @@ void Enemy45_ChooseNextStep(ActorF2 *o) {
             return;
         }
     }
-    if (func_005E9800(o) == 0) {
+    if (Enemy45_TryAttack(o) == 0) {
         o->act[0] = ZOMBIE_ACT_MOVE;
         if ((o->unkBFC == 1 && o->unkBFD == 2) || o->unkBFD == 0) {
             o->act[1] = 3;

@@ -30,7 +30,7 @@ void Enemy12_Update(ActorF2 *o) {
     o->enemyFlags &= ~0x2100;
     target = o->target;
     if (target != NULL) {
-        o->unkBEC = Enemy_MeasureTargetDistance(o, target);
+        o->targetDist = Enemy_MeasureTargetDistance(o, target);
         o->unkBF4 = Enemy_GetTargetAngle(o, target);
     }
     if ((u8)o->hitPending != 0) {
@@ -66,7 +66,7 @@ void Enemy35_Update(ActorF2 *o) {
     o->enemyFlags &= ~0x2100;
     target = o->target;
     if (target != NULL) {
-        o->unkBEC = Enemy_MeasureTargetDistance(o, target);
+        o->targetDist = Enemy_MeasureTargetDistance(o, target);
         o->unkBF4 = Enemy_GetTargetAngle(o, target);
     }
     Enemy_DecayKnockDown(o);
@@ -574,7 +574,7 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
             return;
         }
         if (track != 0) {
-            if (target == NULL || !(o->enemyFlags & 0x800) || !(o->unkBEC < 2000.0f) || o->unkBF4 >= 0x6000 ||
+            if (target == NULL || !(o->enemyFlags & 0x800) || !(o->targetDist < 2000.0f) || o->unkBF4 >= 0x6000 ||
                 o->unkBF4 < -0x5FFF) {
                 head->headTurnOn = 0;
                 on = 0;

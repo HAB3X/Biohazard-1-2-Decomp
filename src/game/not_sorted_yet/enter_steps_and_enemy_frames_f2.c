@@ -294,7 +294,7 @@ void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode) {
     TaskArgs *task;
 
     *(u8 *)0x3B31F7 = 1;
-    task = create_callback_task(NULL, func_005AAB90);
+    task = create_callback_task(NULL, Task_ShakeCameraByKeys);
     if (task != NULL) {
         task->unk4 = b;
         task->unk10 = a;

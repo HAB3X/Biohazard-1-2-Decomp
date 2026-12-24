@@ -8,9 +8,10 @@
 #include "enums/actor_type.h"
 #include "enemy_target_checks_f2.h"
 
-/* Whether an enemy sees a player, NPC or enemy that is within the distance and may be attacked.
+/* Whether an enemy sees a player, NPC or enemy that is within the distance and may be attacked. Its callers pass a
+   fourth value that it does not use.
    File 2 only. */
-s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, f32 far, u32 view) {
+s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, u32 view, s32 unused, f32 far) {
     f32 d;
     f32 dx;
     f32 dz;

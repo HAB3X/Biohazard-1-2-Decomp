@@ -33,7 +33,7 @@ void func_1AF000(s32 type, void *msg, s32 a, s32 b);
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest);
 #ifdef VERSION_F2
 /* File 2's own room counter decrease (it is longer than File 1's). */
-void func_00543A60(u8 room, u8 slot, s32 amount);
+void Door_TakeDamage(u8 room, u8 slot, s32 amount);
 #endif
 typedef struct {
     u8 used;

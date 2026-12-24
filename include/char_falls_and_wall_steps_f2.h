@@ -41,7 +41,7 @@ void Char_SaveStart();
 void Char_SendUpdate();
 void or_primary_motion_track_flags_82();
 void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m);
-u8 func_00559050(DrawObjFull *o, s16 turn);
+u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 turn);
 s32 Char_LookUpMotionVariantEntry();
 s16 Geom_HeadingTo();
 s32 Char_IsBusyForItem(DrawObjFull *o, u8 what);

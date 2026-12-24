@@ -25,7 +25,7 @@ void Char_UnpackMotionRef(DrawObjFull *o, MotInfoCopy *info, MotRefCopy *m);
 void *Char_GetMotionSet(DrawObjFull *o, s8 set);
 
 #ifdef VERSION_F2
-void func_005A5000(DrawObjFull *o, void *ref, s32 a, f32 b, f32 c);
+void func_005A5000(DrawObjFull *o, MotRef *ref, s32 a, f32 b, f32 c);
 #endif
 
 /* Applies motion ref1 on the primary channel, unpacks ref2 across the secondary channels, and blends both by w.
@@ -47,8 +47,8 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
     Char_UnpackMotionRef(o, &info, ref2);
     set = Char_GetMotionSet(o, info.set);
     if (set != NULL) {
-        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame1, 1, 1);
-        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame0, 0, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.frame1, 1, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.frame0, 0, 1);
         o->unk1F8 = w;
         inv = 1.0f - w;
         o->unk218 = w;

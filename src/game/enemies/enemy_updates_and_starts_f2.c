@@ -21,7 +21,7 @@ void Crow_UpdateF2(ActorF2 *o) {
     }
     Enemy_UpdateTargetRelation(o, o->target);
     Enemy_DecayKnockDown(o);
-    if ((u8)o->hitPending != 0 && func_005B9C70(o) != 0) {
+    if ((u8)o->hitPending != 0 && Crow_TakeHitF2(o) != 0) {
         Crow_StartStepTimersF2(o);
         Enemy_SendChangedMessage(o, 2);
     }
@@ -61,7 +61,7 @@ void Enemy49_Update(ActorF2 *o) {
     }
     Enemy_UpdateTargetRelation(o, o->target);
     Enemy_DecayKnockDown(o);
-    if ((u8)o->hitPending != 0 && func_006F71B0(o) != 0) {
+    if ((u8)o->hitPending != 0 && Enemy49_TakeHit(o) != 0) {
         Enemy_InitStepTimer(o);
         Enemy_SendChangedMessage(o, 2);
     }

@@ -136,7 +136,7 @@ void Char_StepTurnAlongWall(DrawObjFull *o) {
         break;
     case 2:
         Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f);
-        switch (func_00559050(o, o->act[1] == 0x82 ? 0xC000 : 0x4000)) {
+        switch (Char_FindSideOfRoomModel(o, o->act[1] == 0x82 ? 0xC000 : 0x4000)) {
         case 0:
             break;
         case 4:

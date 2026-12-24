@@ -23,7 +23,7 @@ void Enemy45_WalkRoute(ActorD *a);
 void Enemy45_StandAndWatch(ActorD *a);
 void Enemy45_WalkAfterTarget(ActorD *a);
 void Enemy45_HurryAfterTarget(ActorD *a);
-void func_005E57A0(Thing *t);
+void Enemy45_StepWalkToDoor();
 void Enemy45_StepGoToTargetNode();
 void Enemy45_WalkAfterTargetBriefly(ActorD *a);
 void glide_actor_to_stored_point(ActorD *a);
@@ -68,7 +68,7 @@ void Zombie_AppearAndRoute(Thing *t);
 /* Door sequence while down. */
 void advance_substep_and_start_tracks(ActorD *a);
 void Enemy45_TurnToDoor(Thing *t);
-void func_005E78B0(ActorD *a);
+void Enemy45_StepAtDoor();
 void Enemy45_OpenDoorStart(Thing *t);
 void Zombie_DownedWait(ActorD *a);
 void Enemy45_DoorWaitStart(Thing *t);

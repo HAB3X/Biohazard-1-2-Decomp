@@ -19,8 +19,8 @@
    Both fields are unknown (unknowns.tsv).
    File 2 only. */
 s32 handle_zone_action_phase(ActorD *a) {
-    if (Char_DoZoneAction(a, 0) != 0) {
-        Char_SendUpdate(a, 3);
+    if (Char_DoZoneAction((DrawObjFull *)a, 0) != 0) {
+        Char_SendUpdate((DrawObjFull *)a, 3);
         return 1;
     }
     if (a->unkBB4 != 0) {
@@ -28,7 +28,7 @@ s32 handle_zone_action_phase(ActorD *a) {
             return 0;
         }
         a->unkC92 = a->unkC8F;
-        Char_TouchZones(a, 1, 6);
+        Char_TouchZones((DrawObjFull *)a, 1, 6);
         a->act[2] = 1;
         return 1;
     }
@@ -39,14 +39,14 @@ s32 handle_zone_action_phase(ActorD *a) {
         a->act[1] = 0;
         a->act[2] = 1;
         a->act[3] = 0;
-        Char_SaveStart(a);
-        Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
+        Char_SaveStart((DrawObjFull *)a);
+        Char_StartMotion((DrawObjFull *)a, 0x2050, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(a);
         return 1;
     }
     if (a->unkF88 & 0x20) {
         a->unkC92 = a->unkC8F;
-        Char_TouchZones(a, 1, 6);
+        Char_TouchZones((DrawObjFull *)a, 1, 6);
         a->act[2] = 1;
     }
     return 0;

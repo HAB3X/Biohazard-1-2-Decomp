@@ -87,7 +87,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
     s16 turn;
 
     if (!(u8)Caterpillar_WaitIfNotRoomOwner(t) &&
-        func_00611900((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
+        Enemy_GetSideInView((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
         Caterpillar_ChooseMoveFromTable2((ActorF2 *)t)) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         return;

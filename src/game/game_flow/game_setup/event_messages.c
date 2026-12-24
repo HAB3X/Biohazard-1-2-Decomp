@@ -49,7 +49,7 @@ extern u8 *gMsgData;          /* the loaded messages' data */
 extern s32 D_0023BD60;
 extern s32 D_0023BD64;
 extern s32 D_0023BD70;
-void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
+void LoadingText_Show(u8 a, u8 b, s32 c, s32 d);
 void Msg_ShowNext(s16 unused);
 void flMemcpy(void *dst, const void *src, s32 n);
 s32 MsgFile_GetTables(u8 *file, MsgFile *out);
@@ -155,7 +155,7 @@ void Msg_ShowNext(s16 unused) {
         clear_text_window();
     } else {
         Ingame_StartDrawing();
-        func_006ABD70(gMsgWork.a, gMsgWork.b, 0, 0);
+        LoadingText_Show(gMsgWork.a, gMsgWork.b, 0, 0);
     }
 }
 

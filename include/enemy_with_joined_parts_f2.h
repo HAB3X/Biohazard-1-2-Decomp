@@ -34,7 +34,7 @@ s32 func_0070FA20();
 void func_0070DA60();
 s32 Enemy_TakeCachedTarget();
 void func_0070DE40();
-s32 func_00710070();
+/* match: Enemy44_GetTurnTo has no prototype here, as its caller saw it */
 s16 S16_ClampAbs(s16 v, s16 lim);
 
 void Enemy44_Update(ActorF2 *o);

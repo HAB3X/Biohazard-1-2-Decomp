@@ -198,7 +198,7 @@ s32 Char_CheckStruggleFree(DrawObjFull *o) {
             }
             if ((s8)Player_ReduceMashCount(o) <= 0) {
                 start_step(o, 1, 0xD6);
-                if (func_00559050(o, 0) == 4) {
+                if (Char_FindSideOfRoomModel(o, 0) == 4) {
                     o->act[3] = 1;
                 } else {
                     o->act[3] = 0;

@@ -125,6 +125,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_ChooseNextStep` | Chooses the next step: without a target that interests it, an idle one; after an attack at close range a short move; else by distance, with a turn put before ... |
 | `Dog_MoveByMotionStep` | Moves the dog by its motion's step, turned by its heading and scaled by its size; while it leaps it keeps to the height of the floor |
 
+### [dog_choose_and_return_f2.c](dog_choose_and_return_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EnemySet_SetStepAndTell` | Sets how the enemy's set stands, here and for the others |
+| `Dog_ChooseAction` | Chooses its next action by how far its target is and how it stands to it: a bite, a leap, a run, or a walk round one who is out of the game |
+| `Dog_StepJumpBackIn` | Comes back with full health: jumps in, falls to the floor and goes on with its step 4 |
+
 ### [dog_fade_away_f2.c](dog_fade_away_f2.c)
 
 **File 2 only.**

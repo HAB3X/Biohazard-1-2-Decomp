@@ -140,7 +140,7 @@ void Zombie_ChaseSetOff(ActorF2 *a) {
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
     if (f2_func_00687AD0(a) == 0) {
         limit = (u32)a->unkCA8 >> 1;
-        if (a->unkBF4 >= -limit && a->unkBF4 <= limit && a->unkBEC < 100.0f) {
+        if (a->unkBF4 >= -limit && a->unkBF4 <= limit && a->targetDist < 100.0f) {
             Enemy_EndAction(a);
             return;
         }
@@ -170,7 +170,7 @@ void Zombie_ChaseLoop(ActorF2 *a) {
     Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
     if (f2_func_00687AD0(a) == 0) {
         limit = (u32)a->unkCA8 >> 1;
-        if (a->unkBF4 >= -limit && a->unkBF4 <= limit && a->unkBEC < 100.0f) {
+        if (a->unkBF4 >= -limit && a->unkBF4 <= limit && a->targetDist < 100.0f) {
             Enemy_EndAction(a);
             return;
         }
@@ -273,7 +273,7 @@ void Zombie_ChaseAroundWalk(ActorF2 *a) {
             dist = 51.0f;
         }
         limit = (u32)a->unkCA8 >> 1;
-        if ((a->unkBF4 >= -limit && a->unkBF4 <= limit && a->unkBEC < 100.0f) || a->timer1 <= 0 || dist <= 50.0f) {
+        if ((a->unkBF4 >= -limit && a->unkBF4 <= limit && a->targetDist < 100.0f) || a->timer1 <= 0 || dist <= 50.0f) {
             a->act[2]++;
         } else if (!(a->enemyFlags & 0x800)) {
             a->act[2]++;

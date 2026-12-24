@@ -71,7 +71,6 @@ static inline s32 RelocKey(ActorD *a) {
    off */
 #ifdef NON_MATCHING
 #endif
-/* delay slots: the original leaves the chance constants out of the bc1t delay slots; 54 words off */
 
 /* The motion fields of an actor using an item: the event frame and the track flags. */
 
@@ -277,7 +276,21 @@ void Scissortail_RecoilThenRecover(DrawObjFull *o) {
     }
 }
 /* delay slots: the original leaves the chance constants out of the bc1t delay slots; 54 words off */
-#ifdef NON_MATCHING
+
+/* The chance in per cent, by how much health is left: 4, 8, 20 or 80.
+   File 2 only. */
+static inline u16 Health_GetReactChance(f32 ratio) {
+    if (ratio >= D_249238) {
+        return 4;
+    }
+    if (ratio >= D_2492C8) {
+        return 8;
+    }
+    if (ratio >= D_2491B0) {
+        return 20;
+    }
+    return 80;
+}
 
 /* Rolls a chance from the actor's health fraction (4, 8, 20 or 80 per cent); on success the actor starts action 1 step
    9 or 4 (and phase 2 in two states), otherwise it picks a response to its target.
@@ -289,25 +302,13 @@ void Scissortail_ReactToHit(ActorD *a) {
 
     if ((a->unkC56 & 1) && a->unkBB8.byte[3] == 0) {
         ratio = (f32)a->hp / (f32)a->maxHp;
-        if (!(ratio < D_249238)) {
-            chance = 4;
-        } else if (!(ratio < D_2492C8)) {
-            chance = 8;
-        } else {
-            chance = 0x50;
-            if (!(ratio < D_2491B0)) {
-                chance = 0x14;
-            }
-        }
+        chance = Health_GetReactChance(ratio);
         if (random_number(1) % 100 < chance) {
             owner = *(u8 *)0x4912BD;
             if (owner == get_first_room_owner(a->room)) {
                 Scissortail_SetAction((Enemy *)a, 1, 9);
-                switch (a->motion) {
-                case 0x1F:
-                case 0x1E:
+                if (a->motion == 0x1E || a->motion == 0x1F) {
                     a->act[2] = 2;
-                    break;
                 }
             } else {
                 Scissortail_SetAction((Enemy *)a, 1, 4);
@@ -317,7 +318,6 @@ void Scissortail_ReactToHit(ActorD *a) {
     }
     Scissortail_ReactToTarget((Enemy *)a);
 }
-#endif
 
 /* Traces a segment of the preset length sideways from the actor (to the left or right of `yaw` by a quarter turn); when
    it hits something, turns the actor (action 1 step 3, or

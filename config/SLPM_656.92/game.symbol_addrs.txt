@@ -2958,3 +2958,85 @@ RoomModel_UpdatePushed = 0x00689F20; // type:func
 RoomModel_StepPushed = 0x0068A170; // type:func
 // src: BEHAVIOUR moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a sound at both ends
 ModelTask_MoveByKeys = 0x006E59F0; // type:func
+// src: BEHAVIOUR jumps ahead: its step is as long as its motion needs to cover `timer1` units, then it lands and picks its next action
+Enemy18_StepJump = 0x00654D70; // type:func
+// src: BEHAVIOUR enemy18_StepJump at a character: with a sound, and it grabs whom it touches on the way
+Enemy18_StepJumpAtTarget = 0x00656530; // type:func
+// src: BEHAVIOUR jumps down to the floor below, towards the character it goes for, and goes on with its step 4 there
+Enemy18_StepJumpDown = 0x006571B0; // type:func
+// src: BEHAVIOUR picks an attack by how far its target is, how it stands and how hurt it is, and starts it when it notices the target
+Enemy45_TryAttack = 0x005E9800; // type:func
+// src: BEHAVIOUR is at a door: looks what the door ahead asks for and in which state its switch is, and goes to the step that fits; without one it moves on to its spot
+Enemy45_StepAtDoor = 0x005E78B0; // type:func
+// src: BEHAVIOUR walks to the next door of its route, by a nav point when something is in the way, and opens it when it is there
+Enemy45_StepWalkToDoor = 0x005E57A0; // type:func
+// src: BEHAVIOUR eases the head round to the angles in `ang`, a quarter of the way at a time and never past 67 degrees, and turns its bone
+Zombie_EaseHeadLook = 0x005E9D30; // type:func
+// src: BEHAVIOUR takes a hit: who did it, its effect and the damage; goes to its death or a hurt step, or is only pushed when it is hurt already
+Crow_TakeHitF2 = 0x005B9C70; // type:func
+// src: BEHAVIOUR crow_TakeHitF2 of enemy type 49
+Enemy49_TakeHit = 0x006F71B0; // type:func
+// src: BEHAVIOUR chooses its next action by how far its target is, whether that one stands ahead of it, and whether it is on the wall
+Scissortail_ChooseAction = 0x0062DDA0; // type:func
+// src: BEHAVIOUR leans its body with the floor in one scenario: by the angle to the floor a little ahead of it
+Scissortail_LeanWithFloor = 0x0062FFD0; // type:func
+// src: BEHAVIOUR holds its target: bites it four times and lets go, or stops when the target gets free or is held no more
+Enemy35_StepGrab = 0x00579D40; // type:func
+// src: BEHAVIOUR waits out of sight; once its set is let out it comes out four seconds later, at the point nearest to it or at a random one
+Enemy32_StepWaitHidden = 0x005D80E0; // type:func
+// src: BEHAVIOUR waits until a player or a partner is in view, then goes to action 2; a player with item 13 hears it, more often the nearer it is
+Enemy_WaitForCharacterInView = 0x0055B390; // type:func
+// src: BEHAVIOUR on which side of it a character is, as seen from one of its bones: 0 when that one is out of the game, too far, out of the angle or hidden
+Enemy_GetSideInView = 0x00611900; // type:func
+// src: BEHAVIOUR chooses its next action by how far its target is and how it stands to it: a bite, a leap, a run, or a walk round one who is out of the game
+Dog_ChooseAction = 0x005DE0C0; // type:func
+// src: BEHAVIOUR comes back with full health: jumps in, falls to the floor and goes on with its step 4
+Dog_StepJumpBackIn = 0x005DDB90; // type:func
+// src: BEHAVIOUR sets up a gamma hunter: its shapes, its marks, and its first step, or its death when its set was dead
+GammaHunter_StartF2 = 0x0057E910; // type:func
+// src: BEHAVIOUR picks the nav node Thanatos goes to in rooms 4, 0x50 and 0x56, by the floor it is on, once its wait is over
+Thanatos_PickRoomNode = 0x006D54B0; // type:func
+// src: BEHAVIOUR how far o has to turn to look at another: the turn it has noted when there is no other
+Enemy44_GetTurnTo = 0x00710070; // type:func
+// src: BEHAVIOUR step 0x90: is swept off by who hit it: falls into the water where there is some, else takes a hit; then gets up
+Char_StepSweptOff = 0x0059F420; // type:func
+// src: BEHAVIOUR motion kind 8: lets go of the thing of the room it pushed, and stands
+Char_StepLetGoOfRoomModel = 0x0060A960; // type:func
+// src: BEHAVIOUR motion kind 8: holds a thing of the room, turned to one of its four sides, while the thing is still there
+Char_StepHoldRoomModel = 0x0060B070; // type:func
+// src: BEHAVIOUR motion kinds 0x38 and 0xA: goes to a door's spot and strikes the door, which then throws it back
+Char_StepHitByOwnDoor = 0x0060EAF0; // type:func
+// src: BEHAVIOUR step 0x6C: puts its weapon away and goes behind a door to hide, for 1 to 10 seconds
+Char_StepGoIntoHiding = 0x00605590; // type:func
+// src: BEHAVIOUR motion kind 0xB: climbs off a thing of the room, with another motion for a high one, and gives its place on it free
+Char_StepClimbOffRoomModel = 0x00648D30; // type:func
+// src: BEHAVIOUR starts a motion by the kind of weapon and the condition: the first of two (`how` 0), the second (1), or none (2)
+Char_StartWeaponKindMotion = 0x005A7CF0; // type:func
+// src: BEHAVIOUR moves the character back from what stands within 200 units ahead: 41 units away from it, or 141 from a thing of the room
+Char_KeepOffWallAhead = 0x00559240; // type:func
+// src: BEHAVIOUR which side of a thing of the room is within 200 units ahead, 10 units to one side: 1 to 4, or 0 when there is none
+Char_FindSideOfRoomModel = 0x00559050; // type:func
+// src: BEHAVIOUR starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over, and its first pose
+Actor_StartTrackOfBank = 0x0055F660; // type:func
+// src: BEHAVIOUR asks the player; for a yes sets a flag, shows a camera for a second and another for two
+Job_AskThenShowTwoCameras = 0x00712790; // type:func
+// src: BEHAVIOUR keeps the player where it is for a second with a camera of the room on, and a prompt until its flag is set
+Job_HoldPlayerWithCamera = 0x006E1230; // type:func
+// src: BEHAVIOUR moves a model of the room up and down by a table of keys, with a sound at both ends, and sets a flag of the player
+ModelTask_MoveByKeysThenFlag = 0x00715760; // type:func
+// src: BEHAVIOUR turns a model of the room by a table of keys, with a sound as it starts
+ModelTask_TurnByKeys = 0x006E5780; // type:func
+// src: BEHAVIOUR takes damage off a door, or off one of the other things that can break: a door that is through opens, with its effect, when it is in the room that is shown
+Door_TakeDamage = 0x00543A60; // type:func
+// src: BEHAVIOUR whether a zone has a point in it for this character: each kind of zone has a test of its own, such as whom it is for, whether its door is closed, or what is held
+Zone_ContainsCharacter = 0x005AE690; // type:func
+// src: BEHAVIOUR starts a task for each row of a table: a sound at a stage of an effect, or when it drops
+Sound_StartEffectTasks = 0x005AAE20; // type:func
+// src: BEHAVIOUR moves the camera and what it looks at up and down by a table of keys, for so many frames or until the table's end
+Task_ShakeCameraByKeys = 0x005AAB90; // type:func
+// src: BEHAVIOUR makes an enemy grow in all three directions by three tables of keys while its motion 0x104 runs, and turns it red as it grows
+Task_SwellActorByKeys = 0x0054D2E0; // type:func
+// src: BEHAVIOUR loads the pictures a character needs for a message: its own ones once for a scene, and those of the scenario each time
+Msg_LoadCharacterPictures = 0x00652D30; // type:func
+// src: BEHAVIOUR shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other
+LoadingText_Show = 0x006BB550; // type:func

@@ -249,6 +249,15 @@ Drafts that do not match the game yet: `Grid_GetPushStatus`.
 
 **File 1 only.**
 
+### [room_model_keys_f2.c](room_model_keys_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ModelTask_MoveByKeysThenFlag` | Moves a model of the room up and down by a table of keys, with a sound at both ends, and sets a flag of the player |
+| `ModelTask_TurnByKeys` | Turns a model of the room by a table of keys, with a sound as it starts |
+
 ### [room_model_push_and_sway_f2.c](room_model_push_and_sway_f2.c)
 
 **File 2 only.**

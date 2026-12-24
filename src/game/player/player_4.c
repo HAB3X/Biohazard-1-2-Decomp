@@ -627,7 +627,7 @@ void decrement_remote_claim_timers(void) {
 }
 
 #ifdef VERSION_F2
-#define RoomCounter_Decrease func_00543A60
+#define RoomCounter_Decrease Door_TakeDamage
 #endif
 
 /* Once a frame: for each switch whose value (D_00470090) reached 1, lowers that room counter and, when the switch bit

@@ -14,7 +14,7 @@ void Sound_PlayFootstep(s32 frame, Thing *t, s32 kind, f32 speed);
 extern Npc *gNpcList;
 extern s16 D_23AAE0[4];
 extern DropKey *D_0023AB08;
-void func_00715760(void);
+void ModelTask_MoveByKeysThenFlag();
 extern Vec3 D_006DA790;
 
 #endif

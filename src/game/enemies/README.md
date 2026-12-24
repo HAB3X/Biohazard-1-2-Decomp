@@ -17,9 +17,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 146 |
 | [crow/](crow) | Crow (type 5) | 83 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
-| [dog/](dog) | Cerberus, the zombie dog (type 2) | 95 |
+| [dog/](dog) | Cerberus, the zombie dog (type 2) | 98 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 58 |
+| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 61 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 89 |
@@ -34,11 +34,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 47 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 56 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 58 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 59 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 635 |
+| [zombie/](zombie) | Zombie (type 1) | 640 |
 
 ## Files here
 
@@ -209,6 +209,23 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy41_StepComeThroughDoor` | Comes in through the door its set names, or through one it breaks first, then goes on |
 | `Enemy13_Start` | Sets up enemy type 13: its shapes and marks, and its first step, or its death when its set was already dead |
 
+### [enemy_hits_grabs_and_waits_f2.c](enemy_hits_grabs_and_waits_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EnemySet_SetStepAndTell` | Sets how the enemy's set stands, here and for the others |
+| `Angle_FromRadians` | An angle in radians as one of 65,536 parts of a turn |
+| `Crow_TakeHitF2` | Takes a hit: who did it, its effect and the damage; goes to its death or a hurt step, or is only pushed when it is hurt already |
+| `Enemy49_TakeHit` | Crow_TakeHitF2 of enemy type 49 |
+| `Scissortail_ChooseAction` | Chooses its next action by how far its target is, whether that one stands ahead of it, and whether it is on the wall |
+| `Scissortail_LeanWithFloor` | Leans its body with the floor in one scenario: by the angle to the floor a little ahead of it |
+| `Enemy35_StepGrab` | Holds its target: bites it four times and lets go, or stops when the target gets free or is held no more |
+| `Enemy32_StepWaitHidden` | Waits out of sight; once its set is let out it comes out four seconds later, at the point nearest to it or at a random one |
+| `Enemy_WaitForCharacterInView` | Waits until a player or a partner is in view, then goes to action 2; a player with item 13 hears it, more often the nearer it is |
+| `Enemy_GetSideInView` | On which side of it a character is, as seen from one of its bones: 0 when that one is out of the game, too far, out of the angle or hidden |
+
 ### [enemy_lunge_and_come_back_f2.c](enemy_lunge_and_come_back_f2.c)
 
 **File 2 only.**
@@ -277,6 +294,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy18_FallAndLand` | Falls once its motion reaches the end of the jump, and stops at the floor |
 
+### [enemy_type_18_jumps_f2.c](enemy_type_18_jumps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy18_StepJump` | Jumps ahead: its step is as long as its motion needs to cover `timer1` units, then it lands and picks its next action |
+| `Enemy18_StepJumpAtTarget` | Enemy18_StepJump at a character: with a sound, and it grabs whom it touches on the way |
+| `Enemy18_StepJumpDown` | Jumps down to the floor below, towards the character it goes for, and goes on with its step 4 there |
+
 ### [enemy_type_18_moves_f2.c](enemy_type_18_moves_f2.c)
 
 **File 2 only.**
@@ -315,6 +342,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy44_StepWalkToSpot` | Walks to its spot for at most 30 seconds, until it is within 200 units or out of health, then plays its last motion there and ends the step |
 | `Enemy44_StepTurnToPlayer` | Watches the player its message names: more than 135 degrees off, it starts to turn round, and while it turns it follows the player |
 | `Enemy44_StartTrackMotion` | Starts a motion on one of its tracks, with a blend that fits what it does now, or lets the track run on when it plays that motion already |
+| `Enemy44_GetTurnTo` | How far o has to turn to look at another: the turn it has noted when there is no other |
 
 ### [enemy_type_44_steps_f2.c](enemy_type_44_steps_f2.c)
 

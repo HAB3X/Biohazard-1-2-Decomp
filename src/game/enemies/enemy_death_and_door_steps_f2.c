@@ -303,15 +303,15 @@ void Enemy_StepWalkNavToDoor(ActorF2 *o) {
     } else {
         D_0024B2E4 = o->unkC60[0] - o->pos[0];
         D_0024B2E0 = o->unkC60[2] - o->pos[2];
-        o->unkBEC = Math_SafeSqrt(D_0024B2E4 * D_0024B2E4 + D_0024B2E0 * D_0024B2E0);
+        o->targetDist = Math_SafeSqrt(D_0024B2E4 * D_0024B2E4 + D_0024B2E0 * D_0024B2E0);
         if (o->unkD6E != 0) {
             if (--o->timer1 <= 0) {
-                o->unkBEC = 0.0f;
+                o->targetDist = 0.0f;
             }
         } else {
-            o->unkBEC = 0.0f;
+            o->targetDist = 0.0f;
         }
-        if (o->unkBEC <= 40.0f) {
+        if (o->targetDist <= 40.0f) {
             o->unkCB6 = o->unkCB7;
             o->unkCB7 = Nav_NextPoint(o->unkC60, o->unkD20, o->pos);
             o->timer1 = 600 / gFrameStep;

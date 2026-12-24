@@ -227,7 +227,7 @@ void Thanatos_StepStand(ActorF2 *o) {
             case 2:
             case 3:
                 o->unkD68 = 300 / gFrameStep;
-                if (func_006D54B0(o) != 0) {
+                if (Thanatos_PickRoomNode(o) != 0) {
                     o->act[0] = 1;
                     o->act[1] = 4;
                     o->act[2] = 0xFF;

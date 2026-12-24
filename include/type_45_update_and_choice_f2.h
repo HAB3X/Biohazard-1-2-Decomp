@@ -20,7 +20,7 @@ extern EnemyRowByte D_0071A052[];
 s32 Enemy_IsRunByThisMachine();
 void Enemy45_SetStep();
 void Enemy45_SetStepTimers();
-s32 func_005E9800();
+s32 Enemy45_TryAttack();
 void request_spatial_actor_sound_bank12();
 void Vec3_Add();
 void Enemy45_GoOnWithMotion();

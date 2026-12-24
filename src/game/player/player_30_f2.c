@@ -503,7 +503,7 @@ void Enemy_PickAttackStep(ActorD *a) {
         Actor_SetAction(a, 1, 7);
         return;
     }
-    if (a->unkBEC < 600.0f) {
+    if (a->targetDist < 600.0f) {
         steps = D_249ADC;
         Actor_SetAction(a, 1, steps.v[random_number(1) & 1]);
     } else {
@@ -799,8 +799,9 @@ void reroll_actor_step(ActorD *a) {
 }
 
 /* Picks the actor's next action from the interaction response code for its target: code 1 gives action 1 step 6 or 7 by
-   chance; code 3 runs func_0062DDA0 when the target can be hit and a roll succeeds, else action 1 step 5 (close) or 4;
-   code 4 always runs func_0062DDA0; anything else gives action 1 step 4. Returns the code, or 0 without a target.
+   chance; code 3 runs Scissortail_ChooseAction when the target can be hit and a roll succeeds, else action 1 step 5
+   (close) or 4; code 4 always runs Scissortail_ChooseAction; anything else gives action 1 step 4. Returns the code, or
+   0 without a target.
    File 2 only. */
 s32 choose_response_action(ActorD *a) {
     ActorD *t = a->target;
@@ -823,8 +824,8 @@ s32 choose_response_action(ActorD *a) {
         break;
     case 3:
         if ((random_number(1) & 0xF) < 0xA && !(t->unkBB8.word & 0x8DC8) && a->unkBFC != 2) {
-            func_0062DDA0(a);
-        } else if (a->unkBEC <= a->unkBD4) {
+            Scissortail_ChooseAction(a);
+        } else if (a->targetDist <= a->unkBD4) {
             a->act[0] = 1;
             a->act[1] = 5;
         } else {
@@ -833,7 +834,7 @@ s32 choose_response_action(ActorD *a) {
         }
         break;
     case 4:
-        func_0062DDA0(a);
+        Scissortail_ChooseAction(a);
         break;
     default:
         a->act[0] = 1;

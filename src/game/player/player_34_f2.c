@@ -1254,7 +1254,7 @@ void Boss_ChooseNextAction(ActorF2 *a, void *p) {
     } else if (Npc_MayInteractWith(a, p, 0x3FFC, 0x11, a->unkBD4) != 0) {
         a->act[0] = 2;
         a->act[1] = 5;
-    } else if (((ActorAltF2 *)a)->unkD26 <= 0 && a->unkBEC < a->unkBD8) {
+    } else if (((ActorAltF2 *)a)->unkD26 <= 0 && a->targetDist < a->unkBD8) {
         a->act[0] = 2;
         a->act[1] = 6;
     } else if (Boss_PickLineAttack(a) == 0) {

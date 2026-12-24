@@ -78,7 +78,7 @@ void Actor_StartMotionTrack(Thing *t, MotBank *ms, s32 frame, u16 layer, f32 sta
 extern void (*D_007186E0[])(Thing *t);
 void Char_StartMotionIfNew(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
-void Scissortail_ReactToHit(Thing *t);
+void Scissortail_ReactToHit(ActorD *a);
 void func_00701FE0(ActorF2 *a);
 void Enemy_ResetShapesAndDecide(Thing *t);
 void Enemy44_PickMotion();
@@ -891,7 +891,7 @@ void func_0062D0A0(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
-                Scissortail_ReactToHit(t);
+                Scissortail_ReactToHit((ActorD *)t);
             } else {
                 Scissortail_SetAction(t, 4, 0);
             }

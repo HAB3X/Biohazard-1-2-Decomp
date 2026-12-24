@@ -65,7 +65,7 @@ extern u16 D_00739A10[][4][8];    /* by row, difficulty and chance: the stagger 
 u16 random_number(s32 n);
 void Enemy_UpdateTargetRelation();
 void Enemy_DecayKnockDown();
-s32 func_006F71B0();
+s32 Enemy49_TakeHit();
 void Enemy_InitStepTimer();
 void Enemy_SendChangedMessage();
 void Char_SetPartVisibility();
@@ -84,7 +84,7 @@ s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void request_spatial_actor_sound_bank12();
 void Mtx_SetAngles();
 void func_00709C60(Thing *, s32, f32);
-s32 func_005B9C70();
+s32 Crow_TakeHitF2();
 void Crow_StartStepTimersF2();
 void Crow_ShowModelPartsF2();
 void Crow_ApplyVelocityAndPush();

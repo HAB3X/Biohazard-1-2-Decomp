@@ -8,7 +8,7 @@
 /* The row of attack chances: 0 within 150 units, else 1.
    File 2 only. */
 static inline u8 Enemy_PickRow(ActorF2 *o) {
-    if (o->unkBEC > 150.0f) {
+    if (o->targetDist > 150.0f) {
         return 1;
     }
     return 0;
@@ -78,11 +78,11 @@ void Enemy18_PickStepByDistance(ActorF2 *o, ActorF2 *who) {
     } else if (o->unkBF4 < -0x4000 || o->unkBF4 > 0x4000) {
         o->act[0] = 1;
         o->act[1] = 4;
-    } else if (o->unkBEC < o->unkBD8) {
+    } else if (o->targetDist < o->unkBD8) {
         if (flAbs(who->pos[1] - o->pos[1]) > 25.0f) {
             o->act[0] = 1;
             o->act[1] = 4;
-        } else if (o->unkBEC < o->unkBD4) {
+        } else if (o->targetDist < o->unkBD4) {
             o->act[0] = 1;
             o->act[1] = 3;
         } else {
@@ -179,7 +179,7 @@ f32 Enemy32_SteerAlongNav(ActorF2 *o, f32 *to, s32 going) {
 s32 Enemy41_PickCloseAttack(ActorF2 *o) {
     u8 far;
 
-    if (o->unkBEC > 200.0f) {
+    if (o->targetDist > 200.0f) {
         return 0;
     }
     if ((u8)func_00701F00(o) == 0) {

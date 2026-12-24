@@ -65,7 +65,7 @@ void Enemy44_StepChase(ActorF2 *o) {
         }
         break;
     case 1:
-        if ((--o->timer1 < 0 || o->unkBEC < 400.0f) && (s8)func_0070F8F0(o) != 0) {
+        if ((--o->timer1 < 0 || o->targetDist < 400.0f) && (s8)func_0070F8F0(o) != 0) {
             func_0070DA60(o);
         } else if (o->unkBCA > 0) {
             func_0070DA60(o);
@@ -214,7 +214,7 @@ void Enemy44_SendPart(ActorF2 *o, u8 n) {
     }
     found->timer1 = 300;
     if (o->unkC56 < (u32)gCharacterCount) {
-        turn = func_00710070(o, &gPlayers[o->unkC56]);
+        turn = Enemy44_GetTurnTo(o, &gPlayers[o->unkC56]);
         at = D_00476E08[o->unkC56].v;
     } else {
         at.y = 0.0f;

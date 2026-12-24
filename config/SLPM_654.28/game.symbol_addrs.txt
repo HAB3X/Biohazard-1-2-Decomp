@@ -1441,8 +1441,6 @@ Actor_BlendTracks = 0x0055CB30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Char_StartMotionOnTrack = 0x0055CB70; // type:func guess
 // src: COMMUNITY unverified community label (probable)
-initialize_actor_animation_channel_in_selected_node_bank_candidate = 0x0055CB90; // type:func
-// src: COMMUNITY unverified community label (probable)
 Actor_AdvanceTrackAndEvaluate = 0x0055CE10; // type:func
 // src: COMMUNITY unverified community label (high)
 lookup_first_nonzero_motion_entry = 0x0055CEF0; // type:func
@@ -9529,3 +9527,11 @@ gImagePacketBase = 0x00720AB8;
 gMotionStores = 0x004948D0;
 // src: BEHAVIOUR chooses the dog's next step by its target's interest, distance and side
 Dog_ChooseNextStep = 0x005D8060; // type:func
+// src: BEHAVIOUR loads the pictures a character needs for a message: its own ones once for a scene, and those of the scenario each time
+Msg_LoadCharacterPictures = 0x0064A6F0; // type:func
+// src: BEHAVIOUR shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other
+LoadingText_Show = 0x006ABD70; // type:func
+// src: BEHAVIOUR starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over, and its first pose
+Actor_StartTrackOfBank = 0x0055CB90; // type:func
+// src: BEHAVIOUR moves the character back from what stands within 200 units ahead: 41 units away from it, or 141 from a thing of the room
+Char_KeepOffWallAhead = 0x00558440; // type:func

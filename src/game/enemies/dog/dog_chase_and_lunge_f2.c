@@ -36,9 +36,9 @@ void Dog_StepChase(ActorF2 *o) {
         if (--o->timer1 < 0) {
             Dog_ChooseNextStep(o);
         } else if (Enemy_IsPlayerHidden((Thing *)o, who->kind) == 0 && o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000 &&
-                   o->unkBEC < 200.0f) {
+                   o->targetDist < 200.0f) {
             Dog_ChooseNextStep(o);
-        } else if (o->unkBEC > 500.0f) {
+        } else if (o->targetDist > 500.0f) {
             Dog_ChooseNextStep(o);
         } else if (gNavNodeCount > 0) {
             o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], 0x16C);
@@ -134,12 +134,12 @@ void Dog_ChooseNextStep(ActorF2 *o) {
     o->unkBFD = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
-    if (o->unkBFC == 2 && o->unkBEC < 200.0f && o->unkBF4 <= 0x1FFF && o->unkBF4 > -0x2000) {
+    if (o->unkBFC == 2 && o->targetDist < 200.0f && o->unkBF4 <= 0x1FFF && o->unkBF4 > -0x2000) {
         o->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
         o->act[1] = 6;
         o->act[3] = random_number(1) & 1;
     } else {
-        func_005DE0C0(o);
+        Dog_ChooseAction(o);
         if (o->unkBFC == DOG_ACT_RUN_MOVE_ACTION_F2 && o->unkBFD == 4 && o->act[0] == DOG_ACT_RUN_MOVE_ACTION_F2 &&
             o->act[1] != 4) {
             o->act[3] = o->act[1];

@@ -10,19 +10,19 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 13 |
+| [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 14 |
 | [combat/](combat) | Hit shapes and damage | 27 |
-| [effects/](effects) | Smoke, sparks, blood and other effects | 128 |
-| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,451 |
-| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 218 |
+| [effects/](effects) | Smoke, sparks, blood and other effects | 129 |
+| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,477 |
+| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 221 |
 | [items/](items) | Items in the room and in the inventory | 243 |
-| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 758 |
+| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 759 |
 | [other_characters/](other_characters) | Characters the computer plays | 239 |
 | [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 288 |
-| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,470 |
-| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 344 |
+| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,484 |
+| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 352 |
 | [scripts/](scripts) | The scripts that run a room's events | 509 |
-| [sound/](sound) | Sound effects | 41 |
+| [sound/](sound) | Sound effects | 42 |
 | [talk/](talk) | Spoken lines and when they are said | 141 |
 | [weapons/](weapons) | Weapons and ammunition: a character aiming, firing, firing again and putting the weapon away | 22 |
 

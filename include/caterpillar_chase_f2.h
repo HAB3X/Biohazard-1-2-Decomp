@@ -43,7 +43,7 @@ s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame);
 u8 Caterpillar_CanKeepTarget(ActorF2 *a);
 s32 Caterpillar_IsPathBlocked();
 void func_0069E9E0(ActorF2 *a, s32 x);
-s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
+s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 s32 Enemy_GetViewSide(ActorD *a, f32 *from, f32 *to, u32 range);
 s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 b);

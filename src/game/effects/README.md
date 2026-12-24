@@ -14,6 +14,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [actor_swell_by_keys_f2.c](actor_swell_by_keys_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Task_SwellActorByKeys` | Makes an enemy grow in all three directions by three tables of keys while its motion 0x104 runs, and turns it red as it grows |
+
 ### [effect_drifting_fragment_and_fade_f1.c](effect_drifting_fragment_and_fade_f1.c)
 
 **File 1 only.**

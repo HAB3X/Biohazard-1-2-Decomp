@@ -110,6 +110,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_SideStepTurnStep` | Action 1, step 5: turns toward its target with a side-step motion (which one depends on water and on the side the target is on) until its wait ends or the ... |
 | `GammaHunter_LeapStep` | Action 1, steps 6 and 7 (File 2: one of them): leaps |
 
+### [gamma_hunter_start_and_grab_f2.c](gamma_hunter_start_and_grab_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_StartF2` | Sets up a gamma hunter: its shapes, its marks, and its first step, or its death when its set was dead |
+| `GammaHunter_GrabSwallowFront` | Runs the 5-step standing grab-and-swallow sequence in motions 0x14 to 0x17 |
+| `GammaHunter_GrabSwallowJump` | Runs the 5-step leaping grab-and-swallow sequence in motions 0x19 to 0x1C |
+
 ### [gamma_hunter_steps_f1.c](gamma_hunter_steps_f1.c)
 
 **File 1 only.**

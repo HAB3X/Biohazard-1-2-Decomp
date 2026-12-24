@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_00718440[5] = {
-    func_0057E910,
+    GammaHunter_StartF2,
     GammaHunter_Move,
     GammaHunter_Attack,
     GammaHunter_Hurt,

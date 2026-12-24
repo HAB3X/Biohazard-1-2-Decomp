@@ -124,7 +124,9 @@ typedef struct ActorF2 {
     u8 form; /* 0x549 */
     u8 pad54A[0x54B - 0x54A];
     u8 motionKind; /* 0x54B */
-    u8 pad54C[0x54F - 0x54C];
+    u8 pad54C;
+    u8 unk54D; /* 0x54D */
+    u8 lookBone; /* 0x54E */
     u8 castsShadow; /* 0x54F */
     u8 unk550; /* 0x550 */
     u8 pad551[0xAB8 - 0x551];
@@ -155,7 +157,8 @@ typedef struct ActorF2 {
     u8 unkBB3; /* 0xBB3 */
     u8 unkBB4; /* 0xBB4 */
     s8 unkBB5; /* 0xBB5 */
-    u8 padBB6[0xBB8 - 0xBB6];
+    u8 deathStep; /* 0xBB6: the step of action 4 it died with */
+    u8 padBB7;
     union {
         u32 unkBB8; /* 0xBB8 */
         struct {
@@ -189,7 +192,7 @@ typedef struct ActorF2 {
     u8 padBE2[0xBE4 - 0xBE2];
     f32 unkBE4; /* 0xBE4 */
     f32 unkBE8; /* 0xBE8 */
-    f32 unkBEC; /* 0xBEC */
+    f32 targetDist; /* 0xBEC: how far its target is */
     u8 padBF0[0xBF4 - 0xBF0];
     s16 unkBF4; /* 0xBF4 */
     s16 unkBF6; /* 0xBF6 */
@@ -315,7 +318,7 @@ typedef struct ActorF2 {
     u8 padD52[0xD54 - 0xD52];
     f32 unkD54[3]; /* 0xD54 */
     f32 unkD60; /* 0xD60 */
-    u8 padD64[0xD66 - 0xD64];
+    s16 unkD64; /* 0xD64 */
     s16 unkD66; /* 0xD66 */
     union {
         s16 unkD68; /* 0xD68 */
@@ -345,7 +348,7 @@ typedef struct ActorF2 {
     u8 unkD85; /* 0xD85 */
     s8 unkD86; /* 0xD86 */
     s8 unkD87; /* 0xD87 */
-    u8 padD88[0xD89 - 0xD88];
+    u8 unkD88; /* 0xD88 */
     u8 unkD89; /* 0xD89 */
     u8 padD8A[0xD8B - 0xD8A];
     u8 unkD8B; /* 0xD8B */

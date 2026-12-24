@@ -25,7 +25,7 @@ EnemyStep D_0071CC80[9] = {
     (EnemyStep)Enemy45_StandAndWatch,
     (EnemyStep)Enemy45_WalkAfterTarget,
     (EnemyStep)Enemy45_HurryAfterTarget,
-    func_005E57A0,
+    Enemy45_StepWalkToDoor,
     Enemy45_StepGoToTargetNode,
     (EnemyStep)Enemy45_WalkAfterTargetBriefly,
     (EnemyStep)glide_actor_to_stored_point,
@@ -85,7 +85,7 @@ ActorDStep jtbl_0071CD20[3] = {
 EnemyStep D_0071CDE0[13] = {
     (EnemyStep)advance_substep_and_start_tracks,
     Enemy45_TurnToDoor,
-    (EnemyStep)func_005E78B0,
+    (EnemyStep)Enemy45_StepAtDoor,
     Enemy45_OpenDoorStart,
     (EnemyStep)Zombie_DownedWait,
     Enemy45_DoorWaitStart,
@@ -102,7 +102,7 @@ EnemyStep D_0071CDE0[13] = {
 ActorDStep jtbl_0071CE20[13] = {
     advance_substep_and_start_tracks,
     (ActorDStep)Enemy45_TurnToDoor,
-    func_005E78B0,
+    Enemy45_StepAtDoor,
     (ActorDStep)Enemy45_OpenDoorStart,
     (ActorDStep)Enemy45_LeaveByDoor,
     (ActorDStep)Enemy45_DoorWaitStart,

@@ -18,7 +18,7 @@ s32 Enemy_NoticeBrainTargetA(ActorF2 *o, s32 sight, f32 range) {
     if (D_0024B2C4 == NULL) {
         return 0;
     }
-    if (!(o->unkBEC < range)) {
+    if (!(o->targetDist < range)) {
         return 0;
     }
     seen = (u16)notice_if_run_by_this_machine((Thing *)o, D_0024B2C4, sight, 0xE, range);
@@ -45,7 +45,7 @@ s32 Enemy_NoticeBrainTargetB(ActorF2 *o, s32 sight, f32 range) {
     if (D_0024B2EC == NULL) {
         return 0;
     }
-    if (!(o->unkBEC < range)) {
+    if (!(o->targetDist < range)) {
         return 0;
     }
     seen = (u16)notice_if_run_by_this_machine((Thing *)o, D_0024B2EC, sight, 0xE, range);
@@ -223,12 +223,12 @@ void Enemy_WalkToSavedPoint(ActorF2 *o) {
     } else {
         if (o->unkD6E != 0) {
             if (--o->timer1 <= 0) {
-                o->unkBEC = 0.0f;
+                o->targetDist = 0.0f;
             }
         } else {
-            o->unkBEC = 0.0f;
+            o->targetDist = 0.0f;
         }
-        if (o->unkBEC <= 40.0f) {
+        if (o->targetDist <= 40.0f) {
             o->unkCB6 = o->unkCB7;
             o->unkCB7 = Nav_NextPoint(o->unkC60, o->unkD20, o->pos);
             o->timer1 = 600 / gFrameStep;

@@ -58,7 +58,7 @@ void Enemy32_StepChase(ActorF2 *o) {
         }
         break;
     case 1:
-        if (--o->timer1 < 0 || o->unkBEC < 600.0f) {
+        if (--o->timer1 < 0 || o->targetDist < 600.0f) {
             func_005D8CF0(o);
         } else if (o->motionTracks > o->unk1EC) {
             if (gNavNodeCount > 0) {
@@ -129,7 +129,7 @@ void Enemy32_ChooseNearStep(ActorF2 *o) {
         }
     } else if (o->unkBF4 < -0x2000 || o->unkBF4 > 0x2000) {
         Actor_SetAction(o, 1, 7);
-    } else if (o->unkBEC < 600.0f) {
+    } else if (o->targetDist < 600.0f) {
         Actor_SetAction(o, 1, 3);
     } else {
         Actor_SetAction(o, 1, 4);

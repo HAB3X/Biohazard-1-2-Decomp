@@ -736,7 +736,7 @@ u8 Thanatos_CanKeepTarget(ActorF2 *a) {
    0x6C.
    File 2 only. */
 s32 func_006C21E0(ActorF2 *a) {
-    if (a->unkBEC <= 300.0f) {
+    if (a->targetDist <= 300.0f) {
         return 0;
     }
     if (a->unk1F2 == 0xC8) {
@@ -768,17 +768,17 @@ s32 filter_kind_by_distance(ActorF2 *a, s32 kind) {
     }
     switch ((u8)kind) {
     case 1:
-        if (a->unkBEC <= 300.0f) {
+        if (a->targetDist <= 300.0f) {
             return 1;
         }
         break;
     case 2:
-        if (a->unkBEC <= 150.0f) {
+        if (a->targetDist <= 150.0f) {
             return 2;
         }
         break;
     case 3:
-        if (a->unkBEC <= 200.0f) {
+        if (a->targetDist <= 200.0f) {
             return 3;
         }
         break;
@@ -1086,7 +1086,7 @@ void Enemy_StepTurnAround(Thing *t) {
    func_006C21E0, but on the exact frame, so all five are reached.
    File 2 only. */
 s32 func_006D2B30(ActorF2 *a) {
-    if (a->unkBEC <= 300.0f) {
+    if (a->targetDist <= 300.0f) {
         return 0;
     }
     if (a->unk1F2 == 0xC8) {

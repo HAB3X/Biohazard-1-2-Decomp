@@ -31,7 +31,7 @@ extern u8 D_00766730[];
 /* match: the angle parameter is declared s16 here (the definition takes s32), which gives the original's argument
    order. */
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
-s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
+s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 s32 Char_IsOutOfGame(ActorD *p, s32 a);
 f32 Enemy_MeasureNpcDistance(ActorD *t, s8 n);
 s32 Char2_IsInMotion41(ActorD *a);
@@ -99,7 +99,7 @@ s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
     }
-    return func_00611900((ActorF2 *)t, (ActorF2 *)p, a, b, c);
+    return Enemy_GetSideInView((ActorF2 *)t, (ActorF2 *)p, a, b, c);
 }
 
 /* Looks through the ten NPCs for the nearest one that a knows well enough (0xC14 above limit) and keeps it as the best

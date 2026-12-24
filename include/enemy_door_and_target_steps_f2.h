@@ -45,7 +45,7 @@ f32 flArcTan2(f32 y, f32 x);
 s32 Caterpillar_TryCloseAttack();
 s32 Caterpillar_FindPlayerToCatch();
 s32 Caterpillar_IsRoomOwner();
-s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
+s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode);
 void Thanatos_SetMotion(Thing *, s32, u8, f32, f32);
 void Thanatos_ChooseNext();

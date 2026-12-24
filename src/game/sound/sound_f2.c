@@ -958,7 +958,7 @@ void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Job: starts the callback task func_00715760 with the entry args[2] names, and ends on the next frame.
+/* Job: starts the callback task ModelTask_MoveByKeysThenFlag with the entry args[2] names, and ends on the next frame.
    File 2 only. */
 void Job_CreateResourceCallback(Job *j) {
     u8 *task;
@@ -967,7 +967,7 @@ void Job_CreateResourceCallback(Job *j) {
     switch (j->step) {
     case 0:
         j->step++;
-        if ((task = create_callback_task(j, func_00715760)) != NULL) {
+        if ((task = create_callback_task(j, ModelTask_MoveByKeysThenFlag)) != NULL) {
             task[6] = resolve_resource_byte_id_table32(*(u8 *)&args[2]);
         }
         break;

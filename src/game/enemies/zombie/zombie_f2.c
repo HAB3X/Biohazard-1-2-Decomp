@@ -154,8 +154,8 @@ void Enemy45_WalkRoute(ActorD *a) {
     }
 }
 
-/* Action 1, step 2: stands in motion 0, looking at its target, until its wait runs out; after 30 frames func_005E9800
-   may end it sooner.
+/* Action 1, step 2: stands in motion 0, looking at its target, until its wait runs out; after 30 frames
+   Enemy45_TryAttack may end it sooner.
    File 2 only. */
 void Enemy45_StandAndWatch(ActorD *a) {
     a->visible = 1;
@@ -172,7 +172,7 @@ void Enemy45_StandAndWatch(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_UpdateHeadLook(a, 0);
             return;
         }
@@ -187,7 +187,7 @@ void Enemy45_StandAndWatch(ActorD *a) {
 
 /* Action 1, step 3: goes after its target in motion 1, looking at it. It idles when it has no target left, turns to a
    door in its way, and starts step 4 when the target is still 300 or more away after 60 frames; after 30 frames
-   func_005E9800 may end it sooner.
+   Enemy45_TryAttack may end it sooner.
    File 2 only. */
 void Enemy45_WalkAfterTarget(ActorD *a) {
     a->visible = 1;
@@ -206,7 +206,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_ResetHeadLook(&a->actor);
             return;
         }
@@ -220,7 +220,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
         }
         if (try_probe_turn_to_target(a) == 0) {
             if (a->timer2 <= 0) {
-                if (!(a->unkBEC < 300.0f)) {
+                if (!(a->targetDist < 300.0f)) {
                     Enemy45_SetStep(a, 1, 4);
                     return;
                 }
@@ -233,7 +233,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
 }
 
 /* Action 1, step 4: goes after its target in motion 2, looking at it. It idles when it has no target left, turns to a
-   door in its way, and starts step 3 within 100 of the target; after 30 frames func_005E9800 may end it sooner.
+   door in its way, and starts step 3 within 100 of the target; after 30 frames Enemy45_TryAttack may end it sooner.
    File 2 only. */
 void Enemy45_HurryAfterTarget(ActorD *a) {
     a->visible = 1;
@@ -255,7 +255,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_ResetHeadLook(&a->actor);
             return;
         }
@@ -267,7 +267,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
             Enemy45_GoIdle(a);
             return;
         }
-        if (try_probe_turn_to_target(a) == 0 && a->unkBEC <= 100.0f) {
+        if (try_probe_turn_to_target(a) == 0 && a->targetDist <= 100.0f) {
             Enemy45_SetStep(a, 1, 3);
         }
         break;
@@ -275,7 +275,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
 }
 
 /* Action 1, step 7: goes after its target in motion 1, looking at it, for 60 frames, and then picks what to do about
-   it. It idles when it has no target left; after 30 frames func_005E9800 may end it sooner.
+   it. It idles when it has no target left; after 30 frames Enemy45_TryAttack may end it sooner.
    File 2 only. */
 void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
     a->visible = 1;
@@ -294,7 +294,7 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_ResetHeadLook(&a->actor);
             return;
         }
@@ -902,7 +902,7 @@ void Zombie_UpdateHeadLook(ActorD *a, s32 track) {
     s32 ok;
 
     if (track != 0) {
-        if (target == NULL || !(a->unkBEC < 2000.0f) || !(a->unkBF4 < 0x6000) || !(a->unkBF4 >= -0x5FFF)) {
+        if (target == NULL || !(a->targetDist < 2000.0f) || !(a->unkBF4 < 0x6000) || !(a->unkBF4 >= -0x5FFF)) {
             a->unkD40 = 0;
             ok = 0;
         } else {
@@ -930,7 +930,7 @@ void Zombie_UpdateHeadLook(ActorD *a, s32 track) {
     v[0] = a->unkD52;
     v[1] = a->unkD54;
     v[2] = a->unkD56;
-    func_005E9D30(a, v);
+    Zombie_EaseHeadLook(a, v);
 }
 
 /* When its target has status 0x800 and is within 150, looks for a door between them; one in state 2 makes it turn to
@@ -944,7 +944,7 @@ s32 try_probe_turn_to_target(ActorD *a) {
     Vec3 origin = {0.0f, 0.0f, 0.0f};
 
     if (t != NULL) {
-        if ((t->unkBB8.word & 0x800) && a->unkBEC <= 150.0f) {
+        if ((t->unkBB8.word & 0x800) && a->targetDist <= 150.0f) {
             probe[0] = 0.0f;
             probe[1] = 110.0f;
             probe[2] = 120.0f;

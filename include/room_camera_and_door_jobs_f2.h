@@ -29,11 +29,6 @@ typedef struct {
 } RoomDoorBits;
 
 typedef struct {
-    u8 v;
-    u8 unk1[0x5F];
-} DoorByte;
-
-typedef struct {
     s16 v;
     u8 unk2[0x5E];
 } DoorHalf;

@@ -147,7 +147,7 @@ void Enemy16_StepChase(ActorF2 *o) {
         }
         break;
     case 1:
-        if (--o->timer1 < 0 || o->unkBEC < 250.0f) {
+        if (--o->timer1 < 0 || o->targetDist < 250.0f) {
             func_0058D2D0(o);
         } else {
             if (gNavNodeCount > 0) {
@@ -157,8 +157,8 @@ void Enemy16_StepChase(ActorF2 *o) {
                 o->rot[1] += S16_ClampAbs(o->unkBF4, o->unkBF8);
             }
             if (o->unkBBB != 0) {
-                if ((((DrawObjFull *)o)->moveSum[2] > 400.0f && o->unkBEC <= 400.0f) ||
-                    (((DrawObjFull *)o)->moveSum[2] > 300.0f && o->unkBEC <= 300.0f)) {
+                if ((((DrawObjFull *)o)->moveSum[2] > 400.0f && o->targetDist <= 400.0f) ||
+                    (((DrawObjFull *)o)->moveSum[2] > 300.0f && o->targetDist <= 300.0f)) {
                     func_0058DBF0(o);
                 }
             }
@@ -191,7 +191,7 @@ void Enemy48_Start(ActorF2 *o) {
     if (gEnemySetsDead[o->set].v & 3) {
         Enemy_PlayOrContinueMotion(o, 2);
         o->act[0] = 4;
-        o->act[1] = o->padBB6[0];
+        o->act[1] = o->deathStep;
         o->act[2] = 0;
         o->act[3] = 0;
         o->hp = 0;

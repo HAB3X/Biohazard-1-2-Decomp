@@ -22,7 +22,7 @@ u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
 void Sound_StartFromBank();
 s32 Enemy_TakeCachedTarget();
 void Dog_PickIdleStepF2();
-void func_005DE0C0();
+void Dog_ChooseAction();
 void Dog_StartStepTimers();
 
 void Dog_StepChase(ActorF2 *o);

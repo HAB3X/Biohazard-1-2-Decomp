@@ -174,7 +174,7 @@ void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
         }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_start_and_grab_f2.c. */
 /* Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17.
    File 1 only. */
 // src: BEHAVIOUR (action 2, step 4 standing swallow)
@@ -229,7 +229,7 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_start_and_grab_f2.c. */
 /* Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C.
    File 1 only. */
 // src: BEHAVIOUR (action 2, step 6 leaping swallow)

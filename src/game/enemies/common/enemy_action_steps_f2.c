@@ -83,7 +83,7 @@ void Enemy_PickActionByTarget(ActorF2 *a, void *p) {
     if (a->unkBF4 < -0x4000 || a->unkBF4 > 0x4000) {
         a->act[0] = 1;
         a->act[1] = 4;
-    } else if (a->unkBEC < a->unkBD4) {
+    } else if (a->targetDist < a->unkBD4) {
         a->act[0] = 1;
         a->act[1] = 3;
     } else if (random_number(1) % 3 == 0) {

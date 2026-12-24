@@ -63,7 +63,7 @@ void Enemy44_StepTurnToPlayer(ActorF2 *o) {
         break;
     case 1:
         o->contactFlags |= 1;
-        turn = func_00710070(o, &gPlayers[o->unkC56]);
+        turn = Enemy44_GetTurnTo(o, &gPlayers[o->unkC56]);
         motion = o->motion;
         if (motion == 0 || motion == 1) {
             if ((s16)turn <= -0x6000 || (s16)turn >= 0x6000) {
@@ -152,4 +152,16 @@ void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start) 
     } else if (layer == 5) {
         ((ActorF2 *)o)->unkBC7 = motion;
     }
+}
+
+/* How far o has to turn to look at another: the turn it has noted when there is no other.
+   File 2 only. */
+s16 Enemy44_GetTurnTo(ActorF2 *o, ActorF2 *to) {
+    s16 turn = o->unkBF4; /* @bug: reads o before it looks whether there is one */
+
+    if (o == NULL || to == NULL) {
+        return turn;
+    }
+    turn = (s16)Geom_HeadingTo(o->pos, to->pos) - o->rot[1];
+    return turn;
 }

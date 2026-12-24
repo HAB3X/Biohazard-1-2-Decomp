@@ -168,7 +168,7 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        func_00558440(o);
+        Char_KeepOffWallAhead(o);
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
@@ -213,7 +213,7 @@ void Char_StepSideRoll(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
-        side = VER(classify_rotated_side_offset_forward_probe_surface_bits_candidate, func_00559050)(
+        side = VER(classify_rotated_side_offset_forward_probe_surface_bits_candidate, Char_FindSideOfRoomModel)(
             o, o->act[1] == 0xD0 ? 0xC000 : 0x4000);
         switch (side) {
         case 0:
@@ -729,7 +729,7 @@ s32 tick_track_frame(void *model, MotionFrames *track, f32 speed) {
 /* Starts a motion of the character's own set (motions[2]) on a layer, from frame start.
    Both games. */
 void Char_StartMotionOnTrack(f32 start, DrawObjFull *o, s32 motion, s32 layer, s32 d) {
-    initialize_actor_animation_channel_in_selected_node_bank_candidate(start, o, o->motions[2], motion, layer, d);
+    Actor_StartTrackOfBank(start, o, o->motions[2], motion, layer, d);
 }
 
 /* Looks up a motion's variant in the actor's own motion set.

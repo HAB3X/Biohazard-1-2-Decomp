@@ -21,7 +21,7 @@ s16 Geom_HeadingTo();
 s16 S16_ClampAbs(s16 v, s16 lim);
 f32 Math_SafeSqrt(f32 x);
 void func_0070DE40();
-s16 func_00710070();
+s16 Enemy44_GetTurnTo();
 s32 Enemy_CheckDeathOrHit();
 s8 func_0070E890(Thing *t, f32 speed);
 void Enemy44_PickMotion();

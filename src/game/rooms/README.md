@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
 | [lights/](lights) | Room lighting and fog | 49 |
-| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 109 |
+| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 111 |
 
 ## Files here
 
@@ -24,6 +24,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Nav_NearestVisibleNode` | The route node nearest pos (in group, unless negative) that can be seen from pos: Nav_NearestNodeFiltered with flags 2 |
 | `Nav_NearestNodeFacing` | The route node nearest pos (in group, unless negative), preferring one within 45 degrees of heading ang: Nav_NearestNodeFiltered with flags 1 |
+
+### [door_damage_and_zone_test_f2.c](door_damage_and_zone_test_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Flags_HasBit` | Whether a bit of a word is set |
+| `Door_TakeDamage` | Takes damage off a door, or off one of the other things that can break: a door that is through opens, with its effect, when it is in the room that is shown |
+| `Zone_ContainsCharacter` | Whether a zone has a point in it for this character: each kind of zone has a test of its own, such as whom it is for, whether its door is closed, or what is ... |
 
 ### [door_init_slot_program.c](door_init_slot_program.c)
 
@@ -125,6 +135,16 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `Count_PushContact` | Counts frames facing a pushable object from its push side |
 | `Zone_MarkTouchingCharacter` | Asks the character in the zone to push its object unless already pushing that one |
 | `Char_TurnToGridExitSide` | Faces the character toward a free side of the object and requests the second push action |
+
+### [question_and_hold_camera_jobs_f2.c](question_and_hold_camera_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_AskThenShowTwoCameras` | Asks the player; for a yes sets a flag, shows a camera for a second and another for two |
+| `Job_HoldPlayerWithCamera` | Keeps the player where it is for a second with a camera of the room on, and a prompt until its flag is set |
 
 ### [room_camera_and_door_jobs_f2.c](room_camera_and_door_jobs_f2.c)
 
@@ -368,7 +388,7 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 |---|---|
 | `set_room_offset_from_camera` | Puts the room at the x and z offset its current camera needs, taken from a table by the camera's kind; a camera of kind 12 or more has no entry, and the room ... |
 | `advance_enemy_set_route` | Sets an enemy set up for its next walk along its route, toward room `to`: steps the route cursor, picks the route points to walk to (the first, then a jittered ... |
-| `start_room_scenario_sound` | Task: in rooms 0x19, 0x1D, 0x1F and 0x20 hands that room's table to func_005AAE20, then frees its own task |
+| `start_room_scenario_sound` | Task: in rooms 0x19, 0x1D, 0x1F and 0x20 hands that room's table to Sound_StartEffectTasks, then frees its own task |
 
 ### [scenario_routes_f2.c](scenario_routes_f2.c)
 

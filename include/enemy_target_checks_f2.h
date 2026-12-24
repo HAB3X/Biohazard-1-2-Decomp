@@ -30,7 +30,7 @@ void Enemy_DecayInterest();
 void Enemy_ScoreTargetInView(Thing *, Thing *, f32, u32, f32, f32 *, u8, u8);
 s32 Enemy_IsRunByThisMachine();
 
-s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, f32 far, u32 view);
+s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, u32 view, s32 unused, f32 far);
 void Enemy_ScoreNpcTargets(ActorF2 *o, f32 far, u32 view, f32 near, f32 *bone);
 void Enemy_LookForRival(ActorF2 *o, f32 unused, f32 near);
 s32 Enemy18_ClaimTargetSide(ActorF2 *o);

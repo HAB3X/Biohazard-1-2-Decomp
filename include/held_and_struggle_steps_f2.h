@@ -20,7 +20,7 @@ s32 Char_TakeMotionChange();
 void Char_SaveStart();
 void or_primary_motion_track_flags_82();
 void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m);
-u8 func_00559050(DrawObjFull *o, s16 turn);
+u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 turn);
 s32 Char_LookUpMotionVariantEntry();
 s32 is_locally_controlled_actor();
 void Char_StartMotion(DrawObjFull *, s16, f32, f32);

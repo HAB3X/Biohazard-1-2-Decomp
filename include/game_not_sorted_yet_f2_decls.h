@@ -15,7 +15,7 @@ s32 Player_IsBusyOrFlagged(void);
 void Job_SendOwnKind4ToStep5F2(void *a);
 
 extern u8 D_0071A05A[]; /* unk2A of the enemy sets (0x60 bytes each) */
-void func_005AAB90(void *task);
+void Task_ShakeCameraByKeys();
 void update_pose_following_effect();
 extern u8 D_0071F5CB[];
 extern f32 D_007518E0[][4];

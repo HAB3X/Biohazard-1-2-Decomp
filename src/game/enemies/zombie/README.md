@@ -78,6 +78,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [type_45_attack_and_doors_f2.c](type_45_attack_and_doors_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Angle_FromRadians` | An angle in radians as one of 65,536 parts of a turn |
+| `Enemy45_TryAttack` | Picks an attack by how far its target is, how it stands and how hurt it is, and starts it when it notices the target |
+| `Enemy45_StepAtDoor` | Is at a door: looks what the door ahead asks for and in which state its switch is, and goes to the step that fits; without one it moves on to its spot |
+| `Enemy45_StepWalkToDoor` | Walks to the next door of its route, by a nav point when something is in the way, and opens it when it is there |
+| `Zombie_EaseHeadLook` | Eases the head round to the angles in `ang`, a quarter of the way at a time and never past 67 degrees, and turns its bone |
+
 ### [type_45_door_data_f2.c](type_45_door_data_f2.c)
 
 **File 2 only.**
@@ -244,7 +256,7 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 | `Enemy45_Move` | Action 1, moving: keeps track of the players and runs the function of its current step |
 | `Enemy45_Idle` | Action 1, step 0: idles in motion 0 until its wait, counted in loops of the motion, runs out |
 | `Enemy45_WalkRoute` | Action 1, the walk: walks its route at its speed until its timer runs out (then idles); once it notices a target it waits a random time and goes to watch it, ... |
-| `Enemy45_StandAndWatch` | Action 1, step 2: stands in motion 0, looking at its target, until its wait runs out; after 30 frames func_005E9800 may end it sooner |
+| `Enemy45_StandAndWatch` | Action 1, step 2: stands in motion 0, looking at its target, until its wait runs out; after 30 frames Enemy45_TryAttack may end it sooner |
 | `Enemy45_WalkAfterTarget` | Action 1, step 3: goes after its target in motion 1, looking at it |
 | `Enemy45_HurryAfterTarget` | Action 1, step 4: goes after its target in motion 2, looking at it |
 | `Enemy45_WalkAfterTargetBriefly` | Action 1, step 7: goes after its target in motion 1, looking at it, for 60 frames, and then picks what to do about it |

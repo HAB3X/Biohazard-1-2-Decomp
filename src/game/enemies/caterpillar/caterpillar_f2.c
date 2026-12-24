@@ -61,7 +61,7 @@ static inline s16 Identity_S16(s16 v) {
 }
 extern u8 gPlayers[];
 f32 Enemy_MeasurePlayerDistance(ActorF2 *t, s8 p);
-s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
+s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
 void Actor_SetTrackRestartMarks(ActorF2 *a);
 void start_motion_on_unmarked_tracks(ActorF2 *a, s16 motion,
@@ -637,11 +637,11 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
     if (!(Caterpillar_IsRoomOwner(a) & 0xFF)) {
         return 0;
     }
-    if (!(a->unkBEC < 200.0f)) {
+    if (!(a->targetDist < 200.0f)) {
         return 0;
     }
     for (gCaterpillarLoop = 0; gCaterpillarLoop < 4; gCaterpillarLoop++, p += 0x1100) {
-        res = func_00611900(a, (ActorF2 *)p, 0x4718, 0x16, 200.0f) & 0xFFFF;
+        res = Enemy_GetSideInView(a, (ActorF2 *)p, 0x4718, 0x16, 200.0f) & 0xFFFF;
         if (res & 0x8000) {
             player = gCaterpillarTarget;
             hp = player->hp;
@@ -685,7 +685,7 @@ s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
     if (!(Caterpillar_IsRoomOwner(a) & 0xFF)) {
         return 0;
     }
-    if (!(a->unkBEC <= 200.0f)) {
+    if (!(a->targetDist <= 200.0f)) {
         return 0;
     }
     if (a->unkD7C != 0) {
@@ -694,7 +694,7 @@ s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
             a->act[0] = CATERPILLAR_ACT_ATTACK;
             a->act[2] = 0xFF;
             a->act[3] = 0;
-            if ((u16)func_00611900(a, gCaterpillarTarget, 0x10000, 0x16, 200.0f) & 1) {
+            if ((u16)Enemy_GetSideInView(a, gCaterpillarTarget, 0x10000, 0x16, 200.0f) & 1) {
                 a->act[1] = 7;
             } else {
                 a->act[1] = 8;

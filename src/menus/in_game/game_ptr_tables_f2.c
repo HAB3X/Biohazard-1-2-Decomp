@@ -31,7 +31,8 @@ void (*D_00717830[16])() = {
 };
 
 void (*D_00717900[8])() = {
-    func_0055B2F0, func_0055B390, Enemy_StartDeathWithSounds, func_0055B390, EnemySet_HideAndMarkDead,
+    func_0055B2F0, Enemy_WaitForCharacterInView, Enemy_StartDeathWithSounds, Enemy_WaitForCharacterInView,
+    EnemySet_HideAndMarkDead,
     NULL, NULL, NULL,
 };
 
@@ -220,7 +221,7 @@ void (*D_0071C450[8])() = {
 };
 
 void (*D_0071C470[8])() = {
-    hold_actor_hidden_until_scene_ready, func_005D7F70, func_005D80E0, func_005D8370,
+    hold_actor_hidden_until_scene_ready, func_005D7F70, Enemy32_StepWaitHidden, func_005D8370,
     func_005D8620, Enemy32_StepComeOutOfHiding, func_005D8BC0, NULL,
 };
 
@@ -392,20 +393,20 @@ void (*D_00720110[8])() = {
 };
 
 void (*f2_D_00720130[16])() = {
-    func_00654A80, Enemy_FollowRoute, func_00654D70, func_00654FD0, func_00655070,
+    func_00654A80, Enemy_FollowRoute, Enemy18_StepJump, func_00654FD0, func_00655070,
     Enemy_ChaseGoal, Enemy_ChaseGoal, func_006555E0, func_00655A30, Enemy_EatNearestItem,
     func_00655F50, Boss_PlayMoveClamped, Boss_PlayMoveClamped, Enemy_ChargeToLimit, Enemy_SlideToSavedPos10,
     NULL,
 };
 
 void (*D_00720170[8])() = {
-    func_00656530, f2_func_006567C0, func_00654FD0, func_00656BF0,
+    Enemy18_StepJumpAtTarget, f2_func_006567C0, func_00654FD0, func_00656BF0,
     Enemy_StepDropToFloor, func_00656E00, Enemy_WakeUp, NULL,
 };
 
 void (*D_00720190[8])() = {
-    func_00657120, func_006571B0, func_00657410, func_006574B0, f2_func_00657550,
-    func_006571B0, func_006575E0, NULL,
+    func_00657120, Enemy18_StepJumpDown, func_00657410, func_006574B0, f2_func_00657550,
+    Enemy18_StepJumpDown, func_006575E0, NULL,
 };
 
 void (*D_007201B0[8])() = {
@@ -1402,7 +1403,7 @@ void (*D_0074DAD0[4])() = {
 
 void (*D_0074DE40[24])() = {
     func_006DF220, Job_ShowCameraWithTwoSounds, func_006DF8C0, func_006DFFC0, func_006E0340,
-    Job_RaiseModelWithCamera, Job_ShowCameraForASecond, func_006E0C20, Job_SwapRoomModels, func_006E1230,
+    Job_RaiseModelWithCamera, Job_ShowCameraForASecond, func_006E0C20, Job_SwapRoomModels, Job_HoldPlayerWithCamera,
     func_006E14B0, Job_RunCountdownPuzzle, func_006E3600, Job_ShowDoorBlowsB, func_006E3B50,
     Job_TurnTwoModelsUntilRoll, func_006E4290, func_006E4390, EffectJob_SpawnAtPosition, Job_ShowCameraAndPromptB,
     func_006E46F0, func_006E4B50, Job_RollSoundAndFlag, Job_StartRoomModelLift,
@@ -1696,7 +1697,7 @@ u32 D_00750830[4] = {
 void (*D_00750AF0[16])() = {
     Job_RollFlagByDifficulty, Job_ClaimSpot, func_007111F0, func_00711470, func_007119D0,
     Job_RollOneOfThree, func_00711E10, Job_EndAtOnceD, func_007120E0, Job_EndAtOnceE,
-    func_00712790, Job_RepeatEffectWhileFlags, Job_SetFlagIfPlayerInZone, Job_StartThreeEffects, NULL,
+    Job_AskThenShowTwoCameras, Job_RepeatEffectWhileFlags, Job_SetFlagIfPlayerInZone, Job_StartThreeEffects, NULL,
     NULL,
 };
 
@@ -2142,9 +2143,5 @@ u32 D_007557F0[8] = {
 
 u32 D_00755810[8] = {
     0x00712194U, 0x007122F4U, 0x0071237CU, 0x007124E0U, 0x00712670U, 0x007126A0U, 0x007126BCU, 0x00000000U,
-};
-
-u32 D_00755830[8] = {
-    0x0071282CU, 0x0071284CU, 0x00712870U, 0x007128B0U, 0x007128ECU, 0x00712908U, 0x00000000U, 0x00000000U,
 };
 

@@ -90,7 +90,7 @@ void Zombie_ChooseWanderStep(ActorF2 *o) {
         Enemy_EnterAction(o, 1, 0);
         return;
     }
-    if ((who->unkBB8 & 0x800) && o->unkBEC <= 150.0f) {
+    if ((who->unkBB8 & 0x800) && o->targetDist <= 150.0f) {
         off.y = 110.0f;
         off.x = 0.0f;
         off.z = 120.0f;
@@ -181,7 +181,7 @@ void Scissortail_PickStepVariantF2(ActorF2 *o) {
         }
     } else if (o->act[0] == 2) {
         if (o->act[1] == 1) {
-            if (o->unkBEC > 300.0f) {
+            if (o->targetDist > 300.0f) {
                 o->act[3] = 1;
             } else {
                 o->act[3] = 0;
@@ -274,7 +274,7 @@ void Caterpillar_StepWatchForPrey(ActorF2 *o) {
     }
     if ((u8)Caterpillar_IsRoomOwner(o) != 0 && o->unkD7E == 0) {
         o->rot[1] ^= 0x8000;
-        if (func_00611900(o, gCaterpillarTarget, 0x8000, 0x16, 250.0f) != 0) {
+        if (Enemy_GetSideInView(o, gCaterpillarTarget, 0x8000, 0x16, 250.0f) != 0) {
             o->rot[1] ^= 0x8000;
             gCaterpillarRandom = random_number(1) & 1;
             o->act[0] = 2;

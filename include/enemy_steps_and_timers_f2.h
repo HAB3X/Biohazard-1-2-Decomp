@@ -62,7 +62,7 @@ void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend)
 void func_0069E9E0();
 s32 Enemy_IsRunHere();
 s32 func_006D0CA0();
-s32 func_006D54B0();
+s32 Thanatos_PickRoomNode();
 
 void Enemy12_ReachForHead(ActorF2 *o, s32 step, f32 from, f32 to);
 void Enemy32_StepComeOutOfHiding(ActorF2 *o);

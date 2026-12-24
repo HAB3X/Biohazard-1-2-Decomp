@@ -25,7 +25,7 @@ s32 Enemy_PickTarget();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 s16 S16_ClampAbs(s16 v, s16 lim);
 void Enemy_UpdateChaseGoal();
-s16 func_00710070();
+s16 Enemy44_GetTurnTo();
 s8 func_0070E890(Thing *t, f32 speed);
 s32 func_0070F8F0();
 void func_0070DA60();

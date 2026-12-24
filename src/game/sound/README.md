@@ -91,7 +91,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_PlayMotionEventsF2` | Motion events of things of kind 6: the sounds of each motion as its listed frames pass; motion 0x12F is silent on a floor of kind 0x81 (looked for from 500 ... |
 | `GiantSpider_PlayMotionEvents` | Motion events of things of kind 7 (D_00718320): the sounds of each motion as its listed frames pass |
 | `Enemy49_PlayMotionEvents` | Motion events of things of kind 0x31: those of kind 5, but motion 0x130 has another sound on a floor of kind 0x81 (looked for from 200 above the thing) |
-| `Job_CreateResourceCallback` | Job: starts the callback task func_00715760 with the entry args[2] names, and ends on the next frame |
+| `Job_CreateResourceCallback` | Job: starts the callback task ModelTask_MoveByKeysThenFlag with the entry args[2] names, and ends on the next frame |
 
 ### [sound_footstep_f1.c](sound_footstep_f1.c)
 
@@ -110,6 +110,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `tick_position_sounds` | Plays sound 0x73 while the flag is clear, then sound 0x74 once bit 1 of the event flags is set |
 
 ### [sound_tables.c](sound_tables.c)
+
+### [sound_with_effect_tasks_f2.c](sound_with_effect_tasks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Sound_StartEffectTasks` | Starts a task for each row of a table: a sound at a stage of an effect, or when it drops |
 
 ### [task_announce_when_flag_22F_up_f2.c](task_announce_when_flag_22F_up_f2.c)
 

@@ -104,7 +104,7 @@ void Enemy_ChaseGoal(ActorF2 *a) {
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
-        if (left < 0 || a->unkBEC < 200.0f * a->unkBC) {
+        if (left < 0 || a->targetDist < 200.0f * a->unkBC) {
             hand_actor_over_to_target(a);
         } else {
             if (gNavNodeCount > 0) {
@@ -202,7 +202,7 @@ void func_00655F50(ActorF2 *a) {
         }
         if (a->unkBC5 == 0) {
             request_spatial_actor_sound_bank12(a, 5, 0);
-            if (create_callback_task(a, func_0054D2E0) != NULL) {
+            if (create_callback_task(a, Task_SwellActorByKeys) != NULL) {
                 a->unkBC5 = 1;
             }
         }

@@ -76,7 +76,7 @@ extern u8 D_00723F9E;
 extern DrawObjFull gPlayers[8];
 #else
 #endif
-extern u8 D_007209B0[0xE8]; /* the text window's state (func_006ABD70 shows a text) */
+extern u8 D_007209B0[0xE8]; /* the text window's state (LoadingText_Show shows a text) */
 extern Entry358F00 gNpcIdRecords[]; /* ends with id 999 */
 
 void reload_map_if_loaded(void);
