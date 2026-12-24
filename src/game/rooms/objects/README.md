@@ -23,6 +23,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Grid_RefreshAreas` | Makes the areas of a placed thing again where it stands now: its own, its two sides' and the one on top |
 | `Grid_MayPushFromSide` | Online: whether a player may push a placed thing from the side he faces, once enough players are at the same side, and notes him there |
 
+### [grid_blocked_and_collision_f2.c](grid_blocked_and_collision_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_BuildBlockedGrid` | Once a frame: updates who stands on the objects when that is due, and notes which object is at each of eight cells |
+| `Grid_AddCollision` | Makes the collision of an object: a box as big as the object, wider by 90 units at a side that has a wall next to it and by one unit less at each |
+| `Grid_ClampToOccupant` | Copies place `from` to `out`, moved so that it is no nearer than 20 units to the edge of the object under `to`; as it is when there is no object |
+
 ### [grid_constrain_move_f1.c](grid_constrain_move_f1.c)
 
 **File 1 only.**

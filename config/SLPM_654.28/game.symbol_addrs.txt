@@ -2697,8 +2697,6 @@ Effect_SpawnGlint = 0x005AD2D0; // type:func guess
 // src: BEHAVIOUR effect 0x82 on the character; mode 2 adds two more at half size
 Effect_Spawn82Cluster = 0x005AD430; // type:func
 // src: COMMUNITY unverified community label (probable)
-spawn_actor_effect_c6_with_random_mode_count_candidate = 0x005AD5B0; // type:func
-// src: COMMUNITY unverified community label (probable)
 Enemy_DripBlood = 0x005AD890; // type:func
 // src: COMMUNITY unverified community label (probable)
 // src: COMMUNITY unverified community label (probable)
@@ -9535,3 +9533,7 @@ Effect_SpawnHitContact = 0x006319F0; // type:func
 Effect_SpawnFloorHit = 0x005AD030; // type:func
 // src: BEHAVIOUR step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up
 Char_StepUseHandItem = 0x0063E8D0; // type:func
+// src: TWIN File 2's Char_PlaceAtDoor, called by Actor_PlaceFromRoomData in both games
+Char_PlaceAtDoor = 0x006C5950; // type:func
+// src: TWIN File 2's Effect_SpawnFallingSpinners (the same calls and callers)
+Effect_SpawnFallingSpinners = 0x005AD5B0; // type:func

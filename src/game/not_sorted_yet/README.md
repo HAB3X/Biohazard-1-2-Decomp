@@ -888,7 +888,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Effect_FindByKind` | Finds the first effect with the given kind in the list; NULL when there is none |
 | `Characters_StepMoveAll` | Runs the collision step on the eight players' characters and every computer-run character, then puts the enemies onto the floor |
 | `Actor_ClearContactsAndQueueShape` | Clears a character's hits for the frame and, unless it is still in its no-hit wait (255 means never), lists it among the hit targets when it has a hit shape |
-| `func_005B14E0` | Calls func_005B1210 with 1.0 |
+| `func_005B14E0` | Calls Effect_SpawnWithFloorMark for effects of their own size |
 | `Effect_SpawnWithCounter` | Spawns an effect by id with the given matrix, offset and counter |
 | `Enemy_StepWithInterest10` | Updates the enemy's interest in the players (reach 10), then runs the function for its current step |
 | `Char_StartAction3ByFlag` | Puts the character in action 3, step 7 when a flag is set and step 6 otherwise |

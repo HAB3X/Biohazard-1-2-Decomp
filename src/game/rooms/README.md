@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
 | [lights/](lights) | Room lighting and fog | 49 |
-| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 111 |
+| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 114 |
 
 ## Files here
 

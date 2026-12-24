@@ -126,7 +126,6 @@ Enemy_WaitForTarget = 0x006B2F50; // type:func guess
 func_006B3030 = 0x006B3030; // type:func
 func_006CED00 = 0x006CED00; // type:func
 func_006D2F20 = 0x006D2F20; // type:func
-func_006D38B0 = 0x006D38B0; // type:func
 // src: BEHAVIOUR Step that starts motion 2 in its first phase and keeps the animation going in its second.
 Enemy_PlayMotion2Step = 0x006F1A40; // type:func guess
 func_006F6C00 = 0x006F6C00; // type:func
@@ -1574,8 +1573,6 @@ Enemy_ChooseStepNearPoint = 0x006F1C10; // type:func
 Enemy_SwitchAction = 0x006F1CB0; // type:func
 // src: BEHAVIOUR Finds the first effect with the given kind in the list; NULL when there is none (blind reading round 4)
 Effect_FindByKind = 0x005ABAA0; // type:func
-// src: BEHAVIOUR Runs the collision step on the eight players' characters and every computer-run character, then puts the enemi (blind reading round 4)
-Room_SettleAllActors = 0x005A9D20; // type:func
 // src: BEHAVIOUR Marks the NPC's record as not placed, puts it into state 0 unless it is frozen, and hides it (blind reading round 4)
 Npc_Hide = 0x00713380; // type:func
 // src: BEHAVIOUR Puts an NPC into state 0 (blind reading round 4)
@@ -3121,3 +3118,21 @@ ModelTask_SwingByKeys = 0x006FD720; // type:func
 GamePhase_RunPlay = 0x005CEED0; // type:func
 // src: BEHAVIOUR notes in the log of events which item George or David used, when he is ours, at one of the places where that counts
 Item_LogPlaceUse = 0x0058B360; // type:func
+// src: BEHAVIOUR copies place `from` to `out`, moved so that it is no nearer than 20 units to the edge of the object under `to`; as it is when there is no object
+Grid_ClampToOccupant = 0x0068C650; // type:func
+// src: BEHAVIOUR makes two effects at a spot and one that fades out on the floor before it, all as big as `size` says, with a sound
+Effect_SpawnWithFloorMark = 0x005B1210; // type:func
+// src: BEHAVIOUR makes up to four effects that spin as they fall: two to four that fly up (kind 0), or none to two (kinds 1 and 2)
+Effect_SpawnFallingSpinners = 0x005AFF90; // type:func
+// src: BEHAVIOUR turns the head to the target, some way each frame; straight ahead when it goes for nobody, in some motions, and when the target is behind it
+Caterpillar_TurnHeadToTarget = 0x0069F110; // type:func
+// src: BEHAVIOUR goes to the one of two spots whose event flag is set, the nearer one when both are, and starts the next step there
+Enemy32_StepGoToOpenSpot = 0x005D6450; // type:func
+// src: BEHAVIOUR comes into the room: through its door, or at the place the room has for him, and then chooses what to do
+Thanatos_StepEnterRoom = 0x006D38B0; // type:func
+// src: BEHAVIOUR places a character at door `door` of the room, with the action that fits the door; `how` 5 is walking on through it
+Char_PlaceAtDoor = 0x006D5F80; // type:func
+// src: BEHAVIOUR the same function as File 1's Msg_BeginNext (one C for both)
+Msg_BeginNext = 0x005C0A40; // type:func
+// src: TWIN File 1 gGameTimeS (the seconds of the play time, just before gGameTimeF)
+gGameTimeS = 0x004912D2;

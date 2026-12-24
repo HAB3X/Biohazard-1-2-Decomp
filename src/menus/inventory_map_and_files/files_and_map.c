@@ -488,7 +488,7 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
 }
 #endif
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/cell_kind_and_room_parts_f2.c. */
 /* The map parts (byte 1 of each) of the floor room is on that belong to this scenario's
    variant of it, for the rooms with such parts.
    File 1 only. */

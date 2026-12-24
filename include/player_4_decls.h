@@ -84,6 +84,48 @@ typedef struct {
     s32 unk30;
     u8 unk34[0x78 - 0x34];
 } ActorRec;
+
+/* An NPC's message: its header, then what each kind carries. */
+typedef struct {
+    u16 model;          /* 0x04 */
+    u8 b6;              /* 0x06 */
+    u8 b7;              /* 0x07 */
+    union {
+        struct {
+            s32 state;
+            s32 w;
+            u16 hp;
+        } k0;
+        struct {
+            s32 state;
+            f32 pos[3];
+            s32 w;
+            u16 dir;
+        } k1;
+        struct {
+            s32 state;
+            f32 pos[3];
+            u16 dir;
+            u16 hp;
+            s32 w;
+            s32 b;
+        } k6;
+        struct {
+            f32 pos[3];
+            u16 dir;
+        } k7;
+    } u;
+    u8 unk2C[4];
+} NpcBody;
+
+typedef struct {
+    u8 kind;            /* 0x00 */
+    u8 size;            /* 0x01 */
+    u8 from;            /* 0x02: the sender's player number */
+    u8 unk3;
+    NpcBody b;          /* 0x04 */
+} NpcMsg;               /* 0x30 */
+
 extern Mark gRoomEntityRegistry[0x40];
 extern RoomSwitches D_00470090;
 extern Rec3614F0 gNpcRecords[];

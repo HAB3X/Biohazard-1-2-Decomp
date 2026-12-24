@@ -10,10 +10,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [commands/](commands) | Starting, refusing and cancelling a character's actions | 79 |
+| [commands/](commands) | Starting, refusing and cancelling a character's actions | 80 |
 | [hurt/](hurt) | Falling, getting up, being shoved and dying | 38 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
-| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 81 |
+| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 82 |
 | [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 103 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 41 |
 
@@ -115,6 +115,26 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepTurnAlongWall` | Motion kind 0x31: turns to the left or right along a wall; stops for a wall on that side, or goes on past the end of it |
 | `Char_StepToSpotAndPlay` | Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a condition of 2 |
 | `Char_StartPickUpItem` | Starts picking an item up, by hand height or from another's hands |
+
+### [char_hits_bleeding_and_head_turn_f2.c](char_hits_bleeding_and_head_turn_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_GuardBlockFrontHit` | Mark in his guard: a hit from the front does a third of the damage and does not throw him, or does not move him at all |
+| `Char_TakeHitByKind` | Applies hit kind `kind` to the character: health and virus from tables by difficulty, twice as much when rule bit 8 is set, and perhaps poison unless it ... |
+| `Char_UpdateBleedPoison` | Updates bleeding, poison and what a room does to a character: they take health now and then, and poison ends by itself |
+| `Char_TurnHead` | Turns the head bone by the angles, a step a frame, within limits that are wider upwards for character 5 (Alyssa) |
+| `classify_actor_action_A2` | What a request for a new action does to steps 0xA2, 0xA3 and 0xAD: 3 it is refused, 1 it is taken, 0 it is about something else |
+
+### [char_place_at_door_f2.c](char_place_at_door_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_PlaceAtDoor` | Places a character at door `door` of the room, with the action that fits the door; `how` 5 is walking on through it |
 
 ### [char_push_checks_and_sync_f2.c](char_push_checks_and_sync_f2.c)
 
@@ -1536,6 +1556,14 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 ### [player_vibration_f2.c](player_vibration_f2.c)
 
 **File 2 only.**
+
+### [players_after_update_f2.c](players_after_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Players_AfterUpdate` | After the players' update: what they hold, their zones, head look and face, and the numbers of the score of our own |
 
 ### [push_walk_steps.c](push_walk_steps.c)
 

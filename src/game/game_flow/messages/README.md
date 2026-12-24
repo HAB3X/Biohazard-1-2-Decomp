@@ -98,7 +98,6 @@ Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 | `Msg_CheckSkipRequest` | Each frame of a message: START, pressed outside its first and last 32 frames, asks to skip the message |
 | `Msg_Play` | Plays a message, one step per call: (0) starts the stream or movie, (1) waits for the stream, (2) waits for the movie to start, (3) runs each frame until the ... |
 | `Msg_PlayQueued` | During a room change: plays the queued messages one after the other |
-
-Drafts that do not match the game yet: `Msg_BeginNext`.
+| `Msg_BeginNext` | Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all), loads it and starts the fade |
 
 Made by `tools/signs.py`.

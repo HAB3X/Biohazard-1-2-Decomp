@@ -54,7 +54,7 @@ EnemyStep D_0074C878[3] = {
 
 /* Entering the room. */
 EnemyStep jtbl_0074C8B8[3] = {
-    func_006D38B0,
+    Thanatos_StepEnterRoom,
     Thanatos_StepBreakIn,
     Thanatos_WaitThenChooseNext,
 };

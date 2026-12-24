@@ -45,6 +45,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Licker_AlignAndMove` | The licker's update wrapper: in action 1, step 15 it remembers its position, then rebuilds its up-direction alignment and builds its matrix and moves it |
 
+### [licker_change_surface_f2.c](licker_change_surface_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Licker_ChangeSurfaceStep` | Goes over to another surface: the motion by the one it had, and then the step it was told, on the new surface |
+
 ### [licker_choose_and_start.c](licker_choose_and_start.c)
 
 | Function | What it does |

@@ -25,7 +25,7 @@ extern f32 D_00751970[][4];          /* func_00590010's stand places: position, 
 extern s32 D_0075197C[][4];
 void Effect_UpdateThenFadeOut();
 extern u8 D_0071F59F[];
-void func_0068C650(f32 *pos, f32 *ref, f32 *out);
+void Grid_ClampToOccupant();
 void route_matching_actor_event_record(DrawObjFull *a);
 void Char_EndSlot7Job(Thing *a);
 void func_005B7A30(Thing *t);

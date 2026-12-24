@@ -148,7 +148,7 @@ s32 Talk_CheckInput(DrawObjFull *p) {
     return r;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/talk/speech/talk_update_f2.c. */
 /* Each frame: our player (online: each) asks to talk or not (a computer partner by its unk1098),
    then the kind-3 entries, every character's talking, and the speeches.
    File 1 only. */

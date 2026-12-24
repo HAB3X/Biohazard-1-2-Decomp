@@ -124,4 +124,12 @@ Drafts that do not match the game yet: `SlotTask_TurnSlotMatrix`.
 |---|---|
 | `Talk_CheckEntryConditions` | Joins the six conditions of a line of talk with and / or, and notes the line for its slot when it may be said: not one that is used up or was answered too often |
 
+### [talk_update_f2.c](talk_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Talk_Update` | Once a frame: what our characters say by the buttons and the others by what was sent, then the next line of every character and NPC |
+
 Made by `tools/signs.py`.

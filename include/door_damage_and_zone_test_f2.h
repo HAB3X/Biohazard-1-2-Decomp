@@ -6,15 +6,6 @@
 #include "row_views_f2.h"
 #include "enemy_f2_steps.h"
 
-/* The state of a room's doors, one bit each. */
-typedef struct {
-    u16 broken;         /* 0x00 */
-    u16 burning;        /* 0x02 */
-    u8 unk4[2];
-    u16 done;           /* 0x06 */
-    u8 unk8[4];
-} DoorBits;
-
 typedef struct {
     s16 v;
     u8 unk2[0x5E];

@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-311 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+310 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -24,7 +24,7 @@ Hit shapes and damage.
 | `push_players_behind_wall` | `game` 006BE610 | 81 | [draft](../../src/game/combat/hit_shapes/push_walls.c#L81) | Holds the players back from the wall at actor wall->obj: a player with y below -870 is moved to 200 units before the actor's z when it has got past that point |
 | `find_segment_sphere_boundary_point_with_additional_admission_margin_candidate` | `game` 00549BB0 | 186 | [hit_sphere_contacts.c](../../src/game/combat/hit_shapes/hit_sphere_contacts.c) | Its name says: find segment sphere boundary point with additional admission margin |
 | `resolve_directed_angular_volume_contact_point_candidate` | `game` 006BDEA0 | 274 | [overlap_tests.c](../../src/game/combat/hit_shapes/overlap_tests.c) | Its name says: resolve directed angular volume contact point |
-| `resolve_body_overlap` | `game` 006BC150 | 297 | [draft](../../src/game/combat/hit_shapes/actor_pushing.c#L88) | Finds the registered actor of the kinds in `mask` that actor o (registered as entry i, with hit shape `shape`) overlaps most, and pushes the pair apart (push\_actor\_pair\_apart) when o is a character, ... |
+| `resolve_body_overlap` | `game` 006BC150 | 297 | [draft](../../src/game/combat/hit_shapes/actor_pushing.c#L105) | Finds the registered actor of the kinds in `mask` that actor o (registered as entry i, with hit shape `shape`) overlaps most, and pushes the pair apart (push\_actor\_pair\_apart) when o is a character, ... |
 
 ## Game: effects
 
@@ -123,7 +123,6 @@ Starting a game, changing rooms, event flags, record points, the results.
 | `Msg_AttachActor` | `game` 005417C0 | 129 | [draft](../../src/game/game_flow/messages/message_attach_f1.c#L27) | Puts a thing on node n of what it attaches to (a set's or another thing's model; category 10 keeps its node matrices in another list) |
 | `admit_collision_proxy_by_actor_class_policy_and_local_identity_candidate` | `game` 005924E0 | 141 | [door_zones.c](../../src/game/game_flow/door_zones.c) | Its name says: admit collision proxy by actor class policy and local identity |
 | `GamePhase_Playing` | `game` 005CDB90 | 171 | [draft](../../src/game/game_flow/room_change/game_phase_playing_f1.c#L31) | Phase 2: plays the game, or the map while it is open: runs the frame, counts the play time, and leaves for the message (4), the room change (3), the end of the scenario (12) or the exit (15) when ... |
-| `Msg_BeginNext` | `game` 005BC140 | 185 | [draft](../../src/game/game_flow/messages/message_play.c#L257) | Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all), loads it and starts the fade |
 | `Msg_RunActorMoves` | `game` 005BE4C0 | 248 | [draft](../../src/game/game_flow/messages/message_frame.c#L137) | Each frame of a message: runs the moves of the things that are due now |
 | `func_005BC7D0` | `game` 005BC7D0 | 264 | [message_data.c](../../src/game/game_flow/messages/message_data.c) | Called by MsgPlay\_End, Msg\_PlayQueued. Calls Effect\_FreeAllInList, Msg\_ClearActors, Npcs\_ReleaseModels |
 | `Msg_ReserveCharacters` | `game` 005C00E0 | 308 | [draft](../../src/game/game_flow/messages/message_actors_f1.c#L47) | When a message starts: reserves and sets up the characters its entries ask for (by id, or from the listed players) and tells the game which ids are taken |
@@ -173,7 +172,7 @@ Code whose place nobody has worked out yet.
 | `func_00548520` | `game` 00548520 | 179 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Called by Pose\_LaunchArc, tick\_upward\_falling\_pose\_work, Shot\_StepDropBelowFloor. Calls Coll\_GetFloorHeight, Effect\_SpawnStandard, Effect\_InitScaledAndTinted |
 | `Job_WatchRoomCounterWithBurstsA` | `game` 005711F0 | 181 | [draft](../../src/game/not_sorted_yet/place_actor_from_scene_record.c#L193) | draft, same behaviour: registers match; the original tests value &lt;= 0x50 once in the delay slot of the first branch, the draft tests it again (186 against 181 instructions) A job that watches one of ... |
 | `spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate` | `game` 005ACD50 | 181 | [not_sorted_yet.c](../../src/game/not_sorted_yet/not_sorted_yet.c) | Its name says: spawn contact style effect group with special resources and mutable position |
-| `spawn_actor_effect_c6_with_random_mode_count_candidate` | `game` 005AD5B0 | 181 | [char_motion_and_held_item_f1.c](../../src/game/not_sorted_yet/char_motion_and_held_item_f1.c) | Its name says: spawn actor effect c6 with random mode count |
+| `Effect_SpawnFallingSpinners` | `game` 005AD5B0 | 181 | [char_motion_and_held_item_f1.c](../../src/game/not_sorted_yet/char_motion_and_held_item_f1.c) | As in the other game: Makes up to four effects that spin as they fall: two to four that fly up (kind 0), or none to two (kinds 1 and 2) |
 | `tick_channel_gated_actor_pose_request_three_with_saved_cleanup_phase_candidate` | `game` 00589770 | 186 | [prompt_jobs_and_helpers.c](../../src/game/not_sorted_yet/prompt_jobs_and_helpers.c) | Its name says: tick channel gated actor pose request three with saved cleanup phase |
 | `Job_MoveRoomLift` | `game` 006C90C0 | 193 | [draft](../../src/game/not_sorted_yet/place_actor_from_scene_record.c#L718) | Runs the lift of a puzzle room while a player is in room 62: it raises or lowers the room's models, and when its time is up sets its event flag and ends |
 | `dispatch_nine_contact_effect_styles_and_construct_resource_children_candidate` | `game` 005AC8D0 | 194 | [not_sorted_yet.c](../../src/game/not_sorted_yet/not_sorted_yet.c) | Its name says: dispatch nine contact effect styles and construct resource children |
@@ -247,7 +246,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `Char_GetStepTo` | `game` 00631F60 | 118 | [draft](../../src/game/player/player.c#L1419) | Gives the per-frame step from the actor's position to a target over a number of frames; a target more than 500 away is jumped to first |
 | `send_local_player_actor_full_or_auxiliary_state_event_candidate` | `game` 0064CF50 | 124 | [send_char_update.c](../../src/game/player/send_char_update.c) | Its name says: send local player actor full or auxiliary state event |
 | `Char_DoZoneAction` | `game` 0061D7A0 | 126 | [draft](../../src/game/player/movement/action_checks.c#L421) | Does the action of a door or zone the character asked for (doorPending, doorAction): starts the step that D\_006DD9B0 gives for it (while a status flag is set only some actions are allowed) |
-| `Claim_SendChanges` | `game` 0064F8C0 | 129 | [draft](../../src/game/player/player_4.c#L879) | Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others |
+| `Claim_SendChanges` | `game` 0064F8C0 | 129 | [draft](../../src/game/player/player_4.c#L838) | Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others |
 | `compose_related_actor_pair_node0d_pose_correction_from_timer_candidate` | `game` 006012C0 | 153 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Its name says: compose related actor pair node0d pose correction from timer |
 | `Char_UpdateFace` | `game` 005E9390 | 155 | [draft](../../src/game/player/player.c#L1268) | Picks the face set for the character's look (costume, form or partner model), moves its hanging bones, then updates its eyes and links the face bones |
 | `Actor_StartTrackOfBank` | `game` 0055CB90 | 160 | [player_start_action_steps.c](../../src/game/player/player_start_action_steps.c) | As in the other game: Starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over, and its first pose |
@@ -256,7 +255,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `restore_pair_partner_class_then_play_descriptorbc_and_return_candidate` | `game` 005FCD50 | 173 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Its name says: restore pair partner class then play descriptorbc and return |
 | `advance_face_motion_weights_and_apply_node_matrices_candidate` | `game` 0064AAC0 | 173 | [player_3.c](../../src/game/player/player_3.c) | Its name says: advance face motion weights and apply node matrices |
 | `Char_StepUseHandItem` | `game` 0063E8D0 | 179 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | As in the other game: Step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up |
-| `func_006C5950` | `game` 006C5950 | 180 | [player_3.c](../../src/game/player/player_3.c) | Called by Actor\_PlaceFromRoomData |
+| `Char_PlaceAtDoor` | `game` 006C5950 | 180 | [player_3.c](../../src/game/player/player_3.c) | As in the other game: Places a character at door `door` of the room, with the action that fits the door; `how` 5 is walking on through it |
 | `admit_related_actor_and_update_shared_distance_bound_candidate` | `game` 00634C30 | 182 | [player_start_action_steps.c](../../src/game/player/player_start_action_steps.c) | Its name says: admit related actor and update shared distance bound |
 | `MotEvent_Effect` | `game` 00565DA0 | 186 | [draft](../../src/game/player/motion_events/motion_events_footsteps_and_sounds.c#L154) | A hit or effect at a frame of the players' motion events |
 | `initialize_actor_6cf0c0_alignment_material_and_status_candidate` | `game` 0069CE00 | 186 | [player_25_f1.c](../../src/game/player/player_25_f1.c) | Its name says: initialize actor 6cf0c0 alignment material and status |

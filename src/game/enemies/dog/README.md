@@ -181,6 +181,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_StartTurnToTargetSide` | Starts to turn toward the side its target is on, by a set angle a game frame |
 | `Dog_StartSetupMotion` | Starts the motion of a dog that has just been set up: lying down (from frame 102 of its lying motion) in action 4, else the motion in the action's fourth number |
 
+### [dog_slope_f2.c](dog_slope_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Dog_PitchToSlope` | Pitches the dog to the floor under its front, by the height there; level when the step is too high or too low |
+
 ### [dog_update_f1.c](dog_update_f1.c)
 
 **File 1 only.**

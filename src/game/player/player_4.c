@@ -88,47 +88,6 @@ typedef struct {
 /* Which net player (+ 1, 0xFF: none) has the room a mark's thing is in: a player's (type 0),
    a gNpcRecords record's (1) or an enemy set entry's (2). */
 
-/* An NPC's message: its header, then what each kind carries. */
-typedef struct {
-    u16 model;          /* 0x04 */
-    u8 b6;              /* 0x06 */
-    u8 b7;              /* 0x07 */
-    union {
-        struct {
-            s32 state;
-            s32 w;
-            u16 hp;
-        } k0;
-        struct {
-            s32 state;
-            f32 pos[3];
-            s32 w;
-            u16 dir;
-        } k1;
-        struct {
-            s32 state;
-            f32 pos[3];
-            u16 dir;
-            u16 hp;
-            s32 w;
-            s32 b;
-        } k6;
-        struct {
-            f32 pos[3];
-            u16 dir;
-        } k7;
-    } u;
-    u8 unk2C[4];
-} NpcBody;
-
-typedef struct {
-    u8 kind;            /* 0x00 */
-    u8 size;            /* 0x01 */
-    u8 from;            /* 0x02: the sender's player number */
-    u8 unk3;
-    NpcBody b;          /* 0x04 */
-} NpcMsg;               /* 0x30 */
-
 typedef struct {
     u8 unk0[0x820];
     s16 n;              /* 0x820 */
@@ -1143,7 +1102,7 @@ s16 IdList_IndexOf(s16 id) {
     return -1;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/other_characters/npc_send_action_f2.c. */
 /* Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date.
    File 1 only. */
 void Npc_SendActionToOthers(Npc *o, u8 kind) {

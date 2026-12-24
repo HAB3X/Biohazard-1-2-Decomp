@@ -8,6 +8,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [cell_kind_and_room_parts_f2.c](cell_kind_and_room_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ItemMenu_GetCellListKind` | Which list of choices a cell of the menu opens: 0 when it is empty, or when its item cannot be used while the character is held |
+| `list_room_map_parts` | Lists the parts of the map that belong to the room we are in |
+
 ### [file_icon_upload.c](file_icon_upload.c)
 
 | Function | What it does |

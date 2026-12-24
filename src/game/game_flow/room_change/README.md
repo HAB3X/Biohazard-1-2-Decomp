@@ -16,6 +16,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `GamePhase_PlayMessage` | Phase 4, a message that is played: fades out, collects the characters, runs the staged message until it ends, then reloads the room and goes back to phase 2 ... |
 
+### [game_phase_play_message_f2.c](game_phase_play_message_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_PlayMessage` | Phase 4, a message that is played: fades out, collects the characters, runs the message until it ends, then reloads the room and goes back to phase 2 (or ... |
+
 ### [game_phase_playing.c](game_phase_playing.c)
 
 | Function | What it does |

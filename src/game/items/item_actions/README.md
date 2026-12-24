@@ -112,4 +112,13 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 |---|---|
 | `Job_StepStoryFlagQuestion` | Shows the question until the player answers: yes sets the story flag, no shows the "nothing happened" line; either way our player is released |
 
+### [use_at_spot_and_swing_f2.c](use_at_spot_and_swing_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_UseAtSpotWithServer` | Runs the use of an item at a spot, asking the server first when we play together |
+| `Task_MoveItemAlongKeyCurves` | Moves an item in the room along two curves, how it turns and how high it is, while its owner's motion runs |
+
 Made by `tools/signs.py`.

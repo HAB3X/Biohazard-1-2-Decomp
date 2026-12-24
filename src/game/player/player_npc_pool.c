@@ -765,7 +765,7 @@ void Npc_DispatchCommandStep(Npc *n) {
     case 4:
         break;
     }
-    if (n->unkFF7[VER(0, 4)] == 0) {
+    if (n->unkFF7[0] == 0) {
         Player_StepReduced((DrawObjFull *)n);
     }
     send_periodic_actions_to_others(n);

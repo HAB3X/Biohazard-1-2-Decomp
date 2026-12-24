@@ -224,7 +224,7 @@ void Grid_MakeAreas(RoomExtraSlot *s) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_blocked_and_collision_f2.c. */
 /* Slot s's box (its cells, at least 300 units high unless it has side areas) as collision
    walls; a side with something within 90 units in front of it is pushed out by that much.
    File 1 only. */
@@ -297,7 +297,7 @@ void Grid_AddCollision(RoomExtraSlot *s) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_blocked_and_collision_f2.c. */
 /* Once a frame: the grid the room's solid objects block, per floor.
    File 1 only. */
 void Grid_BuildBlockedGrid(void) {

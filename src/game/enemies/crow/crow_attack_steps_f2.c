@@ -163,7 +163,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
-            spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
+            Effect_SpawnFallingSpinners(t, 1);
         } else if (--t->timer2 <= 0) {
             Crow_StartActionF2(t, 1, 8);
             CROW_PECK_DONE(t);
@@ -181,7 +181,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
                 t->act[2]++;
                 Crow_SetMotion(t, 9, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t);
-                spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
+                Effect_SpawnFallingSpinners(t, 1);
             }
         }
         break;

@@ -1948,7 +1948,7 @@ void Actor_PlaceFromRoomData(Thing *t, s16 id, void *rec, s32 kind) {
         switch ((u8)kind) {
         case 1:
         case 5:
-            func_006C5950(t, rec, kind);
+            Char_PlaceAtDoor(t, rec, kind);
             break;
         case 2:
             Actor_PlaceFromScenarioRecord(t, rec);

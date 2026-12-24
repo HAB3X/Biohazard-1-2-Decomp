@@ -67,7 +67,7 @@ s32 Char_HoldingItem13();
 void request_actor_sound_or_class1_remap();
 s16 Distance_ToLevel(f32 d);
 /* match: Enemy_BearingFromTarget has no prototype here, as its caller saw it */
-void spawn_actor_effect_c6_with_random_mode_count_candidate();
+void Effect_SpawnFallingSpinners();
 void Char_StartAction3ByFlag();
 void Crow_StartHurt();
 void func_006F74C0();

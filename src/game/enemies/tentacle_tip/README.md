@@ -24,6 +24,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [attach_nodes.c](attach_nodes.c)
 
+### [follow_attach_node_f2.c](follow_attach_node_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `TentacleTip_FollowAttachNode` | Keeps the tip at the place where it holds on to its target, and turns it the way the body bends there |
+
 ### [init_f1.c](init_f1.c)
 
 **File 1 only.**

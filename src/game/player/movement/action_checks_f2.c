@@ -79,6 +79,125 @@ s32 Char_CheckTurnPressed(DrawObjFull *o, u8 set) {
     return 0;
 }
 
+/* Starts a turn while a turn button is held or pressed, by the kind of motion the character is in: on the spot,
+   walking, running (a walking turn while status flag 0x20 is set, in set 0) or backing away. A held button starts the
+   step at its second part. Returns 1 when it started one.
+   File 2 only. */
+s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
+    u32 c;
+    u32 p;
+
+    switch (o->motionKind) {
+    case 0:
+    case 0x21:
+    case 0x2D:
+        c = o->ctrl.cur;
+        if (c & CTRL_LEFT) {
+            Char_StartAction(o, 1, gWalkStepSets[set].s[1]);
+            return 1;
+        } else if (c & CTRL_RIGHT) {
+            Char_StartAction(o, 1, gWalkStepSets[set].s[2]);
+            return 1;
+        }
+        break;
+    case 1:
+    case 0x22:
+    case 0x2E:
+        if (!(o->status & 0x800000)) {
+            p = o->ctrl.pressed;
+            if (p & CTRL_LEFT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[4]);
+                return 1;
+            }
+            if (p & CTRL_RIGHT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[5]);
+                return 1;
+            }
+        }
+        c = o->ctrl.cur;
+        if (c & CTRL_LEFT) {
+            Char_StartActionSub(o, 1, gWalkStepSets[set].s[4], 1);
+            return 1;
+        }
+        if (c & CTRL_RIGHT) {
+            Char_StartActionSub(o, 1, gWalkStepSets[set].s[5], 1);
+            return 1;
+        }
+        break;
+    case 2:
+    case 0x23:
+    case 0x2F:
+        if ((o->status & 0x20) && set == 0) {
+            c = o->ctrl.cur;
+            if (c & CTRL_LEFT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[4]);
+                return 1;
+            }
+            if (c & CTRL_RIGHT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[5]);
+                return 1;
+            }
+            break;
+        }
+        if (!(o->status & 0x800000)) {
+            p = o->ctrl.pressed;
+            if (p & CTRL_LEFT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[11]);
+                return 1;
+            }
+            if (p & CTRL_RIGHT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[10]);
+                return 1;
+            }
+        }
+        c = o->ctrl.cur;
+        if (c & CTRL_LEFT) {
+            Char_StartActionSub(o, 1, gWalkStepSets[set].s[11], 1);
+            return 1;
+        }
+        if (c & CTRL_RIGHT) {
+            Char_StartActionSub(o, 1, gWalkStepSets[set].s[10], 1);
+            return 1;
+        }
+        break;
+    case 3:
+    case 0x24:
+        if (!(o->status & 0x800000)) {
+            p = o->ctrl.pressed;
+            if (p & CTRL_LEFT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[7]);
+                return 1;
+            }
+            if (p & CTRL_RIGHT) {
+                Char_StartAction(o, 1, gWalkStepSets[set].s[8]);
+                return 1;
+            }
+        }
+        c = o->ctrl.cur;
+        if (c & CTRL_LEFT) {
+            Char_StartActionSub(o, 1, gWalkStepSets[set].s[7], 1);
+            return 1;
+        }
+        if (c & CTRL_RIGHT) {
+            Char_StartActionSub(o, 1, gWalkStepSets[set].s[8], 1);
+            return 1;
+        }
+        break;
+    default:
+        c = o->ctrl.cur;
+        if (c & CTRL_LEFT) {
+            Char_StartAction(o, 1, gWalkStepSets[set].s[1]);
+            return 1;
+        }
+        if (c & CTRL_RIGHT) {
+            Char_StartAction(o, 1, gWalkStepSets[set].s[2]);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
 /* With a status flag set (File 1 0x2000, File 2 0x800000), a held turn button (8 or 4) starts the turn on the spot
    of step set `dir` at sub-step 1. Returns 1 when it did.
    File 2 only. */

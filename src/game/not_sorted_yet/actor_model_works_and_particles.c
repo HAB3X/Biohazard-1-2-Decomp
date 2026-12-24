@@ -71,8 +71,8 @@ static inline s32 Identity_S32(s32 v) {
 #ifdef VERSION_F1
 s32 Effect_UpdateOnJoint(Obj250L *e);
 void release_room_gated_effect_resources(Obj250L *e);
-void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 #endif
+void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 
 /* Spawns three to six small effects (id 0xB9) at a point, each with a random start of 0 to 7 frames, hanging 5 units
    above the source's height and following the source.
@@ -284,12 +284,12 @@ void init_model_bound_effect(Obj250L *e) {
     e->owner = parent;
 }
 
-#ifdef VERSION_F1
 /* Steps one of the three model works create_three_model_works makes. The main one (kind 0, then 4) puts out a
    helper 0x6E every 15 frames while it follows its joint; kinds 1 to 3 just follow it. Once it is fading (act[1]),
    after its wait the main one goes to kind 4 and moves the model's scale one step toward its target each frame,
    and every fading work loses opacity until it hides.
-   File 1 only. */
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_UpdateModelWork(Obj250L *e) {
     Obj250L *p;
     DrawObjFull *owner = e->target;
@@ -364,4 +364,3 @@ void Effect_UpdateModelWork(Obj250L *e) {
         }
     }
 }
-#endif

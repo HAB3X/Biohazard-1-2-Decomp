@@ -17,14 +17,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 146 |
 | [crow/](crow) | Crow (type 5) | 83 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
-| [dog/](dog) | Cerberus, the zombie dog (type 2) | 98 |
+| [dog/](dog) | Cerberus, the zombie dog (type 2) | 99 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
 | [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 61 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 89 |
 | [leechman/](leechman) | Leechman (type 27) | 63 |
-| [licker/](licker) | Licker (type 0) | 128 |
+| [licker/](licker) | Licker (type 0) | 129 |
 | [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
 | [placement/](placement) | Placing the room's enemies, and running them every frame | 22 |
 | [queen_leech/](queen_leech) | Queen leech (type 19) | 41 |
@@ -32,8 +32,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 79 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
-| [targeting/](targeting) | Angles, distances and choosing who to attack | 47 |
-| [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 56 |
+| [targeting/](targeting) | Angles, distances and choosing who to attack | 49 |
+| [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
 | [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 59 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
@@ -177,6 +177,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_FallAndLand` | Falls once its motion reaches the end of the jump, going on the way it moved, and stops at the floor |
+
+### [enemy_head_spot_and_entry_f2.c](enemy_head_spot_and_entry_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_TurnHeadToTarget` | Turns the head to the target, some way each frame; straight ahead when it goes for nobody, in some motions, and when the target is behind it |
+| `Enemy32_StepGoToOpenSpot` | Goes to the one of two spots whose event flag is set, the nearer one when both are, and starts the next step there |
+| `Thanatos_StepEnterRoom` | Comes into the room: through its door, or at the place the room has for him, and then chooses what to do |
 
 ### [enemy_hit_answers_f2.c](enemy_hit_answers_f2.c)
 

@@ -61,7 +61,7 @@ s32 printf(const char *fmt, ...);
 void func_0068AA90(u8 idx, u8 bit);
 f32 func_0068B270(u8 idx);
 s32 is_session_up();
-void func_005A5000(DrawObjFull *o, MotRef *ref, s32 a, f32 b, f32 c);
+void func_005A5000(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
 
 void Char_StepSweptOff(DrawObjFull *o);
 void Char_StepLetGoOfRoomModel(DrawObjFull *o);

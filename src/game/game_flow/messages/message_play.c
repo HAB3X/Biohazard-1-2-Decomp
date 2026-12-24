@@ -252,13 +252,14 @@ s32 Msg_PlayQueued(void) {
 
 /* Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all),
    loads it and starts the fade.
-   File 1 only. */
-#ifdef NON_MATCHING   /* regalloc in the player loop (11 differ) */
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_BeginNext(void) {
     s32 i;
     s32 n;
     s32 cnt;
     s32 st;
+    s32 room;
     DrawObjFull *o;
 
     gGame.unk3A = 0;
@@ -267,12 +268,12 @@ void Msg_BeginNext(void) {
     memset(&gMsgWork, 0, sizeof(gMsgWork));
     if (gMsgQueueReadPos == gMsgQueueWritePos) {
         gGame.msgPlaying = 0;
-        gGame.unkCA = 0;
+        VER(gGame.unkCA, D_0048C02A[0]) = 0;
         return;
     }
     Msg_ShowNext(gMsgQueueReadPos);
     gGame.msgPlaying = 1;
-    gGame.unkCA = 1;
+    VER(gGame.unkCA, D_0048C02A[0]) = 1;
     Msg_ClearActors();
     if (gMsgWork.item == 0) {
         gMsgWork.owner = 0;
@@ -285,14 +286,15 @@ void Msg_BeginNext(void) {
         o = &gPlayers[i];
         o->visible = 0;
         st = o->status;
-        if (st & 0x5E0) {
+        if (st & VER(0x5E0, 0x1F0)) {
             continue;
         }
         if (gMsgWork.who2 == 4 || gMsgWork.who2 == 5) {
             if (gMsgWork.owner == 0) {
                 continue;
             }
-            if (gPlayers[gMsgWork.owner - 1].room != o->room) {
+            room = gPlayers[gMsgWork.owner - 1].room;
+            if (room != o->room) {
                 continue;
             }
         } else if (gMsgWork.who2 == 6) {
@@ -328,10 +330,9 @@ void Msg_BeginNext(void) {
     D_003AEF70[0] = -1;
     if (Msg_LoadResources() != 0) {
         gGame.msgPlaying = 0;
-        gGame.unkCA = 0;
+        VER(gGame.unkCA, D_0048C02A[0]) = 0;
     }
     LevelFade_FromColour(1, 0xFF000000);
     Letterbox_Start(1, 0);
     select_font6_reset_text_workspace();
 }
-#endif

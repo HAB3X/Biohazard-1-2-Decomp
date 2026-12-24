@@ -1240,7 +1240,7 @@ game	005ACD50	181	spawn_contact_style_effect_group_with_special_resources_and_mu
 game	005AD030	167	Effect_SpawnFloorHit	left	620DB0 620DA0 5BA250
 game	005AD2D0	87	Effect_SpawnGlint	C	620DB0
 game	005AD430	96	Effect_Spawn82Cluster	C	620DB0
-game	005AD5B0	181	spawn_actor_effect_c6_with_random_mode_count_candidate	left	620DB0
+game	005AD5B0	181	Effect_SpawnFallingSpinners	left	620DB0
 game	005AD890	106	Enemy_DripBlood	C	620DB0
 game	005ADA40	54	spawn_scaled_effect_by_table	C	620DB0
 game	005ADB20	29	Effect_Spawn41AtActor	C	620DB0
@@ -1428,7 +1428,7 @@ game	005BBF30	17	Msg_ClearQueue	C
 game	005BBF80	37	MsgPlay_UpdateActors	C	5E9220 638790
 game	005BC020	23	Players_RunTransition	C	
 game	005BC080	45	Players_FinishFaces	C	64A530 5E9390
-game	005BC140	185	Msg_BeginNext	left	5BF6E0 5C05B0 5BAD50 5BC690 5BC430
+game	005BC140	185	Msg_BeginNext	C	5BF6E0 5C05B0 5BAD50 5BC690 5BC430
 game	005BC430	152	Msg_LoadResources	C	5BCEA0 5BCD80 5903A0 681540 5907A0 64A670 5BB250 5BB2D0 5BF950 5A74C0 546E30 64A6F0
 game	005BC690	78	Msg_ReleaseForNext	C	5BAFB0 651040 687E90 551DB0 5A9740 590B60 5A74C0 6AC300 6200C0 543580 543C80 5A9C70
 game	005BC7D0	264	func_005BC7D0	left	6201F0 5C05B0 5BAFB0 5BB0C0 64A670
@@ -4409,7 +4409,7 @@ game	006C5210	30	test_actor_6f18a0_target_class_is_one	C
 game	006C5290	11	Thanatos_StartAction4Or7	C	
 game	006C52C0	111	Thanatos_SlideToSavedSpot	C	6C4300 55C4E0 55C030
 game	006C5480	307	MotionEvents_006C5480	C	6D4640 579240 578E40
-game	006C5950	180	func_006C5950	left	
+game	006C5950	180	Char_PlaceAtDoor	left	
 game	006C5C20	227	Actor_PlaceFromScenarioRecord	C	5403E0 540CC0
 game	006C5FB0	111	Zone_PlaceActorAtSide	C	
 game	006C6170	52	Actor_PlaceFromRoomData	C	6C5950 6C5C20 6C5FB0

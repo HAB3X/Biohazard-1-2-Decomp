@@ -35,7 +35,7 @@ void Npc_StepFollowPlayer(Npc *n) {
     if (n->followWait != 0) {
         n->followWait--;
     }
-    n->f2_unkFF8 = 300.0f;
+    n->followDistance = 300.0f;
     if (Npc_GetFollowedPlayer(n) == 0) {
         return;
     }

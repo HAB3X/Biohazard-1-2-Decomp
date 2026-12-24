@@ -532,7 +532,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Starts a turn from the turn buttons (8 turns left, 4 right) with the entries of step set `set`. Standing: turns
    while a button is held. Walking, backing away, running and the other motions: turn when a button is pressed (a
    quick turn) and keep turning while it is held (sub-step 1 set to 1). The entry depends on the motion. Returns 1

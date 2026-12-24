@@ -152,8 +152,8 @@ void Effect_WalkOnFloorWithFollower(Shot *s);
 
 #ifdef VERSION_F2
 s32 Char_StartMotionGroup20();
-void func_005A5000(DrawObjFull *o, MotRef *m, s32 slot, f32 a, f32 b); /* File 2's Char_ApplyMotionRef */
-#define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, 0xFF, a, b)
+void func_005A5000(DrawObjFull *o, MotRef *m, f32 a, f32 b, s32 slot); /* File 2's Char_ApplyMotionRef */
+#define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, a, b, 0xFF)
 #else
 #define APPLY_MOTION(o, m, a, b) Char_ApplyMotionRef(o, m, a, b)
 #endif
@@ -1443,10 +1443,10 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
     return a + t * (b - a) / (end - begin);
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Starts motion id on a character from the start frame a, blending over b frames; some weapon, condition and
    character cases start a different motion first.
-   File 1 only. */
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     MotState save;
     MotRef m;

@@ -163,4 +163,13 @@ typedef struct {
     void *mtx;          /* 0x1F0 */
 } EffectSize;
 
+/* The state of a room's doors, one bit each. */
+typedef struct {
+    u16 broken;         /* 0x00 */
+    u16 burning;        /* 0x02 */
+    u8 unk4[2];
+    u16 done;           /* 0x06 */
+    u8 unk8[4];
+} DoorBits;
+
 #endif

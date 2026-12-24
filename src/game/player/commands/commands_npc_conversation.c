@@ -130,7 +130,7 @@ static s32 Npc_ClassifyTarget(Npc *n, DrawObjFull *p) {
     return 2;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/commands/commands_f2.c. */
 /* Finds what the NPC looks for (0xFCD's way, 0xFF6) into 0x1024: 0 the player numbered, 1 the
    character, 2 the NPC of that model, 3 the thing of that kind, 4/5 the nearest/farthest player
    in its room (within 0xFD8), 6/7 NPCs and 8/9 things the same way, 10 its target.

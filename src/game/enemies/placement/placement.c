@@ -339,7 +339,7 @@ void Placement_CreateRoomEnemies(void) {
     load_enemy_type_sounds(types);
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/targeting/player_choice_f2.c. */
 /* Copies the four numbers that say which players an enemy prefers to target from the table, by its enemy set's row
    and its choice.
    File 1 only. */

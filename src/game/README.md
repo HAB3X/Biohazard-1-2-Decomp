@@ -12,18 +12,18 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 |---|---|---|
 | [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 14 |
 | [combat/](combat) | Hit shapes and damage | 27 |
-| [effects/](effects) | Smoke, sparks, blood and other effects | 135 |
-| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,501 |
-| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 222 |
-| [items/](items) | Items in the room and in the inventory | 244 |
+| [effects/](effects) | Smoke, sparks, blood and other effects | 140 |
+| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,509 |
+| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 224 |
+| [items/](items) | Items in the room and in the inventory | 246 |
 | [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 759 |
-| [other_characters/](other_characters) | Characters the computer plays | 239 |
+| [other_characters/](other_characters) | Characters the computer plays | 240 |
 | [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 288 |
-| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,496 |
-| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 356 |
+| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,505 |
+| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 359 |
 | [scripts/](scripts) | The scripts that run a room's events | 509 |
 | [sound/](sound) | Sound effects | 43 |
-| [talk/](talk) | Spoken lines and when they are said | 141 |
+| [talk/](talk) | Spoken lines and when they are said | 142 |
 | [weapons/](weapons) | Weapons and ammunition: a character aiming, firing, firing again and putting the weapon away | 22 |
 
 ## Files here

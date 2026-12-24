@@ -47,7 +47,7 @@ s32 Crow_TakeHit(Thing *t) {
     t->shadowDef = D_0023AC68[0];
     t->rot[2] = 0;
     t->rot[0] = 0;
-    spawn_actor_effect_c6_with_random_mode_count_candidate(t, 0);
+    Effect_SpawnFallingSpinners(t, 0);
     if (t->act[0] == CROW_ACT_ATTACK) {
         if (t->found != NULL) {
             ((Thing *)t->found)->grabAnswer = 6;
@@ -115,7 +115,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
-            spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
+            Effect_SpawnFallingSpinners(t, 1);
         } else if (--t->timer2 <= 0) {
             Crow_StartAction(t, 1, 8);
         }
@@ -132,7 +132,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
                 t->act[2]++;
                 Crow_SetMotion(t, 9, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t);
-                spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
+                Effect_SpawnFallingSpinners(t, 1);
             }
         }
         break;

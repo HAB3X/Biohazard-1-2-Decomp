@@ -22,6 +22,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Task_SwellActorByKeys` | Makes an enemy grow in all three directions by three tables of keys while its motion 0x104 runs, and turns it red as it grows |
 
+### [contact_effects_and_flicker_f2.c](contact_effects_and_flicker_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SetBlastSize` | Sets how big an effect is, and how it is drawn in room 7 of scenario 40 |
+| `Effect_SpawnContactByKind` | Makes the effect of a contact of kind `kind` (1 to 14) at a spot; none for two weapons when rule bit 1 is set and we play together |
+| `Effect_SpawnWithFloorMark` | Makes two effects at a spot and one that fades out on the floor before it, all as big as `size` says, with a sound |
+| `Effect_SpawnFallingSpinners` | Makes up to four effects that spin as they fall: two to four that fly up (kind 0), or none to two (kinds 1 and 2) |
+| `Task_FlickerThenFadeLight` | Makes a light flicker, fades it out and frees it |
+
 ### [effect_drifting_fragment_and_fade_f1.c](effect_drifting_fragment_and_fade_f1.c)
 
 **File 1 only.**

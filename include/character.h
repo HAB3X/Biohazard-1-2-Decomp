@@ -90,7 +90,7 @@ typedef struct Character {
     s16 unkFD4;                      /* 0xFD4 / 0xFF0 */
     u8 unkFD6[6];
 #ifdef VERSION_F2
-    u8 f2_unkFF8[0x4];               /* File 2 reads the way point at 0xFFC */
+    u8 followDistance[0x4];               /* File 2 reads the way point at 0xFFC */
 #endif
     f32 walkGoal[3];                 /* 0xFDC / 0xFFC: (way 1) where it walks to */
 #ifdef VERSION_F1

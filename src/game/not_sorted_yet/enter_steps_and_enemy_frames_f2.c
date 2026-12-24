@@ -81,7 +81,7 @@ extern void (*jtbl_0074E9E0[])(Thing *t);
 
 void Enemy_ResetTimersForAction(ActorF2 *a);
 
-void func_005B1210(void *a, s32 b, s32 c, f32 d);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
 s32 func_0058EBD0(void);
 
 /* Starts a motion on every track of the actor, blended over 10 frames, unless it is already playing; then it just
@@ -106,7 +106,7 @@ void Pos_AdjustForFloorBand(f32 *pos, f32 *ref, f32 *out) {
     } else {
         dy = ref[1] - *(f32 *)0x397214;
         if (dy >= 50.0f && dy <= 250.0f) {
-            func_0068C650(pos, ref, out);
+            Grid_ClampToOccupant(pos, ref, out);
         } else {
             *(Vec3 *)out = *(Vec3 *)pos;
         }
@@ -561,7 +561,7 @@ void Enemy_RunFrameFlagged(Thing *t) {
 void Task_StartTableEffect(ActorF2 *a) {
     s32 off = a->unk4 * 0x10;
 
-    func_005B1210(D_0074FEE0 + off, *(s16 *)(D_0074FEEC + off), 0x27, 2.0f);
+    Effect_SpawnWithFloorMark((f32 *)(D_0074FEE0 + off), *(s16 *)(D_0074FEEC + off), 0x27, 2.0f);
     Task_Free(a);
 }
 

@@ -33,6 +33,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
 
+### [npc_send_action_f2.c](npc_send_action_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_SendActionToOthers` | Sends the others what NPC `o` does, unless its record says not to, and keeps the same in its record; what goes in depends on `kind` |
+
 ### [npc_small_f2.c](npc_small_f2.c)
 
 **File 2 only.**

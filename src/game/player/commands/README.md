@@ -66,6 +66,7 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 | Function | What it does |
 |---|---|
 | `Npc_ClassifyTarget` | Whether a target is fit for the NPC: 2 when it is gone, hidden or has a flag of 0x1E0, 1 when the NPC is frozen, else 0 |
+| `Npc_FindWantedTarget` | Finds whom the NPC looks for, by its findKind, and keeps it in `found`: the player, character, NPC model or enemy with the number findWho (0 to 3), the nearest ... |
 | `Npc_GetLifeStatus` | Returns 2 when the NPC is dead (flag 0x40), 1 when it is knocked down in a late action, and 0 otherwise |
 | `Npc_StepRestoreSavedPose` | Restore sequence of an actor that goes back to its saved pose: puts it at the saved position and yaw, waits five frames, then waits until the floor under it is ... |
 | `Player_CancelForReaction` | Clears the actor's transient command flag and resets its pad state so that no button reads as pressed |

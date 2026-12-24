@@ -858,7 +858,6 @@ Effect_SpawnContactByKind = 0x005AECD0; // type:func
 Eff_SpawnPlayerHitByFloor = 0x005AF510; // type:func
 spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate = 0x005AF680; // type:func
 Effect_SpawnGlint = 0x005AFCA0; // type:func guess
-spawn_actor_effect_c6_with_random_mode_count_candidate = 0x005AFF90; // type:func
 Enemy_DripBlood = 0x005B0370; // type:func
 Effect_Spawn41AtActor = 0x005B0620; // type:func guess
 spawn_table_counted_directional_type19_effect_burst_candidate = 0x005B09F0; // type:func
@@ -3102,7 +3101,6 @@ Thanatos_ShowModelParts = 0x006D5090; // type:func guess
 func_006C4DA0 = 0x006D5360; // type:func
 // src: BEHAVIOUR puts it in action 7, or action 4 (0xB in File 2), by its definition
 Thanatos_StartAction4Or7 = 0x006D5860; // type:func
-func_006C5950 = 0x006D5F80; // type:func
 Actor_PlaceFromScenarioRecord = 0x006D6250; // type:func
 // src: BEHAVIOUR places actor on matching type-6 side zone and sets door action
 Zone_PlaceActorAtSide = 0x006D65E0; // type:func
@@ -4236,6 +4234,7 @@ gCollGrids = 0x00394F98;
 D_003938E8 = 0x00394FD8;
 gForcedCameraTime = 0x003B31D6;
 D_003AEF6C = 0x003B31EC;
+D_003AEF70 = 0x003B31F0;
 D_003AEF75 = 0x003B31F5;
 D_00470924 = 0x00475074;
 D_0047092C = 0x0047507C;

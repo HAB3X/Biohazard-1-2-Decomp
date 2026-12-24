@@ -5,6 +5,8 @@
 #include "gamma_hunter_actions.h"
 #include "enums/act_gamma_hunter.h"
 #include "enums/floor_kind.h"
+#include "enums/scenario.h"
+#include "options.h"
 #include "game_enemies_gamma_hunter_decls.h"
 #include "actor_motion_step.h"
 
@@ -85,12 +87,12 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Pitches the gamma hunter to the floor under it while it is hurt or down (actions 3 and 4) out of the water: the
    floor height behind and in front gives the slope. Mode 0 sets the pitch at once; mode 1 turns it 200 a frame
    towards the slope and mode 2 turns it 200 a frame back to level. Level when either probe misses the floor, or the
    heights differ by under 10 or over 99 without a slope (kind 1) under it.
-   File 1 only. */
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
     u8 kindA;
     u8 kindB;
@@ -101,6 +103,11 @@ void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
     Vec3 offB = D_006D63A0;
     s16 pitch;
 
+#ifdef VERSION_F2
+    if (gOptions.scenario != SCENARIO_ELIMINATION_3) {
+        return;
+    }
+#endif
     if (t->inWater != 0 || (t->act[0] != GAMMA_HUNTER_ACT_HURT && t->act[0] != GAMMA_HUNTER_ACT_DOWN)) {
         t->rot[0] = 0;
         return;
@@ -285,7 +292,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+#ifdef VERSION_F1
 /* Action 2, step 2. Traces wall clearance behind its target, pulls into alignment over 5 ticks in motion 0x11, then
    retreats into the water in motion 0x12 before resuming action 1 or 3 by health.
    File 1 only. */
@@ -360,6 +367,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
         break;
     }
 }
+#endif
 
 /* Applies incoming hit damage, hit-quadrant flag, sound, target rebind, and recoil or knockback slot state to the
    gamma hunter.

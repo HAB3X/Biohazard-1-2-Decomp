@@ -269,7 +269,7 @@ void Char_GetBonePos(DrawObjFull *o, u8 b, f32 *out) {
 
 #pragma push
 #pragma opt_common_subs off
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* Turns the head toward ang (x, y; limited to +-0x17FF and +-0x1FFF) over the frames left in
    unkBD2, a step a call, and poses the head bone (its matrix kept at 0xBF0).
    match: without opt_common_subs the head bone is read again after the angles are stored, as the original does;
@@ -1494,7 +1494,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* Bleeding (0xBA0 & 1: 1 damage every 20 frames) and poison (& 2: 5 every 60, for a random
    40-150 seconds, then it wears off), while above 1 health; 0x18 cleared while alive. Counts
    are halved at 30 fps (Options.unkC).
@@ -1864,7 +1864,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 }
 #pragma pop
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* Character o is hit by kind: our own player (or, online, a character we run) takes damage from
    the kind's sets, picked at random by difficulty, and staggers by its chance (in %).
    File 1 only. */
@@ -2024,7 +2024,7 @@ s32 Char2_IsInMotion41(DrawObjFull *o) {
     return o->motionKind == 0x41;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* Mark (character 1) guarding, in motion kind 0x41 or motion 0x1049, blocks a hit from in front unless it is of
    strength 2: the hit comes along the line from the hitter to Mark (along the hitter's heading turned by unk14C when
    either is set, or along hitDir with no hitter), and when that line meets Mark's forward vector head on, the hit is

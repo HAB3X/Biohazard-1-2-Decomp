@@ -364,7 +364,7 @@ void Char_StartWeaponKindMotion(DrawObjFull *o, s32 how) {
     case 2:
         return;
     }
-    func_005A5000(o, (MotRef *)&ref, 0, 0.0f, 10.0f);
+    func_005A5000(o, (MotRef *)&ref, 0.0f, 10.0f, 0);
     o->motion = motion;
 }
 

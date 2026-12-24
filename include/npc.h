@@ -47,15 +47,15 @@ typedef struct Npc {
     s16 scriptRequest;               /* 0xFD4 / 0xFF0 (the name is a guess) */
     u8 unkFD6;                       /* 0xFD6 / 0xFF2 */
     s8 unkFD7;                       /* 0xFD7 / 0xFF3 */
-    f32 followDistance;              /* 0xFD8 / 0xFF4: how near it follows */
 #ifdef VERSION_F2
-    f32 f2_unkFF8;                   /* File 2 reads the way point at 0xFFC */
+    f32 f2_unkFF4;
 #endif
+    f32 followDistance;              /* 0xFD8 / 0xFF8: how near it follows */
     f32 walkGoal[3];                 /* 0xFDC / 0xFFC: where it walks to */
-    u8 unk_FE8[VER(0xC, 0x8)];
-    u16 walkHeading;                 /* 0xFF4 / 0x1010: the heading to end on */
-    u8 findWho;                      /* 0xFF6 / 0x1012: who it looks for (a player number, character, NPC model...) */
-    u8 unkFF7[0x28];
+    u8 unk_FE8[0xC];
+    u16 walkHeading;                 /* 0xFF4 / 0x1014: the heading to end on */
+    u8 findWho;                      /* 0xFF6 / 0x1016: who it looks for (a player number, character, NPC model...) */
+    u8 unkFF7[VER(0x28, 0x24)];
     u8 unk101F;                      /* 0x101F / 0x103B */
     union {
         u8 followedPlayer;           /* 0x1020 / 0x103C: 1-based player index */
