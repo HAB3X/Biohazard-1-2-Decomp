@@ -19,7 +19,7 @@ void Char_UpdateHeldItem(DrawObjFull *o);
 void Char_UpdateHeadLook();
 void Char_UpdateFace(DrawObjFull *o);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
-s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder);
+s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder);
 ItemInfo *ItemSlot_GetInfo(u8 i);
 void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 void actor_command_post_update_original_noop(Npc *n);

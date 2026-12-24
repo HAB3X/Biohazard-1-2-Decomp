@@ -18,7 +18,7 @@
 #include "and_scripted_tilt_and_turn_decls.h"
 #include "enums/condition.h"
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 /* Tilts the character to the ground over the length of a motion, holds the pose, then tilts it back up.
    Both games; File 2 moved one status bit and sets unk31[1] only in steps 0 to 2.
@@ -50,7 +50,7 @@ void Char_StepTilt(DrawObjFull *o) {
         o->noHitTimer = 0xFF;
 #endif
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC480, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC480);
         o->actionFlags |= 1;
         o->tilt = 0.0f;
         o->tiltStep = 1.0f / (gOptions.halfRate ? 16.0f : 32.0f);
@@ -77,7 +77,7 @@ void Char_StepTilt(DrawObjFull *o) {
         o->act[2]++;
         o->status |= VER(0x20000000, 0x800);
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC488, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC488);
         Actor_SetTrackRestartMarks(o);
         break;
     case 4:
@@ -88,7 +88,7 @@ void Char_StepTilt(DrawObjFull *o) {
         o->act[2] = 5;
         o->status |= VER(0x20000000, 0x800);
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC490, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC490);
         o->actionFlags |= 1;
         o->tilt = 1.0f;
         o->tiltStep = -1.0f * (1.0f / (gOptions.halfRate ? 20.0f : 40.0f));
@@ -151,7 +151,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC4E0, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4E0);
         Actor_SetTrackRestartMarks(o);
         o->actionFlags |= 1;
         o->tilt = 0.0f;
@@ -169,7 +169,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
         o->act[2]++;
         o->rot[1] += -0x8000;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC4E8, 0.0f, 0.0f);
+        Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC4E8);
         Actor_SetTrackRestartMarks(o);
         o->noHitTimer = 0xFF;
         break;
@@ -182,7 +182,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     case 0xFF:
         o->act[2] = 5;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC4F0, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4F0);
         Actor_SetTrackRestartMarks(o);
         o->noHitTimer = gOptions.halfRate ? 0xF : 0x1E;
         o->actionFlags |= 1;
@@ -242,10 +242,10 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
         if (o->motion != 0x2DE) {
             switch (o->act[1]) {
             case 0x75:
-                Char_StartMotionRef(o, D_006DC188, 0.0f, 20.0f);
+                Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC188);
                 break;
             case 0x76:
-                Char_StartMotionRef(o, D_006DC188, 0.0f, 20.0f);
+                Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC188);
                 break;
             }
             Actor_SetTrackRestartMarks(o);
@@ -301,7 +301,7 @@ void align_states8e_8f(DrawObjFull *o) {
         base = o->act[1] == 0x8E ? 0 : 5;
         extra = o->condition == CONDITION_DANGER ? 3 : 0;
         base += extra;
-        Char_StartMotionRef(o, D_006DC270 + base * 8, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC270 + base * 8);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

@@ -126,7 +126,7 @@ Item_ApplyReceivedAck = 0x0064C5E0; // type:func
 mark_member_bit = 0x00650100; // type:func
 Item_SetRequestReply = 0x0064E590; // type:func
 RoomMark_ReadMessage = 0x0064FCB0; // type:func
-decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x00609590; // type:func
+Enemy_ApplyMessage = 0x00609590; // type:func
 apply_auxiliary_actor_descriptor = 0x006531C0; // type:func
 // src: BEHAVIOUR get_result_text_line asks it for the three lines of a result record; it sprintfs the time and a text chosen by the record id
 Result_FormatRecordLines = 0x00823050; // type:func guess
@@ -145,6 +145,8 @@ gPeerCharacters = 0x00825400;
 gPersonalData = 0x008B59E0;
 // src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
 gNpcIdRecords = 0x00358F00;
+// src: BEHAVIOUR takes over a character update message from another machine (the counterpart of Char_SendUpdate)
+Char_ReceiveUpdate = 0x0064D140;
 // src: BEHAVIOUR gGame + 0xA7 (GameState.ownCharOut) read as one byte: the hurt steps set it when our character collapses, the results check it (read-names)
 gGameOwnCharOut = 0x0048C007;
 // src: BEHAVIOUR the lobby record (0x9C bytes, File 2 0xA4): LobbyRecord_Clear and NetMenu_EraseLogin clear it, the server id is at 6 (read-names2)

@@ -17,7 +17,7 @@
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 typedef struct {
     u8 type;
@@ -194,7 +194,7 @@ void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5820, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5820);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -232,7 +232,7 @@ void Char_PlayMotion2AThenNext(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5920, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5920);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
@@ -267,7 +267,7 @@ void initialize_action3b_then_play(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC328, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC328);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

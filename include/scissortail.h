@@ -21,7 +21,7 @@ typedef struct {
     f32 surfacePoint[3];     /* 0xD0C / 0xD24 */
     f32 alignment[4];        /* 0xD18 / 0xD30 */
     f32 floorY;              /* 0xD28 / 0xD40 */
-    u8 padD2C[2];
+    s16 savedMotion;         /* 0xD2C / 0xD44: the motion to go back to after turning onto a surface */
     u8 probeIndex;           /* 0xD2E / 0xD46 */
     u8 probeActive;          /* 0xD2F / 0xD47 */
 } ScissortailWork;

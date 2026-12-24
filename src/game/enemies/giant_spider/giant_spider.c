@@ -873,7 +873,7 @@ align:
     Quat_FromDirections(&v->refVec.x, &normal.x, q);
     flQuatCnv(q, matrix);
     if (matrix[8] == 1.0f) {
-        matrix[8] = D_00239E30;
+        matrix[8] = kAlmostOne;
     }
     angle = (s16)(0.5f + 65536.0f * flArcSin(matrix[8]) / kTwoPi);
     t->rot[1] += (s16)(angle & 0xFFFF);

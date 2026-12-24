@@ -47,7 +47,7 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
 
 /* Builds the actor's matrix from its rotation (and posture quaternion), adds the local push turned by that matrix
    plus the world push to its position, then clears the pushes.
-   File 1 only. */
+   Both games. */
 void Scissortail_BuildMatrixAndMove(Thing *t) {
     f32 *m = t->mtx;
     f32 v[4];
@@ -56,7 +56,7 @@ void Scissortail_BuildMatrixAndMove(Thing *t) {
     flmatInit(m);
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     if (t->posture) {
-        flQuatCnv(&FIELD(t, f32, 0xD18), q);
+        flQuatCnv(&FIELD(t, f32, VER(0xD18, 0xD30)), q);
         flmatMul33_2(m, q);
     }
     flvecApplyMat33(v, &t->pushLocal[0], m);

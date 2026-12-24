@@ -26,7 +26,7 @@ extern Vec3 D_006DE7B0;
 extern f32 D_006DE6C8[];
 s32 func_006295B0(Thing *t);
 void func_00629C30(Thing *t);
-void func_00629F70(Thing *t);
+void Scissortail_FollowSurfaceEdge(Thing *t);
 void Scissortail_KeepHidden(Thing *t);
 f32 Enemy_MeasureTargetDistance();
 s32 Char_TakeOutItem(DrawObjFull *o, u8 slot);

@@ -679,7 +679,7 @@ void Char_StepDeathFall(DrawObjFull *o) {
 }
 
 /* A player dying as if hit from behind: leaves its room, plays our own player's sound 0, sets the hit's direction to
-   half a turn off its heading and leaves the motion to func_00596850.
+   half a turn off its heading and leaves the motion to Char_StepStruck.
    File 1 only. */
 void Player_DieAsIfHitFromBehind(DrawObjFull *o) {
     o->noHitTimer = 0xFF;
@@ -720,7 +720,7 @@ void Player_DieAsIfHitFromBehind(DrawObjFull *o) {
             break;
         }
         if (o->act[2] != 0xFF) {
-            func_00596850(o);
+            Char_StepStruck(o);
         }
         o->motionKind = 0xA0;
         o->status |= 0x120;

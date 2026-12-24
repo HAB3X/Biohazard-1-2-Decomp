@@ -44,6 +44,6 @@ typedef struct InvChar {
     u8 padD98[0x1100 - 0xD98];
 } InvChar;
 
-extern ItemMenuInput D_00720BE0;
+extern ItemMenuInput gMenu;
 
 #endif

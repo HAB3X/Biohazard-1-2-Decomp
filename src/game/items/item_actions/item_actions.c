@@ -65,10 +65,10 @@ char *Item_CopyRejectionText(u8 slot) {
     return D_0070E550;
 }
 
-/* The weapon kind of item slot i (func_00584800's answer as a signed byte).
+/* The weapon kind of item slot i (ItemSlot_GetWeapon's answer as a signed byte).
    Both games. */
 s16 Item_GetWeaponKind(u8 i) {
-    return func_00584800(i);
+    return ItemSlot_GetWeapon(i);
 }
 
 /* The weapon kind of the item in o's hand (0 none).
@@ -77,7 +77,7 @@ s16 Char_GetHeldWeaponKind(DrawObjFull *o) {
     s16 r = 0;
 
     if (o->handItem != 0) {
-        r = func_00584800(o->handItem);
+        r = ItemSlot_GetWeapon(o->handItem);
     }
     return r;
 }
@@ -233,28 +233,28 @@ s32 Char_ExtraRoomForItem(DrawObjFull *o, s32 item) {
    D_00389748; 0 when the item has none.
    Both games. */
 s32 ItemMenu_LoadActions(DrawObjFull *o) {
-    s8 k = FIELD(ItemSlot_GetInfo(o->items[D_00389740[0]]), s8, 0x10);
+    s8 k = FIELD(ItemSlot_GetInfo(o->items[gItemCursor[0]]), s8, 0x10);
     u32 i;
 
     if (k == -1) {
         return 0;
     }
     for (i = 0; i < 8; i++) {
-        D_00389740[8 + i] = D_006D8AB0[k][i];
+        gItemCursor[8 + i] = D_006D8AB0[k][i];
     }
     return 1;
 }
 
-/* Runs o's current effect (unkC84's entry D_00389740[0]) through its handler in D_006D8B30 and
+/* Runs o's current effect (unkC84's entry gItemCursor[0]) through its handler in D_006D8B30 and
    tells the others when o's unkD92 got set; 1 when there is no effect.
    Both games. */
 u8 ItemMenu_RunSelected(DrawObjFull *o) {
     u8 r;
 
-    if (o->items[D_00389740[0]] == 0) {
+    if (o->items[gItemCursor[0]] == 0) {
         return 1;
     }
-    r = D_006D8B30[D_00389740[8 + D_00389740[1]]](o, &o->items[D_00389740[0]]);
+    r = D_006D8B30[gItemCursor[8 + gItemCursor[1]]](o, &o->items[gItemCursor[0]]);
     if (o->itemEvents != 0) {
         Char_SendUpdate(o, 7);
         o->itemEvents = 0;
@@ -405,58 +405,58 @@ void ItemMenu_MoveCursor(DrawObjFull *o, s32 mode) {
     case 0:
         switch (PadDir(pad)) {
         case 1:
-            if (D_00389740[0] > 0) {
-                D_00389740[0]--;
+            if (gItemCursor[0] > 0) {
+                gItemCursor[0]--;
                 request_bank_zero_sound_event_two();
             }
             break;
         case 2:
-            if (D_00389740[0] < 3) {
-                D_00389740[0]++;
+            if (gItemCursor[0] < 3) {
+                gItemCursor[0]++;
                 request_bank_zero_sound_event_two();
             }
             break;
         }
         break;
     case 1:
-        old = D_00389740[1];
+        old = gItemCursor[1];
         switch (PadDir(pad)) {
         case 1:
-            D_00389740[1] = old - (old > 0);
+            gItemCursor[1] = old - (old > 0);
             break;
         case 2:
-            D_00389740[1] += (old >= 7) ? 0 : (D_00389749[old] != 0);
+            gItemCursor[1] += (old >= 7) ? 0 : (D_00389749[old] != 0);
             break;
         }
-        if (old != D_00389740[1]) {
+        if (old != gItemCursor[1]) {
             request_bank_zero_sound_event_two();
         }
         break;
     case 4:
-        v = D_00389740[2];
+        v = gItemCursor[2];
         switch (PadDir(pad)) {
         case 1:
-            D_00389740[2] = v - (v > 0);
+            gItemCursor[2] = v - (v > 0);
             break;
         case 2:
-            D_00389740[2] = v + (v < 1);
+            gItemCursor[2] = v + (v < 1);
             break;
         }
-        if (v != D_00389740[2]) {
+        if (v != gItemCursor[2]) {
             request_bank_zero_sound_event_two();
         }
         break;
     case 6:
         switch (PadDir(pad)) {
         case 1:
-            if (D_00389740[2] > 0) {
-                D_00389740[2]--;
+            if (gItemCursor[2] > 0) {
+                gItemCursor[2]--;
                 request_bank_zero_sound_event_two();
             }
             break;
         case 2:
-            if (D_00389740[2] < 3) {
-                D_00389740[2]++;
+            if (gItemCursor[2] < 3) {
+                gItemCursor[2]++;
                 request_bank_zero_sound_event_two();
             }
             break;

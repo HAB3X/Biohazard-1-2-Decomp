@@ -115,7 +115,7 @@ D_008B910C = 0x0086BDBC;
 CNFile = 0x0035FA80;
 Map_FindLabel = 0x00594740;
 Net_RecvFlagMsg = 0x0065CCD0;
-func_0064D140 = 0x0065DE20;
+Char_ReceiveUpdate = 0x0065DE20;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 D_002F88B6 = 0x00308076;
 // src: BEHAVIOUR GameState+0x1D: our player number, indexes the players
@@ -190,6 +190,6 @@ D_00824880 = 0x007D7200;
 Item_ApplyReceivedAck = 0x0065D100;
 Item_SetRequestReply = 0x0065F590;
 RoomMark_ReadMessage = 0x00660BD0;
-decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x006E84A0;
+Enemy_ApplyMessage = 0x006E84A0;
 apply_auxiliary_actor_descriptor = 0x006643E0;
 func_001AC0B0 = 0x001AC0B0; // type:func

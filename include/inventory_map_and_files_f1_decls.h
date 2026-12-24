@@ -15,7 +15,7 @@ extern char D_0070DA10[];
 s32 load_files_screen_data(void);
 s32 setup_image_packet_buffers(s32 a, s32 buf, s32 count, u16 tbp);
 s32 setup_file_image_packet_buffers(s32 a, s32 buf, s32 b, s32 tbp);
-extern u8 D_00389740[];
+extern u8 gItemCursor[];
 extern u8 D_00389741[];
 extern u8 D_00389743[];
 extern u8 D_00389745[];
@@ -28,7 +28,7 @@ void clear_item_message(void);
 extern s32 D_00360010[];
 extern char D_0070DBA8[]; /* "same time" */
 extern Byte10E0 D_0047731F[];
-extern u8 *D_00720B84[];
+extern u8 *gItemCellA[];
 extern u8 D_006FFD00[];
 extern u8 D_006FFD68[];
 extern u8 D_006FFDD0[];

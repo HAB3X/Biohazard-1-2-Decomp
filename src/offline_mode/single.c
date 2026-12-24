@@ -1279,7 +1279,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
         if ((u8)from & 0x80) {
             RoomMark_ReadMessage(n, m, 0);
         } else if (gGame.unkA6 == 0) {
-            decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(n, m, 0);
+            Enemy_ApplyMessage(n, m, 0);
         }
         break;
     case 9:

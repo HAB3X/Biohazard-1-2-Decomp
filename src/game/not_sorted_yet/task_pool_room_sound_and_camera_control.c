@@ -232,7 +232,7 @@ typedef struct {
     s32 reverbFeedback; /* 0x10 */
 } RoomReverbDef;
 
-/* A record of 0x198 bytes in D_003AEF84 (its first byte: in use). */
+/* A record of 0x198 bytes in gRoomCameraUse (its first byte: in use). */
 typedef struct {
     u8 used;
     u8 unk1[0x198 - 0x1];
@@ -246,11 +246,11 @@ extern Actor40 *D_00386750[0x40];
 extern s16 D_0023BD98;
 extern s32 D_0023BD9C;
 extern s32 D_0023BDA0;
-extern SndDef D_006E7C90[];
+extern SndDef gHitDefsMain[];
 extern SndBank D_006EBFA0[];
-extern SndDef D_006E0750[];
+extern SndDef gHitDefsSecond[];
 extern SndBank D_006E2090[];
-extern SndDef D_006D6010[];
+extern SndDef gHitDefsThird[];
 extern SndBank D_006D6120[];
 extern ActorC4 D_003B2290[0x80];
 extern ActorC4 *D_00386410[0x80];
@@ -267,10 +267,10 @@ extern Task *D_0023BDE4;        /* the list's last */
 extern Task *gTaskFirst;        /* its first */
 extern u8 D_003939E0[0x7C0];
 extern Work3941A0 D_003941A0;
-extern s16 D_003AEF56[];
+extern s16 gForcedCameraTime[];
 extern s8 D_003AEF75[];
 extern u8 gRoomCamerasCurrent[];
-extern Rec198 D_003AEF84[];
+extern Rec198 gRoomCameraUse[];
 extern u8 D_003AEF52[];
 
 SndSlot *SoundSlot_Alloc(s32 last);
@@ -660,7 +660,7 @@ void Job_UnregisterDrawFunctions(void) {
 /* Clears the forced room camera's timer and the camera override kind.
    File 1 only. */
 void Camera_ClearForcedCamera(void) {
-    D_003AEF56[0] = 0;
+    gForcedCameraTime[0] = 0;
     D_003AEF75[0] = 0;
 }
 
@@ -677,10 +677,10 @@ void Camera_ToggleOverride(void) {
 /* Forces room camera n for a number of frames (v): marks it as in use and sets the camera override kind to 4.
    Both games. */
 void Camera_ForceRoomCamera(u8 n, u16 v) {
-    D_003AEF56[0] = v;
+    gForcedCameraTime[0] = v;
     gRoomCamerasCurrent[0] = n;
     D_003AEF75[0] = 4;
-    D_003AEF84[n].used = 1;
+    gRoomCameraUse[n].used = 1;
 }
 
 /* Ends the forced room camera: clears its override and in-use mark, then lets the game choose the room camera
@@ -691,9 +691,9 @@ void RoomCamera_ReleaseForced(void) {
 
     if (n != 0xFF) {
         D_003AEF75[0] = 0;
-        D_003AEF84[n].used = 0;
+        gRoomCameraUse[n].used = 0;
         gRoomCamerasCurrent[0] = 0xFF;
-        D_003AEF56[0] = 0;
+        gForcedCameraTime[0] = 0;
         RoomCam_ChooseAndUpdate();
     }
 }
@@ -790,17 +790,17 @@ void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table) {
         s->owner = owner;
         switch (table) {
         case 0:
-            d = &D_006E7C90[id];
+            d = &gHitDefsMain[id];
             s->bank = &D_006EBFA0[d->bank];
             s->id = d->unk13;
             break;
         case 1:
-            d = &D_006E0750[id];
+            d = &gHitDefsSecond[id];
             s->bank = &D_006E2090[d->bank];
             s->id = id;
             break;
         case 2:
-            d = &D_006D6010[id];
+            d = &gHitDefsThird[id];
             s->bank = &D_006D6120[d->bank];
             s->id = id;
             break;

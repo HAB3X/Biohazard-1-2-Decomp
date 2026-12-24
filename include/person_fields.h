@@ -4,14 +4,12 @@
     u8 unk_B1C[0x30];
 #elif defined(VERSION_F2)
     u8 unk_B1C_2;                    /* 0xB1C */
-    u8 unkB1D[25];
-    u8 f2_unkB36;                    /* 0xB36 */
-    u8 unk_B37[5];
+    u8 unkB1D[23];
+#include "person_grab_fields.h"
     struct Character *unkB24;        /* 0xB3C */
     u8 unk_B40[12];
 #else
-    u8 unk_B1C_2;                    /* 0xB1C */
-    u8 unkB1D[7];
+#include "person_grab_fields.h"
     struct Character *unkB24;        /* 0xB24 */
     u8 unkB28[12];
 #endif
@@ -143,12 +141,18 @@
         };
     };
     u8 usedSlot;                     /* 0xC82 / 0xC92: the item used on someone this frame */
-    u8 unkC83;
+    u8 loadPlace;                    /* 0xC83 / 0xC93: where in items the thing to load the weapon with is */
     u8 items[4];                     /* 0xC84 / 0xC94: what it carries (item slots) */
     u8 extraItems[0x20];             /* 0xC88 / 0xC98: more (items 400 to 420) */
     s16 weaponKind;                  /* 0xCA8 / 0xCB8: the weapon in hand, 0 none */
     union {
         u8 unkCAA[0x6];
+        struct {
+            u8 loadItem;             /* 0xCAA / 0xCBA: (loading one item with another) the item */
+            u8 loadWith;             /* 0xCAB / 0xCBB: and what goes in */
+            u8 loadWay;              /* 0xCAC / 0xCBC: the way it is loaded: its parts start at 10 times this */
+            u8 loadShown;            /* 0xCBD: (File 2) which gun's last motion plays (1, 2) */
+        };
         struct {
             u8 unk_CAA;              /* 0xCAA / 0xCBA */
             u8 unkCAB;               /* 0xCAB / 0xCBB */

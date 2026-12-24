@@ -23,7 +23,8 @@
 /* A 12-byte entry of the UI atlas tables (draw_ui_sprites). */
 
 #define LIST ((ListView *)gUiScreen)
-extern FileListMenu D_00720BE0;
+
+extern FileListMenu gMenu;
 extern s8 D_00720BA4[];
 extern u8 *D_0023BFB4;
 
@@ -187,7 +188,7 @@ void draw_file_reader_page(void) {
     s.x = D_0023B20C;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_006FF060, count_sprites(D_006FF060), -1);
-    if (D_00720BE0.step == 3) {
+    if (gMenu.step == 3) {
         append_file_icon_sprite(LIST->unk3108);
         enqueue_file_icon_packet();
         draw_file_text_page();
@@ -329,7 +330,7 @@ void update_file_reader_page(void) {
     u8 *row_ptr2;
     ListView *list;
     s32 step;
-    FileListMenu *menu = &D_00720BE0;
+    FileListMenu *menu = &gMenu;
 
     if (close_menu_if_not_usable() != 1) {
         step = menu->step;
@@ -463,7 +464,7 @@ void draw_special_item_list_page(void) {
     s.x = D_0023B20A;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_006FF060, count_sprites(D_006FF060), -1);
-    if (D_00720BE0.step == 3) {
+    if (gMenu.step == 3) {
         id = LIST->row + LIST->scroll;
         if (disabled_feature_query_zero(0x5B) == 0) {
             id = gWorldState.files[id];

@@ -54,7 +54,7 @@ void Enemy_RunKnockbacks();
 void Scissortail_BuildMatrixAndMove(Thing *t);
 void Scissortail_PitchToSlope(Thing *t);
 s16 heading_to_target_aligned(void *v, f32 *target);
-s8 func_00581A00(s32 item, DrawObjFull *o);
+s8 Item_UseOne(s32 item, DrawObjFull *o);
 void Char_TidyItems(DrawObjFull *o);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
@@ -138,7 +138,7 @@ void Scissortail_Update(Thing *t) {
             func_00629C30(t);
             break;
         case 1:
-            func_00629F70(t);
+            Scissortail_FollowSurfaceEdge(t);
             break;
         }
     }
@@ -383,7 +383,7 @@ void Scissortail_PickVariant(Thing *t) {
 /* Looks for a wall a quarter turn to one side of yaw. When there is one it starts step 8 of action 1 (from steps 4 to
    8) or step 3, turning to the other side, and returns 1.
    File 1 only. */
-s32 Scissortail_CheckSideWall(Thing *t, s32 yaw, s8 side) {
+s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     s32 kind;
     Vec3 dir = D_006DE7B0;
     f32 hit[3];
@@ -392,9 +392,9 @@ s32 Scissortail_CheckSideWall(Thing *t, s32 yaw, s8 side) {
 
     Vec3_Scale(&dir.x, &dir.x, t->scale[2]);
     if (side == 0) {
-        angle = (s16)((s16)yaw + 0x4000);
+        angle = (s16)(yaw + 0x4000);
     } else {
-        angle = (s16)((s16)yaw - 0x4000);
+        angle = (s16)(yaw - 0x4000);
     }
     /* match: the angle is narrowed to 16 bits here as well, both signed and unsigned. */
     flvecRotY(&dir.x, kTwoPi * (f32)(s32)(u16)(s16)angle / 65536.0f);
@@ -446,7 +446,7 @@ s32 apply_item_use_result(DrawObjFull *o, s32 item) {
     if ((u8)item == 0) {
         return 0;
     }
-    result = func_00581A00(item, o);
+    result = Item_UseOne(item, o);
     if (is_locally_controlled_actor(o) == 1 && result != 0) {
         D_00389695[0] = 1;
         if (gWeapons[(u16)o->weaponKind].flags & 0x10) {

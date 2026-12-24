@@ -19,7 +19,7 @@
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 /* For a player (type 0), runs the zone and idle checks; returns 1 when they start an action.
    File 2 only. */
@@ -175,7 +175,7 @@ void func_00606390(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC170, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC170);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

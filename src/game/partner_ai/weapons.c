@@ -736,7 +736,7 @@ u8 Partner_FindReloadItem(DrawObjFull *obj, u8 w) {
     s32 n;
     s16 boxes = 0;
 
-    k = func_00584800(w);
+    k = ItemSlot_GetWeapon(w);
     if (k == 0 || !(gWeapons[k].flags & 0x10)) {
         return 0;
     }
@@ -804,7 +804,7 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
         return 0xFF;
     }
 #ifdef VERSION_F2   /* File 2: one more such item, and other ranks for the two special ones */
-    if (func_00584800(slot) == 0 || e->itemId == 0x135 || e->itemId == 0x1C2) {
+    if (ItemSlot_GetWeapon(slot) == 0 || e->itemId == 0x135 || e->itemId == 0x1C2) {
         if (obj != NULL && obj->character == 0) {
             if (e->itemId == 0x106) {
                 return 0x35;
@@ -814,7 +814,7 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
             }
         }
 #else
-    if (func_00584800(slot) == 0 || e->itemId == 0x135) {
+    if (ItemSlot_GetWeapon(slot) == 0 || e->itemId == 0x135) {
         if (obj != NULL && obj->character == 0 && e->itemId == 0x106) {
             return 0x6B;
         }
@@ -993,7 +993,7 @@ s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
         return 0;
     }
     if (gRoomItems[best].count <= 0) {
-        k = func_00584800(best);
+        k = ItemSlot_GetWeapon(best);
         if (k != 0 && (gWeapons[k].flags & 0x10)) {
             dist = 10000;
             bits = D_0083A290;
@@ -1133,7 +1133,7 @@ s8 select_index_by_compat_priority(DrawObjFull *obj, u8 *items, s32 n) {
 #else
             if (id != 0x135 && id != 0x20) {
 #endif
-                k = func_00584800(items[i]);
+                k = ItemSlot_GetWeapon(items[i]);
                 if (k != 0) {
                     score = get_single_inventory_priority_byte(obj, items[i]);
                     if (gWeapons[k].flags & 0x10) {

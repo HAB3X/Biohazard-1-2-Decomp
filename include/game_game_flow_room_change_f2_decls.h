@@ -24,7 +24,7 @@ extern char D_00752550[];
 extern char D_00752580[];
 void func_001DAC80(void);
 void Results_AddToSystemSave(u8 block);
-void func_005D1D60(void);
+void ResultScreen_DrawPlayersDifficulty(void);
 void func_005D2710(void);
 void draw_menu_backdrop_and_border(void);
 
@@ -35,7 +35,7 @@ void Fade_ResetAll(void);
 void Backdrop_Init(u32 color);
 void Letterbox_Start(s32 a, s32 b);
 void TexCache_FreeAll(void);
-s32 func_005D0FE0(void);
+s32 ResultScreen_RunOnline(void);
 void SaveNotice_LoadPicture(void);
 void AreaFade_Start(s32);
 void Card_SetUpScreenF2(s32 mode, s32 kind);

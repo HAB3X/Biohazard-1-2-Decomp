@@ -360,7 +360,7 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
         if (o->status & 0x10000000) {
             return 0;
         }
-        if ((D_0048C026[0] & 8) && (s16)delta < 0) {
+        if ((gRuleBits[0] & 8) && (s16)delta < 0) {
             delta = (s16)((f32)delta * scale);
         }
         o->hp = o->hp - delta;
@@ -373,7 +373,7 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
         }
         return 0;
     case 1:
-        if (D_0048C026[0] & 8) {
+        if (gRuleBits[0] & 8) {
             delta = (s16)((f32)delta * scale);
         }
         o->hp = o->hp + delta;
@@ -444,8 +444,9 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
 /* File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function). Its File 2
    branch reads the computer-partner flag through unkB9C, a different byte from the one File 2 reads (isNpc, 0xBB4), so
    the shared function stays out of File 2. File 2's stick-out status is bit 0x800000 and its free turn on a held back
-   button is bit 0x20; the nearest-target search is File 2's own (func_006328D0); the function also waits out a floor of
-   kind 3, keeps the stick's heading (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32.
+   button is bit 0x20; the nearest-target search is File 2's own (Char_FindEnemyInView); the function also waits
+   out a floor of kind 3, keeps the stick's heading (unkBCE) turning with it across a camera cut, and leaves it in
+   action 2, 0x32.
    File 2 only. */
 void Player_SetStickButtons(DrawObjFull *o) {
     s32 dir;
@@ -604,7 +605,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         if (o->keepDirection) {
             hold = 1;
         }
-        r = (s32)func_006328D0(o, 0, -0x8000, 0, o->motionKind == 2 ? 320.0f : 300.0f);
+        r = (s32)Char_FindEnemyInView(o, 0, -0x8000, 0, o->motionKind == 2 ? 320.0f : 300.0f);
         if (r && !(o->ctrl.cur & CTRL_RUN)) {
             walk = 1;
             hold = 0;

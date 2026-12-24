@@ -30,7 +30,7 @@ extern u16 gShownMapLevels[];
 extern u8 D_0048BF89[];
 extern u8 D_0048BFC2[];
 extern u8 D_0048C015[];
-extern u8 D_0048C026[];
+extern u8 gRuleBits[];
 extern u16 D_00491190[];
 extern u8 D_00491291[];
 extern u8 D_0071A00B[];

@@ -1103,9 +1103,9 @@ u32 actor_gauge_threshold(ActorD *a, f32 percent) {
 
 /* Rolls eight times against a percentage (the argument plus the value at 0xBD4, plus 5 when the actor has item 0x1A3,
    kept between 0 and 100) and returns a byte with a bit set for each success; flag 0x800 of the actor's status counts
-   as a free success and is used up by it.
+   as a free success and is used up by it. The weapon is not looked at.
    File 2 only. */
-s32 roll_eight_chances(ActorD *a, f32 base) {
+s32 roll_eight_chances(ActorD *a, u16 weapon, f32 base) {
     u32 i;
     s32 mask = 0;
     f32 chance = base;

@@ -192,7 +192,6 @@ apply_item_use_result
 apply_markup_tag
 apply_option_flags
 apply_overlay_patch
-apply_owned_resource_quantity_policy
 apply_part_render_state
 apply_purchased_collection_unlocks
 apply_room_table_update
@@ -548,7 +547,6 @@ copy_temp_friends_to_cnfile
 copy_three_digit_glyphs
 copy_track_node_transforms
 copy_up_to_sixteen_map_view_identifier
-corner_hidden
 count_active_type3200_instances
 count_button_hold_frames
 count_distinct_signed_neighbor_indices
@@ -882,7 +880,6 @@ end_definition_list_tag
 end_font_packet_segment
 end_form_tag
 end_heading_tag
-end_item_command
 end_item_selection
 end_member_notice
 end_movie_playback
@@ -1742,7 +1739,6 @@ project_and_emit_flat_sprite
 project_and_emit_gouraud_line
 project_and_emit_textured_sprite
 project_integer_world_xz
-project_player_to_map_view
 project_textured_triangle_packet
 publish_avatar_scale_and_root
 publish_base_lighting_block
@@ -1837,7 +1833,6 @@ rebind_room_item_to_id
 rebuild_menu_player_list
 rebuild_movie_packets
 rebuild_pick_lists
-rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
 receive_lobby_packet
 receive_session_packets
 reconcile_enemy_asset_caches
@@ -2817,7 +2812,6 @@ stop_stream_channel
 stop_three_stream_channels
 stop_vibration_pattern
 store_decoded_picture_in_texture
-store_item_in_free_slot
 store_lobby_joined_users
 store_lobby_status
 store_plaza_joined_users
@@ -2979,10 +2973,8 @@ update_flagged_player_objects
 update_following_room_sound
 update_friend_selection_frame
 update_held_item
-update_item_box_screen
 update_item_page
 update_item_prompt
-update_item_screen
 update_item_text_task
 update_lobby_avatars
 update_modal_choice_cursor

@@ -59,7 +59,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
         return 0;
     }
     if (held == 0) {
-        if (D_00389740[0] < 4 || o->character < CHARACTER_YOKO) {
+        if (gItemCursor[0] < 4 || o->character < CHARACTER_YOKO) {
             needed = ItemSlot_TestFlags(slot->index, 0x20000) ? 2 : 1;
             if (Char_GetItemRoom(o) < needed) {
                 return 0;
@@ -116,7 +116,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
         goto swapped;
     }
 give:
-    if (D_00389740[0] >= 4 && o->character >= CHARACTER_YOKO) {
+    if (gItemCursor[0] >= 4 && o->character >= CHARACTER_YOKO) {
         Char_AddExtraItem(o, slot->index);
     } else {
         Char_AddItem(o, slot->index);

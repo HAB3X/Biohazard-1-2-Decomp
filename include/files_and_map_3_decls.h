@@ -5,7 +5,7 @@
 #include "common.h"
 #include "thing.h"
 
-/* The suspend question's state, in the menu state at D_00720BE0. */
+/* The suspend question's state, in the menu state at gMenu. */
 typedef struct {
     u8 step;               /* 0x0: 0 set-up, 1 asking, 2 saving, 3 done */
     u8 choice;             /* 0x1: the answer under the cursor, 0 yes and 1 no */

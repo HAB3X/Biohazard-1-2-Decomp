@@ -64,7 +64,8 @@ typedef struct Npc {
     struct Character *found;         /* 0x1024 / 0x1040: the player it found */
     u8 unk1028[0x4];
     s8 unk102C;                      /* 0x102C / 0x1048 */
-    u8 unk102D[0x13];
+    u8 nextDoorId;                   /* 0x102D / 0x1049: the door it goes through: its number on the other side */
+    u8 unk102E[0x12];
     s32 unk1040[3];                  /* 0x1040 / 0x105C */
     u8 unk_104C[VER(0xD8, 0xD4)];
     f32 scriptGoal[3];               /* 0x1124 / 0x113C: where its scripted action ends */
@@ -88,7 +89,9 @@ typedef struct Npc {
     union {
         struct {
             u8 demoQueued;           /* 0x1155 / 0x116D */
-            u8 unk1156[12];
+            u8 unk1156[VER(6, 3)];
+            u8 nextRoom;             /* 0x115C / 0x1171: the room behind the door it goes through */
+            u8 unk_115D[VER(5, 8)];
         };
         u8 unk1155[0xD];
     };

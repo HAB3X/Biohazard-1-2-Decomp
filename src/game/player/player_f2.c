@@ -37,10 +37,11 @@ s32 Char_StepReadyWeapon(DrawObjFull *o);
 
 void Enemy_StartMotionF2(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 
-/* Returns b combined with the byte the current scene's table gives for entry D_00472F10[a].
+/* Returns a door sound of a kind for a door model slot: kind combined with the bank the scenario gives for the model's
+   kind (D_00472F10).
    File 2 only. */
-u32 func_00543FD0(u8 a, u8 b) {
-    return b | gScenarioSoundBanks[gOptions.scenario][D_00472F10[a]];
+s32 Door_ChooseSoundCode(u8 sel, u8 kind) {
+    return kind | gScenarioSoundBanks[gOptions.scenario][D_00472F10[sel]];
 }
 
 /* Returns 0.

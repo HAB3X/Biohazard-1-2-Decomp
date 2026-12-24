@@ -66,7 +66,8 @@ typedef struct Character {
     s32 hasTalked;                   /* 0xDC8 / 0xDD8 */
     s32 talkGap;                     /* 0xDCC / 0xDDC: frames between its last two talks */
     s32 sinceTalk;                   /* 0xDD0 / 0xDE0: frames since it last talked */
-    u8 unkDD4[0x84];
+    s32 unkDD4;                      /* 0xDD4 / 0xDE4 */
+    u8 unkDD8[0x80];
     f32 eyes[4][2][9];               /* 0xE58 / 0xE68: the eyes' drift (3 used of each 9) */
     Ctrl ctrl;                       /* 0xF78 / 0xF88: (players) the controls */
     s16 cutStick;                    /* 0xFA8 / 0xFB8: (players) the stick's angle when the camera cut */

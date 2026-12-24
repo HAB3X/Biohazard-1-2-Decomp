@@ -26,7 +26,7 @@ s16 Enemy_RollWaitByDifficulty(ActorF2 *a, u8 row);
 
 extern s32 D_24B1F0;
 
-extern Thing *D_24B1F4;
+extern Thing *gCaterpillarTarget;
 
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s32 Caterpillar_IsRoomOwner(Thing *t);
@@ -45,7 +45,7 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
         return;
     case 0xFF:
     case 0:
-        if (D_0073C536[0] != a->unk1F2) {
+        if (gCaterpillarChaseMotion[0] != a->unk1F2) {
             or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 3, 0, 0.0f, 10.0f);
         } else {
@@ -182,7 +182,7 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
 s32 Caterpillar_IsPathBlocked(Thing *t) {
     s32 hit;
 
-    return Coll_IsBlockedOnGrid0(t->pos, D_24B1F4->pos, 0x20FFFF, 0, &hit) != 0;
+    return Coll_IsBlockedOnGrid0(t->pos, gCaterpillarTarget->pos, 0x20FFFF, 0, &hit) != 0;
 }
 
 /* If this machine does not run the enemy, puts it in action 5 for a random wait and returns 1; otherwise returns 0.

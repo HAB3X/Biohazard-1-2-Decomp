@@ -28,7 +28,7 @@ void Char_SaveStart(DrawObjFull *a);
 
 s32 Char_TakeMotionChange(DrawObjFull *a);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-void Char_StartMotionRef(DrawObjFull *a, MotRef *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *a, f32 start, f32 blend, MotRef *ref);
 void or_primary_motion_track_flags_82(DrawObjFull *a);
 void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);

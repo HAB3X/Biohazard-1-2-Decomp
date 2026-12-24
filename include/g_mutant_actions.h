@@ -15,11 +15,33 @@
 #include "enemy_angles.h"
 #include "enemy_knock.h"
 
+/* One key of a joint's scale track: the scale to reach, in how many frames, -1 on the last key. */
 typedef struct {
-    u8 pad0[6];
-    u8 stopFlag;
-    u8 stepIdx;
-    u8 pad8[0x3C - 8];
+    f32 scale;
+    s16 duration;
+    s8 last;
+    u8 pad7;
+} ScaleKey;
+
+/* Which tracks a joint swells by (the first of its three) and its bone. */
+typedef struct {
+    u8 group;
+    u8 joint;
+} GMutantJoint;
+
+/* A joint's swelling: X, Y and Z each run along their own track. */
+typedef struct {
+    s16 frames[3];          /* 0x00: left until the axis reaches its key; [0] also counts the wait before the start */
+    u8 stopFlag;            /* 0x06: it was hit: run the hit's track once, then go back to its own */
+    u8 stepIdx;             /* 0x07 */
+    ScaleKey *key[3];       /* 0x08 */
+    f32 scale[3];           /* 0x14 */
+    f32 change[3];          /* 0x20: a frame */
+    f32 goal[3];            /* 0x2C */
+    u8 pad38;
+    u8 joint;               /* 0x39 */
+    u8 group;               /* 0x3A */
+    u8 pad3B;
 } GMutantScaleSlot;
 
 typedef struct {
@@ -34,8 +56,8 @@ typedef struct {
 } GMutantSetDelay;
 
 typedef struct {
-    u8 pad0[0x90C];
-    f32 *presetBase;
+    u8 pad0[0x820];
+    FlBone *bones[83];      /* 0x820 */
 } GMutantModelView;
 
 typedef struct {
@@ -112,7 +134,10 @@ extern u16 D_006E0680[];
 extern u16 D_006E0688[];
 extern Vec4f **D_006F4CF4[];
 extern void (*gHitEffects[])(Thing *, u8);
-extern GMutantScaleSlot D_00710100[];
+extern GMutantScaleSlot gGMutantJointScales[];
+extern GMutantJoint gGMutantScaleJoints[22];
+extern s8 gGMutantScaleDelays[22];
+extern ScaleKey *D_006DF170[15];
 extern EnemySet gEnemySets[];
 extern GMutantSetDelay D_0071A060[];
 

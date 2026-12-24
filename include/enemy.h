@@ -218,16 +218,16 @@ typedef struct Enemy {
     u8 unk_B1C[2];
     s8 f2_unkB1E;                    /* 0xB1E */
     u8 f2_unkB1F;                    /* 0xB1F */
-    u8 unk_B20[21];
+    u8 unk_B20[20];
 #elif defined(VERSION_F1_PAL)
-    u8 unk_B1C[1 + 0x18];            /* SLES_515.89 moves the File 1 fields after 0xB1C by 0x18 */
-#else
-    u8 unk_B1C[1];
+    u8 unk_B1C[0x18];                /* SLES_515.89 moves the File 1 fields after 0xB1C by 0x18 */
 #endif
+    u8 grabHeld;                    /* 0xB1C / 0xB34: 1 while it holds a character */
     u8 foundIndex;                  /* 0xB1D / 0xB35: a target it was offered this frame: number */
     u8 grabAnswer;                   /* 0xB1E / 0xB36: (holding a player) how the player's struggle goes */
     u8 hitWhere;                     /* 0xB1F / 0xB37: 8: where the hit landed (the name is a guess) */
-    u8 unkB20[0x4];
+    u8 grabKind;                    /* 0xB20 / 0xB38: (holding a player) which hold it is */
+    u8 unkB21[3];
     void *found;                     /* 0xB24 / 0xB3C: the target it was offered */
     f32 carryMove[3];                /* 0xB28 / 0xB40: moved by this while moveFlags has 0x20 */
     u8 unkB34[3];
@@ -313,7 +313,10 @@ typedef struct Enemy {
 #endif
     s8 tellOthers;                   /* 0xC36 / 0xC54: event code to send (online; -1 none) */
     u8 unkC37;                       /* 0xC37 / 0xC55 */
-    u8 pickup;                       /* 0xC38 / 0xC56: the pickup it is heading for */
+    union {
+        u8 pickup;                   /* 0xC38 / 0xC56: the pickup it is heading for */
+        u8 underfoot;                /* (Gamma Hunter) the kind of surface it stands in: 0x81 water */
+    };
     u8 hasGoal;                      /* 0xC39 / 0xC57: goalPos is set */
 #ifdef VERSION_F1
     u8 unkC3A[0x2];
@@ -378,8 +381,8 @@ typedef struct Enemy {
     s16 slideHeading;                /* 0xCBE / 0xCD6: the heading to restore */
     s16 slideTurn;                   /* 0xCC0 / 0xCD8: per frame */
     u8 slideAct[4];                  /* 0xCC2 / 0xCDA: act to restore */
-    s16 unkCC6;                      /* 0xCC6 / 0xCDE */
-    s16 unkCC8;                      /* 0xCC8 / 0xCE0 */
+    s16 slideTimer0;                 /* 0xCC6 / 0xCDE */
+    s16 slideTimer1;                 /* 0xCC8 / 0xCE0 */
     u8 unkCCA[1];
     u8 slideBlock;                   /* 0xCCB / 0xCE3: nonzero blocks a slide for the giant spider and scissortail */
     u8 color[4];                     /* 0xCCC / 0xCE4: r, g, b, opacity */

@@ -120,9 +120,9 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `apply_owned_resource_quantity_policy` | Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers |
+| `Item_UseOne` | Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers |
 | `Item_UseOnCharacter` | Uses a carried item on a character: healing items (type flag 4) through Item_ApplyHealing, those of flag 8 through func_00586DD0, taking one off the count |
-| `Item_ApplyHealing` | Uses a healing item's effect on a character (File 2 only): heals (300, or the item's own amount by table; three quarters of it in the mode D_0048C026 bit 3 ... |
+| `Item_ApplyHealing` | Uses a healing item's effect on a character (File 2 only): heals (300, or the item's own amount by table; three quarters of it in the mode gRuleBits bit 3 ... |
 | `Item_CanUse` | Whether a carried item can be used by the character, as the check for its type answers (type flag 4, 1, 8 or 0x40); 0 for an empty or used-up slot |
 | `Item_RunRemoteOperation` | In an online session, runs the item operation for the player the message names (File 1's dispatch_routed_resource_operation, with two more operations) |
 | `Item_LogUseEventF2` | Logs the use of our player's item (File 1's Item_LogUseEvent) |
@@ -190,6 +190,14 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 |---|---|
 | `Item_FindCombine` | Finds how items a and b combine: returns the kind, with its argument in arg, or 0 |
 
+### [item_pair_action_f1.c](item_pair_action_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_FindPairAction` | What comes of combining the items in two slots, when it takes an action of the character's: 0 nothing, 0xFF it can't be done now (the item to fill is full, ... |
+
 ### [item_recipes.c](item_recipes.c)
 
 | Function | What it does |
@@ -225,7 +233,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 | `ItemSlot_ChangeItem` | Turns the carried item in slot i into item id (with its count, ItemSlot_GetFullCount); 1 if done |
 | `ItemSlot_SetItem` | Slot e now holds item id: its type, and its thing in the room's look |
 | `func_00584790` | The weapon kind of item slot i's type; -1 for an empty slot |
-| `func_00584800` | Byte 0xF of item slot i's type; 0 for an empty slot |
+| `ItemSlot_GetWeapon` | Byte 0xF of item slot i's type; 0 for an empty slot |
 | `get_resource_template_signed_byte` | The byte at 0xA of item slot i's type when the type has flag 0x10; -1 otherwise |
 | `ItemSlot_GetFullCount` | A full stack of the item in slot i (item 0x3717: 1200, or 600 with option unkC) |
 | `ItemSlot_GetClass` | The class of item slot i by its type's flags: 1 (flag 4), 2 (flag 1), 3 (flag 2), else 4; 0 for an empty slot |

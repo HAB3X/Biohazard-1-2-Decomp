@@ -31,7 +31,7 @@
 
 
 void *Effect_SpawnWithDelay(s32 id, void *m, f32 *ofs, s32 counter);
-extern u16 D_003AEF56[];
+extern u16 gForcedCameraTime[];
 extern u8 D_003AEF75[];
 void Char_SaveStart(DrawObjFull *o);
 
@@ -813,7 +813,7 @@ void Char_SetPushTo(DrawObjFull *o, f32 *pos, s32 frames) {
 /* Clears the forced room camera's timer and override kind, and one more flag byte.
    File 2 only. */
 void Camera_ClearForcedCamera(void) {
-    D_003AEF56[0] = 0;
+    gForcedCameraTime[0] = 0;
     D_003AEF75[0] = 0;
     *(u8 *)0x3B31F7 = 0;
 }
@@ -882,10 +882,10 @@ void Zone_ResetPool(void) {
     }
 }
 
-/* Only passes on to func_0059D490.
+/* Only passes on to Char_StepStruckF2.
    File 2 only. */
 void f2_func_0059F8D0(void *o, u8 model) {
-    func_0059D490(o, model);
+    Char_StepStruckF2(o);
 }
 
 /* Takes a character out of play: hides it, sets its flags, empties its health and stops it; for a player it

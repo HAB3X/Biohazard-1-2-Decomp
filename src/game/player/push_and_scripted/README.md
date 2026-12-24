@@ -181,6 +181,15 @@ Drafts that do not match the game yet: `align_states8e_8f`.
 |---|---|
 | `func_00607050` | Plays the looping motion of action 0x31 and ticks its animation |
 
+### [push_together_f1.c](push_together_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `count_helpers` | How many others push the same object with this character |
+| `Char_PushTogether` | Pushes an object of the room, together with whoever pushes it too: more hands push faster |
+
 ### [scripted_descriptor_plays.c](scripted_descriptor_plays.c)
 
 | Function | What it does |

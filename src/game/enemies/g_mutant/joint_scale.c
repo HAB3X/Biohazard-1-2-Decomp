@@ -1,14 +1,7 @@
 /* BOTH GAMES | game > enemies > g mutant > joint_scale.c */
 /* Each joint interpolates each axis over the key's duration. A last
    marker of -1 sends that axis back to the start of its track. */
-#include "common.h"
-
-typedef struct {
-    f32 scale;
-    s16 duration;
-    s8 last;
-    u8 pad7;
-} ScaleKey;
+#include "g_mutant_actions.h"
 
 /* Set 1, X, Y and Z. */
 ScaleKey D_006DF1B0[] = {
@@ -91,10 +84,10 @@ ScaleKey D_006DF450[] = {
     { 1.052652f, 2 }, { 1.0f, 2 }, { 1.0f, 60, -1 },
 };
 
-ScaleKey *D_006DF170[5][3] = {
-    { D_006DF1B0, D_006DF1F0, D_006DF230 },
-    { D_006DF270, D_006DF2A0, D_006DF2D0 },
-    { D_006DF300, D_006DF330, D_006DF360 },
-    { D_006DF390, D_006DF3D0, D_006DF410 },
-    { D_006DF450, D_006DF450, D_006DF450 },
+ScaleKey *D_006DF170[15] = {
+    D_006DF1B0, D_006DF1F0, D_006DF230,
+    D_006DF270, D_006DF2A0, D_006DF2D0,
+    D_006DF300, D_006DF330, D_006DF360,
+    D_006DF390, D_006DF3D0, D_006DF410,
+    D_006DF450, D_006DF450, D_006DF450,
 };

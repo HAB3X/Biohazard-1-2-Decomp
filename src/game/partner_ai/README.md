@@ -174,7 +174,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `single_task_step_route_kind_one_thunk` | eft01_set kind 1 |
 | `Partner_FightStepKind2` | eft01_set kind 2 |
 | `single_task_step_request_823040_and_wait` | Sub-step: Partner_StartWalkToLink, then wait for Partner_StepWalk |
-| `task_step_reference_target_action6` | Sub-step: watch the enemy that D_003840E0 lists for the lead player's kind and attack it (step 6) once, or five times when the weapon has flag 8 |
+| `task_step_reference_target_action6` | Sub-step: watch the enemy that gEnemiesNearPlayer lists for the lead player's kind and attack it (step 6) once, or five times when the weapon has flag 8 |
 | `task_step_action4_1_or_5_units_alt` | Sub-step: one attack (five with flag 8) through step 4 |
 | `task_step_active_target_action6` | The same on the thing already watched, while it is there |
 | `task_step_route_request_kind3` | single_task_step_route_request_kind_two with kind 3 |
@@ -386,7 +386,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `change_single_actor_current_item` | Takes item in hand: puts the old one back, makes the new one ours and loads its weapon |
 | `should_stop_item_partner_action` | Whether to switch weapons: nothing usable in hand, or the enemy within the character's range |
 | `apply_item_partner_operation` | ItemSlot_MovePairQuantity of the item in hand with item; 3 also runs Char_LetGoOfItem |
-| `repeat_item_operation_bounded` | Runs func_00581A00 on the item in hand up to n times (2: the item is used up); 1 when it did anything |
+| `repeat_item_operation_bounded` | Runs Item_UseOne on the item in hand up to n times (2: the item is used up); 1 when it did anything |
 | `combine_item_with_partner` | Combines item with at (ItemSlot_CombinePair; 2: its owner gives it up first); 1 when it did, noted in unkD92 |
 
 ### [using_items_f2.c](using_items_f2.c)

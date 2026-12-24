@@ -10,7 +10,7 @@ typedef struct {
     u8 tail[12];
 } SoundDefEntryF2;
 
-SoundDefEntryF2 D_006E0750[210] = {
+SoundDefEntryF2 gHitDefsSecond[210] = {
     { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 0,
       { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
     { { 0, 1, 0, 0, 129, 0, 2, 0, 0, 0, 0, 0, 5, 0 }, 0,

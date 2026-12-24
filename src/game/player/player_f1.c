@@ -100,7 +100,7 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
         o->weaponKind = Char_GetHeldWeaponKind(o);
         return 1;
     }
-    pending = classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate(o, &first, &second);
+    pending = Item_FindPairAction(o, &first, &second);
     switch (pending) {
     case 0:
     case 0xFF:
@@ -113,8 +113,8 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
     o->act[2] = 0;
     o->act[3] = 0;
     Char_SaveStart(o);
-    o->unkCAA[0] = first;
-    o->unkCAA[1] = second;
+    o->loadItem = first;
+    o->loadWith = second;
     o->act[3] = pending;
     return 0;
 }

@@ -18,7 +18,7 @@
 #include "capcom/lobby_a.h"
 
 
-extern u8 D_00720BE0[];
+extern u8 gMenu[];
 extern u8 *D_0023BFB4;
 s32 count_sprites(UiSprite *s);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
@@ -55,7 +55,7 @@ void draw_file_reader_page(void) {
     s.x = D_24A214;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_0073FE70, count_sprites(D_0073FE70), -1);
-    if (D_00720BE0[0] == 3) {
+    if (gMenu[0] == 3) {
         append_file_icon_sprite(gUiScreen->unk3108);
         enqueue_file_icon_packet();
         func_006C5F60();
@@ -211,7 +211,7 @@ void draw_special_item_list_page(void) {
     s.x = D_24A212;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_0073FE70, count_sprites(D_0073FE70), -1);
-    if (D_00720BE0[0] == 3) {
+    if (gMenu[0] == 3) {
         id = gUiScreen->row + gUiScreen->scroll;
         if (disabled_feature_query_zero(0x5B) == 0) {
             id = D_00491166[id];

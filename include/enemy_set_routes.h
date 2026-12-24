@@ -35,7 +35,7 @@ s16 EnemySet_RouteWaitValue(EnemySet *set);
 s8 *EnemySet_FindRouteList(EnemySet *set);
 s8 find_signed_byte(s8 room, s8 *list);
 void build_previous_current_next_route_node(u8 *set, s8 *ring, s8 at, s8 *out);
-RelocRecord *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
+u8 *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
 /* Two views of one function: files that define ROUTE_TARGET_WIDE pass the target room as s32, the others as s8 (the
    original's callers differ), so the prototype is chosen at compile time and is not a duplicate. */
 #ifdef ROUTE_TARGET_WIDE

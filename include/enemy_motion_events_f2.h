@@ -23,7 +23,7 @@ void func_0065BE00(MotionActor *t, f32 speed);
 void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(MotionActor *t, f32 speed);
 void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(MotionActor *t, f32 speed);
 void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed);
-void func_005F56B0(Thing *t, f32 speed);
+void GammaHunter_PlayMotionEvents(Thing *t, f32 speed);
 void func_0065B730(MotionActor *t, f32 speed);
 void Enemy30_PlayMotionEvents(MotionActor *t, f32 speed);
 void Enemy32_PlayMotionEvents(MotionActor *t, f32 speed);

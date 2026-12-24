@@ -309,7 +309,7 @@ void Room_FinishLoading(void) {
     Npc_PlaceFromScenario();
 #endif
     flCompact();
-    rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate();
+    Rel_UpdateAll();
     Char_ClearRequestsAndPushWalls();
     Enemy_UpdateAll();
     load_relocate_dispatch_room_sections();

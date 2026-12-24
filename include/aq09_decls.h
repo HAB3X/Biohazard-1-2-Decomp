@@ -29,7 +29,7 @@ void func_001AC0B0();  /* passed a message type and its sender */
 #endif
 void Item_SetRequestReply(s32 a, s32 b, s32 c);
 void RoomMark_ReadMessage(u8 n, void *m, s32 a);
-void decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(s32 n, u8 *m, s32 a);
+void Enemy_ApplyMessage(s32 n, u8 *m, s32 a);
 void apply_auxiliary_actor_descriptor();  /* passed the message and 0 */
 
 #endif

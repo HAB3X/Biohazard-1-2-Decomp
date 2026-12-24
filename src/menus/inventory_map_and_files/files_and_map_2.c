@@ -59,17 +59,17 @@ extern DoorData gMapData;
 extern char D_0070DA80[];   /* "data\rom\scene\item_msg\door%03d.dat" */
 extern char D_0070DAA8[];   /* "door%03d.dat" */
 
-/* D_00720BE0 as the inventory sees it (other files have their own views of it): two small tables, then the
+/* gMenu as the inventory sees it (other files have their own views of it): two small tables, then the
    transient message and the frames left to show it. */
 
-extern u8 D_00720B8C[];
-extern u8 D_00720B92[];
-extern u8 D_00720BA0[];
-extern u8 D_00720BA2[];
-extern u8 D_00720BA3[];
+extern u8 gItemRequestRow[];
+extern u8 gBoxTargetRow[];
+extern u8 gItemPopupOpen[];
+extern u8 gBoxPickEnded[];
+extern u8 gItemMessageShown[];
 extern u8 D_00720BE2[];
 extern u8 D_00723F9A[];
-extern InvScreen D_00720BE0;
+extern InvScreen gMenu;
 extern s32 D_00723EE0[];
 extern s16 D_0023B218;
 extern s16 D_0023B21A;
@@ -103,10 +103,10 @@ void MenuPage_SetShown(s32 v) {
     gMapScreen[0] = v;
 }
 
-/* Looks up the floor that shows the NPC's room at its height. The original drops the answer, so this does nothing.
+/* Looks up the floor that shows the NPC's room at its height.
    Both games. */
-void find_npc_floor(Npc *n) {
-    find_floor_of_room(*(u8 *)&n->room, (s32)n->pos[1]);
+s32 find_npc_floor(Npc *n) {
+    return find_floor_of_room(*(u8 *)&n->room, (s32)n->pos[1]);
 }
 
 /* Returns the index of the next map view that is set and differs from the current one, or -1.
@@ -364,8 +364,8 @@ void reset_item_screen_marks(s32 reset) {
         }
     }
     for (i = 2; i >= 0; i--) {
-        D_00720BE0.a[i] = 0;
-        D_00720BE0.b[i] = 0;
+        gMenu.a[i] = 0;
+        gMenu.b[i] = 0;
     }
 }
 
@@ -375,22 +375,16 @@ void show_obtained_file(s32 a) {
     func_006AE420((a << 16) | 3, gGamePlayerNo[0]);
 }
 
-/* Ends the inventory screen's selection mode.
-   Both games. */
-void end_item_selection(void) {
-    gItemSelecting[0] = 0;
-}
-
 /* Resets the inventory screen's state and plays a menu sound.
    Both games. */
 void reset_item_screen_state(void) {
-    D_00389740[0] = 0;
+    gItemCursor[0] = 0;
     D_00723F9A[0] = 0;
-    D_00720BA2[0] = 1;
-    D_00720BA3[0] = 0;
-    D_00720B8C[0] = 0;
-    D_00720B92[0] = 0;
-    D_00720BA0[0] = 0;
+    gBoxPickEnded[0] = 1;
+    gItemMessageShown[0] = 0;
+    gItemRequestRow[0] = 0;
+    gBoxTargetRow[0] = 0;
+    gItemPopupOpen[0] = 0;
     D_00720BE2[0] = 0;
     request_bank_zero_sound_event_two();
 }
@@ -442,7 +436,7 @@ s32 is_countable_item(s32 id) {
 /* Draws the inventory screen's temporary message and clears it when its time runs out.
    Both games. */
 void draw_item_message(void) {
-    InvScreen *m = &D_00720BE0;
+    InvScreen *m = &gMenu;
 
     if (D_00723EE0[0] != 0) {
         set_active_font_draw_order(-2);

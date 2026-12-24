@@ -13560,6 +13560,20 @@ gConnErrorKind = 0x0031F86F;
 gRoomModelList = 0x0023BDDC;
 // src: BEHAVIOUR where the next GS register goes in the shadow packet: Shadow_DrawQueued starts it in the work memory, PutGsReg writes there and moves it on (read-names)
 gShadowPacketPos = 0x0023BCF8;
+// src: BEHAVIOUR the f32 used in place of a sine of exactly 1 before flArcSin
+kAlmostOne = 0x00239E30;
+// src: BEHAVIOUR the bone of an enemy Char_HeldAtBone hangs from
+gHoldBone = 0x0023AC90;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9E: on the ground, in water
+gGammaHunterCrySounds = 0x0023AB98;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motions 0x131 to 0x164: on the ground, in water
+gGammaHunterFallSounds = 0x0023AB90;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents: on the ground, in water
+gGammaHunterStepSounds = 0x0023AB78;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x97: on the ground, in water
+gGammaHunterStepSoundsB = 0x0023AB80;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9F: on the ground, in water
+gGammaHunterStepSoundsC = 0x0023AB88;
 // src: Monster Hunter's symbols (DstHd, SrcHd), read by HdMerge, the code of merge_sound_bank_metadata
 DstHd = 0x003089D0;
 SrcHd = 0x003089F0;

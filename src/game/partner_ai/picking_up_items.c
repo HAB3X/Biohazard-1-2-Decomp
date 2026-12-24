@@ -591,7 +591,7 @@ s32 find_weapon_taking_ammo(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
         n = flatten_single_actor_carried_item_ids(obj, slots, 8);
         weapon = slots[(s8)select_index_by_compat_priority(obj, slots, n)];
         if (weapon > 0) {
-            t = func_00584800(weapon);
+            t = ItemSlot_GetWeapon(weapon);
             count = -1;
             if (t > 0 && (gWeapons[t].flags & 0x10)) {
                 slots[n] = item;
@@ -1316,7 +1316,7 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
                 r = 3;
             }
         }
-    } else if ((s8)func_00584800(item) == 0 || id == 0x135 || id == 0x1C2) {
+    } else if ((s8)ItemSlot_GetWeapon(item) == 0 || id == 0x135 || id == 0x1C2) {
         switch (Item_UseOnCharacter(item, o)) {
         case 1:
         case 3:

@@ -970,7 +970,7 @@ void request_bank_zero_sound_event_three(void) {
 }
 
 /* Plays sound 4 of bank 0 with default settings.
-   File 1 only. */
+   Both games. */
 void request_bank_zero_sound_event_four(void) {
     request_sound_default_params(0, 4, 0);
 }
@@ -1993,3 +1993,11 @@ s32 is_owner_active(OwnerRef *r) {
     }
     return 1;
 }
+
+#ifdef VERSION_F2
+/* Looks a file name up in the table of 1397 names at gRoomPartNames (the movie player's lookup).
+   File 2 only. */
+s32 lookup_room_part_name(const char *name) {
+    return find_archive_name_in_table(gRoomPartNames, 1397, name);
+}
+#endif

@@ -4,10 +4,10 @@
 
 #include "common.h"
 #include "game_not_sorted_yet_types.h"
+#include "hit_sweep_f1.h"
 
 u8 Char_FindItemPlaceByCount(DrawObjFull *o, u8 mode, u16 id);
 extern Vec3 D_006D54A0;
-s32 func_0054AB30(f32 r, ContactRec *rec, f32 *prev, f32 *cur);
 extern s16 D_473160[]; /* two countdowns the room script runs */
 extern u32 D_48ACD0[];
 s32 Actor_HasItem(void *o, s32 id);

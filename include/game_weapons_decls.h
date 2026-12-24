@@ -27,6 +27,10 @@ extern u8 D_006DC4C0[];
 extern u8 D_006DC4C8[];
 extern s32 D_00389664[];
 extern s32 D_00389658[];
+#ifdef VERSION_F2
+extern u8 D_0071DF78[];         /* the fists' closing motion */
+extern u8 D_006DC440[];
+#endif
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 sound);

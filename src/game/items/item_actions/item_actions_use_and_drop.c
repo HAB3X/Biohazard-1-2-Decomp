@@ -23,7 +23,7 @@
 #include "game_items_decls.h"
 #include "enums/character.h"
 #include "enums/actor_type.h"
-s32 ItemSlot_MovePairQuantity(u8 item, u8 other, u8 holder);
+s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 holder);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *p);
 void func_005C41A0(DrawObjFull *o);
@@ -121,7 +121,7 @@ void ItemMenu_CloseStatus(void) {
    other used up: removed and the inventory redrawn), or -1 when it isn't o's turn. Outside mode 1
    the use is recorded in unkD92 (0x1000) and unkDA2-4 for the network.
    Both games. */
-s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder) {
+s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder) {
     s8 r = 0;
     s8 k;
 

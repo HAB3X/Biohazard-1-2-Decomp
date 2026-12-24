@@ -149,22 +149,6 @@ typedef struct {
 } PoseMat;
 
 typedef struct {
-    u8 pad0[0x2 - 0x0];
-    u8 unk2;                /* 0x2 */
-    u8 player;              /* 0x3 */
-    u8 pad4[0x92 - 0x4];
-    s16 yaw;                /* 0x92 */
-    u8 pad94[0xAB9 - 0x94];
-    s8 unkAB9;              /* 0xAB9 */
-    u8 padABA[0xABB - 0xABA];
-    s8 unkABB;              /* 0xABB */
-    Vec3 target;            /* 0xABC */
-    s32 unkAC8;             /* 0xAC8 */
-    u8 padACC[0xB99 - 0xACC];
-    u8 unkB99;              /* 0xB99 */
-} ProxyActor;
-
-typedef struct {
     f32 v[3];           /* 0x00 */
     u16 radius;         /* 0x0C */
     u16 bone;           /* 0x0E: 0xFFFF the actor's own */

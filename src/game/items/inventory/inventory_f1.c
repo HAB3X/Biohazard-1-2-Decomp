@@ -32,7 +32,7 @@ static inline s32 ClassifyUse(u32 flags) {
 s32 ItemSlot_TakeUseCost(ItemSlot *it, DrawObjFull *user) {
     u32 flags = ItemSlot_TypeInfo(it)->flags;
 
-    if (is_session_offline() == 1 && (D_0048C026[0] & 1)) {
+    if (is_session_offline() == 1 && (gRuleBits[0] & 1)) {
         return 2;
     }
     if (flags & 0x02000000) {

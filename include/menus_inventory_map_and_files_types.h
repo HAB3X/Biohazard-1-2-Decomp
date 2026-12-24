@@ -5,10 +5,13 @@
 #include "common.h"
 #include "ver.h"
 
+/* A picture of the menu's textures. */
 typedef struct {
-    u8 pad[6];
-    u8 w;
-    u8 h;
+    s32 page;           /* 0x00: which texture */
+    u8 u;               /* 0x04: its place there and its size */
+    u8 v;               /* 0x05 */
+    u8 w;               /* 0x06 */
+    u8 h;               /* 0x07 */
 } AtlasEntry;
 
 typedef struct {
@@ -164,7 +167,7 @@ typedef struct {
     s16 z;
 } PosRecord;
 
-/* The options screen's state at D_00720BE0. */
+/* The options screen's state at gMenu. */
 typedef struct {
     u8 step;            /* 0x0: 0 set-up, 1 running */
     u8 row;             /* 0x1: 0 to 7 settings, 8 reset to defaults, 9 the quit question, 10 leave, 11 closing */
@@ -340,7 +343,7 @@ typedef struct {
     s32 unk68;
 } GsBuf;
 
-/* A picture: its texture (D_00720BE0's table at 0x32D4) and where in it. */
+/* A picture: its texture (gMenu's table at 0x32D4) and where in it. */
 typedef struct {
     s32 tex;
     u8 u;
@@ -374,7 +377,7 @@ typedef struct {
     s32 y;              /* 0x58 */
 } ItemMsg;
 
-/* The menu page state at D_00720BE0: the step number, the button words and the page turn request. */
+/* The menu page state at gMenu: the step number, the button words and the page turn request. */
 typedef struct {
     u8 step;            /* 0x000 */
     u8 pad1[0x32C0 - 1];

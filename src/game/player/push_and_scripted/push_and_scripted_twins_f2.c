@@ -11,7 +11,7 @@
 #include "hurt_terminal_step.h"
 #include "player_push_and_scripted_f2_decls.h"
 #include "push_and_scripted_11_f2_decls.h"
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 /* Plays the looping motion of action 0x31 and ticks its animation.
    File 2 only. */
@@ -33,7 +33,7 @@ void func_00607050(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_0071DD18, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_0071DD18);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

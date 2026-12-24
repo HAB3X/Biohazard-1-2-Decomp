@@ -599,11 +599,11 @@ void Players_AfterUpdate(void) {
 /* Uses the held item when the use animation reaches its event frame, then ends the action early once the item stack is
    full or its use is done.
    File 1 only. */
-void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     MotionView *v = (MotionView *)o;
 
     if (Motion_PassesFrame(o, 1, v->unk20C, 1.0f) != 0) {
-        switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
+        switch (Char_UseItem(o, 0, it->index, o->items[o->loadPlace], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;

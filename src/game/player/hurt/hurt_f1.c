@@ -80,14 +80,14 @@ void Actor_StepFall(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         switch (o->act[2]) {
         case 0x1E:
-            Char_StartMotionRef(o, (MotRef *)D_006DC208, 0.0f, 0.0f);
+            Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)D_006DC208);
             request_class0_actor_sound(o, 5);
             break;
         case 0x14:
-            Char_StartMotionRef(o, (MotRef *)D_006DC210, 0.0f, 0.0f);
+            Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)D_006DC210);
             break;
         case 0xA:
-            Char_StartMotionRef(o, (MotRef *)D_006DC208, 0.0f, 0.0f);
+            Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)D_006DC208);
             break;
         }
         Actor_SetTrackRestartMarks(o);

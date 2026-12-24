@@ -37,8 +37,8 @@ extern void (*D_0074DAA0[])(ActorF2 *);
 void Enemy_RecoverFromHit(ActorF2 *t);
 
 void Task_LiftRoomModelWithSound(void);
-extern u16 D_003AEF56[];
-extern u8 D_003AEF84[];     /* per camera, 0x198 bytes apart */
+extern u16 gForcedCameraTime[];
+extern u8 gRoomCameraUse[];     /* per camera, 0x198 bytes apart */
 
 /* Returns 1 when the enemy is ours to run (Enemy_IsRunHere); otherwise puts it in action 5 with a random wait from
    D_24A2F8 (over gFrameStep) and returns 0.
@@ -155,8 +155,8 @@ void Job_StartRoomModelLift(Job *j) {
         n = j->args[2];
         cur = gRoomCamerasCurrent[0];
         if (cur == n) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[cur * 0x198] = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[cur * 0x198] = 0;
         }
         Job_Clear(j);
         break;

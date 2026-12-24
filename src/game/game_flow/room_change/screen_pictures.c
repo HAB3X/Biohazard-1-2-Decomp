@@ -45,7 +45,7 @@ typedef struct {
 
 extern SpritePicW D_006D8F80[];
 extern Entry358F00 gNpcIdRecords[];        /* ends with id 999 */
-extern SpritePicW D_006D98F0[];
+extern SpritePicW gPlayersListRows[];
 s32 Sprite2D_DrawTexRectScreen();
 s32 Sprite2D_DrawRectScreen();
 void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
@@ -214,7 +214,7 @@ void ResultScreen_DrawPictureCursor(u16 n) {
     at.w = 0x20;
     at.h = 0x20;
     at.unk6 = 0;
-    RoomChange_DrawSprites(&D_006D98F0[n + 5], &at, 1, 0xFF804000, 0);
+    RoomChange_DrawSprites(&gPlayersListRows[n + 5], &at, 1, 0xFF804000, 0);
     gResultWork->cursorFrame = (gResultWork->cursorFrame + 1) & 0x1F;
 }
 

@@ -85,7 +85,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 se) {
 
     if (is_session_submode_1_or_2() == 1 && se != 0) {
         done = 0;
-        construct_actor_state_message_by_opcode_and_update_snapshot_candidate(t, se, &done);
+        Enemy_WriteMessage(t, (s8)se, &done);
         if (done) {
             Enemy_PublishNetMessage(t);
         }
@@ -117,7 +117,7 @@ void EnemySet_MoveThroughLinkAndTell(Thing *t, u8 link, s8 kind, s16 v) {
         return;
     }
     gNetMsg[0] = kind;
-    gNetMsg[1] = D_006DC780[kind];
+    gNetMsg[1] = gEnemyMessageLengths[kind];
     gNetMsg[3] = t->set;
     rec = &gEnemySets[t->set];
     if (Enemy_PickRoutePoint(pos, room, rec->room) < 0) {

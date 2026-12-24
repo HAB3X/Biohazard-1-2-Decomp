@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > sound > sound_tables.c */
-/* GAME.BIN: the 512-entry sound effect definition table (D_006E7C90, 32 bytes per entry), indexed by sound ID
+/* GAME.BIN: the 512-entry sound effect definition table (gHitDefsMain, 32 bytes per entry), indexed by sound ID
    to pick the bank, channel parameters and playback ID. */
 #include "common.h"
 
@@ -17,7 +17,7 @@ typedef struct {
 
 #ifdef VERSION_F2
 /* File 2 only. */
-TablesSoundTableEntry D_006E7C90[512] = {
+TablesSoundTableEntry gHitDefsMain[512] = {
     { 0, 127, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 8,
       { 79, 0, 1, 13 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 0,
@@ -1045,7 +1045,7 @@ TablesSoundTableEntry D_006E7C90[512] = {
 };
 #else
 /* File 1 only. */
-TablesSoundTableEntry D_006E7C90[512] = {
+TablesSoundTableEntry gHitDefsMain[512] = {
     { 0, 255, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 8,
       { 79, 0, 1, 0 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 0,

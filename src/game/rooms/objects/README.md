@@ -14,6 +14,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `clear_room_grid_and_counters` | Clears a table of records and resets its two counters |
 
+### [grid_constrain_move_f1.c](grid_constrain_move_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_ConstrainMove` | Holds a character's move from one place to another against the objects of the room, and gives where it ends |
+
 ### [grid_counts_f1.c](grid_counts_f1.c)
 
 **File 1 only.**

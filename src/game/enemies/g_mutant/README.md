@@ -61,7 +61,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_00666F60` | For kinds 0x1F and 0x20, fires shot 9 from bone 21 once layer 0 of its motion passes the frame given |
 | `GMutant_MoveStep5` | Action 1, step 5: goes on moving until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion 8, blended over the frames it gives |
 | `GMutant_AttackStrike` | Action 2, step 1: plays motion 8, then picks the next action |
 | `GMutant_Hurt` | Action 3, hurt: marks its set as hit, remembers the attacker and runs the step from the table |
@@ -141,6 +140,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GMutant_Die` | Action 4, step 1: dies as in GMutant_DieBySide, with motion 0x13 |
 | `GMutant_FollowTarget` | Action 5, following: sets where it walks to and runs the step: straight at its target, or to the next route point toward it while the target is hidden (a new ... |
 | `GMutant_CanGlideToSentPose` | Measures the vector from the G-Mutant to the stored point and the heading difference, and says whether it should glide there: yes when the point is less than ... |
+
+### [g_mutant_swell_joints.c](g_mutant_swell_joints.c)
+
+| Function | What it does |
+|---|---|
+| `GMutant_SwellJoint` | Moves joint no's swelling on by a frame and scales its bone: it waits, takes the first key of its three tracks, then goes from key to key and round again |
 
 ### [hit_shapes.c](hit_shapes.c)
 

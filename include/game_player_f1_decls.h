@@ -37,8 +37,7 @@ void recompute_near_fixed_position_motion_e_state_and_stage_second_point_candida
 extern u16 D_48C074[];
 void initialize_scalar_frame_record_bind(f32 frame, s32 *model, void *track, u16 id, u32 sub);
 void flCalcTransSI();
-s32 classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate(DrawObjFull *o, u8 *first,
-u8 *second);
+u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 void advance_face_motion_weights_and_apply_node_matrices_candidate(void);
 s8 evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(Obj250L *e, void *part, s16 id, s16 arg);

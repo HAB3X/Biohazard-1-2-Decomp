@@ -43,7 +43,7 @@ s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 range);
 void Enemy_SendChangedMessage(ActorF2 *a, s32 action);
 s32 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(f32 *out, s32 node);
-extern ActorF2 *D_24B1F4;       /* its target */
+extern ActorF2 *gCaterpillarTarget;       /* its target */
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
 extern ActorF2 *D_24B1F0;
 void Actor_ClearTrackRestartMarks(Actor *a);
@@ -150,12 +150,12 @@ void Caterpillar_RunMoveActionF2(Thing *t) {
 s32 Caterpillar_ShouldDropTarget(ActorF2 *a) {
     ActorF2 *player;
 
-    player = D_24B1F4;
+    player = gCaterpillarTarget;
     switch (player->type) {
     case ACTOR_TYPE_PLAYER:
     case ACTOR_TYPE_NPC:
         if (Char_IsOutOfGame(player, 0) == 0) {
-            player = D_24B1F4;
+            player = gCaterpillarTarget;
             if (!(player->unkBB8 & 0x400)) {
                 if (player->motionKind != 0xA && !(player->unkBB8 & 8)) {
                     break;
@@ -178,12 +178,12 @@ s32 Caterpillar_ShouldDropTarget(ActorF2 *a) {
 u8 Caterpillar_CanKeepTarget(ActorF2 *a) {
     ActorF2 *player;
 
-    player = D_24B1F4;
+    player = gCaterpillarTarget;
     switch (player->type) {
     case ACTOR_TYPE_PLAYER:
     case ACTOR_TYPE_NPC:
         if (Char_IsOutOfGame(player, 0) == 0) {
-            player = D_24B1F4;
+            player = gCaterpillarTarget;
             if (!(player->unkBB8 & 0x400)) {
                 if (player->motionKind != 0xA && !(player->unkBB8 & 8)) {
                     return 1;
@@ -630,10 +630,10 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
     if (((ActorAltF2 *)a)->unkD80 != 0) {
         return 0;
     }
-    if (D_24B1F4 == NULL) {
+    if (gCaterpillarTarget == NULL) {
         return 0;
     }
-    *(Vec3 *)a->unkC60 = *(Vec3 *)D_24B1F4->pos;
+    *(Vec3 *)a->unkC60 = *(Vec3 *)gCaterpillarTarget->pos;
     if (!(Caterpillar_IsRoomOwner(a) & 0xFF)) {
         return 0;
     }
@@ -643,7 +643,7 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
     for (gCaterpillarLoop = 0; gCaterpillarLoop < 4; gCaterpillarLoop++, p += 0x1100) {
         res = func_00611900(a, (ActorF2 *)p, 0x4718, 0x16, 200.0f) & 0xFFFF;
         if (res & 0x8000) {
-            player = D_24B1F4;
+            player = gCaterpillarTarget;
             hp = player->hp;
             if (hp <= player->maxHp / 3) {
                 gCaterpillarRandom = random_number(1) & 0xF;
@@ -661,7 +661,7 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
    when motion 0x6E was playing) and returns 1; otherwise returns 0.
    File 2 only. */
 s32 Caterpillar_TryMoveAtTarget(ActorF2 *a) {
-    if (Enemy_IsInView(&a->actor, D_24B1F4->pos, 0x71C)) {
+    if (Enemy_IsInView(&a->actor, gCaterpillarTarget->pos, 0x71C)) {
         a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
         a->act[1] = 2;
         a->act[2] = 0xFF;
@@ -694,7 +694,7 @@ s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
             a->act[0] = CATERPILLAR_ACT_ATTACK;
             a->act[2] = 0xFF;
             a->act[3] = 0;
-            if ((u16)func_00611900(a, D_24B1F4, 0x10000, 0x16, 200.0f) & 1) {
+            if ((u16)func_00611900(a, gCaterpillarTarget, 0x10000, 0x16, 200.0f) & 1) {
                 a->act[1] = 7;
             } else {
                 a->act[1] = 8;

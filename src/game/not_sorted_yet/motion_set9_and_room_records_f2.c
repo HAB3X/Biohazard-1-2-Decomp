@@ -5,6 +5,7 @@
  * step timers. */
 
 #include "common.h"
+#include "zone_interaction.h"
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
@@ -26,14 +27,6 @@ void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void func_00663560(void);
 void start_door_slot_program_from_zone(u8 i);
-
-/* The condition record of a script check: which test to run, and its two arguments. */
-typedef struct {
-    u8 pad0[0x10];
-    s32 mode;           /* 0x10 */
-    s32 value;          /* 0x14 */
-    s32 expect;         /* 0x18 */
-} CheckRec;
 
 /* Whether a condition's result is not the one its record expects.
    File 2 only. */

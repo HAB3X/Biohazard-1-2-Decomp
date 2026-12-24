@@ -797,7 +797,7 @@ void func_00822520(DrawObjFull *obj) {
     n = 0;
     i = 0;
     near = 0xFF;
-    while (D_003840E0[obj->kind][i] != 0xFF) {
+    while (gEnemiesNearPlayer[obj->kind][i] != 0xFF) {
         n++;
         i++;
     }
@@ -805,7 +805,7 @@ void func_00822520(DrawObjFull *obj) {
     obj->prevEnemiesSeen = obj->enemiesSeen;
     obj->enemiesSeen = n;
     for (j = 0; j < n; j++) {
-        id = D_003840E0[obj->kind][j];
+        id = gEnemiesNearPlayer[obj->kind][j];
         t = (Thing *)((u8 *)gEnemyPool + id * 0xDB0);   /* File 2's things are 0xDB0 bytes each */
         r = &gPlayerRelations[obj->kind][t->index];
         cls = D_00839AB0[t->kind];
@@ -869,7 +869,7 @@ void func_00822520(DrawObjFull *obj) {
     if (obj->flags & 0x400000) {
         say = 1;
     }
-    if (obj->motionKind == 0xB0 && obj->f2_unkB36 == 6 && p->f97 == 1) {
+    if (obj->motionKind == 0xB0 && obj->grabSignal == 6 && p->f97 == 1) {
         say = 19;
     }
     if (say != -1) {
@@ -1108,7 +1108,7 @@ void func_00822520(DrawObjFull *obj) {
     n = 0;
     i = 0;
     near = 0xFF;
-    while (D_003840E0[obj->kind][i] != 0xFF) {
+    while (gEnemiesNearPlayer[obj->kind][i] != 0xFF) {
         n++;
         i++;
     }
@@ -1116,7 +1116,7 @@ void func_00822520(DrawObjFull *obj) {
     obj->prevEnemiesSeen = obj->enemiesSeen;
     obj->enemiesSeen = n;
     for (j = 0; j < n; j++) {
-        id = D_003840E0[obj->kind][j];
+        id = gEnemiesNearPlayer[obj->kind][j];
         t = &gEnemyPool[id];
         r = &gPlayerRelations[obj->kind][t->index];
         cls = D_00839AB0[t->kind];

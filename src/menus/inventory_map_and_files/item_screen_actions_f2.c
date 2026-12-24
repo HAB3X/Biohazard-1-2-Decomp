@@ -34,21 +34,15 @@ typedef struct {
     f32 z[4];
 } ItemScreenActionsFarPlayers;
 extern ItemScreenActionsFarPlayers *gMapDefinition;
-extern u8 D_00720B8C[];
+extern u8 gItemRequestRow[];
 extern u16 D_00723EA0[];
 
-void place_inventory_cursor(s32 a, u8 *b, u8 c, s32 d, s32 e);
+void place_inventory_cursor(u8 a, u8 *b, s32 c, s32 d, s32 e);
 void Char_PlayVoiceStream(void *p);
 
 
 /* The records of a table with a 0x3C stride; the first byte tells whether one is in use. */
 extern Slot3C gRoomItems[];
-
-/* Returns v.
-   File 2 only. */
-static inline u32 U8Val(u8 v) {
-    return v;
-}
 
 /* match: level 4 for this function: at the file's level 53 of its 65 instructions differ and it is 4 longer. */
 #pragma push
@@ -99,7 +93,7 @@ void remember_far_player_position(s32 p) {
    cancel just closes it. Returns 0 on cancel and 1 otherwise.
    File 2 only. */
 s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
-    D_00723F94[0] = 1;
+    gItemModelShown[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
@@ -128,7 +122,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
    notice. Returns 0 on cancel and 1 otherwise.
    File 2 only. */
 s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
-    D_00723F94[0] = 1;
+    gItemModelShown[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
@@ -189,12 +183,12 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
             gUiScreen->unk310D = 0;
             return 0;
         }
-        D_0038AE33[0] = D_00389740[0];
+        D_0038AE33[0] = gItemCursor[0];
         if (D_00723EA0[0] & 0x20) {
             gUiScreen->sel = gGamePlayerNo[0];
             gUiScreen->cursor = 0;
-            D_00389740[0] = 0;
-            D_00720B8C[0] = 0;
+            gItemCursor[0] = 0;
+            gItemRequestRow[0] = 0;
             D_00389745[0]++;
         }
         break;
@@ -203,9 +197,9 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
-        place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, U8Val(gUiScreen->sel), 0, 0);
-        D_00720B8C[0] = gUiScreen->cursor;
-        D_00389740[0] = gUiScreen->cursor;
+        place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, gUiScreen->sel, 0, 0);
+        gItemRequestRow[0] = gUiScreen->cursor;
+        gItemCursor[0] = gUiScreen->cursor;
         if (D_00723EA0[0] & 0x20) {
             update_item_prompt(o, 1);
             gUiScreen->unk310D = 0;
@@ -268,7 +262,7 @@ s32 find_next_listed_player(u16 buttons) {
 }
 
 /* While byte 0 of the work block is 0, draws the model of the selected item: the screen's extra cell when the
-   local player's motion kind is 9, else the cell D_00720B84 points at, when that cell is in use.
+   local player's motion kind is 9, else the cell gItemCellA points at, when that cell is in use.
    File 2 only. */
 void draw_item_screen_item_model(void) {
     u8 buf[592];
@@ -279,7 +273,7 @@ void draw_item_screen_item_model(void) {
         if (gPlayers[gGamePlayerNo[0]].motionKind == 9) {
             sel = (u8 *)ui + 0x1CA0;
         } else {
-            sel = D_00720B84[0];
+            sel = gItemCellA[0];
         }
         if (sel[0] != 0) {
             flSetRenderState(0x6C, (void *)1);

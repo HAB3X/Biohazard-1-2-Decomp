@@ -579,7 +579,7 @@ void Zombie_DropOnFlag(Thing *t) {
         if (t->pos[1] <= (f32)-10000) {
             t->pos[1] = (f32)-10000;
         }
-        t->accel[1] -= D_00239E70;
+        t->accel[1] -= gPushLimitShare;
         if (t->accel[1] <= -300.0f) {
             t->accel[1] = -300.0f;
         }

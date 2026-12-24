@@ -421,7 +421,7 @@ void Enemy_StartHiddenWithOneHealth(ActorF2 *a) {
     a->visible = 0;
     a->hp = 1;
     a->timer0 = 1;
-    a->hitShape = D_0023A7F4[0];
+    a->hitShape = gSharedHitShapes[0];
 }
 
 /* Runs the handler for the enemy's current step.

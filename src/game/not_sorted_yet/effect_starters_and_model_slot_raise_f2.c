@@ -28,7 +28,7 @@
 #include "game_not_sorted_yet_decls.h"
 #include "effect_starters_f2_decls.h"
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 f32 flConvertStoR(u16 a);
 
@@ -119,7 +119,7 @@ void Char_StepScriptedMotionD9(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_007173A0, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_007173A0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -165,7 +165,7 @@ void Char_PlayShortMotionThenStandF2(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, &D_0023A7D0, 0.0f, 0.0f);
+        Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -223,9 +223,9 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
 #ifdef VERSION_F2
         /* File 2 blends in over 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
-        Char_StartMotionRef(o, &D_0023A7D8, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f);
+        Char_StartMotionRef(o, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f, &D_0023A7D8);
 #else
-        Char_StartMotionRef(o, &D_0023A7D8, 0.0f, 0.0f);
+        Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D8);
 #endif
         Actor_SetTrackRestartMarks(o);
         break;

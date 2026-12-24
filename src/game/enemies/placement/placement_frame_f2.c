@@ -40,13 +40,13 @@ void Enemy_EmptyPool(void) {
     }
 }
 
-/* Runs func_00696610, then lists the active enemies again. */
+/* Runs Placement_CreateRoomEnemies, then lists the active enemies again. */
 // src: MH1 0x00194DF0
 /* Sets up the room's enemies once the room has loaded: Room_FinishLoading calls it where File 1 calls
-   Placement_CreateRoomEnemies. Runs func_00696610, then lists the active enemies.
+   Placement_CreateRoomEnemies. Runs Placement_CreateRoomEnemies, then lists the active enemies.
    File 2 only. */
 void Placement_SetUpRoomEnemies(void) {
-    func_00696610();
+    Placement_CreateRoomEnemies();
     Enemy_ListActive();
 }
 

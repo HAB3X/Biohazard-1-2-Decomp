@@ -191,8 +191,8 @@ void Player_StepPairedAction(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(partner, 0.0f);
         or_primary_motion_track_flags_82(o);
         or_primary_motion_track_flags_82(partner);
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC2D0 + selfRow * 8);
-        Char_StartMotionRef(partner, 0.0f, 10.0f, D_006DC320 + partnerRow * 8);
+        Char_StartMotionRef(o, 0.0f, 10.0f, gShoulderCarrierMotions + selfRow * 8);
+        Char_StartMotionRef(partner, 0.0f, 10.0f, gShoulderPartnerMotions + partnerRow * 8);
         Actor_SetTrackRestartMarks(o);
         Actor_SetTrackRestartMarks(partner);
         break;

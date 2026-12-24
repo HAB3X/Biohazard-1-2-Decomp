@@ -14,7 +14,7 @@ extern s16 D_007074B0[];
 void Effect_NewFollowing1A(DrawObjFull *o);
 extern f32 D_006D7740[][3];
 extern f32 D_006D7760[][3];
-extern u8 D_006DC780[];
+extern u8 gEnemyMessageLengths[];
 s32 is_session_submode_1_or_2();
 extern MoveKey *D_0023B328[2]; /* by move index */
 void CodeEntry_WriteGlyphs(Thing *j);
