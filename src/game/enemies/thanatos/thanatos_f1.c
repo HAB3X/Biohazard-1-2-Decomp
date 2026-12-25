@@ -28,12 +28,7 @@
 #include "hit_shapes_decls.h"
 #include "enums/act_thanatos.h"
 #include "thanatos_f1_decls.h"
-
-/* The next point of its route. */
-typedef struct {
-    u8 pad0[0xC44];
-    Vec3 goal;              /* 0xC44 */
-} GoalView;
+#include "thanatos_wander_step_decls.h"
 
 /* The door it is heading for, and where to stand for it. */
 typedef struct {
@@ -44,17 +39,8 @@ typedef struct {
     u8 link;                /* 0xAD0: the door's switch */
 } LinkView;
 
-extern u8 gFrameStep;
 extern void *gThanatosTarget;
 
-s32 Enemy_PickTarget(Thing *t, s32 range);
-u32 func_006C21E0(Thing *t);
-void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-u8 flGetHierarchySI(f32 *pos, s32 idx);
-void Nav_GetNodePos(f32 *out, s32 i);
-void Thanatos_ChooseNext(Thing *t);
-s16 Enemy_TurnTowardPos(Thing *t, void *pos, s32 a, u16 view,
-                                                                                 s8 frames);
 void Enemy_ForgetTargets(Thing *t);
 s32 Char_StartDoorOrPose(s32 mode, s32 id, Thing *t);
 void Camera_AskForKind5View(f32 a, s32 b, s32 c, s16 d);
@@ -84,128 +70,6 @@ void Thanatos_Hidden(Thing *t) {
    File 1 only. */
 void Thanatos_Roam(Thing *t) {
     jtbl_00707AE0[t->act[1]](t);
-}
-
-/* Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100.
-   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when func_006C4EE0
-   says so. Sub-steps 2 and 3 turn it half round when the first node is behind it.
-   File 1 only. */
-void Thanatos_WanderStep(Thing *t) {
-    GoalView *g = (GoalView *)t;
-    f32 speed;
-    s8 from;
-
-    t->parts[33] |= 1;
-    if (t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
-        Thanatos_PickSpottedAction(t);
-        if (t->act[0] == THANATOS_ACT_ROAM) {
-            if (t->act[1] == 0) {
-                speed = (f32)func_006C21E0(t);
-                if (speed) {
-                    t->act[1] = 1;
-                    t->parts[33] = 0;
-                    or_primary_motion_track_flags_82(t);
-                    Thanatos_SetMotion(t, 4, 0, speed, 10.0f);
-                    return;
-                }
-            }
-        }
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        return;
-    }
-    switch (t->act[2]) {
-    case 0xFF:
-        t->nextNode = flGetHierarchySI(t->pos, Thanatos_GetRoomFloorBand(t->room, t->pos));
-        Nav_GetNodePos(&g->goal.x, t->nextNode);
-        if (t->nextNode == 0xFF) {
-            Thanatos_ChooseNext(t);
-            return;
-        }
-        if ((u16)t->layers[0].motion != 0xC8) {
-            Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
-        } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
-        }
-        if (Enemy_IsInView(&t->actor, &g->goal.x, 0x7FF8) == 0) {
-            t->act[2] = 2;
-            Thanatos_SetMotion(t, 7, 0, 0.0f, 10.0f);
-            Actor_ClearTrackRestartMarks(t);
-            return;
-        }
-        t->act[2] = 1;
-        t->act[3] = 0;
-        t->timer1 = D_0023B2F8[random_number(1) & 3];
-        t->timer1 = t->timer1 / gFrameStep;
-        t->tellOthers = 0x3B;
-        return;
-    case 0:
-        t->act[2]++;
-        if ((u16)t->layers[0].motion != 0x6E) {
-            Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
-        } else {
-            Actor_AdvanceMotionTracks(t, 1.0f);
-        }
-        break;
-    case 1:
-        gThanatosDx = g->goal.x - t->pos[0];
-        gThanatosDz = g->goal.z - t->pos[2];
-        gThanatosDistance = Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz);
-        if (gThanatosDistance <= 100.0f) {
-            gThanatosRandom = random_number(1) & 0xF;
-            if (gThanatosRandom > 0xD) {
-                t->act[0] = THANATOS_ACT_WAIT;
-                t->act[1] = gThanatosRandom & 1;
-                t->act[2] = 0xFF;
-                t->act[3] = 0;
-                Actor_AdvanceMotionTracks(t, 1.0f);
-                return;
-            }
-            from = t->node;
-            t->node = t->nextNode;
-            t->nextNode = Nav_RandomNeighbour(&g->goal.x, t->pos, from, 0);
-            if (t->nextNode == 0xFF) {
-                Thanatos_ChooseNext(t);
-                return;
-            }
-            t->tellOthers = 0x44;
-            t->act[2] = 1;
-            t->timer1 = D_0023B2F8[random_number(1) & 3];
-            t->timer1 = t->timer1 / gFrameStep;
-        }
-        if (t->targetHidden != 0) {
-            t->rot[1] += Enemy_TurnTowardPos(t, &g->goal,
-                t->turnSpeed2, 0xE38, 0);
-        } else {
-            t->rot[1] += Enemy_TurnTowardPos(t, &g->goal,
-                t->turnSpeed, 0x6AA4, t->unkC84);
-        }
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        if (func_006C4EE0(t) != 0) {
-            t->act[0] = THANATOS_ACT_ROAM;
-            t->act[1] = 4;
-            t->act[2] = 0xFF;
-            t->act[3] = 0;
-            return;
-        }
-        break;
-    case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
-            t->timer0 = 4 / gFrameStep;
-            Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
-        }
-        return;
-    case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        if (--t->timer0 <= 0) {
-            t->act[2] = 1;
-            t->rot[1] ^= 0x8000;
-        }
-        return;
-    }
-    if (--t->timer1 <= 0) {
-        Thanatos_ChooseNext(t);
-    }
 }
 
 /* Whether attack kind (1 to 3) still reaches its target: returns kind, or 0 when the target is further than 300, 150 or

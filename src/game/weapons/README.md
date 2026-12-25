@@ -35,6 +35,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepUseItem` | Uses the held item: plays its hold style's motion, uses the item at frame 32 (36 with the character's own motion set) for hold styles 0, 1, 4 and 5, then stands |
 | `Char_StepAimTurnNeg` | Turns on the spot with the weapon up, heading falling: holds the hold style's turning motion, which styles 0, 1 and 6 start at its loop frame and play without ... |
 | `Char_StepAimTurnPos` | As Char_StepAimTurnNeg, heading rising |
+| `Char_RunWeaponAction` | Action 2, the weapon: sets the flag of someone who holds a weapon and runs the step |
+| `Char_StepRaiseWeapon` | Action 2, step 0: takes the weapon up while it turns to who it was told to aim at (or, for a partner told to shoot at a place, to that place), with the sound ... |
 | `Char_StepShotEnd` | The shot's recovery: holds the weapon up until its motion ends, then lowers it |
 | `Char_StepAimMotion` | Plays the motion for the aim's height (weapons flagged 2 play their pair of motions) and returns to aiming |
 | `Char_StepAimBlend` | As Char_StepAimMotion with its own motions, ending as soon as bit 3 of the motion's event byte drops |

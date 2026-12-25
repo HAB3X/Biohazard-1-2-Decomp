@@ -503,7 +503,7 @@ void Actors_UpdateInOurRoom(void) {
         if (n->unkBB8 & 0x80000000) {
             update_held_item(n);
         }
-        func_00639F40(n);
+        Char_RemapStep((struct Character *)n);
         Char_UpdateHeadLook(n, 6);
         n->unkFBB = 0;
         Char_UpdateFace(n);

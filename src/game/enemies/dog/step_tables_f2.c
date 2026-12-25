@@ -6,7 +6,7 @@
 EnemyStep D_006DA8A0[6] = {
     Dog_StartF2,
     Dog_RunMoveActionF2,
-    func_005DBEC0,
+    Dog_RunAttackActionF2,
     (EnemyStep)Dog_RunHurtActionF2,
     (EnemyStep)Dog_RunDownActionF2,
     (EnemyStep)Dog_RunHiddenActionF2,

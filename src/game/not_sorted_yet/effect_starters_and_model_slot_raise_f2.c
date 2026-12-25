@@ -251,7 +251,7 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
 /* Starts effect 0x62 at a point with a random turn about the vertical axis, after `life` frames, and scales it
    unless `scale` is 1.
    File 2 only. */
-void Effect_StartTurnedDelayed(f32 *ofs, s16 life, f32 scale) {
+void Effect_StartTurnedDelayed(f32 *ofs, s32 life, f32 scale) {
     Mat44 m;
     Obj250L *fx;
 

@@ -222,7 +222,7 @@ ZombieStep jtbl_006E4AF0[10] = {
     Zombie_PlayFallBySide,
     (ZombieStep)Zombie_FallAction,
     (ZombieStep)Zombie_FallActionFromStart,
-    func_0067C850,
+    Zombie_FallBySide,
     (ZombieStep)Zombie_ThrownOff,
     Zombie_PlayMotion3FThenEnd,
     Zombie_StartDownMotion,

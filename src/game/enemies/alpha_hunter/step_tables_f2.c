@@ -11,7 +11,7 @@ EnemyStep D_0071CE80[11] = {
     (EnemyStep)AlphaHunter_RunDownActionF2,
     (EnemyStep)AlphaHunter_RunHiddenActionF2,
     (EnemyStep)AlphaHunter_UnusedActionF2,
-    func_005EEB50,
+    AlphaHunter_RunEntryAction,
     (EnemyStep)AlphaHunter_UnusedActionF2,
     (EnemyStep)AlphaHunter_UnusedActionF2,
     (EnemyStep)AlphaHunter_RunResetActionF2,

@@ -94,7 +94,6 @@ func_006994C0 = 0x006994C0; // type:func
 Caterpillar_AttackSingle = 0x0069CA20; // type:func
 // src: BEHAVIOUR function: The giant spider goes down and then lies there or is dead. (C name func_0069EA80; table 6FD130[0]; src/file1_only/game/enemies/giant_spider/giant_spider.c:151; File 2: C name func_006AEC20; 
 GiantSpider_FallDownStep = 0x006AEC20; // type:func
-func_006CF660 = 0x006CF660; // type:func
 // src: BEHAVIOUR Puts the actor into its start pose: builds its matrix from its rotation, clears its counters and flags and sta (blind reading round 4)
 Npc_InitActor = 0x006F2010; // type:func
 // src: BEHAVIOUR Keeps the actor hidden until its record is active, then shows it, starts motion 7 and turns it each frame (blind reading round 4)
@@ -3271,3 +3270,101 @@ D_00239CE8 = 0x0024914C; // File 1 name of the same data
 D_00239D08 = 0x00249170; // File 1 name of the same data
 gCaterpillarIsSliding = 0x0024B1E0; // File 1 name of the same data
 func_0034A530 = 0x0034A530; // type:func
+// src: TWIN File 1's ResultScreen_DrawStatsPage: the same instructions but for the parts marked VERSION_F2 in the shared C
+ResultScreen_DrawStatsPage = 0x005D2710; // type:func
+// src: TWIN File 1's Job_SpawnEffectListThenSound: the same instructions but for the parts marked VERSION_F2 in the shared C
+Job_SpawnEffectListThenSound = 0x006E4390; // type:func
+// src: TWIN File 1's Thanatos_WanderStep: the same instructions but for the parts marked VERSION_F2 in the shared C
+Thanatos_WanderStep = 0x006CF660; // type:func
+// src: TWIN File 1's Npc_PlaceFromScenario: the same instructions but for the parts marked VERSION_F2 in the shared C
+Npc_PlaceFromScenario = 0x00662DC0; // type:func
+// src: TWIN File 1's Talk_FindListener: the same instructions but for the parts marked VERSION_F2 in the shared C
+Talk_FindListener = 0x00693EF0; // type:func
+// src: TWIN File 1's open_map_view: the same instructions but for the parts marked VERSION_F2 in the shared C
+open_map_view = 0x006B5E40; // type:func
+// src: TWIN File 1's Item_FindPairAction: the same instructions but for the parts marked VERSION_F2 in the shared C
+Item_FindPairAction = 0x005C72C0; // type:func
+// src: TWIN File 1's Enemy58_BreakWithLightB: the same instructions but for the parts marked VERSION_F2 in the shared C
+Enemy58_BreakWithLightB = 0x006B5150; // type:func
+// src: TWIN File 1's Char_RemapStep: the same instructions but for the parts marked VERSION_F2 in the shared C
+Char_RemapStep = 0x00639F40; // type:func
+// src: TWIN Places the NPC whose record has this model and variant, with nothing asked of it; one that only comes at times is left out by chance
+Npc_PlaceModelVariant = 0x006634C0; // type:func
+// src: TWIN Action step: the character goes to its stand spot and turns as it stands there, then walks on for the distance `walkOn`, runs the scenario's own step and stands again.
+Char_WalkToSpotThenWalkOn = 0x006A3FA0; // type:func
+// src: TWIN Enemy type 18: tilts it to the floor under its front and its back, whose distance goes by its span; level while it does action 5 or has no floor, and as it is during the start of a lunge.
+Enemy18_TiltToFloor = 0x0065ACF0; // type:func
+// src: TWIN The second kind of enemy type 41: as Enemy41_TurnHeadToTarget.
+Enemy41_TurnHeadToTargetB = 0x007092A0; // type:func
+// src: TWIN Enemy type 41: turns its head to its target, no more than 0x380 a frame and not when the target is hidden or behind a wall, hardly wanted, or while its motion turns the head by itself.
+Enemy41_TurnHeadToTarget = 0x007031F0; // type:func
+// src: TWIN As AlphaHunter_ComeThroughDoor, for a door that is always one of this room.
+AlphaHunter_ComeThroughDoorB = 0x005EEB80; // type:func
+// src: TWIN The second Thanatos leaps up out of sight and comes down where its target stands, once, then goes on.
+Thanatos_LeapOntoTargetB = 0x006DD160; // type:func
+// src: TWIN Action 5, step 5: the character is drawn to a spot at the side of the enemy that caught it, hurt there again and again, and stands up when the enemy lets go
+Char_HeldAtSideOfEnemy = 0x0061E030; // type:func
+// src: TWIN The scissortail takes a hit: the damage, what it lets go of, and the action it goes to by what it was doing
+Scissortail_TakeHit = 0x0062E6E0; // type:func
+// src: TWIN File 2's gamma hunter takes a hit: as in File 1, with one way out for a knock and a reaction timer by where it was hit and how it lies.
+GammaHunter_TakeHitF2 = 0x005825D0; // type:func
+// src: BEHAVIOUR runs the steps of the action in which the hunter comes into the room
+AlphaHunter_RunEntryAction = 0x005EEB50; // type:func
+D_0023B2F8 = 0x0024A300; // File 1 name of the same data
+D_0023B378 = 0x0024A3A0; // File 1 name of the same data
+D_0023BEA8 = 0x0024B0F8; // File 1 name of the same data
+D_00476FB2 = 0x0047BF12; // File 1 name of the same data
+D_006D9530 = 0x0071B680; // File 1 name of the same data
+D_006D9C80 = 0x0071BC50; // File 1 name of the same data
+D_006D9CE0 = 0x0071BCB0; // File 1 name of the same data
+D_006D9D58 = 0x0071BD28; // File 1 name of the same data
+D_006D9FE0 = 0x0071BFB0; // File 1 name of the same data
+D_006DA090 = 0x0071C020; // File 1 name of the same data
+D_006DD950 = 0x0071EB48; // File 1 name of the same data
+D_006E0751 = 0x007214A1; // File 1 name of the same data
+D_006FE4C8 = 0x0073F2E0; // File 1 name of the same data
+D_00708420 = 0x0074E078; // File 1 name of the same data
+D_0070AB88 = 0x00752608; // File 1 name of the same data
+D_006DA060 = 0x0071BFF0; // File 1 name of the same data
+D_006D9C50 = 0x0071BC20; // File 1 name of the same data
+D_00389694 = 0x0038AE14; // File 1 name of the same data
+D_00389688 = 0x0038AE08; // File 1 name of the same data
+D_006F17B0 = 0x00732850; // File 1 name of the same data
+// src: BEHAVIOUR plays the steps and sounds of motions 0x64 to 0x73 on their frames; what it calls out in motion 0x69 goes by what it is doing
+Enemy45_PlayMotionEvents = 0x005DFD50; // type:func
+// src: BEHAVIOUR action 1: at its start the enemy is shown in full colour, then the step runs
+Enemy13_RunIdleAction = 0x00561C30; // type:func
+// src: BEHAVIOUR stands in one of motions 0x64 to 0x66 after another, by chance, until its timer runs out, and then goes to action 2
+Enemy13_Idle = 0x00561C70; // type:func
+// src: BEHAVIOUR action 3: at its start the enemy is shown in full colour, then the step runs
+Enemy13_RunHurtAction = 0x00561E90; // type:func
+// src: BEHAVIOUR plays the hurt motion for its sub-step, then goes back to action 1, or to its death when it has no health left
+Enemy13_PlayHurtMotion = 0x00561EE0; // type:func
+// src: BEHAVIOUR action 2: at its start the dog is shown in full colour with its shadow, then the step runs
+Dog_RunAttackActionF2 = 0x005DBEC0; // type:func
+// src: BEHAVIOUR leaps; when it touches a character or something is in its way in the air it turns round and falls to the floor there, else it lands where the leap ends
+Dog_LeapAndFallStepF2 = 0x005DBF10; // type:func
+// src: BEHAVIOUR breaks: runs the function of its variant, and cannot be hit any more
+Enemy58_RunBreakAction = 0x006B5120; // type:func
+// src: BEHAVIOUR is broken: runs the function of its variant, and cannot be hit
+Enemy58_RunBrokenAction = 0x006B5330; // type:func
+// src: BEHAVIOUR once: hides it and takes its health
+Enemy58_HideOnceBroken = 0x006B5360; // type:func
+// src: BEHAVIOUR falls on its back or its front (motions 0xD and 0xE) with dust as each part of it lands, then goes to the step of action 4 in which it lies, or lies dead
+Zombie_FallBySide = 0x0067C850; // type:func
+// src: BEHAVIOUR turns to the door, opens it and leaves the room by it
+Enemy45_GoThroughDoor = 0x005E8020; // type:func
+// src: BEHAVIOUR holds its target and bites it until that one gets free or dies, then goes back into the water
+Enemy16_StepBiteHeldTarget = 0x0058CCC0; // type:func
+// src: BEHAVIOUR goes to the nearest item in the room, by the nav points on the way, to eat it
+Enemy18_StepGoToItem = 0x00655A30; // type:func
+// src: BEHAVIOUR finds the point at which a ball of radius `r` around `mid` is met by the segment from `from` to `to`, when they are no more than `more` apart
+Hit_FindPointOnBall = 0x00549D50; // type:func
+// src: BEHAVIOUR asks the player; for a yes it sets its flag and uses up the item, for a no, or when its event flag is set already or the player is held, it takes its flags back
+Job_AskThenUseUpItem = 0x0055AA30; // type:func
+// src: BEHAVIOUR unpacks a message with all that matters about an enemy into its set, and into the enemy when it is there: place, heading, health, action, and who hit it
+Enemy_ApplySetMessage = 0x006EC4F0; // type:func
+// src: TWIN File 1 Char_StepRaiseWeapon
+Char_StepRaiseWeapon = 0x0064D600; // type:func
+// src: TWIN File 1 Char_RunWeaponAction
+Char_RunWeaponAction = 0x0064D5C0; // type:func

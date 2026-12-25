@@ -100,7 +100,7 @@ void ResultScreen_Update(void) {
                 ResultScreen_DrawPlayersDifficulty();
                 return;
             case 1:
-                func_005D2710();
+                ResultScreen_DrawStatsPage();
                 return;
             case 2:
                 ResultScreen_DrawEventList();

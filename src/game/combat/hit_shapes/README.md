@@ -61,4 +61,10 @@ Drafts that do not match the game yet: `resolve_body_overlap`.
 
 Drafts that do not match the game yet: `push_players_behind_wall`.
 
+### [segment_and_ball.c](segment_and_ball.c)
+
+| Function | What it does |
+|---|---|
+| `Hit_FindPointOnBall` | Finds the point at which a ball of radius `r` around `mid` is met by the segment from `from` to `to`, when they are no more than `more` apart |
+
 Made by `tools/signs.py`.

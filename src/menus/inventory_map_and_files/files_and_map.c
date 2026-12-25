@@ -45,6 +45,9 @@
 #include "cri/string_2.h"
 #include "enums/scenario.h"
 #include "files_and_map_decls.h"
+#ifdef VERSION_F2
+#include "files_and_map_f2_names.h"
+#endif
 
 typedef struct {
     u8 unk0[4];
@@ -294,17 +297,36 @@ s32 Map_LoadFile(void *buf) {
 
 /* Opens the map: loads its file (once per room), reads its header, and sets up the floors
    with the one we are on shown.
-   File 1 only. */
+   Both games. */
 s32 open_map_view(MapView *m) {
     u8 cnt[16];
     u8 *buf;
+#ifndef VERSION_F2
     MapFloor *r;
+#endif
     s32 *hdr;
     u8 *q;
     s32 i;
+#ifdef VERSION_F2
+    MapFloor *r;
+    s32 r2;
+#endif
     s32 j;
     s32 f;
 
+#ifdef VERSION_F2
+    s32 old = D_0076A714[0];
+
+    if (D_0076A6C0[0] == 0) {
+        return old;
+    }
+    if (gOptions.unk45 != 1) {
+        return old;
+    }
+    memset(&gMapScreen, 0, 0xD4);
+    hdr = gMapFile[0];
+    m->file = (u8 *)hdr;
+#else
     Movie_SetFullScreenVram();
     if (gOptions.unk45 != 1) {
         return 0;
@@ -312,13 +334,14 @@ s32 open_map_view(MapView *m) {
     buf = gOptions.mapBuf;
     memset(&gMapScreen, 0, 0xD4);
     if (gGame.mapLoaded == 0) {
-        if (Map_LoadFile(buf) == 0) {
+        if (VER(Map_LoadFile, func_006B6110)(buf) == 0) {
             return 0;
         }
         gGame.mapLoaded = 1;
     }
     m->file = buf;
     hdr = (s32 *)buf;
+#endif
     q = m->file + hdr[0];
     m->unk34 = hdr[1];
     m->unk38 = m->file + hdr[2];
@@ -327,8 +350,13 @@ s32 open_map_view(MapView *m) {
     m->unk40 = hdr[5];
     m->unk42 = hdr[6];
     m->unk44 = m->file + hdr[7];
+#ifdef VERSION_F2
+    r2 = func_006B6110(0, q, gOptions.unk_56, m);
+    r = (MapFloor *)D_00720B18[0];
+#else
     initialize_map_texture_three_palettes(0, q, gOptions.unk_56, m);
     r = gMapScreen.floors;
+#endif
     m->nused = 0;
     for (i = 0; i < m->nfloors; r++, i++) {
         if (Map_IsLevelShown(r->level) == 1) {
@@ -369,10 +397,10 @@ s32 open_map_view(MapView *m) {
     m->scroll[3] = 0;
     copy_up_to_sixteen_map_view_identifier(m->group);
     m->floorScale = read_selected_map_view_float_scale(m->floor);
-    r = gMapScreen.floors;
+    r = VER(gMapScreen.floors, (MapFloor *)D_00720B18[0]);
     r += m->floor;
     m->shownLevel = r->level;
-    return load_files_screen_data();
+    return VER(load_files_screen_data(), r2);
 }
 
 /* Sets the map module up from the opened map: its tables, its palettes (the second colour

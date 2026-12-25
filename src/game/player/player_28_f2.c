@@ -519,7 +519,7 @@ void func_0058D000(Thing *t) {
 }
 
 /* Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget,
-   Enemy16_StepLungeToBank, func_0058CCC0).
+   Enemy16_StepLungeToBank, Enemy16_StepBiteHeldTarget).
    File 2 only. */
 void func_0058C570(Thing *t) {
     ((void (**)(Thing *))D_00718700)[t->act[1]](t);

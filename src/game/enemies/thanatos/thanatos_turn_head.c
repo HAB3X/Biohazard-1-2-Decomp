@@ -12,6 +12,9 @@
 #include "game_enemies_thanatos_decls.h"
 #include "game_enemies_thanatos_file_types.h"
 #include "enums/act_thanatos.h"
+#ifdef VERSION_F2
+#include "thanatos_turn_head_f2_names.h"
+#endif
 
 extern void *gThanatosTarget;
 
@@ -133,3 +136,242 @@ turn:
     h->head[2] = 0;
     Model_SetBoneAngles(&t->actor, 0x12, h->head);
 }
+
+#ifdef VERSION_F2
+/* Enemy type 41: turns its head to its target, no more than 0x380 a frame and not when the target is hidden or behind
+   a wall, hardly wanted, or while its motion turns the head by itself.
+   File 2 only. */
+void Enemy41_TurnHeadToTarget(Thing *t, u8 mode) {
+    s16 ang[3];
+    ThanatosHeadView *h = (ThanatosHeadView *)t;
+    s32 id;
+    s16 m;
+    f32 *ours;
+    f32 *theirs;
+    f32 y;
+    s32 hit;
+
+    D_24B2C4 = t->target;
+    if (D_24B2C4 == NULL) {
+        ang[2] = 0;
+        ang[1] = 0;
+        ang[0] = 0;
+    } else {
+        switch (((Thing *)D_24B2C4)->type) {
+        case ACTOR_TYPE_PLAYER:
+            if (Enemy_IsHiddenFromPlayer(t, (s8)((Thing *)D_24B2C4)->kind)) {
+                ang[2] = 0;
+                ang[1] = 0;
+                ang[0] = 0;
+                goto turn;
+            }
+            break;
+        default:
+            if (Coll_IsBlockedOnGrid0(t->pos, ((Thing *)D_24B2C4)->pos, 0x4FFFF, 0, &hit) == 1) {
+                ang[2] = 0;
+                ang[1] = 0;
+                ang[0] = 0;
+                goto turn;
+            }
+            break;
+        }
+        if (t->interest[0][t->targetIndex] < 0xFA) {
+            ang[2] = 0;
+            ang[1] = 0;
+            ang[0] = 0;
+        } else if (t->act[0] == 0 || t->act[0] == THANATOS_ACT_HURT) {
+            ang[2] = 0;
+            ang[1] = 0;
+            ang[0] = 0;
+        } else {
+            for (D_24B2D0 = 0;; D_24B2D0++) {
+                if (mode == 0) {
+                    if ((id = D_007502C0[D_24B2D0]) == 0xFFFF) {
+                        break;
+                    }
+                    m = D_0071A0A0[id].motion;
+                }
+                if (m == t->motionTracks[0].motion) {
+                    ang[2] = 0;
+                    ang[1] = 0;
+                    ang[0] = 0;
+                    goto turn;
+                }
+            }
+            ours = ((ThanatosModelView *)t->model)->block[20];
+            theirs = ((ThanatosModelView *)((Thing *)D_24B2C4)->model)->block[11];
+            y = ours[13];
+            ours[13] = theirs[13];
+            theirs[13] = y;
+            Geom_PitchAndHeadingTo(ang, &ours[12], &theirs[12]);
+            ang[1] -= t->rot[1];
+            if ((u16)ang[1] < 0x8000) {
+                if ((u16)ang[1] > 0x4000) {
+                    ang[1] = 0;
+                    ang[0] = 0;
+                } else if ((u16)ang[1] > 0x2800) {
+                    ang[1] = 0x2800;
+                }
+            } else if ((u16)ang[1] < 0xC000) {
+                ang[1] = 0;
+                ang[0] = 0;
+            } else if ((u16)ang[1] < 0xD800) {
+                ang[1] = -0x2800;
+            }
+            if ((u16)ang[0] < 0x8000) {
+                if ((u16)ang[0] > 0x1800) {
+                    ang[0] = 0x1800;
+                }
+            } else if ((u16)ang[0] < 0xEC00) {
+                ang[0] = -0x1400;
+            }
+        }
+    }
+turn:
+    if (h->head[1] < ang[1]) {
+        h->head[1] += 0x380;
+        if (h->head[1] >= ang[1]) {
+            h->head[1] = ang[1];
+        }
+    }
+    if (h->head[1] > ang[1]) {
+        h->head[1] -= 0x380;
+        if (h->head[1] <= ang[1]) {
+            h->head[1] = ang[1];
+        }
+    }
+    if (h->head[0] < ang[0]) {
+        h->head[0] += 0x380;
+        if (h->head[0] >= ang[0]) {
+            h->head[0] = ang[0];
+        }
+    }
+    if (h->head[0] > ang[0]) {
+        h->head[0] -= 0x380;
+        if (h->head[0] <= ang[0]) {
+            h->head[0] = ang[0];
+        }
+    }
+    h->head[2] = 0;
+    Model_SetBoneAngles(&t->actor, 0x13, h->head);
+}
+#endif
+
+#ifdef VERSION_F2
+/* The second kind of enemy type 41: as Enemy41_TurnHeadToTarget.
+   File 2 only. */
+void Enemy41_TurnHeadToTargetB(Thing *t, u8 mode) {
+    s16 ang[3];
+    ThanatosHeadView *h = (ThanatosHeadView *)t;
+    s32 id;
+    s16 m;
+    f32 *ours;
+    f32 *theirs;
+    f32 y;
+    s32 hit;
+
+    D_24B2EC = t->target;
+    if (D_24B2EC == NULL) {
+        ang[2] = 0;
+        ang[1] = 0;
+        ang[0] = 0;
+    } else {
+        switch (((Thing *)D_24B2EC)->type) {
+        case ACTOR_TYPE_PLAYER:
+            if (Enemy_IsHiddenFromPlayer(t, (s8)((Thing *)D_24B2EC)->kind)) {
+                ang[2] = 0;
+                ang[1] = 0;
+                ang[0] = 0;
+                goto turn;
+            }
+            break;
+        default:
+            if (Coll_IsBlockedOnGrid0(t->pos, ((Thing *)D_24B2EC)->pos, 0x4FFFF, 0, &hit) == 1) {
+                ang[2] = 0;
+                ang[1] = 0;
+                ang[0] = 0;
+                goto turn;
+            }
+            break;
+        }
+        if (t->interest[0][t->targetIndex] < 0xFA) {
+            ang[2] = 0;
+            ang[1] = 0;
+            ang[0] = 0;
+        } else if (t->act[0] == 0 || t->act[0] == THANATOS_ACT_HURT) {
+            ang[2] = 0;
+            ang[1] = 0;
+            ang[0] = 0;
+        } else {
+            for (D_24B2F8 = 0;; D_24B2F8++) {
+                if (mode == 0) {
+                    if ((id = D_007502C0[D_24B2F8]) == 0xFFFF) {
+                        break;
+                    }
+                    m = D_0071A0A0[id].motion;
+                }
+                if (m == t->motionTracks[0].motion) {
+                    ang[2] = 0;
+                    ang[1] = 0;
+                    ang[0] = 0;
+                    goto turn;
+                }
+            }
+            ours = ((ThanatosModelView *)t->model)->block[20];
+            theirs = ((ThanatosModelView *)((Thing *)D_24B2EC)->model)->block[11];
+            y = ours[13];
+            ours[13] = theirs[13];
+            theirs[13] = y;
+            Geom_PitchAndHeadingTo(ang, &ours[12], &theirs[12]);
+            ang[1] -= t->rot[1];
+            if ((u16)ang[1] < 0x8000) {
+                if ((u16)ang[1] > 0x4000) {
+                    ang[1] = 0;
+                    ang[0] = 0;
+                } else if ((u16)ang[1] > 0x2800) {
+                    ang[1] = 0x2800;
+                }
+            } else if ((u16)ang[1] < 0xC000) {
+                ang[1] = 0;
+                ang[0] = 0;
+            } else if ((u16)ang[1] < 0xD800) {
+                ang[1] = -0x2800;
+            }
+            if ((u16)ang[0] < 0x8000) {
+                if ((u16)ang[0] > 0x1800) {
+                    ang[0] = 0x1800;
+                }
+            } else if ((u16)ang[0] < 0xEC00) {
+                ang[0] = -0x1400;
+            }
+        }
+    }
+turn:
+    if (h->head[1] < ang[1]) {
+        h->head[1] += 0x380;
+        if (h->head[1] >= ang[1]) {
+            h->head[1] = ang[1];
+        }
+    }
+    if (h->head[1] > ang[1]) {
+        h->head[1] -= 0x380;
+        if (h->head[1] <= ang[1]) {
+            h->head[1] = ang[1];
+        }
+    }
+    if (h->head[0] < ang[0]) {
+        h->head[0] += 0x380;
+        if (h->head[0] >= ang[0]) {
+            h->head[0] = ang[0];
+        }
+    }
+    if (h->head[0] > ang[0]) {
+        h->head[0] -= 0x380;
+        if (h->head[0] <= ang[0]) {
+            h->head[0] = ang[0];
+        }
+    }
+    h->head[2] = 0;
+    Model_SetBoneAngles(&t->actor, 0x13, h->head);
+}
+#endif

@@ -126,7 +126,6 @@ Coll_IsBlockedOnGrid0 = 0x00549A00; // type:func
 // src: BEHAVIOUR returns 1 for the first triangle of the cell list the segment crosses and gives its kind
 Coll_CellTriangleBlocksSegment = 0x00549AD0; // type:func
 Hit_TestSegmentSphere = 0x00549BC0; // type:func
-find_segment_sphere_boundary_point_with_additional_admission_margin_candidate = 0x00549D50; // type:func
 Coll_GetPairKind = 0x0054AD50; // type:func
 Coll_Grid1CellsOnSegment = 0x0054B590; // type:func
 // src: BEHAVIOUR finds nearest two-sided triangle hit along segment in list
@@ -1842,7 +1841,6 @@ advance_face_motion_weights_and_apply_node_matrices_candidate = 0x00653100; // t
 blend_six_face_matrix_banks_and_rebuild_basis_candidate = 0x006533C0; // type:func
 f2_func_006567C0 = 0x006567C0; // type:func
 f2_func_00657550 = 0x00657550; // type:func
-f2_func_0065ACF0 = 0x0065ACF0; // type:func
 // src: BEHAVIOUR Hides the actor, unless its variant byte at 5 is 2: while Options.scenario is 0x15 to 0x17 and the event flag  (blind reading round 4)
 Enemy_HideIfRoomDone = 0x0065B4E0; // type:func
 f2_func_0065B660 = 0x0065B660; // type:func
@@ -2814,7 +2812,6 @@ Npc67_SaveToRecord = 0x006B4970; // type:func guess
 find_demo_stream_name = 0x006B4B10; // type:func guess
 // src: BEHAVIOUR hides the thing and its shadow, clears four params and its health (hide_actor.c)
 Enemy_HideAndZeroHealth = 0x006B4F50; // type:func
-f2_func_006B5330 = 0x006B5330; // type:func
 // src: BEHAVIOUR empty hook that func_006ABBA0 (clears the text window) and the message subtitle code call when a window ends
 on_text_window_ended = 0x006B53A0; // type:func guess
 // src: BEHAVIOUR writes gMapScreen[0]: 1 when the menu page's draw hook is registered, 0 when the menu closes (blind reading round 3)

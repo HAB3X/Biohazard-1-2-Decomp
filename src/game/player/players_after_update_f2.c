@@ -30,7 +30,7 @@ void Players_AfterUpdate(void) {
             continue;
         }
         Zone_CheckFloorSwitches(p);
-        func_00639F40(p);
+        Char_RemapStep(p);
         if (p->kind == gGamePlayerNo[0]) {
             Zone_Trigger(50.0f, p->pos, p, 1);
         }

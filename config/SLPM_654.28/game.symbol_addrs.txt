@@ -1126,8 +1126,6 @@ Coll_CellTriangleBlocksSegment = 0x00549930; // type:func
 // src: BEHAVIOUR finds entry contact point of a segment against a sphere of given radius
 Hit_TestSegmentSphere = 0x00549A20; // type:func
 // src: COMMUNITY unverified community label (high)
-find_segment_sphere_boundary_point_with_additional_admission_margin_candidate = 0x00549BB0; // type:func
-// src: COMMUNITY unverified community label (high)
 Grid_ConstrainMove = 0x0054BF70; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: BEHAVIOUR finds nearest two-sided triangle hit along segment in list
@@ -4538,8 +4536,6 @@ Player_ConditionChangeMotion = 0x00645A20; // type:func
 actor_action_one_state67_align_wait_and_consume_root_distance_candidate = 0x00645C10; // type:func
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_state3a_contact_bounded_root_compensation_candidate = 0x00646150; // type:func
-// src: COMMUNITY unverified community label (probable)
-actor_action_two_secondary_resource_animation_candidate = 0x00646570; // type:func
 // src: COMMUNITY unverified community label (probable)
 Char_StepAim = 0x00646AE0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -9541,3 +9537,9 @@ Effect_SpawnFallingSpinners = 0x005AD5B0; // type:func
 Actor_PlaceAtSwitch = 0x005508A0; // type:func
 // src: BEHAVIOUR starts a character through the door with this id: motion, reach and start offset by the door state and shape
 Char_StartThroughDoor = 0x00550220; // type:func
+// src: BEHAVIOUR action 2 step 0: takes the weapon up while turning to its aim
+Char_StepRaiseWeapon = 0x006465A0; // type:func
+// src: BEHAVIOUR runs the steps of action 2 (the weapon) from its table
+Char_RunWeaponAction = 0x00646570; // type:func
+// src: BEHAVIOUR finds the point at which a ball is met by a segment
+Hit_FindPointOnBall = 0x00549BB0; // type:func

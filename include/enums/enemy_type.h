@@ -82,7 +82,7 @@ enum EnemyType {
      Enemy41_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
    45 ENEMY_AXEMAN? caprado's File 2 format notes call type 0x2D axeman. Checked: File 2 has a model and textures for
      it (DATA\ROM\MODEL\EM\E45_00 in the main ELF's file list) and row 45 of the motion-event table D_00718320 is
-     func_005DFD50; neither says which enemy it is, so the word stays a lead
+     Enemy45_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
    48 ENEMY_FLYING_BUG? caprado's File 2 format notes call type 0x30 flying bug. Checked: File 2 has a model and
      textures for it (DATA\ROM\MODEL\EM\E48_00 in the main ELF's file list) and row 48 of the motion-event table
      D_00718320 is Enemy48_PlayMotionEvents; neither says which enemy it is, so the word stays a lead

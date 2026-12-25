@@ -19,6 +19,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_GrabSwallowJump` | Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C |
 | `GammaHunter_StepSwallowPull` | Action 2, step 2 |
 | `GammaHunter_TakeHit` | Applies incoming hit damage, hit-quadrant flag, sound, target rebind, and recoil or knockback slot state to the gamma hunter |
+| `GammaHunter_TakeHitF2` | File 2's gamma hunter takes a hit: as in File 1, with one way out for a knock and a reaction timer by where it was hit and how it lies |
 
 ### [gamma_hunter.c](gamma_hunter.c)
 

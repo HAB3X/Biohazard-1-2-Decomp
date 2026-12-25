@@ -48,7 +48,10 @@ typedef struct Npc {
     u8 unkFD6;                       /* 0xFD6 / 0xFF2 */
     s8 unkFD7;                       /* 0xFD7 / 0xFF3 */
 #ifdef VERSION_F2
-    f32 f2_unkFF4;
+    union {
+        f32 f2_unkFF4;
+        u8 f2_unkFF4Byte; /* 0xFF4: 0xFF for a new one */
+    };
 #endif
     f32 followDistance;              /* 0xFD8 / 0xFF8: how near it follows */
     f32 walkGoal[3];                 /* 0xFDC / 0xFFC: where it walks to */

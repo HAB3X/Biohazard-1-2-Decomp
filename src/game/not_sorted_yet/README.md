@@ -366,6 +366,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `Char_PlayShortMotionThenStand` | Plays a short motion from a table without a blend, waits for it to end, then makes the character stand |
 | `Char_WalkToDoorSpotThenPlayMotion` | Walks a character to the spot in front of a door, plays a short motion there and then makes it stand |
 | `Char_WalkToSpotThenHoldMotionWithFlag` | Motion kind 0x10 at a spot: walks to it (unless within 40), slides into place on motion D_006D54D0, plays D_006D54E0 and holds it for 434 frames (217 at double ... |
+| `Char_WalkToSpotThenWalkOn` | Action step: the character goes to its stand spot and turns as it stands there, then walks on for the distance `walkOn`, runs the scenario's own step and ... |
 | `Room_ModelOfTableEntry` | Returns the room model number for entry id (below 16) of the room data's first table; 0 for a higher id |
 | `Shot_Alloc` | A new (cleared) shot with its place in the pool, put last in the list, or first when last is 0; NULL when none is free |
 | `Shot_HideAndFree` | Hides a shot and gives it back to its pool |
@@ -668,6 +669,22 @@ Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereO
 | `Job_RandomizeEightFlags` | Picks one of 22 8-flag scenario presets (0x1F2..0x1F9), sets player flag 0x5E, and sets one of 0x20..0x23 |
 
 Drafts that do not match the game yet: `Map_AddTileSprite`, `CodeInput_EditDigits`, `Job_SpawnEffectOnRoomPlayers`.
+
+### [job_ask_to_use_item_f2.c](job_ask_to_use_item_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_SkipToEnd` | Takes the job to its last step, unless it is at the one that says yes |
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_AskThenUseUpItem` | Asks the player; for a yes it sets its flag and uses up the item, for a no, or when its event flag is set already or the player is held, it takes its flags back |
+
+### [job_spawn_effect_list_then_sound.c](job_spawn_effect_list_then_sound.c)
+
+| Function | What it does |
+|---|---|
+| `Job_SpawnEffectListThenSound` | Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and ends the job |
 
 ### [light_puzzle_and_blink_jobs_f1.c](light_puzzle_and_blink_jobs_f1.c)
 
@@ -1150,7 +1167,6 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 | `Job_SlideModelSlotPair` | Job: starts two Task_SlideModelSlotKeyframes tasks on the model slots from resource args[2] on, and raises player flag args[1] while it runs |
 | `Job_PutFlagsByItemCountAndPair` | Job: counts our player's items 0x138 |
 | `Job_WatchRoomCounterAlarm` | Job: watches room counter gRoomCounters[row][col] |
-| `Job_SpawnEffectListThenSound` | Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and ends the job |
 
 ### [slot_slide_and_event_jobs_f1.c](slot_slide_and_event_jobs_f1.c)
 

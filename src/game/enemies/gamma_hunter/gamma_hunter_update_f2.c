@@ -31,7 +31,7 @@ void GammaHunter_UpdateF2(ActorF2 *o) {
         o->timer0--;
     }
     if ((u8)o->hitPending != 0) {
-        r = func_005825D0(o);
+        r = GammaHunter_TakeHitF2(o);
         if (r != 0) {
             if (r == 1) {
                 GammaHunter_SetStepTimers(o);

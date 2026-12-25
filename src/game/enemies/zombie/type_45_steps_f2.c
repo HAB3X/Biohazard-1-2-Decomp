@@ -69,7 +69,7 @@ EnemyStep D_006E4B60[4] = {
 /* Entering a room. */
 ActorDStep jtbl_0071CD10[4] = {
     dispatch_step_5E77B0,
-    func_005E8020,
+    Enemy45_GoThroughDoor,
     func_005E8310,
     Enemy45_ComeOutOfDoor,
 };

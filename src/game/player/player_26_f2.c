@@ -976,7 +976,7 @@ s32 Char_StartCombineItems(DrawObjFull *o, u8 first, u8 second) {
         o->weaponKind = Char_GetHeldWeaponKind(o);
         return 1;
     }
-    pending = func_005C72C0(o, &first, &second);
+    pending = Item_FindPairAction(o, &first, &second);
     switch (pending) {
     case 0:
     case 0xFF:

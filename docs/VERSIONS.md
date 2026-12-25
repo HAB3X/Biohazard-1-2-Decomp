@@ -181,11 +181,11 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 
 | First line says | Files |
 |---|---|
-| `BOTH GAMES` | 2,931 |
+| `BOTH GAMES` | 2,953 |
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,629 |
 | `FILE 1 JP/US ONLY` | 78 |
-| `FILE 1 ONLY` | 648 |
-| `FILE 2 ONLY` | 1,357 |
+| `FILE 1 ONLY` | 645 |
+| `FILE 2 ONLY` | 1,376 |
 
 ## Code that differs by region
 
@@ -203,7 +203,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | include/message_cue.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `palB38` |
 | include/message_cue.h:146 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `padBB6` |
 | include/netwk_ver.h:15 | `#if defined(VERSION_F1_US) \|\| defined(NETFRONT_REGIONAL)` | File 1 US v1.01, File 1 US v2.00, File 2 US, File 2 PAL | `#define NETFRONT_US(n) (n)` |
-| include/npc.h:119 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
+| include/npc.h:122 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
 | include/person_fields.h:3 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unk_B1C` |
 | include/person_fields.h:81 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkBE4` |
 | include/rusted_rods.h:20 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad44` |

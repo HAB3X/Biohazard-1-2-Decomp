@@ -93,6 +93,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ZeroHandlerC` | Reject a saved pose for types that do not slide |
 | `Enemy_EmptyHandlerD` | Do nothing for types without a slide |
 
+### [enemy_apply_packed_state_f2.c](enemy_apply_packed_state_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_ApplySetMessage` | Unpacks a message with all that matters about an enemy into its set, and into the enemy when it is there: place, heading, health, action, and who hit it |
+
 ### [enemy_damage_and_route_goal.c](enemy_damage_and_route_goal.c)
 
 | Function | What it does |

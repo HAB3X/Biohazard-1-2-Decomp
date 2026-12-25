@@ -179,7 +179,11 @@
     s16 unkCD8;                      /* 0xCD8 (File 1 only) */
     u8 unkCDA[0x2];
 #endif
-    u8 unkCDC;                       /* 0xCDC / 0xCE4: 0xFF when an aim starts or ends */
+    union {
+        u8 aimedAt;                  /* 0xCDC / 0xCE4: the enemy set (File 2: the actor) the weapon goes
+                                        up at; 0xFF for none and when an aim starts or ends */
+        u8 unkCDC;
+    };
     s8 struggle;                     /* 0xCDD / 0xCE5: (held) button presses still needed to get free */
     u16 wallPush;                    /* 0xCDE / 0xCE6: frames pushed against a wall */
     u8 motionSource;                 /* 0xCE0 / 0xCE8: whose motion set it plays (0xFF another character's) */

@@ -8,4 +8,11 @@
 #include "actor_f2.h"
 
 extern f32 kGpTwoPi;
+#include "actor_f2.h"
+
+extern u8 D_0073CBB0[];
+extern u8 D_0073CBB8[];
+extern u8 D_0073CBC0[];
+void Scenario_RunSpecialStep(void *a);
+
 #endif

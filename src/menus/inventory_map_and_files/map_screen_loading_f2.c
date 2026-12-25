@@ -99,7 +99,7 @@ void load_screen_data_packs(void) {
     D_0076A710[0] = D_0076A718[0];
     D_0076A718[0] = Item_ReservePictureBuffers();
     D_0076A714[0] = D_0076A718[0];
-    D_0076A718[0] = func_006B5E40(gMapDefinition);
+    D_0076A718[0] = open_map_view(gMapDefinition);
     D_0023BFC0 = NULL;
     D_0023BFC4 = NULL;
     D_0023BFD0 = NULL;
@@ -430,7 +430,7 @@ s32 start_screen_data_load(s32 mode) {
         if (gGame.mapLoaded == 1) {
             return 0;
         }
-        func_006B5E40(gMapDefinition);
+        open_map_view(gMapDefinition);
         return 1;
     }
     return 0;
@@ -441,6 +441,6 @@ s32 start_screen_data_load(s32 mode) {
 void reload_map_if_loaded(void) {
     if (gMapDefinition != NULL) {
         D_0076A718[0] = D_0076A708[0];
-        func_006B5E40(gMapDefinition);
+        open_map_view(gMapDefinition);
     }
 }

@@ -3,6 +3,9 @@
    function of its current action, moves it and keeps it above the floor. */
 
 #include "scissortail_update_decls.h"
+#ifdef VERSION_F2
+#include "scissortail_update_f2_names.h"
+#endif
 
 /* The scissortail's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of
    its current action, moves it and keeps it above the floor. Outside scenario 6 a live one of variant 0 also has bones
@@ -33,7 +36,7 @@ void Scissortail_Update(Thing *t) {
     }
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        r = VER(func_006295B0, func_0062E6E0)(t) & 0xFF;
+        r = VER(func_006295B0, Scissortail_TakeHit)(t) & 0xFF;
         if (r != 0) {
             if (r == 1) {
                 VER(Scissortail_SetStepTimers, Scissortail_SetStepTimersF2)(t);
@@ -102,3 +105,113 @@ void Scissortail_Update(Thing *t) {
         flmatScale33(((FlBone **)t->model->blockTable)[42]->local[0], D_00239E34);
     }
 }
+
+#ifdef VERSION_F2
+/* The scissortail takes a hit: the damage, what it lets go of, and the action it goes to by what it was doing. Returns
+   0 when nothing changes, 1 for a new action, 2 when it is only knocked.
+   File 2 only. */
+s32 Scissortail_TakeHit(Thing *t) {
+    Thing *hit;
+    s8 res;
+    u8 act0;
+
+    hit = Enemy_FindAttacker(t);
+    t->partner = hit;
+    if (t->grabAnswer == 1) {
+        t->grabAnswer = 0;
+        hit->grabAnswer = 6;
+    }
+    gHitEffects[t->hitKind](t, 0x24);
+    request_spatial_actor_sound_bank12(t, 6, 0);
+    if (t->damage > 0) {
+        Player_ClearFrameCounterD2C((DrawObjFull *)hit);
+    }
+    res = Enemy_ApplyHitDamage(t, hit, 1000);
+    if (res == 1) {
+        gEnemySets[t->set].dead = 1;
+    } else if (res == 2) {
+        gEnemySets[t->set].dead = 2;
+    }
+    if (res == 1) {
+        Enemy_StartReactionTimerAtStep(t, 2);
+    }
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    act0 = t->act[0];
+    if (act0 == SCISSORTAIL_ACT_RUN_ATTACK_ACTION) {
+        t->contactFlags |= 1;
+        if (t->act[1] == 3) {
+            if (t->act[2] < 5) {
+                if (t->found != NULL) {
+                    ((Thing *)t->found)->grabAnswer = 6;
+                }
+                Net_ReportHit((DrawObjFull *)t);
+                if (t->hitStrength == 0) {
+                    return 0;
+                }
+                t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+                t->act[1] = 5;
+            } else {
+                Knockback_StartRandomPair(D_249CD0, (Knock *)t->unkCD8);
+                return 2;
+            }
+        } else if ((t->act[1] == 1 || t->act[1] == 2) && !(t->pos[1] <= t->unkD28)) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = 4;
+        } else if (res != 0) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->posture + 2;
+        } else {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = 0;
+        }
+    } else if (act0 == SCISSORTAIL_ACT_RUN_HURT_ACTION) {
+        if (res != 0 && (t->act[1] == 0 || t->act[1] == 1)) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->posture + 2;
+        } else {
+            Knockback_StartRandomPair(D_249CD0, (Knock *)t->unkCD8);
+            return 2;
+        }
+    } else if (act0 == SCISSORTAIL_ACT_RUN_DOWN_ACTION) {
+        if (res == 1 && t->act[1] == 1) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->posture + 2;
+        } else if (res == 1 && (t->act[1] == 0 || t->act[1] == 3)) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_DOWN_ACTION;
+            t->act[1] = 2;
+        } else {
+            Knockback_StartRandomPair(D_249CD0, (Knock *)t->unkCD8);
+            return 2;
+        }
+    } else {
+        if (t->act[1] == 5) {
+            memset(t->interest, 0, 0x28);
+        }
+        if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION && t->act[1] == 11) {
+            Knockback_StartRandomPair(D_249CD0, (Knock *)t->unkCD8);
+            return 2;
+        }
+        if (res != 0) {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->posture + 2;
+        } else {
+            t->act[0] = SCISSORTAIL_ACT_RUN_HURT_ACTION;
+            switch (t->hitStrength) {
+            case 0:
+                t->act[1] = 0;
+                break;
+            case 1:
+                t->act[1] = 1;
+                break;
+            case 2:
+                t->act[1] = t->posture + 2;
+                break;
+            }
+        }
+    }
+    t->act[2] = 0;
+    t->act[3] = 0;
+    return 1;
+}
+#endif

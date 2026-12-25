@@ -1,6 +1,6 @@
-/* FILE 1 ONLY | include > item_pair_action_f1.h */
-#ifndef ITEM_PAIR_ACTION_F1_H
-#define ITEM_PAIR_ACTION_F1_H
+/* BOTH GAMES | include > item_pair_action.h */
+#ifndef ITEM_PAIR_ACTION_H
+#define ITEM_PAIR_ACTION_H
 
 #include "common.h"
 #include "object.h"

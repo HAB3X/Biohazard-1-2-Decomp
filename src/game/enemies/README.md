@@ -10,16 +10,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 120 |
+| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 122 |
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 147 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 148 |
 | [crow/](crow) | Crow (type 5) | 84 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
-| [dog/](dog) | Cerberus, the zombie dog (type 2) | 99 |
+| [dog/](dog) | Cerberus, the zombie dog (type 2) | 101 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 60 |
+| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 61 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 89 |
@@ -30,15 +30,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [queen_leech/](queen_leech) | Queen leech (type 19) | 41 |
 | [regis_licker/](regis_licker) | Regis Licker (type 20) | 37 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
-| [scissortail/](scissortail) | Scissortail (type 36) | 79 |
+| [scissortail/](scissortail) | Scissortail (type 36) | 80 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 49 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 61 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 63 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
-| [type_58/](type_58) | Enemy type 58, not identified | 17 |
+| [type_58/](type_58) | Enemy type 58, not identified | 20 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 644 |
+| [zombie/](zombie) | Zombie (type 1) | 648 |
 
 ## Files here
 
@@ -311,6 +311,27 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_StepStand` | Stands in the motion of its step until its time is up, then roars, dodges or attacks |
 | `Licker_SetStepTimers` | Sets how long the licker's step lasts, from a random number and, when it lies, from the difficulty, and picks its variant |
 
+### [enemy_type_13_actions_f2.c](enemy_type_13_actions_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy13_RunIdleAction` | Action 1: at its start the enemy is shown in full colour, then the step runs |
+| `Enemy13_Idle` | Stands in one of motions 0x64 to 0x66 after another, by chance, until its timer runs out, and then goes to action 2 |
+| `Enemy13_RunHurtAction` | Action 3: at its start the enemy is shown in full colour, then the step runs |
+| `Enemy13_PlayHurtMotion` | Plays the hurt motion for its sub-step, then goes back to action 1, or to its death when it has no health left |
+
+### [enemy_type_16_and_18_steps_f2.c](enemy_type_16_and_18_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Geom_FlatDistance` | How far apart two places are, without the height |
+| `Enemy16_StepBiteHeldTarget` | Holds its target and bites it until that one gets free or dies, then goes back into the water |
+| `Enemy18_StepGoToItem` | Goes to the nearest item in the room, by the nav points on the way, to eat it |
+
 ### [enemy_type_18_cling_to_wall_f2.c](enemy_type_18_cling_to_wall_f2.c)
 
 **File 2 only.**
@@ -346,6 +367,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Identity_F32` | Its value as it is: the original adds two of the three sums in the other order |
 | `Enemy18_MoveByMotion` | Moves it by its motion, turned as it stands: how high the motion lifts it depends on its step and its size, and a lean is taken in while it holds on |
+
+### [enemy_type_18_tilt_f2.c](enemy_type_18_tilt_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy18_TiltToFloor` | Enemy type 18: tilts it to the floor under its front and its back, whose distance goes by its span; level while it does action 5 or has no floor, and as it is ... |
 
 ### [enemy_type_32_steps_f2.c](enemy_type_32_steps_f2.c)
 

@@ -28,7 +28,6 @@
 #include "game_player_decls.h"
 #include "char_motion_and_held_item_f1_decls.h"
 
-void Effect_SpawnTurned5CAndBurst(Vec3 *pos, s32 yaw);
 /* A Task_SlideModelSlotKeyframes task as the job that starts it sees it. */
 typedef struct {
     u8 pad0[6];
@@ -289,22 +288,4 @@ void Job_WatchRoomCounterAlarm(CounterJob *j) {
         Job_Clear((Job *)j);
         break;
     }
-}
-
-/* Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and
-   ends the job.
-   File 1 only. */
-void Job_SpawnEffectListThenSound(Job *j) {
-    s32 i;
-
-    for (i = 0; i < 5; i++) {
-        s32 n = j->args[i];
-
-        if (n != 0) {
-            n--;
-            Effect_SpawnTurned5CAndBurst(&D_00708420[n], D_0023B378[n]);
-        }
-    }
-    request_bank2_sound_remapped(NULL, 0xA5);
-    Job_Clear(j);
 }

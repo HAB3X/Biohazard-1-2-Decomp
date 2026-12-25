@@ -142,6 +142,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Dog_FadeAwayStepF2` | File 2's version of Dog_FadeAwayStep: step 0 clears its health and starts a 60-tick timer; step 1 fades its colour and opacity as the timer runs down, then ... |
 
+### [dog_fall_from_wall_f2.c](dog_fall_from_wall_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Dog_RunAttackActionF2` | Action 2: at its start the dog is shown in full colour with its shadow, then the step runs |
+| `Dog_LeapAndFallStepF2` | Leaps; when it touches a character or something is in its way in the air it turns round and falls to the floor there, else it lands where the leap ends |
+
 ### [dog_get_up_f2.c](dog_get_up_f2.c)
 
 **File 2 only.**

@@ -21,7 +21,7 @@ s32 is_session_offline();
 void Zone_CheckFloorSwitches();
 s32 is_locally_controlled_actor();
 void update_held_item();
-void func_00639F40();
+void Char_RemapStep();
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
 void Char_ResetHeadLook();
 void Char_UpdateHeadLook();

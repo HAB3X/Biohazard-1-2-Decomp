@@ -7,6 +7,7 @@
 #include "object.h"
 #include "item.h"
 #include "thing.h"
+#include "npc.h"
 #include "gamedecl.h"
 #include "actord.h"
 #include "vu0.h"
@@ -1102,6 +1103,139 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
             break;
+        }
+        break;
+    }
+}
+
+/* Action 2, the weapon: sets the flag of someone who holds a weapon and runs the step.
+   Both games. */
+void Char_RunWeaponAction(DrawObjFull *o) {
+#ifdef VERSION_F2
+    o->status &= ~0x400;
+#endif
+    o->flags |= 0x100;
+    VER(jtbl_006DF100, jtbl_0071FFB0)[o->act[1]](o);
+}
+
+/* Action 2, step 0: takes the weapon up while it turns to who it was told to aim at (or, for a partner told to shoot
+   at a place, to that place), with the sound of the weapon, and goes on to aiming. A change of motion ends it.
+   Both games. */
+void Char_StepRaiseWeapon(DrawObjFull *o) {
+    s16 ang[3];
+    DrawObjFull *to;
+    u16 style;
+
+    o->weaponKind = Char_GetHeldWeaponKind(o);
+    style = HOLD_STYLE(o);
+    if (Char_TakeMotionChange(o)) {
+        lower_weapon(o, MOTION_IDLE, 10.0f);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2] = 10;
+        o->motionKind = 0x80;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        o->motionSpeed = 1.0f;
+        o->unkBC8 = 0;
+    case 10:
+        o->motionKind = 0x80;
+        o->act[2]++;
+        switch (o->type) {
+        case ACTOR_TYPE_PLAYER:
+            if (o->aimedAt != 0xFF) {
+#ifdef VERSION_F2
+                to = Actor_FindByNumber(o->aimedAt);
+                if (to == NULL) {
+                    o->aimedAt = 0xFF;
+                    *(s16 *)o->unkC4E = 0;
+                    o->timer0 = 0;
+                    break;
+                }
+                get_angles_between_bones(o, 0, to, to->unk550[1], ang);
+#else
+                get_angles_between_characters(o, &gEnemyPool[gEnemySets[o->aimedAt].obj], ang);
+#endif
+                o->timer0 = gOptions.halfRate ? 5 : 10;
+                *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->rot[1]) / o->timer0;
+            } else {
+                *(s16 *)o->unkC4E = 0;
+                o->timer0 = 0;
+            }
+            break;
+        case ACTOR_TYPE_NPC:
+            switch (((Npc *)o)->way) {
+            case 0xC:
+                if (o->aimedAt != 0xFF) {
+#ifdef VERSION_F2
+                    to = Actor_FindByNumber(o->aimedAt);
+                    if (to == NULL) {
+                        o->aimedAt = 0xFF;
+                        *(s16 *)o->unkC4E = 0;
+                        o->timer0 = 0;
+                        break;
+                    }
+                    get_angles_between_bones(o, 0, to, to->unk550[1], ang);
+#else
+                    get_angles_between_characters(o, &gEnemyPool[gEnemySets[o->aimedAt].obj], ang);
+#endif
+                    o->timer0 = gOptions.halfRate ? 5 : 10;
+                    *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->rot[1]) / o->timer0;
+                } else {
+                    *(s16 *)o->unkC4E = 0;
+                    o->timer0 = 0;
+                }
+                break;
+            case 0xE:
+                Geom_PitchAndHeadingTo(ang, o->pos, ((Npc *)o)->walkGoal);
+                o->timer0 = gOptions.halfRate ? 5 : 10;
+                *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->rot[1]) / o->timer0;
+                break;
+            }
+            break;
+        }
+        o->motionSpeed = 1.0f;
+        Char_StartMotion(o, D_006F17B0[style][0], 0.0f, 10.0f);
+        if (HOLD_STYLE(o) == 0xC) {
+#ifdef VERSION_F2
+            o->actionFlags |= 2;
+#endif
+            evaluate_curve_matrix(gRoomItems[o->handItem].obj,
+                VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], 0.0f);
+        }
+        break;
+    case 11:
+        if (o->timer0 != 0) {
+            o->timer0--;
+            o->rot[1] += *(s16 *)o->unkC4E;
+        }
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
+            request_actor_sound_or_class1_remap(o, 0x18);
+            o->act[2]++;
+        }
+        if (HOLD_STYLE(o) == 0xC) {
+#ifdef VERSION_F2
+            o->actionFlags |= 2;
+#endif
+            evaluate_curve_matrix(gRoomItems[o->handItem].obj,
+                VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], *(f32 *)o->unk204);
+        }
+        break;
+    case 12:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotion(o, D_006F17B0[HOLD_STYLE(o)][2], 0.0f, -10.0f);
+        break;
+    case 13:
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        if ((o->motionTracks[1].event & 0x10) == 0) {
+            o->act[0] = 2;
+            o->act[1] = 1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
         }
         break;
     }

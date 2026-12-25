@@ -6,7 +6,7 @@
 CharStep jtbl_006DECD0[14] = {
     Char_ActAppear,
     Char_RunKindStep,
-    func_0064D5C0,
+    Char_RunWeaponAction,
     func_0059CC00,
     Char_RunDeathAction,
     (CharStep)Actor_RunActionFiveF2,
@@ -42,7 +42,7 @@ CharStep jtbl_006DED10[226] = {
     /* 0x10 to 0x1F */
     (CharStep)Player_LiftEnterDown,
     hold_visual1e_secondary_descriptor,
-    func_006A3FA0,
+    Char_WalkToSpotThenWalkOn,
     func_0060B880,
     func_0060BE10,
     Char_StepTurnRound,
@@ -272,7 +272,7 @@ ActorDStep D_0071EA20[23] = {
     func_00618BA0,
     (ActorDStep)Char_ReturnToStanding,
     (ActorDStep)Char_HeldAtBone,
-    func_0061E030,
+    (ActorDStep)Char_HeldAtSideOfEnemy,
     func_0061A2F0,
     func_00619C50,
     (ActorDStep)Char_HeldByDog,

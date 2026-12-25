@@ -441,7 +441,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_RemoveNpc`, `fun
 | `func_0066E940` | Script command: marks the start record of each of the four players that has one as used (0xFF); returns 0 |
 | `Scr_FadeOutStream` | Script command: ramps the level of stream channel 0 down to 0 over the given frames |
 | `Scr_FadeInStream` | Script command: ramps the level of stream channel 0 to 0x7F over the given frames |
-| `func_0066EF40` | Script command: runs func_006634C0 for NPC args[0] with args[1]; ids from 200 are the room's own (gRoomNpcIds) |
+| `func_0066EF40` | Script command: runs Npc_PlaceModelVariant for NPC args[0] with args[1]; ids from 200 are the room's own (gRoomNpcIds) |
 | `func_0066F2A0` | Script command: sets a byte of the table that follows the room variants |
 | `Scr_StartEffect` | Script command: starts one of the two scene effects Room_StartEffectSet knows |
 | `Scr_EndEffects` | Script command: ends the effects that have flag 0x20000 |
@@ -739,6 +739,7 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 | Function | What it does |
 |---|---|
 | `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like func_006D2C90 it crouches, leaps up and comes down, but each time it comes down on the next waypoint of its route ... |
+| `Thanatos_LeapOntoTargetB` | The second Thanatos leaps up out of sight and comes down where its target stands, once, then goes on |
 
 ### [tick_actor_follow_target_f2.c](tick_actor_follow_target_f2.c)
 

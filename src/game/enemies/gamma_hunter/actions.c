@@ -9,6 +9,9 @@
 #include "options.h"
 #include "game_enemies_gamma_hunter_decls.h"
 #include "actor_motion_step.h"
+#ifdef VERSION_F2
+#include "actions_f2_names.h"
+#endif
 
 /* When the gamma hunter touches a wall while following a route, probes the floor ahead and at its route goal and
    switches to step 6 (in File 1, step 7 at node 0xC in scenario 0x29, room 0xA) to cross into or out of water.
@@ -456,3 +459,144 @@ s32 GammaHunter_TakeHit(Thing *t) {
     t->act[3] = 0;
     return 1;
 }
+
+#ifdef VERSION_F2
+/* File 2's gamma hunter takes a hit: as in File 1, with one way out for a knock and a reaction timer by where it was
+   hit and how it lies.
+   File 2 only. */
+u8 GammaHunter_TakeHitF2(Thing *t) {
+    s32 res;
+    s32 knocked = 0;
+    u8 step;
+    s8 back;
+    Thing *hit;
+
+    hit = Enemy_FindAttacker(t);
+    t->partner = hit;
+    if (t->grabAnswer == 1) {
+        t->grabAnswer = 0;
+        hit->grabAnswer = 6;
+    }
+    t->hitWhere = ((u32)(u16)(Enemy_GetPlayerAngleFromFacing(t, (s8)hit->kind) + 0x4000)) >> 15;
+    gHitEffects[t->hitKind](t, 0x17);
+    request_spatial_actor_sound_bank12(t, 6, 0);
+    if (t->damage > 0) {
+        Player_ClearFrameCounterD2C((DrawObjFull *)hit);
+    }
+    res = (s8)Enemy_ApplyHitDamage(t, hit, 1000);
+    if (res == 1) {
+        gEnemySets[t->set].dead = 1;
+    } else if (res == 2) {
+        gEnemySets[t->set].dead = 2;
+    }
+    if (res != 0) {
+        t->hitStrength = 2;
+    }
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    if (t->hp > 0) {
+        Enemy_SwitchTargetToAttacker(t, t->unkC24);
+    }
+    if (t->act[0] == GAMMA_HUNTER_ACT_ATTACK) {
+        t->contactFlags |= 1;
+        if (t->act[1] == 2 || t->act[1] == 4 || t->act[1] == 6) {
+            if (t->act[2] < 2) {
+                if (t->found != NULL) {
+                    ((Thing *)t->found)->grabAnswer = 6;
+                }
+                t->grabAnswer = 6;
+                Net_ReportHit((DrawObjFull *)t);
+                return 0;
+            }
+            Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+            knocked = 1;
+        } else if (t->act[1] == 0) {
+            t->act[0] = GAMMA_HUNTER_ACT_HURT;
+            t->act[1] = 3;
+        } else {
+            t->act[0] = GAMMA_HUNTER_ACT_HURT;
+            t->act[1] = t->hitStrength;
+        }
+    } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT) {
+        if (res != 0 && (t->act[1] == 0 || t->act[1] == 1)) {
+            t->act[0] = GAMMA_HUNTER_ACT_HURT;
+            t->act[1] = 2;
+        } else {
+            Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+            knocked = 1;
+        }
+    } else if (t->act[0] == GAMMA_HUNTER_ACT_DOWN) {
+        if (res == 1) {
+            if (t->act[1] == 0 || t->act[1] == 3 || t->act[1] == 6) {
+                t->act[0] = GAMMA_HUNTER_ACT_DOWN;
+                t->act[1] += 2;
+            } else if (t->act[1] == 1 || t->act[1] == 4 || t->act[1] == 7) {
+                t->act[0] = GAMMA_HUNTER_ACT_HURT;
+                t->act[1] = 2;
+            } else {
+                Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+                knocked = 1;
+            }
+        } else {
+            Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+            knocked = 1;
+        }
+    } else if (t->act[1] == 6) {
+        t->act[0] = GAMMA_HUNTER_ACT_HURT;
+        t->act[1] = 3;
+    } else {
+        t->act[0] = GAMMA_HUNTER_ACT_HURT;
+        t->act[1] = t->hitStrength;
+    }
+    back = knocked;
+    if (back == 0) {
+        t->act[2] = 0;
+        t->act[3] = 0;
+    }
+    if (res == 1 || (res == 2 && gEnemySetTimer[t->set] != 0xFF)) {
+        if (t->inWater != 0) {
+            if (res == 1) {
+                step = 8;
+            } else {
+                step = 6;
+            }
+        } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT) {
+            if (t->act[1] == 3) {
+                if (res == 1) {
+                    step = 2;
+                } else {
+                    step = 0;
+                }
+            } else if (t->hitWhere == 0) {
+                if (res == 1) {
+                    step = 2;
+                } else {
+                    step = 0;
+                }
+            } else {
+                if (res == 1) {
+                    step = 5;
+                } else {
+                    step = 3;
+                }
+            }
+        } else if (t->act[0] == GAMMA_HUNTER_ACT_DOWN) {
+            if (t->act[1] < 3) {
+                if (res == 1) {
+                    step = 2;
+                } else {
+                    step = 0;
+                }
+            } else {
+                if (res == 1) {
+                    step = 5;
+                } else {
+                    step = 3;
+                }
+            }
+        }
+        Enemy_StartReactionTimerAtStep(t, step);
+    }
+    return (u8)(back + 1);
+}
+#endif

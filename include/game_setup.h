@@ -55,7 +55,7 @@ void Scenario_StartRenderWorkers(void);
 void trim_model_part_arena_tail(void);
 extern void (*D_006D8A70[16])(void);
 s32 sprintf(char *buf, const char *fmt, ...);
-void Char_SetupLegIk(void *o);
+void Char_SetupLegIk();
 s32 start_named_AFS_member(s32 n, const char *name);
 void Char_BindFaceMotionSlot(void *o, u16 a, u16 b, u16 c);
 

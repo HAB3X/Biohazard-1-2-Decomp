@@ -14,7 +14,7 @@ void enqueue_work_pointer_with_tags2_7();
 void Enemy_RunKnockbacks();
 f32 Enemy_MeasureTargetDistance();
 s16 Enemy_GetTargetAngle();
-u8 func_005825D0();
+u8 GammaHunter_TakeHitF2();
 void GammaHunter_SetStepTimers();
 void GammaHunter_UpdateWaterFloor();
 void GammaHunter_ApplyRootMotion();

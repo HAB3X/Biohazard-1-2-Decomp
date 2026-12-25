@@ -20,7 +20,7 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 s32 Char_NeedsPeriodicSync(DrawObjFull *t);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 s16 Char_GetHeldWeaponKind(DrawObjFull *o);
-s32 func_005C72C0(DrawObjFull *o, u8 *first, u8 *second);
+u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second);
 extern NpcRecord gNpcRecords[];
 void Session_SendMessage(s32 to, void *m, s32 kind, s32 a3);
 extern Npc gNpcPool[10];

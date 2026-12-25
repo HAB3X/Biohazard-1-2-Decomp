@@ -27,7 +27,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_CheckNothingAfterZonesA` | An empty check: it never starts anything and always returns 0 |
 | `Char_CheckNothingAfterZonesB` | An empty check: it never starts anything and always returns 0 |
 | `Char_CheckMarkRunAim` | For Mark (character 1) when he is our own player: starts action 2 at step 0x15 (File 2: 0x1F), sub-step 1 set to 10, when run and an aim button (0x40 or 0x400) ... |
-| `Char_CheckObstacle` | File 2 still differs |
+| `Char_CheckObstacle` | Looks at what is ahead with Char_ProbeAhead (55 ahead, 75 when the condition is danger, behind when backing away) |
 | `Char_CheckZonesAndIdle` | What a character does where it stands: touches the zones around it, starts a pending reaction or door (a pending door in motion 0x16 starts step 0xDD when it ... |
 | `Char_CheckTurn` | Starts a turn from the turn buttons (8 turns left, 4 right) with the entries of step set `set`. Standing: turns while a button is held |
 | `Char_CheckStandActions` | Step table entries 0 and 0x46 (standing): the first of a player's possible actions that starts |

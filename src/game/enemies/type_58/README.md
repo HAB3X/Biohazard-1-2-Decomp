@@ -29,6 +29,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy58_HideDestroyed` | Variant 2, destroyed: hidden without health |
 | `actor_6d75d0_variant_callback_original` | For the variants that have nothing to do in an action |
 
+### [enemy58_break_with_light_b.c](enemy58_break_with_light_b.c)
+
+| Function | What it does |
+|---|---|
+| `Enemy58_BreakWithLightB` | Variant two of the 0x6D75D0 actor: on entry spawns its death effect and light, arms the timer of its contact descriptor and sets the event flag; then counts ... |
+
 ### [hit_shapes_f1.c](hit_shapes_f1.c)
 
 **File 1 only.**
@@ -36,6 +42,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 ### [step_tables_f1.c](step_tables_f1.c)
 
 **File 1 only.**
+
+### [type_58_run_actions_f2.c](type_58_run_actions_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy58_RunBreakAction` | Breaks: runs the function of its variant, and cannot be hit any more |
+| `Enemy58_RunBrokenAction` | Is broken: runs the function of its variant, and cannot be hit |
+| `Enemy58_HideOnceBroken` | Once: hides it and takes its health |
 
 ### [type_58_variant_one_f1.c](type_58_variant_one_f1.c)
 
@@ -45,13 +61,5 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy58_Init` | Action 0, setting up: its matrix, flags and timers, then its variant's own part, its shadow and collision sphere by two bytes of its set; it starts destroyed ... |
 | `Enemy58_BreakWithLight` | Variant 1, being destroyed: an effect, a light, the sound of byte 0xBAD and its event flag, then action 3 once the sound's time is over (half as many frames ... |
-
-### [type_58_variant_two_f1.c](type_58_variant_two_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `Enemy58_BreakWithLightB` | Variant two of the 0x6D75D0 actor: on entry spawns its death effect and light, arms the timer of its contact descriptor and sets the event flag; then counts ... |
 
 Made by `tools/signs.py`.

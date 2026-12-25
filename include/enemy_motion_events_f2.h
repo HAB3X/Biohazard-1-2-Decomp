@@ -34,7 +34,7 @@ void Enemy_PlayMotionSounds2(MotionActor *t, f32 speed);
 void Enemy41_PlayMotionEvents(MotionActor *t, f32 speed);
 void MotionEvents_006C5480(Thing *t, f32 speed);
 void MotionEvents_007102B0(CharActor *t, f32 speed);
-void func_005DFD50(Thing *t, f32 speed);
+void Enemy45_PlayMotionEvents(Thing *t, f32 speed);
 void Enemy48_PlayMotionEvents(Thing *t, f32 speed);
 void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed);
 void func_005EA8B0(Thing *t, f32 speed);

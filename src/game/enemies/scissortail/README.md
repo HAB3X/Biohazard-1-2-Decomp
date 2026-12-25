@@ -181,6 +181,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | Function | What it does |
 |---|---|
 | `Scissortail_Update` | The scissortail's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves it and keeps it ... |
+| `Scissortail_TakeHit` | The scissortail takes a hit: the damage, what it lets go of, and the action it goes to by what it was doing |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

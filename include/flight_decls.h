@@ -32,7 +32,7 @@ void Sound_StartFromBank(Enemy *t, u8 id, s32 mode);
 s32 Enemy_HasTouchedCharacter(Thing *t);
 extern Vec3 D_006DADA0;
 extern Vec3 D_006DADB0;
-void Actor_SetTrackRestartMarks(Enemy *t);
+void Actor_SetTrackRestartMarks();
 s32 Char_CannotBeDisturbed(Enemy *t);
 u8 Player_MashReductionThisFrame(Enemy *t);
 extern Enemy *gEnemyList;

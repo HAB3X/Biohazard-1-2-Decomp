@@ -56,7 +56,7 @@ void Zombie_WaitThenAppearB(ActorD *a);
 
 /* Entering a room. */
 void dispatch_step_5E77B0(ActorD *a);
-void func_005E8020(ActorD *a);
+void Enemy45_GoThroughDoor();
 void func_005E8310(ActorD *a);
 void Enemy45_ComeOutOfDoor(ActorD *a);
 

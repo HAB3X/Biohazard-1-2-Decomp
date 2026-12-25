@@ -474,6 +474,130 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     }
 }
 
+#ifdef VERSION_F2
+/* Action step: the character goes to its stand spot and turns as it stands there, then walks on for the distance
+   `walkOn`, runs the scenario's own step and stands again.
+   File 2 only. */
+void Char_WalkToSpotThenWalkOn(DrawObjFull *o) {
+    f32 v[3];
+    f32 nf;
+
+    o->moveFlags |= 0x1D;
+    o->unk31[1] = 0xFF;
+    ((ActorFlagsF2 *)o)->unkBBC |= 0x10000;
+    if (Char_TakeMotionChange(o)) {
+        o->motionKind = 0;
+        o->actionFlags &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 7;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        o->moveStart[0] = o->standPos[0];
+        o->moveStart[2] = o->standPos[2];
+        o->moveStart[1] = o->pos[1];
+        o->moveHeading = o->standHeading;
+        if (flvecCalcDistance(o->moveStart, o->pos) <= 40.0f) {
+            o->act[2] = 1;
+            break;
+        }
+        Char_StepToDoorSpot(o, 0);
+        break;
+    default:
+        if (Char_StepToDoorSpot(o, 0)) {
+            o->act[2] = 1;
+        }
+        break;
+    case 1:
+        o->act[2]++;
+        o->motionKind = 7;
+        o->motionSpeed = 1.0f;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, ((ActorF2 *)o)->unkBB2 == 2 ? -16.0f : -8.0f, D_0073CBB0);
+        *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
+        o->unk_C4E = o->rot[1];
+        o->timer3 = gOptions.halfRate ? 10 : 20;
+        flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
+        flvecRotY(v, kGpTwoPi * (f32)(s32)(u16)o->moveHeading / 65536.0f);
+        ((Vec3 *)o->moveStart)->x += ((Vec3 *)v)->x;
+        ((Vec3 *)o->moveStart)->y += ((Vec3 *)v)->y;
+        ((Vec3 *)o->moveStart)->z += ((Vec3 *)v)->z;
+        break;
+    case 2:
+        if (o->timer3 != 0) {
+            nf = gOptions.halfRate ? 10 : 20;
+            o->timer3--;
+            interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            o->unk4E4[0] = 0;
+            o->unk4E4[1] = 0;
+            o->unk4E4[2] = 0;
+            if (o->timer3 == 0) {
+                *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
+                o->rot[1] = o->moveHeading;
+            }
+        }
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_0073CBB8);
+        Actor_SetTrackRestartMarks(o);
+        o->moveSum[2] = flAbs(((ActorF2 *)o)->walkOn);
+        break;
+    case 4:
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->moveSum[2] -= flAbs(((ActorF2 *)o)->rootMove[2]);
+        if (o->moveSum[2] <= 0.0f) {
+            o->act[2]++;
+        }
+        break;
+    case 5:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            o->act[2]++;
+        }
+        break;
+    case 6:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_0073CBC0);
+        break;
+    case 7:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 8:
+    case 0xFF:
+        Scenario_RunSpecialStep(o);
+        o->motionKind = 0;
+        o->actionFlags &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    }
+}
+#endif
+
 /* Returns the room model number for entry id (below 16) of the room data's first table; 0 for a higher id.
    File 1 only. */
 s32 Room_ModelOfTableEntry(u8 id) {

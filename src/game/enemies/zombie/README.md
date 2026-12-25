@@ -94,9 +94,25 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [type_45_go_through_door_f2.c](type_45_go_through_door_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy45_GoThroughDoor` | Turns to the door, opens it and leaves the room by it |
+
 ### [type_45_hit_shapes_f2.c](type_45_hit_shapes_f2.c)
 
 **File 2 only.**
+
+### [type_45_motion_events_f2.c](type_45_motion_events_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy45_PlayMotionEvents` | Plays the steps and sounds of motions 0x64 to 0x73 on their frames; what it calls out in motion 0x69 goes by what it is doing |
 
 ### [type_45_steps_f2.c](type_45_steps_f2.c)
 
@@ -505,6 +521,15 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | Function | What it does |
 |---|---|
 | `Zombie_FadeWait` | Holds its motion still while the zombie's timer runs, then goes on to the next sub-step |
+
+### [zombie_fall_on_back_or_front_f2.c](zombie_fall_on_back_or_front_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_LieAfterFall` | After the fall it lies on that side, or is dead there |
+| `Zombie_FallBySide` | Falls on its back or its front (motions 0xD and 0xE) with dust as each part of it lands, then goes to the step of action 4 in which it lies, or lies dead |
 
 ### [zombie_go_to_target_f2.c](zombie_go_to_target_f2.c)
 

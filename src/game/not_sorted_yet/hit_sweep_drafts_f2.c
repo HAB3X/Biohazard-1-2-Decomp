@@ -96,7 +96,7 @@ extern u8 gRuleBits;
 s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
 s32 Shot_MayHit();
 f32 func_0054C600(ContactTarget *t, HitPacket *p, u8 *kind);
-s32 find_segment_sphere_boundary_point_with_additional_admission_margin_candidate(f32 r, const f32 *from,
+s32 Hit_FindPointOnBall(f32 r, const f32 *from,
         const f32 *to, const f32 *center, f32 *out, f32 margin);
 void func_00544990(f32 *out, const f32 *dir);
 
@@ -182,7 +182,7 @@ s32 Hit_SweepSphereOnTargets(HitPacket *p, const f32 *from, const f32 *to, f32 *
                     continue;
                 }
                 if (radius > 0.0f) {
-                    hitFound = find_segment_sphere_boundary_point_with_additional_admission_margin_candidate(
+                    hitFound = Hit_FindPointOnBall(
                             shapeData->radius, from, to, (f32 *)pos, hit, radius);
                 } else {
                     hitFound = Hit_TestSegmentSphere(shapeData->radius, from, to, (f32 *)pos, hit);

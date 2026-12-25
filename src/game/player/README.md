@@ -220,6 +220,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `Char_HeldAndDragged` | Action 5, step 13: the character is drawn to a spot in front of the enemy and turned round to face it, hurt there again and again, and when the enemy finishes ... |
+| `Char_HeldAtSideOfEnemy` | Action 5, step 5: the character is drawn to a spot at the side of the enemy that caught it, hurt there again and again, and stands up when the enemy lets go |
 
 ### [held_and_struggle_steps_f2.c](held_and_struggle_steps_f2.c)
 
@@ -841,7 +842,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0058C310` | Starts motion 7 with the actor 108 below the height at 0x184, then runs its next step when the animation ends |
 | `func_0058CFA0` | Action 3 (hurt): cannot be hit once its health is gone, raises the hurt flag of its set and runs the step from jtbl_249798 (func_0058D000, func_0058D080) |
 | `func_0058D000` | Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to func_0058D2D0 when it ends |
-| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget, Enemy16_StepLungeToBank, func_0058CCC0) |
+| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget, Enemy16_StepLungeToBank, Enemy16_StepBiteHeldTarget) |
 | `func_0058C590` | Step 0 of action 2: plays motion 9 with two sounds and hides part 0 meanwhile, then comes up out of the water (158 below the water line) with motion 2, ... |
 | `func_0058D080` | Starts motion 0xF with the actor flagged, then moves it to action 4 when the animation ends |
 | `func_0058D130` | Action 4 (dead): runs its step from jtbl_2497A0 (func_0058D150) |
@@ -1437,6 +1438,7 @@ Drafts that do not match the game yet: `func_00661020`.
 | `Npc_FindRecord` | The (first unplaced) NPC record of a model: its hp (if >= 0) and its flags (top bits: 0x80000000 clear, 0x40000000 set, 0x20000000 assign the low byte); flags2 ... |
 | `func_00652360` | An empty function: it does nothing in either game |
 | `Npc_PlaceModel` | The NPC of a model (in this variant) is placed at (x, y, z); its map mark shown |
+| `Npc_PlaceModelVariant` | Places the NPC whose record has this model and variant, with nothing asked of it; one that only comes at times is left out by chance |
 | `Npc_SetUnplacedPosition` | Where an unplaced NPC of a model will be: its scenario, position and heading |
 | `Npc_UnplaceModel` | The NPC of a model is no longer placed |
 | `Npc_FindByModel` | The NPC with model id (0xBB4), or NULL |

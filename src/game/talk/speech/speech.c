@@ -335,11 +335,16 @@ void Talk_RunKind3(void) {
 
 /* Who p talks to: the nearest shown character or NPC in front of it (within a quarter turn
    each way) in its game, unless the last one (unkDC5) is still within 300.
-   File 1 only. */
+   Both games. */
 void Talk_FindListener(DrawObjFull *p) {
+#ifdef VERSION_F2
+    s16 i;
+#endif
     s16 n;
     DrawObjFull *o;
+#ifndef VERSION_F2
     s16 i;
+#endif
     f32 best;
     u16 who;
     u16 pl;
@@ -357,7 +362,7 @@ void Talk_FindListener(DrawObjFull *p) {
             list[n++] = o;
         }
     }
-    best = 100.0f;
+    best = VER(100.0f, 250.0f);
     who = 0xFFFF;
     pl = who;
     for (i = 0; i < n; i++) {
@@ -371,13 +376,13 @@ void Talk_FindListener(DrawObjFull *p) {
         if (q->room != p->room) {
             continue;
         }
-        if (flAbs((s16)(Geom_HeadingTo(p->pos, q->pos) - p->unk92)) < 24576.0f) {
+        if (VER(flAbs((s16)(Geom_HeadingTo(p->pos, q->pos) - p->unk92)) < 24576.0f, (q->status & 0x40) == 0)) {
             f32 d = Char_GetDistance(p, q->pos);
 
             if (!(best <= d)) {
                 best = d;
                 if (q->type == ACTOR_TYPE_PLAYER) {
-                    who = q->character;
+                    who = VER(q->character, q->kind);
                     pl = 0xFFFF;
                 } else {
                     who = q->npcModel;

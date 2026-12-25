@@ -65,7 +65,7 @@ extern NpcRecord gNpcRecords[];
 s32 Char_FindItemSlot(ActorF2 *a, u16 id, u8 who);
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 void Player_LeaveRoomTemporarily(DrawObjFull *p);
-void func_006634C0(s32 id, s32 a);
+s32 Npc_PlaceModelVariant(s32 id, s32 a);
 
 typedef struct {
     u8 kind; /* 0x00 */
@@ -280,8 +280,8 @@ s32 Scr_FadeInStream(s32 *arg) {
     return 0;
 }
 
-/* Script command: runs func_006634C0 for NPC args[0] with args[1]; ids from 200 are the room's own (gRoomNpcIds).
-   Returns 0.
+/* Script command: runs Npc_PlaceModelVariant for NPC args[0] with args[1]; ids from 200 are the room's own
+   (gRoomNpcIds). Returns 0.
    File 2 only. */
 s32 func_0066EF40(u32 *p) {
     u32 id = p[0];
@@ -289,7 +289,7 @@ s32 func_0066EF40(u32 *p) {
     if (id >= 0xC8) {
         id = gRoomNpcIds[id] + 0xC8;
     }
-    func_006634C0(id, p[1]);
+    Npc_PlaceModelVariant(id, p[1]);
     return 0;
 }
 

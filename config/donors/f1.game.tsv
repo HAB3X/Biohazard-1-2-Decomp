@@ -1560,20 +1560,20 @@ f1	game	actor_action_three_secondary_dispatch	281	twin	1	f1:game:play_ba0_flagge
 f1	game	actor_action_three_secondary_dispatch	281	twin	2	f1:game:actor_action_one_states_09_0a_0b	0.10	shape 0.12 (190 instructions); calls 0.06; consts 0.32
 f1	game	actor_action_three_secondary_dispatch	281	twin	3	f1:game:Char_StepWalk	0.10	shape 0.11 (209 instructions); calls 0.06; consts 0.32
 f1	game	actor_action_three_secondary_dispatch	281	other game	1	f2:game:func_0059CC00 (not C)	0.48	shape 0.75 (402 instructions); calls 0.35; consts 0.31
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	MH	1	MH2 mh2-decomp/src/game/player_states.c:Player_GatherAtSpot	0.09	shape 0.08 (194/204 instructions); consts 0.46
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	MH	2	MH1 mh1-xbox/src/lobby/f/lb_uif.c:plaza_selectMenu	0.07	shape 0.13 (177/184 instructions)
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	MH	3	MH1 mh1-xbox/src/lobby/lb/lbui_nm.c:plaza_selectMenu	0.07	shape 0.13 (177/184 instructions)
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	MH	4	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_ItemBoxMenu	0.05	shape 0.11 (427/464 instructions)
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	MH	5	MH2 mh2-decomp/src/lobby/lobby_connect.c:LobbyKddi_PortalStep	0.05	shape 0.10 (166/203 instructions)
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	Capcom	1	GH god-hand-decomp/src/cod/0022fae0.c:func_0022FAE0	0.06	shape 0.01 (1292 instructions); consts 0.54
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGameMain.c:func_0023A400	0.05	shape 0.00 (25/27 instructions); consts 0.54
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	Capcom	3	GH god-hand-decomp/src/cod/00100530.c:cGameObj_followTarget	0.05	shape 0.00 (207 instructions); consts 0.54
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	Capcom	4	GH god-hand-decomp/src/cod/002919c0.c:func_002A4FA0	0.05	shape 0.00 (13 instructions); consts 0.54
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	Capcom	5	GH god-hand-decomp/src/cod/0037a9c8.c:func_0037A9C8	0.05	shape 0.01 (58 instructions); consts 0.46
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	twin	1	f1:game:Char_StepShotEnd	0.41	shape 0.45 (215 instructions); calls 0.46; consts 1.00
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	twin	2	f2:game:Char_StepShotEnd	0.35	shape 0.37 (223 instructions); calls 0.31; consts 1.00
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	twin	3	f1:game:Char_StepAim	0.32	shape 0.19 (329 instructions); calls 0.62; consts 1.00
-f1	game	actor_action_two_secondary_resource_animation_candidate	345	other game	1	f2:game:func_0064D5C0 (not C)	0.65	shape 0.81 (351 instructions); calls 0.71; consts 1.00
+f1	game	Char_RunWeaponAction	345	MH	1	MH2 mh2-decomp/src/game/player_states.c:Player_GatherAtSpot	0.09	shape 0.08 (194/204 instructions); consts 0.46
+f1	game	Char_RunWeaponAction	345	MH	2	MH1 mh1-xbox/src/lobby/f/lb_uif.c:plaza_selectMenu	0.07	shape 0.13 (177/184 instructions)
+f1	game	Char_RunWeaponAction	345	MH	3	MH1 mh1-xbox/src/lobby/lb/lbui_nm.c:plaza_selectMenu	0.07	shape 0.13 (177/184 instructions)
+f1	game	Char_RunWeaponAction	345	MH	4	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_ItemBoxMenu	0.05	shape 0.11 (427/464 instructions)
+f1	game	Char_RunWeaponAction	345	MH	5	MH2 mh2-decomp/src/lobby/lobby_connect.c:LobbyKddi_PortalStep	0.05	shape 0.10 (166/203 instructions)
+f1	game	Char_RunWeaponAction	345	Capcom	1	GH god-hand-decomp/src/cod/0022fae0.c:func_0022FAE0	0.06	shape 0.01 (1292 instructions); consts 0.54
+f1	game	Char_RunWeaponAction	345	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGameMain.c:func_0023A400	0.05	shape 0.00 (25/27 instructions); consts 0.54
+f1	game	Char_RunWeaponAction	345	Capcom	3	GH god-hand-decomp/src/cod/00100530.c:cGameObj_followTarget	0.05	shape 0.00 (207 instructions); consts 0.54
+f1	game	Char_RunWeaponAction	345	Capcom	4	GH god-hand-decomp/src/cod/002919c0.c:func_002A4FA0	0.05	shape 0.00 (13 instructions); consts 0.54
+f1	game	Char_RunWeaponAction	345	Capcom	5	GH god-hand-decomp/src/cod/0037a9c8.c:func_0037A9C8	0.05	shape 0.01 (58 instructions); consts 0.46
+f1	game	Char_RunWeaponAction	345	twin	1	f1:game:Char_StepShotEnd	0.41	shape 0.45 (215 instructions); calls 0.46; consts 1.00
+f1	game	Char_RunWeaponAction	345	twin	2	f2:game:Char_StepShotEnd	0.35	shape 0.37 (223 instructions); calls 0.31; consts 1.00
+f1	game	Char_RunWeaponAction	345	twin	3	f1:game:Char_StepAim	0.32	shape 0.19 (329 instructions); calls 0.62; consts 1.00
+f1	game	Char_RunWeaponAction	345	other game	1	f2:game:func_0064D5C0 (not C)	0.65	shape 0.81 (351 instructions); calls 0.71; consts 1.00
 f1	game	actor_variant_e_six_phase_related_node_approach_and_rebound_candidate	341	MH	1	MH2 mh2-decomp/src/game/em_kushala.c:EmKushala_BreathAttack	0.07	shape 0.14 (309/316 instructions)
 f1	game	actor_variant_e_six_phase_related_node_approach_and_rebound_candidate	341	MH	2	MH1 mh1-xbox/src/game/em/em01_aif.c:em_atk17_0056EC80	0.07	shape 0.14 (176/181 instructions)
 f1	game	actor_variant_e_six_phase_related_node_approach_and_rebound_candidate	341	MH	3	MH1 mh1-xbox/src/game/em/em01_aif.c:em_atk22	0.07	shape 0.14 (176/181 instructions)
@@ -2229,20 +2229,20 @@ f1	game	find_nearest_route_point_index_for_neighbor_filters_candidate	128	twin	1
 f1	game	find_nearest_route_point_index_for_neighbor_filters_candidate	128	twin	2	f1:game:ItemActor_FindNearestToPos	0.24	shape 0.08 (76 instructions); calls 1.00
 f1	game	find_nearest_route_point_index_for_neighbor_filters_candidate	128	twin	3	f2:game:ItemActor_FindNearestToPos	0.24	shape 0.08 (76 instructions); calls 1.00
 f1	game	find_nearest_route_point_index_for_neighbor_filters_candidate	128	other game	1	f2:game:find_nearest_route_point_index_for_neighbor_filters_candidate (not C)	1.10	shape 1.00 (128 instructions); calls 1.00; consts 1.00; same name
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	MH	1	MH1 mh1-xbox/src/main/hit/f_sphr.c:FaceLinePos	0.16	shape 0.21 (139/140 instructions); calls 0.27
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	MH	2	MH2 mh2-decomp/src/sub_main/area_collision.c:Capsule_HitLine	0.11	shape 0.21 (143/144 instructions)
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	MH	3	MH1 mh1-xbox/src/main/hit/f_sphr.c:NormalClipFace	0.10	shape 0.15 (57/62 instructions); calls 0.13
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	MH	4	MH1 mh1-xbox/src/main/hit/hit2_nm.c:hit_sphr_cap_m	0.09	shape 0.09 (359/361 instructions); calls 0.24
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	MH	5	MH1 mh1-xbox/src/main/hit/hit2all.c:hit_sphr_cap_m	0.09	shape 0.09 (359/361 instructions); calls 0.24
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001BE300.c:func_001C1850	0.09	shape 0.17 (130/141 instructions)
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	Capcom	2	DMC3 dmc3-decomp/src/game/SpreadBone_2.c:func_002CA5F0	0.08	shape 0.17 (83 instructions)
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00286810.c:func_00287120	0.08	shape 0.16 (41/43 instructions)
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	Capcom	4	GH god-hand-decomp/src/cod/001bd780.c:IdNumbers_setAndTint	0.08	shape 0.15 (92 instructions)
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDStyleSelect.c:func_00351F70	0.07	shape 0.14 (165/190 instructions)
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	twin	1	f1:game:Hit_TestSegmentSphere	0.41	shape 0.41 (100 instructions); calls 1.00
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	twin	2	f2:game:Hit_TestSegmentSphere	0.41	shape 0.41 (100 instructions); calls 1.00
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	twin	3	f1:submain:Segment_IsNearPoint	0.18	shape 0.10 (57 instructions); calls 0.66
-f1	game	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	186	other game	1	f2:game:find_segment_sphere_boundary_point_with_additional_admission_margin_candidate (not C)	1.00	shape 1.00 (186 instructions); calls 1.00; same name
+f1	game	Hit_FindPointOnBall	186	MH	1	MH1 mh1-xbox/src/main/hit/f_sphr.c:FaceLinePos	0.16	shape 0.21 (139/140 instructions); calls 0.27
+f1	game	Hit_FindPointOnBall	186	MH	2	MH2 mh2-decomp/src/sub_main/area_collision.c:Capsule_HitLine	0.11	shape 0.21 (143/144 instructions)
+f1	game	Hit_FindPointOnBall	186	MH	3	MH1 mh1-xbox/src/main/hit/f_sphr.c:NormalClipFace	0.10	shape 0.15 (57/62 instructions); calls 0.13
+f1	game	Hit_FindPointOnBall	186	MH	4	MH1 mh1-xbox/src/main/hit/hit2_nm.c:hit_sphr_cap_m	0.09	shape 0.09 (359/361 instructions); calls 0.24
+f1	game	Hit_FindPointOnBall	186	MH	5	MH1 mh1-xbox/src/main/hit/hit2all.c:hit_sphr_cap_m	0.09	shape 0.09 (359/361 instructions); calls 0.24
+f1	game	Hit_FindPointOnBall	186	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001BE300.c:func_001C1850	0.09	shape 0.17 (130/141 instructions)
+f1	game	Hit_FindPointOnBall	186	Capcom	2	DMC3 dmc3-decomp/src/game/SpreadBone_2.c:func_002CA5F0	0.08	shape 0.17 (83 instructions)
+f1	game	Hit_FindPointOnBall	186	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00286810.c:func_00287120	0.08	shape 0.16 (41/43 instructions)
+f1	game	Hit_FindPointOnBall	186	Capcom	4	GH god-hand-decomp/src/cod/001bd780.c:IdNumbers_setAndTint	0.08	shape 0.15 (92 instructions)
+f1	game	Hit_FindPointOnBall	186	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDStyleSelect.c:func_00351F70	0.07	shape 0.14 (165/190 instructions)
+f1	game	Hit_FindPointOnBall	186	twin	1	f1:game:Hit_TestSegmentSphere	0.41	shape 0.41 (100 instructions); calls 1.00
+f1	game	Hit_FindPointOnBall	186	twin	2	f2:game:Hit_TestSegmentSphere	0.41	shape 0.41 (100 instructions); calls 1.00
+f1	game	Hit_FindPointOnBall	186	twin	3	f1:submain:Segment_IsNearPoint	0.18	shape 0.10 (57 instructions); calls 0.66
+f1	game	Hit_FindPointOnBall	186	other game	1	f2:game:Hit_FindPointOnBall (not C)	1.00	shape 1.00 (186 instructions); calls 1.00; same name
 f1	game	follow_resolved_record_destination_with_periodic_dynamic_probe_and_route_refresh	173	MH	1	MH2 mh2-decomp/src/game/player_states.c:Player_StateDive	0.08	shape 0.16 (141/146 instructions)
 f1	game	follow_resolved_record_destination_with_periodic_dynamic_probe_and_route_refresh	173	MH	2	MH2 mh2-decomp/src/game/em_gravios.c:EmGravios_Gas	0.08	shape 0.16 (174/185 instructions)
 f1	game	follow_resolved_record_destination_with_periodic_dynamic_probe_and_route_refresh	173	MH	3	MH2 mh2-decomp/src/lobby/town_player_states.c:TownPc_StateRest	0.07	shape 0.15 (270/282 instructions)

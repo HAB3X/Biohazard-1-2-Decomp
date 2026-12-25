@@ -125,6 +125,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+| Function | What it does |
+|---|---|
+| `AlphaHunter_ComeThroughDoorB` | As AlphaHunter_ComeThroughDoor, for a door that is always one of this room |
+| `AlphaHunter_RunEntryAction` | The action in which it comes into the room: runs the step, without a glide |
+
 ### [alpha_hunter_door_and_stagger.c](alpha_hunter_door_and_stagger.c)
 
 | Function | What it does |

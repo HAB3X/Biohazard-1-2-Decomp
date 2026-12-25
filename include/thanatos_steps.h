@@ -55,7 +55,7 @@ void Thanatos_Hidden(ActorF2 *a);
 void Enemy_StepReturnToPost(ActorF2 *a);
 
 /* Roaming. */
-void func_006CF660(Thing *t);
+void Thanatos_WanderStep(Thing *t);
 void Thanatos_StepTurnAround(Thing *t);
 void func_006CFE00(Thing *t);
 void func_006D01E0(Thing *t);

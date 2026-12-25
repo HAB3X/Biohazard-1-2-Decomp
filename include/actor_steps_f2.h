@@ -34,7 +34,7 @@ s32 Char_DoZoneAction(DrawObjFull *a, u8 b);
 void Char_SaveStart(DrawObjFull *a);
 void Char_StartMotion(DrawObjFull *a, s16 id, f32 x, f32 y);
 void Char_TouchZones(DrawObjFull *a, u8 what, s32 kind);
-void Actor_SetTrackRestartMarks(ActorD *a);
+void Actor_SetTrackRestartMarks();
 void Char_SendUpdate(DrawObjFull *a, u8 x);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 

@@ -1,11 +1,11 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
-/* FILE 1 ONLY | game > items > inventory > item_pair_action_f1.c */
+/* BOTH GAMES | game > items > inventory > item_pair_action.c */
 /* GAME.BIN: what comes of combining two items, when it takes an action of the character's to do it. */
 
 #include "common.h"
 #include "object.h"
 #include "item.h"
-#include "item_pair_action_f1.h"
+#include "item_pair_action.h"
 
 /* What an item is, when two are combined. */
 enum {
@@ -17,7 +17,7 @@ enum {
 };
 
 /* Sets kind to what an item is, when two are combined (PAIR_), by way of k.
-   File 1 only. */
+   Both games. */
 #define FIND_KIND(kind, item, k)                                                              \
     k = ItemSlot_GetInfo(item)->loadKind == 2 || ItemSlot_GetInfo(item)->loadKind == 6;           \
     k = ItemSlot_TestFlags(item, 2) ? PAIR_KIND_5 : k;                                        \
@@ -27,12 +27,12 @@ enum {
 
 /* Fills item `to` up from another of which there are `more`: the action for it, or 0xFF when it is full or there is
    nothing to fill it with.
-   File 1 only. */
+   Both games. */
 #define FILL(to, has, more, action) \
     (((has) < ItemSlot_GetInfo(to)->max) ? ((more) ? (action) : 0xFF) : 0xFF)
 
 /* Trades the two slots.
-   File 1 only. */
+   Both games. */
 #define SWAP_ITEMS()     \
     t = *first;          \
     *first = *second;    \
@@ -42,7 +42,7 @@ enum {
    be done now (the item to fill is full, nothing is left to fill it with, or the character is busy), 1 and 3 one
    weapon item taking the other's count, 5 to 9 loading a weapon (by its kind), 10 and 11 filling a loader. Puts the
    item that is filled first.
-   File 1 only. */
+   Both games. */
 u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     u8 r;
     u8 kindFirst;
@@ -73,10 +73,10 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
         case PAIR_WEAPON:
             return 0;
         case PAIR_KIND_3:
-            r = countFirst < countSecond ? 1 : 0xFF;
+            r = VER(countFirst < countSecond ? 1 : 0xFF, 1);
             break;
         case PAIR_KIND_4:
-            r = countFirst < countSecond ? 3 : 0xFF;
+            r = VER(countFirst < countSecond ? 3 : 0xFF, 3);
             break;
         case PAIR_KIND_5:
             r = FILL(*first, countFirst, countSecond, 5);
@@ -86,15 +86,19 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     case PAIR_KIND_3:
         switch (kindSecond) {
         case PAIR_WEAPON:
-            r = countSecond < countFirst ? 1 : 0xFF;
+            r = VER(countSecond < countFirst ? 1 : 0xFF, 1);
             break;
         case PAIR_KIND_3:
             return 0;
         case PAIR_KIND_4:
             return 0;
         case PAIR_KIND_5:
+#ifdef VERSION_F2
+            return 0;
+#else
             r = FILL(*first, countFirst, countSecond, 10);
             break;
+#endif
         }
         switch (r) {
         case 1:
@@ -105,15 +109,19 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
     case PAIR_KIND_4:
         switch (kindSecond) {
         case PAIR_WEAPON:
-            r = countSecond < countFirst ? 3 : 0xFF;
+            r = VER(countSecond < countFirst ? 3 : 0xFF, 3);
             break;
         case PAIR_KIND_3:
             return 0;
         case PAIR_KIND_4:
             return 0;
         case PAIR_KIND_5:
+#ifdef VERSION_F2
+            return 0;
+#else
             r = FILL(*first, countFirst, countSecond, 11);
             break;
+#endif
         }
         switch (r) {
         case 3:
@@ -127,11 +135,19 @@ u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second) {
             r = FILL(*second, countSecond, countFirst, 5);
             break;
         case PAIR_KIND_3:
+#ifdef VERSION_F2
+            return 0;
+#else
             r = FILL(*second, countSecond, countFirst, 10);
             break;
+#endif
         case PAIR_KIND_4:
+#ifdef VERSION_F2
+            return 0;
+#else
             r = FILL(*second, countSecond, countFirst, 11);
             break;
+#endif
         case PAIR_KIND_5:
             return 0;
         }

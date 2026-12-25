@@ -190,9 +190,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 |---|---|
 | `Item_FindCombine` | Finds how items a and b combine: returns the kind, with its argument in arg, or 0 |
 
-### [item_pair_action_f1.c](item_pair_action_f1.c)
-
-**File 1 only.**
+### [item_pair_action.c](item_pair_action.c)
 
 | Function | What it does |
 |---|---|

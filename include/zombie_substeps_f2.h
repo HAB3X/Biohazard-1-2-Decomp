@@ -96,7 +96,7 @@ void Zombie_FallToFloor(Thing *t);
 void Zombie_LandThenGetUp(Thing *t);
 void Zombie_FallAction(ActorF2 *a);
 void Zombie_FallActionFromStart(ActorF2 *a);
-void func_0067C850(Thing *t);
+void Zombie_FallBySide(Thing *t);
 void Zombie_ThrownOff(ActorF2 *a);
 void Zombie_PlayMotion3FThenEnd(Thing *t);
 void Zombie_LieDowned(Thing *t);

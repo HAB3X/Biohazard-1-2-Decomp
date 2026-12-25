@@ -50,7 +50,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_SetUp` | Action 0, setting up: runs the function of its current step |
 | `Thanatos_Hidden` | Action 10: hides it and takes it out of play |
 | `Thanatos_Roam` | Action 1, walking its route: runs the function of its current step |
-| `Thanatos_WanderStep` | Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100 |
 | `filter_kind_by_distance` | Whether attack kind (1 to 3) still reaches its target: returns kind, or 0 when the target is further than 300, 150 or 200 |
 | `Thanatos_GoToNextRoom` | Action 8, heading for the next room: runs the function of its current step |
 | `Thanatos_ComeIntoRoom` | Action 9, coming into a room: takes it out of play and runs the function of its current step |
@@ -172,12 +171,20 @@ Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 | Function | What it does |
 |---|---|
 | `Thanatos_TurnHeadToTarget` | Turns the Thanatos's head (bone 0x12) toward its target's head, 0x200 a frame on each axis |
+| `Enemy41_TurnHeadToTarget` | Enemy type 41: turns its head to its target, no more than 0x380 a frame and not when the target is hidden or behind a wall, hardly wanted, or while its motion ... |
+| `Enemy41_TurnHeadToTargetB` | The second kind of enemy type 41: as Enemy41_TurnHeadToTarget |
 
 ### [thanatos_walk_to_door.c](thanatos_walk_to_door.c)
 
 | Function | What it does |
 |---|---|
 | `Thanatos_WalkToDoorStep` | Action 8, step 0: walks to the door to the next room, from route point to route point, and starts step 1 when it gets there |
+
+### [thanatos_wander_step.c](thanatos_wander_step.c)
+
+| Function | What it does |
+|---|---|
+| `Thanatos_WanderStep` | Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100 |
 
 ### [tick_actor_6f18a0_primary_three_fixed.c](tick_actor_6f18a0_primary_three_fixed.c)
 

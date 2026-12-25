@@ -19,7 +19,7 @@ void Char_RunKindStep(DrawObjFull *o);
 #ifdef VERSION_F1
 
 /* Actions. */
-void actor_action_two_secondary_resource_animation_candidate(DrawObjFull *o);
+void Char_RunWeaponAction(DrawObjFull *o);
 void actor_action_three_secondary_dispatch(DrawObjFull *o);
 void Actor_RunDeadAction(DrawObjFull *o);
 void Actor_RunActionFive(DrawObjFull *o);
@@ -52,7 +52,7 @@ void func_00617440(DrawObjFull *o);
 #else
 
 /* Actions. */
-void func_0064D5C0(DrawObjFull *o);
+void Char_RunWeaponAction(DrawObjFull *o);
 void func_0059CC00(DrawObjFull *o);
 void Char_RunDeathAction(DrawObjFull *o);
 void Actor_RunActionFiveF2(ActorD *a);
@@ -69,7 +69,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o);
 void Player_LiftEnterUp(ActorF2 *a);
 void Player_LiftEnterDown(ActorF2 *a);
 void hold_visual1e_secondary_descriptor(DrawObjFull *o);
-void func_006A3FA0(DrawObjFull *o);
+void Char_WalkToSpotThenWalkOn(DrawObjFull *o);
 void func_0060B880(DrawObjFull *o);
 void func_0060BE10(DrawObjFull *o);
 void Char_StepTurnRound(DrawObjFull *o);
@@ -207,7 +207,7 @@ void Char_HeldByZombie(DrawObjFull *o);
 void func_00618BA0(ActorD *a);
 void Char_ReturnToStanding(DrawObjFull *t);
 void Char_HeldAtBone(DrawObjFull *o);
-void func_0061E030(ActorD *a);
+void Char_HeldAtSideOfEnemy(DrawObjFull *o);
 void func_0061A2F0(ActorD *a);
 void func_00619C50(ActorD *a);
 void Char_HeldByDog(DrawObjFull *o);

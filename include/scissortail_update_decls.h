@@ -35,7 +35,7 @@ void Scissortail_BuildMatrixAndMove(Thing *t);
 void Scissortail_PitchToSlope(Thing *t);
 s16 heading_to_target_aligned(void *v, f32 *target);
 #ifdef VERSION_F2
-s32 func_0062E6E0(Thing *t);
+s32 Scissortail_TakeHit(Thing *t);
 void Scissortail_SetStepTimersF2();
 void Scissortail_LeanWithFloor();
 void func_00630260();

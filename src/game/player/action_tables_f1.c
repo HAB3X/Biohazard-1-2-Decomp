@@ -6,7 +6,7 @@
 CharStep jtbl_006DECD0[14] = {
     Char_ActAppear,
     Char_RunKindStep,
-    actor_action_two_secondary_resource_animation_candidate,
+    Char_RunWeaponAction,
     actor_action_three_secondary_dispatch,
     Actor_RunDeadAction,
     Actor_RunActionFive,

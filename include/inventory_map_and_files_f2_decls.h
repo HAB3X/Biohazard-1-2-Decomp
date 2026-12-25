@@ -46,7 +46,7 @@ extern s32 D_0076A714[];
 extern s32 D_0076A718[];
 extern u8 *D_0023BFD0;
 s32 Item_ReservePictureBuffers(void);
-s32 func_006B5E40(u8 *map);
+s32 open_map_view();
 extern s32 D_00767128[];
 extern s32 D_00767114[];
 extern s32 D_0076711C[];

@@ -1,24 +1,19 @@
-/* FILE 1 ONLY | game > enemies > type 58 > type_58_variant_two_f1.c */
-/* GAME.BIN (File 1 only): actor state steps and script helpers from 0x656F60 to 0x6C4DB0. */
+/* BOTH GAMES | game > enemies > type 58 > enemy58_break_with_light_b.c */
+/* Variant two of the 0x6D75D0 actor: on entry spawns its death effect and light, arms the timer of its contact
+   descriptor and sets the event flag; then counts down and returns to state 3. */
 
-#include "common.h"
-#include "thing.h"
-#include "object.h"
-#include "gamedecl.h"
-#include "alpha_hunter_actions.h"
-#include "crow_actions.h"
-#include "game_enemies_type_58_decls.h"
-#include "enums/act_type_58.h"
-
-void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 a);
-void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
-
+#include "enemy58_break_with_light_b_decls.h"
 
 /* Variant two of the 0x6D75D0 actor: on entry spawns its death effect and light, arms the timer of its contact
    descriptor and sets the event flag; then counts down and returns to state 3.
-   File 1 only. */
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy58_BreakWithLightB(Thing *t) {
     Vec3 pos;
+#ifdef VERSION_F2
+    void *by;
+    struct Shot *shot;
+#endif
     u8 id;
     u32 *word;
     s32 bit;
@@ -33,8 +28,23 @@ void Enemy58_BreakWithLightB(Thing *t) {
         spawn_scaled_effect_by_table(2.0f, &pos.x, 1);
         Light_SpawnWhiteAt(&pos.x);
         if (t->params[1] > 0) {
+#ifdef VERSION_F2
+            by = Enemy_FindAttacker(t);
+            t->parts[33] &= 0xFE;
+            shot = Shot_CreateAt(by, (Mat44 *)t->mtx, (Vec3 *)t->pos, 10);
+            if (shot != NULL) {
+                shot->delay = 5;
+            } else {
+                Sound_StartFromBank(t, t->params[1], 1);
+            }
+            shot = Shot_CreateAt(by, (Mat44 *)t->mtx, (Vec3 *)t->pos, 11);
+            if (shot != NULL) {
+                shot->delay = 5;
+            }
+#else
             t->parts[33] &= 0xFE;
             Sound_StartFromBank(t, t->params[1], 1);
+#endif
             t->timer1 = D_006E0751[t->params[1] << 5];
             if (gOptionsHalfRate[0] != 0) {
                 t->timer1 /= 2;

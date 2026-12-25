@@ -75,7 +75,7 @@ typedef struct {
 
 /* Action 1's step tables (0x20 bytes per set, by Char_CheckWalk's a). */
 typedef struct {
-    u16 s[16];          /* 1, 2 turning (left, right); 3 forward; 4, 5 turning on the spot (or
+    u16 s[VER(16, 12)];          /* 1, 2 turning (left, right); 3 forward; 4, 5 turning on the spot (or
                            walking: 8 and 4); 6 running; 9 backing away (5: while aiming); 7, 8,
                            10, 11, 13, 14 turning in the other motions */
 } StepSet;
@@ -2232,7 +2232,7 @@ s32 Char_TiltToGround(DrawObjFull *o) {
    bit 1) whose step is in the other floor's table takes the same step from this one's (set 1 on
    kind 3). Stepping onto kind 3 with no such step starts step 0's; when hit (0xBA0 0x88) it goes
    back to where it was instead.
-   File 1 only. */
+   Both games. */
 void Char_RemapStep(DrawObjFull *o) {
     Vec3 p;
     u8 kind;
@@ -2252,12 +2252,12 @@ void Char_RemapStep(DrawObjFull *o) {
             case 2:
             case 0:
             case 1:
-                for (i = 0; i < 16; i++) {
+                for (i = 0; i < VER(16, 12); i++) {
                     if (gWalkStepSets[1].s[i] == o->act[1]) {
                         break;
                     }
                 }
-                if (i == 16) {
+                if (i == VER(16, 12)) {
                     break;
                 }
                 o->act[0] = 1;
@@ -2268,17 +2268,19 @@ void Char_RemapStep(DrawObjFull *o) {
                 o->motionPassed |= 0x20;
                 break;
             case 3:
+#ifndef VERSION_F2
                 if (o->status & 0x88) {
                     *(Vec3 *)o->pos = *(Vec3 *)o->prevPos;
                     *(Rot4 *)&o->rot[0] = *(Rot4 *)o->prevRot;
                     break;
                 }
-                for (i = 0; i < 16; i++) {
+#endif
+                for (i = 0; i < VER(16, 12); i++) {
                     if (o->act[1] == gWalkStepSets[0].s[i]) {
                         break;
                     }
                 }
-                if (i == 16) {
+                if (i == VER(16, 12)) {
                     i = 0;
                 }
                 o->act[0] = 1;
@@ -2295,12 +2297,12 @@ void Char_RemapStep(DrawObjFull *o) {
             case 2:
             case 0:
             case 1:
-                for (i = 0; i < 16; i++) {
+                for (i = 0; i < VER(16, 12); i++) {
                     if (gWalkStepSets[1].s[i] == o->act[1]) {
                         break;
                     }
                 }
-                if (i == 16) {
+                if (i == VER(16, 12)) {
                     i = 0;
                 }
                 o->act[0] = 1;
@@ -2311,12 +2313,12 @@ void Char_RemapStep(DrawObjFull *o) {
                 o->motionPassed |= 0x20;
                 break;
             case 3:
-                for (i = 0; i < 16; i++) {
+                for (i = 0; i < VER(16, 12); i++) {
                     if (o->act[1] == gWalkStepSets[0].s[i]) {
                         break;
                     }
                 }
-                if (i == 16) {
+                if (i == VER(16, 12)) {
                     break;
                 }
                 o->act[0] = 1;
